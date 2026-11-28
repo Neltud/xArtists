@@ -44,3 +44,15 @@ test('standard hosting belongs to the target creation price, not a separate user
   assert.match(source,/Vous n’avez rien à héberger vous-même/)
   assert.match(source,/création Solana non disponible à ce stade/)
 })
+
+test('mint explains missing prerequisites and does not fall back to another wallet collection',()=>{
+  assert.match(source,/collectionInput\.wallet===walletKey/)
+  assert.match(source,/isValidCollectionId\(tokenIdInput\.trim\(\)\)/)
+  assert.match(source,/!isValidMintMediaUri\(nftMediaUri\)/)
+  assert.match(source,/!nftName\.trim\(\)/)
+  assert.match(source,/if \(mint\.pending \|\| mintBlocker\) return/)
+  assert.match(source,/disabled=\{mint\.pending \|\| !!mintBlocker\}/)
+  assert.match(source,/aria-describedby=\{mintBlocker/)
+  assert.ok(source.indexOf('Connecter mon wallet xPortal')<source.indexOf('<CreatorMediaUpload'))
+  assert.match(source,/listLive \? <Link[^>]+to="\/marketplace#xa-market-sell"/)
+})
