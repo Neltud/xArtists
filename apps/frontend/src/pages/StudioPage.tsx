@@ -96,7 +96,7 @@ export default function StudioPage() {
   const mintBlocker = mint.mintReceipt ? 'Vérifiez la création précédente ci-dessous.' :
     !connected ? 'Connectez votre wallet xPortal.' :
     !mint.canSign ? 'Connectez un wallet capable de signer.' :
-    !nftName.trim() ? 'Donnez un nom à votre œuvre.' :
+    !nftName.trim() || nftName.trim().length<2 || nftName.trim().length>50 ? 'Indiquez un titre de 2 à 50 caractères.' :
     !isValidMintMediaUri(nftMediaUri) ? 'Publiez votre œuvre ou indiquez une adresse IPFS/HTTPS valide.' :
     pinnedMedia && pinnedMedia.title !== nftName.trim() ? 'Le titre a changé : préparez de nouveau les métadonnées.' :
     !isValidCollectionId(activeCollectionId) ? 'Choisissez ou créez une collection NFT.' : ''
@@ -195,6 +195,9 @@ export default function StudioPage() {
               {activeCollectionId&&!ownedCollections.some(c=>c.id===activeCollectionId)&&<option value={activeCollectionId}>{activeCollectionId}</option>}
               {ownedCollections.map(c=><option key={c.id} value={c.id}>{c.id}</option>)}
             </select>
+          </label>
+          <label className="block text-sm">Identifiant d’une collection existante (si elle n’apparaît pas ci-dessus)
+            <input value={tokenIdInput} onChange={event=>setTokenIdInput(event.target.value)} placeholder="ART-abcdef" autoComplete="off" spellCheck={false} className="mt-1 w-full rounded-lg border border-[color:var(--xa-border)] bg-[color:var(--xa-bg-elevated)] p-2 text-sm" />
           </label>
           <div className="flex flex-wrap gap-2">
             <a href="#xa-studio-collections" onClick={()=>advancedRef.current?.setAttribute('open','')} className="btn-secondary text-sm">Créer ou gérer ma collection</a>
@@ -345,11 +348,12 @@ export default function StudioPage() {
             className="mt-1 w-full rounded-lg border border-[color:var(--xa-border)] bg-[color:var(--xa-bg-elevated)] px-2 py-1.5 text-sm text-[color:var(--xa-text)]"
           />
         </label>
+        <p className="text-sm">Nouvelle collection : 0,05 EGLD + frais réseau. Une collection existante compatible évite ce coût de création.</p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             className="btn-primary text-sm"
-            disabled={mint.pending || !canAttemptSign}
+            disabled={mint.pending || !mint.canSign || !canAttemptSign}
             onClick={() => void runIssue()}
           >
             {xaRender(mint.pending ? 'Signature…' : 'Créer une collection')}
@@ -363,7 +367,8 @@ export default function StudioPage() {
             {xaRender("Autoriser la création NFT ")}</button>
         </div>
         <p className="text-xs text-[color:var(--xa-text-secondary)]">
-          {xaRender("Après issue : récupère le token id sur l’explorer (TICKER-xxxxxx), colle-le ci-dessus, puis rôle + mint. ")}</p>
+          {xaRender("Après confirmation, copiez l’identifiant de collection depuis Explorer et autorisez la création NFT si nécessaire. ")}</p>
+        <a href="#xa-studio-mint" className="btn-secondary text-sm min-h-[44px]">Revenir à mon œuvre</a>
       </section>
 
       <div id="xa-studio-turntable"><ArtworkTurntableLab /></div>
