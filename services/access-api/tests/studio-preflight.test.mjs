@@ -209,3 +209,17 @@ test('quota index on a different table never authorizes Studio upload',()=>{
   assert.equal(result.quotaIndexReady,false)
   assert.equal(result.ready,false)
 })
+
+test('disabled or unknown provider never contacts Pinata even with legacy JWT present',async()=>{
+  for(const [mode,reason] of [['disabled','storage_disabled'],['typo','storage_provider_unknown']]){
+    let calls=0
+    const result=await checkStudioIpfsReadiness({
+      env:{...env,STUDIO_IPFS_PROVIDER:mode},connect:async()=>mockClient().client,
+      request:async()=>{calls++;return {ok:true,status:200}},
+    })
+    assert.equal(result.ok,false)
+    assert.equal(result.checks.storage.reason,reason)
+    assert.equal(result.checks.pinata,undefined)
+    assert.equal(calls,0)
+  }
+})
