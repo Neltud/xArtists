@@ -197,6 +197,8 @@ signée. Toute perte de stockage ou erreur de schéma impose retour à `0`.
 Les paiements, la vente, le mint automatique, les clés privées de wallet et le
 trading restent désactivés indépendamment.
 
-Mode Pinata historique : sans `compose.ipfs.yaml`, `STUDIO_IPFS_PROVIDER`
-reste `pinata` par défaut et nécessite un JWT serveur. Aucun repli automatique
-de Kubo vers Pinata ne survient si le nœud autonome est indisponible.
+Mode OVH : sans `compose.ipfs.yaml`, `STUDIO_IPFS_PROVIDER` vaut `disabled`.
+La surcouche sélectionne explicitement Kubo. Aucun appel de préflight vers
+Pinata en mode désactivé ou inconnu, même si un ancien JWT subsiste.
+Les anciens CIDs restent inchangés. Les autres déploiements historiques
+ne sont pas modifiés par cette surcouche ; leur migration reste séparée.
