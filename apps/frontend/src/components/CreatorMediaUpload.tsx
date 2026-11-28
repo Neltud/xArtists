@@ -230,6 +230,14 @@ export default function CreatorMediaUpload({title,onReady,selection}:Props){
     finally{running.current=false;setPending(false);setStage(null)}
   }
   const stale=!!pinned&&pinned.title!==title.trim()
+  const uploadBlocker = needsReconciliation ? 'Publication à vérifier : ne renvoyez pas le fichier.' :
+    enabled===null ? 'Vérification du service en cours.' : !enabled ? 'Service de publication indisponible.' :
+    !file ? 'Ajoutez votre œuvre.' : title.trim().length<2 || title.trim().length>50 ? 'Indiquez un titre de 2 à 50 caractères.' :
+    !connected || !address || method!=='xportal' ? 'Connectez xPortal pour autoriser l’envoi.' :
+    !rights ? 'Confirmez vos droits de publication.' :
+    pilot&&!pilotAcceptsFile(file) ? 'Préparez une image compatible de 2 Mo maximum.' :
+    file.type==='model/gltf-binary'&&!modelEnabled ? 'Publication 3D indisponible.' :
+    file.type==='model/gltf-binary'&&!posterFile ? 'Ajoutez une image de couverture.' : ''
   return (
     <div className="xa-studio-photo-panel space-y-3 rounded-xl p-3 sm:p-4">
       <div>
@@ -295,8 +303,10 @@ export default function CreatorMediaUpload({title,onReady,selection}:Props){
         Je possède les droits de publier cette œuvre. Je comprends que sa publication et son NFT ne pourront pas forcément être supprimés.
       </label>
       {!connected&&<p className="text-sm">Connectez votre wallet xPortal pour envoyer votre œuvre.</p>}
+      {!pending&&!pinned&&uploadBlocker&&<p id={pickerId+'-upload-help'} role="status" className="text-sm text-[color:var(--xa-text-secondary)]">{uploadBlocker}</p>}
       <button type="button" className="btn-primary w-full text-sm min-h-[48px] disabled:opacity-50"
-        disabled={!enabled||pending||optimizing||needsReconciliation||!!pinned||!file||!rights||!connected||method!=='xportal'||(pilot&&!!file&&!pilotAcceptsFile(file))||(file.type==='model/gltf-binary'&&(!modelEnabled||!posterFile))}
+        aria-describedby={!pending&&!pinned&&uploadBlocker?pickerId+'-upload-help':undefined}
+        disabled={!enabled||pending||optimizing||needsReconciliation||!!pinned||!file||!rights||!connected||!address||!!uploadBlocker||method!=='xportal'||(pilot&&!!file&&!pilotAcceptsFile(file))||(file.type==='model/gltf-binary'&&(!modelEnabled||!posterFile))}
         onClick={()=>void pin()}>
         {pending?'Envoi en cours…':pinned?'Œuvre prête':'Envoyer mon œuvre'}
       </button>
@@ -304,7 +314,7 @@ export default function CreatorMediaUpload({title,onReady,selection}:Props){
       {file?.type==='model/gltf-binary'&&!modelEnabled&&<p role="status" className="text-xs text-amber-200">L’envoi des modèles 3D n’est pas encore disponible.</p>}
       {pinned&&!stale&&<div role="status" className="space-y-1 rounded-lg border border-amber-500/30 bg-amber-500/5 p-2 text-xs text-amber-100">
         <p className="font-semibold">Œuvre envoyée. Confirmez ensuite la création du NFT dans votre wallet.</p>
-        <details><summary>Détails de publication et vérifications</summary><p>{provider==='kubo_ipfs'?'Le nœud IPFS xArtists a annoncé l’épinglage du média et des métadonnées.':'Pinata a annoncé l’épinglage du média et des métadonnées.'} Le NFT n'est PAS encore minté.</p>
+        <details><summary>Détails de publication et vérifications</summary><p>{provider==='kubo_ipfs'?'Le nœud IPFS xArtists a annoncé l’épinglage du média et des métadonnées.':'Le service IPFS a annoncé l’épinglage du média et des métadonnées.'} Le NFT n'est PAS encore minté.</p>
         <p className="break-all">Média : {pinned.mediaUri}</p>
         <p className="break-all">Métadonnées : {pinned.metadataUri}</p>
         <p>{pilot?'Le serveur a vérifié la relecture du fichier et des métadonnées. Une seconde copie et une durée de conservation garantie ne sont pas encore certifiées.':'Preuve de conservation non certifiée : la réponse IPFS ne prouve ni récupération indépendante des octets, ni seconde copie chez un autre nœud IPFS, ni archivage.'}</p>
