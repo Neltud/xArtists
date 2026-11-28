@@ -14,7 +14,7 @@ import ArtworkTurntableLab from '../components/ArtworkTurntableLab'
 import MainnetJourney from '../components/MainnetJourney'
 import { useToast } from '../components/ui/Toast'
 import { asText } from '../lib/safeRender'
-import { saveStudioCollection } from '../lib/studioOnChainMint'
+import { saveStudioCollection, isValidCollectionId, isValidMintMediaUri } from '../lib/studioOnChainMint'
 import {useCopy} from '../experience/state'
 
 const NFT_PREPARATION_TIERS = [[1, 90], [10, 500], [100, 2500], [1000, 10000], [5000, 30000], [10000, 50000]]
@@ -57,7 +57,10 @@ export default function StudioPage() {
   const [nftName, setNftName] = useState(() => readStudioDraft().title)
   const [nftMediaUri, setNftMediaUri] = useState('')
   const [pinnedMedia, setPinnedMedia] = useState<{mediaUri:string;metadataUri:string;attributes:string;title:string}|null>(null)
-  const [tokenIdInput, setTokenIdInput] = useState('')
+  const [collectionInput, setCollectionInput] = useState({wallet:'',value:''})
+  const walletKey = connected ? address || '' : ''
+  const tokenIdInput = collectionInput.wallet===walletKey ? collectionInput.value : ''
+  const setTokenIdInput = (value:string) => setCollectionInput({wallet:walletKey,value})
   const mint = useStudioMintTx()
   const { push } = useToast()
 
@@ -88,8 +91,15 @@ export default function StudioPage() {
   )
 
   const activeCollectionId =
-    (tokenIdInput.trim().match(/^[A-Z0-9]+-[a-f0-9]{6}$/i) ? tokenIdInput.trim() : '') ||
-    mint.collection?.tokenIdentifier || ''
+    tokenIdInput.trim() ? (isValidCollectionId(tokenIdInput.trim()) ? tokenIdInput.trim() : '') :
+      mint.collection?.tokenIdentifier || ''
+  const mintBlocker = mint.mintReceipt ? 'Vérifiez la création précédente ci-dessous.' :
+    !connected ? 'Connectez votre wallet xPortal.' :
+    !mint.canSign ? 'Connectez un wallet capable de signer.' :
+    !nftName.trim() ? 'Donnez un nom à votre œuvre.' :
+    !isValidMintMediaUri(nftMediaUri) ? 'Publiez votre œuvre ou indiquez une adresse IPFS/HTTPS valide.' :
+    pinnedMedia && pinnedMedia.title !== nftName.trim() ? 'Le titre a changé : préparez de nouveau les métadonnées.' :
+    !isValidCollectionId(activeCollectionId) ? 'Choisissez ou créez une collection NFT.' : ''
 
   const selectExisting = (id: string) => {
     setTokenIdInput(id)
@@ -127,11 +137,8 @@ export default function StudioPage() {
   }
 
   const runMint = async () => {
+    if (mint.pending || mintBlocker) return
     const id = activeCollectionId
-    if (!id) {
-      push('Sélectionne une collection existante ou issue-en une', 'err')
-      return
-    }
     if (pinnedMedia && pinnedMedia.title !== nftName.trim()) {
       push('Le titre a changé depuis le pin IPFS. Recrée les métadonnées avant de signer.', 'err')
       return
@@ -164,6 +171,7 @@ export default function StudioPage() {
           placeholder={xaLocalize("Nom de l’œuvre")}
           maxLength={50}
         />
+        {!connected && <button type="button" className="btn-primary w-full min-h-[44px] text-sm" onClick={requestOpenConnect}>Connecter mon wallet xPortal</button>}
         <CreatorMediaUpload title={nftName} selection={mediaSelection} onReady={pin => {
           setPinnedMedia(pin)
           setNftMediaUri(pin?.mediaUri || '')
@@ -178,8 +186,8 @@ export default function StudioPage() {
             placeholder="ipfs://bafy.../artwork.png"
           />
         </label></details>
-        <p className="text-sm text-[color:var(--xa-text-secondary)]">Vous n’avez rien à héberger vous-même : envoyez votre œuvre, choisissez votre collection puis confirmez dans xPortal.</p>
-        {!connected?<button type="button" className="btn-primary text-sm" onClick={requestOpenConnect}>Connecter mon wallet</button>:<>
+        <p className="text-sm text-[color:var(--xa-text-secondary)]">Vous n’avez rien à héberger vous-même lorsque le service de publication est disponible. Choisissez ensuite votre collection, puis confirmez dans xPortal.</p>
+        {connected&&<>
           <label className="block text-sm">Ma collection
             <select className="mt-1 w-full rounded-lg border border-[color:var(--xa-border)] bg-[color:var(--xa-bg-elevated)] p-2 text-sm" value={activeCollectionId}
               onChange={event=>{if(event.target.value)selectExisting(event.target.value)}}>
@@ -193,11 +201,13 @@ export default function StudioPage() {
             {activeCollectionId&&<button type="button" disabled={mint.pending||!mint.canSign} onClick={()=>void runRole()} className="btn-secondary text-sm">Autoriser la création (si nécessaire)</button>}
           </div>
         </>}
-        <p className="text-xs text-[color:var(--xa-text-secondary)]">1 NFT · Royalties 5 % · Les frais réseau sont confirmés dans votre wallet.</p>
+        <p className="text-xs text-[color:var(--xa-text-secondary)]">MultiversX mainnet · 1 NFT · Royalties 5 % · Les frais réseau sont confirmés dans votre wallet.</p>
+        {mintBlocker && <p id="xa-studio-mint-blocker" role="status" className="text-sm text-[color:var(--xa-text-secondary)]">{mintBlocker}</p>}
         <button
           type="button"
           className="btn-primary w-full text-sm min-h-[48px]"
-          disabled={mint.pending || !!mint.mintReceipt || !activeCollectionId || !nftMediaUri.trim() || !mint.canSign}
+          disabled={mint.pending || !!mintBlocker}
+          aria-describedby={mintBlocker ? 'xa-studio-mint-blocker' : undefined}
           onClick={() => void runMint()}
         >
           {xaRender(mint.pending ? 'Signature…' : 'Signer la création NFT')}
@@ -215,7 +225,7 @@ export default function StudioPage() {
         {mint.mintReceipt?.status==='confirmed'&&<div className="space-y-2 rounded-xl border border-[color:var(--xa-border)] p-3" role="status">
           <strong>NFT créé · transaction confirmée</strong>
           <a className="block underline text-sm" href={'https://explorer.multiversx.com/transactions/'+mint.mintReceipt.reference} target="_blank" rel="noopener noreferrer">Voir la transaction confirmée</a>
-          <Link className="btn-primary w-full text-sm" to="/marketplace#xa-market-sell">Mettre en vente mon NFT</Link>
+          {listLive ? <Link className="btn-primary w-full text-sm" to="/marketplace#xa-market-sell">Mettre en vente mon NFT</Link> : <p className="text-sm">La mise en vente est indisponible actuellement. Votre NFT reste dans votre wallet.</p>}
           <button type="button" className="btn-secondary w-full text-sm" disabled={mint.pending} onClick={()=>{if(mint.startAnotherMint()){setNftName('');setNftMediaUri('');setPinnedMedia(null)}}}>Préparer un autre NFT</button>
         </div>}
         {mint.lastTx && <p className="break-all text-xs text-cyan-900 dark:text-cyan-100">Référence de transaction : {mint.lastTx}
