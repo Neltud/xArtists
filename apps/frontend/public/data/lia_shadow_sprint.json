@@ -3,19 +3,15 @@
   "paper": true,
   "LIA_LIVE_TRADING": 0,
   "started_at": "2026-10-04T12:16:34Z",
-  "updated_at": "2026-11-28T16:43:37Z",
+  "updated_at": "2026-11-28T23:29:05Z",
   "sprint_days_target": 7,
   "day_index": 7,
   "status": "complete",
-  "fills_total": 201,
+  "fills_total": 202,
   "fills_24h": 3,
-  "shadow_pnl_usd": 9.1782,
-  "win_rate": 0.592,
+  "shadow_pnl_usd": 9.3139,
+  "win_rate": 0.5941,
   "equity_curve": [
-    {
-      "ts": "2026-10-24T12:31:43Z",
-      "equity": 1004.0679
-    },
     {
       "ts": "2026-10-24T17:16:27Z",
       "equity": 1003.9715
@@ -491,9 +487,13 @@
     {
       "ts": "2026-11-28T16:43:37Z",
       "equity": 1009.1782
+    },
+    {
+      "ts": "2026-11-28T23:29:05Z",
+      "equity": 1009.3139
     }
   ],
   "equity_start_usd": 1000.0,
-  "equity_now_usd": 1009.1782,
+  "equity_now_usd": 1009.3139,
   "note": "Simulated trading only \u2014 friction applied; not financial advice"
 }
