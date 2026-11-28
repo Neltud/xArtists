@@ -40,3 +40,13 @@ test('music files preview locally and use the signed upload pipeline',()=>{
  assert.match(media,/signAccessMessage/)
  assert.match(media,/disabled=\{!enabled\|\|pending/)
 })
+
+test('Studio explains upload blockers and exposes the collection identifier in the main flow',()=>{
+ assert.match(media,/const uploadBlocker = needsReconciliation/)
+ assert.match(media,/title\.trim\(\)\.length<2/)
+ assert.match(media,/\|\|!!uploadBlocker/)
+ assert.match(media,/aria-describedby=\{!pending&&!pinned&&uploadBlocker/)
+ assert.ok(studio.indexOf('Identifiant d’une collection existante')<studio.indexOf('Signer la création NFT'))
+ assert.match(studio,/Nouvelle collection : 0,05 EGLD \+ frais réseau/)
+ assert.match(studio,/href="#xa-studio-mint"[^>]+>Revenir à mon œuvre/)
+})
