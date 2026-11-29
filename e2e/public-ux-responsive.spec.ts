@@ -1294,3 +1294,37 @@ test('xOrus mainnet readout presents a recent receipt then clears it on a failed
   await expect(readout).toContainText('Aucun reçu récent disponible')
   await expect(readout.locator('strong')).toHaveCount(0)
 })
+
+
+test('Studio creates a real local PNG and hands it to NFT preparation without writes', async ({page})=>{
+ await page.setViewportSize({width:390,height:844})
+ const writes:string[]=[]
+ page.on('request',req=>{
+  if(req.method()==='POST' && /\/v1\/studio\/media\/|\/transactions(?:\/|\?|$)/.test(req.url()))writes.push(req.url())
+ })
+ await visit(page,'/studio/?lang=fr')
+ await page.getByTestId('studio-open-art').click()
+ const atelier=page.locator('.xa-visual-studio')
+ await expect(atelier).toBeVisible()
+ await expect(atelier.getByRole('link',{name:'Télécharger le PNG'})).toHaveCount(0)
+ await atelier.getByTestId('studio-generate-art').click()
+ await expect(atelier.locator('.xa-visual-studio-media-row')).toHaveCount(1)
+ const image=atelier.locator('.xa-visual-studio-frame img')
+ await expect(image).toHaveJSProperty('naturalWidth',1024)
+ await expect(image).toHaveJSProperty('naturalHeight',1024)
+ await expect(image).toHaveAttribute('src',/^blob:/)
+ const [download]=await Promise.all([
+  page.waitForEvent('download'),
+  atelier.getByRole('link',{name:'Télécharger le PNG'}).click(),
+ ])
+ expect(download.suggestedFilename()).toMatch(/^xartists-[a-f0-9]{8}\.png$/)
+ const png=readFileSync(await download.path())
+ expect(png.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a')
+ expect(png.readUInt32BE(16)).toBe(1024)
+ expect(png.readUInt32BE(20)).toBe(1024)
+ expect(png.length).toBeLessThanOrEqual(2*1024*1024)
+ await atelier.locator('.xa-visual-studio-publication button').click()
+ await expect(page.locator('#xa-studio-mint')).toContainText(/xartists-[a-f0-9]{8}\.png/)
+ await expect(page.locator('#xa-studio-mint input[type="checkbox"]:checked')).toHaveCount(0)
+ expect(writes).toEqual([])
+})
