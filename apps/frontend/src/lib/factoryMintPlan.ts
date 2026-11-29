@@ -79,10 +79,12 @@ export function validateFactoryJournal(plan: FactoryMintPlan, journal: FactoryMi
     journal.collection === plan.collection && journal.root === plan.root && journal.royaltiesPct === plan.royaltiesPct &&
     Array.isArray(journal.entries) && journal.entries.length === plan.drafts.length, 'Journal différent du plan')
   const hashes = new Set<string>()
-  let unresolved = 0
+  let unresolved = 0, priorIncomplete = false
   for (const [i, entry] of journal.entries.entries()) {
     requireThat(entry.edition === plan.drafts[i].edition && entry.data === plan.drafts[i].transaction.data &&
       Array.isArray(entry.attempts) && entry.attempts.length <= 100, 'Édition différente du plan')
+    requireThat(!priorIncomplete || entry.attempts.length === 0, 'Historique hors séquence')
+    if (entry.attempts[entry.attempts.length-1]?.status !== 'transaction_confirmed') priorIncomplete = true
     for (const [j, attempt] of entry.attempts.entries()) {
       requireThat(Number.isSafeInteger(attempt.at) && attempt.at > 0 &&
         ['pending','transaction_confirmed','transaction_failed'].includes(attempt.status) &&
@@ -97,7 +99,7 @@ export function validateFactoryJournal(plan: FactoryMintPlan, journal: FactoryMi
   requireThat(unresolved <= 1, 'Plusieurs transactions non résolues')
 }
 
-const last = (entry: FactoryMintJournal['entries'][number]) => entry.attempts.at(-1)
+const last = (entry: FactoryMintJournal['entries'][number]) => entry.attempts[entry.attempts.length-1]
 const copy = (journal: FactoryMintJournal): FactoryMintJournal => ({
   ...journal, entries:journal.entries.map(entry=>({...entry,attempts:entry.attempts.map(attempt=>({...attempt}))}))
 })
