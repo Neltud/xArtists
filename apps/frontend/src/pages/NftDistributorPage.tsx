@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom'
 import '../experience/nft-factory-wizard.css'
 import CreatorEvidenceHandoff from '../components/CreatorEvidenceHandoff'
 import CollectionArchiveExport from '../components/CollectionArchiveExport'
+import FactoryProductionDraft from '../components/FactoryProductionDraft'
 import { useWallet } from '../context/WalletContext'
 import { ART_TEMPLATES, prepareArtCollection } from '../lib/artCollectionPaper.mjs'
 import type { ArtCollectionDraft, ArtPlanInput, CreatorType } from '../lib/artCollectionPaper.mjs'
@@ -437,6 +438,7 @@ export default function NftDistributorPage() {
         </p>
         <Link to="/create/studio" className="btn-secondary inline-flex min-h-[44px] items-center text-sm">Poursuivre dans Creator Studio</Link>
       </div>
+      <FactoryProductionDraft key={connected ? address || 'anonymous' : 'anonymous'} suggestedWallet={connected ? address || '' : ''}/>
       <details className="xa-factory-advanced rounded-2xl border border-[color:var(--xa-border)] bg-[color:var(--xa-panel)] p-4">
         <summary className="cursor-pointer py-3 text-base font-semibold">Options avancées : distributeur et simulation</summary>
         <p className="mb-4 text-sm text-[color:var(--xa-muted)]">Aucun smart contract déployé, dépôt, vente ou tirage payant ici.</p>
