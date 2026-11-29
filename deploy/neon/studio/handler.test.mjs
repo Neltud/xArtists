@@ -66,3 +66,62 @@ test('health reports only the packaged source identity, not credentials',async()
  assert.equal(data.commerce_enabled,false)
  assert.equal(data.mint_requires_artist_signature,true)
 })
+
+
+// Factory journal remains internal; these tests use the disposable CI database only.
+const {createFactoryJournalStore}=await import('./factory-journal.mjs')
+const {readFileSync}=await import('node:fs')
+const hx=s=>Buffer.from(s).toString('hex')
+function factoryFixture(wallet=address,root='bafyrei'+'a'.repeat(52)){
+ const collection='ART-abcdef',imageUri='ipfs://bafy'+'a'.repeat(55),metadataUri='ipfs://bafy'+'b'.repeat(55)
+ return {schema:'xartists-factory-mint-plan/v1',wallet,collection,root,royaltiesPct:5,publicationVerified:false,signingEnabled:false,
+  drafts:[1,2].map(edition=>({edition,imageUri,metadataUri,transaction:{receiver:wallet,value:'0',chainID:'1',gasLimit:20000000,
+   data:['ESDTNFTCreate',hx(collection),'01',hx('Edition '+edition),'01f4','',hx('metadata:'+metadataUri.slice(7)+';tags:xartists,studio;factory:'+root+':'+edition),hx(imageUri),hx(metadataUri)].join('@')}}))}
+}
+test('factory rejects foreign actors, altered payloads and missing revisions before SQL',async()=>{
+ const store=createFactoryJournalStore({connect:()=>assert.fail('unexpected SQL')})
+ const plan=factoryFixture()
+ await assert.rejects(store.prepare(address,{...plan,wallet:'erd1'+'q'.repeat(58)}),/factory_invalid_plan/)
+ await assert.rejects(store.prepare(address,{...plan,signingEnabled:true}),/factory_invalid_plan/)
+ const modified=structuredClone(plan);modified.drafts[0].transaction.value='1'
+ await assert.rejects(store.prepare(address,modified),/factory_invalid_payload/)
+ await assert.rejects(store.reserve(address,'id',undefined),/factory_revision_required/)
+ await assert.rejects(store.attach(address,'id',undefined,'a'.repeat(64)),/factory_revision_required/)
+ await assert.rejects(store.reconcile(address,'id',undefined),/factory_revision_required/)
+})
+test('factory PostgreSQL journal persists, isolates wallet, serializes attempts and reconciles exact chain evidence',{skip:!process.env.TEST_STUDIO_DATABASE_URL},async()=>{
+ const pg=require('pg'),pool=new pg.Pool({connectionString:process.env.TEST_STUDIO_DATABASE_URL})
+ try{
+  await pool.query(readFileSync(new URL('./factory-journal-schema.sql',import.meta.url),'utf8'))
+  const plan=factoryFixture(),hash='a'.repeat(64)
+  let responseStatus='pending',badData=false
+  const store=createFactoryJournalStore(pool,{request:async(url,options)=>{
+   assert.equal(url,'https://api.multiversx.com/transactions/'+hash)
+   assert.equal(options.method,'GET')
+   return new Response(JSON.stringify({txHash:hash,sender:address,receiver:address,value:'0',
+    data:Buffer.from(badData?'different':plan.drafts[0].transaction.data).toString('base64'),
+    status:responseStatus,timestamp:Math.floor(Date.now()/1000)}))
+  }})
+  const both=await Promise.all([store.prepare(address,plan),store.prepare(address,plan)])
+  const first=both[0];assert.equal(first.id,both[1].id);assert.equal(first.revision,0)
+  const foreign=new Address(generateKeyPairSync('ed25519').publicKey.export({type:'spki',format:'der'}).subarray(-32)).toBech32()
+  await assert.rejects(store.get(foreign,first.id),/factory_lot_not_found/)
+  const competing=await Promise.allSettled([store.reserve(address,first.id,0),store.reserve(address,first.id,0)])
+  assert.equal(competing.filter(x=>x.status==='fulfilled').length,1)
+  assert.equal(competing.filter(x=>x.status==='rejected').length,1)
+  const reopened=await createFactoryJournalStore(pool).get(address,first.id)
+  assert.equal(reopened.revision,1);assert.equal(reopened.pending.hash,null)
+  await assert.rejects(store.reserve(address,first.id,1),/factory_reconciliation_required/)
+  await assert.rejects(store.reconcile(address,first.id,1),/factory_hash_required/)
+  const attached=await store.attach(address,first.id,1,hash);assert.equal(attached.revision,2)
+  assert.equal((await store.reconcile(address,first.id,2)).nextEdition,1)
+  responseStatus='success';badData=true
+  assert.equal((await store.reconcile(address,first.id,2)).nextEdition,1)
+  badData=false
+  const confirmed=await store.reconcile(address,first.id,2)
+  assert.equal(confirmed.nextEdition,2);assert.equal(confirmed.transactionConfirmed,1);assert.equal(confirmed.signingEnabled,false)
+  const next=await store.reserve(address,first.id,3)
+  await assert.rejects(store.attach(address,first.id,next.revision,hash),/factory_hash_already_used/)
+  assert.equal((await store.get(address,first.id)).pending.hash,null)
+ }finally{await pool.end()}
+})
