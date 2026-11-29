@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto'
 import { CID } from 'multiformats/cid'
 import * as cbor from '@ipld/dag-cbor'
+import { importBytes } from 'ipfs-unixfs-importer'
+import { fixedSize } from 'ipfs-unixfs-importer/chunker'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
@@ -16,6 +18,14 @@ const uri = value => {
   return cid(value.slice(7))
 }
 const check = (condition, message) => { if (!condition) throw new Error(message) }
+// Reconstruct the exact UnixFS CID using Factory's deterministic chunking.
+async function matchesFileCid(bytes, expected) {
+  const result = await importBytes(bytes, { put: async key => key }, {
+    chunker: fixedSize({ chunkSize: 256 * 1024 }), cidVersion: 1,
+    rawLeaves: true, reduceSingleLeafToSelf: false, blockWriteConcurrency: 1,
+  })
+  return result.cid.equals(expected)
+}
 
 export function validateManifest(m) {
   check(m?.schema === 'xartists-collection-archive/v1' && m.rights_declared === true &&
@@ -83,12 +93,14 @@ export async function verifyPublicCollection(manifest, gateway, { request = fetc
       try {
         const metadata = await boundedGet(request, address(uri(row.metadata_uri)), 128 * 1024)
         check(sha(metadata) === row.metadata_sha256, 'Metadata SHA-256 mismatch')
+        check(await matchesFileCid(metadata, uri(row.metadata_uri)), 'Metadata CID mismatch')
         const item = JSON.parse(metadata.toString('utf8'))
         check(item.name === row.name && item.image === row.image_uri &&
           item.properties?.edition === row.edition &&
           item.properties?.image_sha256 === row.image_sha256, 'Metadata linkage mismatch')
         const image = await boundedGet(request, address(uri(row.image_uri)), row.image_bytes)
         check(image.length === row.image_bytes && sha(image) === row.image_sha256, 'Image SHA-256 or length mismatch')
+        check(await matchesFileCid(image, uri(row.image_uri)), 'Image CID mismatch')
         verified++
       } catch (error) {
         failures.push({ edition: row.edition, error: String(error.message).slice(0, 200) })
