@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-28T19:34:57.188Z",
+  "updatedAt": "2026-11-29T01:52:29.284Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1795894496767",
-      "timestamp": "19:34",
+      "id": "egld-1795917148831",
+      "timestamp": "01:52",
       "source": "EGLD",
-      "title": "Cotation publique · $2.20 (API MultiversX economics)",
+      "title": "Cotation publique · $2.19 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
@@ -79,6 +79,13 @@
       "source": "CoinDesk",
       "title": "Bitcoin not delivering: The bear market has digital asset veteran questioning BTC's value",
       "link": "https://www.coindesk.com/markets/2026/11/28/bitcoin-not-delivering-the-bear-market-has-digital-asset-veteran-questioning-btc-s-value"
+    },
+    {
+      "id": "egld-1795894496767",
+      "timestamp": "19:34",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.20 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "egld-1795865022694",
@@ -191,13 +198,6 @@
       "source": "EGLD",
       "title": "Cotation publique · $2.37 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1795744058000",
-      "timestamp": "01:47",
-      "source": "CoinTelegraph",
-      "title": "AI is driving a flood of crypto bug reports. Now it’s helping sort them",
-      "link": "https://cointelegraph.com/news/ai-driving-flood-of-crypto-bug-reports-now-helping-sort-them?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
