@@ -4,6 +4,7 @@
  */
 import {useEffect,useRef,useState,type ChangeEvent} from 'react'
 import {Link} from 'react-router-dom'
+import {renderChild as xaRender} from '../../i18n/phraseRuntime'
 import Icon from '../../experience/Icon'
 import {useCopy} from '../../experience/state'
 
@@ -76,6 +77,41 @@ export default function StudioVisualWorkspace({title,onTitle,onAdvanced,onPrepar
   }
   setMessage(rejected?c('studioMediaRejected'):next.length?c('studioPreviewLocal'):'')
  }
+ // A browser-native procedural artwork, not an external AI service.
+ const generateArtwork=()=>{
+  if(items.length>=MAX_FILES)return
+  try{
+   const seed=crypto.getRandomValues(new Uint32Array(1))[0]
+   let state=seed
+   const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296}
+   const canvas=document.createElement('canvas')
+   canvas.width=1024;canvas.height=1024
+   const ctx=canvas.getContext('2d')
+   if(!ctx)throw new Error('Canvas unavailable')
+   const palettes=[['#130b29','#432087','#c084fc','#67e8f9'],['#151021','#722d45','#fb7185','#fde68a'],['#0b2028','#155e75','#2dd4bf','#e0f2fe']]
+   const palette=palettes[Math.floor(random()*palettes.length)]
+   const gradient=ctx.createLinearGradient(0,0,1024,1024)
+   gradient.addColorStop(0,palette[0]);gradient.addColorStop(1,palette[1])
+   ctx.fillStyle=gradient;ctx.fillRect(0,0,1024,1024)
+   for(let i=0;i<36;i++){
+    const x=random()*1024,y=random()*1024,radius=30+random()*260
+    ctx.save();ctx.translate(x,y);ctx.rotate(random()*Math.PI*2)
+    ctx.globalAlpha=.22+random()*.65
+    ctx.strokeStyle=palette[2+i%2];ctx.lineWidth=1+random()*6
+    ctx.beginPath();ctx.ellipse(0,0,radius,radius*(.12+random()*.75),0,0,Math.PI*2);ctx.stroke()
+    ctx.restore()
+   }
+   const bytes=Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]),ch=>ch.charCodeAt(0))
+   if(bytes.length>2*1024*1024)throw new Error('PNG exceeds pilot limit')
+   const file=new File([bytes],'xartists-'+seed.toString(16).padStart(8,'0')+'.png',{type:'image/png'})
+   const url=URL.createObjectURL(file)
+   ownedUrls.current.add(url)
+   const item:LocalMedia={id:'media-'+(++sequence.current),url,name:file.name,kind:'image',file}
+   setItems(previous=>[...previous,item]);setSelected(item.id);setZoom(100)
+   if(!title.trim())onTitle('xArtists '+seed.toString(16).padStart(8,'0'))
+   setMessage(c('studioPreviewLocal'))
+  }catch{setMessage(c('studioMediaRejected'))}
+ }
  const remove=(id:string)=>{
   const item=items.find(x=>x.id===id)
   if(item){URL.revokeObjectURL(item.url);ownedUrls.current.delete(item.url)}
@@ -114,6 +150,10 @@ export default function StudioVisualWorkspace({title,onTitle,onAdvanced,onPrepar
         aria-label={c('studioRemoveMedia')+' : '+item.name}><Icon name="close" size={15}/></button>
       </div>)}
     </div>
+    <button type="button" className="xa-button primary w-full" disabled={items.length>=MAX_FILES} onClick={generateArtwork} data-testid="studio-generate-art">
+     {xaRender('Créer une œuvre générative')}
+    </button>
+    <small className="xa-visual-studio-file-note">{xaRender('Art abstrait généré sur votre appareil · PNG · sans IA ni frais.')}</small>
     <button type="button" className="xa-visual-studio-add" onClick={()=>fileInput.current?.click()}>
      <Icon name="create" size={20}/>{c('studioAddMedia')}
     </button>
