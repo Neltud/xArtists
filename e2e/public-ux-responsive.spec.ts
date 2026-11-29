@@ -1333,6 +1333,32 @@ test('NFT Factory downloads a real collection and its manifest without writes', 
   expect(result.editions[0].metadata_uri).toMatch(/^ipfs:\/\/bafy/)
   await rights.uncheck()
   await expect(exporter.getByRole('button',{name:'Télécharger l’archive IPFS'})).toHaveCount(0)
+  const openDraft=async()=>{
+    await page.getByRole('navigation',{name:'Étapes de création NFT'}).getByRole('button',{name:/3\. Publier/}).click()
+    const draft=page.getByTestId('factory-production-draft')
+    await draft.getByLabel('Manifeste de collection (JSON)').setInputFiles({
+      name:'collection.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(result))
+    })
+    await draft.getByLabel('Adresse publique MultiversX de l’artiste').fill('erd1mmh2j5y8esv2tmmyeau3hr4xa2u2te3zc3j9wumn3v5vm8uvsczqnucj5l')
+    await draft.getByLabel('Identifiant de collection MultiversX').fill('ATELIER-abcdef')
+    await draft.getByRole('button',{name:'Préparer / retrouver le lot'}).click()
+    await expect(draft).toContainText('2 transactions non signées préparées')
+    return draft
+  }
+  const first=await openDraft()
+  const [journal]=await Promise.all([
+    page.waitForEvent('download'),first.getByRole('button',{name:'Exporter le journal local'}).click()
+  ])
+  const initial=JSON.parse(readFileSync(await journal.path(),'utf8'))
+  expect(initial.revision).toBe(0)
+  expect(initial.journal.entries).toHaveLength(2)
+  await page.reload({waitUntil:'domcontentloaded'})
+  const restored=await openDraft()
+  await expect(restored).toContainText('révision 0')
+  await restored.getByLabel('Royalties (%)').fill('7')
+  await restored.getByRole('button',{name:'Préparer / retrouver le lot'}).click()
+  await expect(restored.getByRole('alert')).toContainText('Journal différent du plan')
+  await expect(restored.getByRole('button',{name:'Exporter le plan non signé'})).toHaveCount(0)
   expect(writes).toEqual([])
 })
 
