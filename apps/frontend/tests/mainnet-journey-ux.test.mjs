@@ -60,6 +60,12 @@ test('Studio retains real artist-signed MultiversX mainnet issue, role and mint 
   assert.match(mintTx, /ESDTRoleNFTCreate/)
   assert.match(mintTx, /https:\/\/api\.multiversx\.com/)
   assert.match(mintTx, /fetchArtistCollectionProof/)
+  assert.match(mintTx, /formatCollectionIssueCost/)
+  assert.match(mintTx, /ISSUE_COST_WEI = '50000000000000000'/)
+  assert.match(studio, /data-testid="studio-collection-issue-cost"/)
+  assert.match(studio, /Émission de collection : coût unique de/)
+  assert.match(studio, /formatCollectionIssueCost\(locale\)/)
+  assert.doesNotMatch(studio, /sans IA ni frais/)
 })
 
 test('marketplace transactions retain fresh on-chain codehash and build gate',()=>{

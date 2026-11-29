@@ -13,7 +13,7 @@ import StudioVisualWorkspace,{readStudioDraft} from '../components/studio/Studio
 import ArtworkTurntableLab from '../components/ArtworkTurntableLab'
 import { useToast } from '../components/ui/Toast'
 import { asText } from '../lib/safeRender'
-import { isValidCollectionId, isValidMintMediaUri, saveStudioCollection } from '../lib/studioOnChainMint'
+import { formatCollectionIssueCost, isValidCollectionId, isValidMintMediaUri, saveStudioCollection } from '../lib/studioOnChainMint'
 import {useCopy} from '../experience/state'
 
 const NFT_PREPARATION_TIERS = [[1, 90], [10, 500], [100, 2500], [1000, 10000], [5000, 30000], [10000, 50000]]
@@ -477,6 +477,12 @@ export default function StudioPage() {
             className="mt-1 w-full rounded-lg border border-[color:var(--xa-border)] bg-[color:var(--xa-bg-elevated)] px-2 py-1.5 text-sm text-[color:var(--xa-text)]"
           />
         </label>
+        <p className="text-xs text-[color:var(--xa-text-secondary)]" data-testid="studio-collection-issue-cost">
+          {xaRender('Émission de collection : coût unique de')}{' '}
+          <strong>{formatCollectionIssueCost(locale)}</strong>
+          {'. '}
+          {xaRender('Les frais réseau variables s’ajoutent au montant. Vérifiez le total dans votre wallet avant de signer.')}
+        </p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
