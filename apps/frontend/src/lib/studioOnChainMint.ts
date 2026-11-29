@@ -6,6 +6,12 @@ import { Address } from '@multiversx/sdk-core'
 
 export const ESDT_SYSTEM_SC = 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls8a5w6u'
 export const ISSUE_COST_WEI = '50000000000000000'
+/** One-time ESDT NFT collection issue cost. Network gas is separate and shown by the wallet. */
+export function formatCollectionIssueCost(locale = 'fr'): string {
+  const egld = Number(ISSUE_COST_WEI) / 1e18
+  if (!Number.isFinite(egld) || egld <= 0) throw new Error('Coût d’émission invalide.')
+  return new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(egld) + ' EGLD'
+}
 const API = 'https://api.multiversx.com'
 const COLLECTION_ID = /^[A-Z0-9]{3,10}-[a-f0-9]{6}$/i
 
