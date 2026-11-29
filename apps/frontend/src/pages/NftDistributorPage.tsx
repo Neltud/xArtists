@@ -202,7 +202,7 @@ export default function NftDistributorPage() {
       <h1 className="text-3xl font-semibold sm:text-5xl">Créer une collection NFT, simplement</h1>
       <p className="max-w-3xl text-base leading-relaxed text-[color:var(--xa-muted)]">Trois étapes sans jargon : imaginez vos œuvres, vérifiez votre fichier, puis préparez leur publication. Aucun portefeuille nécessaire pour commencer.</p>
       <div className="rounded-xl border border-[color:var(--xa-border)] bg-[color:var(--xa-panel2)] p-4 text-sm leading-relaxed text-[color:var(--xa-text)]" role="note">
-        <b>Découverte gratuite.</b> Vous préparez un projet, sans générer d’image ni réaliser de paiement. Publication NFT et ventes indisponibles dans cette étape.
+        <b>Découverte gratuite.</b> Vous préparez un projet sans paiement. Les modèles intégrés peuvent produire des images locales à l’étape Vérifier. Publication NFT et ventes indisponibles ici.
       </div>
     </header>
 
@@ -238,7 +238,7 @@ export default function NftDistributorPage() {
     {factoryStep === 'create' && <section className="space-y-5" aria-labelledby="factory-create-heading">
       <div className="space-y-1">
         <h2 className="text-2xl font-semibold" id="factory-create-heading">1. Imaginez votre collection</h2>
-        <p className="text-sm text-[color:var(--xa-muted)]">Choisissez un nom, un style et le nombre de NFT. L'aperçu n'est pas une image générée.</p>
+        <p className="text-sm text-[color:var(--xa-muted)]">Choisissez un nom, un style et le nombre de NFT. L’aperçu des traits est un brouillon ; les images du modèle se génèrent à l’étape suivante.</p>
       </div>
     <div className="grid gap-5 lg:grid-cols-2">
       <section className="card space-y-4" aria-labelledby="generator-heading">
