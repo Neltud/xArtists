@@ -7,6 +7,8 @@ import {NetworkProvider} from './context/NetworkContext'
 import {SolanaWalletProvider} from './context/SolanaWalletContext'
 import { I18nProvider } from './i18n/I18nContext'
 import './index.css'
+// Critical Factory styles travel with the entry, not a lazy route CSS chunk.
+import './experience/nft-factory-wizard.css'
 import { restorePublicRoute } from './lib/publicRoutes'
 import { registerSW } from './pwa/registerSW'
 import { watchInstallPrompt } from './pwa/installPrompt'
