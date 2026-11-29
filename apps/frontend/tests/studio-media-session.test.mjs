@@ -34,10 +34,11 @@ async function harness({hold='challenge'}={}) {
   const result=buildSync({
     entryPoints:[new URL('../src/components/CreatorMediaUpload.tsx',import.meta.url).pathname],
     bundle:true,write:false,platform:'node',format:'cjs',jsx:'automatic',logLevel:'silent',
-    external:['react','react/jsx-runtime','../context/WalletContext','../lib/signAccessMessage','../lib/stripe','./StudioGlbPreview'],
+    external:['react','react/jsx-runtime','../context/WalletContext','../i18n/phraseRuntime','../lib/signAccessMessage','../lib/stripe','./StudioGlbPreview'],
   })
   const imports={
     '../context/WalletContext':{useWallet:()=>wallet.current},
+    '../i18n/phraseRuntime':{renderChild:value=>value},
     '../lib/stripe':{getAccessApiBase:()=> 'https://studio.example'},
     '../lib/signAccessMessage':{signAccessMessage:async message=>{
       signed.push(message)
@@ -125,8 +126,8 @@ test('successful preparation is not submitted twice and reports no local-only pr
   await h.start()
   assert.equal(h.calls.filter(p=>p.endsWith('/upload')).length,1)
   assert.equal(h.calls.filter(p=>p.endsWith('/metadata')).length,1)
-  assert.equal(h.button.disabled,true)
-  assert.match(h.host.textContent,/Œuvre prête/)
+  assert.equal(h.host.contains(h.button),false)
+  assert.match(h.host.textContent,/Œuvre envoyée/)
   await h.start()
   assert.equal(h.calls.filter(p=>p.endsWith('/upload')).length,1)
  }finally{await h.close()}
@@ -139,6 +140,6 @@ test('upload reports the current stage and prevents editing during an outstandin
   assert.equal(h.host.querySelector('input[type=file]').disabled,true)
   assert.equal(h.host.querySelector('textarea').disabled,true)
   await h.release(response({uploadId:'upload',uri:'ipfs://media'}))
-  assert.equal(h.button.disabled,true)
+  assert.equal(h.host.contains(h.button),false)
  }finally{await h.close()}
 })

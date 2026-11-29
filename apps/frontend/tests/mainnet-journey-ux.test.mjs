@@ -14,10 +14,11 @@ const studioHook=read('../src/hooks/useStudioMintTx.ts')
 const mintTx=read('../src/lib/studioOnChainMint.ts')
 const gates=read('../src/config/scStatus.ts')
 
-test('Home, Marketplace and Studio expose the same three-step mainnet navigation',()=>{
+test('Home and Marketplace link to the focused Studio workflow',()=>{
   assert.match(home, /<MainnetJourney current="home"\s*\/>/)
   assert.match(market, /<MainnetJourney current="market"\s*\/>/)
-  assert.match(studio, /<MainnetJourney current="studio"\s*\/>/)
+  assert.doesNotMatch(studio, /<MainnetJourney/)
+  assert.match(studio, /aria-current=\{step === id \? 'step'/)
   assert.match(journey, /\{id:'home',to:'\/'/)
   assert.match(journey, /\{id:'market',to:'\/marketplace'/)
   assert.match(journey, /\{id:'studio',to:'\/studio'/)
