@@ -100,17 +100,19 @@ export async function checkStudioIpfsReadiness(
 ){
   const jwtSecret=String(env.ACCESS_JWT_SECRET||env.JWT_SECRET||'')
   const signingReady=jwtSecret.length>=16
-  const selfHosted=env.STUDIO_IPFS_PROVIDER==='kubo'
+  const mode=String(env.STUDIO_IPFS_PROVIDER||'pinata')
+  const selfHosted=mode==='kubo'
   const [database,storage]=await Promise.all([
     inspectStudioDatabase({env,connect}),
-    selfHosted?checkKuboReadiness({env,request}):inspectPinata(env,request),
+    selfHosted?checkKuboReadiness({env,request}):mode==='pinata'?inspectPinata(env,request):
+      Promise.resolve({ready:false,reason:mode==='disabled'?'storage_disabled':'storage_provider_unknown'}),
   ])
   return {
     ok:signingReady&&database.ready&&storage.ready,
     checks:{
       walletSession:{ready:signingReady,reason:signingReady?'configured':'jwt_secret_missing'},
       database,
-      ...(selfHosted?{kubo:storage}:{pinata:storage}),
+      ...(selfHosted?{kubo:storage}:mode==='pinata'?{pinata:storage}:{storage}),
       // Informational only. Never switch this flag within a preflight.
       publicUploadEnabled:env.CREATOR_MEDIA_UPLOAD_ENABLED==='1',
     },

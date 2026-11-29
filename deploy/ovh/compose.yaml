@@ -16,6 +16,8 @@ services:
       MINT_DRY_RUN: "1"
       # A separate, deliberate operator switch. Defaults OFF even with .env.api populated.
       CREATOR_MEDIA_UPLOAD_ENABLED: "${XARTISTS_STUDIO_UPLOAD_APPROVED:-0}"
+      # No implicit Pinata fallback. The Kubo overlay overrides this explicitly.
+      STUDIO_IPFS_PROVIDER: disabled
       STUDIO_GLB_UPLOAD_ENABLED: "0"
       STRIPE_LIVE_CHECKOUT_ENABLED: "0"
       PAYBOX_CHECKOUT_ENABLED: "0"
