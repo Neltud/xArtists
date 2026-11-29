@@ -9,7 +9,7 @@ const rights=read('../src/pages/WorldRightsPage.tsx')
 
 test('Studio starts with direct local-media selection instead of Drive instructions',()=>{
  assert.match(studio,/Créer mon NFT/)
- assert.ok(studio.indexOf('id="xa-studio-mint"') < studio.indexOf('<MainnetJourney'), 'file picker should appear first')
+ assert.ok(studio.indexOf('id="xa-studio-mint"') < studio.indexOf('id="xa-studio-collections"'), 'file picker should appear first')
  assert.doesNotMatch(studio,/Google Drive/i)
  assert.match(studio,/to="\/marketplace"/)
  assert.match(studio,/id="xa-studio-mint"/)

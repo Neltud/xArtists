@@ -50,10 +50,10 @@ test('static deployment prepares and verifies actual public market and auction U
 })
 
 test('Studio preflight warns before selecting files when uploads are disabled', () => {
-  const warning = media.indexOf('L’envoi de fichiers est momentanément indisponible')
-  const selector = media.indexOf('Image, vidéo ou musique (ou fichier 3D)')
+  const warning = media.indexOf('L’envoi de fichiers est indisponible')
+  const selector = media.indexOf('Ajouter mon œuvre')
   assert.ok(warning > 0 && selector > warning, 'warning must be before chooser')
-  assert.match(media, /enabled===false/)
+  assert.match(media, /enabled === false/)
   assert.match(media, /Aperçu local uniquement/)
   assert.match(media, /disabled=\{!enabled\|\|pending/)
   assert.match(auction, /Aucune enchère ni adjudication réelle n’est acceptée actuellement/)
