@@ -262,7 +262,7 @@ export default function NftDistributorPage() {
         </div>
         {designMode === 'template'
           ? <label className="block space-y-1 text-sm">Modèle
-              <select className="w-full rounded-lg border border-white/15 bg-black/50 p-2" value={template} onChange={e => setTemplate(e.target.value as 'chromatic' | 'botanical' | 'monochrome')}>
+              <select aria-label="Modèle" className="w-full rounded-lg border border-white/15 bg-black/50 p-2" value={template} onChange={e => setTemplate(e.target.value as 'chromatic' | 'botanical' | 'monochrome')}>
                 {Object.entries(ART_TEMPLATES).map(([id, data]) => <option key={id} value={id}>{data.label}</option>)}
               </select>
             </label>
