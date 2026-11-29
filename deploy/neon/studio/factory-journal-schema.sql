@@ -5,7 +5,7 @@ CREATE TABLE public.xartists_factory_lots (
  id UUID PRIMARY KEY,
  wallet TEXT NOT NULL CHECK (wallet ~ '^erd1[0-9a-z]{58}$'),
  collection TEXT NOT NULL CHECK (collection ~ '^[A-Z0-9]{3,10}-[a-f0-9]{6}$'),
- archive_root TEXT NOT NULL CHECK (archive_root ~ '^bafyrei[a-z2-7]{53}$'),
+ archive_root TEXT NOT NULL CHECK (archive_root ~ '^bafyrei[a-z2-7]{52}$'),
  plan_sha256 TEXT NOT NULL CHECK (plan_sha256 ~ '^[a-f0-9]{64}$'),
  quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 10000),
  royalties_bps INTEGER NOT NULL CHECK (royalties_bps BETWEEN 0 AND 1000),
