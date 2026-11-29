@@ -11,3 +11,12 @@ The journal is a pure, sequential state machine. Reserve an edition before a pot
 - Preserve the existing single NFT Studio and Marketplace. No financial or deployment flags are changed.
 
 The manifest export allows names longer than the current on-chain builder (50 characters). The plan rejects those names rather than truncating them or silently changing the metadata. The tests include a 10,000-draft scenario, not a 10,000-transaction execution.
+
+
+## Device-local preparation UI
+
+NFT Factory → Publier → Préparer et retrouver mon lot NFT accepts an exported archive manifest (up to 16 MiB), a public artist address, an existing collection identifier and royalties. It creates or reopens the same unsigned plan's journal in IndexedDB and provides JSON downloads. No private key, wallet connection, signing or IPFS request is needed for preparation. Reopen with the original manifest and identical inputs; changing royalties for the same wallet/collection/root does not replace the record.
+
+The IndexedDB implementation uses one read-write transaction with strict durability requested, reads the current revision, validates the journal against the plan, and commits only after completion. Reserve, attach and reconciliation methods compare revisions; reconciliation reads the chain outside the database transaction and cannot overwrite a concurrent change. These transitions are not exposed by the UI and are not linked to any signer. Browser eviction, deletion, another origin, another device and malicious local modification remain possible; the downloaded journal is for review, not a trusted import. No backend, account authorization or cross-device locking is delivered here. Never treat a local receipt as an on-chain proof.
+
+The browser test exports a real two-edition manifest, prepares a journal, downloads it, reloads the page, reopens it and verifies a changed royalty cannot overwrite it. It observes no Studio media or transaction POST. CI validation remains required.
