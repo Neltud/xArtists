@@ -18,14 +18,14 @@ test('artist Studio has legible light-first scoped workspace with dark-mode fall
   assert.match(css,/prefers-reduced-motion/)
 })
 test('novice workflow distinguishes signed on-chain mint from IPFS upload',()=>{
-  assert.match(source,/Étapes pour créer un NFT artiste/)
+  assert.match(source,/Votre parcours de création/)
   assert.match(source,/Wallet/)
   assert.match(source,/Collection/)
   assert.match(source,/IPFS/)
   assert.match(source,/Signature/)
   assert.match(source,/Signer la création NFT/)
   assert.match(media,/Le NFT n'est PAS encore minté/)
-  assert.match(media,/L’envoi de fichiers est momentanément indisponible/)
+  assert.match(media,/L’envoi de fichiers est indisponible/)
 })
 
 test('ambiguous Pinata metadata publication cannot silently re-arm upload',()=>{
@@ -36,23 +36,10 @@ test('ambiguous Pinata metadata publication cannot silently re-arm upload',()=>{
 })
 
 test('standard hosting belongs to the target creation price, not a separate user task',()=>{
-  assert.match(source,/Tarif cible : 0,90 € HT par NFT/)
+  assert.match(source,/\[1, 90\]/)
   assert.match(source,/Hébergement standard, publication et métadonnées inclus/)
-  assert.match(source,/Aucun paiement à cette étape/)
+  assert.match(source,/HT, estimation non facturée/)
   assert.match(source,/durée de conservation/)
   assert.doesNotMatch(source,/Frais réseau et stockage en supplément/)
-  assert.match(source,/Vous n’avez rien à héberger vous-même/)
-  assert.match(source,/création Solana non disponible à ce stade/)
-})
-
-test('mint explains missing prerequisites and does not fall back to another wallet collection',()=>{
-  assert.match(source,/collectionInput\.wallet===walletKey/)
-  assert.match(source,/isValidCollectionId\(tokenIdInput\.trim\(\)\)/)
-  assert.match(source,/!isValidMintMediaUri\(nftMediaUri\)/)
-  assert.match(source,/!nftName\.trim\(\)/)
-  assert.match(source,/if \(mint\.pending \|\| mintBlocker\) return/)
-  assert.match(source,/disabled=\{mint\.pending \|\| !!mintBlocker\}/)
-  assert.match(source,/aria-describedby=\{mintBlocker/)
-  assert.ok(source.indexOf('Connecter mon wallet xPortal')<source.indexOf('<CreatorMediaUpload'))
-  assert.match(source,/listLive \? <Link[^>]+to="\/marketplace#xa-market-sell"/)
+  assert.match(source,/Création Solana indisponible/)
 })

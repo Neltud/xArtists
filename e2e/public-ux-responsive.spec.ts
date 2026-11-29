@@ -826,11 +826,9 @@ test.describe('xArtists public accessibility, local built frontend only', () => 
       await expect(market.locator('a[aria-current="step"]')).toHaveCount(1)
       await expect(market.locator('a[aria-current="step"]')).toContainText('Marketplace')
       await market.locator('a[href*="/studio"]').click()
-      await page.locator('.xa-studio-advanced > summary').click()
-      const studio=page.locator('[data-mainnet-journey="studio"]')
-      await expect(studio).toBeVisible()
-      await expect(studio.locator('a[aria-current="step"]')).toContainText('Studio')
-      await expect(studio.getByRole('button',{name:/xPortal/i})).toBeVisible()
+      await expect(page.locator('#xa-studio-mint')).toBeVisible()
+      await expect(page.locator('.xa-studio-journey [aria-current="step"]')).toHaveText('Œuvre')
+      await expect(page.locator('.xa-studio-advanced')).not.toHaveAttribute('open','')
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
       expect(overflow,'journey width '+width).toBeLessThanOrEqual(12)
       await page.screenshot({animations:'disabled',
@@ -925,12 +923,17 @@ test.describe('xArtists public accessibility, local built frontend only', () => 
   test('canonical Studio deep link has its light-first styles before any wallet action',async({page})=>{
     for(const path of ['/create/studio/','/studio/']){
       await page.setViewportSize({width:390,height:844})
-      await visit(page,path)
+      await visit(page,path+'?lang=fr')
       await expect(page.locator('.xa-creator-studio')).toBeVisible()
+      await expect(page.locator('.xa-studio-journey')).toHaveCSS('display','grid')
+      await expect(page.locator('#xa-studio-estimate-quantity')).toBeHidden()
+      await expect(page.getByRole('button',{name:'Signer la création NFT'})).toHaveCount(0)
+      const picker = await page.locator('.xa-studio-photo-picker').boundingBox()
+      const dock = await page.locator('.xa-mobile-dock').boundingBox()
+      expect(picker!.y + picker!.height,'picker above the mobile dock').toBeLessThan(dock!.y)
       await expect(page.locator('.xa-studio-advanced')).not.toHaveAttribute('open','')
       await page.locator('.xa-studio-advanced > summary').click()
-      await expect(page.locator('.xa-creator-studio .xa-studio-steps')).toHaveCSS('display','grid')
-      await expect(page.locator('[data-mainnet-journey="studio"]')).toBeVisible()
+      await expect(page.locator('#xa-studio-collections')).toBeVisible()
       await expect(page.locator('.xa-not-found')).toHaveCount(0)
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
       expect(overflow,'studio direct link '+path).toBeLessThanOrEqual(12)
@@ -1050,8 +1053,8 @@ test('approved art gallery uses source-linked pieces and studio preview remains 
  await expect(page.locator('.xa-studio-advanced')).not.toHaveAttribute('open','')
  await expect(page.locator('#xa-studio-mint')).toBeVisible()
  await expect(page.locator('#xa-studio-mint')).toContainText('test-art.png')
- await expect(page.locator('#xa-studio-mint input[type="checkbox"]')).not.toBeChecked()
- await expect(page.getByRole('button',{name:'Envoyer mon œuvre'})).toBeDisabled()
+ await expect(page.locator('#xa-studio-mint input[type="checkbox"]:checked')).toHaveCount(0)
+ await expect(page.getByRole('button',{name:'Envoyer mon œuvre'})).toBeHidden()
  expect(requests).toEqual([])
  await page.reload()
  await page.locator('.xa-studio-visual-options > summary').click()
@@ -1062,6 +1065,45 @@ test('approved art gallery uses source-linked pieces and studio preview remains 
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
  expect(overflow,'visual studio horizontal overflow').toBeLessThanOrEqual(12)
  await page.screenshot({animations:'disabled',path:'artifacts/ux-mobile/clarity-studio-390.png'})
+})
+
+test('mobile Studio preserves the draft while blocked and advances only for a valid existing file',async({page})=>{
+ await page.setViewportSize({width:360,height:780})
+ await page.emulateMedia({reducedMotion:'reduce'})
+ const writes:string[]=[]
+ page.on('request',request=>{
+   if(request.method()==='POST' && /\/v1\/studio\/media\/|\/transactions(?:\?|$)/.test(request.url())) writes.push(request.url())
+ })
+ await page.route('**/v1/studio/media/config',route=>route.fulfill({json:{ok:true,enabled:false}}))
+ await visit(page,'/create/studio/?lang=fr#xa-studio-mint')
+ const studio=page.locator('#xa-studio-mint')
+ await expect(studio.getByText('L’envoi de fichiers est indisponible.')).toBeVisible()
+ await page.screenshot({animations:'disabled',path:'artifacts/ux-mobile/studio-creation-blocked-360.png'})
+ await studio.locator('input[type="file"]').setInputFiles({
+   name:'oeuvre.png',mimeType:'image/png',
+   buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/B9sAAAAASUVORK5CYII=','base64'),
+ })
+ await studio.getByLabel('Nom de l’œuvre').fill('Mon œuvre de test')
+ await studio.getByRole('button',{name:'Réessayer'}).click()
+ await expect(studio.getByText('Aperçu local uniquement')).toBeVisible()
+ await expect(studio.getByLabel('Nom de l’œuvre')).toHaveValue('Mon œuvre de test')
+ await expect(studio.getByRole('button',{name:'Envoyer mon œuvre'})).toBeHidden()
+ await expect(studio.getByRole('button',{name:'Signer la création NFT'})).toBeHidden()
+ await studio.getByText('Utiliser un fichier déjà en ligne',{exact:true}).click()
+ const uri=studio.getByLabel('Adresse IPFS ou HTTPS')
+ await uri.fill('invalid')
+ await expect(studio.getByRole('button',{name:'Utiliser ce fichier'})).toBeDisabled()
+ await uri.fill('https://example.com/art.png')
+ await studio.getByRole('button',{name:'Utiliser ce fichier'}).click()
+ await expect(studio.locator('[aria-current="step"]')).toHaveText('Collection')
+ await expect(studio.getByRole('heading',{name:'Choisir une collection'})).toBeFocused()
+ await expect(studio.getByRole('button',{name:'Connecter mon wallet'})).toBeVisible()
+ await expect(studio.getByRole('button',{name:'Signer la création NFT'})).toBeHidden()
+ await studio.getByRole('button',{name:'Modifier l’œuvre'}).click()
+ await expect(studio.getByText('Aperçu local uniquement')).toBeVisible()
+ await expect(studio.getByLabel('Nom de l’œuvre')).toHaveValue('Mon œuvre de test')
+ expect(writes).toEqual([])
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
 })
 
 test('focused support, DAO and token pages keep the initial mobile view concise',async({page})=>{
@@ -1139,7 +1181,7 @@ test('Wallet Standard consent reads only Solana assets and revocation clears eve
  await page.route('https://api.mainnet-beta.solana.com/**',async route=>{
   const r=route.request().postDataJSON();methods.push(r.method)
   const result=r.method==='getBalance'?{value:1234567890}
-   :r.method==='getTokenAccountsByOwner'?{value:[{account:{owner:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',data:{parsed:{info:{owner:address,mint,tokenAmount:{amount:'1',decimals:0}}}}}}]}
+   :r.method==='getTokenAccountsByOwner'?{value:[{pubkey:mint,account:{owner:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',data:{parsed:{info:{owner:address,mint,tokenAmount:{amount:'1',decimals:0}}}}}}]}
    :r.method==='getMultipleAccounts'?{value:[{owner:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',data:{parsed:{type:'mint',info:{isInitialized:true,supply:'1',decimals:0}}}}]}
    :null
   expect(result,'only read-only RPC methods are allowed').not.toBeNull()
@@ -1153,6 +1195,12 @@ test('Wallet Standard consent reads only Solana assets and revocation clears eve
  await expect(page.locator('.xa-cockpit-metrics strong').first()).toHaveText('1.23456789')
  await expect(page.locator('.xa-wallet-address')).toHaveText(address)
  await page.locator('.xa-wallet-views').getByRole('button',{name:'NFT',exact:true}).click()
+ await expect(page.locator('.xa-solana-asset')).toHaveCount(1)
+ await expect(page.locator('.xa-solana-asset strong')).toHaveText('SPL 1/1')
+ const search=page.locator('.xa-solana-filter input')
+ await search.fill('not-found')
+ await expect(page.locator('.xa-solana-asset')).toHaveCount(0)
+ await search.fill(mint)
  await expect(page.locator('.xa-solana-asset')).toHaveCount(1)
  expect(methods.sort()).toEqual(['getBalance','getMultipleAccounts','getTokenAccountsByOwner'].sort())
  expect(await page.evaluate(()=>(window as any).__solanaSigns)).toBe(0)
