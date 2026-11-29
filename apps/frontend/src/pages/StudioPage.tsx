@@ -389,6 +389,7 @@ export default function StudioPage() {
             </p>
             <p className="xa-studio-note">{xaRender('Hébergement standard, publication et métadonnées inclus. Frais réseau en supplément.')}</p>
             <p className="xa-studio-note">{xaRender('Conditions et durée de conservation à confirmer. Création Solana indisponible.')}</p>
+            <Link to="/create/nft-factory" className="btn-secondary w-full">{c('factoryArchiveOpen')}</Link>
           </div>
         </details>
         <details className="xa-studio-visual-options xa-studio-disclosure" ref={visualRef}>

@@ -11,9 +11,12 @@
     "typecheck": "tsc --noEmit",
     "check:routes": "node scripts/check-routes.mjs",
     "verify:site": "node scripts/verify-site.mjs",
-    "render:check": "node scripts/run-render-check.mjs"
+    "render:check": "node scripts/run-render-check.mjs",
+    "collection:archive": "node scripts/build-collection-archive.mjs"
   },
   "dependencies": {
+    "@ipld/car": "6.2.1",
+    "@ipld/dag-cbor": "11.0.0",
     "@multiversx/sdk-core": "13.17.2",
     "@multiversx/sdk-dapp": "^3.0.0",
     "@multiversx/sdk-network-providers": "^2.0.0",
@@ -21,7 +24,9 @@
     "@solana/web3.js": "1.98.4",
     "@tanstack/react-virtual": "^3.13.0",
     "@wallet-standard/app": "1.1.1",
+    "ipfs-unixfs-importer": "17.1.1",
     "lottie-react": "^2.4.1",
+    "multiformats": "14.0.8",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -30,6 +35,7 @@
     "three": "^0.170.0"
   },
   "devDependencies": {
+    "@ipld/dag-pb": "4.2.0",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
