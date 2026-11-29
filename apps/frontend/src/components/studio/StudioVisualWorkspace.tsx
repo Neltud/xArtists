@@ -4,7 +4,7 @@
  */
 import {useEffect,useRef,useState,type ChangeEvent} from 'react'
 import {Link} from 'react-router-dom'
-import {renderChild as xaRender} from '../../i18n/phraseRuntime'
+import {STUDIO_PILOT_MAX_BYTES} from '../../lib/studioApi'
 import Icon from '../../experience/Icon'
 import {useCopy} from '../../experience/state'
 
@@ -13,7 +13,7 @@ const MAX_FILES=12
 const MAX_BYTES=30*1024*1024
 const SAMPLE='https://media.multiversx.com/nfts/asset/bafybeibimkykepq73n3wqajjjlc4yzhflkzyaxqhxw4qn364htfbxuf6te/item.jpg'
 type Kind='image'|'video'|'audio'
-type LocalMedia={id:string;url:string;name:string;kind:Kind;file:File}
+type LocalMedia={id:string;url:string;name:string;kind:Kind;file:File;generated?:true}
 type Draft={title:string;description:string;rights:string}
 const DEFAULT_DRAFT:Draft={title:'',description:'',rights:'all'}
 
@@ -102,15 +102,15 @@ export default function StudioVisualWorkspace({title,onTitle,onAdvanced,onPrepar
     ctx.restore()
    }
    const bytes=Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]),ch=>ch.charCodeAt(0))
-   if(bytes.length>2*1024*1024)throw new Error('PNG exceeds pilot limit')
+   if(bytes.length>STUDIO_PILOT_MAX_BYTES)throw new Error('PNG exceeds pilot limit')
    const file=new File([bytes],'xartists-'+seed.toString(16).padStart(8,'0')+'.png',{type:'image/png'})
    const url=URL.createObjectURL(file)
    ownedUrls.current.add(url)
-   const item:LocalMedia={id:'media-'+(++sequence.current),url,name:file.name,kind:'image',file}
+   const item:LocalMedia={id:'media-'+(++sequence.current),url,name:file.name,kind:'image',file,generated:true}
    setItems(previous=>[...previous,item]);setSelected(item.id);setZoom(100)
    if(!title.trim())onTitle('xArtists '+seed.toString(16).padStart(8,'0'))
    setMessage(c('studioPreviewLocal'))
-  }catch{setMessage(c('studioMediaRejected'))}
+  }catch{setMessage(c('studioGenerationFailed'))}
  }
  const remove=(id:string)=>{
   const item=items.find(x=>x.id===id)
@@ -151,9 +151,9 @@ export default function StudioVisualWorkspace({title,onTitle,onAdvanced,onPrepar
       </div>)}
     </div>
     <button type="button" className="xa-button primary w-full" disabled={items.length>=MAX_FILES} onClick={generateArtwork} data-testid="studio-generate-art">
-     {xaRender('Créer une œuvre générative')}
+     {c('studioGenerateArtwork')}
     </button>
-    <small className="xa-visual-studio-file-note">{xaRender('Art abstrait généré sur votre appareil · PNG · sans IA ni frais.')}</small>
+    <small className="xa-visual-studio-file-note">{c('studioGeneratedArtworkFormat')}</small>
     <button type="button" className="xa-visual-studio-add" onClick={()=>fileInput.current?.click()}>
      <Icon name="create" size={20}/>{c('studioAddMedia')}
     </button>
@@ -197,6 +197,7 @@ export default function StudioVisualWorkspace({title,onTitle,onAdvanced,onPrepar
     </details>
     <div className="xa-visual-studio-publication">
      <button type="button" className="xa-button primary" disabled={!active} onClick={()=>{if(active)onPrepare(active.file,description)}}>{c('studioPrepareSelectedNft')}</button>
+     {active?.generated&&<a href={active.url} download={active.file.name} className="xa-button secondary">{c('studioDownloadArtwork')}</a>}
      <small role="note">{c('studioPreviewLocal')}</small>
      <Link to="/create/gallery" className="xa-button secondary">{c('studioPrepareExhibition')}</Link>
      <a href="#xa-studio-mint" onClick={onAdvanced} className="xa-visual-studio-advanced-link">{c('simpleStudioAdvancedLink')}</a>

@@ -197,9 +197,13 @@ export default function StudioPage() {
         {!receipt && !mint.pending && (
           <button type="button" className="btn-secondary w-full" onClick={() => {
             const panel = visualRef.current
-            if (panel) { panel.open = true; panel.scrollIntoView({block:'start'}) }
+            if (panel) {
+              panel.open = true
+              panel.scrollIntoView({block:'start'})
+              panel.querySelector('summary')?.focus({preventScroll:true})
+            }
           }} data-testid="studio-open-art">
-            {xaRender('Créer une œuvre dans l’atelier')}
+            {c('studioOpenArtwork')}
           </button>
         )}
       </header>
@@ -396,7 +400,7 @@ export default function StudioPage() {
             }}
             onPrepare={(file,description) => {
               if (receipt || mint.pending) {
-                push('Terminez la création NFT en cours avant de changer de fichier.', 'err')
+                push(c('studioArtworkChangePending'), 'err')
                 return
               }
               showArtwork()
