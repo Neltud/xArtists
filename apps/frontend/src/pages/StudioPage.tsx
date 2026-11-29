@@ -37,6 +37,7 @@ export default function StudioPage() {
   const locale = xaUsePhraseLocale()
   const c=useCopy()
   const advancedRef=useRef<HTMLDetailsElement>(null)
+  const visualRef=useRef<HTMLDetailsElement>(null)
   const stepHeadingRef = useRef<HTMLHeadingElement>(null)
   useEffect(()=>{
     const reveal=()=>{if(/^#xa-studio-(collections|turntable)$/.test(window.location.hash))advancedRef.current?.setAttribute('open','')}
@@ -193,6 +194,14 @@ export default function StudioPage() {
     <div className="xa-creator-studio xa-creator-studio-v2">
       <header className="xa-studio-intro">
         <h1 className="section-title display">{xaRender(sculptureMode ? 'Créer le NFT de ma sculpture' : 'Créer mon NFT')}</h1>
+        {!receipt && !mint.pending && (
+          <button type="button" className="btn-secondary w-full" onClick={() => {
+            const panel = visualRef.current
+            if (panel) { panel.open = true; panel.scrollIntoView({block:'start'}) }
+          }} data-testid="studio-open-art">
+            {xaRender('Créer une œuvre dans l’atelier')}
+          </button>
+        )}
       </header>
       <section id="xa-studio-mint" className="card xa-studio-workflow xa-studio-mint">
         <div hidden={Boolean(receipt)}>
@@ -378,7 +387,7 @@ export default function StudioPage() {
             <p className="xa-studio-note">{xaRender('Conditions et durée de conservation à confirmer. Création Solana indisponible.')}</p>
           </div>
         </details>
-        <details className="xa-studio-visual-options xa-studio-disclosure">
+        <details className="xa-studio-visual-options xa-studio-disclosure" ref={visualRef}>
           <summary>{xaRender('Atelier visuel')}</summary>
           <StudioVisualWorkspace title={nftName} onTitle={setNftName}
             onAdvanced={() => {
@@ -386,6 +395,10 @@ export default function StudioPage() {
               document.getElementById('xa-studio-mint')?.scrollIntoView({block:'start'})
             }}
             onPrepare={(file,description) => {
+              if (receipt || mint.pending) {
+                push('Terminez la création NFT en cours avant de changer de fichier.', 'err')
+                return
+              }
               showArtwork()
               setManualMediaUri('')
               setMediaSelection({file, description})
