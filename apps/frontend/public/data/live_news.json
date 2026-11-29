@@ -1,42 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-29T11:33:15.295Z",
+  "updatedAt": "2026-11-29T19:58:02.775Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1795951994760",
-      "timestamp": "11:33",
+      "id": "egld-1795982282264",
+      "timestamp": "19:58",
       "source": "EGLD",
-      "title": "Cotation publique · $2.14 (API MultiversX economics)",
+      "title": "Cotation publique · $2.22 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1795948680000",
+      "id": "rss-CoinTelegraph-0-1795958520000",
+      "timestamp": "13:22",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1795958280000",
+      "timestamp": "13:18",
+      "source": "CoinTelegraph",
+      "title": "Crypto ATM kiosks face potential January deadline in Massachusetts: Report",
+      "link": "https://cointelegraph.com/news/crypto-atm-kiosks-face-potential-january-deadline-in-massachusetts?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1795951800000",
+      "timestamp": "11:30",
+      "source": "CoinTelegraph",
+      "title": "AI agents can already move money — who is accountable when they get it wrong?",
+      "link": "https://cointelegraph.com/opinion/ai-agents-can-already-move-money-who-is-accountable-when-they-get-it-wrong?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1795948680000",
       "timestamp": "10:38",
       "source": "CoinTelegraph",
       "title": "Pots Money IBS exploit drains $5.71M in USDT on BNB Chain",
       "link": "https://cointelegraph.com/news/pots-money-ibs-exploit-drains-571m-in-usdt-on-bnb-chain?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1795938900000",
+      "id": "rss-CoinTelegraph-4-1795938900000",
       "timestamp": "07:55",
       "source": "CoinTelegraph",
       "title": "Musk says Google is interested in renting more computing capacity from SpaceX",
       "link": "https://cointelegraph.com/news/musk-says-google-is-interested-in-renting-more-computing-capacity-from-spacex?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1795874100000",
-      "timestamp": "13:55",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1795872480000",
+      "id": "rss-CoinTelegraph-5-1795872480000",
       "timestamp": "13:28",
       "source": "CoinTelegraph",
       "title": "Justin Sun calls for Trump family-linked WLFI token to be delisted",
       "link": "https://cointelegraph.com/news/justin-sun-calls-for-trump-family-linked-wlfi-token-to-be-delisted?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1795976825000",
+      "timestamp": "18:27",
+      "source": "CoinDesk",
+      "title": "Top cryptographers form review group as rumors swirl over AI breakthroughs in encryption",
+      "link": "https://www.coindesk.com/tech/2026/11/29/top-cryptographers-form-review-group-as-rumors-swirl-over-ai-breakthroughs-in-encryption"
+    },
+    {
+      "id": "rss-CoinDesk-1-1795956237000",
+      "timestamp": "12:43",
+      "source": "CoinDesk",
+      "title": "Binance founder CZ blasts ‘outrageously false’ Netflix FTX show ‘The Altruists’",
+      "link": "https://www.coindesk.com/business/2026/11/29/former-binance-boss-cz-blasts-outrageously-false-netflix-ftx-show-the-altruists"
+    },
+    {
+      "id": "rss-CoinDesk-2-1795892771000",
+      "timestamp": "19:06",
+      "source": "CoinDesk",
+      "title": "Latvia's central bank pushes back on bitcoin reserve plans, takes cautious line on tokenization",
+      "link": "https://www.coindesk.com/business/2026/11/28/latvia-s-central-bank-pushes-back-on-bitcoin-reserve-plans-takes-cautious-line-on-tokenization"
+    },
+    {
+      "id": "rss-CoinDesk-3-1795881714000",
+      "timestamp": "16:01",
+      "source": "CoinDesk",
+      "title": "Tether adds $10 million in Bitdeer stock after holding through an 87% drop",
+      "link": "https://www.coindesk.com/business/2026/11/28/tether-adds-usd10-million-in-bitdeer-stock-after-holding-through-an-87-drop"
+    },
+    {
+      "id": "egld-1795951994760",
+      "timestamp": "11:33",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.14 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-4-1795861860000",
@@ -51,20 +100,6 @@
       "source": "CoinTelegraph",
       "title": "Binance plans Asia hub in Bhutan, receives preliminary approval",
       "link": "https://cointelegraph.com/news/binance-receives-in-principle-approval-plans-asia-hub-in-bhutan?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1795892771000",
-      "timestamp": "19:06",
-      "source": "CoinDesk",
-      "title": "Latvia's central bank pushes back on bitcoin reserve plans, takes cautious line on tokenization",
-      "link": "https://www.coindesk.com/business/2026/11/28/latvia-s-central-bank-pushes-back-on-bitcoin-reserve-plans-takes-cautious-line-on-tokenization"
-    },
-    {
-      "id": "rss-CoinDesk-1-1795881714000",
-      "timestamp": "16:01",
-      "source": "CoinDesk",
-      "title": "Tether adds $10 million in Bitdeer stock after holding through an 87% drop",
-      "link": "https://www.coindesk.com/business/2026/11/28/tether-adds-usd10-million-in-bitdeer-stock-after-holding-through-an-87-drop"
     },
     {
       "id": "rss-CoinDesk-2-1795874400000",
@@ -106,13 +141,6 @@
       "timestamp": "19:34",
       "source": "EGLD",
       "title": "Cotation publique · $2.20 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "egld-1795865022694",
-      "timestamp": "11:23",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.22 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
@@ -170,34 +198,6 @@
       "source": "CoinTelegraph",
       "title": "What was Coinbase worth while Nasdaq was closed?",
       "link": "https://cointelegraph.com/news/what-was-coinbase-worth-while-nasdaq-was-closed?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-3-1795779277000",
-      "timestamp": "11:34",
-      "source": "CoinDesk",
-      "title": "Live updates: Bitcoin's Thanksgiving gains prove fleeting",
-      "link": "https://www.coindesk.com/tech/2026/11/27/live-news-bitcoin-rebounds-above-usd61-000-as-ai-stocks-lead-premarket-gains"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1795787040000",
-      "timestamp": "13:44",
-      "source": "CoinTelegraph",
-      "title": "Binance to launch tokenized IPO program after regulatory approval: Yi He",
-      "link": "https://cointelegraph.com/news/binance-ipo-program-regulatory-approval-yi-he?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1795783194000",
-      "timestamp": "12:39",
-      "source": "CoinTelegraph",
-      "title": "Brazil’s stock exchange pushes stablecoin launch back to 2027",
-      "link": "https://cointelegraph.com/news/brazil-b3-stablecoin-tokenization-launch-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1795782000000",
-      "timestamp": "12:20",
-      "source": "CoinTelegraph",
-      "title": "Austria-supervised crypto firms report 20.4B euros in H1 trading volume",
-      "link": "https://cointelegraph.com/news/austria-supervised-crypto-firms-report-204b-h1-volume?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
