@@ -44,6 +44,7 @@ function validatePlan(actor,plan){
  const digest=createHash('sha256').update(JSON.stringify([actor,plan.collection,plan.root,royalties,rows])).digest('hex')
  return {rows,royalties,digest}
 }
+const requireRevision=revision=>requireThat(Number.isSafeInteger(revision)&&revision>=0,'factory_revision_required')
 const summary=row=>({id:row.id,wallet:row.wallet,collection:row.collection,archiveRoot:row.archive_root,
  quantity:row.quantity,royaltiesBps:row.royalties_bps,revision:row.revision,nextEdition:row.next_edition,
  transactionConfirmed:row.next_edition-1,signingEnabled:false})
@@ -107,6 +108,7 @@ export function createFactoryJournalStore(pool,{request=fetch}={}){
    })
   },
   async reserve(actor,id,revision){
+   requireRevision(revision)
    return transaction(pool,async c=>{
     const row=await lot(c,actor,id,revision)
     requireThat(row.next_edition<=row.quantity,'factory_lot_complete',409)
@@ -118,6 +120,7 @@ export function createFactoryJournalStore(pool,{request=fetch}={}){
    })
   },
   async attach(actor,id,revision,hash){
+   requireRevision(revision)
    requireThat(typeof hash==='string'&&HASH.test(hash),'factory_invalid_hash')
    return transaction(pool,async c=>{
     const row=await lot(c,actor,id,revision),a=await pending(c,row)
@@ -130,6 +133,7 @@ export function createFactoryJournalStore(pool,{request=fetch}={}){
    })
   },
   async reconcile(actor,id,revision){
+   requireRevision(revision)
    const snapshot=await transaction(pool,async c=>{
     const row=await lot(c,actor,id,revision),a=await pending(c,row)
     requireThat(a?.tx_hash,'factory_hash_required',409)
