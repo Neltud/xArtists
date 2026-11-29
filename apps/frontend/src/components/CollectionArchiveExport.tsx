@@ -34,6 +34,7 @@ export default function CollectionArchiveExport({ art, rightsDeclared }: {
   const [previewIndex, setPreviewIndex] = useState(0)
   const [previewUrl, setPreviewUrl] = useState('')
   const generation = useRef<AbortController|null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
   const generatedFiles = generated && generated.art === art && rightsDeclared ? generated.files : null
   const files = generatedFiles ?? importedFiles
   const canRender = art?.mode === 'template' && art.creatorType === 'human_artist' && rightsDeclared && art.editions.every(row => row.xartists.rights_confirmed_by_creator)
@@ -83,6 +84,7 @@ export default function CollectionArchiveExport({ art, rightsDeclared }: {
     setGenerated(null)
     setResult(null)
     setImportedFiles([])
+    if (fileInput.current) fileInput.current.value = ''
     setRenderError(false)
     setRendered(0)
     try {
@@ -132,7 +134,7 @@ export default function CollectionArchiveExport({ art, rightsDeclared }: {
     <h2 id="collection-archive-heading" className="text-xl font-semibold">{c('factoryArchiveHeading')}</h2>
     <label className="block space-y-2 text-sm">
       <span>{c('factoryArchiveFiles')}</span>
-      <input type="file" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+      <input ref={fileInput} type="file" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
         className="block w-full min-w-0 min-h-[44px] rounded-xl border border-[color:var(--xa-border)] p-3"
         aria-describedby="collection-archive-limits"
         disabled={rendered !== null || completed !== null}
