@@ -3,11 +3,16 @@ import assert from 'node:assert/strict'
 import { CID } from 'multiformats/cid'
 import { sha256 } from 'multiformats/hashes/sha2'
 import * as cbor from '@ipld/dag-cbor'
+import { importBytes } from 'ipfs-unixfs-importer'
+import { fixedSize } from 'ipfs-unixfs-importer/chunker'
 import { createHash } from 'node:crypto'
 import { verifyPublicCollection } from '../scripts/lib/verify-public-collection.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
-const raw = async bytes => CID.createV1(0x55, await sha256.digest(bytes))
+const raw = async bytes => (await importBytes(bytes,{put:async key=>key},{
+  chunker:fixedSize({chunkSize:256*1024}),cidVersion:1,rawLeaves:true,
+  reduceSingleLeafToSelf:false,blockWriteConcurrency:1,
+})).cid
 async function fixture() {
   const image = Buffer.from('example test bytes')
   const imageCid = await raw(image)
@@ -70,4 +75,15 @@ test('unsafe origins and malformed manifest refuse any request',async()=>{
     await assert.rejects(verifyPublicCollection(manifest,origin,{request}),/HTTPS gateway/)
   await assert.rejects(verifyPublicCollection({...manifest,rights_declared:false},gateway,{request}),/manifest/)
   assert.equal(calls.length,0)
+})
+
+test('forged manifest hashes cannot substitute content behind a linked CID',async()=>{
+  const {manifest,request,blocks,imageCid,metaCid}=await fixture()
+  const image=Buffer.alloc(manifest.editions[0].image_bytes)
+  const meta=Buffer.from(JSON.stringify({name:'Edition 1',image:manifest.editions[0].image_uri,properties:{edition:1,image_sha256:sha(image)}}))
+  blocks.set(String(imageCid),image);blocks.set(String(metaCid),meta)
+  manifest.editions[0].image_sha256=sha(image);manifest.editions[0].metadata_sha256=sha(meta)
+  const result=await verifyPublicCollection(manifest,gateway,{request})
+  assert.equal(result.public_read_verified,false)
+  assert.match(result.failures[0].error,/CID mismatch/)
 })
