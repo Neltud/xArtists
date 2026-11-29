@@ -1,56 +1,56 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-29T01:52:29.284Z",
+  "updatedAt": "2026-11-29T11:33:15.295Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1795917148831",
-      "timestamp": "01:52",
+      "id": "egld-1795951994760",
+      "timestamp": "11:33",
       "source": "EGLD",
-      "title": "Cotation publique · $2.19 (API MultiversX economics)",
+      "title": "Cotation publique · $2.14 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1795874100000",
+      "id": "rss-CoinTelegraph-0-1795948680000",
+      "timestamp": "10:38",
+      "source": "CoinTelegraph",
+      "title": "Pots Money IBS exploit drains $5.71M in USDT on BNB Chain",
+      "link": "https://cointelegraph.com/news/pots-money-ibs-exploit-drains-571m-in-usdt-on-bnb-chain?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1795938900000",
+      "timestamp": "07:55",
+      "source": "CoinTelegraph",
+      "title": "Musk says Google is interested in renting more computing capacity from SpaceX",
+      "link": "https://cointelegraph.com/news/musk-says-google-is-interested-in-renting-more-computing-capacity-from-spacex?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1795874100000",
       "timestamp": "13:55",
       "source": "CoinTelegraph",
       "title": "Here’s what happened in crypto today",
       "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1795872480000",
+      "id": "rss-CoinTelegraph-3-1795872480000",
       "timestamp": "13:28",
       "source": "CoinTelegraph",
       "title": "Justin Sun calls for Trump family-linked WLFI token to be delisted",
       "link": "https://cointelegraph.com/news/justin-sun-calls-for-trump-family-linked-wlfi-token-to-be-delisted?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1795861860000",
+      "id": "rss-CoinTelegraph-4-1795861860000",
       "timestamp": "10:31",
       "source": "CoinTelegraph",
       "title": "ASEAN+3 agrees on initiative to explore crypto payments cooperation",
       "link": "https://cointelegraph.com/news/asean3-agrees-on-initiative-to-explore-crypto-payments-cooperation?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-3-1795851780000",
+      "id": "rss-CoinTelegraph-5-1795851780000",
       "timestamp": "07:43",
       "source": "CoinTelegraph",
       "title": "Binance plans Asia hub in Bhutan, receives preliminary approval",
       "link": "https://cointelegraph.com/news/binance-receives-in-principle-approval-plans-asia-hub-in-bhutan?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1795814129000",
-      "timestamp": "21:15",
-      "source": "CoinTelegraph",
-      "title": "Franklin Templeton makes room for HYPE in crypto index ETF",
-      "link": "https://cointelegraph.com/news/franklin-templeton-hype-crypto-index-etf?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1795807380000",
-      "timestamp": "19:23",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin whales pile into BTC despite shrinking profit cushion",
-      "link": "https://cointelegraph.com/markets/bitcoin-whales-pile-btc-despite-shrinking-profit-cushion?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinDesk-0-1795892771000",
@@ -79,6 +79,27 @@
       "source": "CoinDesk",
       "title": "Bitcoin not delivering: The bear market has digital asset veteran questioning BTC's value",
       "link": "https://www.coindesk.com/markets/2026/11/28/bitcoin-not-delivering-the-bear-market-has-digital-asset-veteran-questioning-btc-s-value"
+    },
+    {
+      "id": "egld-1795917148831",
+      "timestamp": "01:52",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.19 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1795814129000",
+      "timestamp": "21:15",
+      "source": "CoinTelegraph",
+      "title": "Franklin Templeton makes room for HYPE in crypto index ETF",
+      "link": "https://cointelegraph.com/news/franklin-templeton-hype-crypto-index-etf?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1795807380000",
+      "timestamp": "19:23",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin whales pile into BTC despite shrinking profit cushion",
+      "link": "https://cointelegraph.com/markets/bitcoin-whales-pile-btc-despite-shrinking-profit-cushion?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "egld-1795894496767",
@@ -177,27 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Austria-supervised crypto firms report 20.4B euros in H1 trading volume",
       "link": "https://cointelegraph.com/news/austria-supervised-crypto-firms-report-204b-h1-volume?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1795778068000",
-      "timestamp": "11:14",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin supply metric hits 11-year low as new ‘capitulation’ signal arrives",
-      "link": "https://cointelegraph.com/markets/bitcoin-supply-metric-new-capitulation-signal?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-3-1795779277000",
-      "timestamp": "11:34",
-      "source": "CoinDesk",
-      "title": "Live updates: Bitcoin drops below $60,000 as Nasdaq 100 gives up most of its early gains",
-      "link": "https://www.coindesk.com/tech/2026/11/27/live-news-bitcoin-rebounds-above-usd61-000-as-ai-stocks-lead-premarket-gains"
-    },
-    {
-      "id": "egld-1795750506045",
-      "timestamp": "03:35",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.37 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
     }
   ]
 }
