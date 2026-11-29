@@ -19,7 +19,7 @@ async function hash(bytes){
   return hex(await globalThis.crypto.subtle.digest('SHA-256',bytes))
 }
 
-function verifiedHeader(mime,bytes){
+export function verifiedHeader(mime,bytes){
   if(mime==='image/png')
     return bytes.length>=8&&[137,80,78,71,13,10,26,10].every((b,i)=>bytes[i]===b)
   if(mime==='image/jpeg')

@@ -1296,6 +1296,46 @@ test('xOrus mainnet readout presents a recent receipt then clears it on a failed
 })
 
 
+test('NFT Factory downloads a real collection and its manifest without writes', async ({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  const writes:string[]=[]
+  page.on('request',request=>{
+    if(request.method()==='POST' && /\/v1\/studio\/media\/|\/transactions(?:\/|\?|$)/.test(request.url()))
+      writes.push(request.url())
+  })
+  await visit(page,'/create/nft-factory/?lang=fr')
+  await page.getByLabel('Nombre de NFT (1–100)').fill('2')
+  await page.getByRole('button',{name:'Continuer : vérifier mon œuvre'}).click()
+  const rights=page.getByRole('checkbox',{name:/Je confirme disposer des droits/})
+  const exporter=page.getByTestId('collection-archive')
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0foAAAAASUVORK5CYII=', 'base64')
+  await exporter.getByLabel('Images de la collection').setInputFiles([
+    {name:'02.png',mimeType:'image/png',buffer:png}, {name:'01.png',mimeType:'image/png',buffer:png},
+  ])
+  const build=exporter.getByRole('button',{name:'Préparer l’archive IPFS', exact:true})
+  await expect(build).toBeDisabled()
+  await rights.check()
+  await build.click()
+  const [archive]=await Promise.all([
+    page.waitForEvent('download'),
+    exporter.getByRole('button',{name:'Télécharger l’archive IPFS',exact:true}).click(),
+  ])
+  expect(archive.suggestedFilename()).toBe('xartists-collection.car')
+  expect(readFileSync(await archive.path()).length).toBeGreaterThan(500)
+  const [manifest]=await Promise.all([
+    page.waitForEvent('download'),
+    exporter.getByRole('button',{name:'Télécharger le manifeste',exact:true}).click(),
+  ])
+  const result=JSON.parse(readFileSync(await manifest.path(),'utf8'))
+  expect(result.ipfs_pinned).toBe(false)
+  expect(result.archive_root).toMatch(/^bafyrei/)
+  expect(result.editions.map((row:{source_name:string})=>row.source_name)).toEqual(['01.png','02.png'])
+  expect(result.editions[0].metadata_uri).toMatch(/^ipfs:\/\/bafy/)
+  await rights.uncheck()
+  await expect(exporter.getByRole('button',{name:'Télécharger l’archive IPFS'})).toHaveCount(0)
+  expect(writes).toEqual([])
+})
+
 test('Studio creates a real local PNG and hands it to NFT preparation without writes', async ({page})=>{
  await page.setViewportSize({width:390,height:844})
  const writes:string[]=[]

@@ -38,6 +38,7 @@ export type LocalCreatorEvidence = {
   creatorHandoff: ReviewPacket
   trailerHandoff: ReviewPacket
 }
+export function verifiedHeader(mime: string, bytes: Uint8Array): boolean
 export function prepareLocalCreatorEvidence(input: {
   file: File
   art: ArtCollectionDraft

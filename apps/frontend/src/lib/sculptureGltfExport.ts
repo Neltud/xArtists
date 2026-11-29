@@ -3,7 +3,9 @@
  * Utilise THREE.GLTFExporter (addon three).
  */
 import * as THREE from 'three'
+import { downloadBlob } from './downloadBlob'
 
+export { downloadBlob } from './downloadBlob'
 export async function exportGroupToGlb(group: THREE.Object3D, fileName = 'sculpture.glb'): Promise<Blob | null> {
   try {
     const mod = await import('three/examples/jsm/exporters/GLTFExporter.js')
@@ -29,15 +31,6 @@ export async function exportGroupToGlb(group: THREE.Object3D, fileName = 'sculpt
   } catch {
     return null
   }
-}
-
-export function downloadBlob(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = fileName
-  a.click()
-  URL.revokeObjectURL(url)
 }
 
 /** Exporte le groupe sculpture le plus proche du point (si userData.isPhotoSculpture) */

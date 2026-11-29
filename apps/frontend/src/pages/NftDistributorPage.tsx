@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../experience/nft-factory-wizard.css'
 import CreatorEvidenceHandoff from '../components/CreatorEvidenceHandoff'
+import CollectionArchiveExport from '../components/CollectionArchiveExport'
 import { useWallet } from '../context/WalletContext'
 import { ART_TEMPLATES, prepareArtCollection } from '../lib/artCollectionPaper.mjs'
 import type { ArtCollectionDraft, ArtPlanInput, CreatorType } from '../lib/artCollectionPaper.mjs'
@@ -400,7 +401,7 @@ export default function NftDistributorPage() {
     {factoryStep === 'verify' && <section className="space-y-5" aria-labelledby="factory-verify-heading">
       <div className="space-y-1">
         <h2 id="factory-verify-heading" className="text-2xl font-semibold">2. Vérifiez votre œuvre</h2>
-        <p className="text-sm text-[color:var(--xa-muted)]">Choisissez un vrai fichier et déclarez vos droits. Le contrôle du fichier reste sur votre appareil.</p>
+        <p className="text-sm text-[color:var(--xa-muted)]">Déclarez vos droits, puis associez une image à chaque édition.</p>
       </div>
       <div className="card space-y-2">
         <h3 className="text-lg font-semibold">Déclaration des droits</h3>
@@ -410,6 +411,7 @@ export default function NftDistributorPage() {
           Je confirme disposer des droits nécessaires sur les instructions, images, calques et références que je fournirai. Cette déclaration ne remplace pas une vérification Art-ID.
         </label>
       </div>
+    <CollectionArchiveExport art={art} rightsDeclared={rightsConfirmed}/>
     <CreatorEvidenceHandoff art={art} edition={edition} brief={brief} rightsDeclared={rightsConfirmed}/>
     <div className="flex flex-wrap gap-3">
       <button type="button" className="btn-secondary min-h-[44px]" onClick={() => setFactoryStep('create')}>Retour à ma collection</button>
