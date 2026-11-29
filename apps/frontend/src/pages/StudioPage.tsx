@@ -480,7 +480,7 @@ export default function StudioPage() {
           {xaRender('Émission de collection : coût unique de')}{' '}
           <strong>{formatCollectionIssueCost(locale)}</strong>
           {'. '}
-          {xaRender('Ce montant est distinct des frais réseau variables, indiqués dans le wallet avant signature. Cette page ne lance ni paiement, ni upload, ni mint.')}
+          {xaRender('Les frais réseau variables s’ajoutent au montant. Vérifiez le total dans votre wallet avant de signer.')}
         </p>
         <div className="flex flex-wrap gap-2">
           <button
