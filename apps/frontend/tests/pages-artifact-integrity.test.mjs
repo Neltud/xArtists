@@ -9,7 +9,7 @@ import { verifyPagesArtifact } from '../scripts/verify-pages-artifact.mjs'
 
 const SHA = 'a'.repeat(40)
 const VERSION = '0.129.1'
-const ROUTES = ['/', '/auction', '/marketplace', '/tro/sale', '/finance/tro/sale', '/offres', '/offers']
+const ROUTES = ['/', '/auction', '/marketplace', '/tro/sale', '/finance/tro/sale', '/offres', '/offers', '/create/studio', '/create/nft-factory']
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'xartists-pages-integrity-'))
@@ -42,7 +42,7 @@ function fixture(t) {
 test('valid artifact checks core route aliases and lazy JS, CSS and image dependencies', t => {
   const f = fixture(t)
   assert.deepEqual(f.verify(), { source_sha: SHA, release_version: VERSION,
-    routes_checked: 7, assets_checked: 5, lazy_modules_checked: 1 })
+    routes_checked: 9, assets_checked: 5, lazy_modules_checked: 1 })
 })
 
 test('a missing lazy stylesheet is rejected even when root HTML still works', t => {
@@ -114,4 +114,22 @@ test('Marketplace CSS is eager in entry styles and never a lazy route stylesheet
   assert.equal(f.verify().routes_checked, ROUTES.length)
   f.write('assets/main.css', 'missing required marketplace styles')
   assert.throws(() => f.verify(), /Marketplace hero contrast styles must exist in entry CSS/)
+})
+
+
+test('Factory wizard CSS must travel with the entry, not a lazy route asset', t => {
+  const f = fixture(t)
+  f.manifest['index.html'].css = ['assets/main.css']
+  f.manifest['index.html'].dynamicImports.push('src/pages/NftDistributorPage.tsx')
+  f.manifest['src/pages/NftDistributorPage.tsx'] = {file:'assets/factory.js',isDynamicEntry:true,css:['assets/factory.css']}
+  f.write('assets/main.css','.xa-nft-wizard .xa-factory-step{color:var(--xa-text)}')
+  f.write('assets/factory.js','factory fixture')
+  f.write('assets/factory.css','fixture')
+  f.write('.vite/manifest.json',f.manifest)
+  assert.throws(()=>f.verify(),/NFT Factory critical CSS must be eagerly bundled/)
+  f.manifest['src/pages/NftDistributorPage.tsx'].css=[]
+  f.write('.vite/manifest.json',f.manifest)
+  assert.equal(f.verify().routes_checked,ROUTES.length)
+  f.write('assets/main.css','missing wizard CSS')
+  assert.throws(()=>f.verify(),/NFT Factory wizard styles must exist in entry CSS/)
 })

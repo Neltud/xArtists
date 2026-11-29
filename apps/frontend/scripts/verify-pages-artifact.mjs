@@ -4,7 +4,7 @@ import { resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const BASE = '/'
-const REQUIRED_ROUTES = ['/', '/marketplace', '/auction', '/tro/sale', '/finance/tro/sale', '/offres', '/offers']
+const REQUIRED_ROUTES = ['/', '/marketplace', '/auction', '/tro/sale', '/finance/tro/sale', '/offres', '/offers', '/create/studio', '/create/nft-factory']
 
 /** Verify the final upload directory, including Vite's lazy JS/CSS dependency graph. */
 export function verifyPagesArtifact({ directory, expectedSha, releaseVersion }) {
@@ -70,6 +70,16 @@ export function verifyPagesArtifact({ directory, expectedSha, releaseVersion }) 
     assert((entry.css || []).some(name =>
       readFileSync(file(name), 'utf8').includes('.xa-marketplace-hero')),
       'Marketplace hero contrast styles must exist in entry CSS')
+  }
+
+  // Factory uses the same eager-style contract as Marketplace.
+  const factory = manifest['src/pages/NftDistributorPage.tsx']
+  if (factory?.isDynamicEntry) {
+    assert.equal((factory.css || []).length, 0,
+      'NFT Factory critical CSS must be eagerly bundled')
+    assert((entry.css || []).some(name =>
+      readFileSync(file(name), 'utf8').includes('.xa-nft-wizard .xa-factory-step')),
+      'NFT Factory wizard styles must exist in entry CSS')
   }
 
   for (const route of release.routes) {

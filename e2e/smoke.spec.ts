@@ -8,7 +8,7 @@ async function visitPublished(page: Page, path: string) {
   expect(response, `No HTTP response for ${path}`).not.toBeNull();
   expect(response!.status(), `Direct published route ${path} must return HTTP 200`).toBe(200);
   await expect(page.locator('#root')).toBeVisible();
-  await expect(page.getByText('Page unavailable', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /Page unavailable/i })).toHaveCount(0);
 }
 
 test.describe('xArtists published Pages — no wallet or transactions', () => {
@@ -35,6 +35,23 @@ test.describe('xArtists published Pages — no wallet or transactions', () => {
       }
     });
   }
+
+  test('published NFT Factory loads all three creator steps without lazy CSS failure', async ({ page }) => {
+    await visitPublished(page, '/create/nft-factory/?lang=fr');
+    const steps = page.getByRole('navigation', { name: 'Étapes de création NFT' });
+    await expect(steps.getByRole('button', { name: /1\. Créer/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '1. Imaginez votre collection' })).toBeVisible();
+    await steps.getByRole('button', { name: /2\. Vérifier/ }).click();
+    await expect(page.getByRole('heading', { name: '2. Vérifiez votre œuvre' })).toBeVisible();
+    await steps.getByRole('button', { name: /3\. Publier/ }).click();
+    await expect(page.getByRole('heading', { name: '3. Préparez votre publication' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Page unavailable/i })).toHaveCount(0);
+  });
+
+  test('published Creator Studio loads the creation workflow', async ({ page }) => {
+    await visitPublished(page, '/create/studio/?lang=fr');
+    await expect(page.locator('#xa-studio-mint')).toBeVisible();
+  });
 
   test('published marketplace loads without presuming any static Drive media is an NFT', async ({ page }) => {
     await visitPublished(page, '/marketplace/?lang=fr');
