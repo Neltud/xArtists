@@ -21,6 +21,7 @@ import MainnetJourney from '../components/MainnetJourney'
 import MyOwnedNftsPanel from '../components/MyOwnedNftsPanel'
 import {useMarketplaceReadiness} from '../hooks/useMarketplaceReadiness'
 import {useCopy} from '../experience/state'
+import type {VerifiedMarketplaceQuote} from '../lib/verifiedMarketplaceBuy.mjs'
 
 type Shelf='art'|'rwa'|'packs'|'opensea'
 type Listing={
@@ -56,6 +57,7 @@ function MultiversxMarketplace(){
   const [params,setParams]=useSearchParams()
   const param=params.get('tab')
   const selected:Shelf=param==='rwa'||param==='packs'||param==='opensea'?param:'art'
+  const [verifiedQuotes,setVerifiedQuotes]=useState<VerifiedMarketplaceQuote[]>([])
   const [listings,setListings]=useState<Listing[]>([])
   const [loading,setLoading]=useState(false)
   const [sourceReady,setSourceReady]=useState(false)
@@ -144,7 +146,7 @@ function MultiversxMarketplace(){
 
 
 
-    {selected==='art'&&<FeaturedArtGallery><MarketplaceLiveShelf onList={openSeller}/><details className="xa-historical-sale" open={params.get('buy')==='2'||undefined}><summary>BlackArtPass · ASFT-a6273a-01 · reçu / receipt</summary><section className="xa-direct-nft-sale" aria-label="MultiversX mainnet NFT"><div className="xa-direct-nft-media"><img src="https://media.multiversx.com/nfts/asset/QmTHS7wWXdTrLWbJUNoZy3u88ENX3K9rLY71G2LaagUg6Q" alt="BlackArtPass" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/><h2>BlackArtPass</h2><a href="https://explorer.multiversx.com/nfts/ASFT-a6273a-01" target="_blank" rel="noopener noreferrer">ASFT-a6273a-01 ↗</a></div><MarketplaceVerifiedBuy onQuoteStatus={setVerifiedSaleStatus}/></section></details></FeaturedArtGallery>}
+    {selected==='art'&&<FeaturedArtGallery><MarketplaceLiveShelf onList={openSeller} onQuotes={setVerifiedQuotes}/><details className="xa-historical-sale" open={params.get('buy')==='2'||undefined}><summary>BlackArtPass · ASFT-a6273a-01 · reçu / receipt</summary><section className="xa-direct-nft-sale" aria-label="MultiversX mainnet NFT"><div className="xa-direct-nft-media"><img src="https://media.multiversx.com/nfts/asset/QmTHS7wWXdTrLWbJUNoZy3u88ENX3K9rLY71G2LaagUg6Q" alt="BlackArtPass" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/><h2>BlackArtPass</h2><a href="https://explorer.multiversx.com/nfts/ASFT-a6273a-01" target="_blank" rel="noopener noreferrer">ASFT-a6273a-01 ↗</a></div><MarketplaceVerifiedBuy onQuoteStatus={setVerifiedSaleStatus}/></section></details></FeaturedArtGallery>}
 
     <section className="xa-marketplace-categories" id="xa-market-categories" aria-labelledby="xa-market-categories-title">
       <div className="xa-marketplace-categories__heading">
@@ -165,7 +167,7 @@ function MultiversxMarketplace(){
     {selected==='art'&&<details className="xa-market-depth" ref={marketDepthRef}>
       <summary><strong>{c('simpleMarketAll')}</strong><small>{c('simpleMarketAllDesc')}</small></summary>
       <div className="xa-market-depth-content"><MarketplaceDiscoveryGrid
-      listings={items} sourceReady={sourceReady} loading={loading} query={query} sort={sort} verifiedSaleStatus={verifiedSaleStatus}
+      verifiedQuotes={verifiedQuotes} listings={items} sourceReady={sourceReady} loading={loading} query={query} sort={sort} verifiedSaleStatus={verifiedSaleStatus}
       onQuery={setQuery} onSort={setSort} onRefresh={()=>void refresh()}
     />
 
