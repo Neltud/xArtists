@@ -43,7 +43,7 @@ export const auditFr: Dict = {
   'defi.troUtility':
     '$TRO sert au staking, à la liquidité et au pouvoir de vote DAO. Verrouiller des SFT renforce le poids de gouvernance.',
 
-  'cert.kicker': 'Phygital · Papier',
+  'cert.kicker': 'Œuvre physique et NFT · Préparation',
   'cert.title': 'Certification NFT physique',
   'cert.lead':
     'CoA (authenticité) et CoP (propriété) — photo HD native (≥\u00a02\u00a0Mo · 8\u00a0MP). Mint on-chain après GO_LIVE.',
@@ -114,7 +114,7 @@ export const auditEn: Dict = {
   'defi.troUtility':
     '$TRO is used for staking, liquidity, and DAO voting power. Locking SFTs increases governance weight.',
 
-  'cert.kicker': 'Phygital · Paper',
+  'cert.kicker': 'Physical artwork and NFT · Preparation',
   'cert.title': 'Physical NFT certification',
   'cert.lead':
     'CoA (authenticity) & CoP (ownership) — native HD photo (≥ 2 MB · 8 MP). On-chain mint after GO_LIVE.',
