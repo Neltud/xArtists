@@ -11,7 +11,7 @@ const fail=(code,statusCode=400)=>Object.assign(new Error(code),{statusCode})
 const config=env=>studioMediaConfig(env)
 export function targetReady(env){
  return env.NEON_BRANCH_ID===BRANCH&&env.XARTISTS_STUDIO_PROJECT_CONFIRMED===TARGET
-  &&env.STUDIO_FREE_PILOT==='1'&&env.STUDIO_IPFS_PROVIDER==='pinata'
+  &&env.STUDIO_FREE_PILOT==='1'&&['pinata','filebase'].includes(env.STUDIO_IPFS_PROVIDER)
   &&env.STUDIO_GLB_UPLOAD_ENABLED!=='1'&&env.PGSSL!=='0'
   &&typeof env.ACCESS_JWT_SECRET==='string'&&env.ACCESS_JWT_SECRET.length>=32
 }
@@ -54,7 +54,7 @@ export function createStudioHandler({env=process.env,store=null,preflight=checkS
   if((request.method==='GET'||request.method==='HEAD')&&path==='/health')return out({ok:true,service:'xartists-studio-neon',source_sha:sourceSha,studio_upload_enabled:await readiness(),mint_requires_artist_signature:true,commerce_enabled:false},200)
   if((request.method==='GET'||request.method==='HEAD')&&path==='/v1/studio/media/config'){
    const enabled=await readiness()
-   return out({ok:true,enabled,provider:enabled?'pinata_ipfs':'disabled',modelEnabled:false,maxImageMiB:2,maxVideoMiB:0,maxAudioMiB:0,maxModelMiB:0,pilot_images_only:true,mint_requires_artist_signature:true},200)
+   return out({ok:true,enabled,provider:enabled?config(env).provider:'disabled',modelEnabled:false,maxImageMiB:2,maxVideoMiB:0,maxAudioMiB:0,maxModelMiB:0,pilot_images_only:true,mint_requires_artist_signature:true},200)
   }
   if(!['/v1/studio/media/challenge','/v1/studio/media/session','/v1/studio/media/upload','/v1/studio/media/metadata'].includes(path))return out({ok:false,error:'route_not_available'},404)
   if(request.method!=='POST')return out({ok:false,error:'method_not_allowed'},405)
