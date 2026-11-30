@@ -1344,6 +1344,9 @@ test('NFT Factory downloads a real collection and its manifest without writes', 
     await draft.getByLabel('Identifiant de collection MultiversX').fill('ATELIER-abcdef')
     await draft.getByRole('button',{name:'Préparer / retrouver le lot'}).click()
     await expect(draft).toContainText('2 transactions non signées préparées')
+    const walletStep=draft.getByTestId('factory-wallet-step')
+    await expect(walletStep.getByRole('button',{name:'Vérifier puis ouvrir xPortal'})).toBeDisabled()
+    await expect(walletStep.getByRole('checkbox')).toBeDisabled()
     return draft
   }
   const first=await openDraft()
