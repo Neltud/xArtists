@@ -11,7 +11,7 @@ export type EvidenceResult={
  readonly unsafeFlagReported:boolean;
  readonly rows:readonly EvidenceRow[]
 }
-export function interpretReleaseEvidence(input?:Record<string,unknown>):EvidenceResult
+export function interpretReleaseEvidence(input?:Record<string,unknown>,now?:number):EvidenceResult
 export function fetchPublicReleaseEvidence(opts?:{
  siteBase:string;apiBase:string;
  fetchImpl?:typeof fetch;signal?:AbortSignal

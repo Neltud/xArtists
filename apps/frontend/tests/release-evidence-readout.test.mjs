@@ -116,6 +116,10 @@ test('fetch uses only public fixed GET requests and refuses foreign API origins'
     'https://api.xartists.art/v1/commercial/catalog',
     'https://api.xartists.art/v1/ops/studio-store/status',
     'https://api.xartists.art/v1/xorus/analysis',
+    'https://br-sparkling-breeze-bh8gp2jl-studio.compute.c-10.eu-central-1.aws.neon.tech/health',
+    'https://br-sparkling-breeze-bh8gp2jl-studio.compute.c-10.eu-central-1.aws.neon.tech/v1/studio/media/config',
+    'https://br-steep-sun-bab7l93p-xorushub.compute.c-8.eu-central-1.aws.neon.tech/v1/xorus/network-status',
+    'https://xartists.art/data/daily/editions.json',
   ]
   const fetchImpl=async(url,init)=>{
     calls.push({url,init})
@@ -130,7 +134,7 @@ test('fetch uses only public fixed GET requests and refuses foreign API origins'
     siteBase:'https://xartists.art/',apiBase:'https://api.xartists.art/',
     fetchImpl,
   })
-  assert.equal(calls.length,6)
+  assert.equal(calls.length,10)
   assert.deepEqual(calls.map(x=>x.url),urls)
   assert.equal(result.matchingBuilds,true)
   assert.match(result.observedAt,/^\d{4}-\d{2}-\d{2}T/)
@@ -158,4 +162,26 @@ test('status page embeds evidence without public financial switch',()=>{
   assert.match(panel,/data-testid="public-release-evidence"/)
   assert.match(panel,/fetchPublicReleaseEvidence/)
   assert.doesNotMatch(panel,/sendTransactions|signAndSend|createCheckout|mintDispatch|placeTrade/)
+})
+
+test('independent service probes distinguish active code, uploads and editorial content',()=>{
+ const now=Date.parse('2026-11-30T20:30:00Z')
+ const studioHealth={ok:true,service:'xartists-studio-neon',source_sha:sha,studio_upload_enabled:false,mint_requires_artist_signature:true,commerce_enabled:false}
+ const studioConfig={ok:true,enabled:false,provider:'disabled',pilot_images_only:true,maxImageMiB:2,maxVideoMiB:0,maxAudioMiB:0,maxModelMiB:0,modelEnabled:false,mint_requires_artist_signature:true}
+ const network={ok:true,schema:'xorus_network_status/v1',mode:'read_only',execution_authorized:false,executable:false,signing_authorized:false,trading_enabled:false,payment_authorized:false,custody_enabled:false,independently_verified_market_signals:0,receipt_source_sha:sha,checked_at:'2026-11-30T20:15:00Z',agents:[{network:'multiversx',status:'observed',finalized_height:1,source_data_at:'2026-11-30T20:14:59Z'},{network:'solana',status:'unavailable'}]}
+ const input={site:base.site,studioHealth,studioConfig,network,daily:[]}
+ const r=interpretReleaseEvidence(input,now)
+ assert.equal(row(r,'backend').state,'unknown')
+ assert.equal(row(r,'studio').state,'partial')
+ assert.match(row(r,'studio').detail,/upload désactivé/)
+ assert.equal(row(r,'network').state,'observed')
+ assert.match(row(r,'network').detail,/1\/2 réseaux observés/)
+ assert.equal(row(r,'xorus').state,'unknown')
+ assert.equal(row(r,'daily').state,'partial')
+ assert.equal(row(r,'fiat').state,'blocked')
+ const invalid=interpretReleaseEvidence({...input,studioConfig:{...studioConfig,enabled:true},network:{...network,execution_authorized:true},daily:[{}]},now)
+ assert.equal(row(invalid,'studio').state,'blocked')
+ assert.equal(row(invalid,'network').state,'unknown')
+ assert.equal(row(invalid,'daily').state,'unknown')
+ assert.equal(row(interpretReleaseEvidence(input,now+31*60000),'network').state,'unknown')
 })

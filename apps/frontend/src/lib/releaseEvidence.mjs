@@ -3,16 +3,26 @@
  * "observed" means an endpoint answered; it NEVER grants signing, money,
  * trading, mint, mailbox or commercial rights.
  */
+import {validateArchive} from './dailyArchive.mjs'
+const STUDIO_ORIGIN='https://br-sparkling-breeze-bh8gp2jl-studio.compute.c-10.eu-central-1.aws.neon.tech'
+const X_ORUS_NETWORK='https://br-steep-sun-bab7l93p-xorushub.compute.c-8.eu-central-1.aws.neon.tech/v1/xorus/network-status'
 const SHA=/^[a-f0-9]{40}$/
 const shaOf=x=>typeof x?.source_sha==='string'&&SHA.test(x.source_sha)?x.source_sha:null
 const asObject=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:null
 const row=(key,title,state,detail,issue=null)=>Object.freeze({key,title,state,detail,issue})
 const sourceLabel=s=>s?s.slice(0,12)+'…':'indisponible'
 
-export function interpretReleaseEvidence(input={}) {
+export function interpretReleaseEvidence(input={},now=Date.now()) {
   const site=asObject(input.site),api=asObject(input.api)
   const health=asObject(input.health),catalog=asObject(input.catalog)
   const studio=asObject(input.studio),xorus=asObject(input.xorus)
+  const studioHealth=asObject(input.studioHealth),studioConfig=asObject(input.studioConfig),network=asObject(input.network)
+  const studioRuntime=studioHealth?.ok===true&&studioHealth.service==='xartists-studio-neon'&&!!shaOf(studioHealth)&&studioHealth.mint_requires_artist_signature===true&&studioHealth.commerce_enabled===false&&typeof studioHealth.studio_upload_enabled==='boolean'
+  const studioPair=studioRuntime&&studioConfig?.ok===true&&studioConfig.enabled===studioHealth.studio_upload_enabled&&studioConfig.pilot_images_only===true&&studioConfig.maxImageMiB===2&&studioConfig.maxVideoMiB===0&&studioConfig.maxAudioMiB===0&&studioConfig.maxModelMiB===0&&studioConfig.modelEnabled===false&&studioConfig.mint_requires_artist_signature===true&&(studioConfig.enabled?['pinata_ipfs','filebase_ipfs'].includes(studioConfig.provider):studioConfig.provider==='disabled')
+  const observed=Date.parse(network?.checked_at||'')
+  const networkFresh=network?.ok===true&&network.schema==='xorus_network_status/v1'&&network.mode==='read_only'&&network.execution_authorized===false&&network.executable===false&&network.signing_authorized===false&&network.trading_enabled===false&&network.payment_authorized===false&&network.custody_enabled===false&&network.independently_verified_market_signals===0&&SHA.test(network.receipt_source_sha||'')&&Number.isFinite(observed)&&observed<=now&&now-observed<=30*60000&&Array.isArray(network.agents)&&network.agents.length===2&&['multiversx','solana'].every(name=>network.agents.filter(a=>a?.network===name).length===1)&&network.agents.every(a=>a.status==='unavailable'||(a.status==='observed'&&Number.isSafeInteger(a.finalized_height)&&a.finalized_height>0&&Number.isFinite(Date.parse(a.source_data_at))&&Date.parse(a.source_data_at)<=observed+5000&&observed-Date.parse(a.source_data_at)<=150000))
+  let daily=null
+  try{const editions=validateArchive(input.daily);if(editions.every(e=>Date.parse(e.publishedAt)<=now))daily=editions}catch{}
   const siteSha=shaOf(site),apiSha=shaOf(api)
   const sameSha=siteSha!==null&&apiSha!==null&&siteSha===apiSha
   const healthValid=health?.ok===true&&health?.service==='access-api'
@@ -56,8 +66,10 @@ export function interpretReleaseEvidence(input={}) {
           siteSha&&apiSha?'SHA différents : déploiements non synchronisés ou autonomes':
           'Comparaison impossible sans deux identifiants valides'),
       row('xorus','Analyse xOrus',paperXorus?'observed':'unknown',
-        paperXorus?'Rapport serveur consultable · PAPER, aucune vérification indépendante présumée':
+        paperXorus?'Rapport serveur consultable · PAPER, fraîcheur et vérification indépendante non attestées':
           'Rapport serveur non disponible ou schéma invalide',548),
+      row('network','xOrus · observations réseau',networkFresh?'observed':'unknown',networkFresh?'Reçu technique récent · '+network.agents.filter(a=>a.status==='observed').length+'/2 réseaux observés · aucun signal de marché attesté':'Reçu absent, expiré ou non conforme'),
+      row('daily','xArtists DAILY',daily===null?'unknown':daily.length?'observed':'partial',daily===null?'Archive non disponible ou non conforme':daily.length?daily.length+' édition(s) structurellement valides · dernière : '+daily[0].date:'Archive publique accessible, aucune édition publiée'),
       row('accounts','Comptes sans wallet',sessionsDeclared&&healthValid&&health.walletless_account_session_enabled===true?'partial':'blocked',
         sessionsDeclared&&healthValid&&health.walletless_account_session_enabled===true?
           'Configuration session annoncée ; login OTP réel non certifié':'Session de compte non prouvée en production',465),
@@ -65,13 +77,14 @@ export function interpretReleaseEvidence(input={}) {
         'Provisionnement et accès IMAP/JMAP réels non certifiés ; hello@ non vérifié',582),
       row('xportal','Connexion xPortal','blocked',
         'Origines Reown, QR et session volontaire publique non attestés',506),
-      row('studio','Studio / IPFS',studioSchema?'partial':'blocked',
+      row('studio','Studio / IPFS',studioPair||studioSchema?'partial':'blocked',
+        studioPair?'Service Neon '+sourceLabel(shaOf(studioHealth))+' · '+(studioConfig.enabled?'upload annoncé : '+studioConfig.provider:'upload désactivé')+' · recette et conservation non certifiées':
         studioSchema?'Schéma du stockage déclaré ; CID, upload, média et restauration non certifiés':
-          'Stockage Studio non prouvé sur cette API',281),
+          'Stockage Studio non prouvé par les sondes',281),
       row('market','Marketplace NFT','blocked',
         'Un catalogue ou un historique ne prouvent pas un nouveau listing puis achat et réception',428),
       row('factory','NFT Factory / distributeurs','blocked',
-        'Brouillons PAPER uniquement : média/CID, droits, mint et contrat distributeur audité non prouvés',428),
+        'Préparation locale et signature individuelle disponibles dans le code ; livraison réelle, droits et distributeur audité non certifiés',428),
       row('gallery','Galerie 3D / expositions','blocked',
         'Constructeur présent dans le code ; publication serveur, droits d’exposition et vente non certifiés',393),
       row('physical','Œuvres physiques / custody','blocked',
@@ -101,13 +114,18 @@ export async function fetchPublicReleaseEvidence({siteBase,apiBase,fetchImpl=fet
     catalog:new URL('/v1/commercial/catalog',api).href,
     studio:new URL('/v1/ops/studio-store/status',api).href,
     xorus:new URL('/v1/xorus/analysis',api).href,
+    studioHealth:STUDIO_ORIGIN+'/health',
+    studioConfig:STUDIO_ORIGIN+'/v1/studio/media/config',
+    network:X_ORUS_NETWORK,
+    daily:new URL('data/daily/editions.json',site).href,
   }
   async function read(url) {
     try{
       const response=await fetchImpl(url,{method:'GET',cache:'no-store',credentials:'omit',
         redirect:'error',signal:signal||AbortSignal.timeout(9000)})
       if(!response?.ok)return null
-      return asObject(await response.json())
+      const value=await response.json()
+      return Array.isArray(value)?value:asObject(value)
     }catch{return null}
   }
   const values=await Promise.all(Object.values(probes).map(read))
