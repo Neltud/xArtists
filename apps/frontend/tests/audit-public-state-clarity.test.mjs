@@ -47,3 +47,14 @@ test('DAO rules disclose incompatible historical contract and unverified Solana 
  assert.match(locale,/legacy MultiversX code uses LP and ArtPass weights/)
  assert.match(locale,/Solana program is a local prototype/)
 })
+
+test('factory lot validates manifest before journal creation and verifies only the selected edition',()=>{
+ const s=read('components/FactoryProductionDraft.tsx')
+ assert.ok(s.indexOf('await parseStudioCollectionManifest(await file.text())')>0)
+ assert.ok(s.indexOf('await parseStudioCollectionManifest(await file.text())')<s.indexOf('const plan=prepareFactoryMintPlan('))
+ assert.match(s,/await verifyPublishedStudioEdition\(saved\.manifest,serial,\{signal:controller\.signal\}\)/)
+ assert.match(s,/proofRequest\.current===controller&&!controller\.signal\.aborted/)
+ assert.match(s,/proofRequest\.current\?\.abort\(\)/)
+ assert.match(s,/does not cover other editions, rights or future retention/)
+ assert.doesNotMatch(s,/\bsendTransaction\s*\(|\bsignTransaction\s*\(|\bpublicationVerified\s*:\s*true/)
+})
