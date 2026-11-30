@@ -6,6 +6,7 @@ import { prepareFactoryMintPlan, type FactoryMintPlan } from '../lib/factoryMint
 import { openFactoryJournal, type FactoryJournalSnapshot } from '../lib/factoryJournalStore'
 import { downloadBlob } from '../lib/downloadBlob'
 import FactoryWalletStep from './FactoryWalletStep'
+import FactoryDeliveryCheck from './FactoryDeliveryCheck'
 import type { ArchiveManifest } from '../lib/collectionArchive.mjs'
 
 type Saved = { plan: FactoryMintPlan; snapshot: FactoryJournalSnapshot; manifest: ArchiveManifest }
@@ -96,6 +97,7 @@ export default function FactoryProductionDraft({ suggestedWallet }: { suggestedW
         {proof==='failed'&&<p role="alert">{fr?'Vérification non concluante : média inaccessible ou contenu différent.':'Verification inconclusive: media unavailable or content mismatch.'}</p>}
       </section>
       <FactoryWalletStep key={JSON.stringify([saved.plan.wallet,saved.plan.collection,saved.plan.root,saved.plan.royaltiesPct])} plan={saved.plan} manifest={saved.manifest} snapshot={saved.snapshot} onSnapshot={next=>setSaved(previous=>previous?.plan===saved.plan?{...previous,snapshot:next}:previous)}/>
+      <FactoryDeliveryCheck key={JSON.stringify([saved.plan.wallet,saved.plan.collection,saved.plan.root,saved.plan.royaltiesPct])} plan={saved.plan} snapshot={saved.snapshot}/>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn-secondary min-h-[44px]" onClick={()=>exportJson('xartists-plan-non-signe.json',saved.plan)}>Exporter le plan non signé</button>
         <button type="button" className="btn-secondary min-h-[44px]" onClick={()=>exportJson('xartists-journal-local.json',saved.snapshot)}>Exporter le journal local</button>
