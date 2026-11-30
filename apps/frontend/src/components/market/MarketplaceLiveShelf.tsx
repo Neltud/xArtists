@@ -8,7 +8,7 @@ import {addressHex,listingIdHex,readLiveMarketplaceListings,readVerifiedListing,
 import {verifyLiveListingReceipt} from '../../lib/marketplacePurchaseReceipt.mjs'
 
 /** One explicit wallet-signed purchase at a time; no automatic orders or custody. */
-export default function MarketplaceLiveShelf({onList}:{onList:()=>void}){
+export default function MarketplaceLiveShelf({onList,onQuotes}:{onList:()=>void;onQuotes?:(rows:VerifiedMarketplaceQuote[])=>void}){
  const {lang}=useI18n(),fr=lang==='fr'
  const {address,connected,method,canAttemptSign,isLiaAddress}=useWallet(),{send}=useSendTransaction()
  const [rows,setRows]=useState<VerifiedMarketplaceQuote[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[limited,setLimited]=useState(false)
@@ -34,6 +34,7 @@ export default function MarketplaceLiveShelf({onList}:{onList:()=>void}){
  useEffect(()=>{current.current.mounted=true;void refresh();return()=>{current.current.mounted=false;controller.current?.abort();readSequence.current++;receiptSequence.current++;current.current.generation++;attempt.current=null}},[refresh])
  useEffect(()=>{receiptSequence.current++;setReceipt(null);setHash('');setChecking(false);setStatus('')},[address,connected,method,canAttemptSign])
  useEffect(()=>{const onConfirmed=()=>{if(!attempt.current)void refresh()};window.addEventListener('xa-market-listing-confirmed',onConfirmed);return()=>window.removeEventListener('xa-market-listing-confirmed',onConfirmed)},[refresh])
+ useEffect(()=>{onQuotes?.(!loading&&!error?rows:[]);return()=>onQuotes?.([])},[rows,loading,error,onQuotes])
  const walletHex=addressHex(address)
  const buy=async(quote:VerifiedMarketplaceQuote)=>{
    if(attempt.current||!connected||!canAttemptSign||isLiaAddress||!walletHex||quote.sellerHex===walletHex)return
@@ -68,7 +69,7 @@ export default function MarketplaceLiveShelf({onList}:{onList:()=>void}){
    }catch{if(seq===receiptSequence.current)setStatus(fr?'Reçu indisponible.':'Receipt unavailable.')}
    finally{if(seq===receiptSequence.current)setChecking(false)}
  }
- return <section className="xa-market-live-shelf" aria-label={fr?'Annonces vérifiées sur la blockchain':'On-chain verified listings'} data-testid="market-live-shelf">
+ return <section className="xa-market-live-shelf" aria-label={fr?'Annonces vérifiées sur la blockchain':'On-chain verified listings'} id="xa-market-live-shelf" data-testid="market-live-shelf">
    <div className="xa-market-live-heading"><div><p>MultiversX · Mainnet</p><h2>{fr?'Annonces vérifiées':'Verified listings'}</h2></div><button type="button" className="xa-button secondary" disabled={loading||pending!==null} onClick={()=>void refresh()}>{fr?'Actualiser':'Refresh'}</button></div>
    <p role="note">{fr?'Ce rayon vérifie les annonces du contrat. Le catalogue général ci-dessous utilise un inventaire distinct ; le prix et la disponibilité sont revérifiés avant toute signature.':'This shelf checks contract listings. The general catalogue below uses a separate inventory; price and availability are checked again before signing.'}</p>
    {loading?<p role="status">{fr?'Vérification des dépôts et annonces…':'Checking escrow and listings…'}</p>:error?<p role="status">{fr?'Marché momentanément non vérifiable. Aucun achat autorisé.':'Market unavailable. No purchase authorized.'}</p>:rows.length===0?<p role="status">{fr?'Aucune annonce vérifiée disponible pour le moment.':'No verified listing is currently available.'}</p>:
