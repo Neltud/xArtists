@@ -1,0 +1,83 @@
+name: Filebase IPFS — Studio adapter canary
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/filebase-studio-adapter-canary.yml']
+permissions:
+  contents: read
+concurrency:
+  group: filebase-studio-adapter-canary
+  cancel-in-progress: false
+jobs:
+  verify-adapter:
+    if: github.ref == 'refs/heads/main' && github.run_number == 1 && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    environment: filebase-pilot
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 16176552f5c9d7b275d3139c535f9ff83f6d8e6b
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund --prefix services/access-api
+      - name: Record exact synthetic media before any write
+        run: |
+          mkdir -p "$RUNNER_TEMP/xa-studio-canary"
+          node --input-type=module <<'JS'
+          import {writeFileSync} from 'node:fs'
+          import {createHash} from 'node:crypto'
+          const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0foAAAAASUVORK5CYII=','base64')
+          const sha=createHash('sha256').update(png).digest('hex')
+          const dir=process.env.RUNNER_TEMP+'/xa-studio-canary/'
+          writeFileSync(dir+'synthetic.png',png)
+          writeFileSync(dir+'intent.json',JSON.stringify({schema:'xartists-studio-filebase-canary/v1',source:'16176552f5c9d7b275d3139c535f9ff83f6d8e6b',image_sha256:sha,image_bytes:png.length,max_writes:2,metadata_max_bytes:1024,status:'unknown_until_reconciled'},null,2))
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-filebase-canary-intent
+          path: ${{ runner.temp }}/xa-studio-canary/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Verify the exact deployed adapter with two tiny files, no wallet
+        env:
+          FILEBASE_IPFS_TOKEN: ${{ secrets.FILEBASE_IPFS_TOKEN }}
+          STUDIO_IPFS_PROVIDER: filebase
+          STUDIO_FREE_PILOT: '1'
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs'
+          import {createHash} from 'node:crypto'
+          import {filebaseAddFile,checkFilebaseReadiness} from './services/access-api/src/studioFilebase.mjs'
+          import {verifyStudioMediaReadback,verifyStudioMetadataReadback} from './services/access-api/src/creatorMedia.mjs'
+          const dir=process.env.RUNNER_TEMP+'/xa-studio-canary/'
+          const buffer=readFileSync(dir+'synthetic.png')
+          const sha256=createHash('sha256').update(buffer).digest('hex')
+          const filename='artwork-'+sha256.slice(0,24)+'.png'
+          const record=(name,value)=>writeFileSync(dir+name+'.json',JSON.stringify(value,null,2),{flag:'wx'})
+          if(buffer.length>1024||!(await checkFilebaseReadiness()).ready)throw Error('Canary not ready')
+          // At most one add per file. No retry, even after unknown provider response.
+          record('image-attempt',{filename,sha256,bytes:buffer.length,status:'unknown'})
+          const root=await filebaseAddFile({buffer,filename,wrap:true})
+          record('image-provider',{cid:root,recursive_pin_verified:true,authenticated_readback:true})
+          await verifyStudioMediaReadback(root,filename,{bytes:buffer.length,sha256})
+          record('image-public',{uri:'ipfs://'+root+'/'+filename,sha256,verified:true})
+          const metadata={name:'xArtists Studio storage test',description:'Synthetic infrastructure test only; no NFT or offer.',image:'ipfs://'+root+'/'+filename,properties:{sha256}}
+          const raw=Buffer.from(JSON.stringify(metadata))
+          if(raw.length>1024)throw Error('Metadata bound exceeded')
+          record('metadata-attempt',{sha256:createHash('sha256').update(raw).digest('hex'),bytes:raw.length,status:'unknown'})
+          const cid=await filebaseAddFile({buffer:raw,filename:'metadata-00000000-0000-4000-8000-000000000001.json'})
+          record('metadata-provider',{cid,recursive_pin_verified:true,authenticated_readback:true})
+          await verifyStudioMetadataReadback(cid,metadata)
+          record('receipt',{image_uri:metadata.image,metadata_uri:'ipfs://'+cid,public_read_verified:true,checked_at:new Date().toISOString(),retention_verified:false,studio_wallet_upload_verified:false})
+          console.log('Exact Studio Filebase adapter canary: image and metadata publicly verified.')
+          JS
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-filebase-canary-receipt
+          path: ${{ runner.temp }}/xa-studio-canary/
+          if-no-files-found: warn
+          retention-days: 30
