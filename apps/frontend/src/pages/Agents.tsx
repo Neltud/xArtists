@@ -3,6 +3,7 @@ import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phra
 import { useEffect, useRef, useState } from 'react'
 import LiveAssetTape from '../components/LiveAssetTape'
 import XorusAgentEvidence from '../components/intelligence/XorusAgentEvidence'
+import XorusNetworkStatus from '../components/intelligence/XorusNetworkStatus'
 import { useI18n } from '../i18n/I18nContext'
 import { Link, useSearchParams } from 'react-router-dom'
 import Pack3DCockpit from '../components/packs/Pack3DCockpit'
@@ -24,6 +25,7 @@ export default function Agents() {
   const { lang } = useI18n()
   const fr = lang === 'fr'
   const genesisRef = useRef<HTMLDetailsElement>(null)
+  const [showNetworkEvidence,setShowNetworkEvidence]=useState(false)
   const [showPacks, setShowPacks] = useState(false)
   const [selected, setSelected] = useState<PackId | null>(null)
   const active = PACKS.find(p => p && p.id === selected) || null
@@ -51,7 +53,7 @@ export default function Agents() {
           ? 'Lecture seule · aucun ordre automatique.'
           : 'Read only · no automated orders.'}</p>
       </header>
-      <LiveAssetTape/>
+      <details className="xa-simple-evidence"><summary>{fr?'Cours indicatifs des marchés':'Indicative market prices'}</summary><LiveAssetTape/></details>
       <section className="space-y-4" aria-label={fr ? 'Les trois rôles' : 'Three agent roles'}>
         <h2 className="text-xl font-semibold">{fr ? 'Que pouvez-vous découvrir ?' : 'What can you explore?'}</h2>
         <div className="xa-intelligence-cards">
@@ -80,6 +82,10 @@ export default function Agents() {
           <span>{fr?'État du serveur, date des observations et limites.':'Server status, observation dates and limits.'}</span>
         </summary>
         <XorusAgentEvidence />
+      </details>
+      <details className="xa-simple-evidence" onToggle={event=>setShowNetworkEvidence(event.currentTarget.open)}>
+        <summary>{fr?'Observations réseau MultiversX et Solana':'MultiversX and Solana network observations'}</summary>
+        {showNetworkEvidence&&<XorusNetworkStatus/>}
       </details>
       <details ref={genesisRef} className="xa-intelligence-advanced" onToggle={event=>setShowPacks(event.currentTarget.open)}>
         <summary>{fr ? 'Catalogue Genesis NFT (distinct des agents)' : 'Genesis NFT catalogue (separate from the agents)'}</summary>
