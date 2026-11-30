@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n/I18nContext'
 
 const ENDPOINT='https://br-steep-sun-bab7l93p-xorushub.compute.c-8.eu-central-1.aws.neon.tech/v1/xorus/network-status'
 const MAX_AGE=30*60_000
+const REFRESH_INTERVAL=5*60_000
 type Observation={network:'multiversx'|'solana';status:'observed'|'unavailable';source_data_at:string|null;finalized_height:number|null}
 type Receipt={checked_at:string;receipt_source_sha:string;agents:Observation[]}
 
@@ -51,6 +52,12 @@ export default function XorusNetworkStatus(){
     return ()=>{disposed=true;window.clearTimeout(timeout);controller.abort()}
   },[revision])
   useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),30000);return()=>window.clearInterval(timer)},[])
+  useEffect(()=>{
+    const refreshVisible=()=>{if(document.visibilityState==='visible')setRevision(v=>v+1)}
+    const timer=window.setInterval(refreshVisible,REFRESH_INTERVAL)
+    document.addEventListener('visibilitychange',refreshVisible)
+    return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',refreshVisible)}
+  },[])
   const current=receipt&&now-Date.parse(receipt.checked_at)<=MAX_AGE&&now>=Date.parse(receipt.checked_at)?receipt:null
   const fmt=new Intl.NumberFormat(fr?'fr-FR':'en-GB')
   const date=(v:string)=>new Date(v).toLocaleString(fr?'fr-FR':'en-GB',{dateStyle:'short',timeStyle:'short'})
