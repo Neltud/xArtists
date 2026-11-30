@@ -8,6 +8,8 @@ import {Link} from 'react-router-dom'
 import {useCopy} from '../../experience/state'
 import {LIA_OPS,MAINNET_ADDRESSES} from '../../config/contracts'
 import {isMarketplaceArtwork} from '../../lib/marketplaceArtwork.mjs'
+import {currentDisplayQuote} from '../../lib/marketplaceDisplayQuotes.mjs'
+import type {VerifiedMarketplaceQuote} from '../../lib/verifiedMarketplaceBuy.mjs'
 
 type ChainNft={identifier?:string;name?:string;collection?:string;balance?:number|string;url?:string;media?:Array<{url?:string;thumbnailUrl?:string}>}
 type IndexListing={
@@ -44,13 +46,16 @@ const fromNft=(n:ChainNft,source:'owned'|'escrow'):GalleryCard=>{
     href:explorer(id),price:null,source}
 }
 export default function MarketplaceDiscoveryGrid({
-  listings,sourceReady,loading,query,sort,onQuery,onSort,onRefresh,verifiedSaleStatus='pending',
+  listings,sourceReady,loading,query,sort,onQuery,onSort,onRefresh,verifiedSaleStatus='pending',verifiedQuotes=[],
 }:{
   listings:IndexListing[];sourceReady:boolean;loading:boolean;query:string;sort:Sort;
   verifiedSaleStatus?:'pending'|'verified'|'unavailable';
+  verifiedQuotes?:readonly VerifiedMarketplaceQuote[];
   onQuery:(value:string)=>void;onSort:(value:Sort)=>void;onRefresh:()=>void;
 }){
   const c=useCopy()
+  const [quoteNow,setQuoteNow]=useState(Date.now)
+  useEffect(()=>{setQuoteNow(Date.now());const timer=window.setInterval(()=>setQuoteNow(Date.now()),5000);return()=>window.clearInterval(timer)},[verifiedQuotes])
   const [filter,setFilter]=useState<Filter>('all')
   const [owned,setOwned]=useState<ChainNft[]>([])
   const [escrow,setEscrow]=useState<ChainNft[]>([])
@@ -156,9 +161,10 @@ export default function MarketplaceDiscoveryGrid({
     </div>
     {cards.length>0?<ul className="xa-market-grid__cards" aria-label={c('marketGridTitle')}>
       {cards.map((card,i)=>{
-        const badge=card.source==='owned'?
+        const quote=card.source==='escrow'?currentDisplayQuote(verifiedQuotes,card.key.slice('escrow:'.length),quoteNow):null
+        const badge=quote?'marketGridFreshContractQuote':card.source==='owned'?
           'marketGridHeld':card.source==='escrow'?'marketGridDeposit':'marketGridIndexed'
-        const details=card.key==='escrow:ASFT-a6273a-01'
+        const details=quote?quote.priceEgld+' EGLD · '+c('marketGridFreshContractQuote'):card.key==='escrow:ASFT-a6273a-01'
           ? verifiedSaleStatus==='verified'?c('marketGridVerifiedSale')
             :verifiedSaleStatus==='pending'?c('marketGridVerifyingSale')
             :c('marketGridSaleUnverified')
@@ -180,6 +186,7 @@ export default function MarketplaceDiscoveryGrid({
             {card.href?<a href={card.href} target="_blank" rel="noopener noreferrer" className="xa-market-grid__card-action">
               {c('marketGridVerify')} <span aria-hidden="true">↗</span></a>
               :<span className="xa-market-grid__card-inactive">{c('marketGridNoLink')}</span>}
+            {quote&&<a href="#xa-market-live-shelf" className="xa-market-grid__card-action">{c('marketGridOpenContractShelf')} ↑</a>}
             {card.key==='escrow:ASFT-a6273a-01'&&<a href="#xa-market-buy-2" className="xa-market-grid__card-action">{c('marketGridVerify')} ↑</a>}
           </div>
         </li>
