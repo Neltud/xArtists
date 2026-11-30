@@ -23,6 +23,7 @@ type Filter='all'|'chain'|'index'
 type Sort='recent'|'price_asc'|'price_desc'
 const NFT=/^[A-Za-z0-9]{3,12}-[a-f0-9]{6}-[a-f0-9]{2,16}$/i
 const API='https://api.multiversx.com'
+const EMPTY_QUOTES:readonly VerifiedMarketplaceQuote[]=[]
 const explorer=(identifier:string)=>NFT.test(identifier)
   ?'https://explorer.multiversx.com/nfts/'+encodeURIComponent(identifier):null
 function imageUrl(raw:unknown):string|null{
@@ -46,7 +47,7 @@ const fromNft=(n:ChainNft,source:'owned'|'escrow'):GalleryCard=>{
     href:explorer(id),price:null,source}
 }
 export default function MarketplaceDiscoveryGrid({
-  listings,sourceReady,loading,query,sort,onQuery,onSort,onRefresh,verifiedSaleStatus='pending',verifiedQuotes=[],
+  listings,sourceReady,loading,query,sort,onQuery,onSort,onRefresh,verifiedSaleStatus='pending',verifiedQuotes=EMPTY_QUOTES,
 }:{
   listings:IndexListing[];sourceReady:boolean;loading:boolean;query:string;sort:Sort;
   verifiedSaleStatus?:'pending'|'verified'|'unavailable';
