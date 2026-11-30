@@ -4,10 +4,11 @@ import {readFileSync} from 'node:fs'
 import {loadSource} from './load-source.mjs'
 import {architecture as a,catalogue} from './architecture-catalogue.mjs'
 const read=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8')
-test('navigation visibility is derived from one hierarchy with all 44 modules preserved',()=>{
- assert.equal(catalogue.length,44)
+test('navigation visibility is derived from one hierarchy with all 45 modules preserved',()=>{
+ assert.equal(catalogue.length,45)
  const visible=catalogue.filter(x=>a.isNavigationVisible(x.id))
  assert.ok(visible.some(x=>x.id==='wallet'))
+ assert.ok(visible.some(x=>x.id==='daily'))
  assert.ok(visible.some(x=>x.id==='packs'))
  assert.ok(visible.some(x=>x.id==='dao'))
  assert.ok(!visible.some(x=>x.id==='history'))
