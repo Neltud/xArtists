@@ -9,6 +9,7 @@ import {
   type ArchiveManifest,
 } from '../lib/collectionArchive.mjs'
 import { downloadBlob } from '../lib/downloadBlob'
+import { renderFactoryTemplateFiles } from '../lib/factoryTemplateRender'
 
 type Result = { art: ArtCollectionDraft; files: File[]; archive: Blob; manifest: ArchiveManifest }
 
@@ -26,7 +27,31 @@ export default function CollectionArchiveExport({ art, rightsDeclared }: {
   rightsDeclared: boolean
 }) {
   const c = useCopy()
-  const [files, setFiles] = useState<File[]>([])
+  const [importedFiles, setImportedFiles] = useState<File[]>([])
+  const [generated, setGenerated] = useState<{art: ArtCollectionDraft; files: File[]}|null>(null)
+  const [rendered, setRendered] = useState<number|null>(null)
+  const [renderError, setRenderError] = useState(false)
+  const [previewIndex, setPreviewIndex] = useState(0)
+  const [previewUrl, setPreviewUrl] = useState('')
+  const generation = useRef<AbortController|null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const generatedFiles = generated && generated.art === art && rightsDeclared ? generated.files : null
+  const files = generatedFiles ?? importedFiles
+  const canRender = art?.mode === 'template' && art.creatorType === 'human_artist' && rightsDeclared && art.editions.every(row => row.xartists.rights_confirmed_by_creator)
+  useEffect(() => {
+    setGenerated(null)
+    setRenderError(false)
+    setPreviewIndex(0)
+    return () => generation.current?.abort()
+  }, [art, rightsDeclared])
+  useEffect(() => {
+    setPreviewUrl('')
+    const file = generatedFiles?.[previewIndex]
+    if (!file) return
+    const url = URL.createObjectURL(file)
+    setPreviewUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [generatedFiles, previewIndex])
   const [completed, setCompleted] = useState<number | null>(null)
   const [failure, setFailure] = useState('')
   const [result, setResult] = useState<Result | null>(null)
@@ -52,8 +77,35 @@ export default function CollectionArchiveExport({ art, rightsDeclared }: {
     return () => operation.current?.abort()
   }, [art, rightsDeclared, files])
 
+  const render = async () => {
+    if (!art || !canRender || generation.current || operation.current) return
+    const controller = new AbortController()
+    generation.current = controller
+    setGenerated(null)
+    setResult(null)
+    setImportedFiles([])
+    if (fileInput.current) fileInput.current.value = ''
+    setRenderError(false)
+    setRendered(0)
+    try {
+      const output = await renderFactoryTemplateFiles(art, {
+        signal: controller.signal,
+        onProgress: done => { if (!controller.signal.aborted) setRendered(done) },
+      })
+      if (!controller.signal.aborted) {
+        setPreviewIndex(0)
+        setGenerated({art, files:output})
+      }
+    } catch {
+      if (!controller.signal.aborted) setRenderError(true)
+    } finally {
+      generation.current = null
+      setRendered(null)
+    }
+  }
+
   const prepare = async () => {
-    if (!art || !canPrepare || operation.current) return
+    if (!art || !canPrepare || operation.current || generation.current) return
     const controller = new AbortController()
     operation.current = controller
     setCompleted(0)
@@ -82,14 +134,36 @@ export default function CollectionArchiveExport({ art, rightsDeclared }: {
     <h2 id="collection-archive-heading" className="text-xl font-semibold">{c('factoryArchiveHeading')}</h2>
     <label className="block space-y-2 text-sm">
       <span>{c('factoryArchiveFiles')}</span>
-      <input type="file" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+      <input ref={fileInput} type="file" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
         className="block w-full min-w-0 min-h-[44px] rounded-xl border border-[color:var(--xa-border)] p-3"
         aria-describedby="collection-archive-limits"
-        onChange={event => setFiles(Array.from(event.target.files ?? []))} />
+        disabled={rendered !== null || completed !== null}
+        onChange={event => { setGenerated(null); setRenderError(false); setImportedFiles(Array.from(event.target.files ?? [])) }} />
     </label>
     <p id="collection-archive-limits" className="text-sm text-[color:var(--xa-text-secondary)]">
       {c('factoryArchiveLimits')}
     </p>
+    {art?.mode === 'template' && art.creatorType === 'human_artist' && <div className="space-y-3 rounded-xl border border-[color:var(--xa-border)] p-3" data-testid="factory-template-renderer">
+      <h3 className="font-semibold text-sm">{c('factoryRenderHeading')}</h3>
+      <p className="text-sm">{c('factoryRenderNote')}</p>
+      <button type="button" className="btn-secondary min-h-[44px] text-sm" disabled={!canRender || rendered !== null || completed !== null}
+        onClick={() => { void render() }}>{c('factoryRenderAction')}</button>
+      {rendered !== null && <div className="space-y-2">
+        <p role="status" className="text-sm">{c('factoryRenderProgress')} {rendered} / {art.quantity}</p>
+        <button type="button" className="btn-secondary min-h-[44px] text-sm" onClick={() => generation.current?.abort()}>{c('factoryRenderCancel')}</button>
+      </div>}
+      {renderError && <p role="alert" className="text-sm">{c('factoryRenderError')}</p>}
+      {generatedFiles && <div className="space-y-2">
+        <p role="status" className="text-sm">{generatedFiles.length} · {c('factoryRenderReady')}</p>
+        {previewUrl && <img src={previewUrl} alt={c('factoryRenderPreview')+' '+(previewIndex+1)} className="block aspect-square w-full max-w-[320px] rounded-xl object-contain" />}
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="btn-secondary min-h-[44px] text-sm" disabled={previewIndex===0} onClick={() => setPreviewIndex(i=>i-1)}>{c('factoryRenderPrevious')}</button>
+          <span className="text-sm">{previewIndex+1} / {generatedFiles.length}</span>
+          <button type="button" className="btn-secondary min-h-[44px] text-sm" disabled={previewIndex===generatedFiles.length-1} onClick={() => setPreviewIndex(i=>i+1)}>{c('factoryRenderNext')}</button>
+          <button type="button" className="btn-secondary min-h-[44px] text-sm" onClick={() => downloadBlob(generatedFiles[previewIndex],generatedFiles[previewIndex].name)}>{c('factoryRenderDownload')}</button>
+        </div>
+      </div>}
+    </div>}
     {(selection.error || failure) && <p role="alert" className="text-sm">{c(selection.error || failure)}</p>}
     {selection.images.length > 0 && <details className="xa-factory-advanced rounded-xl border border-[color:var(--xa-border)] p-3">
       <summary className="cursor-pointer min-h-[44px] py-3 text-sm">
@@ -100,7 +174,7 @@ export default function CollectionArchiveExport({ art, rightsDeclared }: {
       </ol>
     </details>}
     <button type="button" className="btn-primary min-h-[44px] text-sm"
-      onClick={() => { void prepare() }} disabled={!canPrepare || completed !== null}>
+      onClick={() => { void prepare() }} disabled={!canPrepare || completed !== null || rendered !== null}>
       {c('factoryArchiveBuild')}
     </button>
     {completed !== null && <p role="status" className="text-sm">
