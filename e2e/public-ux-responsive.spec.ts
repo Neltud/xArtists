@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { mkdirSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 
 const BASE = ''
 function contrastRatio(foreground: string, background: string): number {
@@ -1447,3 +1448,53 @@ test('Studio creates a real local PNG and hands it to NFT preparation without wr
  await expect(page.locator('#xa-studio-mint input[type="checkbox"]:checked')).toHaveCount(0)
  expect(writes).toEqual([])
 })
+
+
+for (const template of ['chromatic','botanical','monochrome']) {
+ test('Factory renders actual '+template+' PNGs, associates exact bytes and never publishes', async ({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  const writes:string[]=[]
+  page.on('request',req=>{
+   if(req.method()==='POST'&&/\/v1\/studio\/media\/|\/transactions(?:\/|\?|$)/.test(req.url()))writes.push(req.url())
+  })
+  await visit(page,'/create/nft-factory/?lang=fr')
+  await page.getByLabel('Nombre de NFT (1–100)').fill('2')
+  await page.getByLabel('Modèle',{exact:true}).selectOption(template)
+  await page.getByRole('button',{name:'Continuer : vérifier mon œuvre'}).click()
+  const renderer=page.getByTestId('factory-template-renderer')
+  const generate=renderer.getByRole('button',{name:'Générer les images',exact:true})
+  const rights=page.getByRole('checkbox',{name:/Je confirme disposer des droits/})
+  await expect(generate).toBeDisabled()
+  await rights.check()
+  await generate.click()
+  const preview=renderer.locator('img')
+  await expect(preview).toHaveJSProperty('naturalWidth',768)
+  await expect(preview).toHaveJSProperty('naturalHeight',768)
+  await expect(preview).toHaveAttribute('src',/^blob:/)
+  const save=async()=>{
+   const [download]=await Promise.all([page.waitForEvent('download'),renderer.getByRole('button',{name:'Télécharger le PNG'}).click()])
+   const png=readFileSync(await download.path())
+   expect(png.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a')
+   expect(png.readUInt32BE(16)).toBe(768)
+   expect(png.readUInt32BE(20)).toBe(768)
+   return {name:download.suggestedFilename(),digest:createHash('sha256').update(png).digest('hex')}
+  }
+  const first=await save()
+  await renderer.getByRole('button',{name:'Suivante',exact:true}).click()
+  const second=await save()
+  expect(first.name).toBe('edition-0001.png')
+  expect(second.name).toBe('edition-0002.png')
+  expect(first.digest).not.toBe(second.digest)
+  const exporter=page.getByTestId('collection-archive')
+  await exporter.getByRole('button',{name:'Préparer l’archive IPFS',exact:true}).click()
+  const [manifest]=await Promise.all([page.waitForEvent('download'),exporter.getByRole('button',{name:'Télécharger le manifeste',exact:true}).click()])
+  const result=JSON.parse(readFileSync(await manifest.path(),'utf8'))
+  expect(result.editions.map((row:{image_sha256:string})=>row.image_sha256)).toEqual([first.digest,second.digest])
+  expect(result.ipfs_pinned).toBe(false)
+  await rights.uncheck()
+  await expect(preview).toHaveCount(0)
+  await expect(exporter.getByRole('button',{name:'Télécharger le manifeste'})).toHaveCount(0)
+  expect(writes).toEqual([])
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(12)
+ })
+}
