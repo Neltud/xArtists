@@ -1,0 +1,80 @@
+name: Filebase IPFS — first synthetic publication
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/filebase-first-public-receipt.yml'
+permissions:
+  contents: read
+concurrency:
+  group: filebase-first-public-receipt
+  cancel-in-progress: false
+jobs:
+  publish-once:
+    # First execution only. No replay of uncertain writes, even via rerun.
+    if: github.ref == 'refs/heads/main' && github.run_number == 1 && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    environment: filebase-pilot
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: apps/frontend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies without scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and verify a single synthetic PNG archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/xa-filebase/input" "$RUNNER_TEMP/xa-filebase/receipt"
+          printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0foAAAAASUVORK5CYII=' | base64 -d > "$RUNNER_TEMP/xa-filebase/input/001.png"
+          node scripts/build-collection-archive.mjs --input "$RUNNER_TEMP/xa-filebase/input" --output "$RUNNER_TEMP/xa-filebase/receipt/synthetic.car" --title 'xArtists storage test' --description 'Synthetic 1 pixel infrastructure test, not artwork or an NFT offer.' --confirm-rights > "$RUNNER_TEMP/xa-filebase/receipt/manifest.json"
+          node scripts/publish-filebase-car.mjs --archive "$RUNNER_TEMP/xa-filebase/receipt/synthetic.car" --manifest "$RUNNER_TEMP/xa-filebase/receipt/manifest.json" > "$RUNNER_TEMP/xa-filebase/receipt/offline.json"
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs'
+          const dir=process.env.RUNNER_TEMP+'/xa-filebase/receipt/'
+          const proof=JSON.parse(readFileSync(dir+'offline.json','utf8'))
+          if(proof.local_verified!==true||proof.quantity!==1||proof.archive_bytes>16384)throw Error('Pilot bound exceeded')
+          writeFileSync(dir+'intent.json',JSON.stringify({root:proof.archive_root,archive_sha256:proof.archive_sha256,run_id:process.env.GITHUB_RUN_ID,source_sha:process.env.GITHUB_SHA,status:'unknown_until_reconciled'},null,2))
+          JS
+      - name: Preserve exact synthetic archive and intent before any write
+        uses: actions/upload-artifact@v4
+        with:
+          name: filebase-first-intent
+          path: ${{ runner.temp }}/xa-filebase/receipt/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Verify token, import exactly one CAR, inspect recursive pin
+        env:
+          FILEBASE_IPFS_TOKEN: ${{ secrets.FILEBASE_IPFS_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(node -p "JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP+'/xa-filebase/receipt/manifest.json','utf8')).archive_root")"
+          # The existing helper persists the local attempt before the single RPC mutation.
+          node scripts/publish-filebase-car.mjs --archive "$RUNNER_TEMP/xa-filebase/receipt/synthetic.car" --manifest "$RUNNER_TEMP/xa-filebase/receipt/manifest.json" --publish --confirm-root "$root" --receipt "$RUNNER_TEMP/xa-filebase/receipt/attempt.json" > "$RUNNER_TEMP/xa-filebase/receipt/provider.json"
+      - name: Independently verify public root, metadata and image without token
+        run: |
+          node scripts/verify-public-collection.mjs --manifest "$RUNNER_TEMP/xa-filebase/receipt/manifest.json" --gateway https://ipfs.filebase.io --concurrency 1 > "$RUNNER_TEMP/xa-filebase/receipt/public-proof.json"
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs'
+          const dir=process.env.RUNNER_TEMP+'/xa-filebase/receipt/'
+          const proof=JSON.parse(readFileSync(dir+'public-proof.json','utf8'))
+          if(proof.public_read_verified!==true||proof.verified!==1)throw Error('Public receipt not verified')
+          console.log('Synthetic CAR public bytes verified: '+proof.archive_root)
+          console.log('No NFT, payment or retention guarantee.')
+          JS
+      - name: Preserve result, including uncertain attempts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: filebase-first-receipt
+          path: ${{ runner.temp }}/xa-filebase/receipt/
+          if-no-files-found: warn
+          retention-days: 30
