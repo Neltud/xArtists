@@ -11,7 +11,7 @@ export function selectStudioApiBase(configured:unknown,legacy:string):string {
 export function pilotConfigReady(value:unknown):boolean {
   if(!value||typeof value!=='object')return false
   const v=value as Record<string,unknown>
-  return v.ok===true&&v.enabled===true&&v.provider==='pinata_ipfs'&&
+  return v.ok===true&&v.enabled===true&&(v.provider==='pinata_ipfs'||v.provider==='filebase_ipfs')&&
     v.pilot_images_only===true&&v.maxImageMiB===2&&v.maxVideoMiB===0&&
     v.maxAudioMiB===0&&v.maxModelMiB===0&&v.modelEnabled===false&&
     v.mint_requires_artist_signature===true

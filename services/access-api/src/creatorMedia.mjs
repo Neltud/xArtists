@@ -8,6 +8,7 @@ import {isDeepStrictEqual} from 'node:util'
 import { signJwt, verifyJwt } from './verifyAccess.mjs'
 import { erdToPubkey } from './siwx.mjs'
 import { kuboConfigured,kuboAddFile } from './studioKubo.mjs'
+import {filebaseConfigured,filebaseAddFile} from './studioFilebase.mjs'
 
 const FORMATS = Object.freeze({
   'image/jpeg': { ext:'jpg', limit: 16 * 1024 * 1024 },
@@ -28,12 +29,12 @@ let pool
 export function studioMediaConfig(env=process.env){
   const mode=String(env.STUDIO_IPFS_PROVIDER||'pinata')
   const providerReady=mode==='kubo'?kuboConfigured(env)
-    :mode==='pinata'&&String(env.PINATA_JWT||'').length>=40
+    :mode==='filebase'?filebaseConfigured(env):mode==='pinata'&&String(env.PINATA_JWT||'').length>=40
   const enabled=env.CREATOR_MEDIA_UPLOAD_ENABLED==='1'&&providerReady
     && Boolean(String(env.DATABASE_URL||'').trim())
     && String(env.ACCESS_JWT_SECRET||env.JWT_SECRET||'').length>=16
-  return {enabled,modelEnabled:enabled && env.STUDIO_GLB_UPLOAD_ENABLED==='1',
-    provider:enabled?(mode==='kubo'?'kubo_ipfs':'pinata_ipfs'):'disabled',maxImageMiB:16,maxVideoMiB:48,maxAudioMiB:48,maxModelMiB:32,
+  return {enabled,modelEnabled:enabled && mode!=='filebase' && env.STUDIO_GLB_UPLOAD_ENABLED==='1',
+    provider:enabled?(mode==='kubo'?'kubo_ipfs':mode==='filebase'?'filebase_ipfs':'pinata_ipfs'):'disabled',maxImageMiB:mode==='filebase'?2:16,maxVideoMiB:mode==='filebase'?0:48,maxAudioMiB:mode==='filebase'?0:48,maxModelMiB:mode==='filebase'?0:32,
     maxUploadsPerWalletDaily:MAX_UPLOADS_DAY,signer:'artist_wallet'}
 }
 export function mediaJwt(address,secret){
@@ -193,7 +194,8 @@ export function safePinataCid(value){
 export async function readStudioIpfs(cid,filename,maxBytes,request=fetch){
   safePinataCid(cid)
   if(filename!==null&&!/^artwork-[a-f0-9]{24}\.(jpg|png|webp)$/.test(filename))throw fail('media_readback_unverified',503)
-  const url='https://ipfs.io/ipfs/'+cid+(filename?'/'+filename:'')
+  const gateway=process.env.STUDIO_IPFS_PROVIDER==='filebase'?'https://ipfs.filebase.io/ipfs/':'https://ipfs.io/ipfs/'
+  const url=gateway+cid+(filename?'/'+filename:'')
   const response=await request(url,{method:'GET',redirect:'error',headers:{Accept:'*/*'},signal:AbortSignal.timeout(20000)})
   if(!response.ok||!response.body)throw fail('media_readback_unverified',503)
   const chunks=[];let total=0
@@ -226,6 +228,8 @@ export async function uploadStudioMedia(media,wallet,request=fetch,dbTx=tx){
   let cid
   if(studioMediaConfig().provider==='kubo_ipfs'){
     cid=await kuboAddFile({buffer:media.buffer,filename,wrap:true,request})
+  }else if(studioMediaConfig().provider==='filebase_ipfs'){
+    cid=await filebaseAddFile({buffer:media.buffer,filename,wrap:true,request})
   }else{
     const fd=new FormData()
     fd.append('file',new Blob([media.buffer],{type:check.mime}),filename)
@@ -341,6 +345,8 @@ export async function pinStudioMetadata(wallet,body,request=fetch,dbTx=tx){
     if(studioMediaConfig().provider==='kubo_ipfs'){
       cid=await kuboAddFile({buffer:Buffer.from(JSON.stringify(content)),
         filename:'metadata-'+id+'.json',wrap:false,request})
+    }else if(studioMediaConfig().provider==='filebase_ipfs'){
+      cid=await filebaseAddFile({buffer:Buffer.from(JSON.stringify(content)),filename:'metadata-'+id+'.json',wrap:false,request})
     }else{
       let res
       try{

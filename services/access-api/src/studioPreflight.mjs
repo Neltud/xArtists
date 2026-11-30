@@ -2,6 +2,7 @@
  * Usage via scripts/check-studio-ipfs.mjs on the confirmed API runtime, on any host.
  */
 import { checkKuboReadiness } from './studioKubo.mjs'
+import {checkFilebaseReadiness} from './studioFilebase.mjs'
 
 const REQUIRED_COLUMNS=Object.freeze([
   'id','wallet','mime','bytes','sha256','uri','status','created_at',
@@ -104,7 +105,7 @@ export async function checkStudioIpfsReadiness(
   const selfHosted=mode==='kubo'
   const [database,storage]=await Promise.all([
     inspectStudioDatabase({env,connect}),
-    selfHosted?checkKuboReadiness({env,request}):mode==='pinata'?inspectPinata(env,request):
+    selfHosted?checkKuboReadiness({env,request}):mode==='pinata'?inspectPinata(env,request):mode==='filebase'?checkFilebaseReadiness({env,request}):
       Promise.resolve({ready:false,reason:mode==='disabled'?'storage_disabled':'storage_provider_unknown'}),
   ])
   return {
@@ -112,7 +113,7 @@ export async function checkStudioIpfsReadiness(
     checks:{
       walletSession:{ready:signingReady,reason:signingReady?'configured':'jwt_secret_missing'},
       database,
-      ...(selfHosted?{kubo:storage}:mode==='pinata'?{pinata:storage}:{storage}),
+      ...(selfHosted?{kubo:storage}:mode==='pinata'?{pinata:storage}:mode==='filebase'?{filebase:storage}:{storage}),
       // Informational only. Never switch this flag within a preflight.
       publicUploadEnabled:env.CREATOR_MEDIA_UPLOAD_ENABLED==='1',
     },

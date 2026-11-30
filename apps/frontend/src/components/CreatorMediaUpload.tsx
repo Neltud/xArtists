@@ -60,7 +60,7 @@ export default function CreatorMediaUpload({title,onReady,selection,titleField}:
   const [enabled,setEnabled]=useState<boolean|null>(null)
   const [statusRetry,setStatusRetry]=useState(0)
   const [modelEnabled,setModelEnabled]=useState(false)
-  const [provider,setProvider]=useState<'pinata_ipfs'|'kubo_ipfs'|null>(null)
+  const [provider,setProvider]=useState<'pinata_ipfs'|'kubo_ipfs'|'filebase_ipfs'|null>(null)
   const [file,setFile]=useState<File|null>(null)
   const [optimizing,setOptimizing]=useState(false)
   const [optimizationNote,setOptimizationNote]=useState('')
@@ -110,7 +110,7 @@ export default function CreatorMediaUpload({title,onReady,selection,titleField}:
     setProvider(null)
     fetch(base+'/v1/studio/media/config',{signal:c.signal,cache:'no-store',redirect:'error'})
       .then(async r=>r.ok?r.json():null)
-      .then(j=>{if(!c.signal.aborted){const ready=pilot?pilotConfigReady(j):j?.enabled===true;setEnabled(ready);setModelEnabled(!pilot&&j?.modelEnabled===true);setProvider(ready&&['pinata_ipfs','kubo_ipfs'].includes(j?.provider)?j.provider:null)}})
+      .then(j=>{if(!c.signal.aborted){const ready=pilot?pilotConfigReady(j):j?.enabled===true;setEnabled(ready);setModelEnabled(!pilot&&j?.modelEnabled===true);setProvider(ready&&['pinata_ipfs','kubo_ipfs','filebase_ipfs'].includes(j?.provider)?j.provider:null)}})
       .catch(()=>{if(!c.signal.aborted){setEnabled(false);setModelEnabled(false)}})
       .finally(()=>{window.clearTimeout(timeout);if(active && c.signal.aborted)setEnabled(false)})
     return ()=>{active=false;window.clearTimeout(timeout);c.abort()}
@@ -339,7 +339,7 @@ export default function CreatorMediaUpload({title,onReady,selection,titleField}:
       {file?.type==='model/gltf-binary'&&!modelEnabled&&<p role="status" className="text-xs text-amber-200">L’envoi des modèles 3D n’est pas encore disponible.</p>}
       {pinned&&!stale&&<div role="status" className="space-y-1 rounded-lg border border-amber-500/30 bg-amber-500/5 p-2 text-xs text-amber-100">
         <p className="font-semibold">{xaRender("Œuvre envoyée")}</p>
-        <details><summary>Détails de publication et vérifications</summary><p>{provider==='kubo_ipfs'?'Le nœud IPFS xArtists a annoncé l’épinglage du média et des métadonnées.':'Pinata a annoncé l’épinglage du média et des métadonnées.'} Le NFT n'est PAS encore minté.</p>
+        <details><summary>Détails de publication et vérifications</summary><p>{provider==='kubo_ipfs'?'Le nœud IPFS xArtists a annoncé l’épinglage du média et des métadonnées.':provider==='filebase_ipfs'?'Filebase a annoncé l’épinglage du média et des métadonnées.':'Pinata a annoncé l’épinglage du média et des métadonnées.'} Le NFT n'est PAS encore minté.</p>
         <p className="break-all">Média : {pinned.mediaUri}</p>
         <p className="break-all">Métadonnées : {pinned.metadataUri}</p>
         <p>{pilot?'Le serveur a vérifié la relecture du fichier et des métadonnées. Une seconde copie et une durée de conservation garantie ne sont pas encore certifiées.':'Preuve de conservation non certifiée : la réponse IPFS ne prouve ni récupération indépendante des octets, ni seconde copie chez un autre nœud IPFS, ni archivage.'}</p>

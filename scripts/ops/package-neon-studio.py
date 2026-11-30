@@ -11,7 +11,7 @@ if not (deps / 'pg/package.json').is_file() or not (deps / '@multiversx/sdk-core
     raise SystemExit('Run npm ci --omit=dev in services/access-api first')
 sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
 paths = ['deploy/neon/studio/' + x for x in ('handler.mjs','store.mjs','index.mjs')]
-paths += ['services/access-api/src/' + x for x in ('creatorMedia.mjs','studioKubo.mjs','studioPreflight.mjs','siwx.mjs','verifyAccess.mjs')]
+paths += ['services/access-api/src/' + x for x in ('creatorMedia.mjs','studioKubo.mjs','studioFilebase.mjs','studioPreflight.mjs','siwx.mjs','verifyAccess.mjs')]
 archive = root / 'dist/neon-studio.zip'
 archive.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as out:
