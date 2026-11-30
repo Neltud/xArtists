@@ -22,7 +22,7 @@ test('DAO voting weight is exclusively staked TRO, never NFT/SFT or local balanc
 })
 
 test('all routes remain registered while context and directory follow the shared hierarchy',()=>{
-  assert.equal(catalogue.length,44)
+  assert.equal(catalogue.length,45)
   const pages=read('../src/experience/Pages.tsx')
   assert.match(pages,/contextualModules\(modules,m.id\)/)
   assert.match(pages,/showLabModules\(\)/)

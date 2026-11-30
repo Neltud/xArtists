@@ -10,6 +10,7 @@ const publicStages: Record<string, PublicStage> = {
  app: 'browse',
  maison: 'browse',
  museum: 'browse',
+ daily: 'preview',
  auction: 'preview',
  rwa: 'preview',
  market: 'browse',

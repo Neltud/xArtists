@@ -9,7 +9,7 @@ const docs = path => readFileSync(new URL('../../../docs/' + path, import.meta.u
 test('Art discovery leads with marketplace and contextual exhibitions and provenance',()=>{
   assert.equal(a.PRIMARY_AREAS[0].id,'art')
   assert.equal(a.PRIMARY_AREAS[0].to,'/marketplace')
-  assert.deepEqual(a.contextualModules(catalogue,'market').map(x=>x.id),['market','museum','maison','rwa'])
+  assert.deepEqual(a.contextualModules(catalogue,'market').map(x=>x.id),['market','museum','daily','maison','rwa'])
   assert.equal(a.isNavigationVisible('auction'),false)
   assert.equal(a.isNavigationVisible('auction',true),true)
   assert.equal(n.currentPrimarySection('/rwa',catalogue),'art')

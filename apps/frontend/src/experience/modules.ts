@@ -19,6 +19,7 @@ export const modules:Module[] = [
   module('world-rights','/create/world-rights',['/world-rights','/plugins/xa-world-rights','/xrights','/create/xrights'],'xRights · Licences & Royalties','create','shield',()=>import('../pages/WorldRightsPage'),['Licences','Royalties','Social','Plugin']),
   module('app','/app',['/install','/mobile'],'appAccess','workspace','globe',()=>import('../pages/DappAccessPage'),['xPortal','iOS','Android','PWA']),
   module('maison','/explore/maison',[],'maison','explore','museum',()=>import('../pages/MaisonHubPage'),['Art','Curation','RWA']),
+  module('daily','/explore/daily',['/daily','/daily/archive'],'xArtists DAILY','explore','book',()=>import('../pages/DailyPage'),['Art','News','Editorial','NFT']),
   module('museum','/explore/museum',['/museum','/gallery'],'museum','explore','museum',()=>import('../pages/MuseumPage'),['3D','WebGL','NFT']),
   module('auction','/explore/auction',['/auction','/encheres'],'auction','explore','market',()=>import('../pages/AuctionPage'),['RWA','Auction','NFT']),
   module('rwa','/explore/rwa',['/rwa','/rwa_catalog'],'rwa','explore','cube',()=>import('../pages/RwaCatalogPage'),['RWA','NFC']),
