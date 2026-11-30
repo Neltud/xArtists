@@ -1,0 +1,3 @@
+export interface DailySource {url:string; publisher:string; publishedAt:string; collectedAt:string; license:string; rightsEvidence:string; rightsVerified:true; primaryId:string; independenceGroup:string}
+export interface DailyEdition {date:string; publishedAt:string; title:string; titleFr:string; analysis:string; manifestoFr:string; manifestoEn:string; provenance:string; edition:'1/1'; reviewStatus:'approved'; contradictionsResolved:true; sources:DailySource[]; image?:string|null; imageGenerated:boolean; imageRightsVerified?:boolean; artPrompt?:string}
+export function validateArchive(data:unknown):DailyEdition[];
