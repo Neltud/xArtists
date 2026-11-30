@@ -6,7 +6,7 @@ const read = (path) => readFileSync(new URL('../src/'+path, import.meta.url), 'u
 
 test('factory defaults to three guided stages without a wallet', () => {
   const ui = read('pages/NftDistributorPage.tsx')
-  assert.match(ui, /useState<'create' \| 'verify' \| 'publish'>\('create'\)/)
+  assert.match(ui, /useState<'create' \| 'verify' \| 'publish'>\(\(\)=>params\.get\('step'\)==='publish'\?'publish':'create'\)/)
   assert.match(ui, /aria-label="Étapes de création NFT"/)
   assert.match(ui, /aria-current=\{factoryStep === step.id \? 'step' : undefined\}/)
   for (const stage of ['create','verify','publish'])

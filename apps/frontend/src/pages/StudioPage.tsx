@@ -417,7 +417,7 @@ export default function StudioPage() {
             </p>
             <p className="xa-studio-note">{xaRender('Hébergement standard, publication et métadonnées inclus. Frais réseau en supplément.')}</p>
             <p className="xa-studio-note">{xaRender('Conditions et durée de conservation à confirmer. Création Solana indisponible.')}</p>
-            <Link to="/create/nft-factory" className="btn-secondary w-full">{c('factoryArchiveOpen')}</Link>
+            <Link to={Number(estimateQuantity)>100?"/create/nft-factory?step=publish":"/create/nft-factory"} className="btn-secondary w-full">{Number(estimateQuantity)>100?c('factoryLargeLotAction'):c('factoryArchiveOpen')}</Link>
           </div>
         </details>
         <details className="xa-studio-visual-options xa-studio-disclosure" ref={visualRef}>
@@ -599,7 +599,7 @@ export default function StudioPage() {
       <section className="card xa-studio-surface space-y-4 border border-[color:var(--xa-border)] bg-[color:var(--xa-surface)]">
         <h2 className="text-sm font-semibold text-[color:var(--xa-text)]">{xaRender("Certification d’une œuvre physique")}</h2>
         <p className="text-sm text-[color:var(--xa-text-secondary)] leading-relaxed">
-          {xaRender("Photo HD → hash SHA-256 local → certificats CoA / CoP. Réévaluation future via intention xOrus ")}<code className="text-xs text-[color:var(--xa-text-secondary)]"> PHYGITAL_REEVAL</code>.
+          {xaRender("Photo HD → hash SHA-256 local → certificats CoA / CoP. Réévaluation future via xOrus.")}
         </p>
         <PhysicalNftCertifier />
       </section>

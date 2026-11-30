@@ -1,10 +1,12 @@
 /**
  * NFT Factory v0 — browse-only art metadata and distributor paper drafts.
- * No AI provider is connected, no real image, wallet signature, payment, SC
+ * Local procedural images and archive export are available; no AI provider,
+ * wallet signature, payment, SC
  * deployment, inventory deposit, NFT transfer or mint happens here.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import {useCopy} from '../experience/state'
 import CreatorEvidenceHandoff from '../components/CreatorEvidenceHandoff'
 import CollectionArchiveExport from '../components/CollectionArchiveExport'
 import FactoryProductionDraft from '../components/FactoryProductionDraft'
@@ -44,6 +46,8 @@ function DistributorStatus({ draft }: { draft: DistributorDraft }) {
 
 export default function NftDistributorPage() {
   const { address, connected } = useWallet()
+  const c=useCopy()
+  const [params]=useSearchParams()
   const [creatorType, setCreatorType] = useState<CreatorType>('human_artist')
   const [agentId, setAgentId] = useState('')
   const [collectionTitle, setCollectionTitle] = useState('Éditions originales')
@@ -60,7 +64,7 @@ export default function NftDistributorPage() {
   const [overrides, setOverrides] = useState<NonNullable<ArtPlanInput['overrides']>>({})
   const [brief, setBrief] = useState('Œuvres abstraites originales, peintures, palette iris et cuivre, composition éditoriale')
   const [copyStatus, setCopyStatus] = useState('')
-  const [factoryStep, setFactoryStep] = useState<'create' | 'verify' | 'publish'>('create')
+  const [factoryStep, setFactoryStep] = useState<'create' | 'verify' | 'publish'>(()=>params.get('step')==='publish'?'publish':'create')
 
   const [distributorTitle, setDistributorTitle] = useState('Distributeur Collection')
   const [collectionId, setCollectionId] = useState('')
@@ -393,6 +397,8 @@ export default function NftDistributorPage() {
     </section>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p className="text-sm text-[color:var(--xa-muted)]">{art ? art.quantity + ' fiches NFT préparées (sans images)' : 'Complétez les informations de la collection.'}</p>
+      <p className="text-sm">{c('factoryRenderNote')}</p>
+      <button type="button" className="btn-secondary min-h-[44px] text-sm" onClick={()=>setFactoryStep('publish')}>{c('factoryLargeLotAction')}</button>
       <button type="button" className="btn-primary min-h-[48px] text-sm"
         disabled={!art} onClick={() => setFactoryStep('verify')}>Continuer : vérifier mon œuvre</button>
     </div>

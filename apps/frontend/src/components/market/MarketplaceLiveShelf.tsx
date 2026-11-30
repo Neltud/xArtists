@@ -6,12 +6,16 @@ import {getXPortalSession} from '../../lib/xportalWc'
 import {requestOpenConnect} from '../../lib/walletEvents'
 import {addressHex,listingIdHex,readLiveMarketplaceListings,readVerifiedListing,type VerifiedMarketplaceQuote} from '../../lib/verifiedMarketplaceBuy.mjs'
 import {verifyLiveListingReceipt} from '../../lib/marketplacePurchaseReceipt.mjs'
+import {DISPLAY_QUOTE_AGE_MS} from '../../lib/marketplaceDisplayQuotes.mjs'
 
 /** One explicit wallet-signed purchase at a time; no automatic orders or custody. */
-export default function MarketplaceLiveShelf({onList}:{onList:()=>void}){
+export default function MarketplaceLiveShelf({onList,onQuotes}:{onList:()=>void;onQuotes?:(rows:VerifiedMarketplaceQuote[])=>void}){
  const {lang}=useI18n(),fr=lang==='fr'
  const {address,connected,method,canAttemptSign,isLiaAddress}=useWallet(),{send}=useSendTransaction()
  const [rows,setRows]=useState<VerifiedMarketplaceQuote[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[limited,setLimited]=useState(false)
+ const [quoteNow,setQuoteNow]=useState(Date.now)
+ const freshRows=rows.filter(row=>row.checkedAt<=quoteNow&&quoteNow-row.checkedAt<=DISPLAY_QUOTE_AGE_MS)
+ useEffect(()=>{const timer=window.setInterval(()=>setQuoteNow(Date.now()),5000);return()=>window.clearInterval(timer)},[])
  const [nextFrom,setNextFrom]=useState<number|null>(null)
  const [pending,setPending]=useState<number|null>(null),[status,setStatus]=useState(''),[receipt,setReceipt]=useState<{quote:VerifiedMarketplaceQuote;address:string;hash:string}|null>(null)
  const [hash,setHash]=useState(''),[checking,setChecking]=useState(false)
@@ -27,15 +31,17 @@ export default function MarketplaceLiveShelf({onList}:{onList:()=>void}){
    const ctl=new AbortController();controller.current=ctl
    setLoading(true);setError(false);if(from===0){setRows([]);setLimited(false);setNextFrom(null)}
    const request:typeof fetch=(url,options)=>fetch(url,{...options,signal:options?.signal?AbortSignal.any([ctl.signal,options.signal]):ctl.signal})
-   try{const result=await readLiveMarketplaceListings({request,from});if(!ctl.signal.aborted&&seq===readSequence.current){setRows(previous=>from===0?result.listings:[...new Map([...previous,...result.listings].map(row=>[row.listingId,row])).values()]);setLimited(result.limited);setNextFrom(result.nextFrom)}}
+   try{const result=await readLiveMarketplaceListings({request,from});if(!ctl.signal.aborted&&seq===readSequence.current){setQuoteNow(Date.now());setRows(previous=>from===0?result.listings:[...new Map([...previous,...result.listings].map(row=>[row.listingId,row])).values()]);setLimited(result.limited);setNextFrom(result.nextFrom)}}
    catch{if(!ctl.signal.aborted&&seq===readSequence.current)setError(true)}
    finally{if(!ctl.signal.aborted&&seq===readSequence.current)setLoading(false)}
  },[])
  useEffect(()=>{current.current.mounted=true;void refresh();return()=>{current.current.mounted=false;controller.current?.abort();readSequence.current++;receiptSequence.current++;current.current.generation++;attempt.current=null}},[refresh])
  useEffect(()=>{receiptSequence.current++;setReceipt(null);setHash('');setChecking(false);setStatus('')},[address,connected,method,canAttemptSign])
  useEffect(()=>{const onConfirmed=()=>{if(!attempt.current)void refresh()};window.addEventListener('xa-market-listing-confirmed',onConfirmed);return()=>window.removeEventListener('xa-market-listing-confirmed',onConfirmed)},[refresh])
+ useEffect(()=>{onQuotes?.(!loading&&!error?rows:[]);return()=>onQuotes?.([])},[rows,loading,error,onQuotes])
  const walletHex=addressHex(address)
  const buy=async(quote:VerifiedMarketplaceQuote)=>{
+   if(Date.now()-quote.checkedAt>DISPLAY_QUOTE_AGE_MS||quote.checkedAt>Date.now()){void refresh();return}
    if(attempt.current||!connected||!canAttemptSign||isLiaAddress||!walletHex||quote.sellerHex===walletHex)return
    const token=Symbol(),generation=current.current.generation
    attempt.current=token;setPending(quote.listingId);setStatus('');setReceipt(null);setHash('')
@@ -68,10 +74,11 @@ export default function MarketplaceLiveShelf({onList}:{onList:()=>void}){
    }catch{if(seq===receiptSequence.current)setStatus(fr?'Reçu indisponible.':'Receipt unavailable.')}
    finally{if(seq===receiptSequence.current)setChecking(false)}
  }
- return <section className="xa-market-live-shelf" aria-label={fr?'NFT en vente':'NFTs for sale'} data-testid="market-live-shelf">
-   <div className="xa-market-live-heading"><div><p>MultiversX · Mainnet</p><h2>{fr?'En vente maintenant':'Available now'}</h2></div><button type="button" className="xa-button secondary" disabled={loading||pending!==null} onClick={()=>void refresh()}>{fr?'Actualiser':'Refresh'}</button></div>
-   {loading?<p role="status">{fr?'Vérification des dépôts et annonces…':'Checking escrow and listings…'}</p>:error?<p role="status">{fr?'Marché momentanément non vérifiable. Aucun achat autorisé.':'Market unavailable. No purchase authorized.'}</p>:rows.length===0?<p role="status">{fr?'Aucune annonce vérifiée disponible pour le moment.':'No verified listing is currently available.'}</p>:
-   <div className="xa-market-live-items">{rows.map(row=><article key={row.listingId}>{row.image&&<img src={row.image} alt={row.title||row.identifier} loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}<h3>{row.title||row.identifier}</h3><a target="_blank" rel="noopener noreferrer" href={'https://explorer.multiversx.com/nfts/'+row.identifier}>{row.identifier} ↗</a><strong>{row.priceEgld} EGLD</strong><small>#{row.listingId} · {fr?'Frais réseau en sus':'Network fees extra'}</small>
+ return <section className="xa-market-live-shelf" aria-label={fr?'Annonces vérifiées sur la blockchain':'On-chain verified listings'} id="xa-market-live-shelf" data-testid="market-live-shelf">
+   <div className="xa-market-live-heading"><div><p>MultiversX · Mainnet</p><h2>{fr?'Annonces vérifiées':'Verified listings'}</h2></div><button type="button" className="xa-button secondary" disabled={loading||pending!==null} onClick={()=>void refresh()}>{fr?'Actualiser':'Refresh'}</button></div>
+   <p role="note">{fr?'Ce rayon vérifie les annonces du contrat. Le catalogue général ci-dessous utilise un inventaire distinct ; le prix et la disponibilité sont revérifiés avant toute signature.':'This shelf checks contract listings. The general catalogue below uses a separate inventory; price and availability are checked again before signing.'}</p>
+   {loading?<p role="status">{fr?'Vérification des dépôts et annonces…':'Checking escrow and listings…'}</p>:error?<p role="status">{fr?'Marché momentanément non vérifiable. Aucun achat autorisé.':'Market unavailable. No purchase authorized.'}</p>:freshRows.length===0?<p role="status">{rows.length>0?(fr?'Vérification expirée. Actualisez les annonces.':'Listing verification expired. Refresh listings.'):(fr?'Aucune annonce vérifiée disponible pour le moment.':'No verified listing is currently available.')}</p>:
+   <div className="xa-market-live-items">{freshRows.map(row=><article key={row.listingId}>{row.image&&<img src={row.image} alt={row.title||row.identifier} loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}<h3>{row.title||row.identifier}</h3><a target="_blank" rel="noopener noreferrer" href={'https://explorer.multiversx.com/nfts/'+row.identifier}>{row.identifier} ↗</a><strong>{row.priceEgld} EGLD</strong><small>#{row.listingId} · {fr?'Frais réseau en sus':'Network fees extra'}</small>
    {!connected?<button type="button" className="xa-button primary" onClick={requestOpenConnect}>{fr?'Connecter pour acheter':'Connect to buy'}</button>:<button type="button" className="xa-button primary" disabled={pending!==null||!canAttemptSign||isLiaAddress||!walletHex||row.sellerHex===walletHex} onClick={()=>void buy(row)}>{pending===row.listingId?(fr?'Vérification…':'Checking…'):row.sellerHex===walletHex?(fr?'Ton annonce':'Your listing'):(fr?'Acheter ':'Buy ')+row.priceEgld+' EGLD'}</button>}</article>)}</div>}
    {limited&&<small>{fr?'Inventaire partiel : certaines annonces peuvent nécessiter une nouvelle lecture.':'Partial inventory: some listings may require another read.'}</small>}
    {nextFrom!==null&&<button type="button" className="xa-button secondary" disabled={loading||pending!==null} onClick={()=>void refresh(nextFrom)}>{fr?'Voir les annonces précédentes':'Load earlier listings'}</button>}

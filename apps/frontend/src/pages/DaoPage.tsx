@@ -16,7 +16,7 @@ export default function DaoPage(){
   <p className="xa-task-status" role="status">{c('daoGovernanceUnavailable')}</p>
   {view==='proposals'&&<section className="xa-task-surface xa-task-empty"><Icon name="network" size={46}/><h2>{n('noProposals')}</h2><p>{n('registeredOnly')}</p><button type="button" className="xa-button secondary" onClick={()=>setView('rules')}>{n('method')}</button></section>}
   {view==='treasury'&&<section className="xa-task-surface xa-task-empty"><Icon name="wallet" size={46}/><h2>{n('noTreasury')}</h2><Link className="xa-button secondary" to="/finance/support">{n('supportDetails')}</Link></section>}
-  {view==='rules'&&<section className="xa-task-surface xa-task-rules"><h2>{n('method')}</h2><p>{c('daoIntroPlain')}</p><p>{n('programStage')}</p><a className="xa-button secondary" href={'https://github.com/Neltud/xArtists/tree/main/contracts/'+code} target="_blank" rel="noopener noreferrer">{n('viewCode')}</a>
+  {view==='rules'&&<section className="xa-task-surface xa-task-rules"><h2>{n('method')}</h2><p>{c('daoIntroPlain')}</p><p>{n('programStage')}</p><p role="note">{c(network==='multiversx'?'daoLegacyContractWarning':'daoSolanaContractWarning')}</p><a className="xa-button secondary" href={'https://github.com/Neltud/xArtists/tree/main/contracts/'+code} target="_blank" rel="noopener noreferrer">{n('viewCode')}</a>
    {network==='multiversx'&&<details className="xa-task-details xa-dao-practice"><summary>{n('practice')}</summary><p>{c('daoDemoWarning')}</p><DaoGovernance/></details>}
   </section>}
   <div className="xa-task-footer"><span><NetworkLogo network={network}/>{network==='solana'?'Solana':'MultiversX'}</span><Link to="/tro">{n('token')} →</Link></div>
