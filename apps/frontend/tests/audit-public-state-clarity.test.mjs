@@ -37,3 +37,13 @@ test('network evidence is read only and refreshed while visible',()=>{
  assert.match(s,/p.execution_authorized!==false/)
  assert.match(read('pages/Agents.tsx'),/showNetworkEvidence&&<XorusNetworkStatus\/>/)
 })
+
+test('DAO rules disclose incompatible historical contract and unverified Solana prototype',()=>{
+ const dao=read('pages/DaoPage.tsx')
+ const locale=read('experience/locale.ts')
+ assert.match(dao,/daoGovernanceUnavailable/)
+ assert.match(dao,/daoLegacyContractWarning/)
+ assert.match(dao,/daoSolanaContractWarning/)
+ assert.match(locale,/legacy MultiversX code uses LP and ArtPass weights/)
+ assert.match(locale,/Solana program is a local prototype/)
+})
