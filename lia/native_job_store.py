@@ -4,7 +4,8 @@ SQLite is a single-host deployment option. Caller supplies authenticated princip
 permissions and independently verified review authorization; never expose directly.
 """
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import json
 from pathlib import Path
 import sqlite3
 from uuid import uuid4
@@ -29,6 +30,10 @@ class JobStore:
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     job_id TEXT NOT NULL REFERENCES native_jobs(id),
                     state TEXT NOT NULL, at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS native_job_results (
+                    job_id TEXT PRIMARY KEY REFERENCES native_jobs(id),
+                    payload TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS native_jobs_state
                 ON native_jobs(state, created_at);
@@ -116,3 +121,49 @@ class JobStore:
                        (JobState.RUNNING.value, now, row["id"]))
             self._event(db, row["id"], JobState.RUNNING.value, now)
             return dict(db.execute("SELECT * FROM native_jobs WHERE id=?", (row["id"],)).fetchone())
+
+    def complete_claim(self, principal: str, job_id: str, result: dict):
+        """Atomically persist a bounded result and leave running state."""
+        payload = json.dumps(result, allow_nan=False, ensure_ascii=False)
+        if len(payload.encode("utf-8")) > 262144:
+            raise ValueError("Result too large")
+        with self._connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT * FROM native_jobs WHERE id=? AND principal=?",
+                             (job_id, principal)).fetchone()
+            if not row or row["state"] != JobState.RUNNING.value:
+                raise ValueError("Job no longer running")
+            kind = JobKind(row["kind"])
+            target = JobState.REVIEW if kind in {JobKind.EDITORIAL, JobKind.NFT} else JobState.SUCCEEDED
+            updated = Job(kind, JobState.RUNNING).advance(target)
+            now = self._now()
+            db.execute("INSERT INTO native_job_results VALUES (?,?)", (job_id, payload))
+            db.execute("UPDATE native_jobs SET state=?,updated_at=? WHERE id=?",
+                       (updated.state.value, now, job_id))
+            self._event(db, job_id, updated.state.value, now)
+            return updated.state.value
+
+    def result(self, principal: str, job_id: str):
+        with self._connection() as db:
+            row = db.execute("SELECT r.payload FROM native_jobs j "
+                             "LEFT JOIN native_job_results r ON r.job_id=j.id "
+                             "WHERE j.id=? AND j.principal=?", (job_id, principal)).fetchone()
+            if not row:
+                raise KeyError("Job not found")
+            return json.loads(row["payload"]) if row["payload"] is not None else None
+
+    def fail_stalled(self, max_age_seconds: int = 900):
+        """Fail closed on stale claims. Never replay a possibly executed job."""
+        if max_age_seconds < 60:
+            raise ValueError("Stale timeout must be at least 60 seconds")
+        cutoff = (datetime.now(timezone.utc) - timedelta(seconds=max_age_seconds)).isoformat()
+        with self._connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            rows = db.execute("SELECT id FROM native_jobs WHERE state=? AND updated_at<?",
+                              (JobState.RUNNING.value, cutoff)).fetchall()
+            now = self._now()
+            for row in rows:
+                db.execute("UPDATE native_jobs SET state=?,updated_at=? WHERE id=?",
+                           (JobState.FAILED.value, now, row["id"]))
+                self._event(db, row["id"], JobState.FAILED.value, now)
+            return len(rows)
