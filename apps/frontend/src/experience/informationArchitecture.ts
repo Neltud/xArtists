@@ -19,7 +19,7 @@ export const MOBILE_AREAS = [...PRIMARY_AREAS,AREAS[4]]
 const p=(area:AreaId,level:NavigationLevel,order:number,label?:string,mergedInto?:string):Placement=>({area,level,order,label,mergedInto})
 export const MODULE_PLACEMENT:Record<string,Placement> = {
   market:p('art','core',0), museum:p('art','core',1,'navExhibitions'),
-  maison:p('art','context',2,'navCuration'), rwa:p('art','context',3),
+  daily:p('art','context',2), maison:p('art','context',3,'navCuration'), rwa:p('art','context',4),
   auction:p('art','advanced',4), editions:p('art','advanced',5),
   venues:p('art','advanced',6), tours:p('art','advanced',7), analytics:p('art','advanced',8),
   studio:p('studio','core',0,'navArtwork'), 'gallery-builder':p('studio','core',1,'navExhibitionBuilder'),
