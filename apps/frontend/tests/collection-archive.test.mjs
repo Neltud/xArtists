@@ -14,7 +14,7 @@ import { CID } from 'multiformats/cid'
 import { prepareArtCollection } from '../src/lib/artCollectionPaper.mjs'
 import { exportLocalCollectionArchive } from '../src/lib/collectionArchive.mjs'
 import {
-  parseStudioCollectionManifest, STUDIO_IPFS_READ_GATEWAY, verifyPublishedStudioEdition,
+  parseStudioCollectionManifest, STUDIO_IPFS_READ_GATEWAY, STUDIO_IPFS_FALLBACK_GATEWAY, verifyPublishedStudioEdition,
 } from '../src/lib/studioPublishedEdition.mjs'
 
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0foAAAAASUVORK5CYII=', 'base64')
@@ -171,4 +171,27 @@ test('Studio rejects a changed root, a foreign URL, unpublished data and forged 
     signal: AbortSignal.abort(),
     request: async () => assert.fail('A cancelled import must not start a request'),
   }), /studio_ipfs_unavailable/)
+})
+
+test('Studio can recover public media through a second fixed gateway without credentials', async()=>{
+ const {manifest,row,files}=await studioFixture()
+ const requests=[]
+ const result=await verifyPublishedStudioEdition(manifest,2,{request:async(url,init)=>{
+  requests.push(url)
+  assert.equal(init.credentials,'omit')
+  if(url.startsWith(STUDIO_IPFS_READ_GATEWAY))return new Response(null,{status:503})
+  assert.ok(url.startsWith(STUDIO_IPFS_FALLBACK_GATEWAY))
+  return new Response(files.get(url.replace(STUDIO_IPFS_FALLBACK_GATEWAY,STUDIO_IPFS_READ_GATEWAY)))
+ }})
+ assert.equal(result.mediaUri,row.image_uri)
+ assert.equal(requests.length,4)
+})
+test('Studio does not retry an integrity mismatch on another gateway',async()=>{
+ const {manifest,row,files}=await studioFixture()
+ const requests=[]
+ await assert.rejects(verifyPublishedStudioEdition(manifest,2,{request:async url=>{
+  requests.push(url)
+  return new Response(url===STUDIO_IPFS_READ_GATEWAY+row.image_uri.slice(7)?Buffer.alloc(png.length):files.get(url))
+ }}),/studio_ipfs_mismatch/)
+ assert.ok(requests.every(url=>url.startsWith(STUDIO_IPFS_READ_GATEWAY)))
 })
