@@ -41,6 +41,12 @@ test('bad confirmation, failed receipt and ambiguous provider never trigger repl
  const request=async()=>{count++;throw Error('timeout')}
  const recordAttempt=async()=>{}
  await assert.rejects(publishPilotCar(bytes,manifest,{token,confirmRoot:'wrong',recordAttempt,request}),/confirmation/)
+ for(const invalid of [token+' ',token+'\n',token+'\u0000']){
+  await assert.rejects(publishPilotCar(bytes,manifest,{
+   token:invalid,confirmRoot:manifest.archive_root,request,
+   recordAttempt:async()=>assert.fail('Invalid credentials must not reserve an attempt'),
+  }),/bucket token required/)
+ }
  await assert.rejects(publishPilotCar(bytes,manifest,{token,confirmRoot:manifest.archive_root,recordAttempt:async()=>{throw Error('disk full')},request}),/disk full/)
  assert.equal(count,0)
  await assert.rejects(publishPilotCar(bytes,manifest,{token,confirmRoot:manifest.archive_root,recordAttempt,request}),/timeout/)

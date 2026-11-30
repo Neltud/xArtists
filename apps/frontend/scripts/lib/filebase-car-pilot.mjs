@@ -86,7 +86,7 @@ async function rpcJson(request,path,token,body){
 export async function publishPilotCar(bytes,manifest,{token,confirmRoot,recordAttempt,request=fetch}={}){
   const report=await inspectPilotCar(bytes,manifest)
   check(confirmRoot===report.archive_root,'Explicit confirmation of exact root required')
-  check(typeof token==='string'&&token.length>=20&&token.length<=4096&&!/\\s/.test(token),'Filebase bucket token required')
+  check(typeof token==='string'&&token.length>=20&&token.length<=4096&&!/[^\x21-\x7e]/.test(token),'Filebase bucket token required')
   check(typeof recordAttempt==='function','Durable attempt receipt required')
   const receipt={...report,provider:'filebase',attempted_at:new Date().toISOString(),
     status:'unknown_pending_reconciliation',public_read_verified:false,persistence_verified:false,mint_verified:false}
