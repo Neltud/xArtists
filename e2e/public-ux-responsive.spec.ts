@@ -1080,7 +1080,7 @@ test('mobile Studio preserves the draft while blocked and advances only for a va
  const studio=page.locator('#xa-studio-mint')
  await expect(studio.getByText('L’envoi de fichiers est indisponible.')).toBeVisible()
  await page.screenshot({animations:'disabled',path:'artifacts/ux-mobile/studio-creation-blocked-360.png'})
- await studio.locator('input[type="file"]').setInputFiles({
+ await studio.locator('input.xa-studio-photo-input').setInputFiles({
    name:'oeuvre.png',mimeType:'image/png',
    buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/B9sAAAAASUVORK5CYII=','base64'),
  })
@@ -1360,6 +1360,59 @@ test('NFT Factory downloads a real collection and its manifest without writes', 
   await restored.getByRole('button',{name:'Préparer / retrouver le lot'}).click()
   await expect(restored.getByRole('alert')).toContainText('Journal différent du plan')
   await expect(restored.getByRole('button',{name:'Exporter le plan non signé'})).toHaveCount(0)
+  expect(writes).toEqual([])
+})
+
+test('a Factory manifest can reach Studio collection selection after public IPFS verification', async ({page})=>{
+  const { exportLocalCollectionArchive } = await import('../apps/frontend/src/lib/collectionArchive.mjs')
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0foAAAAASUVORK5CYII=', 'base64')
+  const draft={edition:1,name:'Reflets violets #0001',description:'Image de recette',attributes:[]}
+  const {manifest}=await exportLocalCollectionArchive({
+    title:'Reflets violets',files:[new File([png],'01.png',{type:'image/png'})],editions:[draft],rightsDeclared:true,
+  })
+  const row=manifest.editions[0]
+  const metadata=JSON.stringify({
+    name:draft.name,description:draft.description,image:row.image_uri,attributes:[],
+    properties:{category:'image',mime:'image/png',image_sha256:row.image_sha256,edition:1},
+  })
+  let available=false
+  const writes:string[]=[]
+  const reads:string[]=[]
+  page.on('request',request=>{
+    if(request.method()==='POST' && /\/v1\/studio\/media\/|\/transactions(?:\/|\?|$)/.test(request.url()))
+      writes.push(request.url())
+  })
+  await page.route('https://ipfs.filebase.io/ipfs/**', route => {
+    const headers={'access-control-allow-origin':'*'}
+    const cid=new URL(route.request().url()).pathname.split('/').at(-1)
+    reads.push(cid || '')
+    if(!available) return route.fulfill({status:404,headers})
+    if(cid===row.image_uri.slice(7)) return route.fulfill({status:200,headers,body:png})
+    if(cid===row.metadata_uri.slice(7)) return route.fulfill({status:200,headers,body:metadata})
+    return route.fulfill({status:404,headers})
+  })
+  await page.setViewportSize({width:390,height:844})
+  await visit(page,'/create/nft-factory/?lang=fr')
+  await page.getByRole('button',{name:/3\. Publier/}).click()
+  await page.getByRole('link',{name:'Poursuivre dans Creator Studio'}).click()
+  const importer=page.getByTestId('studio-manifest-import')
+  await expect(importer).toBeVisible()
+  await importer.getByLabel('Manifeste de collection (.json)').setInputFiles({
+    name:'collection.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(manifest)),
+  })
+  const verify=importer.getByRole('button',{name:'Vérifier l’édition sur IPFS'})
+  await expect(verify).toBeDisabled()
+  await importer.getByRole('checkbox',{name:'Je détiens les droits de publier cette œuvre.'}).check()
+  await verify.click()
+  await expect(importer.getByRole('alert')).toContainText('indisponibles sur la passerelle IPFS')
+  await expect(page.getByRole('heading',{name:'Choisir une collection',exact:true})).toHaveCount(0)
+  available=true
+  await verify.click()
+  await expect(page.getByRole('heading',{name:'Choisir une collection',exact:true})).toBeVisible()
+  await expect(page.getByTestId('studio-manifest-verified')).toBeVisible()
+  await expect(page.locator('#xa-studio-mint')).toContainText(draft.name)
+  expect(reads).toContain(row.image_uri.slice(7))
+  expect(reads).toContain(row.metadata_uri.slice(7))
   expect(writes).toEqual([])
 })
 

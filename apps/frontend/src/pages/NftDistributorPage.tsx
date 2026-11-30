@@ -435,7 +435,7 @@ export default function NftDistributorPage() {
         <p className="rounded-xl border border-[color:var(--xa-border)] bg-[color:var(--xa-panel2)] p-3 text-sm leading-relaxed">
           <strong>Publication non disponible ici.</strong> Les droits, médias et métadonnées doivent d'abord être vérifiés. La signature du propriétaire est demandée séparément, dans Creator Studio.
         </p>
-        <Link to="/create/studio" className="btn-secondary inline-flex min-h-[44px] items-center text-sm">Poursuivre dans Creator Studio</Link>
+        <Link to="/create/studio?import=collection" className="btn-secondary inline-flex min-h-[44px] items-center text-sm">Poursuivre dans Creator Studio</Link>
       </div>
       <FactoryProductionDraft key={connected ? address || 'anonymous' : 'anonymous'} suggestedWallet={connected ? address || '' : ''}/>
       <details className="xa-factory-advanced rounded-2xl border border-[color:var(--xa-border)] bg-[color:var(--xa-panel)] p-4">

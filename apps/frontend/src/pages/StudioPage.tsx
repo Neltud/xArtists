@@ -9,15 +9,19 @@ import { requestOpenConnect } from '../lib/walletEvents'
 import { canListOwnedNft, canBuyAgent } from '../config/scStatus'
 import PhysicalNftCertifier from '../components/PhysicalNftCertifier'
 import CreatorMediaUpload from '../components/CreatorMediaUpload'
+import StudioPublishedEditionImport from '../components/studio/StudioPublishedEditionImport'
 import StudioVisualWorkspace,{readStudioDraft} from '../components/studio/StudioVisualWorkspace'
 import ArtworkTurntableLab from '../components/ArtworkTurntableLab'
 import { useToast } from '../components/ui/Toast'
 import { asText } from '../lib/safeRender'
 import { formatCollectionIssueCost, isValidCollectionId, isValidMintMediaUri, saveStudioCollection } from '../lib/studioOnChainMint'
 import {useCopy} from '../experience/state'
+import type { PublishedStudioEdition } from '../lib/studioPublishedEdition.mjs'
 
 const NFT_PREPARATION_TIERS = [[1, 90], [10, 500], [100, 2500], [1000, 10000], [5000, 30000], [10000, 50000]]
 const STUDIO_STEPS = [['artwork', 'Œuvre'], ['collection', 'Collection'], ['signature', 'Signature']] as const
+
+type ExternalArtwork = { mediaUri: string; metadataUri?: string; title?: string; attributes?: string }
 
 function estimateNftPreparationCents(quantity: number): number | null {
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10000) return null
@@ -58,8 +62,8 @@ export default function StudioPage() {
   const [ticker, setTicker] = useState('ATELIER')
   const [nftName, setNftName] = useState(() => readStudioDraft().title)
   const [existingMediaUri, setExistingMediaUri] = useState('')
-  const [manualMediaUri, setManualMediaUri] = useState('')
-  const [pinnedMedia, setPinnedMedia] = useState<{mediaUri:string;metadataUri:string;attributes:string;title:string}|null>(null)
+  const [externalMedia, setExternalMedia] = useState<ExternalArtwork | null>(null)
+  const [pinnedMedia, setPinnedMedia] = useState<PublishedStudioEdition | null>(null)
   const [artworkVersion, setArtworkVersion] = useState(0)
   const [editingArtwork, setEditingArtwork] = useState(false)
   const [reviewCollection, setReviewCollection] = useState('')
@@ -97,7 +101,8 @@ export default function StudioPage() {
     (isValidCollectionId(tokenIdInput.trim()) ? tokenIdInput.trim() : '') ||
     mint.collection?.tokenIdentifier || ''
 
-  const nftMediaUri = manualMediaUri || pinnedMedia?.mediaUri || ''
+  const activeMedia = externalMedia ?? pinnedMedia
+  const nftMediaUri = activeMedia?.mediaUri || ''
   const artworkReady = Boolean(nftName.trim()) && isValidMintMediaUri(nftMediaUri)
   const canReview = mint.canSign && isValidCollectionId(activeCollectionId)
   const step = !artworkReady || editingArtwork ? 'artwork'
@@ -126,7 +131,7 @@ export default function StudioPage() {
     if (!mint.startAnotherMint()) return
     setNftName('')
     setExistingMediaUri('')
-    setManualMediaUri('')
+    setExternalMedia(null)
     setPinnedMedia(null)
     setMediaSelection(null)
     setReviewCollection('')
@@ -176,7 +181,7 @@ export default function StudioPage() {
       push('Sélectionne une collection existante ou issue-en une', 'err')
       return
     }
-    if (!manualMediaUri && pinnedMedia && pinnedMedia.title !== nftName.trim()) {
+    if (activeMedia?.title && activeMedia.title !== nftName.trim()) {
       push('Le titre a changé depuis le pin IPFS. Recrée les métadonnées avant de signer.', 'err')
       return
     }
@@ -184,8 +189,8 @@ export default function StudioPage() {
       tokenIdentifier: id,
       name: nftName,
       royaltiesPct: 5,
-      attributes: !manualMediaUri && pinnedMedia ? pinnedMedia.attributes : 'studio:xartists',
-      uris: [nftMediaUri.trim()],
+      attributes: activeMedia?.attributes ?? 'studio:xartists',
+      uris: externalMedia?.metadataUri ? [nftMediaUri.trim(), externalMedia.metadataUri] : [nftMediaUri.trim()],
     })
     push(r.ok ? (r.confirmed ? 'Mint confirmé sur MultiversX' : 'Mint soumis, confirmation blockchain en attente') : asText(r.error, 'Échec'), r.ok ? 'ok' : 'err')
   }
@@ -228,7 +233,7 @@ export default function StudioPage() {
               onReady={pin => {
                 setPinnedMedia(pin)
                 if (!pin) return
-                setManualMediaUri('')
+                setExternalMedia(null)
                 setReviewCollection('')
                 setEditingArtwork(false)
               }}
@@ -243,7 +248,7 @@ export default function StudioPage() {
               <form className="xa-studio-stage" onSubmit={event => {
                 event.preventDefault()
                 if (!nftName.trim() || !isValidMintMediaUri(existingMediaUri)) return
-                setManualMediaUri(existingMediaUri.trim())
+                setExternalMedia({ mediaUri: existingMediaUri.trim() })
                 setReviewCollection('')
                 setEditingArtwork(false)
               }}>
@@ -263,12 +268,31 @@ export default function StudioPage() {
                 </button>
               </form>
             </details>
+            {step === 'artwork' && !receipt && !mint.pending && (
+              <details className="xa-studio-disclosure" open={params.get('import') === 'collection' || undefined}>
+                <summary>{c('studioManifestOpen')}</summary>
+                <StudioPublishedEditionImport
+                  onDiscard={() => setExternalMedia(current => current?.metadataUri ? null : current)}
+                  onVerified={edition => {
+                    setNftName(edition.title)
+                    setExternalMedia(edition)
+                    setPinnedMedia(null)
+                    setMediaSelection(null)
+                    setArtworkVersion(version => version + 1)
+                    setReviewCollection('')
+                    setEditingArtwork(false)
+                  }} />
+              </details>
+            )}
           </div>
 
           {!receipt && step === 'collection' && (
             <div className="xa-studio-stage">
               <h2 tabIndex={-1} ref={stepHeadingRef}>{xaRender('Choisir une collection')}</h2>
               <p className="xa-studio-note">{nftName}</p>
+              {externalMedia?.metadataUri && <p className="xa-studio-note" data-testid="studio-manifest-verified">
+                {c('studioManifestVerified')}
+              </p>}
               {connected && (
                 <>
                   {ownedCollections.length > 0 || activeCollectionId ? (
@@ -311,6 +335,10 @@ export default function StudioPage() {
                 <div><dt>{xaRender('Collection')}</dt><dd>{activeCollectionId}</dd></div>
                 <div><dt>{xaRender('Réseau')}</dt><dd>MultiversX</dd></div>
                 <div><dt>Royalties</dt><dd>5 %</dd></div>
+                {externalMedia?.metadataUri && <div>
+                  <dt>{c('studioManifestMetadata')}</dt>
+                  <dd className="break-all">{externalMedia.metadataUri}</dd>
+                </div>}
               </dl>
               <p className="xa-studio-note">{xaRender('Les frais réseau sont affichés dans votre wallet avant signature.')}</p>
               <button type="button" className="btn-primary w-full" disabled={mint.pending}
@@ -405,7 +433,7 @@ export default function StudioPage() {
                 return
               }
               showArtwork()
-              setManualMediaUri('')
+              setExternalMedia(null)
               setMediaSelection({file, description})
               window.requestAnimationFrame(() => document.getElementById('xa-studio-mint')?.scrollIntoView({block:'start'}))
             }}
