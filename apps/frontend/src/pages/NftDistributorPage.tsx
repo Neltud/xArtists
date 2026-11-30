@@ -1,8 +1,8 @@
 /**
  * NFT Factory v0 — browse-only art metadata and distributor paper drafts.
  * Local procedural images and archive export are available; no AI provider,
- * wallet signature, payment, SC
- * deployment, inventory deposit, NFT transfer or mint happens here.
+ * automatic signature, payment, SC
+ * deployment or inventory deposit. Explicit artist mint is separate from distributor drafts.
  */
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -428,7 +428,7 @@ export default function NftDistributorPage() {
     {factoryStep === 'publish' && <section className="space-y-5" aria-labelledby="factory-publish-heading">
       <div className="space-y-1">
         <h2 id="factory-publish-heading" className="text-2xl font-semibold">3. Préparez votre publication</h2>
-        <p className="text-sm text-[color:var(--xa-muted)]">Voici ce qui fonctionne et ce qui manque. Cet écran ne réalise aucune transaction.</p>
+        <p className="text-sm text-[color:var(--xa-muted)]">Voici ce qui fonctionne et ce qui manque. Aucune transaction automatique. Une signature explicite est requise pour chaque édition déjà publiée.</p>
       </div>
       <div className="card space-y-4">
         <p className="text-lg font-semibold">{art?.title || 'Collection à compléter'}</p>
@@ -436,10 +436,10 @@ export default function NftDistributorPage() {
           <div><dt className="font-semibold">Collection</dt><dd>{art ? art.quantity + ' brouillons préparés' : 'À créer'}</dd></div>
           <div><dt className="font-semibold">Droits</dt><dd>{rightsConfirmed ? 'Déclarés, pas encore vérifiés' : 'Déclaration manquante'}</dd></div>
           <div><dt className="font-semibold">Fichiers</dt><dd>Hébergement et preuves IPFS non confirmés</dd></div>
-          <div><dt className="font-semibold">NFT / ventes</dt><dd>Non activés dans la Factory</dd></div>
+          <div><dt className="font-semibold">NFT / ventes</dt><dd>Vente non activée · signature individuelle après vérification IPFS</dd></div>
         </dl>
         <p className="rounded-xl border border-[color:var(--xa-border)] bg-[color:var(--xa-panel2)] p-3 text-sm leading-relaxed">
-          <strong>Publication non disponible ici.</strong> Les droits, médias et métadonnées doivent d'abord être vérifiés. La signature du propriétaire est demandée séparément, dans Creator Studio.
+          <strong>Publication non disponible ici.</strong> Importez un manifeste déjà publié sur IPFS. La Factory permet ensuite de vérifier et signer une édition à la fois avec xPortal ; Creator Studio reste disponible pour la création individuelle.
         </p>
         <Link to="/create/studio?import=collection" className="btn-secondary inline-flex min-h-[44px] items-center text-sm">Poursuivre dans Creator Studio</Link>
       </div>
