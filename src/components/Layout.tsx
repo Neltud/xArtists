@@ -9,6 +9,7 @@ const NAV = [
   { to: '/trading', label: 'Trading LIA' },
   { to: '/portfolio', label: 'Portfolio' },
   { to: '/marketplace', label: 'Marketplace' },
+  { to: '/daily', label: 'Daily' },
   { to: '/dao', label: 'DAO $TRO' },
   { to: '/agents', label: 'Agents' },
   { to: '/hatom', label: 'Yield / Hatom' },
