@@ -1,6 +1,10 @@
 name: Filebase IPFS — read-only preflight
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/filebase-pilot-preflight.yml'
 permissions: {}
 concurrency:
   group: filebase-pilot-preflight
