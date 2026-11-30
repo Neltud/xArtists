@@ -39,7 +39,7 @@ export default function ProjectionBridge({ sentiment = 0, onTexture, width = 512
 
       ctx.fillStyle = '#67e8f9'
       ctx.font = '10px monospace'
-      ctx.fillText('LIVE · COMMAND CENTER', 20, 28)
+      ctx.fillText('PAPER · COMMAND CENTER', 20, 28)
 
       const bullish = sentiment >= 0
       ctx.fillStyle = bullish ? '#fbbf24' : '#fb7185'
