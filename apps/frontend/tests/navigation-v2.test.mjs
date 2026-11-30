@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {architecture as a,catalogue,navigation as n} from './architecture-catalogue.mjs'
 
 test('every module has one editorial owner and every old route resolves to it',()=>{
- assert.equal(catalogue.length,44)
+ assert.equal(catalogue.length,45)
  assert.deepEqual(Object.keys(a.MODULE_PLACEMENT).sort(),catalogue.map(m=>m.id).sort())
  for(const m of catalogue)for(const path of [m.path,...m.aliases]){
   assert.equal(n.currentPrimarySection(path,catalogue),a.areaFor(m.id),path)
