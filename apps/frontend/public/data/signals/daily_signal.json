@@ -1,18 +1,18 @@
 {
   "schema": "xartists_daily_signal/v2",
-  "generated_at": "2026-11-29T16:45:07.278790+00:00",
-  "date": "2026-11-29",
-  "regime": "neutral",
-  "confidence": 0.48,
-  "headline": "xOrus paper · ABSTAIN (paper_observation_only) · 8/120 signaux scores",
-  "summary": "Collecte publique EGLDUSDT 1h (last~2.2090). Briefs duals: grok_note + chatgpt_brief (poids ChatGPT <= 15%). Aucune execution automatique. Sentinel garde le veto.",
+  "generated_at": "2026-11-30T20:51:54.857229+00:00",
+  "date": "2026-11-30",
+  "regime": "defensive",
+  "confidence": 0.56,
+  "headline": "xOrus paper · ABSTAIN (paper_observation_only) · 7/120 signaux scores",
+  "summary": "Collecte publique EGLDUSDT 1h (last~2.1720). Briefs duals: grok_note + chatgpt_brief (poids ChatGPT <= 15%). Aucune execution automatique. Sentinel garde le veto.",
   "decision": {
     "stance": "ABSTAIN",
     "reason": "paper_observation_only"
   },
   "coverage": {
     "signals_defined": 120,
-    "signals_analyzed": 8,
+    "signals_analyzed": 7,
     "families_analyzed": 4,
     "families": [
       "price",
@@ -24,27 +24,27 @@
   },
   "external": {
     "grok_note": {
-      "sha256": "82ced72ea29d28b9d92ee64816952eea2b8f270823203b479dd302ab99f1af26",
+      "sha256": "c3add1fd80934cd2f896457eefd7da500a97471c5cdec84109f7528bebb1a8ef",
       "llm_invoked": false,
-      "preview": "Paper brief (grok). Mode: observation only. No order, mint, or transfer.\nRegime: neutral. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 2.2090 USDT (unverified provider observation).\nMultiversX economics price field present: 2.21 (context only).\nScored with public evi"
+      "preview": "Paper brief (grok). Mode: observation only. No order, mint, or transfer.\nRegime: defensive. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 2.1720 USDT (unverified provider observation).\nMultiversX economics price field present: 2.16 (context only).\nScored with public e"
     },
     "chatgpt_brief": {
-      "sha256": "b1e968f3fd12c97d5fa2412595136ea622e6bb1c50500a10e4e46e0b101f683c",
+      "sha256": "898c0bd178611dc12bedb5ca1c4923a8b31320073fa93d6f3b046fba7c1eacab",
       "llm_invoked": false,
       "weight_cap": 0.15,
-      "preview": "Paper brief (chatgpt). Mode: observation only. No order, mint, or transfer.\nRegime: neutral. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 2.2090 USDT (unverified provider observation).\nMultiversX economics price field present: 2.21 (context only).\nScored with public "
+      "preview": "Paper brief (chatgpt). Mode: observation only. No order, mint, or transfer.\nRegime: defensive. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 2.1720 USDT (unverified provider observation).\nMultiversX economics price field present: 2.16 (context only).\nScored with publi"
     }
   },
   "macro": {
     "usd_liquidity": "watch",
-    "risk_appetite": "mixed",
+    "risk_appetite": "defensive",
     "notes": [
       "Observation MultiversX / Binance publique uniquement.",
       "Pas d'attestation independante des prix."
     ]
   },
   "crypto": {
-    "egld": "neutral",
+    "egld": "defensive",
     "tro": "observe",
     "notes": [
       "Pas de promesse de rendement.",
@@ -58,5 +58,5 @@
   "disclaimer": "Contenu informatif / educatif. Pas un conseil financier. Aucune TX n'est declenchee par ce fichier. ChatGPT <= 15% ; Sentinel veto.",
   "source": "signals-worker/v2",
   "dual_reports_ref": "data/signals/daily_dual_reports.json",
-  "report_sha256": "49924be98d4122277b3d27b512ae2a1435b78b3810c77b5ed0e91c4bfd31d410"
+  "report_sha256": "0f96a20805ca0dc43f3a75d1c1d2548080130c933892ce734a028084b8241351"
 }

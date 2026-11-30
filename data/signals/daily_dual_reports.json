@@ -1,6 +1,6 @@
 {
   "schema": "xorus_dual_reports/v1",
-  "generated_at": "2026-11-29T16:45:07Z",
+  "generated_at": "2026-11-30T20:51:54Z",
   "mode": "paper_only",
   "executable": false,
   "live_trading": false,
@@ -8,7 +8,7 @@
   "sentinel_veto": true,
   "coverage": {
     "signals_defined": 120,
-    "signals_analyzed": 8,
+    "signals_analyzed": 7,
     "families_analyzed": 4,
     "families": [
       "price",
@@ -23,7 +23,7 @@
     "instrument": "EGLDUSDT",
     "interval": "1h",
     "candles": 48,
-    "source_ts": "2026-11-29T16:59:59Z",
+    "source_ts": "2026-11-30T20:59:59Z",
     "ok": true,
     "mx_economics_ok": true
   },
@@ -32,32 +32,32 @@
       "id": "price.ret_1h",
       "family": "price",
       "status": "observed_unverified",
-      "reading": "balanced",
-      "value": 0.0,
+      "reading": "positive",
+      "value": 0.69541,
       "note": "1h close return %"
     },
     {
       "id": "price.ret_4h",
       "family": "price",
       "status": "observed_unverified",
-      "reading": "positive",
-      "value": 1.703499,
+      "reading": "negative",
+      "value": -0.549451,
       "note": "4h close return %"
     },
     {
       "id": "price.ret_24h",
       "family": "price",
       "status": "observed_unverified",
-      "reading": "balanced",
-      "value": 0.454752,
+      "reading": "negative",
+      "value": -1.182894,
       "note": "~24h close return %"
     },
     {
       "id": "price.range_pos",
       "family": "price",
       "status": "observed_unverified",
-      "reading": "positive",
-      "value": 0.970149,
+      "reading": "negative",
+      "value": 0.294118,
       "note": "position in 14h range"
     },
     {
@@ -65,31 +65,23 @@
       "family": "volume",
       "status": "observed_unverified",
       "reading": "balanced",
-      "value": 0.713829,
+      "value": 1.200402,
       "note": "recent vol vs prior window"
-    },
-    {
-      "id": "volume.quiet_tape",
-      "family": "volume",
-      "status": "observed_unverified",
-      "reading": "negative",
-      "value": 0.713829,
-      "note": "quiet tape relative to baseline"
     },
     {
       "id": "volatility.atr_1h",
       "family": "volatility",
       "status": "observed_unverified",
       "reading": "balanced",
-      "value": 0.797872,
+      "value": 1.214319,
       "note": "ATR percent of last close (24h window)"
     },
     {
       "id": "risk.drawdown",
       "family": "risk",
       "status": "observed_unverified",
-      "reading": "balanced",
-      "value": 0.454752,
+      "reading": "negative",
+      "value": -1.182894,
       "note": "proxy: 24h return as soft drawdown hint"
     }
   ],
@@ -100,8 +92,8 @@
       "mode": "paper_only",
       "method": "deterministic_paper_synthesis/v1",
       "weight_cap": null,
-      "text": "Paper brief (grok). Mode: observation only. No order, mint, or transfer.\nRegime: neutral. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 2.2090 USDT (unverified provider observation).\nMultiversX economics price field present: 2.21 (context only).\nScored with public evidence only: price(4), risk(1), volatility(1), volume(2). Catalog remains 120 definitions; unverified signals stay silent.\n- price.ret_1h: balanced (1h close return %)\n- price.ret_4h: positive (4h close return %)\n- price.ret_24h: balanced (~24h close return %)\n- price.range_pos: positive (position in 14h range)\n- volume.spike_1h: balanced (recent vol vs prior window)\n- volume.quiet_tape: negative (quiet tape relative to baseline)\n- volatility.atr_1h: balanced (ATR percent of last close (24h window))\n- risk.drawdown: balanced (proxy: 24h return as soft drawdown hint)\nSentinel veto remains absolute. ChatGPT external weight <= 15%. Executable=false.",
-      "sha256": "82ced72ea29d28b9d92ee64816952eea2b8f270823203b479dd302ab99f1af26",
+      "text": "Paper brief (grok). Mode: observation only. No order, mint, or transfer.\nRegime: defensive. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 2.1720 USDT (unverified provider observation).\nMultiversX economics price field present: 2.16 (context only).\nScored with public evidence only: price(4), risk(1), volatility(1), volume(1). Catalog remains 120 definitions; unverified signals stay silent.\n- price.ret_1h: positive (1h close return %)\n- price.ret_4h: negative (4h close return %)\n- price.ret_24h: negative (~24h close return %)\n- price.range_pos: negative (position in 14h range)\n- volume.spike_1h: balanced (recent vol vs prior window)\n- volatility.atr_1h: balanced (ATR percent of last close (24h window))\n- risk.drawdown: negative (proxy: 24h return as soft drawdown hint)\nSentinel veto remains absolute. ChatGPT external weight <= 15%. Executable=false.",
+      "sha256": "c3add1fd80934cd2f896457eefd7da500a97471c5cdec84109f7528bebb1a8ef",
       "llm_invoked": false
     },
     "external.chatgpt_brief": {
@@ -110,8 +102,8 @@
       "mode": "paper_only",
       "method": "deterministic_paper_synthesis/v1",
       "weight_cap": 0.15,
-      "text": "Paper brief (chatgpt). Mode: observation only. No order, mint, or transfer.\nRegime: neutral. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 2.2090 USDT (unverified provider observation).\nMultiversX economics price field present: 2.21 (context only).\nScored with public evidence only: price(4), risk(1), volatility(1), volume(2). Catalog remains 120 definitions; unverified signals stay silent.\n- price.ret_1h: balanced (1h close return %)\n- price.ret_4h: positive (4h close return %)\n- price.ret_24h: balanced (~24h close return %)\n- price.range_pos: positive (position in 14h range)\n- volume.spike_1h: balanced (recent vol vs prior window)\n- volume.quiet_tape: negative (quiet tape relative to baseline)\n- volatility.atr_1h: balanced (ATR percent of last close (24h window))\n- risk.drawdown: balanced (proxy: 24h return as soft drawdown hint)\nSentinel veto remains absolute. ChatGPT external weight <= 15%. Executable=false.",
-      "sha256": "b1e968f3fd12c97d5fa2412595136ea622e6bb1c50500a10e4e46e0b101f683c",
+      "text": "Paper brief (chatgpt). Mode: observation only. No order, mint, or transfer.\nRegime: defensive. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 2.1720 USDT (unverified provider observation).\nMultiversX economics price field present: 2.16 (context only).\nScored with public evidence only: price(4), risk(1), volatility(1), volume(1). Catalog remains 120 definitions; unverified signals stay silent.\n- price.ret_1h: positive (1h close return %)\n- price.ret_4h: negative (4h close return %)\n- price.ret_24h: negative (~24h close return %)\n- price.range_pos: negative (position in 14h range)\n- volume.spike_1h: balanced (recent vol vs prior window)\n- volatility.atr_1h: balanced (ATR percent of last close (24h window))\n- risk.drawdown: negative (proxy: 24h return as soft drawdown hint)\nSentinel veto remains absolute. ChatGPT external weight <= 15%. Executable=false.",
+      "sha256": "898c0bd178611dc12bedb5ca1c4923a8b31320073fa93d6f3b046fba7c1eacab",
       "llm_invoked": false
     }
   },
@@ -127,5 +119,5 @@
     "mint_authorized": false,
     "requires_human_review": true
   },
-  "report_sha256": "49924be98d4122277b3d27b512ae2a1435b78b3810c77b5ed0e91c4bfd31d410"
+  "report_sha256": "0f96a20805ca0dc43f3a75d1c1d2548080130c933892ce734a028084b8241351"
 }
