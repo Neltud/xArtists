@@ -17,8 +17,8 @@ export async function submitFactoryEdition(plan:FactoryMintPlan,snapshot:Factory
   const guard=()=>{if(!consent||!deps.current())throw Error('factory_wallet_or_consent_changed')}
   guard()
   validateFactoryJournal(plan,snapshot.journal)
-  const next=snapshot.journal.entries.find(row=>row.attempts.at(-1)?.status!=='transaction_confirmed')
-  if(!next||next.attempts.at(-1)?.status==='pending')throw Error('factory_reconciliation_required')
+  const next=snapshot.journal.entries.find(row=>row.attempts[row.attempts.length-1]?.status!=='transaction_confirmed')
+  if(!next||next.attempts[next.attempts.length-1]?.status==='pending')throw Error('factory_reconciliation_required')
   const draft=plan.drafts[next.edition-1]
   if(manifest.archive_root!==plan.root||manifest.quantity!==plan.drafts.length||manifest.rights_declared!==true)throw Error('factory_manifest_mismatch')
   const proof=await deps.verifyEdition(manifest,next.edition)
