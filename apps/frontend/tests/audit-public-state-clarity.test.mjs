@@ -22,3 +22,18 @@ test('artwork certification uses explicit physical artwork terminology',()=>{
  assert.match(s,/'cert.kicker': 'Physical artwork and NFT · Preparation'/)
  assert.doesNotMatch(read('pages/StudioPage.tsx'),/PHYGITAL_REEVAL/)
 })
+
+test('large collection workflow reaches existing local manifest planner',()=>{
+ const studio=read('pages/StudioPage.tsx')
+ const factory=read('pages/NftDistributorPage.tsx')
+ assert.match(studio,/\/create\/nft-factory\?step=publish/)
+ assert.match(factory,/params\.get\('step'\)==='publish'/)
+ assert.match(factory,/<FactoryProductionDraft/)
+})
+test('network evidence is read only and refreshed while visible',()=>{
+ const s=read('components/intelligence/XorusNetworkStatus.tsx')
+ assert.match(s,/REFRESH_INTERVAL=5\*60_000/)
+ assert.match(s,/document.visibilityState==='visible'/)
+ assert.match(s,/p.execution_authorized!==false/)
+ assert.match(read('pages/Agents.tsx'),/showNetworkEvidence&&<XorusNetworkStatus\/>/)
+})
