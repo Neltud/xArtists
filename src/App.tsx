@@ -9,7 +9,6 @@ import DaoPage from './pages/DaoPage'
 import AgentsPage from './pages/AgentsPage'
 import HatomPage from './pages/HatomPage'
 import TechPage from './pages/TechPage'
-import DailyPage from './pages/DailyPage'
 import './index.css'
 
 const App: React.FC = () => {
@@ -20,8 +19,6 @@ const App: React.FC = () => {
           <Route path="/" element={<DashboardPage />} />
           <Route path="/trading" element={<TradingPage />} />
           <Route path="/portfolio" element={<PortfolioPage />} />
-          <Route path="/daily" element={<DailyPage />} />
-          <Route path="/daily/archive" element={<DailyPage />} />
           <Route path="/marketplace" element={<MarketplacePage />} />
           <Route path="/dao" element={<DaoPage />} />
           <Route path="/agents" element={<AgentsPage />} />
