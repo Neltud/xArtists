@@ -4,7 +4,7 @@ import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phra
  */
 import { AGENT_PACKS, type PackId } from '../config/agentPacks'
 import { useAgentAccess, useEmpireWallet } from '../store/empireStore'
-import { getAppMode } from '../lib/appMode'
+import { useI18n } from '../i18n/I18nContext'
 import { usePulse } from '../hooks/usePulse'
 
 function Metric({ label, value }: { label: string; value: string }) {
@@ -28,7 +28,7 @@ export default function DashboardSource({ className = '' }: { className?: string
   const empire = useEmpireWallet()
   const access = useAgentAccess()
   const { source } = usePulse()
-  const mode = (typeof getAppMode === 'function' ? getAppMode() : 'paper') ?? 'paper'
+  const {lang} = useI18n()
 
   return (
     <div
@@ -37,7 +37,7 @@ export default function DashboardSource({ className = '' }: { className?: string
     >
       <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
         <span className="text-[10px] uppercase tracking-widest text-cyan-300">
-          {xaRender("Command · ")}{xaRender(String(mode).toUpperCase())}
+          {lang==='fr'?'Command · lecture seule':'Command · read only'}
         </span>
         <span className="text-[10px] font-medium border border-[color:var(--xa-border)] px-2 py-0.5 rounded-full text-[color:var(--xa-muted)]">
           Signal agents : {source}
