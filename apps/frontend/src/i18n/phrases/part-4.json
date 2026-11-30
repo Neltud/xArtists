@@ -4608,5 +4608,35 @@
     "Ціна продажу",
     "售价",
     "سعر البيع"
+  ],
+  "Œuvre physique et NFT · Préparation": [
+    "Œuvre physique et NFT · Préparation",
+    "Physical artwork and NFT · Preparation",
+    "Obra física y NFT · Preparación",
+    "Physisches Kunstwerk und NFT · Vorbereitung",
+    "Физическое произведение и NFT · Подготовка",
+    "Фізичний твір та NFT · Підготовка",
+    "实体艺术品与 NFT · 准备",
+    "عمل فني مادي وNFT · التحضير"
+  ],
+  "Physical artwork and NFT · Preparation": [
+    "Œuvre physique et NFT · Préparation",
+    "Physical artwork and NFT · Preparation",
+    "Obra física y NFT · Preparación",
+    "Physisches Kunstwerk und NFT · Vorbereitung",
+    "Физическое произведение и NFT · Подготовка",
+    "Фізичний твір та NFT · Підготовка",
+    "实体艺术品与 NFT · 准备",
+    "عمل فني مادي وNFT · التحضير"
+  ],
+  "Photo HD → hash SHA-256 local → certificats CoA / CoP. Réévaluation future via xOrus.": [
+    "Photo HD → empreinte SHA-256 locale → certificats CoA / CoP. Réévaluation future via xOrus.",
+    "HD photo → local SHA-256 hash → CoA / CoP certificates. Future reassessment via xOrus.",
+    "Foto HD → hash SHA-256 local → certificados CoA / CoP. Reevaluación futura mediante xOrus.",
+    "HD-Foto → lokaler SHA-256-Hash → CoA-/CoP-Zertifikate. Künftige Neubewertung über xOrus.",
+    "Фото HD → локальный хеш SHA-256 → сертификаты CoA / CoP. Будущая переоценка через xOrus.",
+    "Фото HD → локальний хеш SHA-256 → сертифікати CoA / CoP. Майбутня переоцінка через xOrus.",
+    "高清照片 → 本地 SHA-256 哈希 → CoA / CoP 证书。未来通过 xOrus 重新评估。",
+    "صورة عالية الدقة ← بصمة SHA-256 محلية ← شهادات CoA / CoP. إعادة تقييم مستقبلية عبر xOrus."
   ]
 }
