@@ -5,6 +5,7 @@ import { parseStudioCollectionManifest, verifyPublishedStudioEdition } from '../
 import { prepareFactoryMintPlan, type FactoryMintPlan } from '../lib/factoryMintPlan'
 import { openFactoryJournal, type FactoryJournalSnapshot } from '../lib/factoryJournalStore'
 import { downloadBlob } from '../lib/downloadBlob'
+import FactoryWalletStep from './FactoryWalletStep'
 import type { ArchiveManifest } from '../lib/collectionArchive.mjs'
 
 type Saved = { plan: FactoryMintPlan; snapshot: FactoryJournalSnapshot; manifest: ArchiveManifest }
@@ -59,7 +60,7 @@ export default function FactoryProductionDraft({ suggestedWallet }: { suggestedW
   },{confirmed:0,pending:0,failed:0})
   return <section className="card space-y-4" aria-labelledby="factory-production-draft-heading" data-testid="factory-production-draft">
     <h2 id="factory-production-draft-heading" className="text-xl font-semibold">Préparer et retrouver mon lot NFT</h2>
-    <p className="text-sm text-[color:var(--xa-muted)]">Importez le manifeste exporté par la Factory (1 à 10 000 éditions). Le plan et son journal sont locaux. Aucun NFT créé, aucun paiement, aucune signature.</p>
+    <p className="text-sm text-[color:var(--xa-muted)]">Importez le manifeste exporté par la Factory (1 à 10 000 éditions). Le plan et son journal sont locaux. La préparation ne crée aucun NFT et ne demande ni paiement ni signature.</p>
     <form className="space-y-3" onSubmit={event=>{event.preventDefault();void prepare()}}>
       <fieldset disabled={busy} className="space-y-3 min-w-0">
         <label className="block space-y-1 text-sm">Manifeste de collection (JSON)
@@ -94,6 +95,7 @@ export default function FactoryProductionDraft({ suggestedWallet }: { suggestedW
         {proof==='verified'&&<p role="status">{fr?'Édition vérifiée : image, métadonnées et empreintes concordantes. Cette preuve ne couvre pas les autres éditions, les droits ou la conservation future.':'Edition verified: image, metadata and hashes match. This check does not cover other editions, rights or future retention.'}</p>}
         {proof==='failed'&&<p role="alert">{fr?'Vérification non concluante : média inaccessible ou contenu différent.':'Verification inconclusive: media unavailable or content mismatch.'}</p>}
       </section>
+      <FactoryWalletStep key={JSON.stringify([saved.plan.wallet,saved.plan.collection,saved.plan.root,saved.plan.royaltiesPct])} plan={saved.plan} manifest={saved.manifest} snapshot={saved.snapshot} onSnapshot={next=>setSaved(previous=>previous?.plan===saved.plan?{...previous,snapshot:next}:previous)}/>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn-secondary min-h-[44px]" onClick={()=>exportJson('xartists-plan-non-signe.json',saved.plan)}>Exporter le plan non signé</button>
         <button type="button" className="btn-secondary min-h-[44px]" onClick={()=>exportJson('xartists-journal-local.json',saved.snapshot)}>Exporter le journal local</button>
