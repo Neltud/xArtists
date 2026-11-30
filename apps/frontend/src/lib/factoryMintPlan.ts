@@ -4,6 +4,7 @@
 import { CID } from 'multiformats/cid'
 import { buildEsdtNftCreateTx, walletAddressToHex, isValidCollectionId, verifyArtistTransaction } from './studioOnChainMint'
 import type { ArchiveManifest } from './collectionArchive.mjs'
+import { factoryEditionAttributes } from './collectionArchive.mjs'
 
 type Draft = ReturnType<typeof buildEsdtNftCreateTx>
 export type FactoryMintDraft = {
@@ -56,7 +57,7 @@ export function prepareFactoryMintPlan(manifest: ArchiveManifest, wallet: string
     const metadata = mediaCid(row.metadata_uri)
     // Keep the existing Studio metadata convention. Root and edition bind the
     // transaction to the exact Factory plan even when images are reused.
-    const attributes = 'metadata:'+metadata+';tags:xartists,studio;factory:'+root.toString()+':'+row.edition
+    const attributes = factoryEditionAttributes(root.toString(), row.edition, metadata)
     const transaction = {...buildEsdtNftCreateTx({tokenIdentifier:collection, name:row.name, royaltiesPct,
       attributes, uris:[row.image_uri, row.metadata_uri]}), receiver:wallet}
     return {edition:row.edition, imageUri:row.image_uri, metadataUri:row.metadata_uri, transaction}

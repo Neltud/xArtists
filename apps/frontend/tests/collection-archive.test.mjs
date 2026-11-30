@@ -13,6 +13,9 @@ import { decode as decodePb } from '@ipld/dag-pb'
 import { CID } from 'multiformats/cid'
 import { prepareArtCollection } from '../src/lib/artCollectionPaper.mjs'
 import { exportLocalCollectionArchive } from '../src/lib/collectionArchive.mjs'
+import {
+  parseStudioCollectionManifest, STUDIO_IPFS_READ_GATEWAY, verifyPublishedStudioEdition,
+} from '../src/lib/studioPublishedEdition.mjs'
 
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0foAAAAASUVORK5CYII=', 'base64')
 const image = name => new File([png], name, { type: 'image/png' })
@@ -108,4 +111,64 @@ test('operator CLI writes a verified archive and never replaces a previous outpu
   assert.deepEqual(await readUnixfsFile(reader, CID.parse(manifest.editions[0].image_uri.slice(7))), png)
   await assert.rejects(run(process.execPath, args), /EEXIST/)
   assert.deepEqual(await readFile(output), previous)
+})
+
+async function studioFixture() {
+  const { archive, manifest: example } = await exportLocalCollectionArchive(await inputForArchive())
+  const manifest = await parseStudioCollectionManifest(JSON.stringify(example))
+  const reader = await CarReader.fromBytes(new Uint8Array(await archive.arrayBuffer()), { verify: true })
+  const row = manifest.editions[1]
+  const uriToUrl = uri => STUDIO_IPFS_READ_GATEWAY + uri.slice(7)
+  const files = new Map([
+    [uriToUrl(row.image_uri), png],
+    [uriToUrl(row.metadata_uri), await readUnixfsFile(reader, CID.parse(row.metadata_uri.slice(7)))],
+  ])
+  return { manifest, row, files }
+}
+
+test('Studio checks a real archive edition with two bounded credential-free reads', async () => {
+  const { manifest, row, files } = await studioFixture()
+  const requests = []
+  const prepared = await verifyPublishedStudioEdition(manifest, 2, {
+    request: async (url, init) => {
+      requests.push(url)
+      assert.equal(init.method, 'GET')
+      assert.equal(init.redirect, 'error')
+      assert.equal(init.credentials, 'omit')
+      assert.ok(files.has(url))
+      return new Response(files.get(url))
+    },
+  })
+  assert.deepEqual(new Set(requests), new Set(files.keys()))
+  assert.deepEqual(prepared, {
+    title: row.name, mediaUri: row.image_uri, metadataUri: row.metadata_uri,
+    attributes: 'metadata:' + row.metadata_uri.slice(7) + ';tags:xartists,studio;factory:' + manifest.archive_root + ':2',
+  })
+})
+
+test('Studio rejects a changed root, a foreign URL, unpublished data and forged bytes', async () => {
+  const { manifest, row, files } = await studioFixture()
+  await assert.rejects(parseStudioCollectionManifest(JSON.stringify({
+    ...manifest, editions: [{ ...manifest.editions[0], metadata_uri: row.metadata_uri }, row],
+  })), /studio_manifest_invalid/)
+  await assert.rejects(parseStudioCollectionManifest(JSON.stringify({
+    ...manifest, editions: [manifest.editions[0], { ...row, image_uri: 'https://example.org/image.png' }],
+  })), /studio_manifest_invalid/)
+  await assert.rejects(verifyPublishedStudioEdition(manifest, 2, {
+    request: async () => new Response('Off the gateway', { status: 404 }),
+  }), /studio_ipfs_unavailable/)
+  const mediaUrl = STUDIO_IPFS_READ_GATEWAY + row.image_uri.slice(7)
+  const changed = Buffer.from(png)
+  changed[40] ^= 1
+  const forged = { ...manifest, editions: [manifest.editions[0], { ...row, image_sha256: sha(changed) }] }
+  await assert.rejects(verifyPublishedStudioEdition(forged, 2, {
+    request: async url => new Response(url === mediaUrl ? changed : files.get(url)),
+  }), /studio_ipfs_mismatch/)
+  await assert.rejects(verifyPublishedStudioEdition(manifest, 2, {
+    request: async url => new Response(url === mediaUrl ? Buffer.concat([png, png]) : files.get(url)),
+  }), /studio_ipfs_mismatch/)
+  await assert.rejects(verifyPublishedStudioEdition(manifest, 2, {
+    signal: AbortSignal.abort(),
+    request: async () => assert.fail('A cancelled import must not start a request'),
+  }), /studio_ipfs_unavailable/)
 })

@@ -9,7 +9,7 @@ import { verifiedHeader } from './creatorEvidencePaper.mjs'
 export const MAX_COLLECTION_EDITIONS = 10_000
 export const MAX_LOCAL_COLLECTION_EDITIONS = 100
 export const MAX_LOCAL_COLLECTION_BYTES = 64 * 1024 * 1024
-const MAX_IMAGE_BYTES = 16 * 1024 * 1024
+export const MAX_COLLECTION_IMAGE_BYTES = 16 * 1024 * 1024
 const IMAGE_TYPES = new Map([
   ['jpg', 'image/jpeg'], ['jpeg', 'image/jpeg'], ['png', 'image/png'], ['webp', 'image/webp'],
 ])
@@ -28,6 +28,23 @@ const hex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0'
 const validText = (value, min, max) => typeof value === 'string' &&
   value.trim().length >= min && value.length <= max && !/[\u0000-\u001f\u007f]/u.test(value)
 
+export function addCollectionFile(bytes, put) {
+  return importBytes(bytes, { put }, unixfsOptions)
+}
+
+export async function collectionBytesSha256(bytes) {
+  return hex((await sha256.digest(bytes)).digest)
+}
+
+export async function collectionRoot(editionLinks) {
+  const bytes = cbor.encode({ version: 1, editions: editionLinks })
+  return { cid: CID.createV1(cbor.code, await sha256.digest(bytes)), bytes }
+}
+
+export function factoryEditionAttributes(archiveRoot, edition, metadataCid) {
+  return 'metadata:' + metadataCid + ';tags:xartists,studio;factory:' + archiveRoot + ':' + edition
+}
+
 export function orderCollectionFiles(files) {
   if (!Array.isArray(files) || !files.length || files.length > MAX_COLLECTION_EDITIONS)
     fail('collection_file_count')
@@ -40,7 +57,7 @@ export function orderCollectionFiles(files) {
     names.add(key)
     const mime = IMAGE_TYPES.get(key.split('.').pop())
     if (!mime || (file.type && file.type !== 'application/octet-stream' && file.type !== mime) ||
-        !Number.isSafeInteger(file.size) || file.size < 12 || file.size > MAX_IMAGE_BYTES ||
+        !Number.isSafeInteger(file.size) || file.size < 12 || file.size > MAX_COLLECTION_IMAGE_BYTES ||
         typeof file.arrayBuffer !== 'function') fail('collection_image_format')
     return { file, name, key, mime }
   }).sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
@@ -83,8 +100,8 @@ export async function buildCollectionArchive({
     const imageBytes = new Uint8Array(await file.arrayBuffer())
     if (imageBytes.byteLength !== file.size || !verifiedHeader(mime, imageBytes))
       fail('collection_image_header')
-    const mediaSha256 = hex((await sha256.digest(imageBytes)).digest)
-    const image = await importBytes(imageBytes, { put }, unixfsOptions)
+    const mediaSha256 = await collectionBytesSha256(imageBytes)
+    const image = await addCollectionFile(imageBytes, put)
     const item = editions[index]
     const metadataBytes = encoder.encode(JSON.stringify({
       name: item.name,
@@ -99,7 +116,7 @@ export async function buildCollectionArchive({
         ...(planDigest ? { plan_digest: planDigest } : {}),
       },
     }))
-    const metadata = await importBytes(metadataBytes, { put }, unixfsOptions)
+    const metadata = await addCollectionFile(metadataBytes, put)
     editionLinks.push([image.cid, metadata.cid])
     manifestEntries.push({
       edition: item.edition,
@@ -109,13 +126,12 @@ export async function buildCollectionArchive({
       image_sha256: mediaSha256,
       image_bytes: imageBytes.byteLength,
       metadata_uri: ipfsUri(metadata.cid),
-      metadata_sha256: hex((await sha256.digest(metadataBytes)).digest),
+      metadata_sha256: await collectionBytesSha256(metadataBytes),
     })
     onProgress?.(index + 1, ordered.length)
   }
   // Each CID is an IPLD link, so pinning the root recursively retains both files.
-  const bytes = cbor.encode({ version: 1, editions: editionLinks })
-  const root = CID.createV1(cbor.code, await sha256.digest(bytes))
+  const { cid: root, bytes } = await collectionRoot(editionLinks)
   await put(root, bytes)
   return {
     root,

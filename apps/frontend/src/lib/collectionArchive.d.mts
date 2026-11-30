@@ -24,6 +24,7 @@ export type ArchiveManifest = {
 export const MAX_COLLECTION_EDITIONS: number
 export const MAX_LOCAL_COLLECTION_EDITIONS: number
 export const MAX_LOCAL_COLLECTION_BYTES: number
+export function factoryEditionAttributes(archiveRoot: string, edition: number, metadataCid: string): string
 
 export function orderCollectionFiles(files: File[]): { file: File; name: string; key: string; mime: string }[]
 export function exportLocalCollectionArchive(input: {
