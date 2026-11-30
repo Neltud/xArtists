@@ -21,8 +21,8 @@ export default function FactoryWalletStep({plan,manifest,snapshot,onSnapshot}:{p
  const lock=useRef(false),request=useRef<AbortController|null>(null)
  const [busy,setBusy]=useState(false),[consent,setConsent]=useState(false),[hash,setHash]=useState(''),[message,setMessage]=useState('')
  useEffect(()=>{session.active=true;return()=>{session.active=false;request.current?.abort()}},[session])
- const next=snapshot.journal.entries.find(row=>row.attempts.at(-1)?.status!=='transaction_confirmed')
- const pending=next?.attempts.at(-1)?.status==='pending'?next.attempts.at(-1):undefined
+ const next=snapshot.journal.entries.find(row=>row.attempts[row.attempts.length-1]?.status!=='transaction_confirmed')
+ const pending=next?.attempts.slice(-1)[0]?.status==='pending'?next.attempts[next.attempts.length-1]:undefined
  const current=()=>live.current===session&&session.active&&eligible&&getXPortalSession()?.address?.toLowerCase()===plan.wallet
  const visible=()=>live.current===session&&session.active
  const start=async()=>{
@@ -41,7 +41,7 @@ export default function FactoryWalletStep({plan,manifest,snapshot,onSnapshot}:{p
    })
    if(visible()){if(result.candidate)setHash(result.candidate);setMessage(t('Demande consignée. Vérifiez le hash avant toute nouvelle édition, même si le wallet a refusé ou fermé la demande.','Request recorded. Verify the transaction hash before any next edition, even if the wallet refused or closed the request.'))}
   }catch{if(visible())setMessage(t('Signature non ouverte ou résultat incertain. Vérifiez le rôle, les médias, le journal et la session xPortal.','Signature not opened or result uncertain. Check the role, media, journal and xPortal session.'))}
-  finally{lock.current=false;if(request.current===controller)request.current=null;if(visible())setBusy(false)}
+  finally{lock.current=false;if(request.current===controller)request.current=null;if(live.current.active)setBusy(false)}
  }
  const check=async()=>{
   if(lock.current||!next||!pending)return
@@ -55,14 +55,14 @@ export default function FactoryWalletStep({plan,manifest,snapshot,onSnapshot}:{p
    let updated=snapshot
    if(!pending.hash){updated=await attachLocalFactoryHash(plan,updated.revision,next.edition,candidate);if(visible())onSnapshot(updated)}
    updated=await reconcileLocalFactoryEdition(plan,updated.revision,next.edition)
-   if(visible()){onSnapshot(updated);setHash('');setConsent(false);const final=updated.journal.entries[next.edition-1].attempts.at(-1)?.status;setMessage(final==='transaction_confirmed'?t('Transaction correspondante confirmée. L’identifiant NFT et la propriété restent à vérifier.','Matching transaction confirmed. NFT identifier and ownership remain to be verified.'):final==='transaction_failed'?t('Échec confirmé. Une nouvelle tentative sur cette édition est possible.','Confirmed failure. You may retry this edition.'):t('Reçu encore en attente.','Receipt still pending.'))}
+   if(visible()){onSnapshot(updated);setHash('');setConsent(false);const final=updated.journal.entries[next.edition-1].attempts.slice(-1)[0]?.status;setMessage(final==='transaction_confirmed'?t('Transaction correspondante confirmée. L’identifiant NFT et la propriété restent à vérifier.','Matching transaction confirmed. NFT identifier and ownership remain to be verified.'):final==='transaction_failed'?t('Échec confirmé. Une nouvelle tentative sur cette édition est possible.','Confirmed failure. You may retry this edition.'):t('Reçu encore en attente.','Receipt still pending.'))}
   }catch{if(visible())setMessage(t('Journal ou reçu indisponible. Actualisez le journal avant de réessayer.','Journal or receipt unavailable. Refresh the journal before retrying.'))}
-  finally{lock.current=false;if(visible())setBusy(false)}
+  finally{lock.current=false;if(live.current.active)setBusy(false)}
  }
  const refresh=async()=>{
   if(lock.current)return
   lock.current=true;setBusy(true);setMessage('')
-  try{const updated=await openFactoryJournal(plan);if(visible()){onSnapshot(updated);setConsent(false);setHash('')}}catch{if(visible())setMessage(t('Journal indisponible.','Journal unavailable.'))}finally{lock.current=false;if(visible())setBusy(false)}
+  try{const updated=await openFactoryJournal(plan);if(visible()){onSnapshot(updated);setConsent(false);setHash('')}}catch{if(visible())setMessage(t('Journal indisponible.','Journal unavailable.'))}finally{lock.current=false;if(live.current.active)setBusy(false)}
  }
  return <section className="space-y-3 rounded-xl border border-[color:var(--xa-border)] p-3" data-testid="factory-wallet-step">
   <h3 className="font-semibold">{t('Signer et vérifier une édition','Sign and verify one edition')}</h3>
