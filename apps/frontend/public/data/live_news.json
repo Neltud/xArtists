@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-30T12:58:22.544Z",
+  "updatedAt": "2026-12-01T05:32:15.178Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1796103134713",
+      "timestamp": "05:32",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.31 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1796099435000",
+      "timestamp": "04:30",
+      "source": "CoinTelegraph",
+      "title": "Crypto exchanges hold $13.9B in Bitcoin outside of cold storage: CryptoQuant",
+      "link": "https://cointelegraph.com/news/crypto-exchanges-hold-139b-in-bitcoin-outside-of-cold-storage?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1796085447000",
+      "timestamp": "00:37",
+      "source": "CoinTelegraph",
+      "title": "Anthropic tests 14-day ‘speed limit’ on AI models building successors",
+      "link": "https://cointelegraph.com/news/anthropic-tests-14-day-speed-limit-on-ai-models-building-successors?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1796082845000",
+      "timestamp": "23:54",
+      "source": "CoinTelegraph",
+      "title": "Cosmos Hub eyes restart after 12-hour emergency shutdown",
+      "link": "https://cointelegraph.com/news/cosmos-hub-validators-halt-blockchain-to-patch-security-flaw?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1796078555000",
+      "timestamp": "22:42",
+      "source": "CoinTelegraph",
+      "title": "USD1 recovered its peg, but can Gate’s customers get their tokens back on time?",
+      "link": "https://cointelegraph.com/news/usd1-recovered-peg-can-gates-customers-get-tokens-back-time?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1796078263000",
+      "timestamp": "22:37",
+      "source": "CoinTelegraph",
+      "title": "Mercado Bitcoin restores more trading services after $49M hack",
+      "link": "https://cointelegraph.com/news/mercado-bitcoin-restores-trading-services-49m-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1796076984000",
+      "timestamp": "22:16",
+      "source": "CoinTelegraph",
+      "title": "Galaxy-led investors buy $103M in SKY tokens to ease liquidity crunch",
+      "link": "https://cointelegraph.com/news/galaxy-leads-103m-sky-token-deal-to-repay-sky-co-founders-debt?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1796099046000",
+      "timestamp": "04:24",
+      "source": "CoinDesk",
+      "title": "Trump Media borrows $450 million against its bitcoin to pay off debt used to buy BTC",
+      "link": "https://www.coindesk.com/markets/2026/12/01/trump-media-borrows-usd450-million-against-its-bitcoin-to-pay-off-debt-used-to-buy-btc"
+    },
+    {
+      "id": "rss-CoinDesk-1-1796081367000",
+      "timestamp": "23:29",
+      "source": "CoinDesk",
+      "title": "Anthropic's AI finds new way to attack encryption but poses no 'real-world' consequences",
+      "link": "https://www.coindesk.com/tech/2026/11/30/anthropic-s-ai-finds-new-way-to-attack-encryption-but-poses-no-real-world-consequences"
+    },
+    {
+      "id": "rss-CoinDesk-2-1796080471000",
+      "timestamp": "23:14",
+      "source": "CoinDesk",
+      "title": "U.S. Senate committee advances CFTC nominees to final vote",
+      "link": "https://www.coindesk.com/policy/2026/11/30/u-s-senate-committee-advances-cftc-nominees-to-final-vote"
+    },
+    {
+      "id": "rss-CoinDesk-3-1796071081000",
+      "timestamp": "20:38",
+      "source": "CoinDesk",
+      "title": "Anthropic's Claude discovers major cryptography breakthrough, but researchers say Bitcoin and Ethereum are safe",
+      "link": "https://www.coindesk.com/tech/2026/11/30/anthropic-s-claude-discovers-major-cryptography-breakthrough-but-researchers-say-bitcoin-and-ethereum-are-safe"
+    },
     {
       "id": "egld-1796043502006",
       "timestamp": "12:58",
@@ -121,83 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Musk says Google is interested in renting more computing capacity from SpaceX",
       "link": "https://cointelegraph.com/news/musk-says-google-is-interested-in-renting-more-computing-capacity-from-spacex?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1795991820000",
-      "timestamp": "22:37",
-      "source": "CoinDesk",
-      "title": "Russia's crypto pivot shows sanctions work as evasion networks evolve, Latvia FIU says",
-      "link": "https://www.coindesk.com/policy/2026/11/28/russia-s-crypto-pivot-shows-sanctions-work-as-evasion-networks-evolve-latvia-fiu-says"
-    },
-    {
-      "id": "rss-CoinDesk-1-1795990964000",
-      "timestamp": "22:22",
-      "source": "CoinDesk",
-      "title": "Prediction market court moves will take some time: State of Crypto",
-      "link": "https://www.coindesk.com/policy/2026/11/29/prediction-market-court-moves-will-take-some-time-state-of-crypto"
-    },
-    {
-      "id": "rss-CoinDesk-2-1795976825000",
-      "timestamp": "18:27",
-      "source": "CoinDesk",
-      "title": "Top cryptographers form review group as rumors swirl over AI breakthroughs in encryption",
-      "link": "https://www.coindesk.com/tech/2026/11/29/top-cryptographers-form-review-group-as-rumors-swirl-over-ai-breakthroughs-in-encryption"
-    },
-    {
-      "id": "rss-CoinDesk-3-1795956237000",
-      "timestamp": "12:43",
-      "source": "CoinDesk",
-      "title": "Binance founder CZ blasts ‘outrageously false’ Netflix FTX show ‘The Altruists’",
-      "link": "https://www.coindesk.com/business/2026/11/29/former-binance-boss-cz-blasts-outrageously-false-netflix-ftx-show-the-altruists"
-    },
-    {
-      "id": "egld-1795982282264",
-      "timestamp": "19:58",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.22 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1795872480000",
-      "timestamp": "13:28",
-      "source": "CoinTelegraph",
-      "title": "Justin Sun calls for Trump family-linked WLFI token to be delisted",
-      "link": "https://cointelegraph.com/news/justin-sun-calls-for-trump-family-linked-wlfi-token-to-be-delisted?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-2-1795892771000",
-      "timestamp": "19:06",
-      "source": "CoinDesk",
-      "title": "Latvia's central bank pushes back on bitcoin reserve plans, takes cautious line on tokenization",
-      "link": "https://www.coindesk.com/business/2026/11/28/latvia-s-central-bank-pushes-back-on-bitcoin-reserve-plans-takes-cautious-line-on-tokenization"
-    },
-    {
-      "id": "rss-CoinDesk-3-1795881714000",
-      "timestamp": "16:01",
-      "source": "CoinDesk",
-      "title": "Tether adds $10 million in Bitdeer stock after holding through an 87% drop",
-      "link": "https://www.coindesk.com/business/2026/11/28/tether-adds-usd10-million-in-bitdeer-stock-after-holding-through-an-87-drop"
-    },
-    {
-      "id": "egld-1795951994760",
-      "timestamp": "11:33",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.14 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1795861860000",
-      "timestamp": "10:31",
-      "source": "CoinTelegraph",
-      "title": "ASEAN+3 agrees on initiative to explore crypto payments cooperation",
-      "link": "https://cointelegraph.com/news/asean3-agrees-on-initiative-to-explore-crypto-payments-cooperation?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1795851780000",
-      "timestamp": "07:43",
-      "source": "CoinTelegraph",
-      "title": "Binance plans Asia hub in Bhutan, receives preliminary approval",
-      "link": "https://cointelegraph.com/news/binance-receives-in-principle-approval-plans-asia-hub-in-bhutan?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
