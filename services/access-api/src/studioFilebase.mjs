@@ -44,9 +44,19 @@ export async function filebaseAddFile({buffer,filename,wrap=false,env=process.en
  const raw=await bounded(await rpc('add?'+query,env,request,form),16384)
  let rows
  try{rows=raw.toString('utf8').trim().split(/\r?\n/).map(x=>JSON.parse(x))}catch{throw fail('filebase_response_invalid',502)}
- const files=rows.filter(x=>x?.Name===filename),roots=rows.filter(x=>x?.Name==='')
- if(files.length!==1||(wrap?roots.length!==1||rows.length!==2:roots.length!==0||rows.length!==1)||!CID.test(files[0].Hash))throw fail('filebase_response_invalid',502)
- const cid=wrap?roots[0].Hash:files[0].Hash
+ // Filebase documents a single directory CID for wrapped uploads. Kubo can
+ // instead stream a file row followed by the directory row. Accept either
+ // unambiguous representation, but never trust the receipt without pin + cat.
+ let cid
+ if(rows.length===1){
+  const row=rows[0]
+  if(!row||typeof row.Hash!=='string'||(row.Name!==undefined&&row.Name!==filename&&!(wrap&&row.Name==='')))throw fail('filebase_response_invalid',502)
+  cid=row.Hash
+ }else if(wrap&&rows.length===2){
+  const files=rows.filter(x=>x?.Name===filename),roots=rows.filter(x=>x?.Name==='')
+  if(files.length!==1||roots.length!==1||typeof files[0].Hash!=='string'||!CID.test(files[0].Hash))throw fail('filebase_response_invalid',502)
+  cid=roots[0].Hash
+ }else throw fail('filebase_response_invalid',502)
  if(typeof cid!=='string'||!CID.test(cid))throw fail('filebase_response_invalid',502)
  const pins=await pinList(env,request,cid)
  if(!Object.hasOwn(pins,cid)||pins[cid]?.Type!=='recursive')throw fail('filebase_pin_unverified')

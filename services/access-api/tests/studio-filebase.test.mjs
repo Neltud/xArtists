@@ -47,3 +47,22 @@ test('oversized, unsupported filename or missing token never sends bytes',async(
   await assert.rejects(filebaseAddFile({buffer,filename,wrap:true,env,...p,request:()=>assert.fail('unexpected network')}))
  }
 })
+
+test('single wrapped directory receipt still requires pin and matching path bytes',async()=>{
+ for(const receipt of [{Hash:root},{Name:'',Hash:root},{Name:filename,Hash:root}]){
+  const x=mock()
+  const request=async(url,init)=>{
+   if(url.includes('/add?')){x.calls.push(url);return Response.json(receipt)}
+   if(url.includes('/cat?'))assert.equal(new URL(url).searchParams.get('arg'),'/ipfs/'+root+'/'+filename)
+   return x.request(url,init)
+  }
+  assert.equal(await filebaseAddFile({buffer,filename,wrap:true,env,request}),root)
+  assert.equal(x.calls.length,3)
+ }
+})
+test('single receipt is not a shortcut around recursive pin or byte verification',async()=>{
+ for(const mode of ['badPin','badBytes']){
+  const x=mock({[mode]:true})
+  await assert.rejects(filebaseAddFile({buffer,filename,wrap:true,env,request:async(url,init)=>url.includes('/add?')?Response.json({Hash:root}):x.request(url,init)}))
+ }
+})
