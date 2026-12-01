@@ -1,0 +1,37 @@
+name: LIA paper command parser
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/lia-intent/**'
+      - '.github/workflows/lia-paper-command-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'packages/lia-intent/**'
+      - '.github/workflows/lia-paper-command-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  paper-command:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LIA_LIVE_TRADING: '0'
+      PAYBOX_CHECKOUT_ENABLED: '0'
+      MINT_LIVE_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Parse check and paper-only command tests
+        run: |
+          node --check packages/lia-intent/src/commandPaper.mjs
+          node --test packages/lia-intent/test/commandPaper.test.mjs
+          node --input-type=module -e "import {parsePaperCommand} from './packages/lia-intent/src/commandPaper.mjs'; const p=parsePaperCommand('execute everything'); if(p.executionAuthorized!==false||p.stance!=='VETO') process.exit(1)"

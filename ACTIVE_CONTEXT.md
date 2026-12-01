@@ -1,5 +1,17 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Sonde et suite — 1 décembre 2026 (~05:40 UTC)
+
+- **Discovery GO.** Pages **0.139.0** sert `a0317e7f0b4f52e5849b0a13d7b46a9645dc2586` (143 routes, `lia_live_trading=false`, construit `2026-12-01T05:34:21Z`, [run Pages](https://github.com/Neltud/xArtists/actions/runs/46583833110)). Apex et `www` répondent 200 sur `/`, `/museum/`, `/marketplace/`, `/intelligence/xorus/`, `/daily/`, `/create/`.
+- **Commerce NO-GO.** API Render `8b6fae84e15084883d94e2121a7ab8f6219b7845` : HTTP 200 après réveil (un 503 initial était un cold start, pas une panne prouvée). `paybox_configured=true`, `paybox_mode=prod`, `paybox_checkout_enabled=false`. `mint_live_enabled=false`, `mint_dry_run=true`, `studio_media_upload=off`, `auction_enabled=false`, Stripe/MoonPay off, `lia_live_trading=0`. Store Studio **503**, `table_ready=false`. `api.xartists.art` **NXDOMAIN**. `/v1/xorus/paper` sur access-api = **404** (le hub paper n'est pas cette API).
+- **Code mergé, pas un GO commercial :** [#697](https://github.com/Neltud/xArtists/pull/697) accepte un reçu répertoire Filebase unique ou les deux lignes Kubo, pin récursif et octets exacts obligatoires. Réconciliation lecture seule [run 46583833101](https://github.com/Neltud/xArtists/actions/runs/46583833101) **verte** : l'image synthétique du canary 46513637691 est retrouvée, sans second upload. L'API Render n'a pas été redéployée ; l'upload public reste off.
+- **#506 fermée** (session xPortal constatée). **#428** et **#341** restent ouverts : pas de cycle list/buy prouvé, pas de preuve mail `hello@`.
+- **Suite code :** parser papier FR/EN dans `packages/lia-intent` (espaces, NBSP, virgules, plafonds par devise, aucune conversion USD, `executionAuthorized=false`). Aucune page `/vellum/`, aucune signature.
+- **Veille 1 déc :** MultiversX Supernova toujours 600 ms (activation 10 sept 2026). DefiLlama : TVL 10,8 M$, EGLD 2,30 $, capitalisation 72,1 M$, volume DEX 24 h 96,6 k$ (−65 % sur 7 j), stablecoins on-chain 0. Hatom ~10,0 M$ TVL, xExchange ~3,0 M$. WalletConnect provider 6.1.5 toujours en [#459](https://github.com/Neltud/xArtists/pull/459), non mergé. Release 0.140.0 [#591](https://github.com/Neltud/xArtists/pull/591) ouverte.
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-01.md`](docs/ops/PROBE_PUBLIC_2026-12-01.md).
+
 ## Arrêt définitif du fournisseur Vellum.ai — 28 novembre 2026
 
 Décision propriétaire : abandon du fournisseur, sans remplaçant fictif. Le moteur d'intentions et le proxy dédiés sont retirés; le journal 8008 ne transmet plus rien, les tâches RAG restent locales et les lectures de secours obsolètes sont supprimées. Les contrats, données historiques, services xOrus et Studio sont indépendants. Les anciens documents ci-dessous ne sont pas des consignes opérationnelles. Ne pas réintroduire ce fournisseur. Révocation des clés externes et vérification des éventuels services hébergés restent des opérations d'administration distinctes.
