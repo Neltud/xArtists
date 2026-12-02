@@ -1,6 +1,10 @@
 name: Studio Neon — protected release
 on:
-  # Deployment 1 is active. No automatic bootstrap or replay on a main push.
+  # One explicit release intent for the verified active deployment 2.
+  # Ordinary source pushes never trigger a Studio deploy.
+  push:
+    branches: [main]
+    paths: ['deploy/neon/studio/release-intent-20261202.json']
   workflow_dispatch:
     inputs:
       mode:
@@ -20,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.run_attempt == 1)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -67,7 +71,7 @@ jobs:
           retention-days: 30
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.run_attempt == 1)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: studio-neon
@@ -83,10 +87,13 @@ jobs:
       - name: Release only the reviewed bundle
         env:
           NEON_API_KEY: ${{ secrets.NEON_STUDIO_API_KEY }}
-          MODE: ${{ inputs.mode }}
-          EXPECTED_ID: ${{ inputs.expected_deployment_id }}
+          MODE: ${{ github.event_name == 'push' && 'update' || inputs.mode }}
+          EXPECTED_ID: ${{ github.event_name == 'push' && '2' || inputs.expected_deployment_id }}
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            python3 -c 'import json; d=json.load(open("deploy/neon/studio/release-intent-20261202.json")); assert d == {"mode":"update","expected_deployment_id":2,"enable_upload":False,"enable_commerce":False}'
+          fi
           args=(dist/neon-studio.zip --expected-source "$GITHUB_SHA" --receipt dist/neon-studio-receipt.json)
           case "$MODE" in
             bootstrap) [[ -z "$EXPECTED_ID" ]]; args+=(--deploy-disabled) ;;
