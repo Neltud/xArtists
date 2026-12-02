@@ -110,6 +110,44 @@ test.describe('xArtists public accessibility, local built frontend only', () => 
     })
   }
 
+  test('home artwork polish respects reduced motion and keyboard focus', async ({page})=>{
+    await page.setViewportSize({width:1280,height:900})
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await visit(page,'/?lang=fr')
+    const artwork=page.locator('.xa-home-artwork').first()
+    await expect(artwork).toBeVisible()
+    await artwork.hover()
+    expect(await artwork.evaluate(el=>getComputedStyle(el).transform)).toBe('none')
+    expect(await artwork.evaluate(el=>getComputedStyle(el).transitionDuration)).toBe('0s')
+    await artwork.focus()
+    await expect(artwork).toBeFocused()
+    expect(await artwork.evaluate(el=>parseFloat(getComputedStyle(el).outlineWidth))).toBeGreaterThanOrEqual(2)
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(12)
+  })
+
+  test('market breadth counts only valid observations and stays within mobile viewport',async({page})=>{
+    await page.setViewportSize({width:360,height:844})
+    await page.route('https://api.coingecko.com/api/v3/simple/price?**',route=>route.fulfill({
+      headers:{'access-control-allow-origin':'*'},
+      json:{
+        bitcoin:{usd:60000,usd_24h_change:1,last_updated_at:Math.floor(Date.now()/1000)},
+        ethereum:{usd:1700,usd_24h_change:-2,last_updated_at:Math.floor(Date.now()/1000)},
+        solana:{usd:72,usd_24h_change:0,last_updated_at:Math.floor(Date.now()/1000)},
+        'elrond-erd-2':{usd:2,usd_24h_change:3,last_updated_at:Math.floor(Date.now()/1000)-3600}
+      }
+    }))
+    await page.route('https://api.frankfurter.dev/**',route=>route.fulfill({status:503,headers:{'access-control-allow-origin':'*'}}))
+    await page.route('https://api.gold-api.com/**',route=>route.fulfill({status:503,headers:{'access-control-allow-origin':'*'}}))
+    await visit(page,'/intelligence/xorus/?lang=fr')
+    const tape=page.getByTestId('market-quotes-first')
+    await expect(tape.getByTestId('xorus-market-coverage')).toContainText('3 / 15')
+    await expect(tape.locator('.xa-market-breadth-legend')).toContainText('1 en hausse')
+    await expect(tape.locator('.xa-market-breadth-legend')).toContainText('1 en baisse')
+    await expect(tape.locator('.xa-market-breadth-legend')).toContainText('1 stables')
+    await expect(tape.locator('.xa-market-quote-grid article').filter({hasText:'EGLD'})).toContainText('Indisponible')
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(12)
+  })
+
   for(const [lang,width] of [['fr',390],['en',1440]] as const){
     test(`xOrus analysis product at ${width}px: derived findings and source outage (${lang})`,async({page})=>{
       await page.setViewportSize({width,height:900})

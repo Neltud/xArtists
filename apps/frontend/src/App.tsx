@@ -25,6 +25,7 @@ import './experience/reference-art-gallery.css'
 import './experience/reference-studio-editor.css'
 import './experience/clarity-first.css'
 import './experience/action-workspaces.css'
+import './experience/finishing-motion.css'
 
 const PackLandingPage = lazy(() => import('./pages/PackLandingPage'))
 const HousePage = lazy(() => import('./pages/HousePage'))
