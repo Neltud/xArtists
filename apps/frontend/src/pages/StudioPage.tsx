@@ -196,7 +196,7 @@ export default function StudioPage() {
   }
 
   return (
-    <div className="xa-creator-studio xa-creator-studio-v2">
+    <div className="xa-creator-studio xa-creator-studio-v2 xa-v3-atelier">
       <header className="xa-studio-intro">
         <h1 className="section-title display">{xaRender(sculptureMode ? 'Créer le NFT de ma sculpture' : 'Créer mon NFT')}</h1>
         {!receipt && !mint.pending && (

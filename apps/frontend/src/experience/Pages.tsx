@@ -24,13 +24,13 @@ export function NetworkStrip(){
  return <section className="xa-network-strip" aria-label={c('liveData')}><div className="xa-network-brand"><span className="xa-network-glyph">✳</span><div><b>MultiversX</b><small>{c('liveData')}</small></div></div><div><span>{c('price')}</span><b>{valid(data?.price)?new Intl.NumberFormat(lang,{style:'currency',currency:'USD',maximumFractionDigits:2}).format(data.price):loading?'···':'—'}</b></div><div><span>{c('supply')}</span><b>{valid(data?.circulatingSupply)?nf.format(data.circulatingSupply):loading?'···':'—'}<small>EGLD</small></b></div><div><span>{c('block')}</span><b>{valid(data?.epoch)?nf.format(data.epoch):loading?'···':'—'}</b></div><button className="xa-icon-button" onClick={load} disabled={loading} aria-label={c('refresh')} title={error?c('unavailable'):c('refresh')}><Icon name="refresh" size={17}/></button>{error&&<small className="xa-data-status" role="status">{c('unavailable')}</small>}</section>
 }
 export function Home(){
- const c=useCopy()
- return <div className="xa-container xa-first-visit xa-workspace-home">
+ const c=useCopy(), {lang}=useI18n(), fr=lang==='fr'
+ return <div className="xa-container xa-first-visit xa-workspace-home xa-editorial-v3">
   <section className="xa-first-hero xa-home-editorial" aria-labelledby="xa-first-title"><div className="xa-home-editorial-copy">
-   <p className="xa-eyebrow">xArtists · Art × Web3</p>
-   <h1 id="xa-first-title">{c('navHomeTitle')}</h1>
-   <p className="xa-first-lead">{c('navHomeIntro')}</p>
-   <div className="xa-first-actions"><Link className="xa-button primary" to="/marketplace">{c('welcomeExplore')}<Icon name="arrow" size={17}/></Link><Link className="xa-button secondary" to="/studio">{c('navStudio')}<Icon name="create" size={17}/></Link></div>
+   <p className="xa-eyebrow">xArtists · Art × Création × Intelligence</p>
+   <h1 id="xa-first-title">{fr?<>L’art, <em>sans frontières.</em></>:<>Art, <em>without borders.</em></>}</h1>
+   <p className="xa-first-lead">{fr?'Découvrir, créer, exposer et collectionner. Un même monde, de nouvelles perspectives.':'Discover, create, exhibit and collect. One world, new perspectives.'}</p>
+   <div className="xa-first-actions"><Link className="xa-button primary" to="/explore/museum">Art World<Icon name="arrow" size={17}/></Link><Link className="xa-button secondary" to="/marketplace">{c('market')}<Icon name="diagonal" size={17}/></Link></div>
    <p className="xa-first-privacy">{c('optional')}</p>
   </div><div className="xa-home-editorial-art">
     <a className="xa-home-artwork" href="https://explorer.multiversx.com/nfts/ALISTOR-a646bc-03" target="_blank" rel="noopener noreferrer" aria-label={c('editorialViewOnExplorer')+' : TRANSMUNDO 03'}>
@@ -41,8 +41,13 @@ export function Home(){
      <img src="https://media.multiversx.com/nfts/asset/bafybeiawuydtvjnlt6qhmgtxdrs2thpi62cnkpflhmw6bedop3o4uzjp3e/item.JPG" alt="Line Up #03" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>
      <span className="xa-home-artwork-caption"><span>Line Up #03</span><Icon name="diagonal" size={15}/></span>
     </a>
-   </div><Link to="/wallet" className="xa-home-personal"><Icon name="wallet" size={30}/><strong>{c('navWallet')}</strong><span>{c('navWalletDesc')}</span><span className="xa-text-link">{c('open')}<Icon name="arrow" size={17}/></span></Link></section>
-  <section className="xa-home-world-launch"><div><strong>Art World</strong><small>7 × 3D · xArtists</small></div><Link to="/explore/museum" aria-label={c('museum')}>{c('museum')}<Icon name="arrow" size={17}/></Link></section>
+   </div></section>
+  <section className="xa-v3-universes" aria-label={fr?'Les univers xArtists':'xArtists worlds'}>
+   <Link to="/explore/museum" className="xa-v3-world" data-world="gallery"><span>01 / ART WORLD</span><strong>Art World <em>Immersive</em></strong><p>{fr?'Sept espaces 3D. Des œuvres à découvrir.':'Seven 3D spaces. Art to discover.'}</p><Icon name="diagonal" size={24}/></Link>
+   <Link to="/create/studio" className="xa-v3-world" data-world="studio"><span>02 / CREATE</span><strong>Creator Studio <em>Pro</em></strong><p>{fr?'De votre œuvre à votre NFT.':'From your artwork to your NFT.'}</p><Icon name="diagonal" size={24}/></Link>
+   <Link to="/intelligence/xorus" className="xa-v3-world" data-world="intelligence"><span>03 / INTELLIGENCE</span><strong>xOrus <em>Intelligence</em></strong><p>{fr?'Observer les marchés. Comprendre les données.':'Observe markets. Understand data.'}</p><Icon name="diagonal" size={24}/></Link>
+   <Link to="/finance" className="xa-v3-world" data-world="ecosystem"><span>04 / ECOSYSTEM</span><strong>TRO <em> & DAO</em></strong><p>{c('navEcosystemDesc')}</p><Icon name="diagonal" size={24}/></Link>
+  </section>
   <section className="xa-first-journeys" aria-labelledby="xa-first-what"><div className="xa-first-heading"><h2 id="xa-first-what">{c('navHomeChoose')}</h2><Link to="/guide" className="xa-text-link">{c('help')}<Icon name="arrow" size={16}/></Link></div>
    <ul className="xa-first-tiles">{PRIMARY_AREAS.map((area,i)=><li key={area.id}><Link className="xa-first-tile" to={area.to}><span className="xa-first-tile-top"><Icon name={area.icon} size={24}/><span>0{i+1}</span></span><strong>{c(area.label)}</strong><span className="xa-first-tile-desc">{c(area.description)}</span><span className="xa-first-tile-bottom">{c('open')}<Icon name="arrow" size={17}/></span></Link></li>)}</ul>
   </section>
