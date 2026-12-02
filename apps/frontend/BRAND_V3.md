@@ -13,3 +13,7 @@ One brand, distinct working environments.
 - Channels: website editorial hero, social posts, exhibition invitations, Studio onboarding, xOrus research notices. Use the same wordmark, palette and concise action-first language. No unapproved launch announcement.
 - Assets: use only existing catalogue media or approved original artwork; mockup images are not proof of available tools or data and are not production assets.
 - Acceptance: 360/390/768/1440 px, keyboard, reduced motion, WCAG contrast, no horizontal overflow, existing routes and commercial gates unchanged, screenshot comparison of all four reference surfaces.
+
+## V3.1 — channel and universe rules
+Gallery = artworks and listings; factory = editions and progress; genesis = distinct accents by collection; wallet = ownership; finance = observed balances and pool metrics; governance = proposals and explicit availability; editorial = source-backed DAILY. Every page keeps its existing legal/readiness disclosures. Related links are navigation only. No prices or inventory rewritten by design.
+Communication asset: public/brands/xartists-editorial-v3.svg (candidate master vector, not an announcement). Use sans serif for operational text, serif for editorial display; no artwork embedded without rights verification.

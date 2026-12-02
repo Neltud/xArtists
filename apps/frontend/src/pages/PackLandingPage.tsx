@@ -43,7 +43,7 @@ export default function PackLandingPage() {
   const target = GENESIS_TARGETS_BY_ID[id]
 
   return (
-    <div className="xa-page xa-pack-detail animate-fade-in mx-auto max-w-3xl space-y-9 px-4 pb-28 pt-5 sm:px-7 sm:pt-8">
+    <div className="xa-page xa-pack-detail xa-v3-genesis animate-fade-in mx-auto max-w-3xl space-y-9 px-4 pb-28 pt-5 sm:px-7 sm:pt-8" data-genesis={id}>
       <nav aria-label="Fil d’Ariane" className="flex flex-wrap items-center gap-2 text-sm leading-6 text-[color:var(--xa-text-secondary)]">
         <Link to="/" className="hover:underline">
           xArtists

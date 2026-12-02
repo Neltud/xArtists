@@ -86,3 +86,44 @@ html[data-theme="dark"] .xa-brand-v3 .xa-v3-atelier .xa-visual-studio-properties
  .xa-brand-v3 .xa-v3-world[data-world="gallery"] {min-height:210px}
 }
 @media(prefers-reduced-motion:reduce){.xa-brand-v3 .xa-v3-world,.xa-brand-v3 .xa-v3-world *{transition:none!important;animation:none!important}}
+
+/* V3.1: optional personal entry outside the hero; preserve both legacy route contracts. */
+.xa-brand-v3 .xa-editorial-v3 .xa-home-utilities .xa-home-personal {display:inline-flex;align-items:center;gap:8px;min-height:44px;background:transparent;color:var(--xa-v3-ink);border:1px solid var(--xa-v3-line);padding:8px 14px;border-radius:4px}
+.xa-brand-v3 .xa-module-page[data-universe] {--xa-universe-ink:#f7f1fb;--xa-universe-accent:#dcbaff;--xa-universe-surface:#21172c;--xa-universe-border:#675174}
+.xa-brand-v3 .xa-module-page[data-universe="gallery"] {--xa-universe-accent:#d8b8ea;--xa-universe-surface:#2c1b35}
+.xa-brand-v3 .xa-module-page[data-universe="atelier"],.xa-brand-v3 .xa-module-page[data-universe="factory"] {--xa-universe-accent:#f0c4ef;--xa-universe-surface:#30223a}
+.xa-brand-v3 .xa-module-page[data-universe="terminal"] {--xa-universe-accent:#b9c9ff;--xa-universe-surface:#171b2d}
+.xa-brand-v3 .xa-module-page[data-universe="finance"] {--xa-universe-accent:#b4d7cf;--xa-universe-surface:#172b2b}
+.xa-brand-v3 .xa-module-page[data-universe="governance"] {--xa-universe-accent:#d6bbec;--xa-universe-surface:#2c203a}
+.xa-brand-v3 .xa-module-page[data-universe="wallet"] {--xa-universe-accent:#c7c0ff;--xa-universe-surface:#211b37}
+.xa-brand-v3 .xa-module-page[data-universe="genesis"] {--xa-universe-accent:#f1d2aa;--xa-universe-surface:#2c2031}
+.xa-brand-v3 .xa-module-page[data-universe] .xa-breadcrumb {border-bottom:1px solid var(--xa-border);padding-block:14px}
+.xa-brand-v3 .xa-module-page[data-universe] .xa-module-sidebar nav a.active {border-inline-start:3px solid var(--xa-accent);padding-inline-start:12px}
+.xa-brand-v3 .xa-module-page[data-universe] .xa-module-content {min-width:0}
+.xa-brand-v3 .xa-v3-related {display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:18px;margin-block:20px;border:1px solid var(--xa-border);border-radius:4px;background:var(--xa-panel);color:var(--xa-text)}
+.xa-brand-v3 .xa-v3-related p {flex-basis:100%;margin:0 0 4px;font-size:12px;letter-spacing:.07em;color:var(--xa-text-secondary)}
+.xa-brand-v3 .xa-v3-related a {display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 14px;border:1px solid var(--xa-border-strong);border-radius:4px;color:var(--xa-text);text-decoration:none}
+.xa-brand-v3 .xa-v3-related a:focus-visible {outline:3px solid var(--xa-accent);outline-offset:3px}
+.xa-brand-v3 :is(.xa-module-page[data-module="dao"] .xa-task-header,.xa-module-page[data-module="tro"] .tro-portal__lead,.xa-module-page[data-module="tro-crosschain"] .tro-portal__lead,.xa-module-page[data-module="nft-factory"] .xa-nft-factory>header,.xa-module-page[data-module="liquidity"] .xa-module-body>div>header,.xa-module-page[data-module="packs"] .xa-module-body>div>header,.xa-module-page[data-module="agents"] .xa-intelligence-hero) {padding:clamp(18px,3vw,36px);background:var(--xa-universe-surface);border:1px solid var(--xa-universe-border);border-radius:4px;color:var(--xa-universe-ink)}
+.xa-brand-v3 :is(.xa-module-page[data-module="dao"] .xa-task-header,.xa-module-page[data-module="tro"] .tro-portal__lead,.xa-module-page[data-module="tro-crosschain"] .tro-portal__lead,.xa-module-page[data-module="nft-factory"] .xa-nft-factory>header,.xa-module-page[data-module="liquidity"] .xa-module-body>div>header,.xa-module-page[data-module="packs"] .xa-module-body>div>header,.xa-module-page[data-module="agents"] .xa-intelligence-hero) h1 {font-family:var(--xa-v3-serif);font-weight:400;font-size:clamp(30px,4.2vw,56px);letter-spacing:-.04em;color:var(--xa-universe-ink)}
+.xa-brand-v3 :is(.xa-module-page[data-module="nft-factory"] .xa-nft-factory>header,.xa-module-page[data-module="liquidity"] .xa-module-body>div>header,.xa-module-page[data-module="packs"] .xa-module-body>div>header) > p {color:#e2d5ec}
+.xa-brand-v3 .xa-module-page[data-module="nft-factory"] .xa-factory-steps {gap:8px}
+.xa-brand-v3 .xa-module-page[data-module="nft-factory"] .xa-factory-step {border-radius:4px;min-height:72px}
+.xa-brand-v3 .xa-module-page[data-module="wallet"] .xa-cockpit-title-row h1 {font-family:var(--xa-v3-serif);font-weight:400;letter-spacing:-.045em}
+.xa-brand-v3 .xa-module-page[data-module="wallet"] .xa-cockpit-metrics {font-variant-numeric:tabular-nums}
+.xa-brand-v3 .xa-module-page[data-module="dao"] .xa-task-tabs button {min-height:44px;border-radius:4px}
+.xa-brand-v3 .xa-module-page[data-module="market"] .xa-marketplace-hero h1 {font-family:var(--xa-v3-serif);font-weight:400;letter-spacing:-.04em}
+.xa-brand-v3 .xa-module-page[data-module="market"] .xa-marketplace-categories__grid {gap:8px}
+.xa-brand-v3 .xa-v3-genesis {--genesis-glow:#c4a0f4}
+.xa-brand-v3 .xa-v3-genesis[data-genesis="yield"] {--genesis-glow:#a5c9c1}
+.xa-brand-v3 .xa-v3-genesis[data-genesis="sentinel"] {--genesis-glow:#aebcf9}
+.xa-brand-v3 .xa-v3-genesis .xa-pack-header {border-block-start:4px solid var(--genesis-glow);padding-block-start:24px}
+.xa-brand-v3 .xa-v3-genesis .xa-pack-header h1 {font-family:var(--xa-v3-serif);font-weight:400;letter-spacing:-.045em}
+.xa-brand-v3 .xa-v3-journal-masthead {border-block:1px solid var(--xa-border);padding:clamp(18px,5vw,50px) 0;margin-block-end:24px}
+.xa-brand-v3 .xa-v3-journal-masthead h1 {font-family:var(--xa-v3-serif);font-size:clamp(38px,6vw,78px);font-weight:400;letter-spacing:-.05em;line-height:1.04}
+.xa-brand-v3 .xa-v3-journal-edition {border-top:1px solid var(--xa-border);margin-top:32px;padding-top:24px;min-width:0;overflow-wrap:anywhere}
+.xa-brand-v3 .xa-v3-journal-edition h2 {font-family:var(--xa-v3-serif);font-size:clamp(24px,3.8vw,42px);font-weight:400;line-height:1.15}
+.xa-brand-v3 .xa-v3-journal-edition time {font-variant-numeric:tabular-nums;letter-spacing:.12em;font-size:12px;color:var(--xa-text-secondary)}
+.xa-brand-v3 .xa-v3-journal-edition img {margin-block:18px}
+.xa-brand-v3 .xa-v3-journal-edition button {min-height:44px;padding:8px 14px;border:1px solid var(--xa-border-strong);border-radius:4px;color:var(--xa-text)}
+@media(max-width:600px){.xa-brand-v3 .xa-v3-related a {flex:1 1 100%;min-width:0}.xa-brand-v3 .xa-editorial-v3 .xa-home-utilities{flex-wrap:wrap}}

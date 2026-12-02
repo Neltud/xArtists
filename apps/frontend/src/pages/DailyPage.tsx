@@ -10,14 +10,13 @@ export default function DailyPage(){
     return ()=>abort.abort()
   },[])
   const filtered=editions.filter(e=>[e.date,e.title,e.titleFr,e.analysis].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
-  return <section style={{maxWidth:960,margin:'auto',padding:'clamp(16px,4vw,48px)'}}>
-    <p className="xa-eyebrow">XARTISTS / DAILY</p><h1>{t('Le monde, autrement.','The world, reframed.')}</h1>
-    <p>{t('Actualité internationale · Art numérique · Regard critique','World news · Digital art · Critical perspective')}</p>
+  return <section className="xa-v3-journal" style={{maxWidth:1100,margin:'auto',padding:'clamp(16px,4vw,48px)'}}>
+    <header className="xa-v3-journal-masthead"><p className="xa-eyebrow">XARTISTS / DAILY</p><h1>{t('Le monde, autrement.','The world, reframed.')}</h1><p>{t('Actualité internationale · Art numérique · Regard critique','World news · Digital art · Critical perspective')}</p></header>
     <label>{t('Rechercher une édition','Search editions')} <input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label>
     {state==='loading'&&<p role="status">{t('Chargement…','Loading…')}</p>}
     {state==='error'&&<p role="alert">{t('Archive indisponible ou non conforme.','Archive unavailable or invalid.')}</p>}
     {state==='ready'&&!filtered.length&&<p role="status">{editions.length?t('Aucun résultat.','No matches.'):t('Aucune édition vérifiée publiée.','No verified edition published.')}</p>}
-    {filtered.map(e=><article key={e.date} style={{borderTop:'1px solid currentColor',marginTop:32,paddingTop:24}}>
+    {filtered.map(e=><article key={e.date} className="xa-v3-journal-edition">
       <time dateTime={e.publishedAt}>{e.date}</time><h2>{fr?e.titleFr:e.title}</h2><p>{fr?e.title:e.titleFr} · 1/1</p>
       {e.image?<img src={e.image} alt={fr?e.titleFr:e.title} loading="lazy" referrerPolicy="no-referrer" style={{width:'100%',maxHeight:720,objectFit:'contain'}}/>:<details><summary>{t('Image non générée · Prompt','Image not generated · Prompt')}</summary><p>{e.artPrompt}</p></details>}
       <h3>{t('Analyse','Analysis')}</h3><p style={{whiteSpace:'pre-wrap'}}>{e.analysis}</p>
