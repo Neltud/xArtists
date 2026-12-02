@@ -14,6 +14,10 @@ RUN npm install --legacy-peer-deps || true
 COPY apps/frontend ./apps/frontend
 COPY data ./data
 COPY packages/core/src/xorusAnalysisContract.mjs ./packages/core/src/xorusAnalysisContract.mjs
+# Paper-only UI imports these two pure shared modules. Copy only the
+# required sources, not the Neon deployment directory or its configuration.
+COPY deploy/neon/xorus-hub/shared/paper-ledger.mjs ./deploy/neon/xorus-hub/shared/paper-ledger.mjs
+COPY deploy/neon/xorus-hub/risk-policy.mjs ./deploy/neon/xorus-hub/risk-policy.mjs
 WORKDIR /app/apps/frontend
 # Render still serves the SPA below /xArtists/. Pages uses the origin root.
 RUN npm install --legacy-peer-deps && VITE_ACCESS_API_BASE="$VITE_ACCESS_API_BASE" npm run build -- --base=/xArtists/
