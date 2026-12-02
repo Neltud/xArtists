@@ -22,6 +22,7 @@ import { resolveAccessLevel, issueAccessToken, verifyJwt } from './verifyAccess.
 import { createChallenge, verifySignedChallenge, requireSiwx, erdToPubkey } from './siwx.mjs'
 import { createSimpleIntentService } from './liaSimple.mjs'
 import { moonpayConfig, signMoonpayUrl } from './moonpay.mjs'
+import { connectorCapabilities } from './connectorCapabilities.mjs'
 import { createMoonpayRateLimiter } from './moonpayRateLimit.mjs'
 import {
   payboxConfig, payboxCheckoutEnabled, payboxCheckoutStoreReady, createPayboxSession, verifyPayboxIpn, extractRawSignedData, resolveIpnAuthenticatedSource, IPN_POLICY,
@@ -327,6 +328,7 @@ async function handleRequest(req, res) {
       require_siwx: requireSiwx(),
       walletless_account_session_enabled: emailSessionsLive,
       xorus_private_analysis_enabled: privateAnalysisLive,
+      connectors: connectorCapabilities({moonpay: MOONPAY, paybox: PAYBOX, payboxCheckout: payboxCheckoutEnabled(), postgresConfigured: Boolean(process.env.DATABASE_URL)}),
       moonpay_configured: Boolean(MOONPAY.ready),
       moonpay_mode: MOONPAY.ready ? MOONPAY.mode : 'off',
       stripe_configured: Boolean(STRIPE_KEY), // legacy key presence only, not checkout readiness

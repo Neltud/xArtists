@@ -22,6 +22,7 @@
   * [Release publique v0.130.0 — 8 novembre](RELEASE_2026-11-08_PUBLIC.md)
   * [Revue design et accessibilité — 8 novembre](presentation/revue-design-2026-11-08.md)
   * [V3 — univers et paiements multichaînes](presentation/v3-univers-paiements.md)
+  * [Connecteurs — architecture et état](presentation/connecteurs-multichain.md)
   * [$TRO — présentation et limites](presentation/tro-et-economie.md)
 * [À propos et assistance](presentation/questions-frequentes.md)
   * [Feuille de route](presentation/feuille-de-route.md)
