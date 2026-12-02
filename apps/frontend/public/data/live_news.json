@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-01T05:32:15.178Z",
+  "updatedAt": "2026-12-02T01:18:56.636Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1796174336150",
+      "timestamp": "01:18",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.25 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1796167413000",
+      "timestamp": "23:23",
+      "source": "CoinTelegraph",
+      "title": "Warren Buffett, billionaire investor and Berkshire icon, dies at 96",
+      "link": "https://cointelegraph.com/news/warren-buffett-billionaire-investor-dies-at-96?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1796165317000",
+      "timestamp": "22:48",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1796163941000",
+      "timestamp": "22:25",
+      "source": "CoinTelegraph",
+      "title": "Fed’s Bowman warns stablecoin rules may miss GENIUS Act start date",
+      "link": "https://cointelegraph.com/news/feds-bowman-warns-stablecoin-rules-may-miss-genius-act-start-date?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1796163181000",
+      "timestamp": "22:13",
+      "source": "CoinTelegraph",
+      "title": "Binance admits delay in firing executive over suspicious transfers",
+      "link": "https://cointelegraph.com/news/binance-admits-delay-firing-executive-suspicious-transfers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1796156600000",
+      "timestamp": "20:23",
+      "source": "CoinTelegraph",
+      "title": "New CFTC picks, old hurdles: Can bipartisan leadership deliver for crypto?",
+      "link": "https://cointelegraph.com/news/cftcs-new-commissioner-picks-mean-crypto-regulation?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1796153208000",
+      "timestamp": "19:26",
+      "source": "CoinTelegraph",
+      "title": "Cypherpunk brings Zcash mining home with $8M data center deal",
+      "link": "https://cointelegraph.com/news/cypherpunk-zcash-mining-tennessee-8m-data-center-deal?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1796163702000",
+      "timestamp": "22:21",
+      "source": "CoinDesk",
+      "title": "U.S. Senate committee signs off on Trump's SEC picks on way to final confirmation",
+      "link": "https://www.coindesk.com/policy/2026/12/01/u-s-senate-committee-signs-off-on-trump-s-sec-picks-on-way-to-final-confirmation"
+    },
+    {
+      "id": "rss-CoinDesk-1-1796143853000",
+      "timestamp": "16:50",
+      "source": "CoinDesk",
+      "title": "WLFI surges as Trump-backed World Liberty Financial cuts ties with Dolomite lending pool",
+      "link": "https://www.coindesk.com/business/2026/12/01/wlfi-surges-as-trump-backed-world-liberty-financial-cuts-ties-with-dolomite-lending-pool"
+    },
+    {
+      "id": "rss-CoinDesk-2-1796141879000",
+      "timestamp": "16:17",
+      "source": "CoinDesk",
+      "title": "Binance executive handled funds linked to drug traffickers after $4.3 billion U.S. settlement: Report",
+      "link": "https://www.coindesk.com/policy/2026/12/01/binance-executive-handled-funds-linked-to-drug-traffickers-after-usd4-3-billion-u-s-settlement"
+    },
+    {
+      "id": "rss-CoinDesk-3-1796139483000",
+      "timestamp": "15:38",
+      "source": "CoinDesk",
+      "title": "Nvidia’s Huang pushes back on China spy concerns ahead of closed-door Congress meeting",
+      "link": "https://www.coindesk.com/policy/2026/12/01/nvidia-s-huang-pushes-back-on-china-spy-concerns-ahead-of-closed-door-congress-meeting"
+    },
     {
       "id": "egld-1796103134713",
       "timestamp": "05:32",
@@ -121,83 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin ETFs near $6B in outflows before November’s final session",
       "link": "https://cointelegraph.com/markets/btc-etf-near-6b-outflow-november-last-session?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796018400000",
-      "timestamp": "06:00",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1796040644000",
-      "timestamp": "12:10",
-      "source": "CoinDesk",
-      "title": "Live updates: Bitcoin holding near $59,000, with stocks set to open higher",
-      "link": "https://www.coindesk.com/tech/2026/11/30/live-news-tech-futures-rise-premarket-as-bitcoin-holds-near-usd59-000"
-    },
-    {
-      "id": "rss-CoinDesk-1-1796038200000",
-      "timestamp": "11:30",
-      "source": "CoinDesk",
-      "title": "Bitcoin on course to close worst month since June 2022",
-      "link": "https://www.coindesk.com/markets/2026/11/30/bitcoin-set-for-november-drop-as-stocks-rebound-options-traders-turn-to-puts"
-    },
-    {
-      "id": "rss-CoinDesk-2-1796032786000",
-      "timestamp": "09:59",
-      "source": "CoinDesk",
-      "title": "U.S. jobs, Strategy exits MSCI, Nasdaq extends hours: Crypto Week Ahead",
-      "link": "https://www.coindesk.com/markets/2026/11/30/u-s-jobs-strategy-exits-msci-nasdaq-extends-hours-crypto-week-ahead"
-    },
-    {
-      "id": "rss-CoinDesk-3-1796015606000",
-      "timestamp": "05:13",
-      "source": "CoinDesk",
-      "title": "Ripple's lending system wins enough votes to bring interest payments to XRP Ledger",
-      "link": "https://www.coindesk.com/tech/2026/11/30/ripple-s-lending-system-wins-enough-votes-to-bring-interest-payments-to-xrp-ledger"
-    },
-    {
-      "id": "egld-1796005647426",
-      "timestamp": "02:27",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.18 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1795993847000",
-      "timestamp": "23:10",
-      "source": "CoinTelegraph",
-      "title": "Anthropic lattice breakthrough report, K-shaped crypto recovery: Hodler’s Digest",
-      "link": "https://cointelegraph.com/magazine/anthropic-lattice-breakthrough-report-but-many-rumors-wrong-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1795958280000",
-      "timestamp": "13:18",
-      "source": "CoinTelegraph",
-      "title": "Crypto ATM kiosks face potential January deadline in Massachusetts: Report",
-      "link": "https://cointelegraph.com/news/crypto-atm-kiosks-face-potential-january-deadline-in-massachusetts?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1795951800000",
-      "timestamp": "11:30",
-      "source": "CoinTelegraph",
-      "title": "AI agents can already move money — who is accountable when they get it wrong?",
-      "link": "https://cointelegraph.com/opinion/ai-agents-can-already-move-money-who-is-accountable-when-they-get-it-wrong?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1795948680000",
-      "timestamp": "10:38",
-      "source": "CoinTelegraph",
-      "title": "Pots Money IBS exploit drains $5.71M in USDT on BNB Chain",
-      "link": "https://cointelegraph.com/news/pots-money-ibs-exploit-drains-571m-in-usdt-on-bnb-chain?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1795938900000",
-      "timestamp": "07:55",
-      "source": "CoinTelegraph",
-      "title": "Musk says Google is interested in renting more computing capacity from SpaceX",
-      "link": "https://cointelegraph.com/news/musk-says-google-is-interested-in-renting-more-computing-capacity-from-spacex?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
