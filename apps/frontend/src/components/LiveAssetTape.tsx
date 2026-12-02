@@ -20,7 +20,7 @@ async function json(url:string,signal:AbortSignal){
  if(!r.ok)throw Error('unavailable')
  return r.json()
 }
-export default function LiveAssetTape({compact}:{compact?:boolean}){
+export default function LiveAssetTape({compact,refreshToken=0}:{compact?:boolean;refreshToken?:number}){
  const {lang}=useI18n(),fr=lang==='fr'
  const [rows,setRows]=useState<AssetQuote[]>(blank)
  const [busy,setBusy]=useState(true)
@@ -38,7 +38,7 @@ export default function LiveAssetTape({compact}:{compact?:boolean}){
    setBusy(true)
    setBlock(null)
    const next=blank()
-   const publish=()=>{if(!stopped){setRows(next.map(row=>({...row})));setTs(Date.now())}}
+   const publish=()=>{if(!stopped){setRows(next.map(row=>({...row})));setTs(Date.now());setNow(Date.now())}}
    const crypto=json('https://api.coingecko.com/api/v3/simple/price?ids='+CRYPTO.map(([id])=>id).join(',')+'&vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true',c.signal).then(j=>{
     for(const row of next.filter(v=>v.group==='crypto')){
      const q=j?.[row.id],at=typeof q?.last_updated_at==='number'?q.last_updated_at*1000:NaN
@@ -64,7 +64,7 @@ export default function LiveAssetTape({compact}:{compact?:boolean}){
   void run()
   const interval=window.setInterval(()=>{if(!document.hidden)void run()},60000)
   return()=>{stopped=true;active?.abort();window.clearInterval(interval)}
- },[revision])
+ },[revision,refreshToken])
  const visibleRows=rows.map(q=>q.at!=null&&fresh(q.at,q.group==='crypto'?MAX_CRYPTO_AGE_MS:q.group==='fx'?7*86400000:5*86400000,now)?q:{...q,usd:null,change24h:null,at:undefined})
  const hasMarketPrices = visibleRows.some(q=>q.usd!==null)
  const breadth=summarizeCrypto(visibleRows,now)
