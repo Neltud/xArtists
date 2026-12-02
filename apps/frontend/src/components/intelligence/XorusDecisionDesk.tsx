@@ -152,7 +152,7 @@ export default function XorusDecisionDesk({onRefresh}:{onRefresh?:()=>void}={}){
         {(apiBase?report?.collection?.sourceAgeMinutes:status.ageMinutes)!=null?` · ${apiBase?report?.collection?.sourceAgeMinutes:status.ageMinutes} min`:''}
         {(apiBase?report?.stale:status.isStale)?' · '+(fr?'PÉRIMÉ':'STALE'):''}
       </p>
-      {!apiBase&&<a href="#xorus-market-quotes" className="xa-button secondary mt-3">{fr?'Voir les cotations observées':'View observed market quotes'}</a>}
+      {!apiBase&&onRefresh&&<a href="#xorus-market-quotes" className="xa-button secondary mt-3">{fr?'Voir les cotations observées':'View observed market quotes'}</a>}
     </div>
 
     <details className="xa-task-details xa-intelligence-evidence"><summary>{fr?'Vérifications techniques des cotations':'Technical quote checks'}</summary><article className="xa-intelligence-card" data-testid="xorus-reference-admission">
