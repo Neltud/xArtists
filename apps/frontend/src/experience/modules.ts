@@ -9,6 +9,9 @@ import '../styles/creator-studio-light.css'
 // Lab must not request a separately hashed CSS chunk on direct /lab deep links.
 // Load this tiny stylesheet eagerly before the lazy LabPage module resolves.
 import '../pages/lab-page.css'
+// RWA uses PublicDisclosure; preload its styles in the entry bundle rather than
+// depending on a lazy CSS chunk on direct public catalogue links.
+import '../components/publicDisclosure.css'
 // $TRO sale is informational and essential: bundle it eagerly to avoid stale
 // lazy-chunk preload errors across direct GitHub Pages and PWA deep links.
 import TroCrosschainPage from '../pages/TroCrosschainPage'
