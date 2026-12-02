@@ -43,6 +43,8 @@ COPY --from=api /opt/xartists/access-api /opt/xartists/access-api
 COPY packages/core/src/xorusAnalysisContract.mjs /opt/packages/core/src/xorusAnalysisContract.mjs
 COPY lia/chorus/__init__.py lia/chorus/catalog.py lia/chorus/swarm.py /opt/lia/chorus/
 COPY lia/xorus/__init__.py lia/xorus/catalog.py lia/xorus/data_feed.py lia/xorus/swarm.py lia/xorus/decision_agent.py lia/xorus/analysis_report.py lia/xorus/analysis_cycle.py /opt/lia/xorus/
+# Canonical xOrus Python package; legacy lia.xorus imports forward here.
+COPY xorus/*.py /opt/xorus/
 COPY ops/write-render-build-info.mjs /usr/local/lib/xartists/write-render-build-info.mjs
 COPY ops/render-service-entrypoint.sh /usr/local/bin/xartists-entrypoint
 RUN chmod 755 /usr/local/bin/xartists-entrypoint

@@ -8,7 +8,8 @@
 .xa-brand-v3 .xa-header .xa-connect {border-radius:999px}
 .xa-brand-v3[data-area="home"] .xa-header,.xa-brand-v3[data-area="home"] .xa-footer {background:var(--xa-v3-night);color:var(--xa-v3-ink);border-color:#675174}
 .xa-brand-v3[data-area="home"] .xa-header :is(a,button,select),.xa-brand-v3[data-area="home"] .xa-footer a {color:var(--xa-v3-ink)}
-.xa-brand-v3[data-area="home"] .xa-header .xa-connect {background:var(--xa-v3-light);color:#1b1028}
+html[data-theme="light"] .xa-brand-v3[data-area="home"] .xa-header .xa-connect {background:#7138c8;color:#fff}
+html[data-theme="dark"] .xa-brand-v3[data-area="home"] .xa-header .xa-connect {background:#c6a2fa;color:#1b1028}
 .xa-brand-v3[data-area="home"] main {background:var(--xa-v3-night)}
 .xa-brand-v3 .xa-editorial-v3 {color:var(--xa-v3-ink);--xa-text:var(--xa-v3-ink);--xa-text-secondary:var(--xa-v3-muted);--xa-muted:var(--xa-v3-muted);--xa-border:var(--xa-v3-line);--xa-panel:var(--xa-v3-panel);--xa-bg:var(--xa-v3-night);--xa-accent:var(--xa-v3-light);max-width:1600px;display:grid;gap:clamp(22px,4vw,52px);padding-block:clamp(14px,3vw,48px)}
 .xa-brand-v3 .xa-editorial-v3 .xa-home-editorial {display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-areas:"copy art";align-items:center;gap:clamp(20px,4vw,60px);padding:clamp(20px,4vw,58px);border:0;border-radius:4px;background:radial-gradient(ellipse at 74% 22%,#542471 0%,#20132d 40%,#100b18 82%);box-shadow:none;overflow:hidden}
@@ -127,3 +128,14 @@ html[data-theme="dark"] .xa-brand-v3 .xa-v3-atelier .xa-visual-studio-properties
 .xa-brand-v3 .xa-v3-journal-edition img {margin-block:18px}
 .xa-brand-v3 .xa-v3-journal-edition button {min-height:44px;padding:8px 14px;border:1px solid var(--xa-border-strong);border-radius:4px;color:var(--xa-text)}
 @media(max-width:600px){.xa-brand-v3 .xa-v3-related a {flex:1 1 100%;min-width:0}.xa-brand-v3 .xa-editorial-v3 .xa-home-utilities{flex-wrap:wrap}}
+
+/* Release correction: explicit tracks rather than inherited named grid areas.
+   The editorial title must stay visible with either theme, even at 390px. */
+html[data-theme] .xa-brand-v3 .xa-editorial-v3 {display:flex;flex-direction:column;align-items:stretch;min-width:0}
+html[data-theme] .xa-brand-v3 .xa-editorial-v3 .xa-home-editorial {display:grid;grid-template-areas:none;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);min-width:0;width:100%;height:auto;overflow:visible}
+html[data-theme] .xa-brand-v3 .xa-editorial-v3 .xa-home-editorial-copy {display:block;grid-area:auto;min-width:0;width:100%;max-width:none;visibility:visible}
+html[data-theme] .xa-brand-v3 .xa-editorial-v3 .xa-home-editorial-copy h1 {display:block;visibility:visible;width:auto;min-width:0;height:auto;color:#fff;overflow-wrap:break-word}
+html[data-theme] .xa-brand-v3 .xa-editorial-v3 .xa-home-editorial-art {grid-area:auto;min-width:0;width:100%}
+@media(max-width:850px){
+ html[data-theme] .xa-brand-v3 .xa-editorial-v3 .xa-home-editorial {grid-template-columns:minmax(0,1fr);grid-template-areas:none;gap:22px}
+}
