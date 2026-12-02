@@ -64,7 +64,7 @@ test('educational simulation never invents a live stream or executes actions',()
 
 test('xOrus defaults to analysis without mounting retired consoles',()=>{
   assert.doesNotMatch(xorus,/<IntelligencePath\s*\/>/)
-  assert.match(xorus,/<XorusDecisionDesk\s*\/>/)
+  assert.match(xorus,/<XorusDecisionDesk onRefresh=\{[^\n]+\}\s*\/>/)
   assert.match(xorus,/<XorusAssistedSwapPanel\s*\/>/)
   assert.match(xorus,/XORUS_LIVE_TRADING/)
   assert.match(xorus,/showAdvanced &&/)
