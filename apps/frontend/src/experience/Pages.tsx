@@ -29,8 +29,8 @@ export function Home(){
  return <div className="xa-container xa-first-visit xa-workspace-home xa-editorial-v3">
   <section className="xa-first-hero xa-home-editorial" aria-labelledby="xa-first-title"><div className="xa-home-editorial-copy">
    <p className="xa-eyebrow">xArtists · Art × Création × Intelligence</p>
-   <h1 id="xa-first-title">{fr?<>L’art, <em>sans frontières.</em></>:<>Art, <em>without borders.</em></>}</h1>
-   <p className="xa-first-lead">{fr?'Découvrir, créer, exposer et collectionner. Un même monde, de nouvelles perspectives.':'Discover, create, exhibit and collect. One world, new perspectives.'}</p>
+   <h1 id="xa-first-title">{c('navHomeTitle')}</h1>
+   <p className="xa-first-lead">{c('navHomeIntro')}</p>
    <div className="xa-first-actions"><Link className="xa-button primary" to="/explore/museum">Art World<Icon name="arrow" size={17}/></Link><Link className="xa-button secondary" to="/marketplace">{c('market')}<Icon name="diagonal" size={17}/></Link></div>
    <p className="xa-first-privacy">{c('optional')}</p>
   </div><div className="xa-home-editorial-art">
