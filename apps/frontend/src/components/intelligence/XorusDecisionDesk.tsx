@@ -48,7 +48,7 @@ async function readServerAnalysis(url:string,signal:AbortSignal):Promise<unknown
 
 const fmtUsd=(v:number)=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'USD',maximumFractionDigits:3}).format(v)
 
-export default function XorusDecisionDesk(){
+export default function XorusDecisionDesk({onRefresh}:{onRefresh?:()=>void}={}){
   const {lang}=useI18n()
   const n=useNetworkCopy()
   const fr=lang==='fr'
@@ -62,7 +62,7 @@ export default function XorusDecisionDesk(){
   const source=`${import.meta.env.BASE_URL || '/'}data/xorus_board.json`
   const apiBase=((import.meta.env.VITE_ACCESS_API_BASE as string|undefined)||'').trim().replace(/\/+$/,'')
   const analysisSource=apiBase?`${apiBase}/v1/xorus/analysis`:`${import.meta.env.BASE_URL || '/'}data/xorus_analysis_preview.json`
-  const refresh=useCallback(()=>setRevision(v=>v+1),[])
+  const refresh=useCallback(()=>{setRevision(v=>v+1);onRefresh?.()},[onRefresh])
   useEffect(()=>{
     const ctl=new AbortController()
     setClockNow(Date.now())
@@ -103,14 +103,14 @@ export default function XorusDecisionDesk(){
     : null
   const offlineReason=fr
     ? (status.reason==='stale_snapshot'
-        ? 'Source trop ancienne pour décider. Une nouvelle consultation ne la rend pas récente.'
+        ? 'Le serveur d’analyse n’est pas configuré. L’instantané est une archive périmée ; les cotations actuelles sont disponibles séparément lorsqu’elles sont reçues.'
         : status.reason==='thin_tape'
           ? 'Pas assez de signaux pour statuer : minimum 12 et 3 familles distinctes.'
           : status.state==='unavailable'
             ? 'Aucune preuve exploitable : instantané absent ou non conforme.'
             : 'Aucune attestation indépendante des données : abstention obligatoire.')
     : (status.reason==='stale_snapshot'
-        ? 'Source is too old to decide. Refreshing the page does not refresh the producer.'
+        ? 'The analysis server is not configured. This is a stale archive; current market quotes are shown separately when received.'
         : status.reason==='thin_tape'
           ? 'Insufficient inputs: at least 12 signals and 3 independent families required.'
           : status.state==='unavailable'
@@ -144,14 +144,15 @@ export default function XorusDecisionDesk(){
           : reason}</p>
         <p className="mt-2 text-xs">{apiBase
           ? (fr?'Analyse serveur en mode paper. Pas une recommandation financière.':'Server analysis in paper mode. Not investment advice.')
-          : (fr?'Décision issue d’un instantané paper — pas une recommandation financière.':'Decision derived from a paper snapshot — not investment advice.')}</p>
+          : (fr?'Archive paper, distincte des observations de marché. Pas une recommandation financière.':'Paper archive, separate from market observations. Not investment advice.')}</p>
       </div>
       <p className="xa-intelligence-note mt-3">{fromSource
-        ? (fr?`Source publiée : ${fromSource}`:`Published source: ${fromSource}`)
+        ? (apiBase?(fr?`Source publiée : ${fromSource}`:`Published source: ${fromSource}`):(fr?`Archive paper : ${fromSource}`:`Paper archive: ${fromSource}`))
         : (fr?'Date de source indisponible':'Source date unavailable')}
         {(apiBase?report?.collection?.sourceAgeMinutes:status.ageMinutes)!=null?` · ${apiBase?report?.collection?.sourceAgeMinutes:status.ageMinutes} min`:''}
         {(apiBase?report?.stale:status.isStale)?' · '+(fr?'PÉRIMÉ':'STALE'):''}
       </p>
+      {!apiBase&&<a href="#xorus-market-quotes" className="xa-button secondary mt-3">{fr?'Voir les cotations observées':'View observed market quotes'}</a>}
     </div>
 
     <details className="xa-task-details xa-intelligence-evidence"><summary>{fr?'Vérifications techniques des cotations':'Technical quote checks'}</summary><article className="xa-intelligence-card" data-testid="xorus-reference-admission">
