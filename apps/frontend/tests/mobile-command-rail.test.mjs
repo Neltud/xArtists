@@ -21,7 +21,7 @@ test('Market tape reports unavailable sources rather than a false LIVE price', (
 test('market quotes are first in xOrus and Agents; sources are individually dated',()=>{
  const xorus=readFileSync(new URL('../src/pages/XorusPage.tsx',import.meta.url),'utf8')
  const agents=readFileSync(new URL('../src/pages/Agents.tsx',import.meta.url),'utf8')
- assert.ok(xorus.indexOf('<LiveAssetTape/>')<xorus.indexOf('<XorusDecisionDesk />'))
+ assert.ok(xorus.indexOf('<LiveAssetTape refreshToken={marketRefresh}/>')>=0&&xorus.indexOf('<LiveAssetTape refreshToken={marketRefresh}/>')<xorus.indexOf('<XorusDecisionDesk onRefresh='))
  assert.ok(agents.indexOf('<LiveAssetTape/>')<agents.indexOf('<XorusAgentEvidence />'))
  assert.match(tape,/include_last_updated_at=true/)
  assert.match(tape,/api\.gold-api\.com\/price\//)
