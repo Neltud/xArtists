@@ -31,7 +31,7 @@ test('three monthly Stripe tiers are VAT-inclusive and always NFT-free and walle
 })
 test('Genesis quotes require EUR policy 2; not on-chain fixed list prices', () => {
   assert.match(offers, /TTL prévu 180 secondes/)
-  assert.match(offers, /base EUR non encore définie/)
+  assert.match(offers, /base EUR cible définie/)
   assert.match(offers, /GENESIS_PREVIEW\.map/)
   assert.match(offers, /Écart contrat \/ objectif : vente bloquée/)
   assert.match(pack, /plafonds de devis commerciaux/)
@@ -50,14 +50,15 @@ test('public discovery is readable and non-transactional; no password, checkout 
   assert.match(offers, /href="#commercial-genesis"/)
 })
 
-test('Genesis shelf and Agents discovery show only target EGLD and have no public purchase component', () => {
+test('Genesis shelf and Agents discovery show new EUR targets and have no public purchase component', () => {
   for (const source of [agents, shelf]) {
     assert.match(source, /GENESIS_TARGETS_BY_ID/)
-    assert.doesNotMatch(source, /priceEur\.list|Catalogue 110|110 \/ 75 \/ 50/)
+    assert.match(source,/targetEur/)
+    assert.doesNotMatch(source, /priceEur\.list|startPackPayment|createCheckoutSession/)
   }
   assert.doesNotMatch(agents, /PackCheckout|PackOpenTheater/)
   assert.match(agents, /politique 2/)
-  assert.match(shelf, /Plafond cible · non payable/)
+  assert.match(shelf, /Prix cible · non payable/)
   assert.match(shelf, /bg-white dark:bg-zinc-900/)
 })
 

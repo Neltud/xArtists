@@ -6,6 +6,7 @@
 import {FIAT_SERVICE_TIERS,GENESIS_EGLD_TARGETS,LAST_OBSERVED_MAINNET_EGLD,globalPaymentReadiness}
   from './commercialRails.mjs'
 import {XORUS_OFFER_SCOPES} from './xorusEntitlements.mjs'
+import {genesisPlan} from './genesisPreview.mjs'
 
 const MONTHLY=['fiat_379','fiat_579','fiat_979']
 const GENESIS=['pulse','yield','sentinel']
@@ -54,7 +55,13 @@ export function publicCommercialCatalog({
     })),
     genesis_nft:GENESIS.map(id=>({
       id,
-      target_egld:GENESIS_EGLD_TARGETS[id].egld,
+      target_egld:GENESIS_EGLD_TARGETS[id].egld, // historical compatibility field
+      target_egld_historical:true,
+      target_cents:genesisPlan(id).target_cents,
+      currency:'EUR',
+      cap:genesisPlan(id).cap,
+      edition_type:'unique_nft',
+      remaining:null,
       last_observed_2026_11_08_egld:LAST_OBSERVED_MAINNET_EGLD[id],
       requires_wallet:true,
       includes_nft:true,

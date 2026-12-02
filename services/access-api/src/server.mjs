@@ -33,6 +33,7 @@ import {
 } from './orders.mjs'
 import { resolveAuthenticatedBuyer } from './buyerAuth.mjs'
 import { buildPackQuote } from './quote.mjs'
+import { genesisCatalog, genesisPreview } from './genesisPreview.mjs'
 import { loadDailySignal } from './signals.mjs'
 import { mintDispatchConfig, probeMintJobsStore } from './mintDispatch.mjs'
 import { oidcMintPullEnabled, verifyGitHubOidc, eligibleOidcOrders, claimOidcMintOrder, ackOidcMintOrder } from './mintOidcPull.mjs'
@@ -222,6 +223,20 @@ async function handleRequest(req, res) {
     const known=RUNTIME_BUILD.source_sha!==null
     json(res,known?200:503,{ok:known,...RUNTIME_BUILD})
     return
+  }
+  if (pth === '/v1/genesis/catalog' || pth === '/v1/genesis/preview') {
+    if(req.method!=='GET'){json(res,405,{ok:false,error:'method_not_allowed'});return}
+    res.setHeader('Cache-Control','no-store')
+    if(pth.endsWith('/catalog')){
+      if(u.search){json(res,400,{ok:false,error:'query_not_supported'});return}
+      json(res,200,genesisCatalog());return
+    }
+    const keys=['pack','network','asset']
+    if([...u.searchParams.keys()].length!==3||keys.some(k=>u.searchParams.getAll(k).length!==1)){
+      json(res,400,{ok:false,error:'invalid_preview_parameters'});return
+    }
+    const result=genesisPreview({pack:u.searchParams.get('pack'),network:u.searchParams.get('network'),asset:u.searchParams.get('asset')})
+    json(res,result.ok?200:400,result);return
   }
   if (pth === '/v1/commercial/catalog') {
     if(req.method!=='GET'){json(res,405,{ok:false,error:'method_not_allowed'});return}

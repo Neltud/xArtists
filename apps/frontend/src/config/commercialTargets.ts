@@ -1,15 +1,16 @@
 /**
  * xArtists public TARGET prices — non-executable, no PSP/contract linkage.
- * Owner decision 2026-11-10: Pulse / Yield / Sentinel = 33 / 22 / 11 EGLD.
+ * Historical owner decision 2026-11-10: 33 / 22 / 11 EGLD (archive only).
+ * New Genesis plan: 111 / 333 / 777 unique NFT; 110 / 75 / 50 EUR, non-executable.
  * Historical VM 2026-11-08 = 1 / 5 / 2.5 EGLD. DIFFERENT => NO-GO.
  *
  * Mainstream EUR tiers are separate service subscriptions, no wallet or NFT.
  * VAT and detailed benefits not yet final; all checkouts remain disabled.
  */
 export const GENESIS_PREVIEW = [
-  { id: 'pulse', targetEgld: '33', observedEgld: '1', cap: 333, motif: '⚡' },
-  { id: 'yield', targetEgld: '22', observedEgld: '5', cap: 500, motif: '◈' },
-  { id: 'sentinel', targetEgld: '11', observedEgld: '2,5', cap: 777, motif: '◇' },
+  { id: 'pulse', targetEgld: '33', observedEgld: '1', targetEur: 110, cap: 111, motif: '⚡' },
+  { id: 'yield', targetEgld: '22', observedEgld: '5', targetEur: 75, cap: 333, motif: '◈' },
+  { id: 'sentinel', targetEgld: '11', observedEgld: '2,5', targetEur: 50, cap: 777, motif: '◇' },
 ] as const
 
 export const MAINSTREAM_PREVIEW = [

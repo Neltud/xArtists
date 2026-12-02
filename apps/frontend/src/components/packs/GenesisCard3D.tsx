@@ -161,7 +161,7 @@ export default function GenesisCard3D({
             />
             <HudRow k="BILLING" val="one_time" accent={v.accent} />
             <HudRow k="RIGHTS" val="durable" accent={v.accent} />
-            <HudRow k="CHAIN" val="MultiversX SFT" accent={v.accent} />
+            <HudRow k="CHAIN" val="MultiversX NFT · preview" accent={v.accent} />
             <HudRow k="STATUS" val="paper" accent={v.accent} />
             <div className="mt-auto space-y-1.5 pt-2">
               <div className="h-px w-full" style={{ background: v.border }} />

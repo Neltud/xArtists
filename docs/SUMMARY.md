@@ -23,6 +23,7 @@
   * [Revue design et accessibilité — 8 novembre](presentation/revue-design-2026-11-08.md)
   * [V3 — univers et paiements multichaînes](presentation/v3-univers-paiements.md)
   * [Connecteurs — architecture et état](presentation/connecteurs-multichain.md)
+  * [Genesis — catalogue et prévisualisation multichaîne](presentation/genesis-checkout-v3.md)
   * [$TRO — présentation et limites](presentation/tro-et-economie.md)
 * [À propos et assistance](presentation/questions-frequentes.md)
   * [Feuille de route](presentation/feuille-de-route.md)

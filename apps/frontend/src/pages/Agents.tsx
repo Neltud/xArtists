@@ -98,7 +98,7 @@ export default function Agents() {
         <h2 className="section-title display">{xaRender('Pulse · Yield · Sentinel')}</h2>
         <p className="section-lead text-[color:var(--xa-text-secondary)]">
           {xaRender(
-            'Packs Genesis NFT en découverte — pas un fonds, pas d’APY promis. Objectifs/plafonds Pulse 33, Yield 22, Sentinel 11 EGLD ; prix de contrat différents. Les ventes et livraisons restent suspendues.',
+            'Packs Genesis NFT en découverte — pas un fonds, pas d’APY promis. Nouveaux prix cibles EUR et éditions NFT uniques ; anciens prix de contrat non alignés. Les ventes et livraisons restent suspendues.',
           )}
         </p>
         <div role="status" className="xa-agent-notice rounded-xl border border-amber-400/60 bg-amber-50 p-4 text-sm leading-7 text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">
@@ -115,8 +115,8 @@ export default function Agents() {
           </a>
         </div>
         <div className="flex flex-wrap gap-2 text-xs text-[color:var(--xa-text-muted)]">
-          <span className="rounded-full border border-[color:var(--xa-border)] px-2 py-0.5">{xaRender('Pulse 333')}</span>
-          <span className="rounded-full border border-[color:var(--xa-border)] px-2 py-0.5">{xaRender('Yield 500')}</span>
+          <span className="rounded-full border border-[color:var(--xa-border)] px-2 py-0.5">{xaRender('Pulse 111')}</span>
+          <span className="rounded-full border border-[color:var(--xa-border)] px-2 py-0.5">{xaRender('Yield 333')}</span>
           <span className="rounded-full border border-[color:var(--xa-border)] px-2 py-0.5">{xaRender('Sentinel 777')}</span>
           <span className="rounded-full border border-[color:var(--xa-accent)]/30 bg-[color:var(--xa-accent-soft)] px-2 py-0.5 text-[color:var(--xa-accent)]">
             {xaRender('Découverte · aucun paiement ni NFT livré')}
@@ -156,8 +156,8 @@ export default function Agents() {
                   <div className="mt-3 flex items-end justify-between">
                     <div>
                       <p className="text-xl tabular-nums text-[color:var(--xa-text)]">
-                        {xaRender(GENESIS_TARGETS_BY_ID[p.id].targetEgld)}{' '}
-                        <span className="text-sm text-[color:var(--xa-text-muted)]">{xaRender('EGLD · plafond cible')}</span>
+                        {xaRender(GENESIS_TARGETS_BY_ID[p.id].targetEur)}{' '}
+                        <span className="text-sm text-[color:var(--xa-text-muted)]">{xaRender('EUR · prix cible non payable')}</span>
                       </p>
                       <p className="text-sm mt-1 text-[color:var(--xa-text-secondary)]">
                         {xaRender(`Relevé SC 08/11 : ${AGENT_PACK_SC_SNAPSHOT.pricesEgld[p.id]} EGLD · vente fermée`)}
@@ -259,7 +259,7 @@ export default function Agents() {
             </div>
 
             <Pack3DCockpit packId={active.id} showIntents={false} />
-            <p role="status" className="xa-agent-notice rounded-xl border border-amber-400/60 bg-amber-50 p-4 text-sm leading-7 text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">Vente NFT indisponible : prix contractuels non alignés, base EUR du devis non définie, politique 2 (devis frais à la signature) non mise en service. Aucun wallet, checkout, paiement ou mint déclenché par cette fiche.</p>
+            <p role="status" className="xa-agent-notice rounded-xl border border-amber-400/60 bg-amber-50 p-4 text-sm leading-7 text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">Vente NFT indisponible : prix contractuels non alignés, base EUR cible définie, politique 2 (devis frais à la signature) non mise en service. Aucun wallet, checkout, paiement ou mint déclenché par cette fiche.</p>
             <div className="flex flex-wrap gap-3 text-sm">
               <Link to={`/packs/${active.id}`} className="text-[color:var(--xa-accent)] underline">
                 {xaRender('Page produit →')}
