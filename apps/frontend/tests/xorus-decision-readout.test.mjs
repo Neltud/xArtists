@@ -70,7 +70,7 @@ test('public MultiversX economics are contextual and never decision eligible',()
 })
 
 test('readout uses real published file and no legacy fabricated market fallback',()=>{
-  assert.match(page,/<XorusDecisionDesk\s*\/>/)
+  assert.match(page,/<XorusDecisionDesk onRefresh=\{[^\n]+\}\s*\/>/)
   assert.match(desk,/data\/xorus_board\.json/)
   assert.match(desk,/https:\/\/api\.multiversx\.com\/economics/)
   assert.match(desk,/Prix indisponible : aucune valeur de remplacement inventée/)
