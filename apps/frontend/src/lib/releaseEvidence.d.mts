@@ -9,10 +9,12 @@ export type EvidenceResult={
  readonly backendSha:string|null;
  readonly matchingBuilds:boolean;
  readonly unsafeFlagReported:boolean;
+ readonly canonicalApiReachable:boolean;
+ readonly apiHost:string|null;
  readonly rows:readonly EvidenceRow[]
 }
 export function interpretReleaseEvidence(input?:Record<string,unknown>,now?:number):EvidenceResult
 export function fetchPublicReleaseEvidence(opts?:{
- siteBase:string;apiBase:string;
+ siteBase:string;apiBase?:string;
  fetchImpl?:typeof fetch;signal?:AbortSignal
 }):Promise<EvidenceResult>

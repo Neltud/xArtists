@@ -1,5 +1,16 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Sonde et preuve d’API — 2 décembre 2026 (05:37 UTC)
+
+- Lecture seule. Pages **0.139.0** sert `a0317e7f` (143 routes, `lia_live_trading=false`, construit `2026-12-01T05:34:21Z`). API Render **200**, SHA `8b6fae84`, process relancé `2026-12-02T05:32:45Z` **sans** nouveau commit, `execution_authorized=false`. `api.xartists.art` **non résolu**.
+- Commerce inchangé et **fermé** : PayBox prod sans checkout, mint dry-run, enchères off, MoonPay/Stripe off, upload Studio access-api off (503, schéma absent). Le Studio Neon séparé répond upload **désactivé**.
+- xOrus : rapport paper **ABSTAIN** `thin_tape` à `2026-12-02T05:34:10Z`. Hub sandbox, 0 wallet, exécution fermée. Réseaux MultiversX et Solana **observed** à 05:30 UTC. Ce n’est pas un trade.
+- Correctif de code, **pas un GO commercial** : le panneau de preuves publiques lit l’hôte Render déjà autorisé par la CSP quand le nom canonique échoue, et laisse la bascule DNS au statut bloqué. Aucun drapeau finance, aucun POST.
+- Bloquants humains inchangés : [#506](https://github.com/Neltud/xArtists/issues/506), [#428](https://github.com/Neltud/xArtists/issues/428), [#341](https://github.com/Neltud/xArtists/issues/341). Redéploiement Render sans changement de drapeaux reste une opération d’hébergeur.
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-02.md`](docs/ops/PROBE_PUBLIC_2026-12-02.md).
+
 ## Arrêt définitif du fournisseur Vellum.ai — 28 novembre 2026
 
 Décision propriétaire : abandon du fournisseur, sans remplaçant fictif. Le moteur d'intentions et le proxy dédiés sont retirés; le journal 8008 ne transmet plus rien, les tâches RAG restent locales et les lectures de secours obsolètes sont supprimées. Les contrats, données historiques, services xOrus et Studio sont indépendants. Les anciens documents ci-dessous ne sont pas des consignes opérationnelles. Ne pas réintroduire ce fournisseur. Révocation des clés externes et vérification des éventuels services hébergés restent des opérations d'administration distinctes.

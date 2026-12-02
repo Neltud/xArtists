@@ -3,7 +3,69 @@ hidden: true
 noIndex: true
 ---
 
-# Analyse DApp complète xArtists — 16 novembre 2026
+# Analyse DApp complète xArtists — mesure du 2 décembre 2026
+
+> **2 déc. 2026, 05:37 UTC — la mesure fraîche prime.** Détail : [`docs/ops/PROBE_PUBLIC_2026-12-02.md`](ops/PROBE_PUBLIC_2026-12-02.md). Les SHA et prix plus bas dans ce fichier sont historiques.
+
+## Verdict
+
+xArtists est une dApp **MultiversX mainnet** et une vitrine d’art. Ce n’est pas un fonds. Le wallet d’un visiteur n’est pas un wallet d’opérateur.
+
+**Le site est en ligne. Le trading autonome, le checkout et le mint public ne le sont pas.** Ouvrir `LIA_LIVE_TRADING`, PayBox checkout, le mint live ou `claimFees` aujourd’hui serait une erreur de contrôle. Cette analyse **refuse** ce go-live commercial.
+
+| | |
+| --- | --- |
+| **Live** | https://xartists.art/ |
+| **Musée** | https://xartists.art/museum/ |
+| **Marché** | https://xartists.art/marketplace/ |
+| **Studio** | https://xartists.art/studio/ |
+| **xOrus** | https://xartists.art/intelligence/xorus/ |
+| **Repo** | https://github.com/Neltud/xArtists |
+| **Pages** | **0.139.0** · `a0317e7f` · 1er déc. 05:34 UTC · 143 routes · trading **faux** |
+| **API** | HTTP 200 · SHA **`8b6fae84`** · process relancé le 2 déc. 05:32 UTC sur le **même** commit · **en retard** |
+| **Nom API** | `api.xartists.art` **non résolu** |
+| **Studio** | access-api HTTP **503**, schéma absent. Neon séparé : upload **off** |
+| **xOrus** | paper · **ABSTAIN** `thin_tape` · 2 déc. 05:34 UTC · deux réseaux observés, zéro exécution |
+| **Posture** | Vitrine **GO** — marché **lecture** — mint **dry-run** — fiat **fermé** — ops **gelées** |
+
+## Couches au 2 décembre 2026
+
+| Couche | État | Limite |
+| --- | --- | --- |
+| Accueil, musée, studio page, offres, galerie, xOrus | **HTTP 200** | Consultation. Une page 200 n’est pas une vente |
+| Marketplace | **Lecture** | Listing → achat → possession non prouvé (#428) |
+| Factory / IPFS | **Code vérifié, pas un GO public** | Édition unitaire et lecture IPFS existent dans le dépôt. Le service Studio servi a l’upload **désactivé** |
+| Mint | **NO-GO live** | dry-run vrai, live faux, dispatch faux. `table_ready` sur les jobs ne livre pas un NFT |
+| xPortal | **NO-GO preuve** | #506, allowlist Reown + QR. Pas un patch |
+| xOrus | **Paper** | ABSTAIN. Hub Neon ≠ access-api. Ne pas écrire LIVE |
+| Comptes email | **OFF** | `walletless_account_session_enabled=false` |
+| Fiat | **NO-GO** | Stripe off, MoonPay off. PayBox prod, **checkout false** |
+| Enchères / OpenSea / pont $TRO / Artprice | **OFF** | Drapeaux health fermés ou licence non vérifiée |
+| DNS API | **NO-GO** | Le panneau de preuves peut lire Render. Ça ne crée pas `api.xartists.art` |
+| Trésorerie | **Ne pas claimFees** | Non relue on-chain sur cette sonde |
+| Vellum fournisseur | **Retiré** | Pas de réintroduction. Le parseur papier interne n’est pas une exécution |
+
+## Dérive qui compte
+
+Les Pages du 1er décembre servent `a0317e7f` (Filebase : reçu répertoire, sans activation publique). L’API health sert encore `8b6fae84`. Le process Render a redémarré le 2 décembre à 05:32 UTC **sans** prendre les commits de fin novembre. La vitrine et le backend ne décrivent pas le même commit.
+
+On redéploie l’API **sans** changer les drapeaux. Le correctif de preuves de cette branche n’est pas ce redéploiement.
+
+## Sécurité
+
+* Pas de PEM, seed, ou secret PSP dans ce correctif.
+* Pas de `VITE_LIA_LIVE_TRADING=1`.
+* Pas de checkout pendant que `paybox_checkout_enabled` est faux, même si `paybox_mode` dit prod.
+* Le repli Render est une allowlist de deux hôtes. Tout autre nom est refusé.
+* Une sonde `observed` ne signe rien.
+
+## Suite
+
+[`SUITE_LOGIQUE_NOW.md`](SUITE_LOGIQUE_NOW.md).
+
+---
+
+## Archive — analyse du 16 novembre 2026
 
 > **19 nov 2026, 12:25 UTC — la mesure fraîche prime.** Voir [`docs/ops/PROBE_PUBLIC_2026-11-19.md`](ops/PROBE_PUBLIC_2026-11-19.md). Pages `fdd07219` (17 nov 13:54 UTC), API Render toujours `8b6fae84`, `api.xartists.art` NXDOMAIN, studio 503, trading faux. Le verdict « vitrine live / commerce fermé » ne change pas. Les SHA du 16 nov dans ce fichier sont historiques.
 

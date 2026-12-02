@@ -142,7 +142,7 @@ test('fetch uses only public fixed GET requests and refuses foreign API origins'
     siteBase:'https://xartists.art/',apiBase:'https://evil.example/',fetchImpl,
   }),/invalid_release_probe_origin/)
   await assert.rejects(fetchPublicReleaseEvidence({
-    siteBase:'https://xartists.art/',apiBase:'https://xartists-access-api.onrender.com/',fetchImpl,
+    siteBase:'http://xartists.art/',apiBase:'https://api.xartists.art/',fetchImpl,
   }),/invalid_release_probe_origin/)
 })
 test('503 or malformed xOrus never relabels as real analysis',async()=>{
@@ -184,4 +184,71 @@ test('independent service probes distinguish active code, uploads and editorial 
  assert.equal(row(invalid,'network').state,'unknown')
  assert.equal(row(invalid,'daily').state,'unknown')
  assert.equal(row(interpretReleaseEvidence(input,now+31*60000),'network').state,'unknown')
+})
+
+test('canonical API failure falls back to pinned Render without opening commerce',async()=>{
+  const calls=[]
+  const fetchImpl=async(url,init)=>{
+    calls.push(url)
+    assert.equal(init.method,'GET')
+    assert.equal(init.credentials,'omit')
+    if(url.startsWith('https://api.xartists.art/'))throw new Error('dns')
+    if(url==='https://xartists.art/build-info.json')return {ok:true,json:async()=>({source_sha:sha})}
+    if(url==='https://xartists-access-api.onrender.com/v1/ops/build-info')
+      return {ok:true,json:async()=>({ok:true,service:'access-api',source_sha:other})}
+    if(url==='https://xartists-access-api.onrender.com/health')
+      return {ok:true,json:async()=>({ok:true,service:'access-api',paybox_checkout_enabled:false,mint_live_enabled:false,lia_live_trading:'0',mint_dry_run:true,auction_enabled:false,walletless_account_session_enabled:false})}
+    if(url==='https://xartists-access-api.onrender.com/v1/commercial/catalog')
+      return {ok:true,json:async()=>({ok:true,schema:'xartists_public_commercial_catalog/v1',sale_open:false,billing_checkout_enabled:false,contract_purchase_enabled:false,mint_enabled:false,walletless_account_session_enabled:false})}
+    return {ok:false,status:503}
+  }
+  const result=await fetchPublicReleaseEvidence({siteBase:'https://xartists.art/',fetchImpl})
+  assert.equal(result.canonicalApiReachable,false)
+  assert.equal(result.apiHost,'xartists-access-api.onrender.com')
+  assert.equal(result.matchingBuilds,false)
+  assert.equal(result.unsafeFlagReported,false)
+  assert.equal(row(result,'backend').state,'observed')
+  assert.equal(row(result,'deployment').state,'unknown')
+  assert.equal(row(result,'cutover').state,'blocked')
+  assert.match(row(result,'cutover').detail,/Render/)
+  assert.equal(row(result,'fiat').state,'blocked')
+  assert.equal(row(result,'market').state,'blocked')
+  assert.ok(calls.some(url=>url.startsWith('https://api.xartists.art/')))
+  assert.ok(calls.includes('https://xartists-access-api.onrender.com/health'))
+})
+
+test('explicit Render origin stays a read-only runtime and is not a DNS cutover',async()=>{
+  const calls=[]
+  const fetchImpl=async url=>{
+    calls.push(url)
+    if(url.startsWith('https://api.xartists.art/'))throw new Error('canonical must stay untouched')
+    if(url.endsWith('/health'))return {ok:true,json:async()=>({ok:true,service:'access-api',paybox_checkout_enabled:false,mint_live_enabled:false,lia_live_trading:'0'})}
+    if(url.endsWith('/v1/ops/build-info'))return {ok:true,json:async()=>({ok:true,service:'access-api',source_sha:sha})}
+    return {ok:true,json:async()=>({})}
+  }
+  const result=await fetchPublicReleaseEvidence({
+    siteBase:'https://xartists.art/',
+    apiBase:'https://xartists-access-api.onrender.com/',
+    fetchImpl,
+  })
+  assert.equal(result.apiHost,'xartists-access-api.onrender.com')
+  assert.equal(result.canonicalApiReachable,false)
+  assert.equal(row(result,'cutover').state,'blocked')
+  assert.equal(row(result,'fiat').state,'blocked')
+  assert.equal(row(result,'market').state,'blocked')
+  assert.ok(calls.every(url=>!url.startsWith('https://api.xartists.art/')))
+  await assert.rejects(fetchPublicReleaseEvidence({
+    siteBase:'https://xartists.art/',
+    apiBase:'https://xartists-access-api.onrender.com.evil.test/',
+    fetchImpl,
+  }),/invalid_release_probe_origin/)
+})
+
+test('a reachable canonical name is partial evidence and never a checkout',()=>{
+  const r=interpretReleaseEvidence({...base,apiReachability:{canonical:true,runtime:false}})
+  assert.equal(r.canonicalApiReachable,true)
+  assert.equal(r.apiHost,'api.xartists.art')
+  assert.equal(row(r,'cutover').state,'partial')
+  assert.equal(row(r,'fiat').state,'blocked')
+  assert.equal(r.unsafeFlagReported,false)
 })

@@ -4,6 +4,16 @@
  * trading, mint, mailbox or commercial rights.
  */
 import {validateArchive} from './dailyArchive.mjs'
+const CANONICAL_API='https://api.xartists.art'
+const RUNTIME_API='https://xartists-access-api.onrender.com'
+const API_HOSTS=new Set(['api.xartists.art','xartists-access-api.onrender.com'])
+const API_PATHS=Object.freeze({
+  api:'/v1/ops/build-info',
+  health:'/health',
+  catalog:'/v1/commercial/catalog',
+  studio:'/v1/ops/studio-store/status',
+  xorus:'/v1/xorus/analysis',
+})
 const STUDIO_ORIGIN='https://br-sparkling-breeze-bh8gp2jl-studio.compute.c-10.eu-central-1.aws.neon.tech'
 const X_ORUS_NETWORK='https://br-steep-sun-bab7l93p-xorushub.compute.c-8.eu-central-1.aws.neon.tech/v1/xorus/network-status'
 const SHA=/^[a-f0-9]{40}$/
@@ -25,6 +35,9 @@ export function interpretReleaseEvidence(input={},now=Date.now()) {
   try{const editions=validateArchive(input.daily);if(editions.every(e=>Date.parse(e.publishedAt)<=now))daily=editions}catch{}
   const siteSha=shaOf(site),apiSha=shaOf(api)
   const sameSha=siteSha!==null&&apiSha!==null&&siteSha===apiSha
+  const reach=asObject(input.apiReachability)
+  const canonicalUp=reach?.canonical===true
+  const runtimeUp=reach?.runtime===true
   const healthValid=health?.ok===true&&health?.service==='access-api'
   const catalogValid=catalog?.ok===true&&catalog?.schema==='xartists_public_commercial_catalog/v1'
   const paperXorus=xorus?.ok===true&&xorus?.report?.schema==='xorus_analysis/v2'
@@ -56,6 +69,8 @@ export function interpretReleaseEvidence(input={},now=Date.now()) {
     backendSha:apiSha,
     matchingBuilds:sameSha,
     unsafeFlagReported:flagsRisk,
+    canonicalApiReachable:canonicalUp,
+    apiHost:canonicalUp?'api.xartists.art':runtimeUp?'xartists-access-api.onrender.com':null,
     rows:Object.freeze([
       row('site','Site public',siteSha?'observed':'unknown',
         siteSha?'SHA déclaré : '+sourceLabel(siteSha):'Aucun build-info public valide'),
@@ -65,6 +80,10 @@ export function interpretReleaseEvidence(input={},now=Date.now()) {
         sameSha?'Même SHA déclaré (pas une homologation commerciale)':
           siteSha&&apiSha?'SHA différents : déploiements non synchronisés ou autonomes':
           'Comparaison impossible sans deux identifiants valides'),
+      row('cutover','Nom api.xartists.art',canonicalUp?'partial':runtimeUp?'blocked':'unknown',
+        canonicalUp?'Le nom canonique a répondu en lecture seule. Aucun paiement, mint ou trading n’est ouvert par cette réponse.':
+          runtimeUp?'api.xartists.art injoignable. Lecture seule de l’hôte Render déjà publié. Ce n’est pas une bascule DNS.':
+          'Ni le nom canonique ni l’hôte Render public n’ont répondu.'),
       row('xorus','Analyse xOrus',paperXorus?'observed':'unknown',
         paperXorus?'Rapport serveur consultable · PAPER, fraîcheur et vérification indépendante non attestées':
           'Rapport serveur non disponible ou schéma invalide',548),
@@ -102,18 +121,12 @@ export function interpretReleaseEvidence(input={},now=Date.now()) {
 }
 export async function fetchPublicReleaseEvidence({siteBase,apiBase,fetchImpl=fetch,signal}={}) {
   if(typeof fetchImpl!=='function')throw new TypeError('fetch_required')
-  const api=typeof apiBase==='string'?new URL(apiBase):null
   const site=typeof siteBase==='string'?new URL(siteBase):null
-  if(!site||site.protocol!=='https:'||!api||api.protocol!=='https:'||
-    !['api.xartists.art'].includes(api.hostname)||
-    api.pathname!=='/'||api.search||api.hash)throw new TypeError('invalid_release_probe_origin')
-  const probes={
+  if(!site||site.protocol!=='https:'||site.username||site.password)throw new TypeError('invalid_release_probe_origin')
+  const pinned=readonlyApiOrigin(apiBase)
+  const order=pinned===RUNTIME_API?[RUNTIME_API]:[CANONICAL_API,RUNTIME_API]
+  const fixed={
     site:new URL('build-info.json',site).href,
-    api:new URL('/v1/ops/build-info',api).href,
-    health:new URL('/health',api).href,
-    catalog:new URL('/v1/commercial/catalog',api).href,
-    studio:new URL('/v1/ops/studio-store/status',api).href,
-    xorus:new URL('/v1/xorus/analysis',api).href,
     studioHealth:STUDIO_ORIGIN+'/health',
     studioConfig:STUDIO_ORIGIN+'/v1/studio/media/config',
     network:X_ORUS_NETWORK,
@@ -128,7 +141,45 @@ export async function fetchPublicReleaseEvidence({siteBase,apiBase,fetchImpl=fet
       return Array.isArray(value)?value:asObject(value)
     }catch{return null}
   }
-  const values=await Promise.all(Object.values(probes).map(read))
-  const raw=Object.fromEntries(Object.keys(probes).map((key,i)=>[key,values[i]]))
-  return {...interpretReleaseEvidence(raw),observedAt:new Date().toISOString()}
+  const apiKeys=Object.keys(API_PATHS)
+  const firstWave=[
+    fixed.site,
+    ...apiKeys.map(key=>order[0]+API_PATHS[key]),
+    fixed.studioHealth,fixed.studioConfig,fixed.network,fixed.daily,
+  ]
+  const first=await Promise.all(firstWave.map(read))
+  const raw={
+    site:first[0],
+    studioHealth:first[apiKeys.length+1],
+    studioConfig:first[apiKeys.length+2],
+    network:first[apiKeys.length+3],
+    daily:first[apiKeys.length+4],
+  }
+  const reach={canonical:false,runtime:false}
+  apiKeys.forEach((key,i)=>{
+    raw[key]=first[i+1]
+    if(raw[key]){
+      if(order[0]===CANONICAL_API)reach.canonical=true
+      else reach.runtime=true
+    }
+  })
+  if(order.length===2){
+    const missing=apiKeys.filter(key=>!raw[key])
+    if(missing.length){
+      const retry=await Promise.all(missing.map(key=>read(RUNTIME_API+API_PATHS[key])))
+      missing.forEach((key,i)=>{
+        if(retry[i]){raw[key]=retry[i];reach.runtime=true}
+      })
+    }
+  }
+  return {...interpretReleaseEvidence({...raw,apiReachability:reach}),observedAt:new Date().toISOString()}
+}
+function readonlyApiOrigin(input){
+  if(input==null||input==='')return null
+  let u
+  try{u=new URL(input)}catch{throw new TypeError('invalid_release_probe_origin')}
+  if(u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash||
+    !API_HOSTS.has(u.hostname)||!['','/'].includes(u.pathname))
+    throw new TypeError('invalid_release_probe_origin')
+  return u.origin
 }

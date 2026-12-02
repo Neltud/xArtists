@@ -1,11 +1,11 @@
 /** Public API evidence, not a GO-LIVE switch or a transaction widget. */
 import {useCallback,useEffect,useRef,useState} from 'react'
-import {PUBLIC_ACCESS_API,verifiedXartistsApiBase} from '../lib/walletlessOtp.mjs'
+import {verifiedXartistsApiBase} from '../lib/walletlessOtp.mjs'
 import {fetchPublicReleaseEvidence,type EvidenceResult} from '../lib/releaseEvidence.mjs'
 
-const API=verifiedXartistsApiBase(
-  (import.meta.env.VITE_ACCESS_API_BASE as string|undefined)||PUBLIC_ACCESS_API
-)||PUBLIC_ACCESS_API
+const CANONICAL_API=verifiedXartistsApiBase(
+  (import.meta.env.VITE_ACCESS_API_BASE as string|undefined)||''
+)
 
 export default function PublicReleaseEvidence(){
   const [evidence,setEvidence]=useState<EvidenceResult|null>(null)
@@ -17,7 +17,7 @@ export default function PublicReleaseEvidence(){
     try{
       const data=await fetchPublicReleaseEvidence({
         siteBase:new URL(import.meta.env.BASE_URL||'/',window.location.origin).href,
-        apiBase:API,
+        ...(CANONICAL_API?{apiBase:CANONICAL_API}:{}),
       })
       if(sequence.current===id)setEvidence(data)
     }catch{
