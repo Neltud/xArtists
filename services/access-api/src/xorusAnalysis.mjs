@@ -35,7 +35,7 @@ export function runPythonAnalysis({spawnImpl=spawn,env=process.env,timeoutMs=800
     }
     try{
       // Fixed binary/module and no shell or HTTP-supplied arguments.
-      child=spawnImpl('python3',['-S','-B','-m','lia.xorus.analysis_cycle'],{
+      child=spawnImpl('python3',['-S','-B','-m','xorus.analysis_cycle'],{
         cwd:ROOT,env:workerEnvironment(env),stdio:['ignore','pipe','ignore'],shell:false,
       })
       timer=setTimeout(()=>{child.kill('SIGKILL');finish(null)},timeoutMs)

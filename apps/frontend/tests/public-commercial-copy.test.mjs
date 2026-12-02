@@ -11,7 +11,8 @@ test('Genesis product pages reject mixed Whop/EUR checkout and show separate Str
   assert.match(s, /Abonnements mainstream · services seulement/)
   assert.match(s, /ne contiennent aucun NFT/)
   assert.match(s, /GENESIS_TARGETS_BY_ID/)
-  assert.match(s, /33 \/ 22 \/ 11 EGLD/)
+  assert.match(s, /33 \/ 22 \/ 11 EGLD sont archivés/)
+  assert.match(s, /target\.targetEur/)
   assert.match(s, /Relevé contrat du 08\/11/)
 })
 

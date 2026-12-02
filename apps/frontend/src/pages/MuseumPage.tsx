@@ -312,7 +312,7 @@ export default function MuseumPage() {
   },[hallFrames,museumId,progress.space])
 
   return (
-    <div className="xa-museum-page space-y-5">
+    <div className="xa-museum-page xa-v3-immersive space-y-5">
       <header className="xa-art-world-title">
         <div><p>xArtists / Art World</p><h1>{xaRender(museum?.name || 'Musée')}</h1></div>
         <Link to="/create/gallery" className="xa-button secondary">{fr?'Créer mon exposition':'Create exhibition'}</Link>

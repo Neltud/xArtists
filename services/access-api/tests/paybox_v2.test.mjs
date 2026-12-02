@@ -216,3 +216,11 @@ test('idempotent delivery + restart persistence', async () => {
 test('fail closed without merchant config', () => {
   assert.equal(payboxConfig({}).ready, false)
 })
+
+
+test('EUR-only Paybox rejects a mismatched currency before session construction', () => {
+  const env = { PAYBOX_SITE:'1234567', PAYBOX_RANG:'01', PAYBOX_HMAC_KEY:'ab'.repeat(32), PAYBOX_DEVISE:'840' }
+  const cfg = payboxConfig(env)
+  assert.equal(cfg.ready, true)
+  assert.throws(() => createPayboxSession({}, cfg), { message:'paybox_currency_not_supported', statusCode:503 })
+})

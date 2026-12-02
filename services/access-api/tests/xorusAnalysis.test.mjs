@@ -127,7 +127,7 @@ test('worker uses a fixed command, bounded output and a credential-free environm
     DATABASE_URL:'private-db',BINANCE_API_KEY:'private-api',LIA_LIVE_TRADING:'1'},
     spawnImpl:(command,args,options)=>{
       assert.equal(command,'python3')
-      assert.deepEqual(args,['-S','-B','-m','lia.xorus.analysis_cycle'])
+      assert.deepEqual(args,['-S','-B','-m','xorus.analysis_cycle'])
       assert.equal(options.shell,false)
       assert.deepEqual(options.env,{PATH:'/usr/bin',LIA_LIVE_TRADING:'0',PYTHONDONTWRITEBYTECODE:'1'})
       queueMicrotask(()=>{child.stdout.write(JSON.stringify(fixture));child.emit('close',0)})

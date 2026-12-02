@@ -196,7 +196,7 @@ export default function StudioPage() {
   }
 
   return (
-    <div className="xa-creator-studio xa-creator-studio-v2">
+    <div className="xa-creator-studio xa-creator-studio-v2 xa-v3-atelier">
       <header className="xa-studio-intro">
         <h1 className="section-title display">{xaRender(sculptureMode ? 'Créer le NFT de ma sculpture' : 'Créer mon NFT')}</h1>
         {!receipt && !mint.pending && (
@@ -609,7 +609,7 @@ export default function StudioPage() {
           {xaRender("Packs Agent IA")}{xaRender(agentMint ? '' : ' · bientôt on-chain')}
         </h2>
         <p role="status" className="mt-3 text-xs leading-6 text-[color:var(--xa-text-secondary)]">
-          Découverte uniquement : les packs Genesis ne sont pas en vente. Les objectifs 33 / 22 / 11 EGLD ne sont pas des devis, et les abonnements Stripe sans wallet ne contiennent aucun NFT.
+          Découverte uniquement : les packs Genesis ne sont pas en vente. Les anciens objectifs 33 / 22 / 11 EGLD sont archivés ; les nouveaux prix EUR cibles ne sont pas des devis, et les abonnements Stripe sans wallet ne contiennent aucun NFT.
         </p>
         <Link to="/offres" className="mt-3 inline-flex min-h-[44px] items-center rounded-xl border border-[color:var(--xa-border)] px-4 py-2 text-xs text-[color:var(--xa-text)]">
           Comparer les offres et leur disponibilité

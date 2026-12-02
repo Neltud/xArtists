@@ -7,6 +7,7 @@ import {AREAS,PRIMARY_AREAS,MOBILE_AREAS,MODULE_PLACEMENT,areaFor,areaDefinition
 import {useCopy} from './state'
 import {useI18n} from '../i18n/I18nContext'
 import Icon from './Icon'
+import {universeFor,universeLinks} from './universesV3'
 import {matchesModuleSearch} from './moduleSearch'
 import RouteErrorBoundary from '../components/RouteErrorBoundary'
 import MainnetJourney from '../components/MainnetJourney'
@@ -24,13 +25,13 @@ export function NetworkStrip(){
  return <section className="xa-network-strip" aria-label={c('liveData')}><div className="xa-network-brand"><span className="xa-network-glyph">✳</span><div><b>MultiversX</b><small>{c('liveData')}</small></div></div><div><span>{c('price')}</span><b>{valid(data?.price)?new Intl.NumberFormat(lang,{style:'currency',currency:'USD',maximumFractionDigits:2}).format(data.price):loading?'···':'—'}</b></div><div><span>{c('supply')}</span><b>{valid(data?.circulatingSupply)?nf.format(data.circulatingSupply):loading?'···':'—'}<small>EGLD</small></b></div><div><span>{c('block')}</span><b>{valid(data?.epoch)?nf.format(data.epoch):loading?'···':'—'}</b></div><button className="xa-icon-button" onClick={load} disabled={loading} aria-label={c('refresh')} title={error?c('unavailable'):c('refresh')}><Icon name="refresh" size={17}/></button>{error&&<small className="xa-data-status" role="status">{c('unavailable')}</small>}</section>
 }
 export function Home(){
- const c=useCopy()
- return <div className="xa-container xa-first-visit xa-workspace-home">
+ const c=useCopy(), {lang}=useI18n(), fr=lang==='fr'
+ return <div className="xa-container xa-first-visit xa-workspace-home xa-editorial-v3">
   <section className="xa-first-hero xa-home-editorial" aria-labelledby="xa-first-title"><div className="xa-home-editorial-copy">
-   <p className="xa-eyebrow">xArtists · Art × Web3</p>
+   <p className="xa-eyebrow">xArtists · Art × Création × Intelligence</p>
    <h1 id="xa-first-title">{c('navHomeTitle')}</h1>
    <p className="xa-first-lead">{c('navHomeIntro')}</p>
-   <div className="xa-first-actions"><Link className="xa-button primary" to="/marketplace">{c('welcomeExplore')}<Icon name="arrow" size={17}/></Link><Link className="xa-button secondary" to="/studio">{c('navStudio')}<Icon name="create" size={17}/></Link></div>
+   <div className="xa-first-actions"><Link className="xa-button primary" to="/explore/museum">Art World<Icon name="arrow" size={17}/></Link><Link className="xa-button secondary" to="/marketplace">{c('market')}<Icon name="diagonal" size={17}/></Link></div>
    <p className="xa-first-privacy">{c('optional')}</p>
   </div><div className="xa-home-editorial-art">
     <a className="xa-home-artwork" href="https://explorer.multiversx.com/nfts/ALISTOR-a646bc-03" target="_blank" rel="noopener noreferrer" aria-label={c('editorialViewOnExplorer')+' : TRANSMUNDO 03'}>
@@ -41,13 +42,18 @@ export function Home(){
      <img src="https://media.multiversx.com/nfts/asset/bafybeiawuydtvjnlt6qhmgtxdrs2thpi62cnkpflhmw6bedop3o4uzjp3e/item.JPG" alt="Line Up #03" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>
      <span className="xa-home-artwork-caption"><span>Line Up #03</span><Icon name="diagonal" size={15}/></span>
     </a>
-   </div><Link to="/wallet" className="xa-home-personal"><Icon name="wallet" size={30}/><strong>{c('navWallet')}</strong><span>{c('navWalletDesc')}</span><span className="xa-text-link">{c('open')}<Icon name="arrow" size={17}/></span></Link></section>
-  <section className="xa-home-world-launch"><div><strong>Art World</strong><small>7 × 3D · xArtists</small></div><Link to="/explore/museum" aria-label={c('museum')}>{c('museum')}<Icon name="arrow" size={17}/></Link></section>
+   </div></section>
+  <section className="xa-v3-universes" aria-label={fr?'Les univers xArtists':'xArtists worlds'}>
+   <Link to="/explore/museum" className="xa-v3-world" data-world="gallery"><span>01 / ART WORLD</span><strong>Art World <em>Immersive</em></strong><p>{fr?'Sept espaces 3D. Des œuvres à découvrir.':'Seven 3D spaces. Art to discover.'}</p><Icon name="diagonal" size={24}/></Link>
+   <Link to="/studio" className="xa-v3-world" data-world="studio"><span>02 / CREATE</span><strong>Creator Studio <em>Pro</em></strong><p>{fr?'De votre œuvre à votre NFT.':'From your artwork to your NFT.'}</p><Icon name="diagonal" size={24}/></Link>
+   <Link to="/intelligence/xorus" className="xa-v3-world" data-world="intelligence"><span>03 / INTELLIGENCE</span><strong>xOrus <em>Intelligence</em></strong><p>{fr?'Observer les marchés. Comprendre les données.':'Observe markets. Understand data.'}</p><Icon name="diagonal" size={24}/></Link>
+   <Link to="/finance" className="xa-v3-world" data-world="ecosystem"><span>04 / ECOSYSTEM</span><strong>TRO <em> & DAO</em></strong><p>{c('navEcosystemDesc')}</p><Icon name="diagonal" size={24}/></Link>
+  </section>
   <section className="xa-first-journeys" aria-labelledby="xa-first-what"><div className="xa-first-heading"><h2 id="xa-first-what">{c('navHomeChoose')}</h2><Link to="/guide" className="xa-text-link">{c('help')}<Icon name="arrow" size={16}/></Link></div>
    <ul className="xa-first-tiles">{PRIMARY_AREAS.map((area,i)=><li key={area.id}><Link className="xa-first-tile" to={area.to}><span className="xa-first-tile-top"><Icon name={area.icon} size={24}/><span>0{i+1}</span></span><strong>{c(area.label)}</strong><span className="xa-first-tile-desc">{c(area.description)}</span><span className="xa-first-tile-bottom">{c('open')}<Icon name="arrow" size={17}/></span></Link></li>)}</ul>
   </section>
   <details className="xa-home-more"><summary>{c('simpleHomeMore')}</summary><section className="xa-home-workflow" aria-labelledby="xa-home-workflow-title"><div><p className="xa-eyebrow">{c('navStudio')}</p><h2 id="xa-home-workflow-title">{c('welcomeExhibit')}</h2><p>{c('welcomeExhibitDesc')}</p></div><nav aria-label={c('navStudio')}>{contextualModules(modules,'studio').map(m=><Link to={m.path} key={m.id}><Icon name={m.icon} size={20}/><span>{c(moduleLabel(m))}</span><StageBadge stage={publicStage(m.id)}/><Icon name="arrow" size={16}/></Link>)}</nav></section></details>
-  <div className="xa-home-utilities"><Link to="/offres">{c('navAgentCatalogue')}<Icon name="arrow" size={16}/></Link><Link to="/directory">{c('directory')}<Icon name="search" size={16}/></Link><Link to="/roadmap">{c('roadmapLabel')}<Icon name="arrow" size={16}/></Link></div>
+  <div className="xa-home-utilities"><Link to="/wallet" className="xa-home-personal"><Icon name="wallet" size={18}/>{c('navWallet')}<Icon name="arrow" size={16}/></Link><Link to="/offres">{c('navAgentCatalogue')}<Icon name="arrow" size={16}/></Link><Link to="/directory">{c('directory')}<Icon name="search" size={16}/></Link><Link to="/roadmap">{c('roadmapLabel')}<Icon name="arrow" size={16}/></Link></div>
   <details className="xa-first-details"><summary>{c('navHelpProject')}</summary><MainnetJourney current="home"/><p>{c('welcomeMx')}. {c('welcomeOpenSea')}. {c('welcomeEuros')}. {c('welcomeNoBridge')}</p><Link to="/marketplace?tab=opensea" className="xa-text-link">{c('welcomeOpenSea')}<Icon name="arrow" size={14}/></Link></details>
  </div>
 }
@@ -75,12 +81,13 @@ export function Directory(){
 }
 export function ModulePage({module:m}:{module:Module}){
  const c=useCopy(),Page=m.page,area=areaDefinition(areaFor(m.id)),[navOpen,setNavOpen]=useState(false)
+ const {lang}=useI18n(),fr=lang==='fr',universe=universeFor(m.id,m.group),related=universeLinks(m.id)
  const current=MODULE_PLACEMENT[m.id],activeId=current.mergedInto??m.id
  const siblings=contextualModules(modules,m.id),additional=contextualModules(modules,m.id,true).filter(x=>!siblings.includes(x))
  const navLink=(x:Module)=><Link to={x.path} key={x.id} className={activeId===x.id?'active':''} aria-current={activeId===x.id?'page':undefined} onClick={()=>setNavOpen(false)}><Icon name={x.icon} size={17}/>{c(moduleLabel(x))}</Link>
- return <div className="xa-container xa-module-page" data-module={m.id}><div className="xa-breadcrumb"><Link to="/">xArtists</Link><Icon name="chevron" size={12}/><Link to={area.to}>{c(area.label)}</Link><Icon name="chevron" size={12}/><span>{c(moduleLabel(m))}</span>{publicStage(m.id)!=='browse'&&<StageBadge stage={publicStage(m.id)}/>}</div>
+ return <div className="xa-container xa-module-page" data-module={m.id} data-universe={universe}><div className="xa-breadcrumb"><Link to="/">xArtists</Link><Icon name="chevron" size={12}/><Link to={area.to}>{c(area.label)}</Link><Icon name="chevron" size={12}/><span>{c(moduleLabel(m))}</span>{publicStage(m.id)!=='browse'&&<StageBadge stage={publicStage(m.id)}/>}</div>
   <div className="xa-module-layout"><aside className={`xa-module-sidebar ${navOpen?'is-open':''}`}><button className="xa-sidebar-toggle" onClick={()=>setNavOpen(!navOpen)} aria-expanded={navOpen} aria-controls="xa-context-navigation"><Icon name={area.icon} size={18}/>{c(area.label)}<Icon name="chevron" size={14}/></button><nav id="xa-context-navigation" aria-label={c(area.label)}><p className="xa-context-caption">{c('navContext')}</p>{siblings.map(navLink)}{additional.length>0&&<details key={m.id} className="xa-context-more" open={additional.some(x=>x.id===m.id)||undefined}><summary>{c('navMore')}<Icon name="chevron" size={14}/></summary>{additional.map(navLink)}</details>}<div className="xa-sidebar-bottom"><Link to={`/directory?area=${area.id}`}><Icon name="search" size={17}/>{c('directory')}</Link></div></nav></aside>
-   <div className="xa-module-content">{['analytics'].includes(m.id)&&<header className="xa-module-heading"><h1>{c(moduleLabel(m))}</h1></header>}<section className="xa-module-body" aria-label={c(moduleLabel(m))}><Suspense fallback={<Loader/>}><RouteErrorBoundary key={m.id} label={c(moduleLabel(m))}>{m.id==='hatom'?<MultiversXProvider><Page/></MultiversXProvider>:<Page/>}</RouteErrorBoundary></Suspense></section></div>
+   <div className="xa-module-content">{['analytics'].includes(m.id)&&<header className="xa-module-heading"><h1>{c(moduleLabel(m))}</h1></header>}<section className="xa-module-body" aria-label={c(moduleLabel(m))}><Suspense fallback={<Loader/>}><RouteErrorBoundary key={m.id} label={c(moduleLabel(m))}>{m.id==='hatom'?<MultiversXProvider><Page/></MultiversXProvider>:<Page/>}</RouteErrorBoundary></Suspense></section>{related.length>0&&<nav className="xa-v3-related" aria-label={fr?'Actions associées':'Related actions'}><p>{fr?'Continuer dans cet univers':'Continue in this world'}</p>{related.map(link=><Link key={link.to} to={link.to}>{fr?link.fr:link.en}<Icon name="arrow" size={16}/></Link>)}</nav>}</div>
   </div>
  </div>
 }

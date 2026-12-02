@@ -34,12 +34,10 @@ export default function XorusPage() {
 
   return (
     <div className="xa-task-page xa-xorus-page">
-      <header className="xa-task-header"><div><p className="xa-task-kicker">Agents & IA</p><h1>xOrus · {fr?'Marchés':'Markets'}</h1></div><Link to="/agents" className="xa-button secondary">{n('agents')} →</Link></header>
+      <header className="xa-task-header"><div><p className="xa-task-kicker">Agents & IA</p><h1>xOrus <em>Intelligence</em></h1></div><Link to="/agents" className="xa-button secondary">{n('agents')} →</Link></header>
       <p className="xa-task-status">{view==='simulation'?n('paper'):n('readOnly')}</p>
       {view==='simulation'&&<button type="button" className="xa-button secondary" onClick={()=>choose('analysis')}>{n('analysis')} →</button>}
-      {view==='analysis'&&<LiveAssetTape refreshToken={marketRefresh}/>}
-      {view==='simulation'?<PaperTradingPanel/>:<section aria-label="xOrus decision"><XorusDecisionDesk onRefresh={()=>setMarketRefresh(v=>v+1)} /></section>}
-      {view==='analysis'&&<XorusNetworkStatus/>}
+      {view==='simulation'?<PaperTradingPanel/>:<div className="xa-v3-terminal"><section className="xa-v3-terminal-quotes" aria-label={fr?'Cotations observées':'Observed quotes'}><LiveAssetTape refreshToken={marketRefresh}/></section><section className="xa-v3-terminal-decision" aria-label="xOrus decision"><XorusDecisionDesk onRefresh={()=>setMarketRefresh(v=>v+1)} /></section><aside className="xa-v3-terminal-network" aria-label={fr?'État des réseaux':'Network status'}><XorusNetworkStatus/></aside></div>}
       <details className="xa-task-details"><summary>{n('research')}</summary><p>{fr?'xOrus observe, compare et s’abstient quand les preuves manquent. Aucun ordre n’est envoyé depuis cette page.':'xOrus observes, compares and abstains when evidence is thin. This page sends no order.'}</p><p>{XORUS_BADGE}</p>{view==='analysis'&&<p><button type="button" className="xa-button secondary" onClick={()=>choose('simulation')}>{n('simulation')}</button></p>}<button type="button" className="xa-button secondary" aria-expanded={showAdvanced} onClick={()=>setShowAdvanced(v=>!v)}>{showAdvanced?(fr?'Masquer les outils avancés':'Hide advanced tools'):(fr?'Afficher les outils avancés':'Show advanced tools')}</button></details>
 
       {showAdvanced && (

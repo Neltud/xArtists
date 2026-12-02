@@ -17,7 +17,7 @@ const COPY = {
     title: 'Une exposition Web pour vos œuvres.',
     lead: 'Préparez une exposition avec vos images et vos textes, puis téléchargez une page à partager. Artiste, galerie ou vendeur : présentez votre projet pour un accompagnement sur devis.',
     signal: 'Catalogue de présentation · aucune commande ni paiement accepté sur cette page',
-    warning: 'Ces montants sont des objectifs, pas des devis exécutables. Aucun abonnement ni achat NFT n’est ouvert. Politique Genesis : devis EUR/EGLD au moment de la signature, TTL prévu 180 secondes, base EUR non encore définie.',
+    warning: 'Ces montants sont des objectifs, pas des devis exécutables. Aucun abonnement ni achat NFT n’est ouvert. Politique Genesis : devis EUR/EGLD au moment de la signature, TTL prévu 180 secondes, base EUR cible définie, règlement non certifié.',
     servicesTitle: 'Analyses xArtists — sans wallet',
     exhibitionTitle: 'Votre exposition, prête à emporter',
     exhibitionLead: 'Une vitrine Web adaptée au mobile, avec jusqu’à 16 œuvres, leurs titres, artistes et cartels. Le fichier HTML intègre les images locales et s’ouvre sans compte ni connexion Internet.',
@@ -43,8 +43,8 @@ const COPY = {
     trackStatus: 'Recherche / paper · rapport privé non commercialisé',
     trackSee: 'Explorer les agents',
     genesisTitle: 'Genesis — œuvres NFT sur MultiversX',
-    genesisLead: 'Trois éditions NFT en préparation : les plafonds cibles 33 / 22 / 11 EGLD ne sont pas des prix de contrat, ni des montants à signer. Aucun achat n’est disponible.',
-    genesisTag: 'Plafond EGLD cible · non payable',
+    genesisLead: 'Trois collections NFT uniques en préparation : les prix EUR cibles ne sont pas des prix de contrat, ni des montants à signer. Aucun achat n’est disponible.',
+    genesisTag: 'Prix EUR cible · non payable',
     genesisWhat: 'Édition Genesis à découvrir. Achat unique NFT uniquement après preuve on-chain et livraison vérifiée.',
     observed: 'Dernier prix de contrat relevé le 08/11 :',
     mismatch: 'Écart contrat / objectif : vente bloquée',
@@ -65,7 +65,7 @@ const COPY = {
     studio: 'Explorer le Studio',
     trust: 'Informations importantes',
     trustCopy: 'Un NFT ne prouve pas automatiquement la propriété juridique d’une œuvre physique. Les analyses IA ne sont aucun certificat d’authenticité. xOrus reste en mode paper : aucun rendement financier garanti.',
-    oldModel: 'Anciennes offres Whop et anciens prix des packs en euros : références historiques, non proposées ici.',
+    oldModel: 'Anciennes offres Whop et plafonds EGLD : références historiques, non proposées ici.',
     status: 'Contact public provisoire via GitHub tant que la messagerie du domaine n’est pas certifiée. Paiements publics, mint, ventes NFT et enchères : fermés.',
     docs: 'Documentation et conditions',
   },
@@ -74,7 +74,7 @@ const COPY = {
     title: 'A web exhibition for your artwork.',
     lead: 'Arrange your images and texts, then download a page you can share. Artists, galleries and sellers can introduce their project to discuss a bespoke service quote.',
     signal: 'Discovery catalogue · no orders or payments are accepted on this page',
-    warning: 'These are price targets, not executable quotes. No subscriptions or NFTs are for sale. Genesis policy: fresh EUR/EGLD quote at signing, planned 180-second TTL; EUR base price not yet established.',
+    warning: 'These are price targets, not executable quotes. No subscriptions or NFTs are for sale. Genesis policy: fresh EUR/EGLD quote at signing, planned 180-second TTL; EUR target established; settlement not certified.',
     servicesTitle: 'xArtists analysis — no wallet needed',
     exhibitionTitle: 'Your exhibition, ready to take away',
     exhibitionLead: 'A mobile-friendly showcase with up to 16 artworks, titles, artists and captions. The HTML file includes local images and opens without an account or an Internet connection.',
@@ -100,8 +100,8 @@ const COPY = {
     trackStatus: 'Research / paper · private reports not for sale',
     trackSee: 'Explore the agents',
     genesisTitle: 'Genesis — NFT artworks on MultiversX',
-    genesisLead: 'Three planned NFT editions: target ceilings of 33 / 22 / 11 EGLD are neither contract prices nor amounts to sign. Purchases remain closed.',
-    genesisTag: 'EGLD target ceiling · not payable',
+    genesisLead: 'Three planned unique NFT collections: EUR targets are neither contract prices nor amounts to sign. Purchases remain closed.',
+    genesisTag: 'EUR target price · not payable',
     genesisWhat: 'Explore a Genesis edition. NFT purchase only after on-chain evidence and confirmed delivery.',
     observed: 'Last observed contract price on Nov 8:',
     mismatch: 'Contract / target mismatch: sales blocked',
@@ -225,8 +225,8 @@ export default function CommercialLaunchPage() {
             <article key={pack.id} className="xa-offers-card flex min-w-0 flex-col rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900 sm:p-6">
               <span aria-hidden="true" className="text-3xl">{pack.motif}</span>
               <h3 className="mt-4 font-serif text-2xl capitalize">{pack.id}</h3>
-              <p className="mt-2 text-3xl font-semibold tabular-nums sm:text-4xl">{pack.targetEgld} EGLD</p>
-              <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{c.genesisTag}</p>
+              <p className="mt-2 text-3xl font-semibold tabular-nums sm:text-4xl">{pack.targetEur} €</p>
+              <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{c.genesisTag} · {pack.cap} NFT max</p>
               <p className="mt-4 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{c.genesisWhat}</p>
               <p className="mt-4 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{c.observed} {pack.observedEgld} EGLD</p>
               <p role="status" className="mt-2 mb-5 text-sm font-semibold leading-6 text-amber-900 dark:text-amber-200">{c.mismatch}</p>

@@ -56,7 +56,8 @@ export function payboxConfig(env = process.env) {
 export function payboxCheckoutEnabled(env = process.env) {
   // Never open new paid sessions against the ephemeral, single-host file ledger.
   // Existing signed IPNs remain accepted by the separate webhook route.
-  return payboxConfig(env).ready &&
+  const config = payboxConfig(env)
+  return config.ready && config.devise === '978' &&
     String(env.PAYBOX_CHECKOUT_ENABLED || '').trim() === '1' &&
     Boolean(String(env.DATABASE_URL || '').trim())
 }
@@ -189,6 +190,9 @@ export function createPayboxSession(input, cfg = payboxConfig()) {
     const err = new Error('paybox_not_configured')
     err.statusCode = 501
     throw err
+  }
+  if (String(cfg.devise) !== '978') {
+    throw Object.assign(new Error('paybox_currency_not_supported'), { statusCode: 503 })
   }
   const amount = Number(input.pack.price_cents)
   if (!Number.isInteger(amount) || amount <= 0) {

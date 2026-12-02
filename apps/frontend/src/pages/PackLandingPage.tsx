@@ -6,6 +6,7 @@
 import { useMemo } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import Pack3DCockpit from '../components/packs/Pack3DCockpit'
+import GenesisPaymentPreview from '../components/packs/GenesisPaymentPreview'
 import GenesisCard3D from '../components/packs/GenesisCard3D'
 import {
   AGENT_PACK_SC_SNAPSHOT,
@@ -43,7 +44,7 @@ export default function PackLandingPage() {
   const target = GENESIS_TARGETS_BY_ID[id]
 
   return (
-    <div className="xa-page xa-pack-detail animate-fade-in mx-auto max-w-3xl space-y-9 px-4 pb-28 pt-5 sm:px-7 sm:pt-8">
+    <div className="xa-page xa-pack-detail xa-v3-genesis animate-fade-in mx-auto max-w-3xl space-y-9 px-4 pb-28 pt-5 sm:px-7 sm:pt-8" data-genesis={id}>
       <nav aria-label="Fil d’Ariane" className="flex flex-wrap items-center gap-2 text-sm leading-6 text-[color:var(--xa-text-secondary)]">
         <Link to="/" className="hover:underline">
           xArtists
@@ -70,15 +71,15 @@ export default function PackLandingPage() {
         </h1>
         <p className="section-lead text-[color:var(--xa-text-secondary)]">{xaRender(pack.tagline)}</p>
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-          <strong className="text-3xl tabular-nums text-[color:var(--xa-text)]">{target.targetEgld} EGLD</strong>
+          <strong className="text-3xl tabular-nums text-[color:var(--xa-text)]">{target.targetEur} €</strong>
           <span className="max-w-xl text-sm leading-6 text-[color:var(--xa-text-secondary)]">
-            Plafond cible, pas un devis. Relevé contrat du 08/11 : {AGENT_PACK_SC_SNAPSHOT.pricesEgld[id]} EGLD · vente fermée
+            Prix EUR cible, non payable. Relevé contrat du 08/11 : {AGENT_PACK_SC_SNAPSHOT.pricesEgld[id]} EGLD · vente fermée
           </span>
         </div>
         <p className="text-sm leading-6 text-[color:var(--xa-text-secondary)]">
-          {xaRender(ed.seriesName)} · max{' '}
+          {xaRender(ed.seriesName)} · max cible{' '}
           <span className="tabular-nums font-semibold" style={{ color: vis.accent }}>
-            {ed.maxSupply}
+            {target.cap}
           </span>{' '}
           · {xaRender(PACK_COMMERCIAL.billing.replace('_', '-'))} · droits durables (pas d’abonnement sur
           ce pack)
@@ -116,9 +117,10 @@ export default function PackLandingPage() {
       </section>
 
       <p role="status" className="xa-pack-status rounded-xl border border-amber-400/60 bg-amber-50 px-4 py-4 text-sm leading-7 text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">
-        {xaRender('Packs Genesis : vente suspendue. 33 / 22 / 11 EGLD sont des plafonds de devis commerciaux, pas des prix écrits dans les contrats ni des montants à payer. La politique retenue est un devis EUR/EGLD frais à la signature (TTL prévu 180 secondes) mais sa base EUR n’est pas encore définie. Aucun paiement ni NFT livré.')}
+        {xaRender('Packs Genesis : vente suspendue. Les anciens plafonds de devis commerciaux 33 / 22 / 11 EGLD sont archivés. Les nouveaux prix cibles EUR et plafonds NFT ne constituent ni un prix de contrat ni un devis exécutable. Aucun paiement ni NFT livré.')}
       </p>
 
+      <GenesisPaymentPreview pack={id} />
       <Pack3DCockpit packId={id} showIntents={false} />
 
       <section className="card xa-pack-info-card space-y-3">

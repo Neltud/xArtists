@@ -6,7 +6,7 @@ import { localizeChild as xaLocalize, renderChild as xaRender } from '../../i18n
 import GenesisCard3D from './GenesisCard3D'
 
 /**
- * Genesis shelf — 1 pack = 1 siège SFT = 1 œuvre d’édition limitée.
+ * Genesis shelf — Plan V3 : 1 pack = 1 NFT unique ; aucun inventaire certifié.
  * Cartes 3D : recto peinture · verso HUD (rotation Y).
  */
 
@@ -62,8 +62,8 @@ export default function GenesisPackShelf() {
                 <p className="xa-genesis-series text-sm leading-6 text-zinc-600 dark:text-zinc-300">{edition.seriesName}</p>
                 <p className="text-sm leading-6 text-zinc-600 dark:text-zinc-300">{xaRender(visual.mediaMotif)}</p>
                 <div className="xa-genesis-price mt-1 flex items-baseline gap-2">
-                  <strong className="text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">{GENESIS_TARGETS_BY_ID[pack.id].targetEgld} EGLD</strong>
-                  <span className="text-sm leading-6 text-zinc-700 dark:text-zinc-300">Plafond cible · non payable</span>
+                  <strong className="text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">{GENESIS_TARGETS_BY_ID[pack.id].targetEur} €</strong>
+                  <span className="text-sm leading-6 text-zinc-700 dark:text-zinc-300">Prix cible · non payable</span>
                 </div>
                 <p className="xa-genesis-cap text-sm leading-6" style={{ color: visual.accent }}>
                   <strong className="tabular-nums">{edition.maxSupply}</strong>
@@ -89,7 +89,7 @@ export default function GenesisPackShelf() {
 
       <p className="mt-5 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
         {xaLocalize(
-          'Aperçus visuels et numéros d’édition illustratifs, non mintés. Plafonds commerciaux 33 / 22 / 11 EGLD, pas des devis ni des prix de contrat. Paiements et mint SFT publics désactivés ; politique de devis EUR/EGLD non opérationnelle.',
+          'Aperçus visuels et numéros d’édition illustratifs, non mintés. Prix EUR et plafonds d’éditions cibles, pas des devis ni des prix de contrat. Paiements et mint NFT publics désactivés ; politique de devis multichaîne non opérationnelle.',
         )}
       </p>
     </section>

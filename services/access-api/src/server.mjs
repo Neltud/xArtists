@@ -22,6 +22,7 @@ import { resolveAccessLevel, issueAccessToken, verifyJwt } from './verifyAccess.
 import { createChallenge, verifySignedChallenge, requireSiwx, erdToPubkey } from './siwx.mjs'
 import { createSimpleIntentService } from './liaSimple.mjs'
 import { moonpayConfig, signMoonpayUrl } from './moonpay.mjs'
+import { connectorCapabilities } from './connectorCapabilities.mjs'
 import { createMoonpayRateLimiter } from './moonpayRateLimit.mjs'
 import {
   payboxConfig, payboxCheckoutEnabled, payboxCheckoutStoreReady, createPayboxSession, verifyPayboxIpn, extractRawSignedData, resolveIpnAuthenticatedSource, IPN_POLICY,
@@ -32,6 +33,7 @@ import {
 } from './orders.mjs'
 import { resolveAuthenticatedBuyer } from './buyerAuth.mjs'
 import { buildPackQuote } from './quote.mjs'
+import { genesisCatalog, genesisPreview } from './genesisPreview.mjs'
 import { loadDailySignal } from './signals.mjs'
 import { mintDispatchConfig, probeMintJobsStore } from './mintDispatch.mjs'
 import { oidcMintPullEnabled, verifyGitHubOidc, eligibleOidcOrders, claimOidcMintOrder, ackOidcMintOrder } from './mintOidcPull.mjs'
@@ -222,6 +224,20 @@ async function handleRequest(req, res) {
     json(res,known?200:503,{ok:known,...RUNTIME_BUILD})
     return
   }
+  if (pth === '/v1/genesis/catalog' || pth === '/v1/genesis/preview') {
+    if(req.method!=='GET'){json(res,405,{ok:false,error:'method_not_allowed'});return}
+    res.setHeader('Cache-Control','no-store')
+    if(pth.endsWith('/catalog')){
+      if(u.search){json(res,400,{ok:false,error:'query_not_supported'});return}
+      json(res,200,genesisCatalog());return
+    }
+    const keys=['pack','network','asset']
+    if([...u.searchParams.keys()].length!==3||keys.some(k=>u.searchParams.getAll(k).length!==1)){
+      json(res,400,{ok:false,error:'invalid_preview_parameters'});return
+    }
+    const result=genesisPreview({pack:u.searchParams.get('pack'),network:u.searchParams.get('network'),asset:u.searchParams.get('asset')})
+    json(res,result.ok?200:400,result);return
+  }
   if (pth === '/v1/commercial/catalog') {
     if(req.method!=='GET'){json(res,405,{ok:false,error:'method_not_allowed'});return}
     if(u.search){json(res,400,{ok:false,error:'query_not_supported'});return}
@@ -327,6 +343,7 @@ async function handleRequest(req, res) {
       require_siwx: requireSiwx(),
       walletless_account_session_enabled: emailSessionsLive,
       xorus_private_analysis_enabled: privateAnalysisLive,
+      connectors: connectorCapabilities({moonpay: MOONPAY, paybox: PAYBOX, payboxCheckout: payboxCheckoutEnabled(), postgresConfigured: Boolean(process.env.DATABASE_URL)}),
       moonpay_configured: Boolean(MOONPAY.ready),
       moonpay_mode: MOONPAY.ready ? MOONPAY.mode : 'off',
       stripe_configured: Boolean(STRIPE_KEY), // legacy key presence only, not checkout readiness
