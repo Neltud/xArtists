@@ -96,6 +96,17 @@ const MONUMENT_GLYPH: Record<string, string> = {
   istanbul: '🕌',
 }
 
+// Leaflet's TileLayer expects a string/array and reads subdomains.length.
+// Do not override its defaults with undefined on the satellite basemap.
+function tileOptions(bm: { attribution: string; maxZoom: number; subdomains?: string }) {
+  return { attribution: bm.attribution, maxZoom: bm.maxZoom, ...(bm.subdomains ? { subdomains: bm.subdomains } : {}) }
+}
+
+function popupText(value: unknown): string {
+  const entities: Record<string, string> = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}
+  return String(value ?? '').replace(/[&<>"']/g, ch => entities[ch] || ch)
+}
+
 function monumentIconHtml(loc: ArtLocation): string {
   const style = regionStyle(loc.region)
   const glyph = MONUMENT_GLYPH[loc.id] || '◆'
@@ -238,22 +249,23 @@ export default function ArtWorldMap({ locations }: { locations?: ArtLocation[] |
           maxZoom: 18,
           worldCopyJump: true,
         })
+        mapObj.current = map
         const bm = BASEMAPS.satellite
-        const tile = L.tileLayer(bm.url, {
-          attribution: bm.attribution,
-          maxZoom: bm.maxZoom,
-          subdomains: bm.subdomains,
-        }).addTo(map)
+        const tile = L.tileLayer(bm.url, tileOptions(bm)).addTo(map)
         tileRef.current = tile
         const layer = L.layerGroup().addTo(map)
         layerRef.current = layer
-        mapObj.current = map
         setLoadError(null)
         setMapReady(true)
         setTimeout(() => map.invalidateSize(), 80)
         setTimeout(() => map.invalidateSize(), 400)
       } catch (e) {
         console.error('[ArtWorldMap]', e)
+        try { mapObj.current?.remove() } catch { /* partial map */ }
+        mapObj.current = null
+        layerRef.current = null
+        tileRef.current = null
+        if (cancelled) return
         setMapReady(false)
         setLoadError(e instanceof Error ? e.message : 'Carte indisponible (Leaflet / CSP)')
       }
@@ -281,11 +293,7 @@ export default function ArtWorldMap({ locations }: { locations?: ArtLocation[] |
     } catch {
       /* */
     }
-    const tile = L.tileLayer(bm.url, {
-      attribution: bm.attribution,
-      maxZoom: bm.maxZoom,
-      subdomains: bm.subdomains,
-    }).addTo(map)
+    const tile = L.tileLayer(bm.url, tileOptions(bm)).addTo(map)
     tileRef.current = tile
   }, [basemap, mapReady])
 
@@ -305,7 +313,7 @@ export default function ArtWorldMap({ locations }: { locations?: ArtLocation[] |
       })
       const m = L.marker([loc.lat, loc.lng], { icon })
       m.bindPopup(
-        `<strong>${loc.city}</strong> · ${loc.country || ''}<br/><span style="opacity:.7">${loc.focus || ''}</span><br/><span style="opacity:.55;font-size:11px">Capitale artistique</span>`,
+        `<strong>${popupText(loc.city)}</strong> · ${popupText(loc.country)}<br/><span style="opacity:.7">${popupText(loc.focus)}</span><br/><span style="opacity:.55;font-size:11px">Capitale artistique</span>`,
       )
       m.on('click', () => {
         setSelectedCity(loc.city)
@@ -331,9 +339,9 @@ export default function ArtWorldMap({ locations }: { locations?: ArtLocation[] |
       const match = matchOsmToVirtualMuseum(p)
       const mid = match?.museumId || match?.museum?.id
       const enter = mid
-        ? `<br/><a href="#/museum?room=${encodeURIComponent(mid)}">Entrer · musée</a>`
+        ? `<br/><a href="/explore/museum?room=${encodeURIComponent(mid)}">Entrer · musée</a>`
         : ''
-      m.bindPopup(`<strong>${p.name || 'POI'}</strong><br/>${osmPoiLabel(p.kind)}${enter}`)
+      m.bindPopup(`<strong>${popupText(p.name || 'POI')}</strong><br/>${popupText(osmPoiLabel(p.kind))}${enter}`)
       m.addTo(layer)
     })
   }, [filtered, osmPois, mapReady])
