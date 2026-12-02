@@ -67,6 +67,7 @@ export default function LiveAssetTape({compact,refreshToken=0}:{compact?:boolean
  },[revision,refreshToken])
  const visibleRows=rows.map(q=>q.at!=null&&fresh(q.at,q.group==='crypto'?MAX_CRYPTO_AGE_MS:q.group==='fx'?7*86400000:5*86400000,now)?q:{...q,usd:null,change24h:null,at:undefined})
  const hasMarketPrices = visibleRows.some(q=>q.usd!==null)
+ const coverage=visibleRows.filter(row=>row.usd!==null).length
  const breadth=summarizeCrypto(visibleRows,now)
  const currentBlock=block&&block.at<=now+5000&&now-block.at<=MAX_BLOCK_AGE_MS?block:null
  const names:Record<string,string>={XAU:fr?'Or':'Gold',XAG:fr?'Argent':'Silver',XPT:fr?'Platine':'Platinum',XPD:fr?'Palladium':'Palladium'}
@@ -78,10 +79,11 @@ export default function LiveAssetTape({compact,refreshToken=0}:{compact?:boolean
    <button type="button" className="xa-button secondary min-h-[44px]" disabled={busy} onClick={()=>setRevision(n=>n+1)}>{fr?'Actualiser':'Refresh'}</button>
   </div>
   <p role="status" className="text-xs text-[color:var(--xa-text-secondary)]">{busy?(fr?'Actualisation…':'Refreshing…'):hasMarketPrices?(fr?'Cotations indicatives · actualisation toutes les 60 s':'Indicative quotes · refreshed every 60s'):(fr?'SOURCES INDISPONIBLES':'SOURCES UNAVAILABLE')}{hasMarketPrices && ts ? ' · '+(fr?'Consulté à ':'Checked at ')+new Date(ts).toLocaleTimeString():''}</p>
-  <div className="space-y-2" data-testid="xorus-live-observations">
+  <p className="xa-market-coverage" data-testid="xorus-market-coverage"><strong>{coverage} / {visibleRows.length}</strong><span>{fr?'cotations disponibles · selon la fraîcheur propre à chaque marché':'quotes available · according to each market’s freshness policy'}</span></p>
+  <div className="xa-market-observations" data-testid="xorus-live-observations">
    <article className="rounded-xl border border-[color:var(--xa-border)] p-3">
     <h3 className="font-semibold">{fr?'Synthèse des cotations observées':'Observed market summary'}</h3>
-    {breadth?<><p className="text-sm">{fr?`${breadth.up} en hausse · ${breadth.down} en baisse · ${breadth.flat} stables sur ${breadth.count} cryptomonnaies`:`${breadth.up} up · ${breadth.down} down · ${breadth.flat} flat across ${breadth.count} cryptocurrencies`}</p><p className="text-xs">{fr?'Plus ancienne observation : ':'Oldest observation: '}{new Date(breadth.oldestAt).toLocaleString(fr?'fr-FR':'en-GB')}</p></>:<p className="text-sm">{fr?'Moins de trois variations récentes disponibles.':'Fewer than three recent changes available.'}</p>}
+    {breadth?<><div className="xa-market-breadth-track" aria-hidden="true">{breadth.up>0&&<span className="is-up" style={{flexGrow:breadth.up}}/>}{breadth.down>0&&<span className="is-down" style={{flexGrow:breadth.down}}/>}{breadth.flat>0&&<span className="is-flat" style={{flexGrow:breadth.flat}}/>}</div><p className="xa-market-breadth-legend"><span>↑ {breadth.up} {fr?'en hausse':'up'}</span><span>↓ {breadth.down} {fr?'en baisse':'down'}</span><span>— {breadth.flat} {fr?'stables':'flat'}</span><span>{breadth.count} {fr?'actifs':'assets'}</span></p><p className="text-xs">{fr?'Plus ancienne observation : ':'Oldest observation: '}{new Date(breadth.oldestAt).toLocaleString(fr?'fr-FR':'en-GB')}</p></>:<p className="text-sm">{fr?'Moins de trois variations récentes disponibles.':'Fewer than three recent changes available.'}</p>}
     <p className="text-xs">{fr?'Lecture descriptive sur 24 h, source CoinGecko. Ni prédiction, ni signal commercial admis.':'Descriptive 24h context, CoinGecko source. Not a forecast or commercially admitted signal.'}</p>
    </article>
    <article className="rounded-xl border border-[color:var(--xa-border)] p-3">
@@ -92,7 +94,7 @@ export default function LiveAssetTape({compact,refreshToken=0}:{compact?:boolean
   </div>
   {groups.map(([group,label])=><section key={group} className="space-y-2">
    <h3 className="text-sm font-semibold text-[color:var(--xa-text)]">{label}</h3>
-   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+   <div className="xa-market-quote-grid">
     {visibleRows.filter(row=>row.group===group).map(row=><article key={row.id} className="min-w-0 rounded-xl border border-[color:var(--xa-border)] p-2.5">
      <p className="text-xs font-semibold text-[color:var(--xa-text-secondary)]">{names[row.id]?names[row.id]+' · ':''}{row.symbol}</p>
      <p className="text-base font-bold tabular-nums text-[color:var(--xa-text)]">{format(row)}</p>
