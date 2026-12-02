@@ -103,7 +103,8 @@ function tileOptions(bm: { attribution: string; maxZoom: number; subdomains?: st
 }
 
 function popupText(value: unknown): string {
-  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch] || ch))
+  const entities: Record<string, string> = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}
+  return String(value ?? '').replace(/[&<>"']/g, ch => entities[ch] || ch)
 }
 
 function monumentIconHtml(loc: ArtLocation): string {
