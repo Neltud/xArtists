@@ -41,7 +41,7 @@ test('xOrus defaults to read-only analysis and keeps simulations separate', () =
   assert.match(page, /aria-expanded=\{showAdvanced\}/)
   assert.match(page, /showAdvanced &&/)
   assert.match(page, /Aucun ordre n’est envoyé depuis cette page/)
-  assert.match(page, /<XorusDecisionDesk\s*\/>/)
+  assert.match(page, /<XorusDecisionDesk onRefresh=\{[^\n]+\}\s*\/>/)
   assert.match(page, /<XorusAssistedSwapPanel\s*\/>/)
   assert.doesNotMatch(page, /showArchive|Pack3DCockpit|Consoles LIA archivées/)
   assert.match(page, /view==='simulation'\?n\('paper'\):n\('readOnly'\)/)
