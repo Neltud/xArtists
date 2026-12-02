@@ -792,7 +792,32 @@ test.describe('xArtists public accessibility, local built frontend only', () => 
     }
   })
 
-  test('mobile RWA and $TRO anchor links reveal safe information without horizontal overflow',async ({page})=>{
+  test('RWA editorial card and disclosure text contrast in both themes',async({page})=>{
+     await page.setViewportSize({width:390,height:844})
+     for(const theme of ['light','dark'] as const){
+       await visit(page,'/explore/rwa/?lang=fr')
+       await page.evaluate(t=>{document.documentElement.dataset.theme=t},theme)
+       const card=page.locator('.rwa-public__card').first()
+       await expect(card).toBeVisible()
+       const colors=await card.evaluate(el=>{
+         const bg=getComputedStyle(el).backgroundColor
+         const disclosure=el.querySelector('.xa-public-disclosure')!
+         return {
+           bg,title:getComputedStyle(el.querySelector('h2')!).color,
+           muted:getComputedStyle(el.querySelector('.rwa-public__custody')!).color,
+           warning:getComputedStyle(el.querySelector('.rwa-public__label')!).color,
+           disclosureBg:getComputedStyle(disclosure).backgroundColor,
+           disclosureText:getComputedStyle(disclosure.querySelector('button')!).color
+         }
+       })
+       for(const color of [colors.title,colors.muted,colors.warning])expect(contrastRatio(color,colors.bg)).toBeGreaterThanOrEqual(4.5)
+       expect(contrastRatio(colors.disclosureText,colors.disclosureBg)).toBeGreaterThanOrEqual(4.5)
+       await expect(card).toContainText('Garde physique : non vérifiée')
+       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(12)
+     }
+   })
+
+   test('mobile RWA and $TRO anchor links reveal safe information without horizontal overflow',async ({page})=>{
     await page.emulateMedia({reducedMotion:'reduce'})
     for(const width of [360,390,430]){
       await page.setViewportSize({width,height:844})
