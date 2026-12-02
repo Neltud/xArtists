@@ -13,7 +13,10 @@ test('Command Center price panel stays in normal document flow on narrow screens
 })
 
 test('Market tape reports unavailable sources rather than a false LIVE price', () => {
-  assert.match(tape, /hasMarketPrices = rows.some/)
+  assert.match(tape, /hasMarketPrices = visibleRows\.some/)
+  assert.match(tape, /const visibleRows=rows\.map\(q=>q\.at!=null&&fresh\(/)
+  assert.match(tape, /\{\.\.\.q,usd:null,change24h:null,at:undefined\}/)
+  assert.match(tape, /visibleRows\.filter\(row=>row\.group===group\)/)
   assert.match(tape, /SOURCES INDISPONIBLES/)
   assert.match(tape, /hasMarketPrices && ts/)
 })
