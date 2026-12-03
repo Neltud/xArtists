@@ -2,7 +2,7 @@
 Original urban open-world game about culture, creativity and technology. No GTA assets, names or maps are reused.
 
 ## Prototype 01
-Open `public/game/index.html` in a browser, or run the existing Vite dev server and visit `/xArtists/game/`. Keyboard arrows/ZQSD/WASD and touch controls; E interacts, F enters/exits the vehicle. Three original educational quests grant 100 local XP each. Local browser storage is not authoritative. No wallet, token, payment or external asset required.
+Run Vite from `apps/frontend` and visit `/game/`. The public game files live in `apps/frontend/public/game/` and are copied into the canonical Pages build. Keyboard arrows/ZQSD/WASD and touch controls; E interacts, F enters/exits the vehicle. Three original educational quests grant 100 local XP each. Local browser storage is not authoritative. No wallet, token, payment or external asset required.
 
 ## Next milestone
 - Third-person 3D vertical slice, original violet visual identity, one walkable district and a driveable vehicle.
