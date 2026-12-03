@@ -17,7 +17,7 @@ const missions=[
 {id:"science",x:720,y:500,zone:"Science Park",npc:"Kepler / chercheur",title:"Le jardin orbital",story:"Une installation simule les orbites planétaires. Quel phénomène maintient une planète en orbite autour du Soleil ?",answers:["Le magnétisme","La pression de l'air","La gravitation"],correct:2,explain:"La gravitation fournit l'accélération qui courbe la trajectoire orbitale.",color:"#e5ff86"}];
 const key="xartists-culture-city-v1";
 let done=new Set();try{const saved=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(saved))done=new Set(saved.filter(id=>missions.some(m=>m.id===id)))}catch{}
-const player={x:480,y:300,angle:0},car={x:515,y:300,angle:0},held=new Set(),touch=new Map();
+const player={x:480,y:300,angle:0},car={x:480,y:326,angle:0},held=new Set(),touch=new Map();
 let driving=false,active=null,last=0;
 const blocks=[];for(let x=0;x<4;x++)for(let y=0;y<3;y++)blocks.push({x:x*240+42,y:y*200+37,w:156,h:126,kind:(x+y)%3});
 function blocked(x,y,r){return x<r||x>W-r||y<r||y>H-r||blocks.some(b=>x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h)}
@@ -33,7 +33,7 @@ const directions={arrowup:"up",z:"up",w:"up",arrowdown:"down",s:"down",arrowleft
 window.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;const k=e.key.toLowerCase();if(k==="escape"&&active){closeMission();return}if(e.target instanceof HTMLButtonElement&&(k===" "||k==="enter"))return;if(directions[k]){e.preventDefault();if(!active)held.add(k)}else if(!e.repeat&&k==="e"){e.preventDefault();interact()}else if(!e.repeat&&k==="f"){e.preventDefault();vehicle()}});
 window.addEventListener("keyup",e=>held.delete(e.key.toLowerCase()));window.addEventListener("blur",()=>{held.clear();touch.clear()});document.addEventListener("visibilitychange",()=>{held.clear();touch.clear();last=0});
 for(const b of document.querySelectorAll("[data-dir]")){b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(!active)touch.set(e.pointerId,b.dataset.dir)});for(const ev of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(ev,e=>touch.delete(e.pointerId))}
-$("action").onclick=interact;$("vehicle").onclick=vehicle;$("close").onclick=closeMission;$("reset").onclick=()=>{if(!confirm("Effacer la progression locale ?"))return;done.clear();save();closeMission();Object.assign(player,{x:480,y:300,angle:0});Object.assign(car,{x:515,y:300,angle:0});driving=false;hud();say("Nouvelle partie.")};
+$("action").onclick=interact;$("vehicle").onclick=vehicle;$("close").onclick=closeMission;$("reset").onclick=()=>{if(!confirm("Effacer la progression locale ?"))return;done.clear();save();closeMission();Object.assign(player,{x:480,y:300,angle:0});Object.assign(car,{x:480,y:326,angle:0});driving=false;hud();say("Nouvelle partie.")};
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
 function label(s,x,y,c="#c2b9d1",size=14){ctx.font="600 "+size+"px system-ui";ctx.fillStyle=c;ctx.textAlign="center";ctx.fillText(s,x,y)}
