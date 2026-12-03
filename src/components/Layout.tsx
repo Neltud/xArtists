@@ -37,7 +37,6 @@ const Layout: React.FC = () => {
               {n.label}
             </NavLink>
           ))}
-          <a className="nav-link" href={`${import.meta.env.BASE_URL}game/`}>Culture City</a>
         </nav>
         <div className="xa-wallet-slot">
           <WalletConnect className="connect-btn" />
