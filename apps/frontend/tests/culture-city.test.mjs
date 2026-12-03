@@ -26,6 +26,7 @@ test('production navigation exposes the standalone game without SPA interception
  assert.match(read('../src/experience/Shell.tsx'),/<a href="\/game\/"/);
 });
 
+import * as life from '../public/game/city-life.mjs';
 import {modules,buildings,districts,bounds,blocked,move,nearest} from '../public/game/city-map.mjs';
 test('every canonical module has exactly one unique city building and a clear entrance',()=>{
  const source=read('../src/experience/modules.ts');
@@ -47,9 +48,26 @@ test('every canonical module has exactly one unique city building and a clear en
 test('3D city entrypoint, scene geometry and original arcade are available',()=>{
  const city=read('../public/game/index.html'),engine=read('../public/game/city.mjs');
  assert.match(city,/src="\.\/city\.mjs"/);assert.match(city,/href="\.\/arcade\.html"/);assert.match(city,/href="\.\/studio\.html"/);
- const stripped=engine.replace(/^import .*?;\s*/m,'');
+ const stripped=engine.replace(/^import .*?;\s*/gm,'');
  new Function(stripped);
- const geometry=new Function('buildings','districts','bounds','blocked','move','nearest','districtAt','document',stripped.split("window.addEventListener")[0]+"\nreturn scenery();")(buildings,districts,bounds,blocked,move,nearest,()=>districts[0],{getElementById:()=>({getContext:()=>({})})});
+ const ctx={buildings,districts,bounds,blocked,move,nearest,districtAt:()=>districts[0],...life,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const scene=new Function(...Object.keys(ctx),stripped.split("window.addEventListener")[0]+"\nreturn {scenery,interiorGeometry};")(...Object.values(ctx));
+ const geometry=scene.scenery();
+ for(const building of buildings){const g=scene.interiorGeometry(life.interiorFor(building),building);assert(g.p.length>0&&g.p.length===g.c.length&&g.p.length%9===0);assert(g.p.every(Number.isFinite)&&g.c.every(v=>Number.isFinite(v)&&v>=0&&v<=1));}
  assert(geometry.p.length>0);assert.equal(geometry.p.length,geometry.c.length);assert.equal(geometry.p.length%9,0);
  assert(geometry.p.every(Number.isFinite));assert(geometry.c.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
+});
+
+test('all interiors have accessible entry and terminal, furniture collision and unique discovery XP',()=>{
+ const ids=buildings.map(b=>b.id),p=life.readProgress(null,ids);
+ for(const b of buildings){const r=life.interiorFor(b);assert(!life.insideBlocked(r,r.entry.x,r.entry.z));assert(!life.insideBlocked(r,r.terminal.x,r.terminal.z));assert(life.nearTerminal(r,r.terminal));assert(life.insideBlocked(r,r.objects[0].x,r.objects[0].z));assert(!life.insideBlocked(r,0,3.8));life.visit(p,b.id,ids);life.visit(p,b.id,ids);}
+ assert.equal(p.visited.length,45);assert.equal(life.xp(p),450);
+ for(const [id,q] of Object.entries(life.quests)){assert(!life.answer(p,id,(q.correct+1)%3));assert(life.answer(p,id,q.correct));assert(life.answer(p,id,q.correct));}
+ assert.equal(life.xp(p),950);assert.equal(life.readProgress(JSON.stringify(p),ids).solved.length,5);assert.equal(life.readProgress('broken',ids).visited.length,0);
+});
+test('day/night and simulated pedestrians remain bounded',()=>{
+ for(let sec=0;sec<=240;sec+=15){const c=life.cityLight(sec);assert(c.day>=.25&&c.day<=1&&c.hour>=0&&c.hour<24);assert.equal(life.pedestrians(sec).length,15);assert(life.pedestrians(sec).every(p=>!blocked(p.x,p.z,.3)));}
+});
+test('every city HUD binding exists in published HTML',()=>{
+ const html=read('../public/game/index.html'),engine=read('../public/game/city.mjs');for(const m of engine.matchAll(/\$\('([^']+)'\)/g))assert(html.includes('id="'+m[1]+'"'),m[1]);
 });
