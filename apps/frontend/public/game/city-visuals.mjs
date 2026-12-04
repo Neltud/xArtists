@@ -41,3 +41,14 @@ const interiors={
  workspace:{floor:[.44,.36,.29],wall:[.32,.29,.26],trim:[.63,.65,.56],light:[.88,.95,.77],style:'civic'}
 };
 export function roomFinish(group){return interiors[group]||interiors.workspace}
+
+// Decorative city traffic follows a closed boulevard loop. Not a real driving simulation.
+const trafficLoop=[[-138,-27],[138,-27],[138,21],[-138,21]];
+const trafficColors=[[.66,.47,.86],[.27,.55,.72],[.75,.72,.68],[.35,.67,.55],[.74,.34,.39],[.38,.42,.55]];
+export function trafficAt(seconds){
+ const t=Number.isFinite(seconds)?seconds:0,total=648;
+ return Array.from({length:12},(_,i)=>{
+  let distance=((t*5.2+i*total/12)%total+total)%total;
+  for(let n=0;n<trafficLoop.length;n++){const a=trafficLoop[n],b=trafficLoop[(n+1)%trafficLoop.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(distance<l||n===trafficLoop.length-1)return {x:a[0]+dx*distance/l,z:a[1]+dz*distance/l,heading:Math.atan2(dx,-dz),color:trafficColors[i%trafficColors.length]};distance-=l}
+ })
+}
