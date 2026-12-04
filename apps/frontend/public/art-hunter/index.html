@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101616"><title>ART HUNTER 2056 · xArtists</title>
+<link rel="stylesheet" href="district.css">
+<main>
+<header><a href="https://xartists.art/explore/museum">↖ xArtists</a><strong>ART HUNTER <i>2056</i></strong><button id="guide">Commandes</button></header>
+<section id="view" aria-label="Panorama interactif du quartier" tabindex="0"><div id="world"><img id="photo" alt="" draggable="false"><div id="points"></div></div></section>
+<div class="location"><small>PARIS  /  SECTEUR SEINE</small><h1 id="place"></h1></div>
+<footer><div><small>CHASSE 01  /  METEORITE</small><p id="objective" aria-live="polite"></p></div><nav aria-label="Explorer"><button id="left" aria-label="Regarder à gauche">←</button><button id="city">Ville 3D</button><button id="map">Quartier ↗</button><button id="right" aria-label="Regarder à droite">→</button></nav></footer>
+<section id="drive" hidden aria-label="Ville 3D"><canvas id="street" aria-label="Vue en perspective des rues de Paris en 2056"></canvas><div class="cityHud"><small>PARIS 2056</small><strong id="roadName"></strong><span id="skyTime"></span></div><div class="cityTools"><button id="vehicle">Prendre le véhicule</button><button id="leave">Quitter la rue</button></div><div class="pad"><button data-move="left" aria-label="Tourner à gauche">↶</button><button data-move="up" aria-label="Avancer">▲</button><button data-move="down" aria-label="Reculer">▼</button><button data-move="right" aria-label="Tourner à droite">↷</button></div><button id="enterPlace" hidden></button></section>
+<dialog id="panel" aria-labelledby="heading"><button id="close" aria-label="Fermer">×</button><small id="kind"></small><h2 id="heading"></h2><p id="detail"></p><div id="actions"></div></dialog>
+</main><script src="district.js"></script><script src="city.js"></script></html>
