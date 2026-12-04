@@ -89,16 +89,16 @@ test('all 45 registered modules have unique authored 3D programs and a clear cen
 });
 test('each module page has a 3D entrance and the game retains direct service access',()=>{
  const shell=read('../src/experience/Shell.tsx'),engine=read('../public/game/city.mjs');
- assert(shell.includes("'/game/?place='+encodeURIComponent(findModule(pathname)!.id)"));
+ assert(shell.includes('<SpatialModule module={spatial}>'));const spatial=read('../src/experience/SpatialModule.tsx');assert(spatial.includes("'/game/?place='+encodeURIComponent(m.id)+'&embed=page'"));
  assert(engine.includes("new URLSearchParams(location.search).get('place')"));
- assert(engine.includes("history.replaceState(null,'',b?placeUrl(b):'/game/')"));
- assert(engine.includes("direct.href=b.path+'/'"));
+ assert(engine.includes("history.replaceState(null,'',b?placeUrl(b):pageEmbed?'/game/?embed=page':'/game/')"));
+ assert(engine.includes("direct.href=b.path+'/?view=page'"));
 });
 
 import {moduleTarget,createModuleHost} from '../public/game/module-host.mjs';
 import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource} from '../public/game/city-visuals.mjs';
 test('every terminal resolves only a canonical same-origin service and rejects unknown IDs',()=>{
- for(const b of buildings){const t=moduleTarget(buildings,b.id);assert.equal(t.classic,b.path+'/');assert.equal(t.immersive,b.path+'/?view=immersive');assert.equal(new URL(t.immersive,'https://xartists.art').origin,'https://xartists.art')}
+ for(const b of buildings){const t=moduleTarget(buildings,b.id);assert.equal(t.classic,b.path+'/?view=page');assert.equal(t.immersive,b.path+'/?view=immersive');assert.equal(new URL(t.immersive,'https://xartists.art').origin,'https://xartists.art')}
  for(const id of ['','../../wallet','https://evil.example',null])assert.equal(moduleTarget(buildings,id),null);
  assert.equal(moduleTarget([{id:'bad',path:'//evil.example'}],'bad'),null);
 });
@@ -166,4 +166,22 @@ test('eight journeys expose the next real module and finish only with solved mis
   for(const id of j.stops){life.visit(p,id,ids);life.answer(p,id,life.quests[id].correct)}
   assert.deepEqual(life.journeyStatus(j,p),{done:j.stops.length,total:j.stops.length,next:null});
  }
+});
+
+test('native module routes and secondary pages share city locations, with classic and SSR fallback',()=>{
+ const source=read('../src/experience/modules.ts'),shell=read('../src/experience/Shell.tsx'),spatial=read('../src/experience/SpatialModule.tsx'),engine=read('../public/game/city.mjs');
+ const registry=[...source.matchAll(/^\s*module\('([^']+)','([^']+)',\[([^\n]*?)\],/gm)].map(m=>({id:m[1],path:m[2],aliases:[...m[3].matchAll(/'([^']+)'/g)].map(a=>a[1])}));
+ const helper=source.slice(source.indexOf('const SPATIAL_HUBS:')).replace(':Record<string,string>','').replace('path:string):Module|undefined','path)');
+ const normalizePublicPath=p=>p.replace(/\/+$/,'')||'/';
+ const findModule=p=>registry.find(m=>m.path===normalizePublicPath(p)||m.aliases.includes(normalizePublicPath(p)));
+ const resolve=new Function('modules','findModule','normalizePublicPath',helper+'\nreturn findSpatialModule')(registry,findModule,normalizePublicPath);
+ for(const m of registry)for(const path of [m.path,...m.aliases])assert.equal(resolve(path+'/').id,m.id,path);
+ const secondary={'/explore':'museum','/create':'studio','/intelligence':'lia','/finance':'dao','/workspace':'account','/maison':'maison','/manifesto':'maison','/house':'maison','/offres':'sale','/offers':'sale','/directory':'guide','/sitemap':'guide','/roadmap':'status','/feuille-de-route':'status','/packs/pulse':'agents','/packs/yield':'agents','/packs/sentinel':'agents','/intelligence/agents/pulse':'agents','/intelligence/agents/yield':'agents','/intelligence/agents/sentinel':'agents','/explore/artwork/test':'museum'};
+ for(const [path,id] of Object.entries(secondary))assert.equal(resolve(path).id,id,path);
+ assert.equal(resolve('/'),undefined);assert.equal(resolve('/unknown'),undefined);
+ assert(shell.includes("typeof window!=='undefined'"));assert(shell.includes('!framed&&spatial'));
+ assert(spatial.includes("get('view')==='page'"));assert(spatial.includes("prefers-reduced-motion"));
+ assert(spatial.includes("event.origin!==window.location.origin"));assert(spatial.includes("event.source!==frame.current?.contentWindow"));
+ assert(spatial.includes("modules.find(item=>item.id===event.data.id)"));assert(spatial.includes("{children}"));
+ assert(engine.includes("if(!openNativeService(inside.b))moduleHost.open(target)"));assert(engine.includes("window.parent.postMessage({type:'xa:open-spatial-service',id:b.id},window.location.origin)"));
 });
