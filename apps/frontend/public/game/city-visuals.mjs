@@ -1,0 +1,34 @@
+// Deterministic procedural visual layer: flat normals, surface grain and district lighting.
+export function faceNormals(positions){
+ const normals=new Float32Array(positions.length);
+ for(let i=0;i<positions.length;i+=9){
+  const ax=positions[i+3]-positions[i],ay=positions[i+4]-positions[i+1],az=positions[i+5]-positions[i+2];
+  const bx=positions[i+6]-positions[i],by=positions[i+7]-positions[i+1],bz=positions[i+8]-positions[i+2];
+  let x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx;const l=Math.hypot(x,y,z);
+  if(l>1e-8){x/=l;y/=l;z/=l}else{x=0;y=1;z=0}
+  for(let j=0;j<9;j+=3){normals[i+j]=x;normals[i+j+1]=y;normals[i+j+2]=z}
+ }
+ return normals;
+}
+const moods={explore:[1,.88,.72],create:[.85,.94,1],intelligence:[.68,.88,1],finance:[1,.92,.72],workspace:[.88,1,.87]};
+export function districtLight(group){return moods[group]||[1,.96,.93]}
+export function walkPose(seconds,moving,phase=0){
+ const t=seconds*8+phase;
+ return {stride:moving?Math.sin(t)*.18:0,bob:moving?Math.abs(Math.cos(t))*.045:Math.sin(seconds*2+phase)*.012};
+}
+export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;uniform mat4 v;uniform mat4 proj;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying float fog;void main(){vec4 q=v*vec4(p,1.);gl_Position=proj*q;color=c;worldPos=p;normal=n;fog=clamp((-q.z-42.)/205.,0.,.78);}`;
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;void main(){
+ vec3 n=normalize(normal);if(!gl_FrontFacing)n=-n;
+ vec3 key=normalize(vec3(.42,.88,.34));vec3 viewDir=normalize(eyePos-worldPos);
+ float ndl=max(0.,dot(n,key));float fill=max(0.,dot(n,normalize(vec3(-.72,.35,-.3))));
+ vec3 q=floor(worldPos*24.);float grain=fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);
+ float stripe=.94+.06*sin(worldPos.y*33.+worldPos.x*3.);
+ float finish=mix(.92+grain*.16,stripe,.35);
+ float sheen=pow(max(0.,dot(n,normalize(key+viewDir))),22.)*.13;
+ float rim=pow(1.-max(0.,dot(n,viewDir)),3.)*.06;
+ vec3 lit=color*finish*(.35+.56*ndl+.16*fill)*(.42+.58*daylight)*mood;
+ lit+=vec3(sheen+rim)*(.4+.6*daylight);
+ float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
+ lit+=color*max(0.,vivid-.45)*(.10+.2*(1.-daylight));
+ gl_FragColor=vec4(mix(lit,sky,fog*(1.-interior*.8)),1.);
+}`;
