@@ -1,5 +1,12 @@
 # Changelog — xArtists
 
+## [0.142.0](https://github.com/Neltud/xArtists/compare/v0.141.0...v0.142.0) (2026-12-04)
+
+
+### Features
+
+* **game:** Culture City — living 3D world, 45 interiors and gallery studio ([#708](https://github.com/Neltud/xArtists/issues/708)) ([93da9ac](https://github.com/Neltud/xArtists/commit/93da9ac992395ffdf515829c511cc225c371e610))
+
 ## [0.141.0](https://github.com/Neltud/xArtists/compare/v0.140.0...v0.141.0) (2026-12-04)
 
 
