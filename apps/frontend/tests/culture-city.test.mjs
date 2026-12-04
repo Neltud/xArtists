@@ -244,3 +244,17 @@ test('each building has a bounded paintable facade, local tag persistence and re
 test('ambient traffic remains on clear road loops, separate from player vehicles',()=>{
  for(let t=0;t<=130;t+=.25){const cars=trafficAt(t);assert.equal(cars.length,12);for(const car of cars){assert(!blocked(car.x,car.z,1.9));assert(Number.isFinite(car.heading))}}
 });
+
+import {STEP,advanceClock,approachVelocity,approachAngle,renderSize,nextScale} from '../public/game/city-performance.mjs';
+test('fixed simulation time is consistent across refresh rates and bounds stalled frames',()=>{
+ for(const hz of [30,60,90,120,144]){let last=1000,carry=0,steps=0;for(let i=1;i<=hz*10;i++){const now=1000+i*1000/hz,t=advanceClock(last,now,carry);last=now;carry=t.carry;steps+=t.steps;}assert.equal(steps,1200,hz+' Hz');}
+ assert.equal(advanceClock(1000,100000,0).steps,12);
+ assert.equal(advanceClock(2000,1000,0).steps,0);
+ assert(Math.abs(approachVelocity(0,6.5,16,1)-6.5)<.001);
+ assert(Math.abs(approachAngle(Math.PI-.01,-Math.PI+.01,16,1)-(Math.PI+.01))<.001);
+});
+test('adaptive render sizes respect aspect ratio and bounded pixel budget',()=>{
+ for(const [w,h] of [[1440,900],[390,292],[3840,2160],[640,480]])for(const dpr of [1,2,3])for(const scale of [.55,.65,1]){const r=renderSize(w,h,dpr,scale);assert(r.width<=1920&&r.height<=1200);assert(Math.abs(r.width/r.height-w/h)<.01);}
+ assert.equal(nextScale(1,30,'auto'),.9);assert.equal(nextScale(.6,10,'quality'),1);assert.equal(nextScale(1,10,'performance'),.65);
+ const out=new Float32Array(20).fill(42);assert.equal(faceNormals([0,0,0,1,0,0,0,1,0],out),out);assert.deepEqual([...out.slice(0,9)],[0,0,1,0,0,1,0,0,1]);assert.equal(out[9],42);
+});
