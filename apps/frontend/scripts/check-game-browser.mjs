@@ -50,6 +50,31 @@ try{
   await wait(page,'#district',b.name)
   console.log('PASS projected terminal:',id)
  }
+ // All physical addresses must load the actual game and show their corresponding screen.
+ for(const b of buildings){
+  await page.goto(origin+'/game/?place='+b.id,{waitUntil:'domcontentloaded'})
+  await wait(page,'#renderStatus','Ville 3D locale')
+  await wait(page,'#district',b.name)
+  await wait(page,'#screenName',b.name)
+ }
+ // Save, reload and erase an actual local mural using only in-game controls.
+ await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#leaveBuilding').click()
+ await page.locator('#enter').click()
+ await page.locator('#artEditor').waitFor({state:'visible'})
+ await page.locator('#tagText').fill('ART 2056')
+ await page.locator('#tagColor').selectOption('cyan')
+ await page.locator('#tagSave').click()
+ await wait(page,'#tagFeedback','Fresque enregistrée')
+ await page.reload({waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#enter').click()
+ assert.equal(await page.locator('#tagText').inputValue(),'ART 2056')
+ await page.locator('#tagErase').click()
+ await wait(page,'#tagFeedback','Mur effacé')
+ await page.locator('#closePortal').click()
+ console.log('PASS all 45 rooms and mural persistence')
  await page.goto(origin+'/create/studio/',{waitUntil:'domcontentloaded'})
  const city=page.frameLocator('.xa-spatial-frame')
  await wait(city,'#renderStatus','Ville 3D locale')
