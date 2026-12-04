@@ -32,3 +32,12 @@ export const fragmentSource=`precision mediump float;varying vec3 color;varying 
  lit+=color*max(0.,vivid-.45)*(.10+.2*(1.-daylight));
  gl_FragColor=vec4(mix(lit,sky,fog*(1.-interior*.8)),1.);
 }`;
+
+const interiors={
+ explore:{floor:[.47,.43,.38],wall:[.35,.32,.31],trim:[.88,.75,.53],light:[.97,.88,.71],style:'gallery'},
+ create:{floor:[.25,.27,.31],wall:[.22,.25,.30],trim:[.56,.64,.76],light:[.74,.90,1],style:'workshop'},
+ intelligence:{floor:[.15,.20,.27],wall:[.13,.19,.28],trim:[.38,.56,.73],light:[.38,.82,1],style:'lab'},
+ finance:{floor:[.26,.24,.25],wall:[.24,.23,.27],trim:[.76,.64,.41],light:[.96,.79,.51],style:'stone'},
+ workspace:{floor:[.44,.36,.29],wall:[.32,.29,.26],trim:[.63,.65,.56],light:[.88,.95,.77],style:'civic'}
+};
+export function roomFinish(group){return interiors[group]||interiors.workspace}
