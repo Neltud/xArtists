@@ -315,6 +315,7 @@ export default function MuseumPage() {
     <div className="xa-museum-page xa-v3-immersive space-y-5">
       <header className="xa-art-world-title">
         <div><p>xArtists / Art World</p><h1>{xaRender(museum?.name || 'Musée')}</h1></div>
+        <a href="/art-hunter/index.html" className="xa-button">{fr ? "Jouer à ART HUNTER 2056" : "Play ART HUNTER 2056"}</a>
         <Link to="/create/gallery" className="xa-button secondary">{fr?'Créer mon exposition':'Create exhibition'}</Link>
       </header>
       {mode==='explore'&&<section aria-label={fr?'Visite 3D':'3D visit'} className="xa-art-world-stage">
