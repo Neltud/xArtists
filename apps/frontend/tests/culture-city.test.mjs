@@ -72,3 +72,25 @@ test('day/night and simulated pedestrians remain bounded',()=>{
 test('every city HUD binding exists in published HTML',()=>{
  const html=read('../public/game/index.html'),engine=read('../public/game/city.mjs');for(const m of engine.matchAll(/\$\('([^']+)'\)/g))assert(html.includes('id="'+m[1]+'"'),m[1]);
 });
+
+test('all 45 registered modules have unique authored 3D programs and a clear central aisle',()=>{
+ assert.deepEqual(Object.keys(life.placePrograms).sort(),modules.map(m=>m.id).sort());
+ const signatures=new Set(),desks=new Set(),kinds=new Set();
+ for(const b of buildings){
+  const room=life.interiorFor(b),program=life.placePrograms[b.id];
+  assert.equal(room.role,program.role);assert.equal(room.desk,program.desk);
+  assert.equal(room.objects.length,3);assert.equal(new Set(room.objects.map(o=>o.kind)).size,3);
+  for(const o of room.objects){kinds.add(o.kind);assert(Math.abs(o.x)+o.w/2<room.width/2);assert(Math.abs(o.z)+o.d/2<room.depth/2)}
+  for(let z=room.terminal.z;z<=room.entry.z;z+=.2)assert(!life.insideBlocked(room,0,z),b.id+' central aisle');
+  signatures.add(JSON.stringify([room.width,room.depth,room.height,room.objects]));
+  desks.add(room.desk);
+ }
+ assert.equal(signatures.size,45);assert.equal(desks.size,45);assert.equal(kinds.size,20);
+});
+test('each module page has a 3D entrance and the game retains direct service access',()=>{
+ const shell=read('../src/experience/Shell.tsx'),engine=read('../public/game/city.mjs');
+ assert(shell.includes("'/game/?place='+encodeURIComponent(findModule(pathname)!.id)"));
+ assert(engine.includes("new URLSearchParams(location.search).get('place')"));
+ assert(engine.includes("history.replaceState(null,'',b?placeUrl(b):'/game/')"));
+ assert(engine.includes("direct.href=b.path+'/'"));
+});
