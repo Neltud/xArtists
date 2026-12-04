@@ -8,10 +8,10 @@ import './spatial-module.css'
 /** One shared city, one native service instance: no duplicate wallet/provider tree. */
 export default function SpatialModule({module:m,children}:{module:Module,children:ReactNode}){
  const c=useCopy(),{lang}=useI18n(),fr=lang==='fr',navigate=useNavigate(),{search,hash,pathname}=useLocation()
- const view=new URLSearchParams(search).get('view'),classic=view==='page'
+ const params=new URLSearchParams(search),world=params.get('world'),classic=world==='page'||params.get('view')==='page'
  const [enabled,setEnabled]=useState(false),[compact,setCompact]=useState(false),[serviceOpen,setServiceOpen]=useState(false),frame=useRef<HTMLIFrameElement>(null),service=useRef<HTMLDivElement>(null)
  useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)'),mobile=window.matchMedia('(max-width: 700px)');const sync=()=>{setCompact(mobile.matches);setEnabled(!media.matches&&!mobile.matches)};sync();media.addEventListener('change',sync);mobile.addEventListener('change',sync);return()=>{media.removeEventListener('change',sync);mobile.removeEventListener('change',sync)}},[])
- const show=!classic&&(enabled||view==='3d')
+ const show=!classic&&(enabled||world==='3d')
  const toggleService=(open:boolean)=>{setServiceOpen(open);frame.current?.contentWindow?.postMessage({type:'xa:spatial-pause',paused:open},window.location.origin)}
  useEffect(()=>{setServiceOpen(false);frame.current?.contentWindow?.postMessage({type:'xa:spatial-pause',paused:false},window.location.origin)},[pathname])
  useEffect(()=>{if(!show)setServiceOpen(false)},[show])
@@ -27,7 +27,7 @@ export default function SpatialModule({module:m,children}:{module:Module,childre
   }
   window.addEventListener('message',receive);return()=>window.removeEventListener('message',receive)
  },[m.id,navigate,show])
- const setMode=(page:boolean)=>{const p=new URLSearchParams(search);if(page)p.set('view','page');else{p.set('view','3d');setEnabled(true)}navigate({pathname,search:p.toString()?'?'+p.toString():'',hash},{replace:true,preventScrollReset:true})}
+ const setMode=(page:boolean)=>{const p=new URLSearchParams(search);if(page)p.set('world','page');else{if(p.get('view')==='page')p.delete('view');p.set('world','3d');setEnabled(true)}navigate({pathname,search:p.toString()?'?'+p.toString():'',hash},{replace:true,preventScrollReset:true})}
  return <div className={"xa-spatial-module"+(compact&&!show?" xa-spatial-compact":"")}>
   <section className="xa-spatial-place" aria-label="ART HUNTER">
    <div className="xa-spatial-top"><div><small>ART HUNTER / CULTURE CITY</small><h2>{c(m.label)}</h2><p>{fr?'Ton lieu dans la ville. Approche du terminal pour utiliser le service réel.':'Your place in the city. Approach the terminal to use the real service.'}</p></div><div className="xa-spatial-actions"><button type="button" onClick={()=>setMode(show)}>{show?(fr?'Mode classique':'Classic view'):(fr?'Activer la 3D':'Enable 3D')}</button><a href={'/game/?place='+encodeURIComponent(m.id)}>{fr?'Ville plein écran':'Full-screen city'}</a></div></div>
