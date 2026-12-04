@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-03T01:39:32.084Z",
+  "updatedAt": "2026-12-04T03:55:26.258Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1796356525632",
+      "timestamp": "03:55",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.09 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1796344639000",
+      "timestamp": "00:37",
+      "source": "CoinTelegraph",
+      "title": "Trump signs law making data centers pay their own grid costs",
+      "link": "https://cointelegraph.com/news/trump-signs-law-making-data-centers-pay-their-own-grid-costs?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1796336833000",
+      "timestamp": "22:27",
+      "source": "CoinTelegraph",
+      "title": "Metaplanet expands to US and plunges 15%, Nvidia’s Chinese chips: Asia Express",
+      "link": "https://cointelegraph.com/magazine/metaplanet-expands-to-us-and-plunges-15-nvidias-chinese-chips-asia-express?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1796336485000",
+      "timestamp": "22:21",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1796335802000",
+      "timestamp": "22:10",
+      "source": "CoinTelegraph",
+      "title": "Upbit parent co-founder tenders resignation over regulatory hurdles",
+      "link": "https://cointelegraph.com/news/upbit-parent-cofounder-tenders-resignation-regulatory-hurdles?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1796335104000",
+      "timestamp": "21:58",
+      "source": "CoinTelegraph",
+      "title": "STRK jumps over 40% as Starknet unveils quantum-resistant L1 plans, adds Nikita Bier",
+      "link": "https://cointelegraph.com/news/strk-jumps-starknet-quantum-resistant-l1-nikita-bier?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1796332159000",
+      "timestamp": "21:09",
+      "source": "CoinTelegraph",
+      "title": "Coinbase declares ‘Code Red’ as quantum fears could reshape crypto investing",
+      "link": "https://cointelegraph.com/news/coinbase-declares-code-red-speed-up-quantum-security-upgrades?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1796334147000",
+      "timestamp": "21:42",
+      "source": "CoinDesk",
+      "title": "Bitcoin Core developers promise quantum fix proposals by end of January 2027",
+      "link": "https://www.coindesk.com/markets/2026/12/03/bitcoin-core-developers-promise-quantum-fix-proposals-by-end-january-2027"
+    },
+    {
+      "id": "rss-CoinDesk-1-1796322457000",
+      "timestamp": "18:27",
+      "source": "CoinDesk",
+      "title": "CFTC proposes new protections for retail investors as it embraces prediction markets",
+      "link": "https://www.coindesk.com/policy/2026/12/03/cftc-proposes-new-protections-for-retail-investors-as-it-embraces-prediction-markets"
+    },
+    {
+      "id": "rss-CoinDesk-2-1796317418000",
+      "timestamp": "17:03",
+      "source": "CoinDesk",
+      "title": "Bitcoin slid on a cryptography warning that never said which systems were at risk",
+      "link": "https://www.coindesk.com/business/2026/12/03/bitcoin-slid-on-a-cryptography-warning-that-never-said-which-systems-were-at-risk"
+    },
+    {
+      "id": "rss-CoinDesk-3-1796313600000",
+      "timestamp": "16:00",
+      "source": "CoinDesk",
+      "title": "Crypto for Advisors: Crypto markets priced Anthropic before Wall Street did",
+      "link": "https://www.coindesk.com/coindesk-indices/2026/12/03/crypto-for-advisors-crypto-markets-priced-anthropic-before-wall-street-did"
+    },
     {
       "id": "egld-1796261971419",
       "timestamp": "01:39",
@@ -16,13 +93,6 @@
       "source": "CoinTelegraph",
       "title": "ApeCoin drops 18% after exploiter turns 1 APE into $9.9M",
       "link": "https://cointelegraph.com/news/apecoin-drops-18-after-exploiter-turns-1-ape-into-99m?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1796249934000",
-      "timestamp": "22:18",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-2-1796249088000",
@@ -128,76 +198,6 @@
       "source": "CoinDesk",
       "title": "U.S. Senate committee signs off on Trump's SEC picks on way to final confirmation",
       "link": "https://www.coindesk.com/policy/2026/12/01/u-s-senate-committee-signs-off-on-trump-s-sec-picks-on-way-to-final-confirmation"
-    },
-    {
-      "id": "rss-CoinDesk-1-1796143853000",
-      "timestamp": "16:50",
-      "source": "CoinDesk",
-      "title": "WLFI surges as Trump-backed World Liberty Financial cuts ties with Dolomite lending pool",
-      "link": "https://www.coindesk.com/business/2026/12/01/wlfi-surges-as-trump-backed-world-liberty-financial-cuts-ties-with-dolomite-lending-pool"
-    },
-    {
-      "id": "rss-CoinDesk-2-1796141879000",
-      "timestamp": "16:17",
-      "source": "CoinDesk",
-      "title": "Binance executive handled funds linked to drug traffickers after $4.3 billion U.S. settlement: Report",
-      "link": "https://www.coindesk.com/policy/2026/12/01/binance-executive-handled-funds-linked-to-drug-traffickers-after-usd4-3-billion-u-s-settlement"
-    },
-    {
-      "id": "rss-CoinDesk-3-1796139483000",
-      "timestamp": "15:38",
-      "source": "CoinDesk",
-      "title": "Nvidia’s Huang pushes back on China spy concerns ahead of closed-door Congress meeting",
-      "link": "https://www.coindesk.com/policy/2026/12/01/nvidia-s-huang-pushes-back-on-china-spy-concerns-ahead-of-closed-door-congress-meeting"
-    },
-    {
-      "id": "egld-1796103134713",
-      "timestamp": "05:32",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.31 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1796099435000",
-      "timestamp": "04:30",
-      "source": "CoinTelegraph",
-      "title": "Crypto exchanges hold $13.9B in Bitcoin outside of cold storage: CryptoQuant",
-      "link": "https://cointelegraph.com/news/crypto-exchanges-hold-139b-in-bitcoin-outside-of-cold-storage?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1796085447000",
-      "timestamp": "00:37",
-      "source": "CoinTelegraph",
-      "title": "Anthropic tests 14-day ‘speed limit’ on AI models building successors",
-      "link": "https://cointelegraph.com/news/anthropic-tests-14-day-speed-limit-on-ai-models-building-successors?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1796082845000",
-      "timestamp": "23:54",
-      "source": "CoinTelegraph",
-      "title": "Cosmos Hub eyes restart after 12-hour emergency shutdown",
-      "link": "https://cointelegraph.com/news/cosmos-hub-validators-halt-blockchain-to-patch-security-flaw?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796078555000",
-      "timestamp": "22:42",
-      "source": "CoinTelegraph",
-      "title": "USD1 recovered its peg, but can Gate’s customers get their tokens back on time?",
-      "link": "https://cointelegraph.com/news/usd1-recovered-peg-can-gates-customers-get-tokens-back-time?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796078263000",
-      "timestamp": "22:37",
-      "source": "CoinTelegraph",
-      "title": "Mercado Bitcoin restores more trading services after $49M hack",
-      "link": "https://cointelegraph.com/news/mercado-bitcoin-restores-trading-services-49m-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796076984000",
-      "timestamp": "22:16",
-      "source": "CoinTelegraph",
-      "title": "Galaxy-led investors buy $103M in SKY tokens to ease liquidity crunch",
-      "link": "https://cointelegraph.com/news/galaxy-leads-103m-sky-token-deal-to-repay-sky-co-founders-debt?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
