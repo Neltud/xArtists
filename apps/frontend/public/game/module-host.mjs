@@ -4,12 +4,13 @@ export function moduleTarget(buildings,id){
  if(!b||!/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(b.path))return null;
  return {id:b.id,title:b.name,classic:b.path+'/',immersive:b.path+'/?view=immersive'};
 }
-export function createModuleHost({dialog,frame,title,status,classic,close,onPause,onResume}){
- let active=null;
- const finish=()=>{frame.removeAttribute('src');active=null;status.textContent='';onResume()};
+export function createModuleHost({dialog,frame,title,status,classic,close,onPause,onResume,eventTarget=globalThis,origin=globalThis.location?.origin}){
+ let active=null,ready=false;
+ const finish=()=>{frame.removeAttribute('src');active=null;ready=false;status.textContent='';onResume()};
  close.addEventListener('click',()=>dialog.close());
  dialog.addEventListener('close',finish);
- frame.addEventListener('load',()=>{if(active)status.textContent='Interface chargée dans le terminal. Pour une signature ou une navigation externe, utilise la page complète si nécessaire.'});
+ frame.addEventListener('load',()=>{if(active&&!ready)status.textContent='Page reçue. Si le module ne s’affiche pas, utilise la page complète.'});
+ eventTarget.addEventListener?.('message',event=>{if(!active||event.origin!==origin||event.source!==frame.contentWindow||event.data?.type!=='xa:immersive-ready'||event.data?.id!==active.id)return;ready=true;status.textContent='Module xArtists prêt. Pour une signature ou une navigation externe, utilise la page complète si nécessaire.'});
  return {get active(){return active!==null},open(target){
   if(!target||active)return false;
   active=target;onPause();title.textContent=target.title;classic.href=target.classic;
