@@ -13,7 +13,7 @@ export default function SpatialModule({module:m,children}:{module:Module,childre
  useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const sync=()=>setEnabled(!media.matches);sync();media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync)},[])
  const show=enabled&&!classic
  const toggleService=(open:boolean)=>{setServiceOpen(open);frame.current?.contentWindow?.postMessage({type:'xa:spatial-pause',paused:open},window.location.origin)}
- useEffect(()=>{setServiceOpen(false)},[pathname])
+ useEffect(()=>{setServiceOpen(false);frame.current?.contentWindow?.postMessage({type:'xa:spatial-pause',paused:false},window.location.origin)},[pathname])
  useEffect(()=>{if(!show)setServiceOpen(false)},[show])
  useEffect(()=>{if(serviceOpen)service.current?.focus({preventScroll:true})},[serviceOpen])
  useEffect(()=>{
@@ -31,7 +31,7 @@ export default function SpatialModule({module:m,children}:{module:Module,childre
  return <div className="xa-spatial-module">
   <section className="xa-spatial-place" aria-label="ART HUNTER">
    <div className="xa-spatial-top"><div><small>ART HUNTER / CULTURE CITY</small><h2>{c(m.label)}</h2><p>{fr?'Ton lieu dans la ville. Approche du terminal pour utiliser le service réel.':'Your place in the city. Approach the terminal to use the real service.'}</p></div><div className="xa-spatial-actions"><button type="button" onClick={()=>setMode(show)}>{show?(fr?'Mode classique':'Classic view'):(fr?'Activer la 3D':'Enable 3D')}</button><a href={'/game/?place='+encodeURIComponent(m.id)}>{fr?'Ville plein écran':'Full-screen city'}</a></div></div>
-   {show&&<iframe key={m.id} ref={frame} className="xa-spatial-frame" title={'ART HUNTER — '+c(m.label)} src={'/game/?place='+encodeURIComponent(m.id)+'&embed=page'} loading="lazy" referrerPolicy="same-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"/>}
+   {show&&<iframe key={m.id} ref={frame} className="xa-spatial-frame" title={'ART HUNTER — '+c(m.label)} src={'/game/?place='+encodeURIComponent(m.id)+'&embed=page'} loading="lazy" onLoad={()=>{if(serviceOpen)frame.current?.contentWindow?.postMessage({type:'xa:spatial-pause',paused:true},window.location.origin)}} referrerPolicy="same-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"/>}
    <button type="button" className="xa-spatial-service-link" onClick={()=>{if(show)toggleService(true);else{service.current?.focus({preventScroll:true});service.current?.scrollIntoView({block:'start',behavior:'instant'})}}}>{fr?'Accéder au service réel ↓':'Open real service ↓'}</button>
   </section>
   <div ref={service} className={show&&serviceOpen?"xa-spatial-service xa-spatial-service-open":"xa-spatial-service"} tabIndex={-1}>{show&&serviceOpen&&<div className="xa-spatial-service-bar"><strong>ART HUNTER / {c(m.label)}</strong><button type="button" onClick={()=>{toggleService(false);frame.current?.focus()}}>{fr?'Retour au lieu':'Return to place'}</button></div>}{children}</div>
