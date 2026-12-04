@@ -18,19 +18,21 @@ function refreshRoute(force=false){
  }
 }
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(progress))}catch{}}
+function placeUrl(b){return '/game/?place='+encodeURIComponent(b.id)}
+function syncPlace(b){history.replaceState(null,'',b?placeUrl(b):'/game/')}
 function enterInterior(b){
  if(inside)return;
  inside={b,room:interiorFor(b),returnPos:{...player},yaw,overview};
  driving=false;car.speed=0;saveCheckpoint();Object.assign(player,inside.room.entry);yaw=.01;overview=false;
  visit(progress,b.id,ids);save();
  if(gl&&program)interiorBuffer=upload(interiorGeometry(inside.room,b),gl.STATIC_DRAW);
- $('portal').close();$('overview').disabled=true;$('vehicle').disabled=true;$('leaveBuilding').hidden=false;
+ if($('portal').open)$('portal').close();syncPlace(b);$('overview').disabled=true;$('vehicle').disabled=true;$('leaveBuilding').hidden=false;
  clear();updateHud();
 }
 function leaveInterior(){
  if(!inside)return;Object.assign(player,inside.returnPos);yaw=inside.yaw;overview=inside.overview;
  if(gl&&interiorBuffer){gl.deleteBuffer(interiorBuffer.p);gl.deleteBuffer(interiorBuffer.c)}
- inside=null;interiorBuffer=null;activeQuest=null;refreshRoute(true);saveCheckpoint();$('overview').disabled=false;$('vehicle').disabled=false;$('leaveBuilding').hidden=true;clear();updateHud();
+ inside=null;interiorBuffer=null;activeQuest=null;syncPlace(null);refreshRoute(true);saveCheckpoint();$('overview').disabled=false;$('vehicle').disabled=false;$('leaveBuilding').hidden=true;clear();updateHud();
 }
 
 const dir={arrowup:[0,-1],z:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],q:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
@@ -49,11 +51,33 @@ function interiorGeometry(room,b){
  for(let x=-5;x<=5;x+=2.5){m.box(x,.01,0,.025,.02,room.depth,[.36,.32,.43]);m.box(x,room.height-.4,-room.depth/2+.18,.18,.18,.18,light)}
  for(let z=-6;z<=6;z+=2)m.box(0,.01,z,room.width,.02,.025,[.36,.32,.43]);
  for(const [i,o] of room.objects.entries()){
-  m.box(o.x,0,o.z,o.w,o.h,o.d,mul(c,.7+i*.1));m.box(o.x,o.h,o.z,o.w*.8,.08,o.d*.8,light);
-  if(b.group==='explore')m.prism(o.x,o.h+.08,o.z,.45,1.1,light,5,.1);
-  else if(b.group==='intelligence')m.box(o.x,o.h+.1,o.z,o.w*.8,.8,.12,[.15,.85,.85]);
-  else if(b.group==='create')m.prism(o.x,o.h+.08,o.z,.5,.75,light,6,.5);
- }
+   const {x,z,w,h,d,kind}=o,base=mul(c,.7+i*.1),dark=[.13,.14,.19],glass=[.28,.75,.83],ivory=[.86,.82,.73];
+   const box=(y,W,H,D,col,dx=0,dz=0)=>m.box(x+dx,y,z+dz,W,H,D,col);
+   if(['archive','rack','vault'].includes(kind)){
+    box(0,w,h,d,dark);for(let y=.32;y<h-.15;y+=.4){box(y,w*.88,.12,d*.92,base);box(y+.12,w*.13,.13,.06,light,-w*.31,d*.51)}
+    if(kind==='vault'){box(.25,w*.8,h*.78,.12,base,0,d*.51);m.prism(x,h*.55,z+d*.6,.24,.14,ivory,8)}
+   }else if(['screen','panel','display','easel'].includes(kind)){
+    box(0,w*.7,.16,d*.9,dark);box(.16,.18,h-.16,.18,base,-w*.32);box(.16,.18,h-.16,.18,base,w*.32);
+    box(h*.34,w,h*.66,.14,base);box(h*.39,w*.89,h*.55,.08,kind==='panel'||kind==='easel'?ivory:glass,0,.1);
+    for(let k=0;k<4;k++)box(h*.47+k*h*.105,w*(.25+k*.09),.045,.04,kind==='easel'?base:dark,-w*.12,.16);
+   }else if(['globe','sculpture','model','scanner','press'].includes(kind)){
+    box(0,w,h,d,base);box(h,w*.88,.08,d*.88,ivory);
+    if(kind==='globe'){m.prism(x,h+.08,z,.54,.48,glass,16,.68);m.prism(x,h+.56,z,.68,.48,glass,16,.15)}
+    else if(kind==='sculpture'){m.prism(x,h+.08,z,.46,1.3,light,5,.08)}
+    else if(kind==='model'){for(let k=-1;k<=1;k++)box(h+.08,w*.2,.36+Math.abs(k)*.22,d*.42,light,k*w*.27)}
+    else if(kind==='scanner'){box(h+.08,.16,.9,d*.7,dark,-w*.36);box(h+.08,.16,.9,d*.7,dark,w*.36);box(h+.9,w*.85,.14,d*.7,glass)}
+    else {box(h+.08,w*.85,.45,d*.8,dark);box(h+.2,w*.68,.14,.07,glass,0,d*.42)}
+   }else if(['bench','lounge'].includes(kind)){
+    box(0,w,h*.38,d*.83,dark);box(h*.38,w,h*.62,d*.78,base);box(h,w,.54,.18,light,0,-d*.37);
+   }else if(kind==='vitrine'){
+    box(0,w,h,d,base);box(h,w*.94,.08,d*.94,ivory);m.prism(x,h+.08,z,.34,.62,light,7,.14);for(const dx of [-w*.44,w*.44])box(h,.07,.8,d*.9,glass,dx);box(h+.8,w*.94,.055,d*.94,glass);
+   }else{
+    box(0,w*.88,h*.86,d*.85,base);box(h*.86,w,h*.14,d,ivory);
+    if(['console','desk'].includes(kind)){box(h,w*.7,.54,.13,glass,0,-d*.25);box(h+.02,w*.45,.05,.3,dark)}
+    if(kind==='stall'){box(h,.1,1.2,.1,dark,-w*.4);box(h,.1,1.2,.1,dark,w*.4);box(h+1.2,w,.14,d,light)}
+    if(kind==='podium')box(h,w*.82,.16,d*.8,light);
+   }
+  }
  m.box(0,.02,room.terminal.z,2.4,.05,2.4,light);
  m.box(0,.02,room.entry.z,2.6,.05,1.4,[.85,.9,.98]);
  for(const x of [-4,0,4])m.box(x,2,-room.depth/2+.13,2.3,1.45,.1,light);
@@ -134,7 +158,7 @@ if(!driving)person(m,player.x,player.z,[.82,.64,.98]);
  const co=Math.cos(car.heading),si=Math.sin(car.heading);
  for(let i=start;i<m.p.length;i+=3){const x=m.p[i],z=m.p[i+2];m.p[i]=car.x+x*co-z*si;m.p[i+2]=car.z+x*si+z*co}
  if(target)m.prism(target.door.x,.25,target.door.z,.55,2.8,[.86,1,.48],5,.05);return m}
-function render(){if(!gl||!program)return;const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=cityLight(elapsed),d=inside?1:lighting.day,sky=inside?[.08,.06,.12]:[.06+.27*d,.045+.26*d,.14+.23*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(gl.getUniformLocation(program,'daylight'),d);gl.uniform3fv(gl.getUniformLocation(program,'sky'),sky);const distance=inside?17:overview?255:24;const center=inside?[0,1.2,0]:overview?[0,0,0]:[player.x,2,player.z];const angle=inside?Math.max(-.75,Math.min(.75,yaw)):yaw;const eye=[center[0]+Math.sin(angle)*distance,center[1]+distance*(inside?.74:overview?.88:.51),center[2]+Math.cos(angle)*distance];const v=camera(eye,center),p=perspective(w/h);gl.uniformMatrix4fv(gl.getUniformLocation(program,'v'),false,v);gl.uniformMatrix4fv(gl.getUniformLocation(program,'proj'),false,p);drawMesh(inside&&interiorBuffer?interiorBuffer:world);update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);lc.clearRect(0,0,w,h);
+function render(){if(!gl||!program)return;const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=cityLight(elapsed),d=inside?1:lighting.day,sky=inside?[.08,.06,.12]:[.06+.27*d,.045+.26*d,.14+.23*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(gl.getUniformLocation(program,'daylight'),d);gl.uniform3fv(gl.getUniformLocation(program,'sky'),sky);const distance=inside?Math.max(17,inside.room.depth*1.12):overview?255:24;const center=inside?[0,1.2,0]:overview?[0,0,0]:[player.x,2,player.z];const angle=inside?Math.max(-.75,Math.min(.75,yaw)):yaw;const eye=[center[0]+Math.sin(angle)*distance,center[1]+distance*(inside?.74:overview?.88:.51),center[2]+Math.cos(angle)*distance];const v=camera(eye,center),p=perspective(w/h);gl.uniformMatrix4fv(gl.getUniformLocation(program,'v'),false,v);gl.uniformMatrix4fv(gl.getUniformLocation(program,'proj'),false,p);drawMesh(inside&&interiorBuffer?interiorBuffer:world);update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);lc.clearRect(0,0,w,h);
  if(!overview&&!inside){const sorted=buildings.filter(b=>Math.hypot(b.x-player.x,b.z-player.z)<38).sort((a,b)=>Math.hypot(b.x-player.x,b.z-player.z)-Math.hypot(a.x-player.x,a.z-player.z));for(const b of sorted){const q=vec(p,vec(v,[b.x,b.height+2,b.z,1]));if(q[3]<=0)continue;const x=(q[0]/q[3]*.5+.5)*w,y=(.5-q[1]/q[3]*.5)*h;if(x<20||x>w-20||y<20||y>h-20)continue;lc.font='600 13px system-ui';const text=b.name,tw=lc.measureText(text).width;lc.fillStyle='rgba(12,9,23,.88)';lc.fillRect(x-tw/2-6,y-13,tw+12,21);lc.fillStyle=b===target?'#e1ff9d':'#fff';lc.textAlign='center';lc.fillText(text,x,y+2)}}
 }
 const mx=x=>(x-bounds.minX)/(bounds.maxX-bounds.minX)*map.width,mz=z=>(z-bounds.minZ)/(bounds.maxZ-bounds.minZ)*map.height;
@@ -145,7 +169,7 @@ function updateHud(){const hour=Math.floor(cityLight(elapsed).hour);$('clock').t
  const n=nearest(player),d=districtAt(player.x);$('district').textContent=d.name;$('mode').textContent=driving?'Véhicule · '+Math.round(Math.abs(car.speed)*3.6)+' km/h':'À pied';$('near').textContent=n?'E · Entrer : '+n.building.name:'Approche une entrée lumineuse';$('enter').disabled=!n||(driving&&Math.abs(car.speed)>1);$('waypoint').textContent=target?target.name+' · '+(route.length>1?'trajet ~'+Math.round(routeLength(route))+' m':'repère · '+Math.round(Math.hypot(player.x-target.door.x,player.z-target.door.z))+' m à vol d’oiseau'):'Aucune destination';}
 function open(b){
  opened=b;clear();$('buildingName').textContent=b.name;$('buildingArea').textContent=inside?inside.room.role:districts.find(d=>d.id===b.group).name;$('moduleLink').href=b.path+'/';
- $('visitInterior').hidden=!!inside;$('portalText').textContent=inside?'Tu peux explorer ce lieu, parler au guide et accéder au module réel.':'Entre dans le bâtiment en 3D ou ouvre directement le module xArtists.';
+ $('visitInterior').hidden=!!inside;$('portalText').textContent=inside?inside.room.desk+' · '+inside.room.role+'. Accède au service réel sans transaction automatique.':'Entre dans le bâtiment en 3D ou ouvre directement le module xArtists.';
  const q=inside?inside.room.quest:null;activeQuest=q?b.id:null;$('quest').hidden=!q;$('questAnswers').replaceChildren();$('questFeedback').textContent='';
  if(q){$('questTitle').textContent=q.title;$('questQuestion').textContent=q.question;
  if(progress.solved.includes(b.id))$('questFeedback').textContent='Mission accomplie. '+q.explanation;
@@ -172,8 +196,9 @@ canvas.addEventListener('pointerdown',e=>{drag=e.clientX;canvas.setPointerCaptur
 $('enter').onclick=enter;$('vehicle').onclick=vehicle;$('rotateLeft').onclick=()=>yaw-=.35;$('rotateRight').onclick=()=>yaw+=.35;$('overview').onclick=()=>{overview=!overview;$('overview').setAttribute('aria-pressed',String(overview))};$('reset').onclick=()=>{if(inside)leaveInterior();Object.assign(player,{x:0,z:0});Object.assign(car,{x:5,z:0,heading:Math.PI/2,speed:0});driving=false;target=null;route=[];routeId=null;yaw=.65;overview=false;$('overview').setAttribute('aria-pressed','false');clear();saveCheckpoint()};
 $('visitInterior').onclick=()=>{if(opened&&!inside)enterInterior(opened)};$('leaveBuilding').onclick=leaveInterior;
 $('closePortal').onclick=()=>$('portal').close();$('portal').addEventListener('close',()=>{opened=null;activeQuest=null;clear()});
-function directory(){const group=$('filter').value,q=$('search').value.toLowerCase().trim(),list=$('directory');list.replaceChildren();for(const b of buildings.filter(b=>(group==='all'||group===b.group)&&(!q||[b.name,b.id,b.path].some(s=>s.toLowerCase().includes(q))))){const el=document.createElement('li'),button=document.createElement('button'),link=document.createElement('a');button.type='button';button.textContent=b.name;button.onclick=()=>{target=b;refreshRoute(true);$('waypoint').textContent=b.name};link.textContent='Ouvrir';link.href=b.path+'/';link.setAttribute('aria-label','Ouvrir '+b.name);el.append(button,link);list.append(el)}$('count').textContent=list.children.length+' bâtiments affichés / '+buildings.length}
+function directory(){const group=$('filter').value,q=$('search').value.toLowerCase().trim(),list=$('directory');list.replaceChildren();for(const b of buildings.filter(b=>(group==='all'||group===b.group)&&(!q||[b.name,b.id,b.path].some(s=>s.toLowerCase().includes(q))))){const el=document.createElement('li'),button=document.createElement('button'),link=document.createElement('a');button.type='button';button.textContent=b.name;button.onclick=()=>{target=b;refreshRoute(true);$('waypoint').textContent=b.name};link.textContent='Visiter 3D';link.href=placeUrl(b);link.setAttribute('aria-label','Visiter '+b.name+' en 3D');const direct=document.createElement('a');direct.textContent='Module';direct.href=b.path+'/';direct.setAttribute('aria-label','Ouvrir '+b.name);el.append(button,link,direct);list.append(el)}$('count').textContent=list.children.length+' bâtiments affichés / '+buildings.length}
 $('search').addEventListener('input',directory);$('filter').addEventListener('change',directory);directory();
 try{init();$('renderStatus').textContent='Ville 3D locale · aucune transaction'}catch(e){gl=null;program=null;$('renderStatus').textContent='WebGL indisponible : la carte et les accès directs restent utilisables.'}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;program=null;interiorBuffer=null;$('renderStatus').textContent='Rendu interrompu : carte et accès directs disponibles.'});canvas.addEventListener('webglcontextrestored',()=>{try{init();$('renderStatus').textContent='Rendu rétabli'}catch{gl=null;program=null}});
+const requested=buildings.find(b=>b.id===new URLSearchParams(location.search).get('place'));if(requested){Object.assign(player,requested.door);enterInterior(requested)}
 window.addEventListener('pagehide',saveCheckpoint);$('moduleLink').addEventListener('click',saveCheckpoint);updateHud();requestAnimationFrame(frame);
