@@ -1,5 +1,20 @@
 # Changelog — xArtists
 
+## [0.141.0](https://github.com/Neltud/xArtists/compare/v0.140.0...v0.141.0) (2026-12-04)
+
+
+### Features
+
+* **frontend:** xArtists Editorial V3 — distinct art, studio and intelligence universes ([#705](https://github.com/Neltud/xArtists/issues/705)) ([53e9a63](https://github.com/Neltud/xArtists/commit/53e9a63ca1c8e9a334e59b9b8ce7b3c3e8721308))
+* **ux:** art-first finishing layer and real market breadth ([#703](https://github.com/Neltud/xArtists/issues/703)) ([238294d](https://github.com/Neltud/xArtists/commit/238294d29241186d0bf044873a06683b9b8b5de4))
+
+
+### Bug Fixes
+
+* **game:** open verified seller section directly in each venue ([#710](https://github.com/Neltud/xArtists/issues/710)) ([9c12d3f](https://github.com/Neltud/xArtists/commit/9c12d3f20647769c01422de23968ce7b80f141bc))
+* **public:** RWA CSS and art tours map recovery; audit all 45 modules ([#701](https://github.com/Neltud/xArtists/issues/701)) ([565070d](https://github.com/Neltud/xArtists/commit/565070da6b4cc8b8aae512a2a2246c12ac688136))
+* **xorus:** refresh real market observations and distinguish stale paper archive ([#700](https://github.com/Neltud/xArtists/issues/700)) ([2912df3](https://github.com/Neltud/xArtists/commit/2912df384e1791a3563d4350d495ed791ef2abc8))
+
 ## [0.140.0](https://github.com/Neltud/xArtists/compare/v0.139.0...v0.140.0) (2026-12-01)
 
 
