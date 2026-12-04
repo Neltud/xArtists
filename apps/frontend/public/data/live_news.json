@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-04T14:21:55.781Z",
+  "updatedAt": "2026-12-04T22:19:54.810Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1796422794251",
+      "timestamp": "22:19",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.93 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1796420913000",
+      "timestamp": "21:48",
+      "source": "CoinTelegraph",
+      "title": "FinCEN delays MEXC transfer ban by 30 days as exchange seeks resolution",
+      "link": "https://cointelegraph.com/news/fincen-delays-mexc-transfer-ban-30-days-exchange-seeks-resolution?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1796419132000",
+      "timestamp": "21:18",
+      "source": "CoinTelegraph",
+      "title": "Binance warns Chrome flaw could expose Android users’ saved passwords",
+      "link": "https://cointelegraph.com/news/binance-warns-chrome-flaw-could-expose-android-users-saved-passwords?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1796416785000",
+      "timestamp": "20:39",
+      "source": "CoinTelegraph",
+      "title": "‘Memecoins had to walk’ so tokenized RWAs could run: Solana exec",
+      "link": "https://cointelegraph.com/interview/memecoins-had-to-walk-so-tokenized-rwas-could-run-solana-exec?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1796415303000",
+      "timestamp": "20:15",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin exchange inflows reach highest level since FTX collapse",
+      "link": "https://cointelegraph.com/news/bitcoin-exchange-inflows-hit-four-year-high-investor-losses?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1796413930000",
+      "timestamp": "19:52",
+      "source": "CoinTelegraph",
+      "title": "Token Terminal to acquire Artemis’ crypto data business",
+      "link": "https://cointelegraph.com/news/token-terminal-acquire-artemis-crypto-data-business?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1796406529000",
+      "timestamp": "17:48",
+      "source": "CoinTelegraph",
+      "title": "CFTC sets out public-interest test for prediction markets",
+      "link": "https://cointelegraph.com/news/cftc-public-interest-test-prediction-markets-rules?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1796364343000",
+      "timestamp": "06:05",
+      "source": "CoinDesk",
+      "title": "Nearly 7 million bitcoin face a quantum threat. Here’s what a cryptography break could mean",
+      "link": "https://www.coindesk.com/tech/2026/12/04/could-someone-steal-your-bitcoin-without-your-keys-the-math-behind-the-nsa-warning"
+    },
+    {
+      "id": "rss-CoinDesk-1-1796360035000",
+      "timestamp": "04:53",
+      "source": "CoinDesk",
+      "title": "Ripple makes XRP Ledger's quantum defenses a 2027 priority after U.S. warning",
+      "link": "https://www.coindesk.com/tech/2026/12/04/ripple-makes-xrp-ledger-s-quantum-defenses-a-2027-priority-after-u-s-warning"
+    },
+    {
+      "id": "rss-CoinDesk-2-1796357782000",
+      "timestamp": "04:16",
+      "source": "CoinDesk",
+      "title": "Japan's Metaplanet may sell $400 million bitcoin, abandons 100,000 BTC target",
+      "link": "https://www.coindesk.com/markets/2026/12/04/japan-s-metaplanet-may-sell-usd400-million-bitcoin-abandons-100-000-btc-target"
+    },
+    {
+      "id": "rss-CoinDesk-3-1796334147000",
+      "timestamp": "21:42",
+      "source": "CoinDesk",
+      "title": "Bitcoin Core developers promise quantum fix proposals by end of January 2027",
+      "link": "https://www.coindesk.com/markets/2026/12/03/bitcoin-core-developers-promise-quantum-fix-proposals-by-end-january-2027"
+    },
     {
       "id": "egld-1796394115406",
       "timestamp": "14:21",
@@ -51,34 +128,6 @@
       "source": "CoinTelegraph",
       "title": "Hardware wallet implants may share a source, Mark Karpelès says",
       "link": "https://cointelegraph.com/news/hardware-wallet-implants-source-mark-karpeles?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1796364343000",
-      "timestamp": "06:05",
-      "source": "CoinDesk",
-      "title": "Nearly 7 million bitcoin face a quantum threat. Here’s what a cryptography break could mean",
-      "link": "https://www.coindesk.com/tech/2026/12/04/could-someone-steal-your-bitcoin-without-your-keys-the-math-behind-the-nsa-warning"
-    },
-    {
-      "id": "rss-CoinDesk-1-1796360035000",
-      "timestamp": "04:53",
-      "source": "CoinDesk",
-      "title": "Ripple makes XRP Ledger's quantum defenses a 2027 priority after U.S. warning",
-      "link": "https://www.coindesk.com/tech/2026/12/04/ripple-makes-xrp-ledger-s-quantum-defenses-a-2027-priority-after-u-s-warning"
-    },
-    {
-      "id": "rss-CoinDesk-2-1796357782000",
-      "timestamp": "04:16",
-      "source": "CoinDesk",
-      "title": "Japan's Metaplanet may sell $400 million bitcoin, abandons 100,000 BTC target",
-      "link": "https://www.coindesk.com/markets/2026/12/04/japan-s-metaplanet-may-sell-usd400-million-bitcoin-abandons-100-000-btc-target"
-    },
-    {
-      "id": "rss-CoinDesk-3-1796334147000",
-      "timestamp": "21:42",
-      "source": "CoinDesk",
-      "title": "Bitcoin Core developers promise quantum fix proposals by end of January 2027",
-      "link": "https://www.coindesk.com/markets/2026/12/03/bitcoin-core-developers-promise-quantum-fix-proposals-by-end-january-2027"
     },
     {
       "id": "egld-1796356525632",
@@ -149,55 +198,6 @@
       "source": "EGLD",
       "title": "Cotation publique · $2.17 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1796253569000",
-      "timestamp": "23:19",
-      "source": "CoinTelegraph",
-      "title": "ApeCoin drops 18% after exploiter turns 1 APE into $9.9M",
-      "link": "https://cointelegraph.com/news/apecoin-drops-18-after-exploiter-turns-1-ape-into-99m?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1796249088000",
-      "timestamp": "22:04",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin may stay in $60K–$90K range until inflation eases: CoinShares",
-      "link": "https://cointelegraph.com/news/bitcoin-may-stay-60k90k-range-until-inflation-eases-coinshares?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796247970000",
-      "timestamp": "21:46",
-      "source": "CoinTelegraph",
-      "title": "NSA urges immediate shift to quantum-resistant security after AI breakthroughs",
-      "link": "https://cointelegraph.com/news/nsa-shift-quantum-resistant-security-ai-breakthroughs?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796247220000",
-      "timestamp": "21:33",
-      "source": "CoinTelegraph",
-      "title": "Brazil probes former economy minister over alleged crypto Ponzi scheme: Report",
-      "link": "https://cointelegraph.com/news/brazil-probes-former-economy-minister-alleged-crypto-ponzi-scheme-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796242717000",
-      "timestamp": "20:18",
-      "source": "CoinTelegraph",
-      "title": "Why Coinbase took its stablecoin rewards case to the Fed",
-      "link": "https://cointelegraph.com/news/why-coinbase-stablecoin-rewards-case-fed?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1796240881000",
-      "timestamp": "19:48",
-      "source": "CoinDesk",
-      "title": "Crypto prime broker FalconX weighs capital raise ahead of potential U.S. listing",
-      "link": "https://www.coindesk.com/business/2026/12/02/crypto-prime-broker-falconx-weighs-capital-raise-ahead-of-potential-u-s-listing"
-    },
-    {
-      "id": "rss-CoinDesk-1-1796240518000",
-      "timestamp": "19:41",
-      "source": "CoinDesk",
-      "title": "California calls out Kalshi as illegal gambling operation in latest state lawsuit",
-      "link": "https://www.coindesk.com/policy/2026/12/02/california-calls-out-kalshi-as-illegal-gambling-operation-in-latest-state-lawsuit"
     }
   ]
 }
