@@ -171,7 +171,7 @@ test('eight journeys expose the next real module and finish only with solved mis
 test('native module routes and secondary pages share city locations, with classic and SSR fallback',()=>{
  const source=read('../src/experience/modules.ts'),shell=read('../src/experience/Shell.tsx'),spatial=read('../src/experience/SpatialModule.tsx'),engine=read('../public/game/city.mjs');
  const registry=[...source.matchAll(/^\s*module\('([^']+)','([^']+)',\[([^\n]*?)\],/gm)].map(m=>({id:m[1],path:m[2],aliases:[...m[3].matchAll(/'([^']+)'/g)].map(a=>a[1])}));
- const helper=source.slice(source.indexOf('const SPATIAL_HUBS:')).replace(':Record<string,string>','').replace('path:string):Module|undefined','path)');
+ const helper=source.slice(source.indexOf('const SPATIAL_HUBS:')).replace(':Record<string,string>','').replace('path:string):Module|undefined','path)').replace('export function','function');
  const normalizePublicPath=p=>p.replace(/\/+$/,'')||'/';
  const findModule=p=>registry.find(m=>m.path===normalizePublicPath(p)||m.aliases.includes(normalizePublicPath(p)));
  const resolve=new Function('modules','findModule','normalizePublicPath',helper+'\nreturn findSpatialModule')(registry,findModule,normalizePublicPath);
