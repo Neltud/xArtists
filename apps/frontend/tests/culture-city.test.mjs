@@ -160,8 +160,8 @@ test('all locations have a mission and three reachable discovery stations with l
  assert.equal(restored.inspected.length,135);assert.equal(life.xp(restored),5625);
  assert.equal(life.readProgress(JSON.stringify({visited:['studio'],solved:[]}),ids).inspected.length,0);
 });
-test('five journeys expose the next real module and finish only with solved missions',()=>{
- const ids=buildings.map(b=>b.id),p=life.freshProgress();assert.equal(life.journeys.length,5);
+test('eight journeys expose the next real module and finish only with solved missions',()=>{
+ const ids=buildings.map(b=>b.id),p=life.freshProgress();assert.equal(life.journeys.length,8);assert.deepEqual([...new Set(life.journeys.flatMap(j=>j.stops))].sort(),[...ids].sort());
  for(const j of life.journeys){assert.equal(new Set(j.stops).size,j.stops.length);assert(j.stops.every(id=>ids.includes(id)));assert.equal(life.journeyStatus(j,p).next,j.stops.find(id=>!p.solved.includes(id))||null);
   for(const id of j.stops){life.visit(p,id,ids);life.answer(p,id,life.quests[id].correct)}
   assert.deepEqual(life.journeyStatus(j,p),{done:j.stops.length,total:j.stops.length,next:null});
