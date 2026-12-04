@@ -94,3 +94,28 @@ test('each module page has a 3D entrance and the game retains direct service acc
  assert(engine.includes("history.replaceState(null,'',b?placeUrl(b):'/game/')"));
  assert(engine.includes("direct.href=b.path+'/'"));
 });
+
+import {moduleTarget,createModuleHost} from '../public/game/module-host.mjs';
+import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource} from '../public/game/city-visuals.mjs';
+test('every terminal resolves only a canonical same-origin service and rejects unknown IDs',()=>{
+ for(const b of buildings){const t=moduleTarget(buildings,b.id);assert.equal(t.classic,b.path+'/');assert.equal(t.immersive,b.path+'/?view=immersive');assert.equal(new URL(t.immersive,'https://xartists.art').origin,'https://xartists.art')}
+ for(const id of ['','../../wallet','https://evil.example',null])assert.equal(moduleTarget(buildings,id),null);
+ assert.equal(moduleTarget([{id:'bad',path:'//evil.example'}],'bad'),null);
+});
+test('immersive host opens real UI, pauses gameplay and releases frame on close',()=>{
+ const node=()=>({handlers:{},addEventListener(k,f){this.handlers[k]=f},focus(){this.focused=true},removeAttribute(k){delete this[k]}});
+ const dialog=node(),frame=node(),title=node(),status=node(),classic=node(),close=node();
+ dialog.showModal=()=>{dialog.open=true};dialog.close=()=>{dialog.open=false;dialog.handlers.close()};
+ let pauses=0,resumes=0;
+ const host=createModuleHost({dialog,frame,title,status,classic,close,onPause:()=>pauses++,onResume:()=>resumes++});
+ assert(!host.open(null));const t=moduleTarget(buildings,'studio');assert(host.open(t));assert(host.active);assert.equal(frame.src,t.immersive);assert.equal(classic.href,t.classic);assert(!host.open(moduleTarget(buildings,'dao')));assert.equal(pauses,1);
+ close.handlers.click();assert(!host.active);assert(!dialog.open);assert.equal(frame.src,undefined);assert.equal(resumes,1);
+ const html=read('../public/game/index.html');assert.match(html,/frame-src 'self'/);assert.match(html,/id="serviceFrame"/);assert.match(html,/id="serviceClose"/);assert(!html.includes('allow-top-navigation'));
+});
+test('procedural materials and animation produce bounded normals and motion',()=>{
+ assert.deepEqual([...faceNormals([0,0,0,1,0,0,0,1,0])],[0,0,1,0,0,1,0,0,1]);
+ assert.deepEqual([...faceNormals([0,0,0,0,0,0,0,0,0])],[0,1,0,0,1,0,0,1,0]);
+ for(const d of districts)assert(districtLight(d.id).every(v=>v>0&&v<=1));
+ for(let t=0;t<10;t+=.1){const p=walkPose(t,true);assert(Math.abs(p.stride)<=.18);assert(p.bob>=0&&p.bob<=.045);assert.equal(walkPose(t,false).stride,0)}
+ assert.match(vertexSource,/attribute vec3 n/);assert.match(fragmentSource,/worldPos/);
+});
