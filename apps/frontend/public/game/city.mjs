@@ -2,6 +2,7 @@ import {buildings,districts,bounds,blocked,move,nearest,districtAt} from './city
 import {interiorFor,insideMove,nearTerminal,readProgress,visit,answer,xp,cityLight,pedestrians,quests} from './city-life.mjs';
 import {CAR_RADIUS,drive,readCheckpoint,findRoute,routeLength} from './city-motion.mjs';
 import {moduleTarget,createModuleHost} from './module-host.mjs';
+import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource} from './city-visuals.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
 const checkpointKey='culture-city-checkpoint-v1';let checkpointRaw=null;try{checkpointRaw=localStorage.getItem(checkpointKey)}catch{}const checkpoint=readCheckpoint(checkpointRaw),player=checkpoint.player,car=checkpoint.car;let driving=false,yaw=checkpoint.yaw,overview=false,target=null,opened=null,last=0,drag=null,gl=null,program=null,world=null,actor=null;
@@ -32,7 +33,7 @@ function enterInterior(b){
 }
 function leaveInterior(){
  if(!inside)return;Object.assign(player,inside.returnPos);yaw=inside.yaw;overview=inside.overview;
- if(gl&&interiorBuffer){gl.deleteBuffer(interiorBuffer.p);gl.deleteBuffer(interiorBuffer.c)}
+ if(gl&&interiorBuffer){gl.deleteBuffer(interiorBuffer.p);gl.deleteBuffer(interiorBuffer.c);gl.deleteBuffer(interiorBuffer.n)}
  inside=null;interiorBuffer=null;activeQuest=null;syncPlace(null);refreshRoute(true);saveCheckpoint();$('overview').disabled=false;$('vehicle').disabled=false;$('leaveBuilding').hidden=true;clear();updateHud();
 }
 
@@ -141,16 +142,19 @@ function camera(eye,t){const z=norm(eye.map((x,i)=>x-t[i])),x=norm(cross([0,1,0]
 function perspective(aspect){const f=1/Math.tan(Math.PI/6),n=.1,far=850;return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0])}
 const vec=(m,v)=>[0,1,2,3].map(i=>m[i]*v[0]+m[4+i]*v[1]+m[8+i]*v[2]+m[12+i]*v[3]);
 function shader(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o}
-function upload(m,usage){const b={p:gl.createBuffer(),c:gl.createBuffer(),count:0};return update(b,m,usage)}
-function update(b,m,usage){gl.bindBuffer(gl.ARRAY_BUFFER,b.p);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.p),usage);gl.bindBuffer(gl.ARRAY_BUFFER,b.c);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.c),usage);b.count=m.p.length/3;return b}
-function init(){gl=canvas.getContext('webgl',{antialias:true});if(!gl)throw Error('WebGL indisponible');program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec3 c;uniform mat4 v;uniform mat4 proj;varying vec3 color;varying float fog;void main(){vec4 q=v*vec4(p,1.);gl_Position=proj*q;color=c;fog=clamp((-q.z-50.)/180.,0.,.75);}'));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 color;varying float fog;uniform float daylight;uniform vec3 sky;void main(){gl_FragColor=vec4(mix(color*(.45+.55*daylight),sky,fog),1.);}'));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Programme WebGL invalide');gl.useProgram(program);gl.enable(gl.DEPTH_TEST);world=upload(scenery(),gl.STATIC_DRAW);actor=upload(mesh(),gl.DYNAMIC_DRAW);if(inside)interiorBuffer=upload(interiorGeometry(inside.room,inside.b),gl.STATIC_DRAW)}
-function drawMesh(b){for(const [key,name] of [['p','p'],['c','c']]){gl.bindBuffer(gl.ARRAY_BUFFER,b[key]);const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,b.count)}
-function person(m,x,z,c){
- m.box(x,.3,z,.58,.85,.42,c);m.prism(x,1.15,z,.26,.33,[.93,.75,.61],8);m.box(x-.17,.04,z,.2,.3,.28,[.17,.16,.22]);m.box(x+.17,.04,z,.2,.3,.28,[.17,.16,.22])
+function upload(m,usage){const b={p:gl.createBuffer(),c:gl.createBuffer(),n:gl.createBuffer(),count:0};return update(b,m,usage)}
+function update(b,m,usage){gl.bindBuffer(gl.ARRAY_BUFFER,b.p);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.p),usage);gl.bindBuffer(gl.ARRAY_BUFFER,b.c);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.c),usage);gl.bindBuffer(gl.ARRAY_BUFFER,b.n);gl.bufferData(gl.ARRAY_BUFFER,faceNormals(m.p),usage);b.count=m.p.length/3;return b}
+function init(){gl=canvas.getContext('webgl',{antialias:true});if(!gl)throw Error('WebGL indisponible');program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Programme WebGL invalide');gl.useProgram(program);gl.enable(gl.DEPTH_TEST);world=upload(scenery(),gl.STATIC_DRAW);actor=upload(mesh(),gl.DYNAMIC_DRAW);if(inside)interiorBuffer=upload(interiorGeometry(inside.room,inside.b),gl.STATIC_DRAW)}
+function drawMesh(b){for(const [key,name] of [['p','p'],['c','c'],['n','n']]){gl.bindBuffer(gl.ARRAY_BUFFER,b[key]);const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,b.count)}
+function person(m,x,z,c,moving=false,phase=0){
+ const {stride,bob}=walkPose(elapsed,moving,phase),skin=[.78,.57,.45],pants=mul(c,.38),shoes=[.10,.10,.15],trim=mul(c,1.3);
+ m.box(x,.65+bob,z,.54,.56,.32,c);m.box(x,1.2+bob,z,.24,.14,.23,skin);m.prism(x,1.31+bob,z,.22,.33,skin,10,.18);m.prism(x,1.56+bob,z,.226,.13,shoes,10,.16);
+ for(const side of [-1,1]){m.box(x+side*.13,.09+bob,z+side*stride,.19,.56,.21,pants);m.box(x+side*.13,.03+bob,z+side*stride+.04,.21,.10,.32,shoes);m.box(x+side*.35,.7+bob,z-side*stride*.7,.13,.43,.16,c);m.box(x+side*.35,.59+bob,z-side*stride*.7,.13,.14,.16,skin)}
+ m.box(x,1.02+bob,z+.171,.12,.08,.025,trim);
 }
-function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.64,.98]);person(m,0,-.15,[.55,.86,.92]);return m}
- for(const p of pedestrians(elapsed)){if(Math.hypot(p.x-player.x,p.z-player.z)<65||overview)person(m,p.x,p.z,p.color)}
-if(!driving)person(m,player.x,player.z,[.82,.64,.98]);
+function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.64,.98],keys.size>0||touch.size>0);person(m,0,-.15,[.55,.86,.92],false,1.2);return m}
+ for(const p of pedestrians(elapsed)){if(Math.hypot(p.x-player.x,p.z-player.z)<65||overview)person(m,p.x,p.z,p.color,true,p.x*.07)}
+if(!driving)person(m,player.x,player.z,[.82,.64,.98],keys.size>0||touch.size>0);
  const start=m.p.length,body=[.49,.23,.82],glass=[.13,.19,.3],trim=[.79,.66,1];
  m.box(0,.2,0,2.12,.5,3.45,body);m.box(0,.65,.25,1.84,.48,1.75,glass);m.box(0,1.13,.29,1.78,.075,1.59,trim);
  m.box(0,.73,-1.06,1.97,.13,.7,body);m.box(0,.32,1.72,1.75,.13,.075,[.98,.25,.36]);
@@ -159,7 +163,7 @@ if(!driving)person(m,player.x,player.z,[.82,.64,.98]);
  const co=Math.cos(car.heading),si=Math.sin(car.heading);
  for(let i=start;i<m.p.length;i+=3){const x=m.p[i],z=m.p[i+2];m.p[i]=car.x+x*co-z*si;m.p[i+2]=car.z+x*si+z*co}
  if(target)m.prism(target.door.x,.25,target.door.z,.55,2.8,[.86,1,.48],5,.05);return m}
-function render(){if(!gl||!program)return;const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=cityLight(elapsed),d=inside?1:lighting.day,sky=inside?[.08,.06,.12]:[.06+.27*d,.045+.26*d,.14+.23*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(gl.getUniformLocation(program,'daylight'),d);gl.uniform3fv(gl.getUniformLocation(program,'sky'),sky);const distance=inside?Math.max(17,inside.room.depth*1.12):overview?255:24;const center=inside?[0,1.2,0]:overview?[0,0,0]:[player.x,2,player.z];const angle=inside?Math.max(-.75,Math.min(.75,yaw)):yaw;const eye=[center[0]+Math.sin(angle)*distance,center[1]+distance*(inside?.74:overview?.88:.51),center[2]+Math.cos(angle)*distance];const v=camera(eye,center),p=perspective(w/h);gl.uniformMatrix4fv(gl.getUniformLocation(program,'v'),false,v);gl.uniformMatrix4fv(gl.getUniformLocation(program,'proj'),false,p);drawMesh(inside&&interiorBuffer?interiorBuffer:world);update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);lc.clearRect(0,0,w,h);
+function render(){if(!gl||!program)return;const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=cityLight(elapsed),d=inside?1:lighting.day,sky=inside?[.08,.06,.12]:[.06+.27*d,.045+.26*d,.14+.23*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(gl.getUniformLocation(program,'daylight'),d);gl.uniform3fv(gl.getUniformLocation(program,'sky'),sky);const distance=inside?Math.max(17,inside.room.depth*1.12):overview?255:24;const center=inside?[0,1.2,0]:overview?[0,0,0]:[player.x,2,player.z];const angle=inside?Math.max(-.75,Math.min(.75,yaw)):yaw;const eye=[center[0]+Math.sin(angle)*distance,center[1]+distance*(inside?.74:overview?.88:.51),center[2]+Math.cos(angle)*distance];gl.uniform3fv(gl.getUniformLocation(program,'eyePos'),eye);gl.uniform3fv(gl.getUniformLocation(program,'mood'),inside?districtLight(inside.b.group):[1,1,1]);gl.uniform1f(gl.getUniformLocation(program,'interior'),inside?1:0);const v=camera(eye,center),p=perspective(w/h);gl.uniformMatrix4fv(gl.getUniformLocation(program,'v'),false,v);gl.uniformMatrix4fv(gl.getUniformLocation(program,'proj'),false,p);drawMesh(inside&&interiorBuffer?interiorBuffer:world);update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);lc.clearRect(0,0,w,h);
  if(!overview&&!inside){const sorted=buildings.filter(b=>Math.hypot(b.x-player.x,b.z-player.z)<38).sort((a,b)=>Math.hypot(b.x-player.x,b.z-player.z)-Math.hypot(a.x-player.x,a.z-player.z));for(const b of sorted){const q=vec(p,vec(v,[b.x,b.height+2,b.z,1]));if(q[3]<=0)continue;const x=(q[0]/q[3]*.5+.5)*w,y=(.5-q[1]/q[3]*.5)*h;if(x<20||x>w-20||y<20||y>h-20)continue;lc.font='600 13px system-ui';const text=b.name,tw=lc.measureText(text).width;lc.fillStyle='rgba(12,9,23,.88)';lc.fillRect(x-tw/2-6,y-13,tw+12,21);lc.fillStyle=b===target?'#e1ff9d':'#fff';lc.textAlign='center';lc.fillText(text,x,y+2)}}
 }
 const mx=x=>(x-bounds.minX)/(bounds.maxX-bounds.minX)*map.width,mz=z=>(z-bounds.minZ)/(bounds.maxZ-bounds.minZ)*map.height;
@@ -190,9 +194,9 @@ function frame(now){
  refreshRoute();if(!moduleHost.active&&elapsed-lastSave>3){lastSave=elapsed;saveCheckpoint()}
  if(!moduleHost.active){render();minimap();updateHud()}requestAnimationFrame(frame)
 }
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||opened||moduleHost.active||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}});
 const moduleHost=createModuleHost({dialog:$('serviceDialog'),frame:$('serviceFrame'),title:$('serviceTitle'),status:$('serviceStatus'),classic:$('serviceClassic'),close:$('serviceClose'),onPause:()=>{clear();saveCheckpoint()},onResume:()=>{clear();last=0;$('enter').focus()}});
 $('serviceOpen').onclick=()=>{if(!inside)return;const target=moduleTarget(buildings,inside.b.id);if(!target)return;$('portal').close();moduleHost.open(target)};
-window.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||opened||moduleHost.active||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{clear();last=0});
 for(const b of document.querySelectorAll('[data-dir]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b.dataset.dir)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>touch.delete(e.pointerId))}
 canvas.addEventListener('pointerdown',e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag!==null){yaw-=(e.clientX-drag)*.008;drag=e.clientX}});for(const n of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(n,()=>{drag=null});
