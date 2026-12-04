@@ -27,7 +27,7 @@ export function interiorFor(b){
  return {id:b.id,width,depth,height,role:p.role,desk:p.desk,objects,entry:{x:0,z:depth/2-2.3},terminal:{x:0,z:1.6},quest:quests[b.id]||null};
 }
 export function insideBlocked(room,x,z,r=.55){
- return !Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>room.width/2-r||Math.abs(z)>room.depth/2-r||room.objects.some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r);
+ return !Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>room.width/2-r||Math.abs(z)>room.depth/2-r||(Math.abs(x)<2.82+r&&Math.abs(z-(room.terminal.z-1.6))<.12+r)||room.objects.some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r);
 }
 export function insideMove(room,p,dx,dz){let {x,z}=p;if(!insideBlocked(room,x+dx,z))x+=dx;if(!insideBlocked(room,x,z+dz))z+=dz;return{x,z}}
 export function nearTerminal(room,p){return Math.hypot(p.x-room.terminal.x,p.z-room.terminal.z)<=2.1}
