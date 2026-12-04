@@ -183,5 +183,37 @@ test('native module routes and secondary pages share city locations, with classi
  assert(spatial.includes("get('view')==='page'"));assert(spatial.includes("prefers-reduced-motion"));
  assert(spatial.includes("event.origin!==window.location.origin"));assert(spatial.includes("event.source!==frame.current?.contentWindow"));
  assert(spatial.includes("modules.find(item=>item.id===event.data.id)"));assert(spatial.includes("{children}"));
- assert(engine.includes("if(!openNativeService(inside.b))moduleHost.open(target)"));assert(engine.includes("window.parent.postMessage({type:'xa:open-spatial-service',id:b.id},window.location.origin)"));
+ assert(engine.includes("if(openNativeService(inside.b))return true"));assert(engine.includes("window.parent.postMessage({type:'xa:open-spatial-service',id:b.id},window.location.origin)"));
+});
+
+import {screenCorners,projectScreen,screenTransform,canUseScreen} from '../public/game/spatial-screen.mjs';
+test('every room has a valid world screen, reachable activation and perspective projection',()=>{
+ const engine=read('../public/game/city.mjs').replace(/^import .*?;\s*/gm,'');
+ const ctx={buildings,districts,bounds,blocked,move,nearest,districtAt:()=>districts[0],...life,...motion,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const scene=new Function(...Object.keys(ctx),engine.split("window.addEventListener")[0]+"\nreturn {camera,perspective};")(...Object.values(ctx));
+ for(const b of buildings){
+  const r=life.interiorFor(b),corners=screenCorners(r);
+  assert(canUseScreen(r,r.terminal));assert(!canUseScreen(r,r.entry));
+  for(const [w,h] of [[960,600],[480,300],[360,270]]){
+   const view=scene.camera([0,2.42,r.terminal.z+4.4],[0,2.42,r.terminal.z-1.6]);
+   const points=projectScreen(corners,view,scene.perspective(1.6),w,h);
+   assert(points,b.id);const transform=screenTransform(points,960,480);assert(transform);
+   const m=transform.slice(9,-1).split(',').map(Number);
+   for(const [i,[x,y]] of [[0,[0,0]],[1,[960,0]],[2,[960,480]],[3,[0,480]]]){
+    const d=m[3]*x+m[7]*y+m[15];
+    assert(Math.abs((m[0]*x+m[4]*y+m[12])/d-points[i].x)<1e-6);
+    assert(Math.abs((m[1]*x+m[5]*y+m[13])/d-points[i].y)<1e-6);
+   }
+  }
+ }
+ assert.equal(screenTransform([{x:0,y:0},{x:0,y:0},{x:0,y:0},{x:0,y:0}],960,480),null);
+ assert.equal(projectScreen(screenCorners(life.interiorFor(buildings[0])),scene.camera([0,2,6],[0,2,12]),scene.perspective(1.6),960,600),null);
+});
+test('world screen and native workspace preserve safe explicit service routes',()=>{
+ const html=read('../public/game/index.html'),engine=read('../public/game/city.mjs'),spatial=read('../src/experience/SpatialModule.tsx');
+ assert.match(html,/id="worldScreen"/);assert.match(html,/id="screenLive"/);assert.match(html,/id="screenExpand"/);
+ assert(engine.includes("if(!gl||canvas.clientWidth<480)return moduleHost.open(t)"));
+ assert(engine.includes("if(openNativeService(inside.b))return true"));assert(engine.includes("screenLive').src=t.immersive"));
+ assert(engine.includes("event.source!==window.parent"));assert(engine.includes("event.origin!==window.location.origin"));
+ assert(spatial.includes("xa-spatial-service-open"));assert(spatial.includes("xa:spatial-pause"));
 });
