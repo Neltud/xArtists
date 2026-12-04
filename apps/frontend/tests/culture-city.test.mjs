@@ -119,3 +119,18 @@ test('procedural materials and animation produce bounded normals and motion',()=
  for(let t=0;t<10;t+=.1){const p=walkPose(t,true);assert(Math.abs(p.stride)<=.18);assert(p.bob>=0&&p.bob<=.045);assert.equal(walkPose(t,false).stride,0)}
  assert.match(vertexSource,/attribute vec3 n/);assert.match(fragmentSource,/worldPos/);
 });
+
+test('module readiness is accepted only from the expected origin, frame and module',()=>{
+ const node=()=>({handlers:{},addEventListener(k,f){this.handlers[k]=f},focus(){},removeAttribute(k){delete this[k]}});
+ const dialog=node(),frame=node(),title=node(),status=node(),classic=node(),close=node(),eventTarget=node();
+ frame.contentWindow={};dialog.showModal=()=>{dialog.open=true};dialog.close=()=>{dialog.open=false;dialog.handlers.close()};
+ const origin='https://xartists.art',host=createModuleHost({dialog,frame,title,status,classic,close,onPause:()=>{},onResume:()=>{},eventTarget,origin});
+ assert(host.open(moduleTarget(buildings,'studio')));
+ const send=(o,s,id)=>eventTarget.handlers.message({origin:o,source:s,data:{type:'xa:immersive-ready',id}});
+ send('https://other.invalid',frame.contentWindow,'studio');assert(!status.textContent.includes('prêt'));
+ send(origin,{},'studio');assert(!status.textContent.includes('prêt'));
+ send(origin,frame.contentWindow,'dao');assert(!status.textContent.includes('prêt'));
+ send(origin,frame.contentWindow,'studio');assert(status.textContent.includes('prêt'));
+ frame.handlers.load();assert(status.textContent.includes('prêt'));
+ dialog.close();assert(!host.active);
+});
