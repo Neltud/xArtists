@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync, realpathSync, statSync } from 'node:fs'
+import { readFileSync, realpathSync, statSync, existsSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -7,7 +7,7 @@ const BASE = '/'
 const REQUIRED_ROUTES = ['/', '/marketplace', '/auction', '/tro/sale', '/finance/tro/sale', '/offres', '/offers', '/create/studio', '/create/nft-factory']
 
 /** Verify the final upload directory, including Vite's lazy JS/CSS dependency graph. */
-export function verifyPagesArtifact({ directory, expectedSha, releaseVersion }) {
+export function verifyPagesArtifact({ directory, expectedSha, releaseVersion, requireGame = false }) {
   assert.match(expectedSha, /^[a-f0-9]{40}$/, 'Expected source SHA must be a full commit')
   assert.match(releaseVersion, /^\d+\.\d+\.\d+$/, 'Expected release must come from the root manifest')
   const root = realpathSync(directory)
@@ -91,7 +91,17 @@ export function verifyPagesArtifact({ directory, expectedSha, releaseVersion }) 
       if (match[2].startsWith(BASE + 'assets/')) asset(match[2].slice(BASE.length))
     }
   }
+  const gameFiles=['index.html','arcade.html','studio.html','city.mjs','city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','module-host.mjs','room.mjs'];
+  if(requireGame){
+    for(const name of gameFiles)file('game/'+name);
+    const game=readFileSync(file('game/index.html'),'utf8');
+    assert(game.includes('src="./city.mjs"'),'Standalone game entrypoint is missing');
+    assert(game.includes('id="serviceFrame"'),'Immersive terminal is missing');
+    const engine=readFileSync(file('game/city.mjs'),'utf8');
+    for(const dependency of ['city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','module-host.mjs'])assert(engine.includes('./'+dependency),'Missing game engine import: '+dependency);
+  }
   return {
+    ...(requireGame?{game_assets_checked:gameFiles.length}:{}),
     source_sha: info.source_sha, release_version: info.release_version,
     routes_checked: release.routes.length, assets_checked: assets.size, lazy_modules_checked: lazyModules,
   }
@@ -109,6 +119,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     assert(typeof version === 'string' && /^\d+\.\d+\.\d+$/.test(version), 'Invalid root release version')
     console.log(JSON.stringify(verifyPagesArtifact({
       directory: options['--directory'], expectedSha: options['--expected-sha'], releaseVersion: version,
+      requireGame: existsSync(new URL('../public/game/module-host.mjs', import.meta.url)),
     }), null, 2))
   } catch (error) {
     console.error('Pages artifact verification failed: ' + error.message)
