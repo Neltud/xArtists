@@ -2,7 +2,7 @@ import {buildings,districts,bounds,blocked,move,nearest,districtAt} from './city
 import {interiorFor,insideMove,nearTerminal,readProgress,visit,answer,xp,cityLight,pedestrians,quests,stationPoints,nearbyStation,inspectStation,journeys,journeyStatus} from './city-life.mjs';
 import {CAR_RADIUS,drive,readCheckpoint,findRoute,routeLength} from './city-motion.mjs';
 import {moduleTarget,createModuleHost} from './module-host.mjs';
-import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource} from './city-visuals.mjs';
+import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource,roomFinish} from './city-visuals.mjs';
 import {screenCorners,projectScreen,screenTransform,canUseScreen} from './spatial-screen.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
@@ -48,14 +48,27 @@ function mesh(){const p=[],c=[];return {p,c,tri(a,b,d,color){p.push(...a,...b,..
  prism(x,y,z,r,h,color,n=12,topR=r){for(let i=0;i<n;i++){const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n,P=(a,r,y)=>[x+Math.cos(a)*r,y,z+Math.sin(a)*r];this.quad(P(a,r,y),P(b,r,y),P(b,topR,y+h),P(a,topR,y+h),mul(color,.64+.34*(1+Math.cos(a))/2));this.tri([x,y+h,z],P(a,topR,y+h),P(b,topR,y+h),color)}}
  }}
 function interiorGeometry(room,b){
- const m=mesh(),c=b.color,wall=mul(c,.42),floor=[.25,.23,.31],light=mul(c,1.3);
+ const m=mesh(),c=b.color,finish=roomFinish(b.group),wall=finish.wall,floor=finish.floor,light=finish.light,trim=finish.trim;
  m.box(0,-.15,0,room.width,.15,room.depth,floor);
  // Cutaway presentation: low front/side walls and full rear gallery wall.
  m.box(0,0,-room.depth/2,room.width,room.height,.18,wall);
  m.box(-room.width/2,0,0,.18,.55,room.depth,wall);
  m.box(room.width/2,0,0,.18,.55,room.depth,wall);
- for(let x=-5;x<=5;x+=2.5){m.box(x,.01,0,.025,.02,room.depth,[.36,.32,.43]);m.box(x,room.height-.4,-room.depth/2+.18,.18,.18,.18,light)}
- for(let z=-6;z<=6;z+=2)m.box(0,.01,z,room.width,.02,.025,[.36,.32,.43]);
+ const tile=finish.style==='gallery'?2.8:finish.style==='civic'?1.2:2;
+ for(let x=-room.width/2+tile;x<room.width/2;x+=tile)m.box(x,.004,0,.023,.012,room.depth,mul(trim,.53));
+ for(let z=-room.depth/2+tile;z<room.depth/2;z+=tile)m.box(0,.004,z,room.width,.012,.023,mul(trim,.53));
+ m.box(0,.1,-room.depth/2+.13,room.width,.14,.12,trim);
+ m.box(0,room.height-.26,-room.depth/2+.14,room.width,.08,.08,light);
+ for(const side of [-1,1]){
+  const x=side*(room.width/2-.24);
+  m.box(x,.03,0,.10,.045,room.depth-.4,light);
+  for(let z=-room.depth/2+2;z<room.depth/2-1;z+=3.8){m.box(x,.55,z,.15,1.6,.24,trim);m.box(x,.58,z,.17,.08,.22,light)}
+ }
+ for(let x=-room.width/2+1.4;x<room.width/2-1;x+=2.8){
+  m.box(x,.35,-room.depth/2+.17,.075,room.height-.7,.12,trim);
+  if(finish.style==='lab'||finish.style==='workshop'){m.box(x+.32,room.height-.8,-room.depth/2+.18,.5,.13,.1,light)}
+  else {m.box(x,room.height-.6,-room.depth/2+.22,.45,.12,.27,trim);m.box(x,room.height-.63,-room.depth/2+.23,.32,.05,.22,light)}
+ }
  for(const [i,o] of room.objects.entries()){
    const {x,z,w,h,d,kind}=o,base=mul(c,.7+i*.1),dark=[.13,.14,.19],glass=[.28,.75,.83],ivory=[.86,.82,.73];
    const box=(y,W,H,D,col,dx=0,dz=0)=>m.box(x+dx,y,z+dz,W,H,D,col);
@@ -90,7 +103,7 @@ function interiorGeometry(room,b){
  for(const y of [1,3.8])m.box(0,y,sz,5.65,.055,.12,light);
  m.box(0,.02,room.terminal.z,2.4,.05,2.4,light);
  m.box(0,.02,room.entry.z,2.6,.05,1.4,[.85,.9,.98]);
- for(const x of [-4,0,4])m.box(x,2,-room.depth/2+.13,2.3,1.45,.1,light);
+ for(const x of [-4,0,4]){m.box(x,1.65,-room.depth/2+.16,2.45,1.8,.12,trim);m.box(x,1.75,-room.depth/2+.24,2.22,1.60,.045,mul(c,.7));for(let i=0;i<4;i++)m.box(x-.68+i*.46,1.98+i*.2,-room.depth/2+.27,.25,.12,.028,light)}
  return m;
 }
 function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28,.27,.36],white=[.92,.88,.99];
@@ -160,7 +173,7 @@ function person(m,x,z,c,moving=false,phase=0){
  for(const side of [-1,1]){m.box(x+side*.13,.09+bob,z+side*stride,.19,.56,.21,pants);m.box(x+side*.13,.03+bob,z+side*stride+.04,.21,.10,.32,shoes);m.box(x+side*.35,.7+bob,z-side*stride*.7,.13,.43,.16,c);m.box(x+side*.35,.59+bob,z-side*stride*.7,.13,.14,.16,skin)}
  m.box(x,1.02+bob,z+.171,.12,.08,.025,trim);
 }
-function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.64,.98],keys.size>0||touch.size>0);person(m,0,-.15,[.55,.86,.92],false,1.2);
+function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.64,.98],keys.size>0||touch.size>0);person(m,-3.35,.85,[.55,.86,.92],false,1.2);
  const pulse=.78+.22*Math.sin(elapsed*2.2),light=mul(inside.b.color,pulse);
  for(const s of stationPoints(inside.room)){const done=progress.inspected.includes(s.id);m.prism(s.x,.035,s.z,.46,.045,done?[.35,.8,.55]:[.86,.68,1],16,.46);if(!done)m.prism(s.x,.85+Math.sin(elapsed*2)*.08,s.z,.10,.26,light,4,.02)}
  // Clearly decorative signals, never market prices or transaction state.
