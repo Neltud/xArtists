@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-04T03:55:26.258Z",
+  "updatedAt": "2026-12-04T14:21:55.781Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1796394115406",
+      "timestamp": "14:21",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.05 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1796392140000",
+      "timestamp": "13:49",
+      "source": "CoinTelegraph",
+      "title": "Hyperliquid’s post-quantum technical proposal expected in Q1 2027",
+      "link": "https://cointelegraph.com/news/hyperliquid-post-quantum-technical-proposal-q1-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1796390861000",
+      "timestamp": "13:27",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1796389260000",
+      "timestamp": "13:01",
+      "source": "CoinTelegraph",
+      "title": "BlackRock says L2 fee sharing may improve Ether value accrual",
+      "link": "https://cointelegraph.com/news/blackrock-l2-fee-sharing-improve-ether-value-accrual?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1796387920000",
+      "timestamp": "12:38",
+      "source": "CoinTelegraph",
+      "title": "Gemini eyes switch to Amazon after Cloudflare CEO’s crypto warning",
+      "link": "https://cointelegraph.com/news/gemini-weighs-shift-cloudflare-quantum-security-controversy?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1796381661000",
+      "timestamp": "10:54",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin price tags $50K as developers pledge January quantum ‘proposals’",
+      "link": "https://cointelegraph.com/markets/bitcoin-price-developers-pledge-january-quantum-proposals?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1796377224000",
+      "timestamp": "09:40",
+      "source": "CoinTelegraph",
+      "title": "Hardware wallet implants may share a source, Mark Karpelès says",
+      "link": "https://cointelegraph.com/news/hardware-wallet-implants-source-mark-karpeles?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1796364343000",
+      "timestamp": "06:05",
+      "source": "CoinDesk",
+      "title": "Nearly 7 million bitcoin face a quantum threat. Here’s what a cryptography break could mean",
+      "link": "https://www.coindesk.com/tech/2026/12/04/could-someone-steal-your-bitcoin-without-your-keys-the-math-behind-the-nsa-warning"
+    },
+    {
+      "id": "rss-CoinDesk-1-1796360035000",
+      "timestamp": "04:53",
+      "source": "CoinDesk",
+      "title": "Ripple makes XRP Ledger's quantum defenses a 2027 priority after U.S. warning",
+      "link": "https://www.coindesk.com/tech/2026/12/04/ripple-makes-xrp-ledger-s-quantum-defenses-a-2027-priority-after-u-s-warning"
+    },
+    {
+      "id": "rss-CoinDesk-2-1796357782000",
+      "timestamp": "04:16",
+      "source": "CoinDesk",
+      "title": "Japan's Metaplanet may sell $400 million bitcoin, abandons 100,000 BTC target",
+      "link": "https://www.coindesk.com/markets/2026/12/04/japan-s-metaplanet-may-sell-usd400-million-bitcoin-abandons-100-000-btc-target"
+    },
+    {
+      "id": "rss-CoinDesk-3-1796334147000",
+      "timestamp": "21:42",
+      "source": "CoinDesk",
+      "title": "Bitcoin Core developers promise quantum fix proposals by end of January 2027",
+      "link": "https://www.coindesk.com/markets/2026/12/03/bitcoin-core-developers-promise-quantum-fix-proposals-by-end-january-2027"
+    },
     {
       "id": "egld-1796356525632",
       "timestamp": "03:55",
@@ -25,13 +102,6 @@
       "link": "https://cointelegraph.com/magazine/metaplanet-expands-to-us-and-plunges-15-nvidias-chinese-chips-asia-express?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1796336485000",
-      "timestamp": "22:21",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
       "id": "rss-CoinTelegraph-3-1796335802000",
       "timestamp": "22:10",
       "source": "CoinTelegraph",
@@ -51,13 +121,6 @@
       "source": "CoinTelegraph",
       "title": "Coinbase declares ‘Code Red’ as quantum fears could reshape crypto investing",
       "link": "https://cointelegraph.com/news/coinbase-declares-code-red-speed-up-quantum-security-upgrades?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1796334147000",
-      "timestamp": "21:42",
-      "source": "CoinDesk",
-      "title": "Bitcoin Core developers promise quantum fix proposals by end of January 2027",
-      "link": "https://www.coindesk.com/markets/2026/12/03/bitcoin-core-developers-promise-quantum-fix-proposals-by-end-january-2027"
     },
     {
       "id": "rss-CoinDesk-1-1796322457000",
@@ -135,69 +198,6 @@
       "source": "CoinDesk",
       "title": "California calls out Kalshi as illegal gambling operation in latest state lawsuit",
       "link": "https://www.coindesk.com/policy/2026/12/02/california-calls-out-kalshi-as-illegal-gambling-operation-in-latest-state-lawsuit"
-    },
-    {
-      "id": "rss-CoinDesk-2-1796230476000",
-      "timestamp": "16:54",
-      "source": "CoinDesk",
-      "title": "Binance CEO Teng apologizes for $6.3 billion North Korea hack, leaves safety fund timeline open",
-      "link": "https://www.coindesk.com/business/2026/12/02/binance-ceo-teng-apologizes-for-usd6-3-billion-north-korea-hack-leaves-safety-fund-timeline-open"
-    },
-    {
-      "id": "rss-CoinDesk-3-1796227200000",
-      "timestamp": "16:00",
-      "source": "CoinDesk",
-      "title": "Crypto Long & Short: Stablecoin supply is flat, but payments are up 45%",
-      "link": "https://www.coindesk.com/coindesk-indices/2026/12/02/crypto-long-and-short-stablecoin-supply-is-flat-but-payments-are-up-45"
-    },
-    {
-      "id": "egld-1796174336150",
-      "timestamp": "01:18",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.25 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1796167413000",
-      "timestamp": "23:23",
-      "source": "CoinTelegraph",
-      "title": "Warren Buffett, billionaire investor and Berkshire icon, dies at 96",
-      "link": "https://cointelegraph.com/news/warren-buffett-billionaire-investor-dies-at-96?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1796163941000",
-      "timestamp": "22:25",
-      "source": "CoinTelegraph",
-      "title": "Fed’s Bowman warns stablecoin rules may miss GENIUS Act start date",
-      "link": "https://cointelegraph.com/news/feds-bowman-warns-stablecoin-rules-may-miss-genius-act-start-date?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796163181000",
-      "timestamp": "22:13",
-      "source": "CoinTelegraph",
-      "title": "Binance admits delay in firing executive over suspicious transfers",
-      "link": "https://cointelegraph.com/news/binance-admits-delay-firing-executive-suspicious-transfers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796156600000",
-      "timestamp": "20:23",
-      "source": "CoinTelegraph",
-      "title": "New CFTC picks, old hurdles: Can bipartisan leadership deliver for crypto?",
-      "link": "https://cointelegraph.com/news/cftcs-new-commissioner-picks-mean-crypto-regulation?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796153208000",
-      "timestamp": "19:26",
-      "source": "CoinTelegraph",
-      "title": "Cypherpunk brings Zcash mining home with $8M data center deal",
-      "link": "https://cointelegraph.com/news/cypherpunk-zcash-mining-tennessee-8m-data-center-deal?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1796163702000",
-      "timestamp": "22:21",
-      "source": "CoinDesk",
-      "title": "U.S. Senate committee signs off on Trump's SEC picks on way to final confirmation",
-      "link": "https://www.coindesk.com/policy/2026/12/01/u-s-senate-committee-signs-off-on-trump-s-sec-picks-on-way-to-final-confirmation"
     }
   ]
 }
