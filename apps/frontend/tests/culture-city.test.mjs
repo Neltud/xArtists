@@ -64,7 +64,7 @@ test('all interiors have accessible entry and terminal, furniture collision and 
  for(const b of buildings){const r=life.interiorFor(b);assert(!life.insideBlocked(r,r.entry.x,r.entry.z));assert(!life.insideBlocked(r,r.terminal.x,r.terminal.z));assert(life.nearTerminal(r,r.terminal));assert(life.insideBlocked(r,r.objects[0].x,r.objects[0].z));assert(!life.insideBlocked(r,0,3.8));life.visit(p,b.id,ids);life.visit(p,b.id,ids);}
  assert.equal(p.visited.length,45);assert.equal(life.xp(p),450);
  for(const [id,q] of Object.entries(life.quests)){assert(!life.answer(p,id,(q.correct+1)%3));assert(life.answer(p,id,q.correct));assert(life.answer(p,id,q.correct));}
- assert.equal(life.xp(p),950);assert.equal(life.readProgress(JSON.stringify(p),ids).solved.length,5);assert.equal(life.readProgress('broken',ids).visited.length,0);
+ assert.equal(life.xp(p),4950);assert.equal(life.readProgress(JSON.stringify(p),ids).solved.length,45);assert.equal(life.readProgress('broken',ids).visited.length,0);
 });
 test('day/night and simulated pedestrians remain bounded',()=>{
  for(let sec=0;sec<=240;sec+=15){const c=life.cityLight(sec);assert(c.day>=.25&&c.day<=1&&c.hour>=0&&c.hour<24);assert.equal(life.pedestrians(sec).length,15);assert(life.pedestrians(sec).every(p=>!blocked(p.x,p.z,.3)));}
@@ -133,4 +133,37 @@ test('module readiness is accepted only from the expected origin, frame and modu
  send(origin,frame.contentWindow,'studio');assert(status.textContent.includes('prêt'));
  frame.handlers.load();assert(status.textContent.includes('prêt'));
  dialog.close();assert(!host.active);
+});
+
+test('all locations have a mission and three reachable discovery stations with local one-time rewards',()=>{
+ const ids=buildings.map(b=>b.id),p=life.freshProgress(),seen=new Set();
+ assert.deepEqual(Object.keys(life.quests).sort(),[...ids].sort());
+ assert.deepEqual(Object.keys(life.stationNames).sort(),[...ids].sort());
+ for(const b of buildings){
+  const room=life.interiorFor(b);assert(room.quest);assert.equal(room.quest.answers.length,3);assert([0,1,2].includes(room.quest.correct));
+  for(const s of life.stationPoints(room)){
+   assert(!life.insideBlocked(room,s.x,s.z),s.id+' blocked');
+   assert(!life.nearTerminal(room,s),s.id+' overlaps terminal');
+   assert.equal(life.nearbyStation(room,s).id,s.id);assert(!seen.has(s.id));seen.add(s.id);
+   // Find a walkable path from the interior entrance to each point using a quarter-metre grid.
+   const step=.25,origin=room.entry,queue=[origin],visited=new Set(['0:0']);let reached=false;
+   for(let i=0;i<queue.length&&!reached;i++){const pos=queue[i];if(Math.hypot(pos.x-s.x,pos.z-s.z)<.35){reached=true;break}
+    for(const [dx,dz] of [[step,0],[-step,0],[0,step],[0,-step]]){const x=pos.x+dx,z=pos.z+dz,k=Math.round((x-origin.x)/step)+':'+Math.round((z-origin.z)/step);if(!visited.has(k)&&!life.insideBlocked(room,x,z)){visited.add(k);queue.push({x,z})}}
+   }
+   assert(reached,s.id+' unreachable');
+   life.visit(p,b.id,ids);assert.equal(life.inspectStation(p,room,s).id,s.id);assert.equal(life.inspectStation(p,room,s),null);
+  }
+  assert(life.answer(p,b.id,room.quest.correct));
+ }
+ assert.equal(seen.size,135);assert.equal(life.xp(p),5625);
+ const restored=life.readProgress(JSON.stringify({...p,inspected:[...p.inspected,'bad:0','studio:9','studio:0',null]}),ids);
+ assert.equal(restored.inspected.length,135);assert.equal(life.xp(restored),5625);
+ assert.equal(life.readProgress(JSON.stringify({visited:['studio'],solved:[]}),ids).inspected.length,0);
+});
+test('five journeys expose the next real module and finish only with solved missions',()=>{
+ const ids=buildings.map(b=>b.id),p=life.freshProgress();assert.equal(life.journeys.length,5);
+ for(const j of life.journeys){assert.equal(new Set(j.stops).size,j.stops.length);assert(j.stops.every(id=>ids.includes(id)));assert.equal(life.journeyStatus(j,p).next,j.stops.find(id=>!p.solved.includes(id))||null);
+  for(const id of j.stops){life.visit(p,id,ids);life.answer(p,id,life.quests[id].correct)}
+  assert.deepEqual(life.journeyStatus(j,p),{done:j.stops.length,total:j.stops.length,next:null});
+ }
 });
