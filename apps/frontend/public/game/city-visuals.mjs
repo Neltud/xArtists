@@ -1,6 +1,5 @@
 // Deterministic procedural visual layer: flat normals, surface grain and district lighting.
-export function faceNormals(positions){
- const normals=new Float32Array(positions.length);
+export function faceNormals(positions,normals=new Float32Array(positions.length)){
  for(let i=0;i<positions.length;i+=9){
   const ax=positions[i+3]-positions[i],ay=positions[i+4]-positions[i+1],az=positions[i+5]-positions[i+2];
   const bx=positions[i+6]-positions[i],by=positions[i+7]-positions[i+1],bz=positions[i+8]-positions[i+2];
@@ -24,13 +23,13 @@ export const fragmentSource=`precision mediump float;varying vec3 color;varying 
  vec3 q=floor(worldPos*24.);float grain=fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);
  float stripe=.94+.06*sin(worldPos.y*33.+worldPos.x*3.);
  float finish=mix(.92+grain*.16,stripe,.35);
- float sheen=pow(max(0.,dot(n,normalize(key+viewDir))),22.)*.13;
+ float metallic=smoothstep(.15,.55,color.b-color.r*.4)*.35;float roughness=mix(.76,.27,metallic);float sheen=pow(max(0.,dot(n,normalize(key+viewDir))),mix(58.,10.,roughness))*(.08+metallic*.25);
  float rim=pow(1.-max(0.,dot(n,viewDir)),3.)*.06;
- vec3 lit=color*finish*(.35+.56*ndl+.16*fill)*(.42+.58*daylight)*mood;
- lit+=vec3(sheen+rim)*(.4+.6*daylight);
+ float skyFill=.12+.15*max(n.y,0.);vec3 lit=color*finish*(skyFill+.20+.62*ndl+.16*fill)*(.42+.58*daylight)*mood;
+ lit+=mix(vec3(.78,.87,1.),color,metallic)*(sheen+rim)*(.4+.6*daylight);
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
  lit+=color*max(0.,vivid-.45)*(.10+.2*(1.-daylight));
- gl_FragColor=vec4(mix(lit,sky,fog*(1.-interior*.8)),1.);
+ vec3 mapped=lit/(vec3(.88)+lit*.28);gl_FragColor=vec4(mix(clamp(mapped,0.,1.),sky,fog*(1.-interior*.8)),1.);
 }`;
 
 const interiors={
