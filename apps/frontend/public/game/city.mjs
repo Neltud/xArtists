@@ -1,5 +1,5 @@
 import {buildings,districts,bounds,blocked,move,nearest,districtAt} from './city-map.mjs';
-import {interiorFor,insideMove,nearTerminal,readProgress,visit,answer,xp,cityLight,pedestrians,quests} from './city-life.mjs';
+import {interiorFor,insideMove,nearTerminal,readProgress,visit,answer,xp,cityLight,pedestrians,quests,stationPoints,nearbyStation,inspectStation,journeys,journeyStatus} from './city-life.mjs';
 import {CAR_RADIUS,drive,readCheckpoint,findRoute,routeLength} from './city-motion.mjs';
 import {moduleTarget,createModuleHost} from './module-host.mjs';
 import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource} from './city-visuals.mjs';
@@ -10,6 +10,7 @@ const keys=new Set(),touch=new Map();
 const ids=buildings.map(b=>b.id),storageKey='culture-city-progress-v1';let raw=null;
 try{raw=localStorage.getItem(storageKey)}catch{}
 const progress=readProgress(raw,ids);
+let activeJourney=null;
 let inside=null,interiorBuffer=null,elapsed=0,activeQuest=null,route=[],routeOrigin=null,routeId=null,routeVehicle=false,lastRoute=-10,lastSave=0;
 function saveCheckpoint(){try{localStorage.setItem(checkpointKey,JSON.stringify({player:inside?inside.returnPos:player,car:{...car,speed:0},yaw:inside?inside.yaw:yaw}))}catch{}}
 function refreshRoute(force=false){
@@ -26,7 +27,7 @@ function enterInterior(b){
  if(inside)return;
  inside={b,room:interiorFor(b),returnPos:{...player},yaw,overview};
  driving=false;car.speed=0;saveCheckpoint();Object.assign(player,inside.room.entry);yaw=.01;overview=false;
- visit(progress,b.id,ids);save();
+ visit(progress,b.id,ids);save();updateJournal();
  if(gl&&program)interiorBuffer=upload(interiorGeometry(inside.room,b),gl.STATIC_DRAW);
  if($('portal').open)$('portal').close();syncPlace(b);$('overview').disabled=true;$('vehicle').disabled=true;$('leaveBuilding').hidden=false;
  clear();updateHud();
@@ -34,7 +35,7 @@ function enterInterior(b){
 function leaveInterior(){
  if(!inside)return;Object.assign(player,inside.returnPos);yaw=inside.yaw;overview=inside.overview;
  if(gl&&interiorBuffer){gl.deleteBuffer(interiorBuffer.p);gl.deleteBuffer(interiorBuffer.c);gl.deleteBuffer(interiorBuffer.n)}
- inside=null;interiorBuffer=null;activeQuest=null;syncPlace(null);refreshRoute(true);saveCheckpoint();$('overview').disabled=false;$('vehicle').disabled=false;$('leaveBuilding').hidden=true;clear();updateHud();
+ inside=null;interiorBuffer=null;activeQuest=null;updateJournal();syncPlace(null);refreshRoute(true);saveCheckpoint();$('overview').disabled=false;$('vehicle').disabled=false;$('leaveBuilding').hidden=true;clear();updateHud();
 }
 
 const dir={arrowup:[0,-1],z:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],q:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
@@ -154,6 +155,7 @@ function person(m,x,z,c,moving=false,phase=0){
 }
 function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.64,.98],keys.size>0||touch.size>0);person(m,0,-.15,[.55,.86,.92],false,1.2);
  const pulse=.78+.22*Math.sin(elapsed*2.2),light=mul(inside.b.color,pulse);
+ for(const s of stationPoints(inside.room)){const done=progress.inspected.includes(s.id);m.prism(s.x,.035,s.z,.46,.045,done?[.35,.8,.55]:[.86,.68,1],16,.46);if(!done)m.prism(s.x,.85+Math.sin(elapsed*2)*.08,s.z,.10,.26,light,4,.02)}
  // Clearly decorative signals, never market prices or transaction state.
  const tz=inside.room.terminal.z;
  m.prism(0,.1,tz,.82,.055,light,24,.82);m.prism(0,1.85+Math.sin(elapsed*2)*.12,tz,.20,.42,light,6,.02);
@@ -182,10 +184,14 @@ function render(){if(!gl||!program)return;const w=canvas.width,h=canvas.height;g
  if(!overview&&!inside){const sorted=buildings.filter(b=>Math.hypot(b.x-player.x,b.z-player.z)<38).sort((a,b)=>Math.hypot(b.x-player.x,b.z-player.z)-Math.hypot(a.x-player.x,a.z-player.z));for(const b of sorted){const q=vec(p,vec(v,[b.x,b.height+2,b.z,1]));if(q[3]<=0)continue;const x=(q[0]/q[3]*.5+.5)*w,y=(.5-q[1]/q[3]*.5)*h;if(x<20||x>w-20||y<20||y>h-20)continue;lc.font='600 13px system-ui';const text=b.name,tw=lc.measureText(text).width;lc.fillStyle='rgba(12,9,23,.88)';lc.fillRect(x-tw/2-6,y-13,tw+12,21);lc.fillStyle=b===target?'#e1ff9d':'#fff';lc.textAlign='center';lc.fillText(text,x,y+2)}}
 }
 const mx=x=>(x-bounds.minX)/(bounds.maxX-bounds.minX)*map.width,mz=z=>(z-bounds.minZ)/(bounds.maxZ-bounds.minZ)*map.height;
-function minimap(){if(inside){mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);const r=inside.room,k=Math.min((map.width-16)/r.width,(map.height-12)/r.depth),X=x=>map.width/2+x*k,Z=z=>map.height/2+z*k;mc.strokeStyle='#c8a9ff';mc.strokeRect(X(-r.width/2),Z(-r.depth/2),r.width*k,r.depth*k);mc.fillStyle='#a78bfa';for(const o of r.objects)mc.fillRect(X(o.x-o.w/2),Z(o.z-o.d/2),o.w*k,o.d*k);mc.fillStyle='#d5ff9b';mc.fillRect(X(r.terminal.x)-3,Z(r.terminal.z)-3,6,6);mc.fillStyle='#fff';mc.beginPath();mc.arc(X(player.x),Z(player.z),4,0,Math.PI*2);mc.fill();return}mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);for(const d of districts){mc.fillStyle='rgba(255,255,255,.035)';mc.fillRect(mx(d.x-26),0,mx(d.x+26)-mx(d.x-26),map.height)}for(const b of buildings){mc.fillStyle='rgb('+b.color.map(v=>Math.round(v*255)).join(',')+')';mc.fillRect(mx(b.x-b.w/2),mz(b.z-b.depth/2),b.w/284*map.width,b.depth/104*map.height)}if(target){mc.fillStyle='#e1ff9d';mc.fillRect(mx(target.door.x)-2,mz(target.door.z)-2,4,4);if(route.length>1){mc.strokeStyle='#e1ff9d';mc.lineWidth=2;mc.beginPath();mc.moveTo(mx(route[0].x),mz(route[0].z));for(const p of route.slice(1))mc.lineTo(mx(p.x),mz(p.z));mc.stroke()}}mc.fillStyle='#fff';mc.beginPath();mc.arc(mx(player.x),mz(player.z),4,0,Math.PI*2);mc.fill()}
+function minimap(){if(inside){mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);const r=inside.room,k=Math.min((map.width-16)/r.width,(map.height-12)/r.depth),X=x=>map.width/2+x*k,Z=z=>map.height/2+z*k;mc.strokeStyle='#c8a9ff';mc.strokeRect(X(-r.width/2),Z(-r.depth/2),r.width*k,r.depth*k);mc.fillStyle='#a78bfa';for(const o of r.objects)mc.fillRect(X(o.x-o.w/2),Z(o.z-o.d/2),o.w*k,o.d*k);for(const s of stationPoints(r)){mc.fillStyle=progress.inspected.includes(s.id)?'#67c896':'#bf9aff';mc.fillRect(X(s.x)-2,Z(s.z)-2,4,4)}mc.fillStyle='#d5ff9b';mc.fillRect(X(r.terminal.x)-3,Z(r.terminal.z)-3,6,6);mc.fillStyle='#fff';mc.beginPath();mc.arc(X(player.x),Z(player.z),4,0,Math.PI*2);mc.fill();return}mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);for(const d of districts){mc.fillStyle='rgba(255,255,255,.035)';mc.fillRect(mx(d.x-26),0,mx(d.x+26)-mx(d.x-26),map.height)}for(const b of buildings){mc.fillStyle='rgb('+b.color.map(v=>Math.round(v*255)).join(',')+')';mc.fillRect(mx(b.x-b.w/2),mz(b.z-b.depth/2),b.w/284*map.width,b.depth/104*map.height)}if(target){mc.fillStyle='#e1ff9d';mc.fillRect(mx(target.door.x)-2,mz(target.door.z)-2,4,4);if(route.length>1){mc.strokeStyle='#e1ff9d';mc.lineWidth=2;mc.beginPath();mc.moveTo(mx(route[0].x),mz(route[0].z));for(const p of route.slice(1))mc.lineTo(mx(p.x),mz(p.z));mc.stroke()}}mc.fillStyle='#fff';mc.beginPath();mc.arc(mx(player.x),mz(player.z),4,0,Math.PI*2);mc.fill()}
 function clear(){keys.clear();touch.clear();car.speed=0}
+function updateJournal(){
+ const j=activeJourney&&journeys.find(j=>j.id===activeJourney),s=j&&journeyStatus(j,progress);$('journeyProgress').textContent=j?(j.title+' · '+s.done+'/'+s.total+(s.next?' · prochain : '+buildings.find(b=>b.id===s.next).name:' · parcours terminé')):'Choisis un parcours culturel.';$('journeyNext').disabled=!s?.next;
+ $('stationProgress').textContent=inside?stationPoints(inside.room).filter(s=>progress.inspected.includes(s.id)).length+'/3 points découverts dans ce lieu':progress.inspected.length+'/135 points découverts dans la ville';
+}
 function updateHud(){const hour=Math.floor(cityLight(elapsed).hour);$('clock').textContent=String(hour).padStart(2,'0')+':00 · heure du jeu';$('progress').textContent=xp(progress)+' XP · '+progress.visited.length+'/'+ids.length+' lieux · '+progress.solved.length+'/'+Object.keys(quests).length+' missions';
- if(inside){$('district').textContent=inside.b.name;$('mode').textContent='Intérieur';const ready=nearTerminal(inside.room,player);$('near').textContent=ready?'E · Guide et terminal':'Avance vers le repère vert';$('enter').disabled=!ready;$('waypoint').textContent=inside.room.desk;return}
+ if(inside){$('district').textContent=inside.b.name;$('mode').textContent='Intérieur';const ready=nearTerminal(inside.room,player),station=nearbyStation(inside.room,player);$('near').textContent=ready?'E · Guide et terminal':station?'E · '+station.label+(progress.inspected.includes(station.id)?' · découvert':' · découvrir'):'Rejoins un repère violet ou le terminal vert';$('enter').disabled=!ready&&!station;$('waypoint').textContent=inside.room.desk;return}
  const n=nearest(player),d=districtAt(player.x);$('district').textContent=d.name;$('mode').textContent=driving?'Véhicule · '+Math.round(Math.abs(car.speed)*3.6)+' km/h':'À pied';$('near').textContent=n?'E · Entrer : '+n.building.name:'Approche une entrée lumineuse';$('enter').disabled=!n||(driving&&Math.abs(car.speed)>1);$('waypoint').textContent=target?target.name+' · '+(route.length>1?'trajet ~'+Math.round(routeLength(route))+' m':'repère · '+Math.round(Math.hypot(player.x-target.door.x,player.z-target.door.z))+' m à vol d’oiseau'):'Aucune destination';}
 function open(b){
  opened=b;clear();$('buildingName').textContent=b.name;$('buildingArea').textContent=inside?inside.room.role:districts.find(d=>d.id===b.group).name;$('moduleLink').href=b.path+'/';
@@ -193,10 +199,10 @@ function open(b){
  const q=inside?inside.room.quest:null;activeQuest=q?b.id:null;$('quest').hidden=!q;$('questAnswers').replaceChildren();$('questFeedback').textContent='';
  if(q){$('questTitle').textContent=q.title;$('questQuestion').textContent=q.question;
  if(progress.solved.includes(b.id))$('questFeedback').textContent='Mission accomplie. '+q.explanation;
- else q.answers.forEach((text,i)=>{const a=document.createElement('button');a.type='button';a.textContent=text;a.onclick=()=>{if(answer(progress,b.id,i)){save();$('questFeedback').textContent='+100 XP · '+q.explanation;$('questAnswers').replaceChildren();updateHud()}else $('questFeedback').textContent='Essaie une autre réponse.'};$('questAnswers').append(a)})}
+ else q.answers.forEach((text,i)=>{const a=document.createElement('button');a.type='button';a.textContent=text;a.onclick=()=>{if(answer(progress,b.id,i)){save();updateJournal();$('questFeedback').textContent='+100 XP · '+q.explanation;$('questAnswers').replaceChildren();updateHud()}else $('questFeedback').textContent='Essaie une autre réponse.'};$('questAnswers').append(a)})}
  $('portal').showModal();
 }
-function enter(){if(inside){if(nearTerminal(inside.room,player))open(inside.b);return}const n=nearest(player);if(n&&(!driving||Math.abs(car.speed)<=1))open(n.building)}
+function enter(){if(inside){if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station){const found=inspectStation(progress,inside.room,player);if(found)save();$('discoveryMessage').textContent=station.label+(found?' · +5 XP de découverte locale':' · déjà découvert');updateJournal()}return}const n=nearest(player);if(n&&(!driving||Math.abs(car.speed)<=1))open(n.building)}
 function vehicle(){if(inside)return;if(driving){if(Math.abs(car.speed)>1)return;const p=[{x:car.x+2.6,z:car.z},{x:car.x-2.6,z:car.z},{x:car.x,z:car.z+2.6},{x:car.x,z:car.z-2.6}].find(p=>!blocked(p.x,p.z));if(!p)return;Object.assign(player,p);driving=false}else if(Math.hypot(player.x-car.x,player.z-car.z)<5.5&&!blocked(car.x,car.z,CAR_RADIUS)){Object.assign(player,car);driving=true}car.speed=0;refreshRoute(true);saveCheckpoint();updateHud()}
 function frame(now){
  const dt=last?Math.max(0,Math.min(.05,(now-last)/1000)):0;last=now;if(!moduleHost.active)elapsed+=dt;
@@ -219,6 +225,9 @@ $('enter').onclick=enter;$('vehicle').onclick=vehicle;$('rotateLeft').onclick=()
 $('visitInterior').onclick=()=>{if(opened&&!inside)enterInterior(opened)};$('leaveBuilding').onclick=leaveInterior;
 $('closePortal').onclick=()=>$('portal').close();$('portal').addEventListener('close',()=>{opened=null;activeQuest=null;clear()});
 function directory(){const group=$('filter').value,q=$('search').value.toLowerCase().trim(),list=$('directory');list.replaceChildren();for(const b of buildings.filter(b=>(group==='all'||group===b.group)&&(!q||[b.name,b.id,b.path].some(s=>s.toLowerCase().includes(q))))){const el=document.createElement('li'),button=document.createElement('button'),link=document.createElement('a');button.type='button';button.textContent=b.name;button.onclick=()=>{target=b;refreshRoute(true);$('waypoint').textContent=b.name};link.textContent='Visiter 3D';link.href=placeUrl(b);link.setAttribute('aria-label','Visiter '+b.name+' en 3D');const direct=document.createElement('a');direct.textContent='Module';direct.href=b.path+'/';direct.setAttribute('aria-label','Ouvrir '+b.name);el.append(button,link,direct);list.append(el)}$('count').textContent=list.children.length+' bâtiments affichés / '+buildings.length}
+for(const j of journeys){const option=document.createElement('option');option.value=j.id;option.textContent=j.title;$('journeySelect').append(option)}
+$('journeySelect').addEventListener('change',()=>{activeJourney=$('journeySelect').value||null;updateJournal()});
+$('journeyNext').onclick=()=>{const j=journeys.find(j=>j.id===activeJourney),next=j&&journeyStatus(j,progress).next;if(!next)return;if(inside&&inside.b.id===next){$('discoveryMessage').textContent='Tu es déjà dans ce lieu : rejoins le terminal vert pour accomplir la mission.';return}if(inside)leaveInterior();target=buildings.find(b=>b.id===next);refreshRoute(true);updateHud()};updateJournal();
 $('search').addEventListener('input',directory);$('filter').addEventListener('change',directory);directory();
 try{init();$('renderStatus').textContent='Ville 3D locale · aucune transaction'}catch(e){gl=null;program=null;$('renderStatus').textContent='WebGL indisponible : la carte et les accès directs restent utilisables.'}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;program=null;interiorBuffer=null;$('renderStatus').textContent='Rendu interrompu : carte et accès directs disponibles.'});canvas.addEventListener('webglcontextrestored',()=>{try{init();$('renderStatus').textContent='Rendu rétabli'}catch{gl=null;program=null}});
