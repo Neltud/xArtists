@@ -59,14 +59,17 @@ function paint(){
       if(bx<by){depth=bx;bx+=tx;mx+=sx;side=0;}else{depth=by;by+=ty;my+=sy;side=1;}
       id=cell(mx,my);
     }
+    const wallKey=mx+','+my+','+(side?(sy>0?'N':'S'):(sx>0?'W':'E'));
+    if(col===Math.floor(w/4)*2) aimedWall=depth<=1.65&&!driving&&!rooftop?wallKey:null;
+    const texture=paintedWalls.get(wallKey)||facade(id||1);
     const hit=side?px+dx*depth:py+dy*depth;
     const sample=Math.min(191,Math.floor((hit-Math.floor(hit))*192));
     const scale=focal/Math.max(.05,depth),bottom=mid+(rooftop?1.45:.20)*scale;
     const height=scale*(.48+id*.135);
-    cityCtx.drawImage(facade(id||1),sample,0,1,384,col,bottom-height,2,height);
+    cityCtx.drawImage(texture,sample,0,1,384,col,bottom-height,2,height);
     cityCtx.fillStyle='rgba(15,28,40,'+Math.min(.6,(side?.13:.03)+depth*.025)+')';cityCtx.fillRect(col,bottom-height,2,height);
     const refl=Math.min(h-bottom,height*.22);
-    if(refl>0){cityCtx.globalAlpha=.16;cityCtx.drawImage(facade(id||1),sample,329,1,45,col,bottom,2,refl);cityCtx.globalAlpha=1;}
+    if(refl>0){cityCtx.globalAlpha=.16;cityCtx.drawImage(texture,sample,329,1,45,col,bottom,2,refl);cityCtx.globalAlpha=1;}
   }
   if(rooftop){cityCtx.fillStyle='#15333a';cityCtx.fillRect(0,h*.84,w,h*.016);cityCtx.fillStyle='#526669';for(let i=0;i<6;i++)cityCtx.fillRect(w*i/5,h*.84,4,h*.16);}
   if(driving&&!rooftop){
@@ -81,6 +84,7 @@ function paint(){
 }
 function tick(time){
   const dt=Math.min(.05,(time-lastTime)/1000);lastTime=time;clock+=dt;moveCity(dt);paint();
+  byId("spray").title=aimedWall?"Dessiner sur la façade en face":"À pied, approchez-vous d’une façade et regardez-la";
   near=gates.findIndex(g=>Math.hypot(g.x-px,g.y-py)<.85);
   byId('roadName').textContent=rooftop?'Belvédère orbital':near<0?'Rues de Seine':venues[near];
   byId('skyTime').textContent=(driving?'Véhicule':'À pied')+' · '+((1+Math.cos(clock*.018))/2>.5?'crépuscule':'nuit');
@@ -104,7 +108,7 @@ byId('enterPlace').onclick=()=>{if(near<0)return;
 byId('vehicle').onclick=()=>{driving=!driving;byId('vehicle').textContent=driving?'Descendre':'Prendre le véhicule';};
 const directionKeys={ArrowUp:'up',w:'up',z:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',q:'left',ArrowRight:'right',d:'right'};
 for(const event of ['keydown','keyup'])window.addEventListener(event,e=>{
-  if(byId('drive').hidden||panel.open)return;
+  if(byId('drive').hidden||panel.open||byId("tagEditor").open)return;
   if(e.key==='Escape'){exitCity();return;}
   const dir=directionKeys[e.key];if(!dir)return;e.preventDefault();e.stopImmediatePropagation();
   if(event==='keydown')motion.add(dir);else motion.delete(dir);
@@ -115,3 +119,4 @@ for(const control of document.querySelectorAll('[data-move]')){
 }
 window.addEventListener('blur',()=>motion.clear());
 window.addEventListener('resize',()=>{if(!byId('drive').hidden)sizeCity();});
+loadWalls();
