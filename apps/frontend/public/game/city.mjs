@@ -152,7 +152,22 @@ function person(m,x,z,c,moving=false,phase=0){
  for(const side of [-1,1]){m.box(x+side*.13,.09+bob,z+side*stride,.19,.56,.21,pants);m.box(x+side*.13,.03+bob,z+side*stride+.04,.21,.10,.32,shoes);m.box(x+side*.35,.7+bob,z-side*stride*.7,.13,.43,.16,c);m.box(x+side*.35,.59+bob,z-side*stride*.7,.13,.14,.16,skin)}
  m.box(x,1.02+bob,z+.171,.12,.08,.025,trim);
 }
-function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.64,.98],keys.size>0||touch.size>0);person(m,0,-.15,[.55,.86,.92],false,1.2);return m}
+function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.64,.98],keys.size>0||touch.size>0);person(m,0,-.15,[.55,.86,.92],false,1.2);
+ const pulse=.78+.22*Math.sin(elapsed*2.2),light=mul(inside.b.color,pulse);
+ // Clearly decorative signals, never market prices or transaction state.
+ const tz=inside.room.terminal.z;
+ m.prism(0,.1,tz,.82,.055,light,24,.82);m.prism(0,1.85+Math.sin(elapsed*2)*.12,tz,.20,.42,light,6,.02);
+ for(const o of inside.room.objects){
+  if(['screen','console','desk','scanner','rack'].includes(o.kind)){
+   const y=o.kind==='screen'?o.h*.6:o.kind==='rack'?o.h*.55:o.h+.14;
+   m.box(o.x,y,o.z+o.d*.51,o.w*.33,.045,.045,light);
+  }
+  if(['globe','model','sculpture'].includes(o.kind)){
+   const a=elapsed*.65;
+   m.prism(o.x+Math.cos(a)*.37,o.h+.45,o.z+Math.sin(a)*.37,.07,.15,light,6,.04);
+  }
+ }
+ return m}
  for(const p of pedestrians(elapsed)){if(Math.hypot(p.x-player.x,p.z-player.z)<65||overview)person(m,p.x,p.z,p.color,true,p.x*.07)}
 if(!driving)person(m,player.x,player.z,[.82,.64,.98],keys.size>0||touch.size>0);
  const start=m.p.length,body=[.49,.23,.82],glass=[.13,.19,.3],trim=[.79,.66,1];
@@ -184,7 +199,7 @@ function open(b){
 function enter(){if(inside){if(nearTerminal(inside.room,player))open(inside.b);return}const n=nearest(player);if(n&&(!driving||Math.abs(car.speed)<=1))open(n.building)}
 function vehicle(){if(inside)return;if(driving){if(Math.abs(car.speed)>1)return;const p=[{x:car.x+2.6,z:car.z},{x:car.x-2.6,z:car.z},{x:car.x,z:car.z+2.6},{x:car.x,z:car.z-2.6}].find(p=>!blocked(p.x,p.z));if(!p)return;Object.assign(player,p);driving=false}else if(Math.hypot(player.x-car.x,player.z-car.z)<5.5&&!blocked(car.x,car.z,CAR_RADIUS)){Object.assign(player,car);driving=true}car.speed=0;refreshRoute(true);saveCheckpoint();updateHud()}
 function frame(now){
- const dt=last?Math.max(0,Math.min(.05,(now-last)/1000)):0;last=now;elapsed+=dt;
+ const dt=last?Math.max(0,Math.min(.05,(now-last)/1000)):0;last=now;if(!moduleHost.active)elapsed+=dt;
  if(!opened&&!moduleHost.active){
   const held=new Set([...keys,...touch.values()]),has=(...k)=>k.some(v=>held.has(v));
   const x=Number(has('arrowright','d'))-Number(has('arrowleft','q','a')),z=Number(has('arrowdown','s'))-Number(has('arrowup','z','w'));
