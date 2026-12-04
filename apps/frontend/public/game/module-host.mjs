@@ -2,7 +2,7 @@
 export function moduleTarget(buildings,id){
  const b=buildings.find(item=>item.id===id);
  if(!b||!/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(b.path))return null;
- return {id:b.id,title:b.name,classic:b.path+'/',immersive:b.path+'/?view=immersive'};
+ return {id:b.id,title:b.name,classic:b.path+'/?view=page',immersive:b.path+'/?view=immersive'};
 }
 export function createModuleHost({dialog,frame,title,status,classic,close,onPause,onResume,eventTarget=globalThis,origin=globalThis.location?.origin}){
  let active=null,ready=false;
