@@ -51,7 +51,7 @@ test('3D city entrypoint, scene geometry and original arcade are available',()=>
  assert.match(city,/src="\.\/city\.mjs"/);assert.match(city,/href="\.\/arcade\.html"/);assert.match(city,/href="\.\/studio\.html"/);
  const stripped=engine.replace(/^import .*?;\s*/gm,'');
  new Function(stripped);
- const ctx={buildings,districts,bounds,blocked,move,nearest,districtAt:()=>districts[0],...life,...motion,roomFinish,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={buildings,districts,bounds,blocked,move,nearest,districtAt:()=>districts[0],...life,...motion,roomFinish,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),stripped.split("window.addEventListener")[0]+"\nreturn {scenery,interiorGeometry};")(...Object.values(ctx));
  const geometry=scene.scenery();
  for(const building of buildings){const g=scene.interiorGeometry(life.interiorFor(building),building);assert(g.p.length>0&&g.p.length===g.c.length&&g.p.length%9===0);assert(g.p.every(Number.isFinite)&&g.c.every(v=>Number.isFinite(v)&&v>=0&&v<=1));}
@@ -96,7 +96,7 @@ test('each module page has a 3D entrance and the game retains direct service acc
 });
 
 import {moduleTarget,createModuleHost} from '../public/game/module-host.mjs';
-import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource,roomFinish} from '../public/game/city-visuals.mjs';
+import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource,roomFinish,trafficAt} from '../public/game/city-visuals.mjs';
 test('every terminal resolves only a canonical same-origin service and rejects unknown IDs',()=>{
  for(const b of buildings){const t=moduleTarget(buildings,b.id);assert.equal(t.classic,b.path+'/?view=page');assert.equal(t.immersive,b.path+'/?view=immersive');assert.equal(new URL(t.immersive,'https://xartists.art').origin,'https://xartists.art')}
  for(const id of ['','../../wallet','https://evil.example',null])assert.equal(moduleTarget(buildings,id),null);
@@ -189,7 +189,7 @@ test('native module routes and secondary pages share city locations, with classi
 import {screenCorners,projectScreen,screenTransform,canUseScreen} from '../public/game/spatial-screen.mjs';
 test('every room has a valid world screen, reachable activation and perspective projection',()=>{
  const engine=read('../public/game/city.mjs').replace(/^import .*?;\s*/gm,'');
- const ctx={buildings,districts,bounds,blocked,move,nearest,districtAt:()=>districts[0],...life,...motion,roomFinish,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={buildings,districts,bounds,blocked,move,nearest,districtAt:()=>districts[0],...life,...motion,roomFinish,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),engine.split("window.addEventListener")[0]+"\nreturn {camera,perspective};")(...Object.values(ctx));
  for(const b of buildings){
   const r=life.interiorFor(b),corners=screenCorners(r);
@@ -221,4 +221,26 @@ test('world screen and native workspace preserve safe explicit service routes',(
 test('district finishes are distinct and terminal collision preserves the approach',()=>{
  assert.equal(new Set(districts.map(d=>roomFinish(d.id).style)).size,5);
  for(const b of buildings){const room=life.interiorFor(b);assert(life.insideBlocked(room,0,room.terminal.z-1.6));assert(!life.insideBlocked(room,room.terminal.x,room.terminal.z));for(const v of Object.values(roomFinish(b.group)).filter(Array.isArray))assert(v.every(n=>n>=0&&n<=1));}
+});
+
+import {artColors,cleanTag,readWallArt,wallPanel,canPaint,setWallArt,eraseWallArt,tagPixels,paintMesh} from '../public/game/city-art.mjs';
+test('each building has a bounded paintable facade, local tag persistence and removal',()=>{
+ const ids=buildings.map(b=>b.id),art=readWallArt(null,ids);
+ assert.equal(cleanTag('  ÉTÉ <2056> ! '),'ETE 2056');assert.equal(cleanTag('abcdefghijklmnop'),'ABCDEFGHIJKL');
+ for(const b of buildings){
+  const p=wallPanel(b);assert(Math.abs(p.x-b.x)+p.w/2<b.w/2);assert(canPaint(b,b.door));
+  assert(!setWallArt(art,buildings,b.id,{x:b.door.x+5,z:b.door.z},'ART','cyan'));
+  assert(!setWallArt(art,buildings,b.id,b.door,'ART','invalid'));
+  assert(setWallArt(art,buildings,b.id,b.door,'ART 2056','cyan'));
+  const vertices=[];paintMesh({quad:(...args)=>vertices.push(...args.slice(0,4))},b,art[b.id]);
+  assert(vertices.length>0);assert(vertices.every(v=>v.every(Number.isFinite)&&Math.abs(v[0]-p.x)<=p.w/2&&v[1]>=p.y&&v[1]<=p.y+p.h));
+ }
+ assert.equal(Object.keys(readWallArt(JSON.stringify(art),ids)).length,45);
+ assert.equal(Object.keys(readWallArt('{"invalid":{"text":"A","color":"cyan"}}',ids)).length,0);
+ assert.equal(tagPixels('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789').width,71);
+ for(const b of buildings)assert(eraseWallArt(art,buildings,b.id,b.door));
+ assert.equal(Object.keys(art).length,0);
+});
+test('ambient traffic remains on clear road loops, separate from player vehicles',()=>{
+ for(let t=0;t<=130;t+=.25){const cars=trafficAt(t);assert.equal(cars.length,12);for(const car of cars){assert(!blocked(car.x,car.z,1.9));assert(Number.isFinite(car.heading))}}
 });
