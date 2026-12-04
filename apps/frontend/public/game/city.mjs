@@ -3,6 +3,7 @@ import {interiorFor,insideMove,nearTerminal,readProgress,visit,answer,xp,cityLig
 import {CAR_RADIUS,drive,readCheckpoint,findRoute,routeLength} from './city-motion.mjs';
 import {moduleTarget,createModuleHost} from './module-host.mjs';
 import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource} from './city-visuals.mjs';
+import {screenCorners,projectScreen,screenTransform,canUseScreen} from './spatial-screen.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
 const checkpointKey='culture-city-checkpoint-v1';let checkpointRaw=null;try{checkpointRaw=localStorage.getItem(checkpointKey)}catch{}const checkpoint=readCheckpoint(checkpointRaw),player=checkpoint.player,car=checkpoint.car;let driving=false,yaw=checkpoint.yaw,overview=false,target=null,opened=null,last=0,drag=null,gl=null,program=null,world=null,actor=null;
@@ -10,7 +11,7 @@ const keys=new Set(),touch=new Map();
 const ids=buildings.map(b=>b.id),storageKey='culture-city-progress-v1';let raw=null;
 try{raw=localStorage.getItem(storageKey)}catch{}
 const progress=readProgress(raw,ids);
-let activeJourney=null;
+let activeJourney=null,screenActive=false,screenExpanded=false;
 let inside=null,interiorBuffer=null,elapsed=0,activeQuest=null,route=[],routeOrigin=null,routeId=null,routeVehicle=false,lastRoute=-10,lastSave=0;
 function saveCheckpoint(){try{localStorage.setItem(checkpointKey,JSON.stringify({player:inside?inside.returnPos:player,car:{...car,speed:0},yaw:inside?inside.yaw:yaw}))}catch{}}
 function refreshRoute(force=false){
@@ -35,7 +36,7 @@ function enterInterior(b){
  clear();updateHud();
 }
 function leaveInterior(){
- if(!inside)return;Object.assign(player,inside.returnPos);yaw=inside.yaw;overview=inside.overview;
+ if(!inside)return;closeWorldScreen();$('worldScreen').hidden=true;Object.assign(player,inside.returnPos);yaw=inside.yaw;overview=inside.overview;
  if(gl&&interiorBuffer){gl.deleteBuffer(interiorBuffer.p);gl.deleteBuffer(interiorBuffer.c);gl.deleteBuffer(interiorBuffer.n)}
  inside=null;interiorBuffer=null;activeQuest=null;updateJournal();syncPlace(null);refreshRoute(true);saveCheckpoint();$('overview').disabled=false;$('vehicle').disabled=false;$('leaveBuilding').hidden=true;clear();updateHud();
 }
@@ -83,6 +84,10 @@ function interiorGeometry(room,b){
     if(kind==='podium')box(h,w*.82,.16,d*.8,light);
    }
   }
+ const sz=room.terminal.z-1.6;
+ m.box(0,1.00,sz-.12,5.6,2.85,.22,[.16,.13,.24]);m.box(0,1.05,sz+.002,5.4,2.75,.012,[.12,.16,.25]);
+ for(const x of [-2.82,2.82])m.box(x,1,sz,.08,2.85,.1,light);
+ for(const y of [1,3.8])m.box(0,y,sz,5.65,.055,.12,light);
  m.box(0,.02,room.terminal.z,2.4,.05,2.4,light);
  m.box(0,.02,room.entry.z,2.6,.05,1.4,[.85,.9,.98]);
  for(const x of [-4,0,4])m.box(x,2,-room.depth/2+.13,2.3,1.45,.1,light);
@@ -182,12 +187,15 @@ if(!driving)person(m,player.x,player.z,[.82,.64,.98],keys.size>0||touch.size>0);
  const co=Math.cos(car.heading),si=Math.sin(car.heading);
  for(let i=start;i<m.p.length;i+=3){const x=m.p[i],z=m.p[i+2];m.p[i]=car.x+x*co-z*si;m.p[i+2]=car.z+x*si+z*co}
  if(target)m.prism(target.door.x,.25,target.door.z,.55,2.8,[.86,1,.48],5,.05);return m}
-function render(){if(!gl||!program)return;const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=cityLight(elapsed),d=inside?1:lighting.day,sky=inside?[.08,.06,.12]:[.06+.27*d,.045+.26*d,.14+.23*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(gl.getUniformLocation(program,'daylight'),d);gl.uniform3fv(gl.getUniformLocation(program,'sky'),sky);const distance=inside?Math.max(17,inside.room.depth*1.12):overview?255:24;const center=inside?[0,1.2,0]:overview?[0,0,0]:[player.x,2,player.z];const angle=inside?Math.max(-.75,Math.min(.75,yaw)):yaw;const eye=[center[0]+Math.sin(angle)*distance,center[1]+distance*(inside?.74:overview?.88:.51),center[2]+Math.cos(angle)*distance];gl.uniform3fv(gl.getUniformLocation(program,'eyePos'),eye);gl.uniform3fv(gl.getUniformLocation(program,'mood'),inside?districtLight(inside.b.group):[1,1,1]);gl.uniform1f(gl.getUniformLocation(program,'interior'),inside?1:0);const v=camera(eye,center),p=perspective(w/h);gl.uniformMatrix4fv(gl.getUniformLocation(program,'v'),false,v);gl.uniformMatrix4fv(gl.getUniformLocation(program,'proj'),false,p);drawMesh(inside&&interiorBuffer?interiorBuffer:world);update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);lc.clearRect(0,0,w,h);
+function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=cityLight(elapsed),d=inside?1:lighting.day,sky=inside?[.08,.06,.12]:[.06+.27*d,.045+.26*d,.14+.23*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(gl.getUniformLocation(program,'daylight'),d);gl.uniform3fv(gl.getUniformLocation(program,'sky'),sky);const distance=inside?Math.max(17,inside.room.depth*1.12):overview?255:24;const center=inside?[0,1.2,0]:overview?[0,0,0]:[player.x,2,player.z];const angle=inside?Math.max(-.75,Math.min(.75,yaw)):yaw;const eye=screenActive&&inside?[0,2.42,inside.room.terminal.z+4.4]:[center[0]+Math.sin(angle)*distance,center[1]+distance*(inside?.74:overview?.88:.51),center[2]+Math.cos(angle)*distance];if(screenActive&&inside){center[0]=0;center[1]=2.42;center[2]=inside.room.terminal.z-1.6;}gl.uniform3fv(gl.getUniformLocation(program,'eyePos'),eye);gl.uniform3fv(gl.getUniformLocation(program,'mood'),inside?districtLight(inside.b.group):[1,1,1]);gl.uniform1f(gl.getUniformLocation(program,'interior'),inside?1:0);const v=camera(eye,center),p=perspective(w/h);gl.uniformMatrix4fv(gl.getUniformLocation(program,'v'),false,v);gl.uniformMatrix4fv(gl.getUniformLocation(program,'proj'),false,p);drawMesh(inside&&interiorBuffer?interiorBuffer:world);update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);lc.clearRect(0,0,w,h);updateWorldScreen(v,p);
  if(!overview&&!inside){const sorted=buildings.filter(b=>Math.hypot(b.x-player.x,b.z-player.z)<38).sort((a,b)=>Math.hypot(b.x-player.x,b.z-player.z)-Math.hypot(a.x-player.x,a.z-player.z));for(const b of sorted){const q=vec(p,vec(v,[b.x,b.height+2,b.z,1]));if(q[3]<=0)continue;const x=(q[0]/q[3]*.5+.5)*w,y=(.5-q[1]/q[3]*.5)*h;if(x<20||x>w-20||y<20||y>h-20)continue;lc.font='600 13px system-ui';const text=b.name,tw=lc.measureText(text).width;lc.fillStyle='rgba(12,9,23,.88)';lc.fillRect(x-tw/2-6,y-13,tw+12,21);lc.fillStyle=b===target?'#e1ff9d':'#fff';lc.textAlign='center';lc.fillText(text,x,y+2)}}
 }
 const mx=x=>(x-bounds.minX)/(bounds.maxX-bounds.minX)*map.width,mz=z=>(z-bounds.minZ)/(bounds.maxZ-bounds.minZ)*map.height;
 function minimap(){if(inside){mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);const r=inside.room,k=Math.min((map.width-16)/r.width,(map.height-12)/r.depth),X=x=>map.width/2+x*k,Z=z=>map.height/2+z*k;mc.strokeStyle='#c8a9ff';mc.strokeRect(X(-r.width/2),Z(-r.depth/2),r.width*k,r.depth*k);mc.fillStyle='#a78bfa';for(const o of r.objects)mc.fillRect(X(o.x-o.w/2),Z(o.z-o.d/2),o.w*k,o.d*k);for(const s of stationPoints(r)){mc.fillStyle=progress.inspected.includes(s.id)?'#67c896':'#bf9aff';mc.fillRect(X(s.x)-2,Z(s.z)-2,4,4)}mc.fillStyle='#d5ff9b';mc.fillRect(X(r.terminal.x)-3,Z(r.terminal.z)-3,6,6);mc.fillStyle='#fff';mc.beginPath();mc.arc(X(player.x),Z(player.z),4,0,Math.PI*2);mc.fill();return}mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);for(const d of districts){mc.fillStyle='rgba(255,255,255,.035)';mc.fillRect(mx(d.x-26),0,mx(d.x+26)-mx(d.x-26),map.height)}for(const b of buildings){mc.fillStyle='rgb('+b.color.map(v=>Math.round(v*255)).join(',')+')';mc.fillRect(mx(b.x-b.w/2),mz(b.z-b.depth/2),b.w/284*map.width,b.depth/104*map.height)}if(target){mc.fillStyle='#e1ff9d';mc.fillRect(mx(target.door.x)-2,mz(target.door.z)-2,4,4);if(route.length>1){mc.strokeStyle='#e1ff9d';mc.lineWidth=2;mc.beginPath();mc.moveTo(mx(route[0].x),mz(route[0].z));for(const p of route.slice(1))mc.lineTo(mx(p.x),mz(p.z));mc.stroke()}}mc.fillStyle='#fff';mc.beginPath();mc.arc(mx(player.x),mz(player.z),4,0,Math.PI*2);mc.fill()}
 function clear(){keys.clear();touch.clear();car.speed=0}
+function updateWorldScreen(v,p){const el=$('worldScreen');if(!inside){el.hidden=true;return}const rect=canvas.getBoundingClientRect(),points=projectScreen(screenCorners(inside.room),v,p,rect.width,rect.height),transform=screenTransform(points,960,480);if(!transform){el.hidden=true;return}el.style.transform=transform;el.hidden=false;const ready=canUseScreen(inside.room,player);$('screenActivate').disabled=!ready;$('screenActivate').textContent=ready?'Utiliser le terminal':'Approche du terminal vert';$('screenName').textContent=inside.b.name;$('screenDesk').textContent=inside.room.desk;}
+function closeWorldScreen(){if(!screenActive)return;screenActive=false;screenExpanded=false;$('worldScreen').classList.remove('expanded');$('screenExpand').textContent='Agrandir le service';$('screenLive').removeAttribute('src');$('screenLive').hidden=true;$('screenWelcome').hidden=false;$('screenToolbar').hidden=true;clear();last=0;$('enter').focus()}
+function launchWorldScreen(){if(!inside||!canUseScreen(inside.room,player)||screenActive||moduleHost.active)return false;const t=moduleTarget(buildings,inside.b.id);if(!t)return false;if($('portal').open)$('portal').close();if(openNativeService(inside.b))return true;if(!gl||canvas.clientWidth<480)return moduleHost.open(t);screenActive=true;clear();saveCheckpoint();$('screenWelcome').hidden=true;$('screenLive').hidden=false;$('screenLive').src=t.immersive;$('screenClassic').href=t.classic;$('screenToolbar').hidden=false;$('screenClose').focus();return true}
 function updateJournal(){
  const j=activeJourney&&journeys.find(j=>j.id===activeJourney),s=j&&journeyStatus(j,progress);$('journeyProgress').textContent=j?(j.title+' · '+s.done+'/'+s.total+(s.next?' · prochain : '+buildings.find(b=>b.id===s.next).name:' · parcours terminé')):'Choisis un parcours culturel.';$('journeyNext').disabled=!s?.next;
  $('stationProgress').textContent=inside?stationPoints(inside.room).filter(s=>progress.inspected.includes(s.id)).length+'/3 points découverts dans ce lieu':progress.inspected.length+'/135 points découverts dans la ville';
@@ -207,8 +215,8 @@ function open(b){
 function enter(){if(inside){if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station){const found=inspectStation(progress,inside.room,player);if(found)save();$('discoveryMessage').textContent=station.label+(found?' · +5 XP de découverte locale':' · déjà découvert');updateJournal()}return}const n=nearest(player);if(n&&(!driving||Math.abs(car.speed)<=1))open(n.building)}
 function vehicle(){if(inside)return;if(driving){if(Math.abs(car.speed)>1)return;const p=[{x:car.x+2.6,z:car.z},{x:car.x-2.6,z:car.z},{x:car.x,z:car.z+2.6},{x:car.x,z:car.z-2.6}].find(p=>!blocked(p.x,p.z));if(!p)return;Object.assign(player,p);driving=false}else if(Math.hypot(player.x-car.x,player.z-car.z)<5.5&&!blocked(car.x,car.z,CAR_RADIUS)){Object.assign(player,car);driving=true}car.speed=0;refreshRoute(true);saveCheckpoint();updateHud()}
 function frame(now){
- const dt=last?Math.max(0,Math.min(.05,(now-last)/1000)):0;last=now;if(!moduleHost.active)elapsed+=dt;
- if(!opened&&!moduleHost.active){
+ const dt=last?Math.max(0,Math.min(.05,(now-last)/1000)):0;last=now;if(!moduleHost.active&&!screenActive)elapsed+=dt;
+ if(!opened&&!moduleHost.active&&!screenActive){
   const held=new Set([...keys,...touch.values()]),has=(...k)=>k.some(v=>held.has(v));
   const x=Number(has('arrowright','d'))-Number(has('arrowleft','q','a')),z=Number(has('arrowdown','s'))-Number(has('arrowup','z','w'));
   if(driving&&!inside){Object.assign(car,drive(car,-z,x,has('shift',' '),dt));Object.assign(player,{x:car.x,z:car.z})}
@@ -217,12 +225,12 @@ function frame(now){
  refreshRoute();if(!moduleHost.active&&elapsed-lastSave>3){lastSave=elapsed;saveCheckpoint()}
  if(!moduleHost.active){render();minimap();updateHud()}requestAnimationFrame(frame)
 }
-window.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||opened||moduleHost.active||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}});
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||opened||moduleHost.active||screenActive||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}});
 const moduleHost=createModuleHost({dialog:$('serviceDialog'),frame:$('serviceFrame'),title:$('serviceTitle'),status:$('serviceStatus'),classic:$('serviceClassic'),close:$('serviceClose'),onPause:()=>{clear();saveCheckpoint()},onResume:()=>{clear();last=0;$('enter').focus()}});
-$('serviceOpen').onclick=()=>{if(!inside)return;const target=moduleTarget(buildings,inside.b.id);if(!target)return;$('portal').close();if(!openNativeService(inside.b))moduleHost.open(target)};
+$('serviceOpen').onclick=launchWorldScreen;$('screenActivate').onclick=launchWorldScreen;$('screenClose').onclick=closeWorldScreen;$('screenExpand').onclick=()=>{if(!screenActive)return;screenExpanded=!screenExpanded;$('worldScreen').classList.toggle('expanded',screenExpanded);$('screenExpand').textContent=screenExpanded?'Replacer sur le terminal':'Agrandir le service'};
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{clear();last=0});
 for(const b of document.querySelectorAll('[data-dir]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b.dataset.dir)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>touch.delete(e.pointerId))}
-canvas.addEventListener('pointerdown',e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag!==null){yaw-=(e.clientX-drag)*.008;drag=e.clientX}});for(const n of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(n,()=>{drag=null});
+canvas.addEventListener('pointerdown',e=>{if(screenActive)return;drag=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag!==null){yaw-=(e.clientX-drag)*.008;drag=e.clientX}});for(const n of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(n,()=>{drag=null});
 $('enter').onclick=enter;$('vehicle').onclick=vehicle;$('rotateLeft').onclick=()=>yaw-=.35;$('rotateRight').onclick=()=>yaw+=.35;$('overview').onclick=()=>{overview=!overview;$('overview').setAttribute('aria-pressed',String(overview))};$('reset').onclick=()=>{if(inside)leaveInterior();Object.assign(player,{x:0,z:0});Object.assign(car,{x:5,z:0,heading:Math.PI/2,speed:0});driving=false;target=null;route=[];routeId=null;yaw=.65;overview=false;$('overview').setAttribute('aria-pressed','false');clear();saveCheckpoint()};
 $('visitInterior').onclick=()=>{if(opened&&!inside)enterInterior(opened)};$('leaveBuilding').onclick=leaveInterior;
 $('closePortal').onclick=()=>$('portal').close();$('portal').addEventListener('close',()=>{opened=null;activeQuest=null;clear()});
@@ -232,7 +240,7 @@ $('journeySelect').addEventListener('change',()=>{activeJourney=$('journeySelect
 $('journeyNext').onclick=()=>{const j=journeys.find(j=>j.id===activeJourney),next=j&&journeyStatus(j,progress).next;if(!next)return;if(inside&&inside.b.id===next){$('discoveryMessage').textContent='Tu es déjà dans ce lieu : rejoins le terminal vert pour accomplir la mission.';return}if(inside)leaveInterior();target=buildings.find(b=>b.id===next);refreshRoute(true);updateHud()};updateJournal();
 $('search').addEventListener('input',directory);$('filter').addEventListener('change',directory);directory();
 try{init();$('renderStatus').textContent='Ville 3D locale · aucune transaction'}catch(e){gl=null;program=null;$('renderStatus').textContent='WebGL indisponible : la carte et les accès directs restent utilisables.'}
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;program=null;interiorBuffer=null;$('renderStatus').textContent='Rendu interrompu : carte et accès directs disponibles.'});canvas.addEventListener('webglcontextrestored',()=>{try{init();$('renderStatus').textContent='Rendu rétabli'}catch{gl=null;program=null}});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();closeWorldScreen();$('worldScreen').hidden=true;gl=null;program=null;interiorBuffer=null;$('renderStatus').textContent='Rendu interrompu : carte et accès directs disponibles.'});canvas.addEventListener('webglcontextrestored',()=>{try{init();$('renderStatus').textContent='Rendu rétabli'}catch{gl=null;program=null}});
 const requested=buildings.find(b=>b.id===new URLSearchParams(location.search).get('place'));if(requested){Object.assign(player,requested.door);enterInterior(requested)}
 if(pageEmbed){document.documentElement.classList.add('page-embed');for(const a of document.querySelectorAll('header nav a,#moduleLink')){a.target='_blank';a.rel='noopener'}$('serviceOpen').textContent='Utiliser le service de cette page';}
 window.addEventListener('pagehide',saveCheckpoint);$('moduleLink').addEventListener('click',saveCheckpoint);updateHud();requestAnimationFrame(frame);
