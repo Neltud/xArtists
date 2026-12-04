@@ -79,7 +79,7 @@ export function findSpatialModule(path:string):Module|undefined{
  const direct=findModule(path)
  if(direct)return direct
  const normalized=normalizePublicPath(path)
- const id=Object.hasOwn(SPATIAL_HUBS,normalized)?SPATIAL_HUBS[normalized]:
+ const id=Object.prototype.hasOwnProperty.call(SPATIAL_HUBS,normalized)?SPATIAL_HUBS[normalized]:
   /^\/(?:packs|intelligence\/agents)\/(pulse|yield|sentinel)$/.test(normalized)?'agents':
   /^\/explore\/artwork\/[^/]+$/.test(normalized)?'museum':undefined
  return id?modules.find(m=>m.id===id):undefined
