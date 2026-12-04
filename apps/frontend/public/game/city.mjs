@@ -2,7 +2,7 @@ import {buildings,districts,bounds,blocked,move,nearest,districtAt} from './city
 import {interiorFor,insideMove,nearTerminal,readProgress,visit,answer,xp,cityLight,pedestrians,quests,stationPoints,nearbyStation,inspectStation,journeys,journeyStatus} from './city-life.mjs';
 import {CAR_RADIUS,drive,readCheckpoint,findRoute,routeLength} from './city-motion.mjs';
 import {moduleTarget,createModuleHost} from './module-host.mjs';
-import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource,roomFinish} from './city-visuals.mjs';
+import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource,roomFinish,trafficAt} from './city-visuals.mjs';
 import {screenCorners,projectScreen,screenTransform,canUseScreen} from './spatial-screen.mjs';
 import {readWallArt,wallPanel,canPaint,setWallArt,eraseWallArt,paintMesh} from './city-art.mjs';
 const $=id=>document.getElementById(id);
@@ -158,6 +158,7 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
   m.box(x,.3,z+d*.48,1.9,2.65,.18,glass);
   m.box(b.door.x,.17,b.door.z,2.1,.07,1.9,light);
   m.box(b.door.x-1.6,.2,b.door.z,.12,2.3,.12,light);
+  for(const s of [-1,1]){m.box(x+s*w*.41,.28,z+d*.46,.14,3.1,.14,base);m.box(x+s*w*.41,3.34,z+d*.46,.45,.12,.46,light)}
   const panel=wallPanel(b);m.box(panel.x,panel.y-.08,panel.z-.065,panel.w+.09,panel.h+.16,.17,light);m.box(panel.x,panel.y,panel.z,panel.w,panel.h,.11,[.12,.10,.17]);
  }
  return m;
@@ -176,6 +177,23 @@ function person(m,x,z,c,moving=false,phase=0){
  m.box(x,.65+bob,z,.54,.56,.32,c);m.box(x,1.2+bob,z,.24,.14,.23,skin);m.prism(x,1.31+bob,z,.22,.33,skin,10,.18);m.prism(x,1.56+bob,z,.226,.13,shoes,10,.16);
  for(const side of [-1,1]){m.box(x+side*.13,.09+bob,z+side*stride,.19,.56,.21,pants);m.box(x+side*.13,.03+bob,z+side*stride+.04,.21,.10,.32,shoes);m.box(x+side*.35,.7+bob,z-side*stride*.7,.13,.43,.16,c);m.box(x+side*.35,.59+bob,z-side*stride*.7,.13,.14,.16,skin)}
  m.box(x,1.02+bob,z+.171,.12,.08,.025,trim);
+}
+function vehicleMesh(m,v,body){
+ const start=m.p.length,glass=[.13,.19,.3],trim=[.65,.68,.76],rubber=[.07,.08,.10];
+ m.box(0,.27,0,2.1,.38,3.55,body);m.box(0,.20,0,2.08,.12,3.65,trim);
+ m.box(0,.64,.28,1.77,.49,1.7,glass);m.box(0,1.13,.28,1.79,.075,1.53,body);
+ m.box(0,.65,-1.16,1.96,.14,1.02,body);m.box(0,.68,1.32,1.95,.10,.65,body);
+ m.box(0,.35,-1.79,1.42,.09,.04,rubber);m.box(0,.34,1.81,1.75,.10,.045,[.98,.25,.36]);
+ for(const x of [-.76,.76])m.box(x,.57,-1.8,.47,.12,.04,[.91,.96,1]);
+ for(const side of [-1,1]){
+  m.box(side*.99,.69,-.27,.28,.12,.24,body);m.box(side*.94,.73,.62,.025,.06,.24,trim);
+  for(const z of [-1.12,1.12]){
+   const at=m.p.length;m.prism(0,-.17,0,.37,.34,rubber,14);m.prism(0,.176,0,.22,.025,trim,10);
+   for(let i=at;i<m.p.length;i+=3){const x=m.p[i],y=m.p[i+1],q=m.p[i+2];m.p[i]=side*(.91+y);m.p[i+1]=.39+x;m.p[i+2]=z+q}
+  }
+ }
+ const co=Math.cos(v.heading),si=Math.sin(v.heading);
+ for(let i=start;i<m.p.length;i+=3){const x=m.p[i],z=m.p[i+2];m.p[i]=v.x+x*co-z*si;m.p[i+2]=v.z+x*si+z*co}
 }
 function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.64,.98],keys.size>0||touch.size>0);person(m,-3.35,.85,[.55,.86,.92],false,1.2);
  const pulse=.78+.22*Math.sin(elapsed*2.2),light=mul(inside.b.color,pulse);
@@ -197,13 +215,8 @@ function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.
  for(const p of pedestrians(elapsed)){if(Math.hypot(p.x-player.x,p.z-player.z)<65||overview)person(m,p.x,p.z,p.color,true,p.x*.07)}
 if(!driving)person(m,player.x,player.z,[.82,.64,.98],keys.size>0||touch.size>0);
  for(const b of buildings)if(wallArt[b.id]&&(overview||Math.hypot(b.x-player.x,b.z-player.z)<65))paintMesh(m,b,wallArt[b.id]);
- const start=m.p.length,body=[.49,.23,.82],glass=[.13,.19,.3],trim=[.79,.66,1];
- m.box(0,.2,0,2.12,.5,3.45,body);m.box(0,.65,.25,1.84,.48,1.75,glass);m.box(0,1.13,.29,1.78,.075,1.59,trim);
- m.box(0,.73,-1.06,1.97,.13,.7,body);m.box(0,.32,1.72,1.75,.13,.075,[.98,.25,.36]);
- for(const x of [-.72,.72])m.box(x,.39,-1.72,.48,.15,.07,[.91,.96,1]);
- for(const x of [-.91,.91])for(const z of [-1.15,1.15])m.box(x,.07,z,.43,.48,.72,[.07,.08,.12]);
- const co=Math.cos(car.heading),si=Math.sin(car.heading);
- for(let i=start;i<m.p.length;i+=3){const x=m.p[i],z=m.p[i+2];m.p[i]=car.x+x*co-z*si;m.p[i+2]=car.z+x*si+z*co}
+ vehicleMesh(m,car,[.49,.23,.82]);
+ for(const t of trafficAt(elapsed))if(overview||Math.hypot(t.x-player.x,t.z-player.z)<65)vehicleMesh(m,t,t.color);
  if(target)m.prism(target.door.x,.25,target.door.z,.55,2.8,[.86,1,.48],5,.05);return m}
 function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=cityLight(elapsed),d=inside?1:lighting.day,sky=inside?[.08,.06,.12]:[.06+.27*d,.045+.26*d,.14+.23*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(gl.getUniformLocation(program,'daylight'),d);gl.uniform3fv(gl.getUniformLocation(program,'sky'),sky);const distance=inside?Math.max(17,inside.room.depth*1.12):overview?255:24;const center=inside?[0,1.2,0]:overview?[0,0,0]:[player.x,2,player.z];const angle=inside?Math.max(-.75,Math.min(.75,yaw)):yaw;const eye=screenActive&&inside?[0,2.42,inside.room.terminal.z+4.4]:[center[0]+Math.sin(angle)*distance,center[1]+distance*(inside?.74:overview?.88:.51),center[2]+Math.cos(angle)*distance];if(screenActive&&inside){center[0]=0;center[1]=2.42;center[2]=inside.room.terminal.z-1.6;}gl.uniform3fv(gl.getUniformLocation(program,'eyePos'),eye);gl.uniform3fv(gl.getUniformLocation(program,'mood'),inside?districtLight(inside.b.group):[1,1,1]);gl.uniform1f(gl.getUniformLocation(program,'interior'),inside?1:0);const v=camera(eye,center),p=perspective(w/h);gl.uniformMatrix4fv(gl.getUniformLocation(program,'v'),false,v);gl.uniformMatrix4fv(gl.getUniformLocation(program,'proj'),false,p);drawMesh(inside&&interiorBuffer?interiorBuffer:world);update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);lc.clearRect(0,0,w,h);updateWorldScreen(v,p);
  if(!overview&&!inside){const sorted=buildings.filter(b=>Math.hypot(b.x-player.x,b.z-player.z)<38).sort((a,b)=>Math.hypot(b.x-player.x,b.z-player.z)-Math.hypot(a.x-player.x,a.z-player.z));for(const b of sorted){const q=vec(p,vec(v,[b.x,b.height+2,b.z,1]));if(q[3]<=0)continue;const x=(q[0]/q[3]*.5+.5)*w,y=(.5-q[1]/q[3]*.5)*h;if(x<20||x>w-20||y<20||y>h-20)continue;lc.font='600 13px system-ui';const text=b.name,tw=lc.measureText(text).width;lc.fillStyle='rgba(12,9,23,.88)';lc.fillRect(x-tw/2-6,y-13,tw+12,21);lc.fillStyle=b===target?'#e1ff9d':'#fff';lc.textAlign='center';lc.fillText(text,x,y+2)}}
