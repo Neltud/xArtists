@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-05T17:45:37.006Z",
+  "updatedAt": "2026-12-05T23:51:03.873Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1796492736498",
-      "timestamp": "17:45",
+      "id": "egld-1796514663478",
+      "timestamp": "23:51",
       "source": "EGLD",
-      "title": "Cotation publique · $1.73 (API MultiversX economics)",
+      "title": "Cotation publique · $1.74 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
@@ -79,6 +79,13 @@
       "source": "CoinDesk",
       "title": "Bitcoin Core developers promise quantum fix proposals by end of January 2027",
       "link": "https://www.coindesk.com/markets/2026/12/03/bitcoin-core-developers-promise-quantum-fix-proposals-by-end-january-2027"
+    },
+    {
+      "id": "egld-1796492736498",
+      "timestamp": "17:45",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.73 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "egld-1796451105860",
@@ -191,13 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Metaplanet expands to US and plunges 15%, Nvidia’s Chinese chips: Asia Express",
       "link": "https://cointelegraph.com/magazine/metaplanet-expands-to-us-and-plunges-15-nvidias-chinese-chips-asia-express?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796335802000",
-      "timestamp": "22:10",
-      "source": "CoinTelegraph",
-      "title": "Upbit parent co-founder tenders resignation over regulatory hurdles",
-      "link": "https://cointelegraph.com/news/upbit-parent-cofounder-tenders-resignation-regulatory-hurdles?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
