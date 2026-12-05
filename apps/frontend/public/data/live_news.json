@@ -1,56 +1,56 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-04T22:19:54.810Z",
+  "updatedAt": "2026-12-05T06:11:46.268Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1796422794251",
-      "timestamp": "22:19",
+      "id": "egld-1796451105860",
+      "timestamp": "06:11",
       "source": "EGLD",
-      "title": "Cotation publique · $1.93 (API MultiversX economics)",
+      "title": "Cotation publique · $1.77 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1796420913000",
+      "id": "rss-CoinTelegraph-0-1796424366000",
+      "timestamp": "22:46",
+      "source": "CoinTelegraph",
+      "title": "Why Metaplanet might sell Bitcoin to buy back its stock",
+      "link": "https://cointelegraph.com/news/why-metaplanet-might-sell-bitcoin-to-buy-back-its-stock?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1796423314000",
+      "timestamp": "22:28",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1796420913000",
       "timestamp": "21:48",
       "source": "CoinTelegraph",
       "title": "FinCEN delays MEXC transfer ban by 30 days as exchange seeks resolution",
       "link": "https://cointelegraph.com/news/fincen-delays-mexc-transfer-ban-30-days-exchange-seeks-resolution?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1796419132000",
+      "id": "rss-CoinTelegraph-3-1796419132000",
       "timestamp": "21:18",
       "source": "CoinTelegraph",
       "title": "Binance warns Chrome flaw could expose Android users’ saved passwords",
       "link": "https://cointelegraph.com/news/binance-warns-chrome-flaw-could-expose-android-users-saved-passwords?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1796416785000",
+      "id": "rss-CoinTelegraph-4-1796416785000",
       "timestamp": "20:39",
       "source": "CoinTelegraph",
       "title": "‘Memecoins had to walk’ so tokenized RWAs could run: Solana exec",
       "link": "https://cointelegraph.com/interview/memecoins-had-to-walk-so-tokenized-rwas-could-run-solana-exec?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-3-1796415303000",
+      "id": "rss-CoinTelegraph-5-1796415303000",
       "timestamp": "20:15",
       "source": "CoinTelegraph",
       "title": "Bitcoin exchange inflows reach highest level since FTX collapse",
       "link": "https://cointelegraph.com/news/bitcoin-exchange-inflows-hit-four-year-high-investor-losses?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796413930000",
-      "timestamp": "19:52",
-      "source": "CoinTelegraph",
-      "title": "Token Terminal to acquire Artemis’ crypto data business",
-      "link": "https://cointelegraph.com/news/token-terminal-acquire-artemis-crypto-data-business?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796406529000",
-      "timestamp": "17:48",
-      "source": "CoinTelegraph",
-      "title": "CFTC sets out public-interest test for prediction markets",
-      "link": "https://cointelegraph.com/news/cftc-public-interest-test-prediction-markets-rules?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinDesk-0-1796364343000",
@@ -81,6 +81,27 @@
       "link": "https://www.coindesk.com/markets/2026/12/03/bitcoin-core-developers-promise-quantum-fix-proposals-by-end-january-2027"
     },
     {
+      "id": "egld-1796422794251",
+      "timestamp": "22:19",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.93 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1796413930000",
+      "timestamp": "19:52",
+      "source": "CoinTelegraph",
+      "title": "Token Terminal to acquire Artemis’ crypto data business",
+      "link": "https://cointelegraph.com/news/token-terminal-acquire-artemis-crypto-data-business?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1796406529000",
+      "timestamp": "17:48",
+      "source": "CoinTelegraph",
+      "title": "CFTC sets out public-interest test for prediction markets",
+      "link": "https://cointelegraph.com/news/cftc-public-interest-test-prediction-markets-rules?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
       "id": "egld-1796394115406",
       "timestamp": "14:21",
       "source": "EGLD",
@@ -93,13 +114,6 @@
       "source": "CoinTelegraph",
       "title": "Hyperliquid’s post-quantum technical proposal expected in Q1 2027",
       "link": "https://cointelegraph.com/news/hyperliquid-post-quantum-technical-proposal-q1-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1796390861000",
-      "timestamp": "13:27",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-2-1796389260000",
@@ -184,20 +198,6 @@
       "source": "CoinDesk",
       "title": "Bitcoin slid on a cryptography warning that never said which systems were at risk",
       "link": "https://www.coindesk.com/business/2026/12/03/bitcoin-slid-on-a-cryptography-warning-that-never-said-which-systems-were-at-risk"
-    },
-    {
-      "id": "rss-CoinDesk-3-1796313600000",
-      "timestamp": "16:00",
-      "source": "CoinDesk",
-      "title": "Crypto for Advisors: Crypto markets priced Anthropic before Wall Street did",
-      "link": "https://www.coindesk.com/coindesk-indices/2026/12/03/crypto-for-advisors-crypto-markets-priced-anthropic-before-wall-street-did"
-    },
-    {
-      "id": "egld-1796261971419",
-      "timestamp": "01:39",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.17 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
     }
   ]
 }
