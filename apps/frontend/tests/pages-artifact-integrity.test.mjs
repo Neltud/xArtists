@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -86,6 +86,7 @@ test('stale source SHA or release version fails independently of valid assets', 
 
 test('CLI returns a failing process status for a broken upload directory', t => {
   const f = fixture(t)
+  for(const name of ['index.html','arcade.html','studio.html','city.mjs','city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','module-host.mjs','room.mjs'])f.write('game/'+name,readFileSync(new URL('../public/game/'+name,import.meta.url),'utf8'))
   f.write('release-manifest.json', { '.': VERSION })
   const script = fileURLToPath(new URL('../scripts/verify-pages-artifact.mjs', import.meta.url))
   const args = [script, '--directory', f.root, '--expected-sha', SHA,
@@ -133,3 +134,13 @@ test('Factory wizard CSS must travel with the entry, not a lazy route asset', t 
   f.write('assets/main.css','missing wizard CSS')
   assert.throws(()=>f.verify(),/NFT Factory wizard styles must exist in entry CSS/)
 })
+
+test('standalone game is required by the production artifact gate',t=>{
+ const f=fixture(t);
+ const files=['index.html','arcade.html','studio.html','city.mjs','city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','module-host.mjs','room.mjs'];
+ assert.throws(()=>f.verify({requireGame:true}),/game/);
+ for(const name of files)f.write('game/'+name,readFileSync(new URL('../public/game/'+name,import.meta.url),'utf8'));
+ assert.equal(f.verify({requireGame:true}).game_assets_checked,files.length);
+ rmSync(join(f.root,'game/module-host.mjs'));
+ assert.throws(()=>f.verify({requireGame:true}),/module-host/);
+});

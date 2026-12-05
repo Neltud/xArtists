@@ -67,3 +67,20 @@ export const modules:Module[] = [
 ]
 export const groups:Group[]=['explore','create','intelligence','finance','workspace']
 export function findModule(path:string){const normalized=normalizePublicPath(path);return modules.find(m=>m.path===normalized||m.aliases.includes(normalized))}
+
+
+// Route aliases and secondary pages share a physical address in the canonical city.
+const SPATIAL_HUBS:Record<string,string>={
+ '/explore':'museum','/create':'studio','/intelligence':'lia','/finance':'dao','/workspace':'account',
+ '/maison':'maison','/manifesto':'maison','/house':'maison','/offres':'sale','/offers':'sale',
+ '/directory':'guide','/sitemap':'guide','/roadmap':'status','/feuille-de-route':'status',
+}
+export function findSpatialModule(path:string):Module|undefined{
+ const direct=findModule(path)
+ if(direct)return direct
+ const normalized=normalizePublicPath(path)
+ const id=Object.prototype.hasOwnProperty.call(SPATIAL_HUBS,normalized)?SPATIAL_HUBS[normalized]:
+  /^\/(?:packs|intelligence\/agents)\/(pulse|yield|sentinel)$/.test(normalized)?'agents':
+  /^\/explore\/artwork\/[^/]+$/.test(normalized)?'museum':undefined
+ return id?modules.find(m=>m.id===id):undefined
+}
