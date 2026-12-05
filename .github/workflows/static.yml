@@ -26,6 +26,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      xorus_digest: ${{ steps.xorus_reports.outputs.digest }}
     defaults:
       run:
         working-directory: apps/frontend
@@ -215,6 +217,15 @@ jobs:
           --directory _site --expected-sha "$GITHUB_SHA"
           --release-manifest .release-please-manifest.json
 
+      - name: Verify the two xOrus reports in the exact Pages artifact
+        id: xorus_reports
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s services/signals-worker
+          digest="$(python3 services/signals-worker/verify_pages_signals.py _site)"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
       # Single deployment owner: actions/deploy-pages. Do NOT push a second
       # generated docs snapshot to main: that races GitHub Pages publishing.
 
@@ -291,6 +302,27 @@ jobs:
             echo "::error::Pages did not serve this exact commit SHA. No public GO."
             exit 1
           fi
+
+      - name: Verify the published xOrus reports match the built issue
+        env:
+          XORUS_DIGEST: ${{ needs.build.outputs.xorus_digest }}
+        run: |
+          set -euo pipefail
+          [[ "$XORUS_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          for attempt in 1 2 3 4 5 6; do
+            ok=1
+            for report in daily_signal daily_dual_reports; do
+              if ! curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' \
+                "https://xartists.art/data/signals/${report}.json?sha=${GITHUB_SHA}&attempt=${attempt}" \
+                | jq -e --arg digest "$XORUS_DIGEST" '.report_sha256 == $digest' >/dev/null; then
+                ok=0
+              fi
+            done
+            if [ "$ok" = 1 ]; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::The two public xOrus reports did not match the deployed issue."
+          exit 1
 
       - name: Verify public Genesis product links return HTTP 200
         run: |
