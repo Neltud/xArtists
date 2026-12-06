@@ -97,14 +97,14 @@ try{
  await page.locator('#world').click({position:{x:12,y:12}})
  const walkUntil=async(key,axis,threshold,less)=>{
   await page.keyboard.down(key)
-  try{await page.waitForFunction(({axis,threshold,less})=>{
-   const map=document.getElementById('map'),ctx=map.getContext('2d'),{width:w,height:h}=map,rgba=ctx.getImageData(0,0,w,h).data
+  try{const deadline=Date.now()+20000;let reached=false;while(Date.now()<deadline&&!reached){reached=await page.locator('#map').evaluate((map,{axis,threshold,less})=>{
+   const ctx=map.getContext('2d'),{width:w,height:h}=map,rgba=ctx.getImageData(0,0,w,h).data
    let x=0,z=0,count=0
    for(let i=0;i<rgba.length;i+=4)if(rgba[i]===255&&rgba[i+1]===255&&rgba[i+2]===255&&rgba[i+3]===255){const at=i/4;x+=at%w;z+=Math.floor(at/w);count++}
    if(!count)return false
    const scale=Math.min((w-16)/14,(h-12)/18),coord=axis==='x'?(x/count+.5-w/2)/scale:(z/count+.5-h/2)/scale
    return less?coord<threshold:coord>threshold
-  },{axis,threshold,less},{timeout:20000,polling:100})}finally{await page.keyboard.up(key)}
+  },{axis,threshold,less});if(!reached)await page.waitForTimeout(100)}assert(reached,'Walking failed to reach '+axis+' '+threshold)}finally{await page.keyboard.up(key)}
   // Let the existing acceleration/deceleration settle before the next direction.
   await page.waitForTimeout(300)
  }
