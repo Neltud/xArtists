@@ -1,0 +1,57 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {characterMesh,gait,contactShadow} from '../public/game/city-character.mjs'
+import {solarLighting} from '../public/game/city-visuals.mjs'
+import {pedestrians} from '../public/game/city-life.mjs'
+const mesh=()=>({p:[],tri(a,b,c){this.p.push(...a,...b,...c)},quad(a,b,c,d){this.tri(a,b,c);this.tri(a,c,d)},box(){}})
+test('articulated character geometry is finite, bounded and uses lower-cost distant LOD',()=>{
+ let full=0,low=0
+ for(const detail of [false,true])for(const speed of [0,.5,1])for(const facing of [0,Math.PI/2,Math.PI]){
+  const m=mesh(),n=characterMesh(m,{x:10,z:-10,color:[.5,.4,.8],seconds:11.2,speed,facing,detail})
+  assert.equal(n,m.p.length/9);assert(m.p.every(Number.isFinite))
+  for(let i=0;i<m.p.length;i+=3){assert(Math.abs(m.p[i]-10)<.55);assert(m.p[i+1]>=0&&m.p[i+1]<2);assert(Math.abs(m.p[i+2]+10)<.55)}
+  if(detail)full=n;else low=n
+ }
+ assert(full>low&&full<2000&&low<650)
+ const m=mesh();contactShadow(m,0,0,0,[.1,.1,.1]);assert.equal(m.p.length/9,12);assert(m.p.every(Number.isFinite))
+})
+test('idle, walking and running gait stays bounded and preserves opposing limbs',()=>{
+ assert.deepEqual(gait(12,0),{stride:0,lift:0,oppositeLift:0,bob:0,arm:0})
+ for(let t=0;t<20;t+=.05){
+  const g=gait(t,1);assert(Math.abs(g.stride)<=.23);assert(g.lift+g.oppositeLift<=.10001);assert(g.bob>=0&&g.bob<=.028);assert(Math.abs(g.arm)<=.20)
+ }
+})
+test('solar vectors remain normalized and palette varies across a day',()=>{
+ for(let h=0;h<24;h+=.1){const s=solarLighting(h);assert(Math.abs(Math.hypot(...s.direction)-1)<1e-8);assert(s.tint.every(v=>v>=0&&v<=1))}
+ assert.notDeepEqual(solarLighting(7).direction,solarLighting(17).direction)
+ assert.notDeepEqual(solarLighting(12).tint,solarLighting(23).tint)
+ assert.deepEqual(solarLighting(0,true),solarLighting(12,true))
+})
+test('ambient citizens retain stable appearance and face their actual direction',()=>{
+ for(let t=0;t<1000;t+=.41){const a=pedestrians(t),b=pedestrians(t+.01);assert.equal(a.length,15);for(let i=0;i<a.length;i++){assert.deepEqual(a[i].skin,b[i].skin);assert.equal(a[i].phase,b[i].phase);const dx=b[i].x-a[i].x;if(Math.abs(dx)>.003&&a[i].facing===b[i].facing)assert.equal(Math.sign(dx),Math.sign(Math.sin(a[i].facing)))}}
+ assert.equal(new Set(pedestrians(0).map(p=>p.skin.join(','))).size,5)
+})
+
+import {navigationCue,findRoute} from '../public/game/city-motion.mjs'
+import {buildings} from '../public/game/city-map.mjs'
+test('route cue is relative to camera and only points along a clear segment',()=>{
+ const player={x:0,z:0},path=[player,{x:5,z:0}]
+ assert.deepEqual(navigationCue(player,path,0),{direction:'→',distance:5})
+ assert.deepEqual(navigationCue(player,path,-Math.PI/2),{direction:'↑',distance:5})
+ assert.equal(navigationCue(player,[],0),null)
+ const b=buildings[0],start=b.door
+ assert.equal(navigationCue(start,[start,{x:b.x,z:b.z}],0),null)
+ const route=findRoute({x:0,z:0},b.door)
+ assert(route.length>1);assert(navigationCue({x:0,z:0},route,0))
+})
+
+import {nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
+import {districts} from '../public/game/city-map.mjs'
+test('NPC dialogue is local, proximity gated and recommends only real destinations',()=>{
+ const citizens=pedestrians(0)
+ assert.equal(new Set(citizens.map(p=>p.id)).size,15)
+ assert.equal(nearbyCitizen(citizens[0],0).id,citizens[0].id)
+ assert.equal(nearbyCitizen({x:0,z:30},0),null)
+ assert.equal(nearbyCitizen({x:NaN,z:0},0),null)
+ for(const d of districts){const tip=citizenDialogue(d.id);assert(tip.text.length>20);assert(buildings.some(b=>b.id===tip.destination))}
+})

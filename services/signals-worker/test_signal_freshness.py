@@ -12,14 +12,20 @@ from verify_pages_signals import verify
 
 class SignalFreshnessTest(unittest.TestCase):
     def test_open_candle_is_not_scored(self):
-        cutoff = datetime(2026, 12, 5, 16, 50, 26, tzinfo=timezone.utc)
-        rows = [[0, 0, 24, 21, 22, 400, int(datetime(2026, 12, 5, hour, 59, 59, tzinfo=timezone.utc).timestamp() * 1000)] for hour in range(4, 17)]
-        rows[-1][4] = 9999
-        with patch.object(worker, "http_get_json", return_value=rows):
-            tape = worker.fetch_binance_tape(cutoff)
-        self.assertEqual(tape["candles"], 12)
-        self.assertEqual(tape["source_ts"], "2026-12-05T15:59:59Z")
-        self.assertEqual(tape["closes"][-1], 22)
+        # Both published regressions used the final, still-open hourly row.
+        for day, seconds in [(5, 26), (6, 22)]:
+            with self.subTest(day=day):
+                cutoff = datetime(2026, 12, day, 16, 50, seconds, tzinfo=timezone.utc)
+                rows = [
+                    [0, 0, 24, 21, 22, 400, int(datetime(2026, 12, day, hour, 59, 59, tzinfo=timezone.utc).timestamp() * 1000)]
+                    for hour in range(4, 17)
+                ]
+                rows[-1][4] = 9999
+                with patch.object(worker, "http_get_json", return_value=rows):
+                    tape = worker.fetch_binance_tape(cutoff)
+                self.assertEqual(tape["candles"], 12)
+                self.assertEqual(tape["source_ts"], f"2026-12-{day:02d}T15:59:59Z")
+                self.assertEqual(tape["closes"][-1], 22)
 
     def test_documentary_issue_never_contacts_market_feeds_or_llms(self):
         rows = [{"observation": "Eurostat observation"}]

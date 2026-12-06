@@ -69,3 +69,15 @@ export function findRoute(start,goal,vehicle=false){
  return result;
 }
 export function routeLength(path){return path.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-path[i].x,p.z-path[i].z),0)}
+
+/** Camera-relative direction to the next safe segment; no straight-line shortcut through walls. */
+export function navigationCue(player,route,yaw,vehicle=false){
+ if(!player||![player.x,player.z,yaw].every(Number.isFinite)||!Array.isArray(route)||route.length<2)return null
+ const radius=vehicle?CAR_RADIUS:.75
+ const next=route.slice(1).find(p=>Math.hypot(p.x-player.x,p.z-player.z)>1.3)
+ if(!next||!segmentClear(player,next,radius))return null
+ const dx=next.x-player.x,dz=next.z-player.z
+ const angle=Math.atan2(Math.sin(Math.atan2(dx,-dz)+yaw),Math.cos(Math.atan2(dx,-dz)+yaw))
+ const sector=(Math.round(angle/(Math.PI/4))+8)%8
+ return {direction:['↑','↗','→','↘','↓','↙','←','↖'][sector],distance:Math.round(Math.hypot(dx,dz))}
+}

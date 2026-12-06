@@ -1,0 +1,101 @@
+.city-dispatch{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 24px;margin-top:18px;padding:clamp(14px,2.4vw,25px);border:1px solid #73588e;border-radius:20px;background:radial-gradient(ellipse at 2% 0%,#42274e,#1b1529 67%);color:#f7ecff}
+.city-dispatch .eyebrow{margin:0;color:#e3c2ff}.city-dispatch h2{margin:4px 0;font-size:clamp(22px,3vw,34px);line-height:1.12;letter-spacing:-.03em}.city-dispatch p{margin:5px 0 0;color:#e4d7ef}.city-dispatch-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.city-dispatch-actions a{display:inline-flex;min-height:44px;align-items:center;padding:0 10px;text-underline-offset:3px}.city-dispatch #dispatchStatus{grid-column:1/-1;color:#eaffb5}.page-embed .city-dispatch{display:none}
+#city-play,#city-directory{min-width:0;scroll-margin-top:12px}.bar{min-height:52px;padding:6px 0;border-bottom:1px solid #55436d;margin-bottom:8px}.bar #near{flex:1;min-width:8rem}.panel{box-shadow:0 12px 30px #08061142}#directory a{display:inline-flex;min-height:44px;align-items:center;text-underline-offset:3px}
+@media(max-width:850px){.city-dispatch{grid-template-columns:1fr}.city-dispatch-actions button{flex:1 1 36%}.city-dispatch-actions a{flex-basis:100%}.controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}.controls .graphics{align-self:center;max-width:100%}.controls .actions{grid-column:1/-1}.controls .actions button{flex:1 1 auto}}
+
+/* Alpha 13 camera controls remain reachable at small viewport widths. */
+.camera-controls{display:flex;align-items:center;gap:8px;min-width:0;padding:3px;border:1px solid #73588e;border-radius:12px;background:#1a1428}
+.camera-controls button{flex:none!important;min-width:44px;font-size:20px;line-height:1}
+.camera-controls output{min-width:100px;text-align:center;color:#e5d7f7;font-size:12px;font-variant-numeric:tabular-nums}
+#cameraView[aria-pressed="true"],#overview[aria-pressed="true"]{border-color:#e1ff9d;color:#e1ff9d}
+.stage #world{cursor:grab}.stage #world:active{cursor:grabbing}
+@media(max-width:850px){.camera-controls{flex:1 1 100%;justify-content:space-between}.camera-controls output{flex:1}}
+@media(prefers-reduced-motion:reduce){.camera-controls *{transition:none!important}}
+.navigation-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 0 7px;padding:8px 12px;border:1px solid #6c548c;border-radius:10px;background:#1e172c;color:#e1ff9d;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.citizen-dialogue{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;color:#e5d7f7;font-size:13px}.citizen-dialogue:has(p:empty){display:none}.citizen-dialogue p{flex:1;min-width:12rem;margin:0}.citizen-dialogue button{border-color:#b69ce0;background:#392650}
+
+/* Alpha 14: museum-style object inspection, no obstruction of the service iframe. */
+.inspection-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 20px;margin:12px 0;padding:clamp(12px,2vw,22px);border:1px solid #a68bd1;border-radius:16px;background:radial-gradient(ellipse at 2% 0%,#422956,#21172e 75%);box-shadow:0 10px 24px #10091b55;color:#faf3ff}
+.inspection-copy h2{margin:4px 0;font-size:clamp(19px,2.4vw,27px);letter-spacing:-.03em}.inspection-copy p{margin:4px 0;color:#e9def5}.inspection-copy small{color:#c7b1e6}.inspection-copy .eyebrow{color:#d9bdff}
+.inspection-actions{display:grid;gap:8px}.inspection-actions [role="group"]{display:flex;align-items:center;justify-content:space-between;gap:6px}.inspection-actions output{min-width:60px;text-align:center;font-variant-numeric:tabular-nums}
+.inspection-actions button{min-width:44px}.stage:has(+.inspection-panel:not([hidden])){border-color:#b69ce0}
+@media(max-width:850px){.inspection-panel{grid-template-columns:1fr}.inspection-actions{grid-template-columns:1fr 1fr}.inspection-actions .primary{font-size:13px}}
+@media(max-width:380px){.inspection-actions{grid-template-columns:1fr}}
+
+/* —— Play dock: clean mobile / desktop control hierarchy —— */
+.play-dock{display:grid;gap:10px;margin:8px 0 4px}
+.play-primary{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(10px,3vw,24px)}
+.play-core{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:min(100%,420px)}
+.play-core button{min-height:46px;padding:10px 14px;border-radius:12px;font-weight:600;border:1px solid #7a63a0;background:#2a2140}
+.play-core button.primary,.play-core #leaveBuilding:not([hidden]){background:#d8baff;color:#211531;border-color:#d8baff}
+.play-core #talk:disabled{opacity:.45}
+.move-joystick {
+  position: relative;
+  width: clamp(104px, 30vw, 124px);
+  aspect-ratio: 1;
+  border: 1px solid #8971a8;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #382a51, #1a1428 73%);
+  box-shadow: inset 0 2px 6px #100a1bbf, 0 3px 12px #100a1b66;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.move-joystick::before {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border: 1px solid #b696d76b;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.joystick-thumb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44%;
+  aspect-ratio: 1;
+  border: 1px solid #e7d4ff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #e0c3ff, #ac7de5 66%, #8661ba);
+  box-shadow: inset 0 1px 3px #ffffff80, 0 4px 12px #110820bf;
+  transform: translate(-50%, -50%) translate(var(--joystick-x, 0px), var(--joystick-z, 0px));
+  transition: transform 110ms ease-out;
+  pointer-events: none;
+}
+.move-joystick.joystick-active{border-color:#d6b3ff;cursor:grabbing}
+.joystick-active .joystick-thumb{transition:none}
+@media (prefers-reduced-motion: reduce) { .joystick-thumb { transition: none } }
+.play-more,.play-help{border:1px solid #5c4a76;border-radius:14px;background:#1a1428;overflow:hidden}
+.play-more>summary,.play-help>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:650;font-size:13px;letter-spacing:.04em;color:#e8dcf8;user-select:none}
+.play-more>summary::-webkit-details-marker,.play-help>summary::-webkit-details-marker{display:none}
+.play-more>summary::after,.play-help>summary::after{content:"＋";float:right;opacity:.7}
+.play-more[open]>summary::after,.play-help[open]>summary::after{content:"−"}
+.play-more-grid{display:grid;gap:10px;padding:0 12px 12px}
+.play-more-grid .graphics{max-width:100%}
+.play-more-grid .graphics select{margin:4px 0 0}
+.camera-row{display:flex;flex-wrap:wrap;gap:8px}
+.camera-row button{flex:1 1 auto;min-height:44px}
+.play-help p{margin:0;padding:0 14px 14px;font-size:13px;line-height:1.5;color:#c9bed9}
+.bar{display:flex;align-items:center;gap:10px}
+.bar #enter.primary{flex:0 0 auto;min-width:9.5rem}
+@media(max-width:850px){
+  .muted:not(.play-help .muted){font-size:12px}
+}
+@media(min-width:851px){
+  .play-more{display:block}
+  .play-core button{flex:0 1 auto}
+}
+
+/* Preserve the engine's .controls inert contract without inheriting its old layout. */
+.controls.play-dock{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;justify-content:stretch;gap:8px;min-width:0}
+.play-more>summary,.play-help>summary{min-height:44px}
+.play-more>summary:focus-visible,.play-help>summary:focus-visible{outline:2px solid #e1ff9d;outline-offset:-3px}
+.play-core button{min-width:0;overflow-wrap:anywhere}
+@media(max-width:850px){
+ .play-core{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:none}
+ .play-core button{padding:7px 4px;font-size:12px;line-height:1.25}
+ .bar #enter.primary{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .bar #near{min-width:0}
+}

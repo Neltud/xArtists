@@ -31,7 +31,7 @@ export function Home(){
    <p className="xa-eyebrow">xArtists · Art × Création × Intelligence</p>
    <h1 id="xa-first-title">{c('navHomeTitle')}</h1>
    <p className="xa-first-lead">{c('navHomeIntro')}</p>
-   <div className="xa-first-actions"><Link className="xa-button primary" to="/explore/museum">Art World<Icon name="arrow" size={17}/></Link><Link className="xa-button secondary" to="/marketplace">{c('market')}<Icon name="diagonal" size={17}/></Link></div>
+   <div className="xa-first-actions"><Link className="xa-button primary" to="/explore/museum">Art World<Icon name="arrow" size={17}/></Link><Link className="xa-button secondary" to="/marketplace">{c('market')}<Icon name="diagonal" size={17}/></Link><a className="xa-button secondary" href="/game/">Culture City<Icon name="arrow" size={17}/></a></div>
    <p className="xa-first-privacy">{c('optional')}</p>
   </div><div className="xa-home-editorial-art">
     <a className="xa-home-artwork" href="https://explorer.multiversx.com/nfts/ALISTOR-a646bc-03" target="_blank" rel="noopener noreferrer" aria-label={c('editorialViewOnExplorer')+' : TRANSMUNDO 03'}>
@@ -43,6 +43,14 @@ export function Home(){
      <span className="xa-home-artwork-caption"><span>Line Up #03</span><Icon name="diagonal" size={15}/></span>
     </a>
    </div></section>
+  <section className="xa-home-feature" aria-labelledby="xa-culture-city-title">
+   <a href="/game/" className="xa-home-feature-card" data-feature="culture-city">
+    <span className="xa-home-feature-badge">05 · PLAY · ALPHA</span>
+    <h2 id="xa-culture-city-title">Culture City</h2>
+    <p>{fr?'Explorez une ville culturelle, découvrez ses quêtes et ses univers. Alpha gratuite, sans wallet ni paiement.':'Explore a cultural city, discover its quests and worlds. Free alpha, no wallet or payment required.'}</p>
+    <span className="xa-home-feature-cta">{fr?'Entrer dans la ville':'Enter the city'}<Icon name="arrow" size={18}/></span>
+   </a>
+  </section>
   <section className="xa-v3-universes" aria-label={fr?'Les univers xArtists':'xArtists worlds'}>
    <Link to="/explore/museum" className="xa-v3-world" data-world="gallery"><span>01 / ART WORLD</span><strong>Art World <em>Immersive</em></strong><p>{fr?'Sept espaces 3D. Des œuvres à découvrir.':'Seven 3D spaces. Art to discover.'}</p><Icon name="diagonal" size={24}/></Link>
    <Link to="/studio" className="xa-v3-world" data-world="studio"><span>02 / CREATE</span><strong>Creator Studio <em>Pro</em></strong><p>{fr?'De votre œuvre à votre NFT.':'From your artwork to your NFT.'}</p><Icon name="diagonal" size={24}/></Link>
@@ -53,7 +61,7 @@ export function Home(){
    <ul className="xa-first-tiles">{PRIMARY_AREAS.map((area,i)=><li key={area.id}><Link className="xa-first-tile" to={area.to}><span className="xa-first-tile-top"><Icon name={area.icon} size={24}/><span>0{i+1}</span></span><strong>{c(area.label)}</strong><span className="xa-first-tile-desc">{c(area.description)}</span><span className="xa-first-tile-bottom">{c('open')}<Icon name="arrow" size={17}/></span></Link></li>)}</ul>
   </section>
   <details className="xa-home-more"><summary>{c('simpleHomeMore')}</summary><section className="xa-home-workflow" aria-labelledby="xa-home-workflow-title"><div><p className="xa-eyebrow">{c('navStudio')}</p><h2 id="xa-home-workflow-title">{c('welcomeExhibit')}</h2><p>{c('welcomeExhibitDesc')}</p></div><nav aria-label={c('navStudio')}>{contextualModules(modules,'studio').map(m=><Link to={m.path} key={m.id}><Icon name={m.icon} size={20}/><span>{c(moduleLabel(m))}</span><StageBadge stage={publicStage(m.id)}/><Icon name="arrow" size={16}/></Link>)}</nav></section></details>
-  <div className="xa-home-utilities"><a href="/game/">Culture City · Game Lab<Icon name="arrow" size={16}/></a><Link to="/wallet" className="xa-home-personal"><Icon name="wallet" size={18}/>{c('navWallet')}<Icon name="arrow" size={16}/></Link><Link to="/offres">{c('navAgentCatalogue')}<Icon name="arrow" size={16}/></Link><Link to="/directory">{c('directory')}<Icon name="search" size={16}/></Link><Link to="/roadmap">{c('roadmapLabel')}<Icon name="arrow" size={16}/></Link></div>
+  <div className="xa-home-utilities"><a href="/game/">Culture City — {fr?'jouer maintenant':'play now'}<Icon name="arrow" size={16}/></a><Link to="/wallet" className="xa-home-personal"><Icon name="wallet" size={18}/>{c('navWallet')}<Icon name="arrow" size={16}/></Link><Link to="/offres">{c('navAgentCatalogue')}<Icon name="arrow" size={16}/></Link><Link to="/directory">{c('directory')}<Icon name="search" size={16}/></Link><Link to="/roadmap">{c('roadmapLabel')}<Icon name="arrow" size={16}/></Link></div>
   <details className="xa-first-details"><summary>{c('navHelpProject')}</summary><MainnetJourney current="home"/><p>{c('welcomeMx')}. {c('welcomeOpenSea')}. {c('welcomeEuros')}. {c('welcomeNoBridge')}</p><Link to="/marketplace?tab=opensea" className="xa-text-link">{c('welcomeOpenSea')}<Icon name="arrow" size={14}/></Link></details>
  </div>
 }

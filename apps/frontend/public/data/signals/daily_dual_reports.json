@@ -1,6 +1,6 @@
 {
   "schema": "xorus_dual_reports/v1",
-  "generated_at": "2026-12-05T21:19:45Z",
+  "generated_at": "2026-12-06T21:12:19Z",
   "mode": "paper_only",
   "executable": false,
   "live_trading": false,
@@ -70,5 +70,5 @@
       "observation": "Eurostat : en octobre 2026, le volume du commerce de détail a progressé de 0,4 % dans la zone euro et de 0,3 % dans l’UE sur un mois."
     }
   ],
-  "report_sha256": "a39d87658bd28fdf0cc5d52d5d1508d6ec15e24497cc33c40bfccae52d430acf"
+  "report_sha256": "c44b05ae902c863e4b565c6fdf7d978828bbe7ef167919cda0a3c7d103f1012d"
 }

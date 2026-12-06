@@ -1,6 +1,6 @@
 # xArtists · Art, NFTs, xOrus & MultiversX
 
-**Site officiel : [xartists.art](https://xartists.art/)** · [Musée](https://xartists.art/museum/) · [Marketplace](https://xartists.art/marketplace/) · [Studio](https://xartists.art/studio/) · [GitBook](https://xartists.gitbook.io/xartists/) · [GitHub Actions](https://github.com/Neltud/xArtists/actions)
+**Site officiel : [xartists.art](https://xartists.art/)** · [Musée](https://xartists.art/museum/) · [Marketplace](https://xartists.art/marketplace/) · [Studio](https://xartists.art/studio/) · [Culture City](https://xartists.art/game/) · [GitBook](https://xartists.gitbook.io/xartists/) · [GitHub Actions](https://github.com/Neltud/xArtists/actions)
 
 xArtists est une dApp d'art et de création : découverte sans wallet, œuvres physiques et numériques, NFT signés par leur propriétaire, outils 3D et intelligence **xOrus** (paper). Les contrats et services ont des autorisations séparées ; une interface visible ne garantit pas qu'une opération commerciale est activée.
 
@@ -14,6 +14,12 @@ xArtists est une dApp d'art et de création : découverte sans wallet, œuvres p
 | **Explorer l'intelligence paper** | [xOrus](https://xartists.art/intelligence/xorus/) | 120 **définitions** de signaux, sources datées, abstention si données insuffisantes, aucune transaction autonome |
 
 Les identifiants historiques `/lia` et `lia/` restent en compatibilité pendant la migration vers **xOrus**. L'archive Vellum/Chorus n'est plus un moteur autorisé à lancer des transactions. Le vote externe ChatGPT est au plus de 15 % ; Sentinel garde son veto.
+
+## État confirmé au 6 décembre 2026
+
+Sonde `2026-12-06T05:32Z`. Pages **0.141.0** / **`93da9ac9`** / 143 routes / `lia_live_trading=false`, Culture City **ALPHA 04** encore servie. API Render **HTTP 200**, SHA **`66c82b01`** (le runtime n'est plus bloqué au 14 novembre). `api.xartists.art` **NXDOMAIN**. Checkout, mint live, enchères, upload et pont $TRO **off**. PayBox configuré en prod, checkout **désactivé**.
+
+[PR #712](https://github.com/Neltud/xArtists/pull/712) est fusionnée (`b4a98abc`). Pages **sert ce SHA** (workflow [47613724250](https://github.com/Neltud/xArtists/actions/runs/47613724250) vert, `built_at` `2026-12-06T05:35:34Z`). [Culture City](https://xartists.art/game/) affiche **ALPHA 11**. Le libellé de release reste **0.141.0** tant que le manifeste n'est pas bumpé. `lia_live_trading=false`. Détail : [sonde du 6 déc](docs/ops/PROBE_PUBLIC_2026-12-06.md). Aucun gate commerce n'est levé. Le site de découverte est **live**. Le commerce ne l'est pas.
 
 ## État confirmé au 25 novembre 2026
 

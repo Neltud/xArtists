@@ -1,5 +1,17 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Sonde et Alpha 11 — 6 décembre 2026 (~05:34 UTC)
+
+- Lecture publique. Pages **0.141.0** sert `93da9ac9` (143 routes, `lia_live_trading=false`, construit `2026-12-04T13:48:04Z`). Culture City visible : **ALPHA 04**.
+- API Render HTTP **200**, SHA `66c82b01` (tip data du matin, plus le gel du 14 novembre). Un 503 de cold start a précédé le 200. `api.xartists.art` **NXDOMAIN**.
+- Flags lus : checkout PayBox off, Stripe live off, MoonPay off, enchères off, mint live off, dry-run on, upload Studio off, pont $TRO off, `lia_live_trading=0`.
+- Code livré et **publié** : [#712](https://github.com/Neltud/xArtists/pull/712) mergée, Pages sert `b4a98abc` (`built_at` `2026-12-06T05:35:34Z`, workflow `47613724250` vert). Culture City **ALPHA 11**. Libellé release encore **0.141.0**. Ce n'est pas un GO commerce.
+- Suite logique suivante, toujours fermée : [#428](https://github.com/Neltud/xArtists/issues/428) puis [#341](https://github.com/Neltud/xArtists/issues/341). [#707](https://github.com/Neltud/xArtists/issues/707) reste lecture de marché avant tout Onramp. Ne pas brancher le widget Guest Checkout (dépréciation annoncée 30 juin 2026).
+- Veille : MultiversX opérationnel au relevé PulsAPI du 5 déc. Migration crypto post-quantique annoncée le 4 déc (tests décembre, étapes Q1 2027) — aucun signer changé ici. [PR #459](https://github.com/Neltud/xArtists/pull/459) WalletConnect 6.1.5 toujours ouverte.
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-06.md`](docs/ops/PROBE_PUBLIC_2026-12-06.md).
+
 ## Arrêt définitif du fournisseur Vellum.ai — 28 novembre 2026
 
 Décision propriétaire : abandon du fournisseur, sans remplaçant fictif. Le moteur d'intentions et le proxy dédiés sont retirés; le journal 8008 ne transmet plus rien, les tâches RAG restent locales et les lectures de secours obsolètes sont supprimées. Les contrats, données historiques, services xOrus et Studio sont indépendants. Les anciens documents ci-dessous ne sont pas des consignes opérationnelles. Ne pas réintroduire ce fournisseur. Révocation des clés externes et vérification des éventuels services hébergés restent des opérations d'administration distinctes.

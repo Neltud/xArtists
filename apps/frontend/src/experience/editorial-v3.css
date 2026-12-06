@@ -139,3 +139,15 @@ html[data-theme] .xa-brand-v3 .xa-editorial-v3 .xa-home-editorial-art {grid-area
 @media(max-width:850px){
  html[data-theme] .xa-brand-v3 .xa-editorial-v3 .xa-home-editorial {grid-template-columns:minmax(0,1fr);grid-template-areas:none;gap:22px}
 }
+
+/* Culture City: homepage-only, decorative city grid, no new media dependencies. */
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature {min-width:0}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card {position:relative;isolation:isolate;display:grid;align-content:center;justify-items:start;gap:14px;min-height:clamp(240px,32vw,370px);padding:clamp(24px,5vw,68px);overflow:hidden;border:1px solid #8261a7;border-radius:4px;background:radial-gradient(ellipse at 86% 20%,#563276 0%,#27193c 42%,#130e20 82%);color:#faf4ff;text-decoration:none}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card::before {content:"";position:absolute;z-index:-1;inset:0 0 0 38%;background:repeating-linear-gradient(90deg,transparent 0 39px,#cba9ff22 40px),repeating-linear-gradient(0deg,transparent 0 39px,#cba9ff22 40px);transform:perspective(360px) rotateY(-12deg);opacity:.65;pointer-events:none}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card:focus-visible {outline:3px solid #dfbaff;outline-offset:4px}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card:hover {border-color:#e0bbff}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-badge {font-size:12px;letter-spacing:.16em;font-weight:600;color:#e3c9ff}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card h2 {margin:0;font:400 clamp(36px,6vw,76px)/1.04 var(--xa-v3-serif);letter-spacing:-.045em;color:#faf4ff}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card p {margin:0;max-width:48ch;font-size:clamp(16px,1.5vw,20px);line-height:1.55;color:#e9def5}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-cta {display:inline-flex;align-items:center;gap:14px;min-height:48px;padding:10px 20px;margin-top:8px;border-radius:999px;background:#dfbaff;color:#21112e;font-weight:600}
+@media(max-width:600px){.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card {min-height:0;padding:24px;gap:12px}.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card::before {opacity:.25}}

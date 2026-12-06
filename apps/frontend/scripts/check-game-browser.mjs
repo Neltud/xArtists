@@ -1,0 +1,255 @@
+// Real browser smoke against the exact built artifact; no wallet, no external API, no transactions.
+import assert from 'node:assert/strict'
+import {createServer} from 'node:http'
+import {readFile,stat} from 'node:fs/promises'
+import {resolve,extname,sep} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {buildings} from '../public/game/city-map.mjs'
+const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
+const root=resolve(process.argv[2]||'dist')
+const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'}
+const server=createServer(async(req,res)=>{
+ try{
+  const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
+  let file=resolve(root,'.'+path);if(file!==root&&!file.startsWith(root+sep)){res.writeHead(403).end();return}
+  if((await stat(file)).isDirectory())file=resolve(file,'index.html')
+  const body=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(body)
+ }catch{res.writeHead(404).end('not found')}
+})
+await new Promise(r=>server.listen(0,'127.0.0.1',r))
+const origin='http://127.0.0.1:'+server.address().port
+let browser
+try{
+ browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
+ const assets=await fetch(origin+'/game/assets/manifest.json').then(r=>{assert(r.ok);return r.json()})
+ assert.equal(assets.assets.length,5)
+ for(const asset of assets.assets){const res=await fetch(origin+'/game/assets/'+asset.file);assert(res.ok);assert.equal(res.headers.get('content-type'),'model/gltf-binary');const data=Buffer.from(await res.arrayBuffer());assert.equal(data.length,asset.bytes);assert.equal(data.readUInt32LE(0),0x46546c67)}
+ console.log('PASS production build contains five actual GLB binary assets')
+ const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
+ await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+ const page=await desktop.newPage(),errors=[]
+ page.on('pageerror',error=>errors.push(error.message))
+ const wait=async(root,selector,text)=>{await root.locator(selector).filter({hasText:text}).waitFor({timeout:20000})}
+ async function approach(root,page){
+  await root.locator('#world').click({position:{x:12,y:12}})
+  await page.keyboard.down('ArrowUp')
+  try{await wait(root,'#near','Guide et terminal')}finally{await page.keyboard.up('ArrowUp')}
+ }
+ await page.goto(origin+'/art-hunter/index.html',{waitUntil:'domcontentloaded'})
+ await page.locator('.culture-city-link').click()
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('[data-start-journey="artiste"]').click()
+ await wait(page,'#dispatchStatus','Destination')
+ assert.equal(await page.locator('#journeySelect').inputValue(),'artiste')
+ await wait(page,'#waypoint',buildings.find(b=>b.id==='studio').name)
+ await wait(page,'#navigationCue','prochain passage')
+ console.log('PASS legacy link opens the guided city route')
+ // Test fixture starts near a deterministic local citizen, without external services.
+ await page.addInitScript(()=>{if(sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-5.1,z:1.15},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))})
+ await page.reload({waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#talk').click({timeout:3000})
+ await wait(page,'#talkMessage','Chercheur')
+ await page.locator('#talkRoute').click({timeout:3000})
+ await wait(page,'#waypoint',buildings.find(b=>b.id==='lab').name)
+ await page.locator('.play-more > summary').click()
+ await page.locator('#reset').click()
+ console.log('PASS proximity NPC dialogue and explicit local route suggestion')
+ const pilots=['studio','nft-factory','market','dao','wallet']
+ for(const id of pilots){
+  await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
+  await wait(page,'#renderStatus','Ville 3D locale')
+  await page.locator('#worldScreen').waitFor({state:'visible'})
+  if(id==='studio'){
+   assert.equal(await page.locator('.play-more').getAttribute('open'),null)
+   await page.locator('.play-more > summary').click()
+   await wait(page,'#cameraStatus','3e personne · 100 %')
+   await page.locator('#zoomIn').click();await wait(page,'#cameraStatus','117 %')
+   await page.locator('#zoomOut').click();await wait(page,'#cameraStatus','100 %')
+   await page.locator('#cameraView').click();await wait(page,'#cameraStatus','Vue large')
+   await page.locator('#cameraView').click();await wait(page,'#cameraStatus','3e personne')
+   await page.locator('#world').hover({position:{x:12,y:12}})
+   await page.mouse.wheel(0,-120);await wait(page,'#cameraStatus','117 %')
+   await page.mouse.wheel(0,120);await wait(page,'#cameraStatus','100 %')
+   console.log('PASS default follow camera, explicit overview and wheel/button zoom')
+   await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %')
+   const size=await page.locator('#world').evaluate(c=>({w:c.width,h:c.height}));assert(size.w<=1920&&size.h<=1200)
+   await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %')
+   await page.locator('#qualityMode').selectOption('auto');console.log('PASS graphics presets and bounded render size')
+  }
+  await approach(page,page)
+  await page.locator('#screenActivate').click()
+  await page.locator('#screenLive').waitFor({state:'visible'})
+  assert(await page.locator('.controls.play-dock').evaluate(el=>el.inert))
+  const b=buildings.find(b=>b.id===id)
+  assert.equal(await page.locator('#screenLive').getAttribute('src'),b.path+'/?view=immersive')
+  await page.frameLocator('#screenLive').locator('[data-immersive="true"]').waitFor({timeout:30000})
+  await page.locator('#screenExpand').click()
+  assert((await page.locator('#worldScreen').getAttribute('class')).includes('expanded'))
+  await page.locator('#screenClose').click()
+  assert(!await page.locator('.controls.play-dock').evaluate(el=>el.inert))
+  assert.equal(await page.locator('#screenLive').getAttribute('src'),null)
+  await page.reload({waitUntil:'domcontentloaded'})
+  await wait(page,'#district',b.name)
+  console.log('PASS projected terminal:',id)
+ }
+ // All physical addresses must load the actual game and show their corresponding screen.
+ for(const b of buildings){
+  await page.goto(origin+'/game/?place='+b.id,{waitUntil:'domcontentloaded'})
+  await wait(page,'#renderStatus','Ville 3D locale')
+  await wait(page,'#district',b.name)
+  await wait(page,'#screenName',b.name)
+ }
+ // Walk around the actual Studio furniture and use an observation point.
+ await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#world').click({position:{x:12,y:12}})
+ const readPosition=()=>page.locator('#map').evaluate(map=>{
+  const ctx=map.getContext('2d'),{width:w,height:h}=map,rgba=ctx.getImageData(0,0,w,h).data
+  let x=0,z=0,count=0
+  for(let i=0;i<rgba.length;i+=4)if(rgba[i]===255&&rgba[i+1]===255&&rgba[i+2]===255&&rgba[i+3]===255){const at=i/4;x+=at%w;z+=Math.floor(at/w);count++}
+  if(!count)return null
+  const k=Math.min((w-16)/14,(h-12)/18)
+  return {x:(x/count+.5-w/2)/k,z:(z/count+.5-h/2)/k}
+ })
+ const moveAxis=async(axis,goal)=>{
+  const deadline=Date.now()+25000;let position
+  while(Date.now()<deadline){
+   position=await readPosition();if(!position){await page.waitForTimeout(100);continue}
+   const error=goal-position[axis];if(Math.abs(error)<.33)return
+   const key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown')
+   await page.keyboard.down(key)
+   try{await page.waitForTimeout(Math.min(250,Math.max(45,Math.abs(error)*95)))}finally{await page.keyboard.up(key)}
+   await page.waitForTimeout(300)
+  }
+  assert.fail('Walking did not reach '+axis+'='+goal+' from '+JSON.stringify(position))
+ }
+ // Bypass the terminal and easel via the left perimeter; approach the station
+ // from its unobstructed inward side. Use feedback, not fixed key timings.
+ await moveAxis('x',-6.1)
+ await moveAxis('z',-3.55)
+ await moveAxis('x',-2.15)
+ await moveAxis('z',-1.7)
+ await wait(page,'#near','Chevalet de création')
+ await page.keyboard.press('e')
+ await page.locator('#inspectionPanel').waitFor({state:'visible'})
+ await wait(page,'#inspectionTitle','Chevalet de création')
+ await page.locator('#inspectionZoomIn').click();await wait(page,'#inspectionZoomStatus','115 %')
+ assert(await page.locator('.controls').evaluate(el=>el.inert))
+ await page.keyboard.press('Escape')
+ await page.locator('#inspectionPanel').waitFor({state:'hidden'})
+ assert(!await page.locator('.controls').evaluate(el=>el.inert))
+ console.log('PASS object proximity, inspection lens and return to existing scene')
+ // Save, reload and erase an actual local mural using only in-game controls.
+ await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#leaveBuilding').click()
+ await page.locator('#enter').click()
+ await page.locator('#artEditor').waitFor({state:'visible'})
+ await page.locator('#tagText').fill('ART 2056')
+ await page.locator('#tagColor').selectOption('cyan')
+ await page.locator('#tagSave').click()
+ await wait(page,'#tagFeedback','Fresque enregistrée')
+ await page.reload({waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#enter').click()
+ assert.equal(await page.locator('#tagText').inputValue(),'ART 2056')
+ await page.locator('#tagErase').click()
+ await wait(page,'#tagFeedback','Mur effacé')
+ await page.locator('#closePortal').click()
+ console.log('PASS all 45 rooms and mural persistence')
+ await page.goto(origin+'/create/studio/',{waitUntil:'domcontentloaded'})
+ const city=page.frameLocator('.xa-spatial-frame')
+ await wait(city,'#renderStatus','Ville 3D locale')
+ const spatialFrame=page.locator('.xa-spatial-frame')
+ const before=await spatialFrame.evaluate(el=>{el.dataset.testIdentity='same';return el.getBoundingClientRect().height})
+ await page.getByRole('button',{name:/Agrandir la scène|Expand scene/}).click()
+ assert(await spatialFrame.evaluate(el=>el.dataset.testIdentity==='same'))
+ assert((await spatialFrame.evaluate(el=>el.getBoundingClientRect().height))>=before)
+ await page.getByRole('button',{name:/Réduire la scène|Reduce scene/}).click()
+ assert(await spatialFrame.evaluate(el=>el.dataset.testIdentity==='same'))
+ console.log('PASS expanded native scene without replacing iframe')
+ await approach(city,page)
+ await city.locator('#screenActivate').click()
+ await page.locator('.xa-spatial-service-open').waitFor()
+ await page.keyboard.press('Escape')
+ await page.locator('.xa-spatial-service-open').waitFor({state:'hidden'})
+ assert(await page.locator('.xa-spatial-service-link').evaluate(el=>el===document.activeElement))
+ await page.goto(origin+'/create/studio/?view=page',{waitUntil:'domcontentloaded'})
+ await page.locator('.xa-spatial-place').waitFor()
+ assert.equal(await page.locator('.xa-spatial-frame').count(),0)
+ const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ await mobile.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+ const m=await mobile.newPage();await m.goto(origin+'/create/studio/',{waitUntil:'domcontentloaded'})
+ await m.locator('.xa-creator-studio').waitFor({timeout:30000})
+ assert.equal(await m.locator('.xa-spatial-frame').count(),0)
+ await m.locator('.xa-spatial-actions button').click()
+ await m.frameLocator('.xa-spatial-frame').locator('#world').waitFor()
+ assert(new URL(m.url()).searchParams.get('world')==='3d')
+ await m.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
+ await wait(m,'#renderStatus','Ville 3D locale')
+ const mobileErrors=[];m.on('pageerror',e=>mobileErrors.push(e.message))
+ const joystick=m.locator('#moveJoystick')
+ for(const width of [320,390,430]){
+  await m.setViewportSize({width,height:844})
+  assert.equal(await m.locator('.play-more').getAttribute('open'),null)
+  assert.equal(await m.locator('.play-help').getAttribute('open'),null)
+  assert.equal(await m.locator('.play-core button').count(),4)
+  assert.equal(await m.locator('.play-primary .pad').count(),0)
+  const stickBox=await joystick.boundingBox()
+  assert(stickBox&&stickBox.width>=100&&Math.abs(stickBox.width-stickBox.height)<=1,'joystick must be a comfortable circular touch target')
+  for(const control of await m.locator('.play-primary button:visible').all()){
+   const rect=await control.boundingBox();assert(rect&&rect.height>=44&&rect.width>=44,'touch target below 44px')
+  }
+  assert(await m.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+2),'mobile HUD overflow '+width)
+ }
+ await m.locator('.play-more > summary').tap()
+ await m.locator('#zoomIn').tap();await wait(m,'#cameraStatus','117 %')
+ await m.locator('#zoomOut').tap();await wait(m,'#cameraStatus','100 %')
+ await m.locator('.play-more > summary').tap()
+ await m.locator('.play-help > summary').tap()
+ assert(await m.locator('.play-help p').isVisible())
+ await m.locator('.play-help > summary').tap()
+ assert(!await m.locator('.play-help p').isVisible())
+ console.log('PASS compact mobile HUD at 320/390/430px, foldable help and working touch zoom')
+
+ const touch=await mobile.newCDPSession(m)
+ async function startJoystick(horizontal,vertical){
+  await joystick.scrollIntoViewIfNeeded()
+  const rect=await joystick.boundingBox()
+  assert(rect)
+  const center={x:rect.x+rect.width/2,y:rect.y+rect.height/2}
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[center]})
+  const dragged={x:center.x+rect.width*horizontal,y:center.y+rect.height*vertical}
+  await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[dragged]})
+  assert(await joystick.evaluate(el=>el.classList.contains('joystick-active')))
+ }
+ async function endJoystick(type){
+  await touch.send('Input.dispatchTouchEvent',{type,touchPoints:[]})
+  assert(await joystick.evaluate(el=>{
+   const thumb=el.querySelector('.joystick-thumb')
+   return !el.classList.contains('joystick-active')&&thumb.style.getPropertyValue('--joystick-x')==='0px'&&thumb.style.getPropertyValue('--joystick-z')==='0px'
+  }),'joystick must return to center')
+ }
+ await startJoystick(0,-.55)
+ try{await wait(m,'#near','Guide et terminal')}finally{await endJoystick('touchEnd')}
+ await m.locator('#screenActivate').click()
+ await m.locator('#serviceDialog').waitFor({state:'visible'})
+ await m.locator('#serviceClose').click()
+ await m.locator('#serviceDialog').waitFor({state:'hidden'})
+
+ await m.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await wait(m,'#renderStatus','Ville 3D locale')
+ await m.locator('.play-more > summary').tap()
+ await m.locator('#reset').tap()
+ await m.locator('#vehicle').tap()
+ await wait(m,'#mode','Véhicule · 0 km/h')
+ await wait(m,'#brake','Frein')
+ await startJoystick(.25,-.55)
+ try{await wait(m,'#mode',/Véhicule · [1-9]\d* km\/h/)}finally{await endJoystick('touchCancel')}
+ await wait(m,'#mode','Véhicule · 0 km/h')
+ assert.deepEqual(mobileErrors,[])
+ console.log('PASS touch joystick moves the player, accelerates the car and recenters after release and cancellation')
+ assert.deepEqual(errors,[])
+ console.log('PASS native parent service, classic fallback and mobile terminal')
+}finally{await browser?.close();await new Promise(r=>server.close(r))}
