@@ -209,7 +209,7 @@ function vehicleMesh(m,v,body){
  const co=Math.cos(v.heading),si=Math.sin(v.heading);
  for(let i=start;i<m.p.length;i+=3){const x=m.p[i],z=m.p[i+2];m.p[i]=v.x+x*co-z*si;m.p[i+2]=v.z+x*si+z*co}
 }
-function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,heading+Math.PI,Math.hypot(walkX,walkZ));person(m,-3.35,.85,[.55,.86,.92],false,1.2);
+function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,Math.PI-heading,Math.hypot(walkX,walkZ));person(m,-3.35,.85,[.55,.86,.92],false,1.2);
  const pulse=.78+.22*Math.sin(elapsed*2.2),light=mul(inside.b.color,pulse);
  for(const s of stationPoints(inside.room)){const done=progress.inspected.includes(s.id);m.prism(s.x,.035,s.z,.46,.045,done?[.35,.8,.55]:[.86,.68,1],16,.46);if(!done)m.prism(s.x,.85+Math.sin(elapsed*2)*.08,s.z,.10,.26,light,4,.02)}
  // Clearly decorative signals, never market prices or transaction state.
@@ -227,7 +227,7 @@ function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.
  }
  return m}
  for(const [i,p] of pedestrians(elapsed).entries()){const dist=Math.hypot(p.x-player.x,p.z-player.z);if(dist<65||overview)person(m,p.x,p.z,p.color,true,i*.83,p.heading,1.2,dist<24,[.52+(i%4)*.1,.36+(i%4)*.075,.28+(i%4)*.06])}
-if(!driving)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,heading+Math.PI,Math.hypot(walkX,walkZ));
+if(!driving)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,Math.PI-heading,Math.hypot(walkX,walkZ));
  for(const b of buildings)if(wallArt[b.id]&&(overview||Math.hypot(b.x-player.x,b.z-player.z)<65))paintMesh(m,b,wallArt[b.id]);
  vehicleMesh(m,car,[.49,.23,.82]);
  for(const t of trafficAt(elapsed))if(overview||Math.hypot(t.x-player.x,t.z-player.z)<65)vehicleMesh(m,t,t.color);
