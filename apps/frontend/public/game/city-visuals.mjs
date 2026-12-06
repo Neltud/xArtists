@@ -15,22 +15,35 @@ export function walkPose(seconds,moving,phase=0){
  const t=seconds*8+phase;
  return {stride:moving?Math.sin(t)*.18:0,bob:moving?Math.abs(Math.cos(t))*.045:Math.sin(seconds*2+phase)*.012};
 }
-export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;uniform mat4 v;uniform mat4 proj;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying float fog;void main(){vec4 q=v*vec4(p,1.);gl_Position=proj*q;color=c;worldPos=p;normal=n;fog=clamp((-q.z-42.)/205.,0.,.78);}`;
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform float shadowPass;void main(){
+// Explicit per-vertex roughness, metallic and emission. Analytic lighting, not a full IBL pipeline.
+export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;attribute vec3 s;uniform mat4 v;uniform mat4 proj;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;void main(){vec4 q=v*vec4(p,1.);gl_Position=proj*q;color=c;worldPos=p;normal=n;surface=s;fog=clamp((-q.z-42.)/205.,0.,.78);}`;
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform float shadowPass;
+void main(){
  if(shadowPass>.5){gl_FragColor=vec4(.025,.018,.045,color.r);return;}
  vec3 n=normalize(normal);if(!gl_FrontFacing)n=-n;
- vec3 key=normalize(vec3(.42,.88,.34));vec3 viewDir=normalize(eyePos-worldPos);
- float ndl=max(0.,dot(n,key));float fill=max(0.,dot(n,normalize(vec3(-.72,.35,-.3))));
- vec3 q=floor(worldPos*24.);float grain=fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);
- float stripe=.94+.06*sin(worldPos.y*33.+worldPos.x*3.);
- float finish=mix(.92+grain*.16,stripe,.35);
- float metallic=smoothstep(.15,.55,color.b-color.r*.4)*.35;float roughness=mix(.76,.27,metallic);float sheen=pow(max(0.,dot(n,normalize(key+viewDir))),mix(58.,10.,roughness))*(.08+metallic*.25);
- float rim=pow(1.-max(0.,dot(n,viewDir)),3.)*.06;
- float skyFill=.12+.15*max(n.y,0.);vec3 lit=color*finish*(skyFill+.20+.62*ndl+.16*fill)*(.42+.58*daylight)*mood;
- lit+=mix(vec3(.78,.87,1.),color,metallic)*(sheen+rim)*(.4+.6*daylight);
- float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
- lit+=color*max(0.,vivid-.45)*(.10+.2*(1.-daylight));
- vec3 mapped=lit/(vec3(.88)+lit*.28);gl_FragColor=vec4(mix(clamp(mapped,0.,1.),sky,fog*(1.-interior*.8)),1.);
+ vec3 key=normalize(vec3(.42,.88,.34)),v=normalize(eyePos-worldPos),h=normalize(key+v);
+ float nl=max(dot(n,key),0.),nv=max(dot(n,v),.025),nh=max(dot(n,h),0.),vh=max(dot(v,h),0.);
+ float r=clamp(surface.x,.14,1.),metallic=clamp(surface.y,0.,1.),emission=max(surface.z,0.);
+ vec3 q=floor(worldPos*28.);
+ float grain=fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);
+ float brushed=.94+.06*sin(worldPos.y*64.+worldPos.x*3.);
+ float finish=mix(1.+(grain-.5)*.16*r,brushed,metallic*.6);
+ vec3 base=pow(clamp(color*finish,0.,1.),vec3(2.2));
+ // Schlick Fresnel, bounded GGX distribution and Smith visibility.
+ vec3 f0=mix(vec3(.04),base,metallic);
+ vec3 F=f0+(1.-f0)*pow(1.-vh,5.);
+ float a=r*r,a2=a*a,den=nh*nh*(a2-1.)+1.;
+ float D=a2/max(3.14159*den*den,.0008);
+ float k=(r+1.)*(r+1.)*.125;
+ float G=(nl/max(nl*(1.-k)+k,.001))*(nv/max(nv*(1.-k)+k,.001));
+ vec3 spec=min(F*D*G/max(4.*nl*nv,.01),vec3(2.));
+ vec3 diffuse=(1.-F)*(1.-metallic)*base;
+ float fill=max(0.,dot(n,normalize(vec3(-.72,.35,-.3))));
+ vec3 reflected=mix(vec3(.12,.09,.16),vec3(.44,.55,.72),max(n.y*.5+.5,0.));
+ vec3 lit=(diffuse*(.7+1.6*nl+.28*fill)+spec*nl*.8+reflected*f0*(1.-r*.65))*(.36+.64*daylight)*mood;
+ lit+=base*emission*(.7+1.2*(1.-daylight));
+ vec3 mapped=pow(clamp(lit/(1.+lit*.45),0.,1.),vec3(.4545));
+ gl_FragColor=vec4(mix(mapped,sky,fog*(1.-interior*.8)),1.);
 }`;
 
 const interiors={
