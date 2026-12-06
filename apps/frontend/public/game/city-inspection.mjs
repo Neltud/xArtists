@@ -1,3 +1,4 @@
+import {cityAssetForKind,cityAssetScale} from './city-assets.mjs';
 // Local museum-style inspection and marker projection. No changes to player position,
 // wallet, ownership or service permissions.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
@@ -7,7 +8,8 @@ export function inspectionSubject(room,station){
  if(!match||match[1]!==room.id)return null
  const object=room.objects[Number(match[2])]
  if(!object||![object.x,object.z,object.w,object.h,object.d].every(Number.isFinite))return null
- return {id:station.id,label:station.label,kind:object.kind,center:[object.x,Math.max(.5,object.h*.72),object.z],size:Math.max(object.w,object.h,object.d)}
+ const asset=cityAssetForKind(object.kind),scale=cityAssetScale(object)
+ return {id:station.id,label:station.label,kind:object.kind,center:[object.x,asset?object.h+.08+scale*.48:Math.max(.5,object.h*.72),object.z],size:asset?scale:Math.max(object.w,object.h,object.d)}
 }
 const descriptions=Object.freeze({
  archive:'Consulte les documents et leurs références. Une archive de jeu ne constitue pas une preuve de provenance.',
