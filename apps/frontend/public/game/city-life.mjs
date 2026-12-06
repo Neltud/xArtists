@@ -61,6 +61,24 @@ export function pedestrians(seconds){
  const t=Number.isFinite(seconds)?seconds:0;
  return Array.from({length:15},(_,i)=>{
   const a=((t*(.8+(i%3)*.14)+i*18.7)%544+544)%544,east=a<272;
-  return {x:-136+(east?a:544-a),z:i%2?1.15:-1.15,color:[.45+(i%4)*.1,.42+(i%3)*.12,.8],facing:east?Math.PI/2:-Math.PI/2,phase:i*1.73,skin:citizenSkins[i%citizenSkins.length]};
+  return {id:'citizen-'+i,x:-136+(east?a:544-a),z:i%2?1.15:-1.15,color:[.45+(i%4)*.1,.42+(i%3)*.12,.8],facing:east?Math.PI/2:-Math.PI/2,phase:i*1.73,skin:citizenSkins[i%citizenSkins.length]};
  });
 }
+
+const citizenTips=Object.freeze({
+ explore:{role:'Médiateur culturel',text:'Au musée, prends le temps de découvrir les œuvres et leur provenance.',destination:'museum'},
+ create:{role:'Artiste de quartier',text:'Le Studio permet de préparer une création. Vérifie les droits avant toute publication.',destination:'studio'},
+ intelligence:{role:'Chercheur',text:'Au laboratoire, distingue les données observées des simulations.',destination:'lab'},
+ finance:{role:'Guide civique',text:'Découvre le DAO et ses règles. Une visite ne déclenche aucune transaction.',destination:'dao'},
+ workspace:{role:'Habitant',text:'Besoin de repères ? L’office d’accueil présente les services de la ville.',destination:'guide'}
+})
+export function nearbyCitizen(player,seconds,radius=2.8){
+ if(!player||![player.x,player.z,seconds,radius].every(Number.isFinite)||radius<=0)return null
+ let nearest=null,distance=radius
+ for(const citizen of pedestrians(seconds)){
+  const d=Math.hypot(citizen.x-player.x,citizen.z-player.z)
+  if(d<=distance){nearest=citizen;distance=d}
+ }
+ return nearest
+}
+export function citizenDialogue(group){return citizenTips[group]||citizenTips.workspace}
