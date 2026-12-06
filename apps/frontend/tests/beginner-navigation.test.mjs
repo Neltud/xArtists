@@ -6,7 +6,7 @@ const read=p=>readFileSync(new URL(p,import.meta.url),'utf8')
 const shell=read('../src/experience/Shell.tsx'),pages=read('../src/experience/Pages.tsx'),css=read('../src/experience/workspaces.css')
 test('global menus, search, directory and contextual navigation consume the shared architecture',()=>{
  for(const token of ['PRIMARY_AREAS.map','MOBILE_AREAS.map','navigationRank(a.id)','contextualModules(modules'])assert.ok(shell.includes(token),token)
- for(const token of ['PRIMARY_AREAS.map','MOBILE_AREAS.map','areaFor(m.id)','contextualModules(modules'])assert.ok(pages.includes(token),token)
+ for(const token of ['AREAS.filter','areaFor(m.id)','contextualModules(modules'])assert.ok(pages.includes(token),token)
  assert.doesNotMatch(shell,/const MOBILE_DESTINATIONS/)
 })
 test('wallet navigation is a real personal destination and never opens a signing dialog',()=>{

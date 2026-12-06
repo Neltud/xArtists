@@ -3,7 +3,7 @@ import {Link,useParams,useSearchParams} from 'react-router-dom'
 import {modules,type Group,type Module} from './modules'
 import {isSoftLaunchVisible,showLabModules} from './softLaunch'
 import { publicStage, PUBLIC_STAGE_ORDER, type PublicStage } from './publicReadiness'
-import {AREAS,PRIMARY_AREAS,MOBILE_AREAS,MODULE_PLACEMENT,areaFor,areaDefinition,moduleLabel,navigationRank,contextualModules,type AreaId} from './informationArchitecture'
+import {AREAS,MODULE_PLACEMENT,areaFor,areaDefinition,moduleLabel,navigationRank,contextualModules,type AreaId} from './informationArchitecture'
 import {useCopy} from './state'
 import {useI18n} from '../i18n/I18nContext'
 import Icon from './Icon'
@@ -31,7 +31,7 @@ export function Home(){
    <p className="xa-eyebrow">xArtists · Art × Création × Intelligence</p>
    <h1 id="xa-first-title">{c('navHomeTitle')}</h1>
    <p className="xa-first-lead">{c('navHomeIntro')}</p>
-   <div className="xa-first-actions"><Link className="xa-button primary" to="/explore/museum">Art World<Icon name="arrow" size={17}/></Link><Link className="xa-button secondary" to="/marketplace">{c('market')}<Icon name="diagonal" size={17}/></Link><a className="xa-button secondary" href="/game/">Culture City<Icon name="arrow" size={17}/></a></div>
+   <div className="xa-first-actions"><a className="xa-button primary" href="#xa-first-what">{c('navHomeChoose')}<Icon name="arrow" size={17}/></a><Link className="xa-button secondary" to="/marketplace">{c('market')}<Icon name="diagonal" size={17}/></Link></div>
    <p className="xa-first-privacy">{c('optional')}</p>
   </div><div className="xa-home-editorial-art">
     <a className="xa-home-artwork" href="https://explorer.multiversx.com/nfts/ALISTOR-a646bc-03" target="_blank" rel="noopener noreferrer" aria-label={c('editorialViewOnExplorer')+' : TRANSMUNDO 03'}>
@@ -51,17 +51,16 @@ export function Home(){
     <span className="xa-home-feature-cta">{fr?'Entrer dans la ville':'Enter the city'}<Icon name="arrow" size={18}/></span>
    </a>
   </section>
-  <section className="xa-v3-universes" aria-label={fr?'Les univers xArtists':'xArtists worlds'}>
-   <Link to="/explore/museum" className="xa-v3-world" data-world="gallery"><span>01 / ART WORLD</span><strong>Art World <em>Immersive</em></strong><p>{fr?'Sept espaces 3D. Des œuvres à découvrir.':'Seven 3D spaces. Art to discover.'}</p><Icon name="diagonal" size={24}/></Link>
-   <Link to="/studio" className="xa-v3-world" data-world="studio"><span>02 / CREATE</span><strong>Creator Studio <em>Pro</em></strong><p>{fr?'De votre œuvre à votre NFT.':'From your artwork to your NFT.'}</p><Icon name="diagonal" size={24}/></Link>
-   <Link to="/intelligence/xorus" className="xa-v3-world" data-world="intelligence"><span>03 / INTELLIGENCE</span><strong>xOrus <em>Intelligence</em></strong><p>{fr?'Observer les marchés. Comprendre les données.':'Observe markets. Understand data.'}</p><Icon name="diagonal" size={24}/></Link>
-   <Link to="/finance" className="xa-v3-world" data-world="ecosystem"><span>04 / ECOSYSTEM</span><strong>TRO <em> & DAO</em></strong><p>{c('navEcosystemDesc')}</p><Icon name="diagonal" size={24}/></Link>
-  </section>
-  <section className="xa-first-journeys" aria-labelledby="xa-first-what"><div className="xa-first-heading"><h2 id="xa-first-what">{c('navHomeChoose')}</h2><Link to="/guide" className="xa-text-link">{c('help')}<Icon name="arrow" size={16}/></Link></div>
-   <ul className="xa-first-tiles">{PRIMARY_AREAS.map((area,i)=><li key={area.id}><Link className="xa-first-tile" to={area.to}><span className="xa-first-tile-top"><Icon name={area.icon} size={24}/><span>0{i+1}</span></span><strong>{c(area.label)}</strong><span className="xa-first-tile-desc">{c(area.description)}</span><span className="xa-first-tile-bottom">{c('open')}<Icon name="arrow" size={17}/></span></Link></li>)}</ul>
+  <section className="xa-first-journeys" aria-labelledby="xa-first-what"><div className="xa-first-heading"><h2 id="xa-first-what" tabIndex={-1}>{c('navHomeChoose')}</h2><Link to="/guide" className="xa-text-link">{c('help')}<Icon name="arrow" size={16}/></Link></div>
+   <div className="xa-v3-universes">
+    <Link to="/explore/museum" className="xa-v3-world" data-world="gallery"><span>{c('navArt')}</span><strong>Art World</strong><p>{fr?'Visiter les galeries 3D.':'Visit the 3D galleries.'}</p><Icon name="diagonal" size={24}/></Link>
+    <Link to="/studio" className="xa-v3-world" data-world="studio"><span>{c('navStudio')}</span><strong>Studio</strong><p>{fr?'Préparer et présenter une œuvre.':'Prepare and present an artwork.'}</p><Icon name="diagonal" size={24}/></Link>
+    <Link to="/intelligence/xorus" className="xa-v3-world" data-world="intelligence"><span>{c('navAgents')}</span><strong>xOrus</strong><p>{fr?'Lire les observations de marché.':'Read the market observations.'}</p><Icon name="diagonal" size={24}/></Link>
+    <Link to="/finance" className="xa-v3-world" data-world="ecosystem"><span>{c('navEcosystem')}</span><strong>TRO &amp; DAO</strong><p>{c('navEcosystemDesc')}</p><Icon name="diagonal" size={24}/></Link>
+   </div>
   </section>
   <details className="xa-home-more"><summary>{c('simpleHomeMore')}</summary><section className="xa-home-workflow" aria-labelledby="xa-home-workflow-title"><div><p className="xa-eyebrow">{c('navStudio')}</p><h2 id="xa-home-workflow-title">{c('welcomeExhibit')}</h2><p>{c('welcomeExhibitDesc')}</p></div><nav aria-label={c('navStudio')}>{contextualModules(modules,'studio').map(m=><Link to={m.path} key={m.id}><Icon name={m.icon} size={20}/><span>{c(moduleLabel(m))}</span><StageBadge stage={publicStage(m.id)}/><Icon name="arrow" size={16}/></Link>)}</nav></section></details>
-  <div className="xa-home-utilities"><a href="/game/">Culture City — {fr?'jouer maintenant':'play now'}<Icon name="arrow" size={16}/></a><Link to="/wallet" className="xa-home-personal"><Icon name="wallet" size={18}/>{c('navWallet')}<Icon name="arrow" size={16}/></Link><Link to="/offres">{c('navAgentCatalogue')}<Icon name="arrow" size={16}/></Link><Link to="/directory">{c('directory')}<Icon name="search" size={16}/></Link><Link to="/roadmap">{c('roadmapLabel')}<Icon name="arrow" size={16}/></Link></div>
+  <div className="xa-home-utilities"><Link to="/wallet" className="xa-home-personal"><Icon name="wallet" size={18}/>{c('navWallet')}<Icon name="arrow" size={16}/></Link><Link to="/offres">{c('navAgentCatalogue')}<Icon name="arrow" size={16}/></Link><Link to="/directory">{c('directory')}<Icon name="search" size={16}/></Link><Link to="/roadmap">{c('roadmapLabel')}<Icon name="arrow" size={16}/></Link></div>
   <details className="xa-first-details"><summary>{c('navHelpProject')}</summary><MainnetJourney current="home"/><p>{c('welcomeMx')}. {c('welcomeOpenSea')}. {c('welcomeEuros')}. {c('welcomeNoBridge')}</p><Link to="/marketplace?tab=opensea" className="xa-text-link">{c('welcomeOpenSea')}<Icon name="arrow" size={14}/></Link></details>
  </div>
 }
@@ -74,16 +73,20 @@ export function GroupPage({group}:{group:Group}){
 export function Directory(){
  const c=useCopy(),{lang}=useI18n(),[params,setParams]=useSearchParams()
  const oldGroup=params.get('group') as Group|null
- const area=params.get('area')||(oldGroup&&LEGACY_GROUP_AREA[oldGroup])||'all',q=params.get('q')||'',stage=params.get('stage')||'all'
+ const requestedArea=params.get('area')||(oldGroup&&LEGACY_GROUP_AREA[oldGroup])
+ const area=AREAS.some(a=>a.id===requestedArea)?requestedArea!:'all',q=params.get('q')||'',stage=params.get('stage')||'all'
  const set=(key:string,val:string)=>setParams(p=>{const next=new URLSearchParams(p);next.delete('group');val&&val!=='all'?next.set(key,val):next.delete(key);return next},{replace:true})
  const lab=showLabModules(),hasFilters=area!=='all'||q.trim().length>0||stage!=='all'
  const list=modules.filter(m=>isSoftLaunchVisible(m,lab)&&(area==='all'||areaFor(m.id)===area)&&matchesModuleSearch(q,[c(moduleLabel(m)),c(m.label),c(areaDefinition(areaFor(m.id)).label),...m.tags,m.path,...m.aliases],lang)&&(stage==='all'||publicStage(m.id)===stage)).sort((a,b)=>navigationRank(a.id)-navigationRank(b.id))
  return <div className="xa-container xa-directory-page">
   <div className="xa-page-intro"><div><div className="xa-eyebrow">xArtists</div><h1>{c('directory')}</h1><p>{c('navHomeIntro')}</p></div><span className="xa-directory-count" role="status" aria-live="polite">{list.length}<small>{c('modules')}</small></span></div>
-  <nav className="xa-directory-starters" aria-label={c('navHomeChoose')}><div className="xa-directory-starter-grid">{MOBILE_AREAS.map(item=><Link to={item.to} key={item.id} className="xa-directory-starter"><Icon name={item.icon} size={22}/><strong>{c(item.label)}</strong><small>{c(item.description)}</small></Link>)}</div></nav>
-  <div className="xa-directory-controls"><div className="xa-filter-tabs" role="group" aria-label={c('filter')}><button type="button" className={area==='all'?'active':''} onClick={()=>set('area','all')} aria-pressed={area==='all'}>{c('all')}</button>{AREAS.filter(a=>lab||a.id!=='operations').map(a=><button type="button" key={a.id} className={area===a.id?'active':''} onClick={()=>set('area',a.id)} aria-pressed={area===a.id}>{c(a.label)}</button>)}</div><label className="xa-filter-search"><Icon name="search" size={17}/><input type="search" value={q} onChange={e=>set('q',e.target.value)} placeholder={c('search')} aria-label={c('search')}/></label>{hasFilters&&<button type="button" className="xa-directory-reset" onClick={()=>setParams(p=>{const next=new URLSearchParams(p);for(const key of ['group','area','q','stage'])next.delete(key);return next},{replace:true})}>{c('directoryReset')}</button>}</div>
-  <details className="xa-directory-options"><summary>{c('navMore')}</summary><label className="xa-directory-advanced-toggle"><input type="checkbox" checked={lab} onChange={e=>setParams(p=>{const next=new URLSearchParams(p);if(e.target.checked)next.set('lab','1');else{next.set('lab','0');try{localStorage.removeItem('xa_show_lab')}catch{}}return next},{replace:true})}/>{c('advancedModules')}</label><div className="xa-directory-stage-controls" role="group" aria-label={c('roadmapLabel')}>{(['all',...PUBLIC_STAGE_ORDER] as const).map(item=><button type="button" key={item} aria-pressed={stage===item} onClick={()=>set('stage',item)}>{c(item==='all'?'stageAll':item==='browse'?'stageBrowse':item==='preview'?'stagePreview':'stageRoadmap')}</button>)}</div></details>
-  {AREAS.map(a=>{const items=list.filter(m=>areaFor(m.id)===a.id);return items.length?<section className="xa-directory-area" key={a.id} aria-labelledby={`directory-${a.id}`}><header><h2 id={`directory-${a.id}`}>{c(a.label)}</h2><p>{c(a.description)}</p></header><div className="xa-module-grid">{items.map((m,i)=><ModuleCard module={m} index={i} key={m.id}/>)}</div></section>:null})}
+  <div className="xa-directory-controls xa-directory-simple-controls">
+   <label className="xa-filter-search"><Icon name="search" size={17}/><input type="search" value={q} onChange={e=>set('q',e.target.value)} placeholder={c('search')} aria-label={c('search')}/></label>
+   <label className="xa-directory-area-field"><span>{c('filter')}</span><select value={area} onChange={e=>set('area',e.target.value)}><option value="all">{c('all')}</option>{AREAS.filter(a=>lab||a.id!=='operations'||area===a.id).map(a=><option key={a.id} value={a.id}>{c(a.label)}</option>)}</select></label>
+   {hasFilters&&<button type="button" className="xa-directory-reset" onClick={()=>setParams(p=>{const next=new URLSearchParams(p);for(const key of ['group','area','q','stage'])next.delete(key);return next},{replace:true})}>{c('directoryReset')}</button>}
+  </div>
+  <details className="xa-directory-options" open={stage!=='all'||undefined}><summary>{c('navMore')}</summary><label className="xa-directory-advanced-toggle"><input type="checkbox" checked={lab} onChange={e=>setParams(p=>{const next=new URLSearchParams(p);if(e.target.checked)next.set('lab','1');else{next.set('lab','0');try{localStorage.removeItem('xa_show_lab')}catch{}}return next},{replace:true})}/>{c('advancedModules')}</label><div className="xa-directory-stage-controls" role="group" aria-label={c('roadmapLabel')}>{(['all',...PUBLIC_STAGE_ORDER] as const).map(item=><button type="button" key={item} aria-pressed={stage===item} onClick={()=>set('stage',item)}>{c(item==='all'?'stageAll':item==='browse'?'stageBrowse':item==='preview'?'stagePreview':'stageRoadmap')}</button>)}</div></details>
+  {AREAS.map(a=>{const items=list.filter(m=>areaFor(m.id)===a.id);return items.length?<section className="xa-directory-area" key={a.id} aria-labelledby={`directory-${a.id}`}><header><h2 id={`directory-${a.id}`}>{c(a.label)}</h2></header><ul className="xa-directory-list">{items.map(m=><li key={m.id}><Link to={m.path}><span className="xa-module-icon"><Icon name={m.icon} size={18}/></span><strong>{c(moduleLabel(m))}</strong><StageBadge stage={publicStage(m.id)}/><Icon name="arrow" size={17}/></Link></li>)}</ul></section>:null})}
   {!list.length&&<p className="xa-empty" role="status">{c('directoryEmpty')}</p>}
  </div>
 }
