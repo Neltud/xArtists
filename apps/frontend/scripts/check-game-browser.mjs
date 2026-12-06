@@ -189,12 +189,15 @@ try{
  await m.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
  await wait(m,'#renderStatus','Ville 3D locale')
  const mobileErrors=[];m.on('pageerror',e=>mobileErrors.push(e.message))
+ const joystick=m.locator('#moveJoystick')
  for(const width of [320,390,430]){
   await m.setViewportSize({width,height:844})
   assert.equal(await m.locator('.play-more').getAttribute('open'),null)
   assert.equal(await m.locator('.play-help').getAttribute('open'),null)
   assert.equal(await m.locator('.play-core button').count(),4)
-  assert.equal(await m.locator('.play-primary .pad button').count(),4)
+  assert.equal(await m.locator('.play-primary .pad').count(),0)
+  const stickBox=await joystick.boundingBox()
+  assert(stickBox&&stickBox.width>=100&&Math.abs(stickBox.width-stickBox.height)<=1,'joystick must be a comfortable circular touch target')
   for(const control of await m.locator('.play-primary button:visible').all()){
    const rect=await control.boundingBox();assert(rect&&rect.height>=44&&rect.width>=44,'touch target below 44px')
   }
@@ -208,14 +211,45 @@ try{
  assert(await m.locator('.play-help p').isVisible())
  await m.locator('.play-help > summary').tap()
  assert(!await m.locator('.play-help p').isVisible())
- assert.deepEqual(mobileErrors,[])
  console.log('PASS compact mobile HUD at 320/390/430px, foldable help and working touch zoom')
 
- await approach(m,m)
+ const touch=await mobile.newCDPSession(m)
+ async function startJoystick(horizontal,vertical){
+  await joystick.scrollIntoViewIfNeeded()
+  const rect=await joystick.boundingBox()
+  assert(rect)
+  const center={x:rect.x+rect.width/2,y:rect.y+rect.height/2}
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[center]})
+  const dragged={x:center.x+rect.width*horizontal,y:center.y+rect.height*vertical}
+  await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[dragged]})
+  assert(await joystick.evaluate(el=>el.classList.contains('joystick-active')))
+ }
+ async function endJoystick(type){
+  await touch.send('Input.dispatchTouchEvent',{type,touchPoints:[]})
+  assert(await joystick.evaluate(el=>{
+   const thumb=el.querySelector('.joystick-thumb')
+   return !el.classList.contains('joystick-active')&&thumb.style.getPropertyValue('--joystick-x')==='0px'&&thumb.style.getPropertyValue('--joystick-z')==='0px'
+  }),'joystick must return to center')
+ }
+ await startJoystick(0,-.55)
+ try{await wait(m,'#near','Guide et terminal')}finally{await endJoystick('touchEnd')}
  await m.locator('#screenActivate').click()
  await m.locator('#serviceDialog').waitFor({state:'visible'})
  await m.locator('#serviceClose').click()
  await m.locator('#serviceDialog').waitFor({state:'hidden'})
+
+ await m.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await wait(m,'#renderStatus','Ville 3D locale')
+ await m.locator('.play-more > summary').tap()
+ await m.locator('#reset').tap()
+ await m.locator('#vehicle').tap()
+ await wait(m,'#mode','Véhicule · 0 km/h')
+ await wait(m,'#brake','Frein')
+ await startJoystick(.25,-.55)
+ try{await wait(m,'#mode',/Véhicule · [1-9]\d* km\/h/)}finally{await endJoystick('touchCancel')}
+ await wait(m,'#mode','Véhicule · 0 km/h')
+ assert.deepEqual(mobileErrors,[])
+ console.log('PASS touch joystick moves the player, accelerates the car and recenters after release and cancellation')
  assert.deepEqual(errors,[])
  console.log('PASS native parent service, classic fallback and mobile terminal')
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
