@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url'
 import {buildings} from '../public/game/city-map.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
-const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'}
+const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'}
 const server=createServer(async(req,res)=>{
  try{
   const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
@@ -21,6 +21,10 @@ const origin='http://127.0.0.1:'+server.address().port
 let browser
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
+ const assets=await fetch(origin+'/game/assets/manifest.json').then(r=>{assert(r.ok);return r.json()})
+ assert.equal(assets.assets.length,5)
+ for(const asset of assets.assets){const res=await fetch(origin+'/game/assets/'+asset.file);assert(res.ok);assert.equal(res.headers.get('content-type'),'model/gltf-binary');const data=Buffer.from(await res.arrayBuffer());assert.equal(data.length,asset.bytes);assert.equal(data.readUInt32LE(0),0x46546c67)}
+ console.log('PASS production build contains five actual GLB binary assets')
  const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
  await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const page=await desktop.newPage(),errors=[]
