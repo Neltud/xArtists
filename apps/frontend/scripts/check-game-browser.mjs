@@ -38,7 +38,18 @@ try{
  await wait(page,'#dispatchStatus','Destination')
  assert.equal(await page.locator('#journeySelect').inputValue(),'artiste')
  await wait(page,'#waypoint',buildings.find(b=>b.id==='studio').name)
+ await wait(page,'#navigationCue','prochain passage')
  console.log('PASS legacy link opens the guided city route')
+ // Test fixture starts near a deterministic local citizen, without external services.
+ await page.evaluate(()=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-5.1,z:1.15},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0})))
+ await page.reload({waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#talk').click({timeout:3000})
+ await wait(page,'#talkMessage','Chercheur')
+ await page.locator('#talkRoute').click({timeout:3000})
+ await wait(page,'#waypoint',buildings.find(b=>b.id==='lab').name)
+ await page.locator('#reset').click()
+ console.log('PASS proximity NPC dialogue and explicit local route suggestion')
  const pilots=['studio','nft-factory','market','dao','wallet']
  for(const id of pilots){
   await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
