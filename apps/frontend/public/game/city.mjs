@@ -10,6 +10,7 @@ import {zoomDistance,roomCameraBlocked,followCamera,avatarFacing} from './city-c
 import {characterMesh,contactShadow} from './city-character.mjs';
 import {inspectionSubject,inspectionDescription,inspectionPose,projectMarker,layoutMarkers} from './city-inspection.mjs';
 import {addRoomWallDesign} from './city-interior-design.mjs';
+import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
 const checkpointKey='culture-city-checkpoint-v1';let checkpointRaw=null;try{checkpointRaw=localStorage.getItem(checkpointKey)}catch{}const checkpoint=readCheckpoint(checkpointRaw),player=checkpoint.player,car=checkpoint.car;let driving=false,yaw=checkpoint.yaw,overview=false,target=null,opened=null,last=0,drag=null,gl=null,program=null,world=null,actor=null;
@@ -92,15 +93,11 @@ function interiorGeometry(room,b){
     for(let k=0;k<4;k++)box(h*.47+k*h*.105,w*(.25+k*.09),.045,.04,kind==='easel'?base:dark,-w*.12,.16);
    }else if(['globe','sculpture','model','scanner','press'].includes(kind)){
     box(0,w,h,d,base);box(h,w*.88,.08,d*.88,ivory);
-    if(kind==='globe'){m.prism(x,h+.08,z,.54,.48,glass,16,.68);m.prism(x,h+.56,z,.68,.48,glass,16,.15)}
-    else if(kind==='sculpture'){m.prism(x,h+.08,z,.46,1.3,light,5,.08)}
-    else if(kind==='model'){for(let k=-1;k<=1;k++)box(h+.08,w*.2,.36+Math.abs(k)*.22,d*.42,light,k*w*.27)}
-    else if(kind==='scanner'){box(h+.08,.16,.9,d*.7,dark,-w*.36);box(h+.08,.16,.9,d*.7,dark,w*.36);box(h+.9,w*.85,.14,d*.7,glass)}
-    else {box(h+.08,w*.85,.45,d*.8,dark);box(h+.2,w*.68,.14,.07,glass,0,d*.42)}
+    appendCityAsset(m,cityAssetForKind(kind),x,h+.08,z,cityAssetScale(o));
    }else if(['bench','lounge'].includes(kind)){
     box(0,w,h*.38,d*.83,dark);box(h*.38,w,h*.62,d*.78,base);box(h,w,.54,.18,light,0,-d*.37);
    }else if(kind==='vitrine'){
-    box(0,w,h,d,base);box(h,w*.94,.08,d*.94,ivory);m.prism(x,h+.08,z,.34,.62,light,7,.14);for(const dx of [-w*.44,w*.44])box(h,.07,.8,d*.9,glass,dx);box(h+.8,w*.94,.055,d*.94,glass);
+    box(0,w,h,d,base);box(h,w*.94,.08,d*.94,ivory);appendCityAsset(m,cityAssetForKind(kind),x,h+.08,z,cityAssetScale(o));for(const dx of [-w*.44,w*.44])for(const dz of [-d*.42,d*.42])box(h,.045,1.15,.045,glass,dx,dz);
    }else{
     box(0,w*.88,h*.86,d*.85,base);box(h*.86,w,h*.14,d,ivory);
     if(['console','desk'].includes(kind)){box(h,w*.7,.54,.13,glass,0,-d*.25);box(h+.02,w*.45,.05,.3,dark)}
@@ -180,7 +177,7 @@ function perspective(aspect,fov=Math.PI/3){const f=1/Math.tan(fov/2),n=.1,far=85
 const vec=(m,v)=>[0,1,2,3].map(i=>m[i]*v[0]+m[4+i]*v[1]+m[8+i]*v[2]+m[12+i]*v[3]);
 function shader(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o}
 function upload(m,usage){const b={p:gl.createBuffer(),c:gl.createBuffer(),n:gl.createBuffer(),count:0,capacity:0,arrays:null};return update(b,m,usage)}
-function update(b,m,usage){const n=m.p.length;b.count=n/3;if(!n)return b;const grow=n>b.capacity;if(grow){b.capacity=usage===gl.STATIC_DRAW?n:2**Math.ceil(Math.log2(n));b.arrays={p:new Float32Array(b.capacity),c:new Float32Array(b.capacity),n:new Float32Array(b.capacity)}}b.arrays.p.set(m.p);b.arrays.c.set(m.c);faceNormals(m.p,b.arrays.n);for(const k of ['p','c','n']){gl.bindBuffer(gl.ARRAY_BUFFER,b[k]);if(grow)gl.bufferData(gl.ARRAY_BUFFER,b.capacity*4,usage);gl.bufferSubData(gl.ARRAY_BUFFER,0,b.arrays[k].subarray(0,n))}return b}
+function update(b,m,usage){const n=m.p.length;b.count=n/3;if(!n)return b;const grow=n>b.capacity;if(grow){b.capacity=usage===gl.STATIC_DRAW?n:2**Math.ceil(Math.log2(n));b.arrays={p:new Float32Array(b.capacity),c:new Float32Array(b.capacity),n:new Float32Array(b.capacity)}}b.arrays.p.set(m.p);b.arrays.c.set(m.c);faceNormals(m.p,b.arrays.n);for(const {start,normals} of m.normalOverrides??[])b.arrays.n.set(normals,start);for(const k of ['p','c','n']){gl.bindBuffer(gl.ARRAY_BUFFER,b[k]);if(grow)gl.bufferData(gl.ARRAY_BUFFER,b.capacity*4,usage);gl.bufferSubData(gl.ARRAY_BUFFER,0,b.arrays[k].subarray(0,n))}return b}
 function init(){gl=canvas.getContext('webgl',{antialias:true});if(!gl)throw Error('WebGL indisponible');program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Programme WebGL invalide');gl.useProgram(program);locations={attributes:Object.fromEntries(['p','c','n'].map(k=>[k,gl.getAttribLocation(program,k)])),uniforms:Object.fromEntries(['daylight','sky','eyePos','mood','interior','sunDir','sunTint','v','proj'].map(k=>[k,gl.getUniformLocation(program,k)]))};gl.enable(gl.DEPTH_TEST);world=upload(scenery(),gl.STATIC_DRAW);actor=upload(mesh(),gl.DYNAMIC_DRAW);if(inside)interiorBuffer=upload(interiorGeometry(inside.room,inside.b),gl.STATIC_DRAW)}
 function drawMesh(b){for(const [key,name] of [['p','p'],['c','c'],['n','n']]){gl.bindBuffer(gl.ARRAY_BUFFER,b[key]);const loc=locations.attributes[name];gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,b.count)}
 function person(m,x,z,c,moving=false,phase=0,facing=0,detail=false,speed=moving?.65:0,skin){
