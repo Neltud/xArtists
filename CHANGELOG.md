@@ -1,5 +1,81 @@
 # Changelog — xArtists
 
+## [0.142.0](https://github.com/Neltud/xArtists/compare/v0.141.0...v0.142.0) (2026-12-06)
+
+
+### Features
+
+* **dapp:** apply spatial layout to all registered routes and fix SSR window access ([2d228a8](https://github.com/Neltud/xArtists/commit/2d228a8811c8032779ca0e3960b83d282f727a21))
+* **dapp:** assign district hubs, offers, art detail and pack pages to city addresses ([379088c](https://github.com/Neltud/xArtists/commit/379088c26fd38220588abeb5972e54e50f0e840e))
+* **dapp:** compact framed module mode, preserve original services and wallet header ([d8b4504](https://github.com/Neltud/xArtists/commit/d8b4504484b867ca76259ae47396735056eecfdc))
+* **dapp:** default spatial module shell with native service and same-origin game bridge ([892cb2e](https://github.com/Neltud/xArtists/commit/892cb2e6101d9fd1dc2f7df21fbcd8dbb3262397))
+* **dapp:** extend playable spatial layout to secondary public routes ([701fa4b](https://github.com/Neltud/xArtists/commit/701fa4b95936bc778841da367ffb6b536a574a3c))
+* **dapp:** open native service as in-game expanded workspace without duplicate provider ([fa14540](https://github.com/Neltud/xArtists/commit/fa14540a670aa06e5e6500b8aaf7a998124a0882))
+* **dapp:** report same-origin immersive readiness without transaction bridge ([11d0388](https://github.com/Neltud/xArtists/commit/11d0388776d74e90819554223e74f4df9b02f911))
+* **game:** add 135 named physical interaction points and five cultural journeys ([ffc5afe](https://github.com/Neltud/xArtists/commit/ffc5afe7a301a9129750fc7ad6eca2bfcd1c54b4))
+* **game:** add accessible local graffiti creation and removal controls ([0b8390c](https://github.com/Neltud/xArtists/commit/0b8390c50f3e62fe85e70b0a06875387c446291d))
+* **game:** add projected interactive terminal and accessible expanded controls ([d1dd00c](https://github.com/Neltud/xArtists/commit/d1dd00cc28795a2d479c1abf8eee45578dcd1e44))
+* **game:** animated continuous boulevard traffic path ([0067fd7](https://github.com/Neltud/xArtists/commit/0067fd7bbdcf9e51c7ee8814e1d11b3e0f787780))
+* **game:** animated in-room terminal signals and decorative equipment ([5f71eb1](https://github.com/Neltud/xArtists/commit/5f71eb155e9c4c9ba1e38c86f9cc3b831181ac3e))
+* **game:** attach live native service screen to 3D terminal and freeze player during use ([2b59a65](https://github.com/Neltud/xArtists/commit/2b59a650be5fda6c1f053c8b10ab76f0bbc86c99))
+* **game:** attach paintable art panels to 45 building facades and persist local tags ([baa2d82](https://github.com/Neltud/xArtists/commit/baa2d82d526c736b3bca41bf69a2989939dda712))
+* **game:** author 45 individual module interior programs ([83868b5](https://github.com/Neltud/xArtists/commit/83868b5f8d0dbafb67f79bfee5026326785442ef))
+* **game:** bounded fixed-step simulation and adaptive resolution helpers ([c1b6dd6](https://github.com/Neltud/xArtists/commit/c1b6dd62f6f9ea3a60cc6324aebfd01ab7a6ca33))
+* **game:** connect all 45 terminal services to the live canonical interface ([00d542e](https://github.com/Neltud/xArtists/commit/00d542e73c6e9b7db8af7f442b4b585534b3ef0b))
+* **game:** cover all 45 locations through eight thematic journeys ([0341005](https://github.com/Neltud/xArtists/commit/0341005325fdc78a283fd66fb6964cc417cf99a4))
+* **game:** Culture City — living 3D world, 45 interiors and gallery studio ([#708](https://github.com/Neltud/xArtists/issues/708)) ([93da9ac](https://github.com/Neltud/xArtists/commit/93da9ac992395ffdf515829c511cc225c371e610))
+* **game:** Culture City Alpha 11 — fixed-step simulation, adaptive graphics, explicit mobile 3D ([#712](https://github.com/Neltud/xArtists/issues/712)) ([b4a98ab](https://github.com/Neltud/xArtists/commit/b4a98abc3953878a7324cff4bd5ce53b0cee5c5d))
+* **game:** Culture City Alpha 13 — third-person, articulated avatars, lighting and NPC dialogue ([1aa6a3f](https://github.com/Neltud/xArtists/commit/1aa6a3f723787aed5ff85109cd458ae3c33a06fb))
+* **game:** detailed vehicle meshes, decorative moving traffic and facade lighting ([7b1830e](https://github.com/Neltud/xArtists/commit/7b1830eac6666468e33653a703337a603d79ba4a))
+* **game:** discover spatial stations and guide players through multi-module journeys ([4ca51f1](https://github.com/Neltud/xArtists/commit/4ca51f1caa025e2970ea0c6e0743a7c1ff394b8d))
+* **game:** distinct interior finish palettes for five city districts ([361b76c](https://github.com/Neltud/xArtists/commit/361b76cb6ace36659d9f4f420c52d4c6a55038bc))
+* **game:** expose 3D entrance on every registered module page ([5a1e931](https://github.com/Neltud/xArtists/commit/5a1e93194dc84315de26a9ea5376649cc851ed96))
+* **game:** expose journey journal and discovery feedback in responsive HUD ([904d8ee](https://github.com/Neltud/xArtists/commit/904d8ee073b28b54aa76373604b96b54005d3693))
+* **game:** extend cultural and service literacy missions to every module ([7b06103](https://github.com/Neltud/xArtists/commit/7b06103efb37bcfb7788c893a54a7916914c4419))
+* **game:** give physical terminal screen a collision footprint ([afe6e5e](https://github.com/Neltud/xArtists/commit/afe6e5e322d2022a7f49cd0ab3825f66b3a0967a))
+* **game:** immersive in-world terminal dialog with responsive service surface ([9989b35](https://github.com/Neltud/xArtists/commit/9989b353dd6a2b2830b0cfdc255986cbb0b6f2e9))
+* **game:** local persistent mural tags with safe bounded glyph geometry ([5fe17cb](https://github.com/Neltud/xArtists/commit/5fe17cb61d7a5cf3f0789e70b580e4fb7fcf6f88))
+* **game:** pause embedded scene while native service workspace is open ([4e715f9](https://github.com/Neltud/xArtists/commit/4e715f9cea1ccbcc160a785fac95316a1e0f7ba1))
+* **game:** preserve embedded city navigation and open real parent-page services ([6addac5](https://github.com/Neltud/xArtists/commit/6addac54a19738f52f00ecbba5b70e897a2f1ed5))
+* **game:** procedural surface grain, normals, lighting and walk pose helpers ([276c83d](https://github.com/Neltud/xArtists/commit/276c83daa06a7e0a6cea097ae86c3385e4882e0f))
+* **game:** project interactive DOM screens onto world-space geometry ([94506b6](https://github.com/Neltud/xArtists/commit/94506b675ac167280f47d5d5b4fad5dec934ab5a))
+* **game:** provide automatic quality and performance modes with local frame-rate indicator ([c00834b](https://github.com/Neltud/xArtists/commit/c00834b1ffab66243d8e299b1f30cdc4396e055f))
+* **game:** render dedicated furniture and persistent place deep links ([2100ff6](https://github.com/Neltud/xArtists/commit/2100ff67789e34052aa65d48e6af319d651d8dee))
+* **game:** same-origin immersive module host with explicit classic fallback ([a17e54e](https://github.com/Neltud/xArtists/commit/a17e54ea82e116688986fe49384f64bfd6ff1b55))
+* **game:** upgrade district-specific interior finishes, architectural trims and lighting fixtures ([e36d9c6](https://github.com/Neltud/xArtists/commit/e36d9c6aa8054ac4866734d0e815c59743e7b1a9))
+* **game:** upgrade surface shader and animated articulated pedestrians ([1c7d813](https://github.com/Neltud/xArtists/commit/1c7d813f8dbef05a0bd9ba48a79f97b26d542f8c))
+* **home:** elevate Culture City to primary universe + clarify modules ([ae45a6d](https://github.com/Neltud/xArtists/commit/ae45a6db1736783e2b0cf8a8347584b4118fce54))
+* **home:** elevate Culture City to primary universe + clarify modules ([67f8f4e](https://github.com/Neltud/xArtists/commit/67f8f4ef2ddff9835c9d29d0dbe5736e797573a6))
+* **home:** feature Culture City alpha prominently ([1105676](https://github.com/Neltud/xArtists/commit/1105676404ce1422928bc4ea1527a472795ca3eb))
+* **home:** superb homepage — Culture City featured banner + clarified modules ([43f3e0c](https://github.com/Neltud/xArtists/commit/43f3e0c32a91a8b81979106a69cc36f9848fb6d0))
+* **home:** superb homepage — Culture City featured banner + clarified modules ([1170277](https://github.com/Neltud/xArtists/commit/1170277c8e12f6dc2927359f7d0ad7276e609716))
+
+
+### Bug Fixes
+
+* **ci:** pin Chromium runner to supported Ubuntu 24.04 ([47b27c1](https://github.com/Neltud/xArtists/commit/47b27c1c1b33587e1187f05f0a82cc3beddcd0c3))
+* **dapp:** preserve native module view parameters when changing game mode ([9b9338c](https://github.com/Neltud/xArtists/commit/9b9338c7faf78953e7ab2d5df3bf3b96347da12d))
+* **dapp:** prevent recursive game embedding when navigating within framed services ([732df2b](https://github.com/Neltud/xArtists/commit/732df2bd3e3520a7518df7ae363e6319aba02248))
+* **dapp:** synchronize game pause across frame load and module navigation ([f3fc9a2](https://github.com/Neltud/xArtists/commit/f3fc9a2d064a103ac8e2d1e4f692c8e35d3da112))
+* **dapp:** use ES2020-compatible own-property check in spatial routing ([ca4e5f2](https://github.com/Neltud/xArtists/commit/ca4e5f2926eef6f889d5897f3a6f29e97cd7b6b6))
+* **game:** distinguish frame load from verified dApp readiness ([e07864e](https://github.com/Neltud/xArtists/commit/e07864e15a214839ce3b11316f1f04871c59618c))
+* **game:** make classic terminal fallback explicitly bypass spatial view ([578b6bc](https://github.com/Neltud/xArtists/commit/578b6bcc9ca04ddec796c1a92e80dafcca8ec147))
+* **game:** protect in-progress terminal input from movement and route controls ([f586855](https://github.com/Neltud/xArtists/commit/f58685545f9f42576b5e75f5e97bde11233771fe))
+* **mobile:** keep native service above fold and offer explicit full 3D mode ([4852cba](https://github.com/Neltud/xArtists/commit/4852cba90027c44adf27f7cd0cfccfe20749db45))
+* **test:** restore editorial-v3 test string escaping ([0511afb](https://github.com/Neltud/xArtists/commit/0511afbc98e38ad509bcaaf8b0b1571ec7e9c5dc))
+
+
+### Performance
+
+* **game:** adaptive canvas resolution, fixed-step motion, smooth chase camera and reusable GPU buffers ([0ad1eb4](https://github.com/Neltud/xArtists/commit/0ad1eb46573d151e74848007ac7db6dc5135c4ff))
+* **game:** reuse normal arrays and improve simulated roughness and tone response ([c768471](https://github.com/Neltud/xArtists/commit/c76847123af7d9b71c77bb3b774b11b011495c41))
+
+
+### Documentation
+
+* **ops:** confirm Pages serves Culture City Alpha 11 ([b72eadc](https://github.com/Neltud/xArtists/commit/b72eadcb5c112528a46d45fff42665215f8f3994))
+* **ops:** public probe 2026-12-06 and Alpha 11 landing note ([e098b3d](https://github.com/Neltud/xArtists/commit/e098b3ded441420e190d6bc5e6081ad91bee8d9a))
+
 ## [0.141.0](https://github.com/Neltud/xArtists/compare/v0.140.0...v0.141.0) (2026-12-04)
 
 
