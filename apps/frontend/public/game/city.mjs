@@ -237,8 +237,8 @@ function updateJournal(){
  $('stationProgress').textContent=inside?stationPoints(inside.room).filter(s=>progress.inspected.includes(s.id)).length+'/3 points découverts dans ce lieu':progress.inspected.length+'/135 points découverts dans la ville';
 }
 function updateHud(){const hour=Math.floor(cityLight(elapsed).hour);$('clock').textContent=String(hour).padStart(2,'0')+':00 · heure du jeu';$('progress').textContent=xp(progress)+' XP · '+progress.visited.length+'/'+ids.length+' lieux · '+progress.solved.length+'/'+Object.keys(quests).length+' missions';
- if(inside){$('district').textContent=inside.b.name;$('mode').textContent='Intérieur';const ready=nearTerminal(inside.room,player),station=nearbyStation(inside.room,player);$('near').textContent=ready?'E · Guide et terminal':station?'E · '+station.label+(progress.inspected.includes(station.id)?' · découvert':' · découvrir'):'Rejoins un repère violet ou le terminal vert';$('enter').disabled=screenActive||(!ready&&!station);$('waypoint').textContent=inside.room.desk;return}
- const n=nearest(player),d=districtAt(player.x);$('district').textContent=d.name;$('mode').textContent=driving?'Véhicule · '+Math.round(Math.abs(car.speed)*3.6)+' km/h':'À pied';$('near').textContent=n?'E · Entrer : '+n.building.name:'Approche une entrée lumineuse';$('enter').disabled=!n||(driving&&Math.abs(car.speed)>1);$('waypoint').textContent=target?target.name+' · '+(route.length>1?'trajet ~'+Math.round(routeLength(route))+' m':'repère · '+Math.round(Math.hypot(player.x-target.door.x,player.z-target.door.z))+' m à vol d’oiseau'):'Aucune destination';}
+ if(inside){$('district').textContent=inside.b.name;$('mode').textContent='Intérieur';const ready=nearTerminal(inside.room,player),station=nearbyStation(inside.room,player);$('near').textContent=ready?'E · Guide et terminal':station?'E · '+station.label+(progress.inspected.includes(station.id)?' · découvert':' · découvrir'):'Rejoins un repère violet ou le terminal vert';$('enter').disabled=screenActive||(!ready&&!station);$('enter').textContent=ready?'Guide · E':station?'Découvrir · E':'Interagir · E';$('waypoint').textContent=inside.room.desk;return}
+ const n=nearest(player),d=districtAt(player.x);$('district').textContent=d.name;$('mode').textContent=driving?'Véhicule · '+Math.round(Math.abs(car.speed)*3.6)+' km/h':'À pied';$('near').textContent=n?'E · Entrer : '+n.building.name:'Approche une entrée lumineuse';$('enter').disabled=!n||(driving&&Math.abs(car.speed)>1);$('enter').textContent='Entrer · E';$('waypoint').textContent=target?target.name+' · '+(route.length>1?'trajet ~'+Math.round(routeLength(route))+' m':'repère · '+Math.round(Math.hypot(player.x-target.door.x,player.z-target.door.z))+' m à vol d’oiseau'):'Aucune destination';}
 function open(b){
  opened=b;clear();$('buildingName').textContent=b.name;$('buildingArea').textContent=inside?inside.room.role:districts.find(d=>d.id===b.group).name;$('moduleLink').href=b.path+'/?view=page';
  $('artEditor').hidden=!!inside||driving||!canPaint(b,player);$('tagText').value=wallArt[b.id]?.text||'';$('tagColor').value=wallArt[b.id]?.color||'violet';$('tagFeedback').textContent='';
@@ -288,7 +288,25 @@ $('closePortal').onclick=()=>$('portal').close();$('portal').addEventListener('c
 function directory(){const group=$('filter').value,q=$('search').value.toLowerCase().trim(),list=$('directory');list.replaceChildren();for(const b of buildings.filter(b=>(group==='all'||group===b.group)&&(!q||[b.name,b.id,b.path].some(s=>s.toLowerCase().includes(q))))){const el=document.createElement('li'),button=document.createElement('button'),link=document.createElement('a');button.type='button';button.textContent=b.name;button.onclick=()=>{target=b;refreshRoute(true);$('waypoint').textContent=b.name};link.textContent='Visiter 3D';link.href=placeUrl(b);link.setAttribute('aria-label','Visiter '+b.name+' en 3D');const direct=document.createElement('a');direct.textContent='Module';direct.href=b.path+'/?view=page';if(pageEmbed)direct.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();openNativeService(b)};direct.setAttribute('aria-label','Ouvrir '+b.name);el.append(button,link,direct);list.append(el)}$('count').textContent=list.children.length+' bâtiments affichés / '+buildings.length}
 for(const j of journeys){const option=document.createElement('option');option.value=j.id;option.textContent=j.title;$('journeySelect').append(option)}
 $('journeySelect').addEventListener('change',()=>{activeJourney=$('journeySelect').value||null;updateJournal()});
-$('journeyNext').onclick=()=>{const j=journeys.find(j=>j.id===activeJourney),next=j&&journeyStatus(j,progress).next;if(!next)return;if(inside&&inside.b.id===next){$('discoveryMessage').textContent='Tu es déjà dans ce lieu : rejoins le terminal vert pour accomplir la mission.';return}if(inside)leaveInterior();target=buildings.find(b=>b.id===next);refreshRoute(true);updateHud()};updateJournal();
+function routeToJourney(){
+ const j=journeys.find(j=>j.id===activeJourney),next=j&&journeyStatus(j,progress).next;
+ if(!next)return null;
+ if(inside&&inside.b.id===next){$('discoveryMessage').textContent='Tu es déjà dans ce lieu : rejoins le terminal vert pour accomplir la mission.';return inside.b}
+ if(inside)leaveInterior();
+ target=buildings.find(b=>b.id===next);refreshRoute(true);updateHud();return target;
+}
+$('journeyNext').onclick=routeToJourney;
+for(const button of document.querySelectorAll('[data-start-journey]')){
+ button.onclick=()=>{
+  const journey=journeys.find(j=>j.id===button.dataset.startJourney);
+  if(!journey)return;
+  activeJourney=journey.id;$('journeySelect').value=journey.id;updateJournal();
+  const next=routeToJourney(),status=$('dispatchStatus');
+  status.hidden=false;status.textContent=next?'Destination : '+next.name+'. Suis le repère sur la carte.':'Parcours terminé. Tu peux reprendre l’exploration libre.';
+  if(next)$('city-play').scrollIntoView({block:'start',behavior:'instant'});
+ }
+}
+updateJournal();
 $('search').addEventListener('input',directory);$('filter').addEventListener('change',directory);directory();
 try{init();$('renderStatus').textContent='Ville 3D locale · aucune transaction'}catch(e){gl=null;program=null;$('renderStatus').textContent='WebGL indisponible : la carte et les accès directs restent utilisables.'}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();closeWorldScreen();$('worldScreen').hidden=true;gl=null;program=null;interiorBuffer=null;$('renderStatus').textContent='Rendu interrompu : carte et accès directs disponibles.'});canvas.addEventListener('webglcontextrestored',()=>{try{init();$('renderStatus').textContent='Rendu rétabli'}catch{gl=null;program=null}});
