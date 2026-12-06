@@ -1,0 +1,55 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {inspectionSubject,inspectionDescription,inspectionPose,projectMarker,layoutMarkers} from '../public/game/city-inspection.mjs'
+import {roomWallDesign,addRoomWallDesign} from '../public/game/city-interior-design.mjs'
+import {buildings} from '../public/game/city-map.mjs'
+import {interiorFor,stationPoints,insideBlocked} from '../public/game/city-life.mjs'
+import {roomFinish} from '../public/game/city-visuals.mjs'
+test('all 135 local inspection subjects map to actual room geometry and bounded lens poses',()=>{
+ let count=0
+ for(const b of buildings){
+  const room=interiorFor(b)
+  for(const station of stationPoints(room)){
+   const subject=inspectionSubject(room,station)
+   assert(subject,b.id);assert.equal(subject.id,station.id);assert(inspectionDescription(subject.kind).length>20)
+   assert(!insideBlocked(room,station.x,station.z),station.id)
+   const player={x:station.x,z:station.z},copy={...player}
+   for(const aspect of [.6,1,1.6,2.4]){
+    const wide=inspectionPose(player,subject,.7,aspect),close=inspectionPose(player,subject,1.6,aspect)
+    assert(wide&&close);assert.deepEqual(wide.eye,[player.x,1.58,player.z]);assert(wide.fov>=close.fov)
+    assert(close.fov>=Math.PI/7&&wide.fov<=Math.PI*.53);assert.deepEqual(player,copy)
+   }
+   count++
+  }
+  assert.equal(inspectionSubject(room,{id:'wrong:0'}),null)
+  assert.equal(inspectionSubject(room,{id:room.id+':99'}),null)
+ }
+ assert.equal(count,135)
+})
+test('projected marker rejects off-screen and behind-camera points; active labels win collisions',()=>{
+ const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]
+ assert.deepEqual(projectMarker([0,0,0],identity,identity,320,200),{x:160,y:100,depth:1})
+ assert.equal(projectMarker([2,0,0],identity,identity,320,200),null)
+ const behind=identity.slice();behind[15]=-1
+ assert.equal(projectMarker([0,0,0],identity,behind,320,200),null)
+ const raw=[{id:'far',x:160,y:100,width:100,height:20,active:false,depth:8},{id:'active',x:160,y:100,width:110,height:20,active:true,depth:10},{id:'edge',x:319,y:190,width:80,height:20,active:false,depth:1}]
+ const placed=layoutMarkers(raw,320,200)
+ assert.equal(placed[0].id,'active');assert(!placed.some(p=>p.id==='far'))
+ assert(placed.every(p=>p.x>=6&&p.y>=6&&p.x+p.width<=314&&p.y+p.height<=194))
+})
+test('wall reliefs are deterministic, unique per building, and stay on the existing wall',()=>{
+ const signatures=new Set(),styles=new Set()
+ for(const b of buildings){
+  const room=interiorFor(b),finish=roomFinish(b.group),design=roomWallDesign(room,b,finish)
+  assert.equal(design.length,3);assert.deepEqual(design,roomWallDesign(room,b,finish))
+  signatures.add(JSON.stringify(design));styles.add(finish.style)
+  const geometry=[]
+  addRoomWallDesign({box:(...a)=>geometry.push(a),tri:(...a)=>geometry.push(a)},room,b,finish)
+  assert(geometry.length>8&&geometry.length<70)
+  for(const a of geometry){
+   if(a.length===7){const [x,y,z,w,h,d]=a;assert([x,y,z,w,h,d].every(Number.isFinite));assert(Math.abs(x)+w/2<=room.width/2);assert(z-d/2>=-room.depth/2&&z+d/2< -room.depth/2+.5);assert(y>=0&&y+h<room.height)}
+   else{for(const pt of a.slice(0,3)){assert(pt.every(Number.isFinite));assert(Math.abs(pt[0])<room.width/2);assert(pt[2]< -room.depth/2+.5)}}
+  }
+ }
+ assert.equal(signatures.size,45);assert.equal(styles.size,5)
+})
