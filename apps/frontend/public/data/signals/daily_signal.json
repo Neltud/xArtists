@@ -1,50 +1,58 @@
 {
   "schema": "xartists_daily_signal/v2",
-  "generated_at": "2026-12-05T16:50:26.221878+00:00",
+  "generated_at": "2026-12-05T21:19:45.471412+00:00",
   "date": "2026-12-05",
   "regime": "neutral",
-  "confidence": 0.48,
-  "headline": "xOrus paper · ABSTAIN (paper_observation_only) · 7/120 signaux scores",
-  "summary": "Collecte publique EGLDUSDT 1h (last~1.7180). Briefs duals: grok_note + chatgpt_brief (poids ChatGPT <= 15%). Aucune execution automatique. Sentinel garde le veto.",
+  "confidence": 0.35,
+  "headline": "Eurostat : en octobre 2026, le volume du commerce de détail a progressé de 0,4 % dans la zone euro et de 0,3 % dans l’UE sur un mois.",
+  "summary": "Eurostat : en octobre 2026, le volume du commerce de détail a progressé de 0,4 % dans la zone euro et de 0,3 % dans l’UE sur un mois. Observations documentaires ; aucune exécution automatique.",
+  "documentary_observations": [
+    {
+      "source_id": "4-04122026-AP",
+      "dataset": "sts_trtu_m",
+      "published_at": "2026-12-04",
+      "collected_at": "2026-12-05",
+      "reuse_license": "Réutilisation commerciale autorisée avec attribution, sous réserve d’exceptions.",
+      "reuse_policy_url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "independence_group": "Eurostat",
+      "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-04122026-ap",
+      "observation": "Eurostat : en octobre 2026, le volume du commerce de détail a progressé de 0,4 % dans la zone euro et de 0,3 % dans l’UE sur un mois."
+    }
+  ],
   "decision": {
     "stance": "ABSTAIN",
-    "reason": "paper_observation_only"
+    "reason": "thin_tape"
   },
   "coverage": {
     "signals_defined": 120,
-    "signals_analyzed": 7,
-    "families_analyzed": 4,
-    "families": [
-      "price",
-      "risk",
-      "volatility",
-      "volume"
-    ],
+    "signals_analyzed": 0,
+    "families_analyzed": 0,
+    "families": [],
     "independently_verified_signals": 0
   },
   "external": {
     "grok_note": {
-      "sha256": "f7ff13a9b86586ca9b2411b35ba377bc1dc03a2a22472ced7f8b0cf49feb0803",
+      "sha256": "d8b6fdc3acd7d01985a9f32aee72f400a471080e66468d3a4f17e2ecff9e373b",
       "llm_invoked": false,
-      "preview": "Paper brief (grok). Mode: observation only. No order, mint, or transfer.\nRegime: neutral. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 1.7180 USDT (unverified provider observation).\nMultiversX economics price field present: 1.69 (context only).\nScored with public evi"
+      "preview": "Paper brief (grok). Mode: observation only. No order, mint, or transfer.\nRegime: neutral. Instrument: EGLDUSDT 1h public tape.\nCoverage: thin_tape — fewer than the evidence threshold; abstain from directional claims.\nSentinel veto remains absolute. ChatGPT external weight <= 15%."
     },
     "chatgpt_brief": {
-      "sha256": "11227f0b540e3b04bbd127b8d3ca4c937e195e7a643bd76ead06803067e18def",
+      "sha256": "373259cb1cf8506530605fee08e77a37b971866086b9e564f93e5f958b865cc4",
       "llm_invoked": false,
       "weight_cap": 0.15,
-      "preview": "Paper brief (chatgpt). Mode: observation only. No order, mint, or transfer.\nRegime: neutral. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 1.7180 USDT (unverified provider observation).\nMultiversX economics price field present: 1.69 (context only).\nScored with public "
+      "preview": "Paper brief (chatgpt). Mode: observation only. No order, mint, or transfer.\nRegime: neutral. Instrument: EGLDUSDT 1h public tape.\nCoverage: thin_tape — fewer than the evidence threshold; abstain from directional claims.\nSentinel veto remains absolute. ChatGPT external weight <= 1"
     }
   },
   "macro": {
     "usd_liquidity": "watch",
     "risk_appetite": "mixed",
     "notes": [
-      "Observation MultiversX / Binance publique uniquement.",
+      "Sources institutionnelles documentées.",
       "Pas d'attestation independante des prix."
     ]
   },
   "crypto": {
-    "egld": "neutral",
+    "egld": "unknown",
     "tro": "observe",
     "notes": [
       "Pas de promesse de rendement.",
@@ -58,5 +66,5 @@
   "disclaimer": "Contenu informatif / educatif. Pas un conseil financier. Aucune TX n'est declenchee par ce fichier. ChatGPT <= 15% ; Sentinel veto.",
   "source": "signals-worker/v2",
   "dual_reports_ref": "data/signals/daily_dual_reports.json",
-  "report_sha256": "cb0b6b804016804531e5a5bad6c599c68c147b8f5c166d308712c22807cc3298"
+  "report_sha256": "a39d87658bd28fdf0cc5d52d5d1508d6ec15e24497cc33c40bfccae52d430acf"
 }
