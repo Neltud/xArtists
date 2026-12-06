@@ -258,3 +258,30 @@ test('adaptive render sizes respect aspect ratio and bounded pixel budget',()=>{
  assert.equal(nextScale(1,30,'auto'),.9);assert.equal(nextScale(.6,10,'quality'),1);assert.equal(nextScale(1,10,'performance'),.65);
  const out=new Float32Array(20).fill(42);assert.equal(faceNormals([0,0,0,1,0,0,0,1,0],out),out);assert.deepEqual([...out.slice(0,9)],[0,0,1,0,0,1,0,0,1]);assert.equal(out[9],42);
 });
+
+import {actorPose,buildCharacter,contactShadow} from '../public/game/city-actors.mjs';
+test('articulated avatar gait is bounded, changes with speed and stays grounded',()=>{
+ const idle=actorPose(0,0);
+ for(let t=0;t<12;t+=.05){
+  assert.deepEqual(actorPose(t,0),idle);
+  for(const speed of [1.2,6.5,11]){
+   const pose=actorPose(t,speed);
+   assert(pose.bob>=0&&pose.bob<=.035);
+   for(const l of pose.legs){assert(l.hip[1]>l.knee[1]&&l.knee[1]>l.ankle[1]);assert(l.ankle[1]>=.115);assert(l.ankle[1]<=.245+1e-8)}
+   for(const a of pose.arms)assert(a.shoulder[1]>a.elbow[1]&&a.elbow[1]>a.wrist[1]);
+  }
+ }
+ assert.notDeepEqual(actorPose(1,6.5),actorPose(1,11));
+});
+test('actor detail levels and alpha contact shadows yield bounded finite meshes',()=>{
+ function mesh(){return {p:[],c:[],tri(a,b,d,color){this.p.push(...a,...b,...d);this.c.push(...color,...color,...color)},quad(a,b,c,d,col){this.tri(a,b,c,col);this.tri(a,c,d,col)},box(x,y,z,w,h,d,c){this.quad([x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z],c)}}}
+ for(const detail of [true,false]){
+  const m=mesh();buildCharacter(m,10,-8,[.8,.5,.9],{seconds:1,speed:6.5,facing:Math.PI/2,detail});
+  assert.equal(m.p.length,m.c.length);assert(m.p.every(Number.isFinite));assert(m.c.every(n=>n>=0&&n<=1));
+  for(let i=0;i<m.p.length;i+=3){assert(Math.abs(m.p[i]-10)<.6);assert(m.p[i+1]>=0&&m.p[i+1]<2);assert(Math.abs(m.p[i+2]+8)<.6)}
+ }
+ const hi=mesh(),lo=mesh();buildCharacter(hi,0,0,[.8,.5,.9]);buildCharacter(lo,0,0,[.8,.5,.9],{detail:false});assert(hi.p.length>lo.p.length);
+ const s=mesh();contactShadow(s,3,4,1.52,2.1,.168,Math.PI/2,.4);assert(s.p.every(Number.isFinite));assert(s.c.every(n=>n>=0&&n<=.4));
+ for(let i=1;i<s.p.length;i+=3)assert.equal(s.p[i],.168);
+ assert(fragmentSource.includes('shadowPass'));
+});
