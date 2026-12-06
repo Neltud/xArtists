@@ -26,8 +26,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    outputs:
-      xorus_digest: ${{ steps.xorus_reports.outputs.digest }}
     defaults:
       run:
         working-directory: apps/frontend
@@ -218,14 +216,22 @@ jobs:
           --release-manifest .release-please-manifest.json
 
       - name: Verify the two xOrus reports in the exact Pages artifact
-        id: xorus_reports
         working-directory: .
         run: |
           set -euo pipefail
           python3 -m unittest discover -s services/signals-worker
           digest="$(python3 services/signals-worker/verify_pages_signals.py _site)"
           [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
-          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$digest" > "${RUNNER_TEMP}/xorus-pages-digest.txt"
+
+      # GitHub can mistake a public hex digest for a secret in a job output.
+      - name: Save the verified xOrus digest for the deploy job
+        uses: actions/upload-artifact@v4
+        with:
+          name: xorus-pages-digest
+          path: ${{ runner.temp }}/xorus-pages-digest.txt
+          if-no-files-found: error
+          retention-days: 7
 
       # Single deployment owner: actions/deploy-pages. Do NOT push a second
       # generated docs snapshot to main: that races GitHub Pages publishing.
@@ -246,6 +252,12 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/main'
     steps:
+      - name: Retrieve the verified xOrus digest from this workflow
+        uses: actions/download-artifact@v4
+        with:
+          name: xorus-pages-digest
+          path: ${{ runner.temp }}/xorus-release
+
       # Read-only custom-domain and DNS guard; no configuration changes.
       - name: Verify xartists.art Pages ownership and public DNS before deploying
         env:
@@ -305,10 +317,9 @@ jobs:
           fi
 
       - name: Verify the published xOrus reports match the built issue
-        env:
-          XORUS_DIGEST: ${{ needs.build.outputs.xorus_digest }}
         run: |
           set -euo pipefail
+          XORUS_DIGEST="$(cat "${RUNNER_TEMP}/xorus-release/xorus-pages-digest.txt")"
           [[ "$XORUS_DIGEST" =~ ^[0-9a-f]{64}$ ]]
           for attempt in 1 2 3 4 5 6; do
             ok=1

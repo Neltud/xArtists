@@ -25,13 +25,13 @@ test('related actions are real registered aliases and universe assignment is pre
  assert.doesNotMatch(s,/sendTransaction|fetch\(|localStorage|signTransaction/)
 })
 
-test('Culture City is a primary free alpha entry before the four existing worlds',()=>{
+test('Culture City has one free alpha entry before the four worlds',()=>{
  const src=read('experience/Pages.tsx'), home=src.slice(src.indexOf('export function Home'),src.indexOf('const LEGACY_GROUP_AREA'))
  const feature=home.indexOf('className="xa-home-feature"')
  assert.ok(feature>home.indexOf('className="xa-first-hero'))
  assert.ok(feature<home.indexOf('className="xa-v3-universes"'))
- assert.match(home.slice(0,feature),/href="\/game\/">Culture City/)
- const banner=home.slice(feature,home.indexOf('className="xa-v3-universes"'))
+ assert.equal((home.match(/href="\/game\/"/g)||[]).length,1)
+ const banner=home.slice(feature,home.indexOf('className="xa-first-journeys"'))
  assert.match(banner,/href="\/game\/" className="xa-home-feature-card"/)
  for(const marker of ['05 · PLAY · ALPHA','sans wallet ni paiement','no wallet or payment required','Entrer dans la ville','Enter the city'])assert.ok(banner.includes(marker),marker)
  assert.equal((home.match(/data-world="/g)||[]).length,4)
@@ -39,4 +39,17 @@ test('Culture City is a primary free alpha entry before the four existing worlds
  const css=read('experience/editorial-v3.css')
  assert.ok(css.includes('.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card:focus-visible'))
  assert.doesNotMatch(css,/PLACEHOLDER_CSS/)
+})
+
+test('home uses one grid and the directory exposes search before optional details',()=>{
+ const src=read('experience/Pages.tsx')
+ const home=src.slice(src.indexOf('export function Home'),src.indexOf('const LEGACY_GROUP_AREA'))
+ assert.match(home,/href="#xa-first-what"/)
+ assert.doesNotMatch(home,/xa-first-tiles/)
+ const directory=src.slice(src.indexOf('export function Directory'),src.indexOf('export function ModulePage'))
+ assert.ok(directory.indexOf('type="search"')<directory.indexOf('<select'))
+ assert.ok(directory.indexOf('<select')<directory.indexOf('xa-directory-options'))
+ assert.match(directory,/<ul className="xa-directory-list">/)
+ assert.match(directory,/StageBadge stage=\{publicStage\(m.id\)\}/)
+ assert.doesNotMatch(directory,/xa-directory-starters|xa-module-grid/)
 })
