@@ -18,7 +18,7 @@ function surface(g,fn,uCount,vCount,color){
 }
 function torus(g,{y=.5,R=.32,r=.055,tilt=0,turn=0,color=gold,segments=40}={}){
  const ct=Math.cos(tilt),st=Math.sin(tilt),co=Math.cos(turn),si=Math.sin(turn)
- surface(g,(u,v)=>{const a=u*TAU,b=v*TAU,x=(R+r*Math.cos(b))*Math.cos(a),z=(R+r*Math.cos(b))*Math.sin(a),yy=r*Math.sin(b),Y=yy*ct-z*st,Z=yy*st+z*ct;return [x*co+Z*si,y+Y,Z*co-x*si]},segments,12,color)
+ surface(g,(u,v)=>{const a=u*TAU,b=v*TAU,x=(R+r*Math.cos(b))*Math.cos(a),z=(R+r*Math.cos(b))*Math.sin(a),yy=-r*Math.sin(b),Y=yy*ct-z*st,Z=yy*st+z*ct;return [x*co+Z*si,y+Y,Z*co-x*si]},segments,12,color)
 }
 function lathe(g,profile,color,n=40){
  for(let k=1;k<profile.length;k++){
@@ -97,3 +97,7 @@ export function appendCityAsset(mesh,id,x,y,z,scale){
  ;(mesh.normalOverrides??=[]).push({start,normals})
  return g.i.length/3
 }
+
+const objectAssets=Object.freeze({sculpture:'orbit',vitrine:'orbit',globe:'globe',model:'spire',scanner:'scanner',press:'press'})
+export const cityAssetForKind=kind=>Object.hasOwn(objectAssets,kind)?objectAssets[kind]:null
+export const cityAssetScale=object=>Math.min(object.w,object.d,1.25)*.85
