@@ -8,7 +8,7 @@ export function actorPose(seconds,speed=0,phase=0){
  const bob=weight*Math.abs(Math.sin(t))*.035,hip=.91+bob;
  const legs=[],arms=[];
  for(const side of [-1,1]){
-  const swing=Math.sin(t)*side*weight,lift=Math.max(0,Math.cos(t)*side)*.13*weight;
+  const swing=weight?Math.sin(t)*side*weight:0,lift=weight?Math.max(0,Math.cos(t)*side)*.13*weight:0;
   legs.push({hip:[side*.115,hip,0],knee:[side*.125,.48+lift*.5+bob,swing*.17+.055],ankle:[side*.135,.115+lift,swing*.29]});
   arms.push({shoulder:[side*.245,1.43+bob,0],elbow:[side*.285,1.12+bob,-swing*.15],wrist:[side*.28,.87+bob,-swing*.25+.045]});
  }
