@@ -22,7 +22,7 @@ test('V3 styles are imported and motion fallback exists',()=>{
 
 test('related actions are real registered aliases and universe assignment is presentation only',()=>{
  const s=read('experience/universesV3.ts'), routes=read('experience/modules.ts')
- for(const match of s.matchAll(/action\('([^']+)'/g)){const path=match[1];assert.ok(path==='/offres'||routes.includes("'+path+"'),path)}
+ for(const match of s.matchAll(/action\('([^']+)'/g)){const path=match[1];assert.ok(path==='/offres'||routes.includes("'"+path+"'"),path)}
  assert.ok(read('experience/Pages.tsx').includes('data-universe={universe}'))
  assert.doesNotMatch(s,/sendTransaction|fetch\(|localStorage|signTransaction/)
 })
