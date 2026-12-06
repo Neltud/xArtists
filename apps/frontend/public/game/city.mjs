@@ -9,6 +9,7 @@ import {STEP,advanceClock,approachVelocity,approachAngle,renderSize,nextScale} f
 import {zoomDistance,roomCameraBlocked,followCamera,avatarFacing} from './city-camera.mjs';
 import {characterMesh,contactShadow} from './city-character.mjs';
 import {inspectionSubject,inspectionDescription,inspectionPose,projectMarker,layoutMarkers} from './city-inspection.mjs';
+import {addRoomWallDesign} from './city-interior-design.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
 const checkpointKey='culture-city-checkpoint-v1';let checkpointRaw=null;try{checkpointRaw=localStorage.getItem(checkpointKey)}catch{}const checkpoint=readCheckpoint(checkpointRaw),player=checkpoint.player,car=checkpoint.car;let driving=false,yaw=checkpoint.yaw,overview=false,target=null,opened=null,last=0,drag=null,gl=null,program=null,world=null,actor=null;
@@ -113,7 +114,7 @@ function interiorGeometry(room,b){
  for(const y of [1,3.8])m.box(0,y,sz,5.65,.055,.12,light);
  m.box(0,.02,room.terminal.z,2.4,.05,2.4,light);
  m.box(0,.02,room.entry.z,2.6,.05,1.4,[.85,.9,.98]);
- for(const x of [-4,0,4]){m.box(x,1.65,-room.depth/2+.16,2.45,1.8,.12,trim);m.box(x,1.75,-room.depth/2+.24,2.22,1.60,.045,mul(c,.7));for(let i=0;i<4;i++)m.box(x-.68+i*.46,1.98+i*.2,-room.depth/2+.27,.25,.12,.028,light)}
+ addRoomWallDesign(m,room,b,finish);
  return m;
 }
 function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28,.27,.36],white=[.92,.88,.99];
