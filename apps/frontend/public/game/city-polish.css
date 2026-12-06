@@ -2,3 +2,14 @@
 .city-dispatch .eyebrow{margin:0;color:#e3c2ff}.city-dispatch h2{margin:4px 0;font-size:clamp(22px,3vw,34px);line-height:1.12;letter-spacing:-.03em}.city-dispatch p{margin:5px 0 0;color:#e4d7ef}.city-dispatch-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.city-dispatch-actions a{display:inline-flex;min-height:44px;align-items:center;padding:0 10px;text-underline-offset:3px}.city-dispatch #dispatchStatus{grid-column:1/-1;color:#eaffb5}.page-embed .city-dispatch{display:none}
 #city-play,#city-directory{min-width:0;scroll-margin-top:12px}.bar{min-height:52px;padding:6px 0;border-bottom:1px solid #55436d;margin-bottom:8px}.bar #near{flex:1;min-width:8rem}.panel{box-shadow:0 12px 30px #08061142}#directory a{display:inline-flex;min-height:44px;align-items:center;text-underline-offset:3px}
 @media(max-width:850px){.city-dispatch{grid-template-columns:1fr}.city-dispatch-actions button{flex:1 1 36%}.city-dispatch-actions a{flex-basis:100%}.controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}.controls .graphics{align-self:center;max-width:100%}.controls .actions{grid-column:1/-1}.controls .actions button{flex:1 1 auto}.pad{grid-template-columns:repeat(3,46px)}}
+
+/* Alpha 13 camera controls remain reachable at small viewport widths. */
+.camera-controls{display:flex;align-items:center;gap:8px;min-width:0;padding:3px;border:1px solid #73588e;border-radius:12px;background:#1a1428}
+.camera-controls button{flex:none!important;min-width:44px;font-size:20px;line-height:1}
+.camera-controls output{min-width:100px;text-align:center;color:#e5d7f7;font-size:12px;font-variant-numeric:tabular-nums}
+#cameraView[aria-pressed="true"],#overview[aria-pressed="true"]{border-color:#e1ff9d;color:#e1ff9d}
+.stage #world{cursor:grab}.stage #world:active{cursor:grabbing}
+@media(max-width:850px){.camera-controls{flex:1 1 100%;justify-content:space-between}.camera-controls output{flex:1}}
+@media(prefers-reduced-motion:reduce){.camera-controls *{transition:none!important}}
+.navigation-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 0 7px;padding:8px 12px;border:1px solid #6c548c;border-radius:10px;background:#1e172c;color:#e1ff9d;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.citizen-dialogue{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;color:#e5d7f7;font-size:13px}.citizen-dialogue:has(p:empty){display:none}.citizen-dialogue p{flex:1;min-width:12rem;margin:0}.citizen-dialogue button{border-color:#b69ce0;background:#392650}

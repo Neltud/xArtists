@@ -16,20 +16,41 @@ export function walkPose(seconds,moving,phase=0){
  return {stride:moving?Math.sin(t)*.18:0,bob:moving?Math.abs(Math.cos(t))*.045:Math.sin(seconds*2+phase)*.012};
 }
 export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;uniform mat4 v;uniform mat4 proj;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying float fog;void main(){vec4 q=v*vec4(p,1.);gl_Position=proj*q;color=c;worldPos=p;normal=n;fog=clamp((-q.z-42.)/205.,0.,.78);}`;
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;void main(){
+// Sun direction and color vary with the local simulated hour, not a live weather feed.
+export function solarLighting(hour,inside=false){
+ if(inside)return {direction:[.42,.88,.34],tint:[1,.94,.87]}
+ const h=((Number.isFinite(hour)?hour:12)%24+24)%24,angle=(h-6)*Math.PI/12;
+ const y=Math.max(.12,Math.sin(angle)),x=Math.cos(angle)*.76,z=.42,l=Math.hypot(x,y,z);
+ const daylight=Math.max(0,Math.sin(angle)),warm=1-daylight;
+ const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
+ return {direction:[x/l,y/l,z/l],tint}
+}
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;
+float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
+void main(){
  vec3 n=normalize(normal);if(!gl_FrontFacing)n=-n;
- vec3 key=normalize(vec3(.42,.88,.34));vec3 viewDir=normalize(eyePos-worldPos);
- float ndl=max(0.,dot(n,key));float fill=max(0.,dot(n,normalize(vec3(-.72,.35,-.3))));
- vec3 q=floor(worldPos*24.);float grain=fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);
- float stripe=.94+.06*sin(worldPos.y*33.+worldPos.x*3.);
- float finish=mix(.92+grain*.16,stripe,.35);
- float metallic=smoothstep(.15,.55,color.b-color.r*.4)*.35;float roughness=mix(.76,.27,metallic);float sheen=pow(max(0.,dot(n,normalize(key+viewDir))),mix(58.,10.,roughness))*(.08+metallic*.25);
- float rim=pow(1.-max(0.,dot(n,viewDir)),3.)*.06;
- float skyFill=.12+.15*max(n.y,0.);vec3 lit=color*finish*(skyFill+.20+.62*ndl+.16*fill)*(.42+.58*daylight)*mood;
- lit+=mix(vec3(.78,.87,1.),color,metallic)*(sheen+rim)*(.4+.6*daylight);
+ vec3 key=normalize(sunDir);vec3 viewDir=normalize(eyePos-worldPos);vec3 halfDir=normalize(key+viewDir);
+ float ndl=max(0.,dot(n,key)),ndv=max(.001,dot(n,viewDir)),ndh=max(.001,dot(n,halfDir));
+ float fill=max(0.,dot(n,normalize(vec3(-.72,.35,-.3))));
+ float grain=hash(floor(worldPos*24.)),coarse=hash(floor(worldPos*3.));
+ float horizontal=clamp(abs(n.y),0.,1.);
+ float finish=mix(.92+grain*.12,.91+coarse*.13,.25);
+ float metallic=smoothstep(.15,.55,color.b-color.r*.4)*.32;
+ float roughness=mix(.78,.32,metallic),power=mix(72.,8.,roughness);
+ vec3 fresnel=mix(vec3(.045),color,metallic)+(vec3(1.)-mix(vec3(.045),color,metallic))*pow(1.-ndv,5.);
+ float spec=pow(ndh,power)*ndl*(.15+metallic*.75);
+ vec3 base=max(vec3(.001),color*finish);
+ float hemi=.19+.18*max(n.y,0.);
+ vec3 ambient=base*hemi*mix(vec3(.66,.73,1.),vec3(1.,.98,.93),daylight);
+ vec3 direct=base*sunTint*(.57*ndl+.11*fill)*(.22+.78*daylight);
+ float contact=mix(.76,1.,smoothstep(.0,.48,worldPos.y))*mix(1.,.93,1.-horizontal);
+ vec3 lit=(ambient+direct)*mood*contact;
+ lit+=fresnel*sunTint*spec*(.45+.55*daylight);
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
- lit+=color*max(0.,vivid-.45)*(.10+.2*(1.-daylight));
- vec3 mapped=lit/(vec3(.88)+lit*.28);gl_FragColor=vec4(mix(clamp(mapped,0.,1.),sky,fog*(1.-interior*.8)),1.);
+ lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));
+ vec3 mapped=lit/(vec3(.69)+lit*.42);
+ float distanceFog=fog*fog*(1.-interior*.86);
+ gl_FragColor=vec4(mix(clamp(mapped,0.,1.),sky,distanceFog),1.);
 }`;
 
 const interiors={

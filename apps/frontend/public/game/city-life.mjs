@@ -56,4 +56,29 @@ export function visit(progress,id,ids){if(ids.includes(id)&&!progress.visited.in
 export function answer(progress,id,index){if(!Object.hasOwn(quests,id)||!progress.visited.includes(id)||quests[id].correct!==index)return false;if(!progress.solved.includes(id))progress.solved.push(id);return true}
 export function xp(progress){return progress.visited.length*10+progress.solved.length*100+(progress.inspected?.length||0)*5}
 export function cityLight(seconds){const phase=((seconds%240)+240)%240/240,day=.25+.75*(.5+.5*Math.cos((phase-.25)*Math.PI*2));return {day,hour:(6+24*phase)%24}}
-export function pedestrians(seconds){return Array.from({length:15},(_,i)=>{const a=((seconds*(.8+(i%3)*.14)+i*18.7)%544+544)%544;return {x:-136+(a<=272?a:544-a),z:i%2?1.15:-1.15,color:[.45+(i%4)*.1,.42+(i%3)*.12,.8]}})}
+const citizenSkins=[[.78,.57,.45],[.48,.29,.20],[.65,.43,.29],[.86,.68,.55],[.35,.22,.16]];
+export function pedestrians(seconds){
+ const t=Number.isFinite(seconds)?seconds:0;
+ return Array.from({length:15},(_,i)=>{
+  const a=((t*(.8+(i%3)*.14)+i*18.7)%544+544)%544,east=a<272;
+  return {id:'citizen-'+i,x:-136+(east?a:544-a),z:i%2?1.15:-1.15,color:[.45+(i%4)*.1,.42+(i%3)*.12,.8],facing:east?Math.PI/2:-Math.PI/2,phase:i*1.73,skin:citizenSkins[i%citizenSkins.length]};
+ });
+}
+
+const citizenTips=Object.freeze({
+ explore:{role:'Médiateur culturel',text:'Au musée, prends le temps de découvrir les œuvres et leur provenance.',destination:'museum'},
+ create:{role:'Artiste de quartier',text:'Le Studio permet de préparer une création. Vérifie les droits avant toute publication.',destination:'studio'},
+ intelligence:{role:'Chercheur',text:'Au laboratoire, distingue les données observées des simulations.',destination:'lab'},
+ finance:{role:'Guide civique',text:'Découvre le DAO et ses règles. Une visite ne déclenche aucune transaction.',destination:'dao'},
+ workspace:{role:'Habitant',text:'Besoin de repères ? L’office d’accueil présente les services de la ville.',destination:'guide'}
+})
+export function nearbyCitizen(player,seconds,radius=2.8){
+ if(!player||![player.x,player.z,seconds,radius].every(Number.isFinite)||radius<=0)return null
+ let nearest=null,distance=radius
+ for(const citizen of pedestrians(seconds)){
+  const d=Math.hypot(citizen.x-player.x,citizen.z-player.z)
+  if(d<=distance){nearest=citizen;distance=d}
+ }
+ return nearest
+}
+export function citizenDialogue(group){return citizenTips[group]||citizenTips.workspace}

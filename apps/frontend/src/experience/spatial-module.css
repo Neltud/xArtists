@@ -9,3 +9,9 @@
 .xa-spatial-brief{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px;color:#f5eaff;font-size:13px;font-weight:650}
 .xa-spatial-brief span{padding:7px 10px;border:1px solid #70588a;border-radius:9px;background:#1f162e}
 @media(max-width:700px){.xa-spatial-brief{gap:4px}.xa-spatial-brief span{padding:5px 7px;font-size:12px}.xa-spatial-frame{height:clamp(510px,78svh,680px)}}
+
+/* Expanded scene uses the existing iframe, preserving player and terminal state. */
+.xa-spatial-place.xa-spatial-expanded{width:min(100% - 16px,1600px)}
+.xa-spatial-expanded .xa-spatial-frame{height:clamp(650px,86dvh,1080px)}
+.xa-spatial-actions button[aria-pressed="true"]{border-color:#e1ff9d;color:#e1ff9d}
+@media(max-width:700px){.xa-spatial-expanded .xa-spatial-frame{height:clamp(560px,88svh,900px)}}
