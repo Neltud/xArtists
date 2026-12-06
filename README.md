@@ -19,7 +19,7 @@ Les identifiants historiques `/lia` et `lia/` restent en compatibilité pendant 
 
 Sonde `2026-12-06T05:32Z`. Pages **0.141.0** / **`93da9ac9`** / 143 routes / `lia_live_trading=false`, Culture City **ALPHA 04** encore servie. API Render **HTTP 200**, SHA **`66c82b01`** (le runtime n'est plus bloqué au 14 novembre). `api.xartists.art` **NXDOMAIN**. Checkout, mint live, enchères, upload et pont $TRO **off**. PayBox configuré en prod, checkout **désactivé**.
 
-[PR #712](https://github.com/Neltud/xArtists/pull/712) est fusionnée (`b4a98abc`, 05:34 UTC) : Culture City **Alpha 11** (pas fixe, caméra, 3D mobile en opt-in). Le déploiement Pages suit ce commit ; il n'est réel en public que lorsque [build-info.json](https://xartists.art/build-info.json) porte ce SHA. Détail : [sonde du 6 déc](docs/ops/PROBE_PUBLIC_2026-12-06.md). Aucun gate commerce n'est levé. Le site de découverte est **live**. Le commerce ne l'est pas.
+[PR #712](https://github.com/Neltud/xArtists/pull/712) est fusionnée (`b4a98abc`). Pages **sert ce SHA** (workflow [47613724250](https://github.com/Neltud/xArtists/actions/runs/47613724250) vert, `built_at` `2026-12-06T05:35:34Z`). [Culture City](https://xartists.art/game/) affiche **ALPHA 11**. Le libellé de release reste **0.141.0** tant que le manifeste n'est pas bumpé. `lia_live_trading=false`. Détail : [sonde du 6 déc](docs/ops/PROBE_PUBLIC_2026-12-06.md). Aucun gate commerce n'est levé. Le site de découverte est **live**. Le commerce ne l'est pas.
 
 ## État confirmé au 25 novembre 2026
 

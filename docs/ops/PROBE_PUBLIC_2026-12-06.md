@@ -20,7 +20,17 @@ Lecture seule, `2026-12-06T05:32Z`, avant le merge jeu. Aucun flag commerce, min
 - Rollup CI de la PR vert (TypeScript strict, spatial Chromium, finance safety, release stamp, UX local).
 - Le workflow Pages `Deploy Vite app to GitHub Pages` a démarré sur ce push (`47613724250`). Le site public ne sert Alpha 11 que lorsque `build-info.json` porte le SHA de ce déploiement. Un workflow vert de build ne prouve pas encore l'URL tant que l'étape de vérification du SHA servi n'est pas passée.
 
-Aucun de ces éléments n'ouvre le checkout, le mint public, les enchères, l'upload Studio ni le trading live.
+## Publication confirmée
+
+Workflow [47613724250](https://github.com/Neltud/xArtists/actions/runs/47613724250) : build et deploy **success**. Lecture suivante de [build-info.json](https://xartists.art/build-info.json) :
+
+- `source_sha` **`b4a98abc3953878a7324cff4bd5ce53b0cee5c5d`**
+- `built_at` `2026-12-06T05:35:34.797Z`
+- `release_version` **0.141.0** (le manifeste n'a pas encore été bumpé ; [PR #711](https://github.com/Neltud/xArtists/pull/711) reste le canal de version)
+- `lia_live_trading` **false**
+- [Culture City](https://xartists.art/game/) affiche **ALPHA 11**
+
+Le commit de documentation `e098b3d` est postérieur et ne redéploie pas Pages (`**.md` ignoré). Le commerce n'a pas été ouvert.
 
 ## Bloquants humains inchangés
 

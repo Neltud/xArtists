@@ -5,7 +5,7 @@
 - Lecture publique. Pages **0.141.0** sert `93da9ac9` (143 routes, `lia_live_trading=false`, construit `2026-12-04T13:48:04Z`). Culture City visible : **ALPHA 04**.
 - API Render HTTP **200**, SHA `66c82b01` (tip data du matin, plus le gel du 14 novembre). Un 503 de cold start a précédé le 200. `api.xartists.art` **NXDOMAIN**.
 - Flags lus : checkout PayBox off, Stripe live off, MoonPay off, enchères off, mint live off, dry-run on, upload Studio off, pont $TRO off, `lia_live_trading=0`.
-- Code livré, **pas un GO** : [#712](https://github.com/Neltud/xArtists/pull/712) mergée, `b4a98abc`. Alpha 11 = simulation à pas fixe, caméra amortie, budget pixels borné, 3D mobile explicite. 24 tests city verts. Pages workflow `47613724250` démarré. Preuve publique = SHA servi, pas le merge.
+- Code livré et **publié** : [#712](https://github.com/Neltud/xArtists/pull/712) mergée, Pages sert `b4a98abc` (`built_at` `2026-12-06T05:35:34Z`, workflow `47613724250` vert). Culture City **ALPHA 11**. Libellé release encore **0.141.0**. Ce n'est pas un GO commerce.
 - Suite logique suivante, toujours fermée : [#428](https://github.com/Neltud/xArtists/issues/428) puis [#341](https://github.com/Neltud/xArtists/issues/341). [#707](https://github.com/Neltud/xArtists/issues/707) reste lecture de marché avant tout Onramp. Ne pas brancher le widget Guest Checkout (dépréciation annoncée 30 juin 2026).
 - Veille : MultiversX opérationnel au relevé PulsAPI du 5 déc. Migration crypto post-quantique annoncée le 4 déc (tests décembre, étapes Q1 2027) — aucun signer changé ici. [PR #459](https://github.com/Neltud/xArtists/pull/459) WalletConnect 6.1.5 toujours ouverte.
 - Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert.
