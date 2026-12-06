@@ -12,6 +12,7 @@ enrich narrative text only; absence falls back to deterministic paper synthesis.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -64,8 +65,9 @@ def http_get_json(url: str, timeout: float = 12.0) -> Any | None:
         return None
 
 
-def fetch_binance_tape() -> dict[str, Any]:
-    data = http_get_json(BINANCE_KLINES)
+def fetch_binance_tape(as_of: datetime, *, collect: bool = True) -> dict[str, Any]:
+    cutoff_ms = int(as_of.timestamp() * 1000)
+    data = http_get_json(BINANCE_KLINES) if collect else None
     empty: dict[str, Any] = {
         "ok": False,
         "provider": "binance_spot_public",
@@ -75,7 +77,7 @@ def fetch_binance_tape() -> dict[str, Any]:
         "closes": [],
         "volumes": [],
         "source_ts": None,
-        "error": "fetch_failed",
+        "error": "fetch_failed" if collect else "documentary_only",
     }
     if not isinstance(data, list) or len(data) < 12:
         return empty
@@ -92,6 +94,8 @@ def fetch_binance_tape() -> dict[str, Any]:
             vol = float(row[5])
             close_ms = int(row[6])
         except (IndexError, TypeError, ValueError):
+            continue
+        if close_ms > cutoff_ms:
             continue
         highs.append(high)
         lows.append(low)
@@ -328,16 +332,17 @@ def optional_llm_polish(author: str, seed: dict[str, Any]) -> dict[str, Any]:
         return seed
 
 
-def build_signal() -> tuple[dict[str, Any], dict[str, Any]]:
+def build_signal(observations: list[dict[str, Any]] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     now = utc_now()
-    tape = fetch_binance_tape()
-    mx = fetch_mx_economics()
+    documentary_only = observations is not None
+    tape = fetch_binance_tape(now, collect=not documentary_only)
+    mx = {"ok": False} if documentary_only else fetch_mx_economics()
     scores = score_tape(tape)
     regime, confidence = regime_from_scores(scores)
 
     grok = deterministic_brief("grok", scores, tape, mx, regime)
     gpt = deterministic_brief("chatgpt", scores, tape, mx, regime)
-    if os.environ.get("XORUS_LLM_BRIEFS", "0") == "1":
+    if not documentary_only and os.environ.get("XORUS_LLM_BRIEFS", "0") == "1":
         grok = optional_llm_polish("grok", grok)
         gpt = optional_llm_polish("chatgpt", gpt)
 
@@ -384,12 +389,16 @@ def build_signal() -> tuple[dict[str, Any], dict[str, Any]]:
             "requires_human_review": True,
         },
     }
-    dual["report_sha256"] = sha256_hex(
-        {k: dual[k] for k in ("coverage", "scores", "reports", "decision", "safety")}
-    )
+    dual["documentary_observations"] = observations or []
+    dual["report_sha256"] = sha256_hex(dual)
 
     last = tape["closes"][-1] if tape.get("ok") and tape.get("closes") else None
-    headline = f"xOrus paper · {stance} ({reason}) · {len(scores)}/{SIGNALS_DEFINED} signaux scores"
+    if observations:
+        headline = observations[0]["observation"]
+    elif last is not None:
+        headline = f"EGLDUSDT · clôture horaire observée à {last:.4f} USDT · {len(scores)}/{SIGNALS_DEFINED} signaux"
+    else:
+        headline = "xOrus · aucune clôture horaire vérifiable pour cette édition"
     summary = (
         f"Collecte publique EGLDUSDT 1h"
         + (f" (last~{last:.4f})" if last is not None else " (tape indisponible)")
@@ -397,6 +406,9 @@ def build_signal() -> tuple[dict[str, Any], dict[str, Any]]:
         "Aucune execution automatique. Sentinel garde le veto."
     )
 
+    if observations:
+        summary = " ".join(row["observation"] for row in observations)
+        summary += " Observations documentaires ; aucune exécution automatique."
     signal = {
         "schema": "xartists_daily_signal/v2",
         "generated_at": now.isoformat(),
@@ -405,6 +417,7 @@ def build_signal() -> tuple[dict[str, Any], dict[str, Any]]:
         "confidence": round(confidence, 3),
         "headline": headline,
         "summary": summary,
+        "documentary_observations": dual["documentary_observations"],
         "decision": dual["decision"],
         "coverage": dual["coverage"],
         "external": {
@@ -424,7 +437,7 @@ def build_signal() -> tuple[dict[str, Any], dict[str, Any]]:
             "usd_liquidity": "watch",
             "risk_appetite": "mixed" if regime == "neutral" else regime,
             "notes": [
-                "Observation MultiversX / Binance publique uniquement.",
+                "Sources institutionnelles documentées." if documentary_only else "Observation MultiversX / Binance publique uniquement.",
                 "Pas d'attestation independante des prix.",
             ],
         },
@@ -450,7 +463,19 @@ def build_signal() -> tuple[dict[str, Any], dict[str, Any]]:
 
 
 def main() -> int:
-    signal, dual = build_signal()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--documentary", type=Path, help="Local, rights-verified source records; skips the market feeds and LLMs")
+    args = parser.parse_args()
+    observations = None
+    if args.documentary:
+        observations = json.loads(args.documentary.read_text(encoding="utf-8"))
+        fields = ("source_id", "published_at", "collected_at", "reuse_license", "independence_group", "url", "observation")
+        if not isinstance(observations, list) or not observations or any(
+            not isinstance(row, dict) or any(not isinstance(row.get(key), str) or not row[key].strip() for key in fields)
+            for row in observations
+        ):
+            parser.error("--documentary requires nonempty source records with publication, collection, reuse and independence metadata")
+    signal, dual = build_signal(observations)
     signal_text = json.dumps(signal, indent=2, ensure_ascii=False) + "\n"
     dual_text = json.dumps(dual, indent=2, ensure_ascii=False) + "\n"
     for p in OUTS:

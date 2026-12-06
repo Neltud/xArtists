@@ -1,6 +1,6 @@
 {
   "schema": "xorus_dual_reports/v1",
-  "generated_at": "2026-12-06T16:50:22Z",
+  "generated_at": "2026-12-06T21:12:19Z",
   "mode": "paper_only",
   "executable": false,
   "live_trading": false,
@@ -8,83 +8,21 @@
   "sentinel_veto": true,
   "coverage": {
     "signals_defined": 120,
-    "signals_analyzed": 7,
-    "families_analyzed": 4,
-    "families": [
-      "price",
-      "risk",
-      "volatility",
-      "volume"
-    ],
+    "signals_analyzed": 0,
+    "families_analyzed": 0,
+    "families": [],
     "independently_verified_signals": 0
   },
   "collection": {
     "provider": "binance_spot_public",
     "instrument": "EGLDUSDT",
     "interval": "1h",
-    "candles": 48,
-    "source_ts": "2026-12-06T16:59:59Z",
-    "ok": true,
-    "mx_economics_ok": true
+    "candles": 0,
+    "source_ts": null,
+    "ok": false,
+    "mx_economics_ok": false
   },
-  "scores": [
-    {
-      "id": "price.ret_1h",
-      "family": "price",
-      "status": "observed_unverified",
-      "reading": "balanced",
-      "value": -0.107933,
-      "note": "1h close return %"
-    },
-    {
-      "id": "price.ret_4h",
-      "family": "price",
-      "status": "observed_unverified",
-      "reading": "positive",
-      "value": 0.816993,
-      "note": "4h close return %"
-    },
-    {
-      "id": "price.ret_24h",
-      "family": "price",
-      "status": "observed_unverified",
-      "reading": "positive",
-      "value": 6.624424,
-      "note": "~24h close return %"
-    },
-    {
-      "id": "price.range_pos",
-      "family": "price",
-      "status": "observed_unverified",
-      "reading": "positive",
-      "value": 0.981818,
-      "note": "position in 14h range"
-    },
-    {
-      "id": "volume.spike_1h",
-      "family": "volume",
-      "status": "observed_unverified",
-      "reading": "balanced",
-      "value": 1.000758,
-      "note": "recent vol vs prior window"
-    },
-    {
-      "id": "volatility.atr_1h",
-      "family": "volatility",
-      "status": "observed_unverified",
-      "reading": "positive",
-      "value": 1.56447,
-      "note": "ATR percent of last close (24h window)"
-    },
-    {
-      "id": "risk.drawdown",
-      "family": "risk",
-      "status": "observed_unverified",
-      "reading": "balanced",
-      "value": 6.624424,
-      "note": "proxy: 24h return as soft drawdown hint"
-    }
-  ],
+  "scores": [],
   "reports": {
     "external.grok_note": {
       "author": "grok",
@@ -92,8 +30,8 @@
       "mode": "paper_only",
       "method": "deterministic_paper_synthesis/v1",
       "weight_cap": null,
-      "text": "Paper brief (grok). Mode: observation only. No order, mint, or transfer.\nRegime: constructive. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 1.8510 USDT (unverified provider observation).\nMultiversX economics price field present: 1.85 (context only).\nScored with public evidence only: price(4), risk(1), volatility(1), volume(1). Catalog remains 120 definitions; unverified signals stay silent.\n- price.ret_1h: balanced (1h close return %)\n- price.ret_4h: positive (4h close return %)\n- price.ret_24h: positive (~24h close return %)\n- price.range_pos: positive (position in 14h range)\n- volume.spike_1h: balanced (recent vol vs prior window)\n- volatility.atr_1h: positive (ATR percent of last close (24h window))\n- risk.drawdown: balanced (proxy: 24h return as soft drawdown hint)\nSentinel veto remains absolute. ChatGPT external weight <= 15%. Executable=false.",
-      "sha256": "afd9e3f1995b5d7e744e38730116354a68e8b1b8b42efb5de5bb4c1c8ad92a8a",
+      "text": "Paper brief (grok). Mode: observation only. No order, mint, or transfer.\nRegime: neutral. Instrument: EGLDUSDT 1h public tape.\nCoverage: thin_tape — fewer than the evidence threshold; abstain from directional claims.\nSentinel veto remains absolute. ChatGPT external weight <= 15%. Executable=false.",
+      "sha256": "d8b6fdc3acd7d01985a9f32aee72f400a471080e66468d3a4f17e2ecff9e373b",
       "llm_invoked": false
     },
     "external.chatgpt_brief": {
@@ -102,14 +40,14 @@
       "mode": "paper_only",
       "method": "deterministic_paper_synthesis/v1",
       "weight_cap": 0.15,
-      "text": "Paper brief (chatgpt). Mode: observation only. No order, mint, or transfer.\nRegime: constructive. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 1.8510 USDT (unverified provider observation).\nMultiversX economics price field present: 1.85 (context only).\nScored with public evidence only: price(4), risk(1), volatility(1), volume(1). Catalog remains 120 definitions; unverified signals stay silent.\n- price.ret_1h: balanced (1h close return %)\n- price.ret_4h: positive (4h close return %)\n- price.ret_24h: positive (~24h close return %)\n- price.range_pos: positive (position in 14h range)\n- volume.spike_1h: balanced (recent vol vs prior window)\n- volatility.atr_1h: positive (ATR percent of last close (24h window))\n- risk.drawdown: balanced (proxy: 24h return as soft drawdown hint)\nSentinel veto remains absolute. ChatGPT external weight <= 15%. Executable=false.",
-      "sha256": "8be51b4ffd730565af1ff0a1d9b88b525fcec6c4683d30d85a04b11b2393abe4",
+      "text": "Paper brief (chatgpt). Mode: observation only. No order, mint, or transfer.\nRegime: neutral. Instrument: EGLDUSDT 1h public tape.\nCoverage: thin_tape — fewer than the evidence threshold; abstain from directional claims.\nSentinel veto remains absolute. ChatGPT external weight <= 15%. Executable=false.",
+      "sha256": "373259cb1cf8506530605fee08e77a37b971866086b9e564f93e5f958b865cc4",
       "llm_invoked": false
     }
   },
   "decision": {
     "stance": "ABSTAIN",
-    "reason": "paper_observation_only"
+    "reason": "thin_tape"
   },
   "safety": {
     "executable": false,
@@ -119,5 +57,18 @@
     "mint_authorized": false,
     "requires_human_review": true
   },
-  "report_sha256": "986f9dc1c426307650fbec2c408cfc21dda825cdff9076cbc00decd3d05e0929"
+  "documentary_observations": [
+    {
+      "source_id": "4-04122026-AP",
+      "dataset": "sts_trtu_m",
+      "published_at": "2026-12-04",
+      "collected_at": "2026-12-05",
+      "reuse_license": "Réutilisation commerciale autorisée avec attribution, sous réserve d’exceptions.",
+      "reuse_policy_url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "independence_group": "Eurostat",
+      "url": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-04122026-ap",
+      "observation": "Eurostat : en octobre 2026, le volume du commerce de détail a progressé de 0,4 % dans la zone euro et de 0,3 % dans l’UE sur un mois."
+    }
+  ],
+  "report_sha256": "c44b05ae902c863e4b565c6fdf7d978828bbe7ef167919cda0a3c7d103f1012d"
 }
