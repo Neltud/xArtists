@@ -41,7 +41,7 @@ try{
  await wait(page,'#navigationCue','prochain passage')
  console.log('PASS legacy link opens the guided city route')
  // Test fixture starts near a deterministic local citizen, without external services.
- await page.evaluate(()=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-5.1,z:1.15},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0})))
+ await page.addInitScript(()=>{if(sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-5.1,z:1.15},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))})
  await page.reload({waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#talk').click({timeout:3000})
