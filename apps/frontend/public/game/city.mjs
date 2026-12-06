@@ -6,6 +6,7 @@ import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource,roomFinis
 import {screenCorners,projectScreen,screenTransform,canUseScreen} from './spatial-screen.mjs';
 import {readWallArt,wallPanel,canPaint,setWallArt,eraseWallArt,paintMesh} from './city-art.mjs';
 import {STEP,advanceClock,approachVelocity,approachAngle,renderSize,nextScale} from './city-performance.mjs';
+import {buildCharacter,contactShadow} from './city-actors.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
 const checkpointKey='culture-city-checkpoint-v1';let checkpointRaw=null;try{checkpointRaw=localStorage.getItem(checkpointKey)}catch{}const checkpoint=readCheckpoint(checkpointRaw),player=checkpoint.player,car=checkpoint.car;let driving=false,yaw=checkpoint.yaw,overview=false,target=null,opened=null,last=0,drag=null,gl=null,program=null,world=null,actor=null;
@@ -16,7 +17,7 @@ const progress=readProgress(raw,ids);
 const artKey='culture-city-wall-art-v1';let rawArt=null;try{rawArt=localStorage.getItem(artKey)}catch{}const wallArt=readWallArt(rawArt,ids);
 function saveArt(){try{localStorage.setItem(artKey,JSON.stringify(wallArt));return true}catch{return false}}
 let activeJourney=null,screenActive=false,screenExpanded=false,parentPaused=false;
-let carry=0,walkX=0,walkZ=0,heading=0,camX=null,camZ=null,cameraDt=0,qualityMode='auto',renderScale=1,meanMs=16.7,qualityElapsed=0,hudAt=-1,locations=null;
+let carry=0,walkX=0,walkZ=0,heading=0,camX=null,camZ=null,cameraDt=0,qualityMode='auto',renderScale=1,meanMs=16.7,qualityElapsed=0,hudAt=-1,locations=null,shadowBuffer=null;
 let inside=null,interiorBuffer=null,elapsed=0,activeQuest=null,route=[],routeOrigin=null,routeId=null,routeVehicle=false,lastRoute=-10,lastSave=0;
 function saveCheckpoint(){try{localStorage.setItem(checkpointKey,JSON.stringify({player:inside?inside.returnPos:player,car:{...car,speed:0},yaw:inside?inside.yaw:yaw}))}catch{}}
 function refreshRoute(force=false){
@@ -172,15 +173,24 @@ const vec=(m,v)=>[0,1,2,3].map(i=>m[i]*v[0]+m[4+i]*v[1]+m[8+i]*v[2]+m[12+i]*v[3]
 function shader(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o}
 function upload(m,usage){const b={p:gl.createBuffer(),c:gl.createBuffer(),n:gl.createBuffer(),count:0,capacity:0,arrays:null};return update(b,m,usage)}
 function update(b,m,usage){const n=m.p.length;b.count=n/3;if(!n)return b;const grow=n>b.capacity;if(grow){b.capacity=usage===gl.STATIC_DRAW?n:2**Math.ceil(Math.log2(n));b.arrays={p:new Float32Array(b.capacity),c:new Float32Array(b.capacity),n:new Float32Array(b.capacity)}}b.arrays.p.set(m.p);b.arrays.c.set(m.c);faceNormals(m.p,b.arrays.n);for(const k of ['p','c','n']){gl.bindBuffer(gl.ARRAY_BUFFER,b[k]);if(grow)gl.bufferData(gl.ARRAY_BUFFER,b.capacity*4,usage);gl.bufferSubData(gl.ARRAY_BUFFER,0,b.arrays[k].subarray(0,n))}return b}
-function init(){gl=canvas.getContext('webgl',{antialias:true});if(!gl)throw Error('WebGL indisponible');program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Programme WebGL invalide');gl.useProgram(program);locations={attributes:Object.fromEntries(['p','c','n'].map(k=>[k,gl.getAttribLocation(program,k)])),uniforms:Object.fromEntries(['daylight','sky','eyePos','mood','interior','v','proj'].map(k=>[k,gl.getUniformLocation(program,k)]))};gl.enable(gl.DEPTH_TEST);world=upload(scenery(),gl.STATIC_DRAW);actor=upload(mesh(),gl.DYNAMIC_DRAW);if(inside)interiorBuffer=upload(interiorGeometry(inside.room,inside.b),gl.STATIC_DRAW)}
+function init(){gl=canvas.getContext('webgl',{antialias:true});if(!gl)throw Error('WebGL indisponible');program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Programme WebGL invalide');gl.useProgram(program);locations={attributes:Object.fromEntries(['p','c','n'].map(k=>[k,gl.getAttribLocation(program,k)])),uniforms:Object.fromEntries(['daylight','sky','eyePos','mood','interior','v','proj','shadowPass'].map(k=>[k,gl.getUniformLocation(program,k)]))};gl.enable(gl.DEPTH_TEST);world=upload(scenery(),gl.STATIC_DRAW);actor=upload(mesh(),gl.DYNAMIC_DRAW);shadowBuffer=upload(mesh(),gl.DYNAMIC_DRAW);if(inside)interiorBuffer=upload(interiorGeometry(inside.room,inside.b),gl.STATIC_DRAW)}
 function drawMesh(b){for(const [key,name] of [['p','p'],['c','c'],['n','n']]){gl.bindBuffer(gl.ARRAY_BUFFER,b[key]);const loc=locations.attributes[name];gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,b.count)}
-function person(m,x,z,c,moving=false,phase=0,facing=0){
- const start=m.p.length;
- const {stride,bob}=walkPose(elapsed,moving,phase),skin=[.78,.57,.45],pants=mul(c,.38),shoes=[.10,.10,.15],trim=mul(c,1.3);
- m.box(x,.65+bob,z,.54,.56,.32,c);m.box(x,1.2+bob,z,.24,.14,.23,skin);m.prism(x,1.31+bob,z,.22,.33,skin,10,.18);m.prism(x,1.56+bob,z,.226,.13,shoes,10,.16);
- for(const side of [-1,1]){m.box(x+side*.13,.09+bob,z+side*stride,.19,.56,.21,pants);m.box(x+side*.13,.03+bob,z+side*stride+.04,.21,.10,.32,shoes);m.box(x+side*.35,.7+bob,z-side*stride*.7,.13,.43,.16,c);m.box(x+side*.35,.59+bob,z-side*stride*.7,.13,.14,.16,skin)}
- m.box(x,1.02+bob,z+.171,.12,.08,.025,trim);
- const co=Math.cos(facing),si=Math.sin(facing);for(let i=start;i<m.p.length;i+=3){const dx=m.p[i]-x,dz=m.p[i+2]-z;m.p[i]=x+dx*co+dz*si;m.p[i+2]=z-dx*si+dz*co}
+function person(m,x,z,c,moving=false,phase=0,facing=0,speed=0,detail=true,skin=[.72,.53,.42]){
+ buildCharacter(m,x,z,c,{seconds:elapsed,speed:moving?Math.max(1.3,speed):0,phase,facing,detail,skin,ground:inside?.015:.15});
+}
+function shadowMesh(){
+ const m=mesh(),y=inside?.045:.168;
+ if(inside){
+  if(!screenActive)contactShadow(m,player.x,player.z,.49,.40,y,heading);
+  contactShadow(m,-3.35,.85,.48,.39,y);
+  for(const o of inside.room.objects)contactShadow(m,o.x,o.z,o.w*.68,o.d*.68,y,0,.24);
+ }else{
+  if(!driving)contactShadow(m,player.x,player.z,.5,.42,y,heading);
+  contactShadow(m,car.x,car.z,1.52,2.1,y,car.heading,.4);
+  for(const p of pedestrians(elapsed))if(Math.hypot(p.x-player.x,p.z-player.z)<40)contactShadow(m,p.x,p.z,.47,.38,y);
+  for(const t of trafficAt(elapsed))if(Math.hypot(t.x-player.x,t.z-player.z)<55)contactShadow(m,t.x,t.z,1.52,2.1,y,t.heading,.35);
+ }
+ return m
 }
 function vehicleMesh(m,v,body){
  const start=m.p.length,glass=[.13,.19,.3],trim=[.65,.68,.76],rubber=[.07,.08,.10];
@@ -199,7 +209,7 @@ function vehicleMesh(m,v,body){
  const co=Math.cos(v.heading),si=Math.sin(v.heading);
  for(let i=start;i<m.p.length;i+=3){const x=m.p[i],z=m.p[i+2];m.p[i]=v.x+x*co-z*si;m.p[i+2]=v.z+x*si+z*co}
 }
-function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,heading+Math.PI);person(m,-3.35,.85,[.55,.86,.92],false,1.2);
+function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,heading+Math.PI,Math.hypot(walkX,walkZ));person(m,-3.35,.85,[.55,.86,.92],false,1.2);
  const pulse=.78+.22*Math.sin(elapsed*2.2),light=mul(inside.b.color,pulse);
  for(const s of stationPoints(inside.room)){const done=progress.inspected.includes(s.id);m.prism(s.x,.035,s.z,.46,.045,done?[.35,.8,.55]:[.86,.68,1],16,.46);if(!done)m.prism(s.x,.85+Math.sin(elapsed*2)*.08,s.z,.10,.26,light,4,.02)}
  // Clearly decorative signals, never market prices or transaction state.
@@ -216,14 +226,14 @@ function actorMesh(){const m=mesh();if(inside){person(m,player.x,player.z,[.82,.
   }
  }
  return m}
- for(const p of pedestrians(elapsed)){if(Math.hypot(p.x-player.x,p.z-player.z)<65||overview)person(m,p.x,p.z,p.color,true,p.x*.07)}
-if(!driving)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,heading+Math.PI);
+ for(const [i,p] of pedestrians(elapsed).entries()){const dist=Math.hypot(p.x-player.x,p.z-player.z);if(dist<65||overview)person(m,p.x,p.z,p.color,true,i*.83,p.heading,1.2,dist<24,[.52+(i%4)*.1,.36+(i%4)*.075,.28+(i%4)*.06])}
+if(!driving)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,heading+Math.PI,Math.hypot(walkX,walkZ));
  for(const b of buildings)if(wallArt[b.id]&&(overview||Math.hypot(b.x-player.x,b.z-player.z)<65))paintMesh(m,b,wallArt[b.id]);
  vehicleMesh(m,car,[.49,.23,.82]);
  for(const t of trafficAt(elapsed))if(overview||Math.hypot(t.x-player.x,t.z-player.z)<65)vehicleMesh(m,t,t.color);
  if(target)m.prism(target.door.x,.25,target.door.z,.55,2.8,[.86,1,.48],5,.05);return m}
 function resizeScene(){const {width,height}=renderSize(canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio,renderScale);if(canvas.width!==width||canvas.height!==height){canvas.width=overlay.width=width;canvas.height=overlay.height=height}}
-function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeScene();const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=cityLight(elapsed),d=inside?1:lighting.day,sky=inside?[.08,.06,.12]:[.06+.27*d,.045+.26*d,.14+.23*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);const distance=inside?Math.max(17,inside.room.depth*1.12):overview?255:driving?18:16;if(camX===null||Math.hypot(camX-player.x,camZ-player.z)>20){camX=player.x;camZ=player.z}else{camX=approachVelocity(camX,player.x,10,cameraDt);camZ=approachVelocity(camZ,player.z,10,cameraDt)}const center=inside?[0,1.2,0]:overview?[0,0,0]:[camX,1.65,camZ];const angle=inside?Math.max(-.75,Math.min(.75,yaw)):yaw;const eye=screenActive&&inside?[0,2.42,inside.room.terminal.z+4.4]:[center[0]+Math.sin(angle)*distance,center[1]+distance*(inside?.74:overview?.88:driving?.36:.43),center[2]+Math.cos(angle)*distance];if(screenActive&&inside){center[0]=0;center[1]=2.42;center[2]=inside.room.terminal.z-1.6;}gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniform3fv(locations.uniforms.mood,inside?districtLight(inside.b.group):[1,1,1]);gl.uniform1f(locations.uniforms.interior,inside?1:0);const v=camera(eye,center),p=perspective(w/h);gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,p);drawMesh(inside&&interiorBuffer?interiorBuffer:world);update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);lc.clearRect(0,0,w,h);updateWorldScreen(v,p);
+function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeScene();const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=cityLight(elapsed),d=inside?1:lighting.day,sky=inside?[.08,.06,.12]:[.06+.27*d,.045+.26*d,.14+.23*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);const distance=inside?Math.max(17,inside.room.depth*1.12):overview?255:driving?18:16;if(camX===null||Math.hypot(camX-player.x,camZ-player.z)>20){camX=player.x;camZ=player.z}else{camX=approachVelocity(camX,player.x,10,cameraDt);camZ=approachVelocity(camZ,player.z,10,cameraDt)}const center=inside?[0,1.2,0]:overview?[0,0,0]:[camX,1.65,camZ];const angle=inside?Math.max(-.75,Math.min(.75,yaw)):yaw;const eye=screenActive&&inside?[0,2.42,inside.room.terminal.z+4.4]:[center[0]+Math.sin(angle)*distance,center[1]+distance*(inside?.74:overview?.88:driving?.36:.43),center[2]+Math.cos(angle)*distance];if(screenActive&&inside){center[0]=0;center[1]=2.42;center[2]=inside.room.terminal.z-1.6;}gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniform3fv(locations.uniforms.mood,inside?districtLight(inside.b.group):[1,1,1]);gl.uniform1f(locations.uniforms.interior,inside?1:0);const v=camera(eye,center),p=perspective(w/h);gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,p);gl.uniform1f(locations.uniforms.shadowPass,0);drawMesh(inside&&interiorBuffer?interiorBuffer:world);if(!overview&&qualityMode!=='performance'){update(shadowBuffer,shadowMesh(),gl.DYNAMIC_DRAW);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1f(locations.uniforms.shadowPass,1);drawMesh(shadowBuffer);gl.uniform1f(locations.uniforms.shadowPass,0);gl.depthMask(true);gl.disable(gl.BLEND)}update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);lc.clearRect(0,0,w,h);updateWorldScreen(v,p);
  if(!overview&&!inside){const sorted=buildings.filter(b=>Math.hypot(b.x-player.x,b.z-player.z)<38).sort((a,b)=>Math.hypot(b.x-player.x,b.z-player.z)-Math.hypot(a.x-player.x,a.z-player.z));for(const b of sorted){const q=vec(p,vec(v,[b.x,b.height+2,b.z,1]));if(q[3]<=0)continue;const x=(q[0]/q[3]*.5+.5)*w,y=(.5-q[1]/q[3]*.5)*h;if(x<20||x>w-20||y<20||y>h-20)continue;const labelScale=w/Math.max(1,canvas.clientWidth);lc.font='600 '+Math.max(12,13*labelScale)+'px system-ui';const text=b.name,tw=lc.measureText(text).width;lc.fillStyle='rgba(12,9,23,.88)';lc.fillRect(x-tw/2-6*labelScale,y-13*labelScale,tw+12*labelScale,21*labelScale);lc.fillStyle=b===target?'#e1ff9d':'#fff';lc.textAlign='center';lc.fillText(text,x,y+2)}}
 }
 const mx=x=>(x-bounds.minX)/(bounds.maxX-bounds.minX)*map.width,mz=z=>(z-bounds.minZ)/(bounds.maxZ-bounds.minZ)*map.height;
