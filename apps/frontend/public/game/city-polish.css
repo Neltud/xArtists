@@ -11,3 +11,4 @@
 .stage #world{cursor:grab}.stage #world:active{cursor:grabbing}
 @media(max-width:850px){.camera-controls{flex:1 1 100%;justify-content:space-between}.camera-controls output{flex:1}}
 @media(prefers-reduced-motion:reduce){.camera-controls *{transition:none!important}}
+.navigation-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 0 7px;padding:8px 12px;border:1px solid #6c548c;border-radius:10px;background:#1e172c;color:#e1ff9d;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
