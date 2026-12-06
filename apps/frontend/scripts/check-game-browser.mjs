@@ -1,0 +1,112 @@
+// Real browser smoke against the exact built artifact; no wallet, no external API, no transactions.
+import assert from 'node:assert/strict'
+import {createServer} from 'node:http'
+import {readFile,stat} from 'node:fs/promises'
+import {resolve,extname,sep} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {buildings} from '../public/game/city-map.mjs'
+const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
+const root=resolve(process.argv[2]||'dist')
+const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'}
+const server=createServer(async(req,res)=>{
+ try{
+  const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
+  let file=resolve(root,'.'+path);if(file!==root&&!file.startsWith(root+sep)){res.writeHead(403).end();return}
+  if((await stat(file)).isDirectory())file=resolve(file,'index.html')
+  const body=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(body)
+ }catch{res.writeHead(404).end('not found')}
+})
+await new Promise(r=>server.listen(0,'127.0.0.1',r))
+const origin='http://127.0.0.1:'+server.address().port
+let browser
+try{
+ browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
+ const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
+ await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+ const page=await desktop.newPage(),errors=[]
+ page.on('pageerror',error=>errors.push(error.message))
+ const wait=async(root,selector,text)=>{await root.locator(selector).filter({hasText:text}).waitFor({timeout:20000})}
+ async function approach(root,page){
+  await root.locator('#world').click({position:{x:12,y:12}})
+  await page.keyboard.down('ArrowUp')
+  try{await wait(root,'#near','Guide et terminal')}finally{await page.keyboard.up('ArrowUp')}
+ }
+ const pilots=['studio','nft-factory','market','dao','wallet']
+ for(const id of pilots){
+  await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
+  await wait(page,'#renderStatus','Ville 3D locale')
+  await page.locator('#worldScreen').waitFor({state:'visible'})
+  if(id==='studio'){
+   await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %')
+   const size=await page.locator('#world').evaluate(c=>({w:c.width,h:c.height}));assert(size.w<=1920&&size.h<=1200)
+   await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %')
+   await page.locator('#qualityMode').selectOption('auto');console.log('PASS graphics presets and bounded render size')
+  }
+  await approach(page,page)
+  await page.locator('#screenActivate').click()
+  await page.locator('#screenLive').waitFor({state:'visible'})
+  const b=buildings.find(b=>b.id===id)
+  assert.equal(await page.locator('#screenLive').getAttribute('src'),b.path+'/?view=immersive')
+  await page.frameLocator('#screenLive').locator('[data-immersive="true"]').waitFor({timeout:30000})
+  await page.locator('#screenExpand').click()
+  assert((await page.locator('#worldScreen').getAttribute('class')).includes('expanded'))
+  await page.locator('#screenClose').click()
+  assert.equal(await page.locator('#screenLive').getAttribute('src'),null)
+  await page.reload({waitUntil:'domcontentloaded'})
+  await wait(page,'#district',b.name)
+  console.log('PASS projected terminal:',id)
+ }
+ // All physical addresses must load the actual game and show their corresponding screen.
+ for(const b of buildings){
+  await page.goto(origin+'/game/?place='+b.id,{waitUntil:'domcontentloaded'})
+  await wait(page,'#renderStatus','Ville 3D locale')
+  await wait(page,'#district',b.name)
+  await wait(page,'#screenName',b.name)
+ }
+ // Save, reload and erase an actual local mural using only in-game controls.
+ await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#leaveBuilding').click()
+ await page.locator('#enter').click()
+ await page.locator('#artEditor').waitFor({state:'visible'})
+ await page.locator('#tagText').fill('ART 2056')
+ await page.locator('#tagColor').selectOption('cyan')
+ await page.locator('#tagSave').click()
+ await wait(page,'#tagFeedback','Fresque enregistrée')
+ await page.reload({waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#enter').click()
+ assert.equal(await page.locator('#tagText').inputValue(),'ART 2056')
+ await page.locator('#tagErase').click()
+ await wait(page,'#tagFeedback','Mur effacé')
+ await page.locator('#closePortal').click()
+ console.log('PASS all 45 rooms and mural persistence')
+ await page.goto(origin+'/create/studio/',{waitUntil:'domcontentloaded'})
+ const city=page.frameLocator('.xa-spatial-frame')
+ await wait(city,'#renderStatus','Ville 3D locale')
+ await approach(city,page)
+ await city.locator('#screenActivate').click()
+ await page.locator('.xa-spatial-service-open').waitFor()
+ await page.locator('.xa-spatial-service-bar button').click()
+ await page.locator('.xa-spatial-service-open').waitFor({state:'hidden'})
+ await page.goto(origin+'/create/studio/?view=page',{waitUntil:'domcontentloaded'})
+ await page.locator('.xa-spatial-place').waitFor()
+ assert.equal(await page.locator('.xa-spatial-frame').count(),0)
+ const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ await mobile.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+ const m=await mobile.newPage();await m.goto(origin+'/create/studio/',{waitUntil:'domcontentloaded'})
+ await m.locator('.xa-creator-studio').waitFor({timeout:30000})
+ assert.equal(await m.locator('.xa-spatial-frame').count(),0)
+ await m.locator('.xa-spatial-actions button').click()
+ await m.frameLocator('.xa-spatial-frame').locator('#world').waitFor()
+ assert(new URL(m.url()).searchParams.get('world')==='3d')
+ await m.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
+ await wait(m,'#renderStatus','Ville 3D locale')
+ await approach(m,m)
+ await m.locator('#screenActivate').click()
+ await m.locator('#serviceDialog').waitFor({state:'visible'})
+ await m.locator('#serviceClose').click()
+ await m.locator('#serviceDialog').waitFor({state:'hidden'})
+ assert.deepEqual(errors,[])
+ console.log('PASS native parent service, classic fallback and mobile terminal')
+}finally{await browser?.close();await new Promise(r=>server.close(r))}
