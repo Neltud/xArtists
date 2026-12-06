@@ -89,6 +89,7 @@ try{
  await wait(page,'#tagFeedback','Mur effacé')
  await page.locator('#closePortal').click()
  console.log('PASS all 45 rooms and mural persistence')
+ if(process.env.ART_HUNTER_CAPTURE){await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale');await page.locator('#worldScreen').waitFor({state:'visible'});await page.locator('.stage').screenshot({path:process.env.ART_HUNTER_CAPTURE})}
  await page.goto(origin+'/create/studio/',{waitUntil:'domcontentloaded'})
  const city=page.frameLocator('.xa-spatial-frame')
  await wait(city,'#renderStatus','Ville 3D locale')
