@@ -31,3 +31,16 @@ test('ambient citizens retain stable appearance and face their actual direction'
  for(let t=0;t<1000;t+=.41){const a=pedestrians(t),b=pedestrians(t+.01);assert.equal(a.length,15);for(let i=0;i<a.length;i++){assert.deepEqual(a[i].skin,b[i].skin);assert.equal(a[i].phase,b[i].phase);const dx=b[i].x-a[i].x;if(Math.abs(dx)>.003&&a[i].facing===b[i].facing)assert.equal(Math.sign(dx),Math.sign(Math.sin(a[i].facing)))}}
  assert.equal(new Set(pedestrians(0).map(p=>p.skin.join(','))).size,5)
 })
+
+import {navigationCue,findRoute} from '../public/game/city-motion.mjs'
+import {buildings} from '../public/game/city-map.mjs'
+test('route cue is relative to camera and only points along a clear segment',()=>{
+ const player={x:0,z:0},path=[player,{x:5,z:0}]
+ assert.deepEqual(navigationCue(player,path,0),{direction:'→',distance:5})
+ assert.deepEqual(navigationCue(player,path,-Math.PI/2),{direction:'↑',distance:5})
+ assert.equal(navigationCue(player,[],0),null)
+ const b=buildings[0],start=b.door
+ assert.equal(navigationCue(start,[start,{x:b.x,z:b.z}],0),null)
+ const route=findRoute({x:0,z:0},b.door)
+ assert(route.length>1);assert(navigationCue({x:0,z:0},route,0))
+})
