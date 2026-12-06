@@ -95,24 +95,33 @@ try{
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#world').click({position:{x:12,y:12}})
- const walkUntil=async(key,axis,threshold,less)=>{
-  await page.keyboard.down(key)
-  try{const deadline=Date.now()+20000;let reached=false;while(Date.now()<deadline&&!reached){reached=await page.locator('#map').evaluate((map,{axis,threshold,less})=>{
-   const ctx=map.getContext('2d'),{width:w,height:h}=map,rgba=ctx.getImageData(0,0,w,h).data
-   let x=0,z=0,count=0
-   for(let i=0;i<rgba.length;i+=4)if(rgba[i]===255&&rgba[i+1]===255&&rgba[i+2]===255&&rgba[i+3]===255){const at=i/4;x+=at%w;z+=Math.floor(at/w);count++}
-   if(!count)return false
-   const scale=Math.min((w-16)/14,(h-12)/18),coord=axis==='x'?(x/count+.5-w/2)/scale:(z/count+.5-h/2)/scale
-   return less?coord<threshold:coord>threshold
-  },{axis,threshold,less});if(!reached)await page.waitForTimeout(100)}assert(reached,'Walking failed to reach '+axis+' '+threshold)}finally{await page.keyboard.up(key)}
-  // Let the existing acceleration/deceleration settle before the next direction.
-  await page.waitForTimeout(300)
+ const readPosition=()=>page.locator('#map').evaluate(map=>{
+  const ctx=map.getContext('2d'),{width:w,height:h}=map,rgba=ctx.getImageData(0,0,w,h).data
+  let x=0,z=0,count=0
+  for(let i=0;i<rgba.length;i+=4)if(rgba[i]===255&&rgba[i+1]===255&&rgba[i+2]===255&&rgba[i+3]===255){const at=i/4;x+=at%w;z+=Math.floor(at/w);count++}
+  if(!count)return null
+  const k=Math.min((w-16)/14,(h-12)/18)
+  return {x:(x/count+.5-w/2)/k,z:(z/count+.5-h/2)/k}
+ })
+ const moveAxis=async(axis,goal)=>{
+  const deadline=Date.now()+25000;let position
+  while(Date.now()<deadline){
+   position=await readPosition();if(!position){await page.waitForTimeout(100);continue}
+   const error=goal-position[axis];if(Math.abs(error)<.33)return
+   const key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown')
+   await page.keyboard.down(key)
+   try{await page.waitForTimeout(Math.min(250,Math.max(45,Math.abs(error)*95)))}finally{await page.keyboard.up(key)}
+   await page.waitForTimeout(300)
+  }
+  assert.fail('Walking did not reach '+axis+'='+goal+' from '+JSON.stringify(position))
  }
- await walkUntil('ArrowLeft','x',-5.8,true)
- await walkUntil('ArrowUp','z',-3.6,true)
- await walkUntil('ArrowRight','x',-2.65,false)
- await page.keyboard.down('ArrowDown')
- try{await wait(page,'#near','Chevalet de création')}finally{await page.keyboard.up('ArrowDown')}
+ // Bypass the terminal and easel via the left perimeter; approach the station
+ // from its unobstructed inward side. Use feedback, not fixed key timings.
+ await moveAxis('x',-6.1)
+ await moveAxis('z',-3.55)
+ await moveAxis('x',-2.15)
+ await moveAxis('z',-1.7)
+ await wait(page,'#near','Chevalet de création')
  await page.keyboard.press('e')
  await page.locator('#inspectionPanel').waitFor({state:'visible'})
  await wait(page,'#inspectionTitle','Chevalet de création')
