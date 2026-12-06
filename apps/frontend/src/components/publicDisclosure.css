@@ -71,3 +71,52 @@ html[data-theme="light"] .rwa-public__actions a:hover {
   .rwa-public__quicknav { display: grid; grid-template-columns: minmax(0,1fr); }
   .rwa-public__quicknav a { min-width: 0; }
 }
+
+/* xArtists editorial finish: scope the old green disclosure palette to this
+   catalogue only; other consumers keep their existing contrast contracts. */
+.rwa-public {
+  --rwa-card:#251638;
+  --rwa-card-border:#684d86;
+  --rwa-card-text:#f9f4ff;
+  --rwa-card-muted:#dfd1ee;
+  --rwa-card-warning:#f5dcad;
+  --rwa-disclosure:#1c102c;
+  --rwa-disclosure-border:#8b6ca9;
+  --rwa-disclosure-text:#f7efff;
+  --rwa-disclosure-muted:#e0d1ef;
+  --rwa-disclosure-accent:#d9b8ff;
+}
+html[data-theme="light"] .rwa-public {
+  --rwa-card:#fff;
+  --rwa-card-border:#dfd3ed;
+  --rwa-card-text:#29143e;
+  --rwa-card-muted:#675577;
+  --rwa-card-warning:#765018;
+  --rwa-disclosure:#f5effb;
+  --rwa-disclosure-border:#d8c8e8;
+  --rwa-disclosure-text:#29143e;
+  --rwa-disclosure-muted:#635275;
+  --rwa-disclosure-accent:#6c2ac1;
+}
+.rwa-public .rwa-public__card {
+  background:var(--rwa-card);border-color:var(--rwa-card-border);
+  color:var(--rwa-card-text);overflow-wrap:anywhere;
+}
+.rwa-public .rwa-public__card h2 {color:var(--rwa-card-text)}
+.rwa-public .rwa-public__artist,.rwa-public .rwa-public__custody {color:var(--rwa-card-muted)}
+.rwa-public .rwa-public__label {color:var(--rwa-card-warning)}
+.rwa-public .rwa-public__mark {
+  background:var(--rwa-disclosure);color:var(--rwa-disclosure-accent);
+  border-color:var(--rwa-disclosure-border);border-radius:10px;
+}
+.rwa-public .xa-public-disclosure {
+  background:var(--rwa-disclosure);border-color:var(--rwa-disclosure-border);
+}
+.rwa-public .xa-public-disclosure button[aria-controls] {color:var(--rwa-disclosure-text)}
+.rwa-public .xa-public-disclosure button[aria-controls]:focus-visible {outline-color:var(--rwa-disclosure-accent)}
+.rwa-public .xa-public-disclosure__subtitle,.rwa-public .xa-public-disclosure__body {color:var(--rwa-disclosure-muted)}
+.rwa-public .xa-public-disclosure__icon {color:var(--rwa-disclosure-accent)}
+@media(min-width:380px) and (max-width:640px) {
+  .rwa-public .rwa-public__quicknav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .rwa-public .rwa-public__quicknav a {padding:10px 12px;line-height:1.45}
+}
