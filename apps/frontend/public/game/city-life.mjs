@@ -56,4 +56,4 @@ export function visit(progress,id,ids){if(ids.includes(id)&&!progress.visited.in
 export function answer(progress,id,index){if(!Object.hasOwn(quests,id)||!progress.visited.includes(id)||quests[id].correct!==index)return false;if(!progress.solved.includes(id))progress.solved.push(id);return true}
 export function xp(progress){return progress.visited.length*10+progress.solved.length*100+(progress.inspected?.length||0)*5}
 export function cityLight(seconds){const phase=((seconds%240)+240)%240/240,day=.25+.75*(.5+.5*Math.cos((phase-.25)*Math.PI*2));return {day,hour:(6+24*phase)%24}}
-export function pedestrians(seconds){return Array.from({length:15},(_,i)=>{const a=((seconds*(.8+(i%3)*.14)+i*18.7)%544+544)%544;return {x:-136+(a<=272?a:544-a),z:i%2?1.15:-1.15,color:[.45+(i%4)*.1,.42+(i%3)*.12,.8]}})}
+export function pedestrians(seconds){return Array.from({length:15},(_,i)=>{const a=((seconds*(.8+(i%3)*.14)+i*18.7)%544+544)%544;return {x:-136+(a<=272?a:544-a),z:i%2?1.15:-1.15,heading:a<=272?Math.PI/2:-Math.PI/2,color:[.45+(i%4)*.1,.42+(i%3)*.12,.8]}})}
