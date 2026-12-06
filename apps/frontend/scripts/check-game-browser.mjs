@@ -45,6 +45,12 @@ try{
   await wait(page,'#renderStatus','Ville 3D locale')
   await page.locator('#worldScreen').waitFor({state:'visible'})
   if(id==='studio'){
+   assert.equal(await page.locator('#audioToggle').getAttribute('aria-pressed'),'false')
+   await page.locator('#audioToggle').click()
+   await page.waitForFunction(()=>document.getElementById('audioToggle')?.getAttribute('aria-pressed')==='true')
+   await page.locator('#audioToggle').click()
+   assert.equal(await page.locator('#audioToggle').getAttribute('aria-pressed'),'false')
+   console.log('PASS explicit sound activation and mute')
    await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %')
    const size=await page.locator('#world').evaluate(c=>({w:c.width,h:c.height}));assert(size.w<=1920&&size.h<=1200)
    await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %')
