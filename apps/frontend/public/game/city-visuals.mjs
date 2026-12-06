@@ -16,7 +16,8 @@ export function walkPose(seconds,moving,phase=0){
  return {stride:moving?Math.sin(t)*.18:0,bob:moving?Math.abs(Math.cos(t))*.045:Math.sin(seconds*2+phase)*.012};
 }
 export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;uniform mat4 v;uniform mat4 proj;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying float fog;void main(){vec4 q=v*vec4(p,1.);gl_Position=proj*q;color=c;worldPos=p;normal=n;fog=clamp((-q.z-42.)/205.,0.,.78);}`;
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;void main(){
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform float shadowPass;void main(){
+ if(shadowPass>.5){gl_FragColor=vec4(.025,.018,.045,color.r);return;}
  vec3 n=normalize(normal);if(!gl_FrontFacing)n=-n;
  vec3 key=normalize(vec3(.42,.88,.34));vec3 viewDir=normalize(eyePos-worldPos);
  float ndl=max(0.,dot(n,key));float fill=max(0.,dot(n,normalize(vec3(-.72,.35,-.3))));
