@@ -33,4 +33,13 @@ jobs:
         working-directory: apps/frontend
         run: |
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          export ART_HUNTER_CAPTURE="$RUNNER_TEMP/art-hunter-studio.png"
           node scripts/check-game-browser.mjs dist
+      - name: Upload actual rendered scene
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: art-hunter-studio-render
+          path: ${{ runner.temp }}/art-hunter-studio.png
+          if-no-files-found: warn
+          retention-days: 7
