@@ -19,7 +19,7 @@ const [pages, shell, modules, core, dao, daoPage, locales, styles] = await Promi
 
 test('Home presents task spaces and an optional personal entry',()=>{
   const home=pages.slice(pages.indexOf('export function Home()'),pages.indexOf('export function GroupPage'))
-  assert.equal((home.match(/data-world="/g)||[]).length,a.PRIMARY_AREAS.length)
+  assert.match(home,/PRIMARY_AREAS.map/)
   assert.equal(a.PRIMARY_AREAS.length,4)
   assert.match(home,/to="\/wallet"/)
   assert.match(home,/contextualModules\(modules,'studio'\)/)

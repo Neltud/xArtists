@@ -3,7 +3,7 @@ import {Link,useParams,useSearchParams} from 'react-router-dom'
 import {modules,type Group,type Module} from './modules'
 import {isSoftLaunchVisible,showLabModules} from './softLaunch'
 import { publicStage, PUBLIC_STAGE_ORDER, type PublicStage } from './publicReadiness'
-import {AREAS,MODULE_PLACEMENT,areaFor,areaDefinition,moduleLabel,navigationRank,contextualModules,type AreaId} from './informationArchitecture'
+import {AREAS,PRIMARY_AREAS,MODULE_PLACEMENT,areaFor,areaDefinition,moduleLabel,navigationRank,contextualModules,type AreaId} from './informationArchitecture'
 import {useCopy} from './state'
 import {useI18n} from '../i18n/I18nContext'
 import Icon from './Icon'
@@ -53,10 +53,14 @@ export function Home(){
   </section>
   <section className="xa-first-journeys" aria-labelledby="xa-first-what"><div className="xa-first-heading"><h2 id="xa-first-what" tabIndex={-1}>{c('navHomeChoose')}</h2><Link to="/guide" className="xa-text-link">{c('help')}<Icon name="arrow" size={16}/></Link></div>
    <div className="xa-v3-universes">
-    <Link to="/explore/museum" className="xa-v3-world" data-world="gallery"><span>{c('navArt')}</span><strong>Art World</strong><p>{fr?'Visiter les galeries 3D.':'Visit the 3D galleries.'}</p><Icon name="diagonal" size={24}/></Link>
-    <Link to="/studio" className="xa-v3-world" data-world="studio"><span>{c('navStudio')}</span><strong>Studio</strong><p>{fr?'Préparer et présenter une œuvre.':'Prepare and present an artwork.'}</p><Icon name="diagonal" size={24}/></Link>
-    <Link to="/intelligence/xorus" className="xa-v3-world" data-world="intelligence"><span>{c('navAgents')}</span><strong>xOrus</strong><p>{fr?'Lire les observations de marché.':'Read the market observations.'}</p><Icon name="diagonal" size={24}/></Link>
-    <Link to="/finance" className="xa-v3-world" data-world="ecosystem"><span>{c('navEcosystem')}</span><strong>TRO &amp; DAO</strong><p>{c('navEcosystemDesc')}</p><Icon name="diagonal" size={24}/></Link>
+    {PRIMARY_AREAS.map(area=>{
+     switch(area.id){
+      case 'art':return <Link key={area.id} to="/explore/museum" className="xa-v3-world" data-world="gallery"><span>{c('navArt')}</span><strong>Art World</strong><p>{fr?'Visiter les galeries 3D.':'Visit the 3D galleries.'}</p><Icon name="diagonal" size={24}/></Link>
+      case 'studio':return <Link key={area.id} to="/studio" className="xa-v3-world" data-world="studio"><span>{c('navStudio')}</span><strong>Studio</strong><p>{fr?'Préparer et présenter une œuvre.':'Prepare and present an artwork.'}</p><Icon name="diagonal" size={24}/></Link>
+      case 'intelligence':return <Link key={area.id} to="/intelligence/xorus" className="xa-v3-world" data-world="intelligence"><span>{c('navAgents')}</span><strong>xOrus</strong><p>{fr?'Lire les observations de marché.':'Read the market observations.'}</p><Icon name="diagonal" size={24}/></Link>
+      case 'ecosystem':return <Link key={area.id} to="/finance" className="xa-v3-world" data-world="ecosystem"><span>{c('navEcosystem')}</span><strong>TRO &amp; DAO</strong><p>{c('navEcosystemDesc')}</p><Icon name="diagonal" size={24}/></Link>
+     }
+    })}
    </div>
   </section>
   <details className="xa-home-more"><summary>{c('simpleHomeMore')}</summary><section className="xa-home-workflow" aria-labelledby="xa-home-workflow-title"><div><p className="xa-eyebrow">{c('navStudio')}</p><h2 id="xa-home-workflow-title">{c('welcomeExhibit')}</h2><p>{c('welcomeExhibitDesc')}</p></div><nav aria-label={c('navStudio')}>{contextualModules(modules,'studio').map(m=><Link to={m.path} key={m.id}><Icon name={m.icon} size={20}/><span>{c(moduleLabel(m))}</span><StageBadge stage={publicStage(m.id)}/><Icon name="arrow" size={16}/></Link>)}</nav></section></details>
