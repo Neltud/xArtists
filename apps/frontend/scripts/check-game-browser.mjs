@@ -20,7 +20,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r))
 const origin='http://127.0.0.1:'+server.address().port
 let browser
 try{
- browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
+ browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
  const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
  await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const page=await desktop.newPage(),errors=[]
@@ -31,6 +31,14 @@ try{
   await page.keyboard.down('ArrowUp')
   try{await wait(root,'#near','Guide et terminal')}finally{await page.keyboard.up('ArrowUp')}
  }
+ await page.goto(origin+'/art-hunter/index.html',{waitUntil:'domcontentloaded'})
+ await page.locator('.culture-city-link').click()
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('[data-start-journey="artiste"]').click()
+ await wait(page,'#dispatchStatus','Destination')
+ assert.equal(await page.locator('#journeySelect').inputValue(),'artiste')
+ await wait(page,'#waypoint',buildings.find(b=>b.id==='studio').name)
+ console.log('PASS legacy link opens the guided city route')
  const pilots=['studio','nft-factory','market','dao','wallet']
  for(const id of pilots){
   await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
@@ -87,8 +95,9 @@ try{
  await approach(city,page)
  await city.locator('#screenActivate').click()
  await page.locator('.xa-spatial-service-open').waitFor()
- await page.locator('.xa-spatial-service-bar button').click()
+ await page.keyboard.press('Escape')
  await page.locator('.xa-spatial-service-open').waitFor({state:'hidden'})
+ assert(await page.locator('.xa-spatial-service-link').evaluate(el=>el===document.activeElement))
  await page.goto(origin+'/create/studio/?view=page',{waitUntil:'domcontentloaded'})
  await page.locator('.xa-spatial-place').waitFor()
  assert.equal(await page.locator('.xa-spatial-frame').count(),0)
