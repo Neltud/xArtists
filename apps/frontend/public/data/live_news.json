@@ -1,56 +1,56 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-06T05:56:57.594Z",
+  "updatedAt": "2026-12-06T15:26:12.754Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1796536617230",
-      "timestamp": "05:56",
+      "id": "egld-1796570772374",
+      "timestamp": "15:26",
       "source": "EGLD",
-      "title": "Cotation publique · $1.75 (API MultiversX economics)",
+      "title": "Cotation publique · $1.84 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1796481060000",
-      "timestamp": "14:31",
+      "id": "rss-CoinTelegraph-0-1796566800000",
+      "timestamp": "14:20",
       "source": "CoinTelegraph",
       "title": "Here’s what happened in crypto today",
       "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1796480580000",
+      "id": "rss-CoinTelegraph-1-1796566080000",
+      "timestamp": "14:08",
+      "source": "CoinTelegraph",
+      "title": "Payward wins conditional OCC approval for US national trust bank",
+      "link": "https://cointelegraph.com/news/payward-wins-conditional-occ-approval-for-us-national-trust-bank?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1796565600000",
+      "timestamp": "14:00",
+      "source": "CoinTelegraph",
+      "title": "France’s DeFi liability proposal could leave platforms paying",
+      "link": "https://cointelegraph.com/opinion/frances-defi-liability-proposal-could-leave-platforms-paying?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1796553600000",
+      "timestamp": "10:40",
+      "source": "CoinTelegraph",
+      "title": "Meta has cut 1.5M teen accounts following Australia social media ban: Reuters",
+      "link": "https://cointelegraph.com/news/meta-has-cut-15m-teen-accounts-following-australia-social-media-ban-reuters?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1796542800000",
+      "timestamp": "07:40",
+      "source": "CoinTelegraph",
+      "title": "OpenAI, Anthropic say cryptography has weaknesses but faces no immediate threat",
+      "link": "https://cointelegraph.com/news/openai-anthropic-say-cryptography-has-weaknesses-but-faces-no-immediate-threat?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1796480580000",
       "timestamp": "14:23",
       "source": "CoinTelegraph",
       "title": "Binance announces post-quantum upgrade for blockchain security",
       "link": "https://cointelegraph.com/news/binance-announces-post-quantum-upgrade-for-blockchain-security?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1796466180000",
-      "timestamp": "10:23",
-      "source": "CoinTelegraph",
-      "title": "Bronx man charged with $6M crypto theft in Coinbase impersonation fraud",
-      "link": "https://cointelegraph.com/news/bronx-man-charged-with-6m-crypto-theft-in-coinbase-impersonation-fraud?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796456760000",
-      "timestamp": "07:46",
-      "source": "CoinTelegraph",
-      "title": "Trump Media transfers $25M to cover margin call on Bitcoin-backed loan: Report",
-      "link": "https://cointelegraph.com/news/trump-media-transfers-25m-to-cover-margin-call-on-bitcoin-backed-loan-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796424366000",
-      "timestamp": "22:46",
-      "source": "CoinTelegraph",
-      "title": "Why Metaplanet might sell Bitcoin to buy back its stock",
-      "link": "https://cointelegraph.com/news/why-metaplanet-might-sell-bitcoin-to-buy-back-its-stock?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796420913000",
-      "timestamp": "21:48",
-      "source": "CoinTelegraph",
-      "title": "FinCEN delays MEXC transfer ban by 30 days as exchange seeks resolution",
-      "link": "https://cointelegraph.com/news/fincen-delays-mexc-transfer-ban-30-days-exchange-seeks-resolution?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinDesk-0-1796364343000",
@@ -79,6 +79,41 @@
       "source": "CoinDesk",
       "title": "Bitcoin Core developers promise quantum fix proposals by end of January 2027",
       "link": "https://www.coindesk.com/markets/2026/12/03/bitcoin-core-developers-promise-quantum-fix-proposals-by-end-january-2027"
+    },
+    {
+      "id": "egld-1796536617230",
+      "timestamp": "05:56",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.75 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1796466180000",
+      "timestamp": "10:23",
+      "source": "CoinTelegraph",
+      "title": "Bronx man charged with $6M crypto theft in Coinbase impersonation fraud",
+      "link": "https://cointelegraph.com/news/bronx-man-charged-with-6m-crypto-theft-in-coinbase-impersonation-fraud?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1796456760000",
+      "timestamp": "07:46",
+      "source": "CoinTelegraph",
+      "title": "Trump Media transfers $25M to cover margin call on Bitcoin-backed loan: Report",
+      "link": "https://cointelegraph.com/news/trump-media-transfers-25m-to-cover-margin-call-on-bitcoin-backed-loan-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1796424366000",
+      "timestamp": "22:46",
+      "source": "CoinTelegraph",
+      "title": "Why Metaplanet might sell Bitcoin to buy back its stock",
+      "link": "https://cointelegraph.com/news/why-metaplanet-might-sell-bitcoin-to-buy-back-its-stock?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1796420913000",
+      "timestamp": "21:48",
+      "source": "CoinTelegraph",
+      "title": "FinCEN delays MEXC transfer ban by 30 days as exchange seeks resolution",
+      "link": "https://cointelegraph.com/news/fincen-delays-mexc-transfer-ban-30-days-exchange-seeks-resolution?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "egld-1796514663478",
@@ -163,41 +198,6 @@
       "source": "CoinTelegraph",
       "title": "BlackRock says L2 fee sharing may improve Ether value accrual",
       "link": "https://cointelegraph.com/news/blackrock-l2-fee-sharing-improve-ether-value-accrual?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796387920000",
-      "timestamp": "12:38",
-      "source": "CoinTelegraph",
-      "title": "Gemini eyes switch to Amazon after Cloudflare CEO’s crypto warning",
-      "link": "https://cointelegraph.com/news/gemini-weighs-shift-cloudflare-quantum-security-controversy?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796381661000",
-      "timestamp": "10:54",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin price tags $50K as developers pledge January quantum ‘proposals’",
-      "link": "https://cointelegraph.com/markets/bitcoin-price-developers-pledge-january-quantum-proposals?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796377224000",
-      "timestamp": "09:40",
-      "source": "CoinTelegraph",
-      "title": "Hardware wallet implants may share a source, Mark Karpelès says",
-      "link": "https://cointelegraph.com/news/hardware-wallet-implants-source-mark-karpeles?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "egld-1796356525632",
-      "timestamp": "03:55",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.09 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1796344639000",
-      "timestamp": "00:37",
-      "source": "CoinTelegraph",
-      "title": "Trump signs law making data centers pay their own grid costs",
-      "link": "https://cointelegraph.com/news/trump-signs-law-making-data-centers-pay-their-own-grid-costs?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
