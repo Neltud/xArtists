@@ -51,7 +51,7 @@ test('3D city entrypoint, scene geometry and original arcade are available',()=>
  assert.match(city,/src="\.\/city\.mjs"/);assert.match(city,/href="\.\/arcade\.html"/);assert.match(city,/href="\.\/studio\.html"/);
  const stripped=engine.replace(/^import .*?;\s*/gm,'');
  new Function(stripped);
- const ctx={buildings,districts,bounds,blocked,move,nearest,districtAt:()=>districts[0],...life,...motion,roomFinish,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={buildings,districts,bounds,blocked,move,nearest,districtAt:()=>districts[0],...life,...motion,roomFinish,wallPanel,readWallArt,createCityAudio,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),stripped.split("window.addEventListener")[0]+"\nreturn {scenery,interiorGeometry};")(...Object.values(ctx));
  const geometry=scene.scenery();
  for(const building of buildings){const g=scene.interiorGeometry(life.interiorFor(building),building);assert(g.p.length>0&&g.p.length===g.c.length&&g.p.length%9===0);assert(g.p.every(Number.isFinite)&&g.c.every(v=>Number.isFinite(v)&&v>=0&&v<=1));}
@@ -189,7 +189,7 @@ test('native module routes and secondary pages share city locations, with classi
 import {screenCorners,projectScreen,screenTransform,canUseScreen} from '../public/game/spatial-screen.mjs';
 test('every room has a valid world screen, reachable activation and perspective projection',()=>{
  const engine=read('../public/game/city.mjs').replace(/^import .*?;\s*/gm,'');
- const ctx={buildings,districts,bounds,blocked,move,nearest,districtAt:()=>districts[0],...life,...motion,roomFinish,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={buildings,districts,bounds,blocked,move,nearest,districtAt:()=>districts[0],...life,...motion,roomFinish,wallPanel,readWallArt,createCityAudio,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),engine.split("window.addEventListener")[0]+"\nreturn {camera,perspective};")(...Object.values(ctx));
  for(const b of buildings){
   const r=life.interiorFor(b),corners=screenCorners(r);
@@ -284,4 +284,22 @@ test('actor detail levels and alpha contact shadows yield bounded finite meshes'
  const s=mesh();contactShadow(s,3,4,1.52,2.1,.168,Math.PI/2,.4);assert(s.p.every(Number.isFinite));assert(s.c.every(n=>n>=0&&n<=.4));
  for(let i=1;i<s.p.length;i+=3)assert.equal(s.p[i],.168);
  assert(fragmentSource.includes('shadowPass'));
+});
+
+import {audioMix,createCityAudio} from '../public/game/city-audio.mjs';
+test('all building meshes have bounded explicit surface attributes',()=>{
+ const engine=read('../public/game/city.mjs').replace(/^import .*?;\s*/gm,'');
+ const ctx={buildings,districts,bounds,blocked,move,nearest,districtAt:()=>districts[0],...life,...motion,roomFinish,wallPanel,readWallArt,createCityAudio,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const scene=new Function(...Object.keys(ctx),engine.split("window.addEventListener")[0]+"\nreturn {scenery,interiorGeometry,surfaces};")(...Object.values(ctx));
+ assert.equal(Object.keys(scene.surfaces).length,9);
+ for(const b of buildings){const m=scene.interiorGeometry(life.interiorFor(b),b);assert.equal(m.s.length,m.p.length);assert(m.s.every(v=>Number.isFinite(v)&&v>=0&&v<=1));assert(new Set(m.s.filter((v,i)=>i%3===0)).size>=3)}
+ const m=scene.scenery();assert.equal(m.s.length,m.p.length);assert(m.s.every(v=>Number.isFinite(v)&&v>=0&&v<=1));assert(m.s.some((v,i)=>i%3===2&&v>0));
+ assert(vertexSource.includes('attribute vec3 s'));assert(fragmentSource.includes('surface.x'));assert(fragmentSource.includes('shadowPass'));
+});
+test('audio is opt-in and paused scenes are silent',()=>{
+ const audio=createCityAudio();assert.equal(audio.enabled,false);audio.tick({driving:true,speed:22});audio.disable();audio.dispose();
+ assert.deepEqual(audioMix({paused:true,driving:true,speed:22}),{ambient:0,engine:0,frequency:42});
+ assert.equal(audioMix({inside:true}).engine,0);assert(audioMix({inside:true}).ambient<audioMix({inside:false}).ambient);
+ assert(audioMix({driving:true,speed:22}).frequency>audioMix({driving:true,speed:0}).frequency);
+ assert.equal(audioMix({driving:true,speed:100}).frequency,audioMix({driving:true,speed:22}).frequency);
 });
