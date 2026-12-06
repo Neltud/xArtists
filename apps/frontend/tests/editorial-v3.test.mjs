@@ -5,9 +5,7 @@ const read=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8')
 test('editorial home links to existing working routes without a duplicate wallet CTA',()=>{
  const src=read('experience/Pages.tsx'), home=src.slice(src.indexOf('export function Home'),src.indexOf('const LEGACY_GROUP_AREA'))
  for(const route of ['/explore/museum','/studio','/intelligence/xorus','/finance','/marketplace'])assert.ok(home.includes('to="'+route+'"'))
- assert.ok(home.includes('xa-v3-universes'))
- assert.ok(home.includes('xa-home-feature') || home.includes('/game/'), 'Culture City featured or linked')
- assert.equal((home.match(/className="xa-home-personal"/g)||[]).length,1);assert.ok(home.includes('to="/wallet"'))
+ assert.ok(home.includes('xa-v3-universes'));assert.equal((home.match(/className="xa-home-personal"/g)||[]).length,1);assert.ok(home.includes('to="/wallet"'))
 })
 test('real xOrus components remain connected, simulation remains explicit',()=>{
  const src=read('pages/XorusPage.tsx')
@@ -25,4 +23,20 @@ test('related actions are real registered aliases and universe assignment is pre
  for(const match of s.matchAll(/action\('([^']+)'/g)){const path=match[1];assert.ok(path==='/offres'||routes.includes("'"+path+"'"),path)}
  assert.ok(read('experience/Pages.tsx').includes('data-universe={universe}'))
  assert.doesNotMatch(s,/sendTransaction|fetch\(|localStorage|signTransaction/)
+})
+
+test('Culture City is a primary free alpha entry before the four existing worlds',()=>{
+ const src=read('experience/Pages.tsx'), home=src.slice(src.indexOf('export function Home'),src.indexOf('const LEGACY_GROUP_AREA'))
+ const feature=home.indexOf('className="xa-home-feature"')
+ assert.ok(feature>home.indexOf('className="xa-first-hero'))
+ assert.ok(feature<home.indexOf('className="xa-v3-universes"'))
+ assert.match(home.slice(0,feature),/href="\/game\/">Culture City/)
+ const banner=home.slice(feature,home.indexOf('className="xa-v3-universes"'))
+ assert.match(banner,/href="\/game\/" className="xa-home-feature-card"/)
+ for(const marker of ['05 · PLAY · ALPHA','sans wallet ni paiement','no wallet or payment required','Entrer dans la ville','Enter the city'])assert.ok(banner.includes(marker),marker)
+ assert.equal((home.match(/data-world="/g)||[]).length,4)
+ assert.doesNotMatch(banner,/sendTransaction|signTransaction|connectWallet|checkout/i)
+ const css=read('experience/editorial-v3.css')
+ assert.ok(css.includes('.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card:focus-visible'))
+ assert.doesNotMatch(css,/PLACEHOLDER_CSS/)
 })
