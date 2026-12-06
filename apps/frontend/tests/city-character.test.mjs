@@ -44,3 +44,14 @@ test('route cue is relative to camera and only points along a clear segment',()=
  const route=findRoute({x:0,z:0},b.door)
  assert(route.length>1);assert(navigationCue({x:0,z:0},route,0))
 })
+
+import {nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
+import {districts} from '../public/game/city-map.mjs'
+test('NPC dialogue is local, proximity gated and recommends only real destinations',()=>{
+ const citizens=pedestrians(0)
+ assert.equal(new Set(citizens.map(p=>p.id)).size,15)
+ assert.equal(nearbyCitizen(citizens[0],0).id,citizens[0].id)
+ assert.equal(nearbyCitizen({x:0,z:30},0),null)
+ assert.equal(nearbyCitizen({x:NaN,z:0},0),null)
+ for(const d of districts){const tip=citizenDialogue(d.id);assert(tip.text.length>20);assert(buildings.some(b=>b.id===tip.destination))}
+})
