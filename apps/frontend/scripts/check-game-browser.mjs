@@ -91,6 +91,37 @@ try{
   await wait(page,'#district',b.name)
   await wait(page,'#screenName',b.name)
  }
+ // Walk around the actual Studio furniture and use an observation point.
+ await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#world').click({position:{x:12,y:12}})
+ const walkUntil=async(key,axis,threshold,less)=>{
+  await page.keyboard.down(key)
+  try{await page.waitForFunction(({axis,threshold,less})=>{
+   const map=document.getElementById('map'),ctx=map.getContext('2d'),{width:w,height:h}=map,rgba=ctx.getImageData(0,0,w,h).data
+   let x=0,z=0,count=0
+   for(let i=0;i<rgba.length;i+=4)if(rgba[i]===255&&rgba[i+1]===255&&rgba[i+2]===255&&rgba[i+3]===255){const at=i/4;x+=at%w;z+=Math.floor(at/w);count++}
+   if(!count)return false
+   const scale=Math.min((w-16)/14,(h-12)/18),coord=axis==='x'?(x/count+.5-w/2)/scale:(z/count+.5-h/2)/scale
+   return less?coord<threshold:coord>threshold
+  },{axis,threshold,less},{timeout:20000,polling:100})}finally{await page.keyboard.up(key)}
+  // Let the existing acceleration/deceleration settle before the next direction.
+  await page.waitForTimeout(300)
+ }
+ await walkUntil('ArrowLeft','x',-5.8,true)
+ await walkUntil('ArrowUp','z',-3.6,true)
+ await walkUntil('ArrowRight','x',-2.65,false)
+ await page.keyboard.down('ArrowDown')
+ try{await wait(page,'#near','Chevalet de création')}finally{await page.keyboard.up('ArrowDown')}
+ await page.keyboard.press('e')
+ await page.locator('#inspectionPanel').waitFor({state:'visible'})
+ await wait(page,'#inspectionTitle','Chevalet de création')
+ await page.locator('#inspectionZoomIn').click();await wait(page,'#inspectionZoomStatus','115 %')
+ assert(await page.locator('.controls').evaluate(el=>el.inert))
+ await page.keyboard.press('Escape')
+ await page.locator('#inspectionPanel').waitFor({state:'hidden'})
+ assert(!await page.locator('.controls').evaluate(el=>el.inert))
+ console.log('PASS object proximity, inspection lens and return to existing scene')
  // Save, reload and erase an actual local mural using only in-game controls.
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
