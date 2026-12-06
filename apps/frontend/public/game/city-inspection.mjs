@@ -1,0 +1,64 @@
+// Local museum-style inspection and marker projection. No changes to player position,
+// wallet, ownership or service permissions.
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+export function inspectionSubject(room,station){
+ if(!room||!station||typeof station.id!=='string')return null
+ const match=/^([a-z0-9-]+):([0-2])$/.exec(station.id)
+ if(!match||match[1]!==room.id)return null
+ const object=room.objects[Number(match[2])]
+ if(!object||![object.x,object.z,object.w,object.h,object.d].every(Number.isFinite))return null
+ return {id:station.id,label:station.label,kind:object.kind,center:[object.x,Math.max(.5,object.h*.72),object.z],size:Math.max(object.w,object.h,object.d)}
+}
+const descriptions=Object.freeze({
+ archive:'Consulte les documents et leurs références. Une archive de jeu ne constitue pas une preuve de provenance.',
+ rack:'Observe la structure du système. Les voyants sont décoratifs et ne représentent pas des données réseau.',
+ vault:'Ce coffre est symbolique. Aucun actif, secret ou fonds ne se trouve dans ce décor.',
+ screen:'Cet écran illustre le lieu. Le terminal vert ouvre le service réel.',
+ panel:'Ce panneau présente un repère pédagogique lié au module.',
+ display:'Observe la présentation de l’objet et les informations qui l’accompagnent.',
+ easel:'Examine le support de création. Le Studio réel est accessible au terminal.',
+ globe:'Cette maquette représente un espace conceptuel, pas des données géographiques en temps réel.',
+ sculpture:'Sculpture procédurale originale du décor. Elle n’est pas une œuvre NFT mise en vente.',
+ model:'Cette maquette illustre une forme ou une architecture. Elle n’est pas un modèle certifié.',
+ scanner:'Ce dispositif est symbolique. Il ne collecte ni image ni donnée personnelle.',
+ press:'Cette presse représente la fabrication éditoriale. Elle ne publie aucun contenu.',
+ bench:'Un espace de rencontre et d’observation du lieu.',
+ lounge:'Un espace d’accueil et de discussion du quartier.',
+ vitrine:'La vitrine contient un objet procédural. Les collections réelles sont dans le service du lieu.',
+ console:'Cette console est un repère de visite, pas une commande opérationnelle.',
+ desk:'Ce bureau représente un point d’information. Aucun traitement réel ne se déclenche ici.',
+ stall:'Ce stand est un décor. Les offres réelles doivent être consultées dans le module.',
+ podium:'Cette tribune représente un espace de présentation ou de débat.'
+})
+export const inspectionDescription=kind=>descriptions[kind]||'Repère de visite original. Le service réel reste accessible depuis le terminal vert.'
+export function inspectionPose(player,subject,zoom=1,aspect=1.6){
+ if(!player||!subject||![player.x,player.z,...subject.center,subject.size].every(Number.isFinite))return null
+ const eye=[player.x,1.58,player.z],center=subject.center.slice()
+ const distance=Math.hypot(...center.map((v,i)=>v-eye[i]))
+ if(distance<.1)return null
+ const fit=Math.atan2(subject.size*.74,Math.max(.25,distance))*2
+ const factor=clamp(Number.isFinite(zoom)?zoom:1,.7,1.6)
+ const fov=clamp(fit/Math.min(1,Math.max(.55,aspect))/factor,Math.PI/7,Math.PI*.53)
+ return {eye,center,fov}
+}
+export function projectMarker(point,view,projection,width,height){
+ if(!Array.isArray(point)||point.length!==3||!point.every(Number.isFinite)||!(width>0&&height>0))return null
+ const mul=(m,v)=>[0,1,2,3].map(i=>m[i]*v[0]+m[i+4]*v[1]+m[i+8]*v[2]+m[i+12]*v[3])
+ const q=mul(projection,mul(view,[...point,1]))
+ if(!q.every(Number.isFinite)||q[3]<=.01)return null
+ const [x,y,z]=q.map(v=>v/q[3])
+ if(Math.abs(x)>1||Math.abs(y)>1||Math.abs(z)>1)return null
+ return {x:(x*.5+.5)*width,y:(.5-y*.5)*height,depth:q[3]}
+}
+// Deterministic screen-space decluttering: active markers take precedence.
+export function layoutMarkers(markers,width,height){
+ const placed=[]
+ for(const m of [...markers].sort((a,b)=>Number(b.active)-Number(a.active)||a.depth-b.depth)){
+  const w=Math.min(width-12,Math.max(1,m.width)),h=m.height
+  if(w<=0||h<=0||height<h+12)continue
+  const x=clamp(m.x-w/2,6,width-w-6),y=clamp(m.y-h-8,6,height-h-6)
+  if(placed.some(p=>x<p.x+p.width+4&&x+w+4>p.x&&y<p.y+p.height+4&&y+h+4>p.y))continue
+  placed.push({...m,x,y,width:w,height:h})
+ }
+ return placed
+}
