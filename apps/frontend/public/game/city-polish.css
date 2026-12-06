@@ -50,3 +50,19 @@
 @media(prefers-reduced-motion:reduce){
   .play-more,.play-help,.pad button{transition:none}
 }
+
+/* Preserve the engine's .controls inert contract without inheriting its old layout. */
+.controls.play-dock{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;justify-content:stretch;gap:8px;min-width:0}
+.play-more>summary,.play-help>summary{min-height:44px}
+.play-more>summary:focus-visible,.play-help>summary:focus-visible{outline:2px solid #e1ff9d;outline-offset:-3px}
+.play-core button{min-width:0;overflow-wrap:anywhere}
+@media(max-width:850px){
+ .play-primary{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
+ .play-primary .pad{grid-template-columns:repeat(3,44px);gap:4px;align-self:center}
+ .play-primary .pad button{min-width:44px;min-height:44px}
+ .play-core{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:none}
+ .play-core button{padding:7px 4px;font-size:12px;line-height:1.25}
+ .bar #enter.primary{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .bar #near{min-width:0}
+}
+@media(max-width:350px){.play-core{grid-template-columns:minmax(0,1fr)}}
