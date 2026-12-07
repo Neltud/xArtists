@@ -1,56 +1,56 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-06T23:56:53.916Z",
+  "updatedAt": "2026-12-07T07:07:33.134Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1796601413606",
-      "timestamp": "23:56",
+      "id": "egld-1796627252650",
+      "timestamp": "07:07",
       "source": "EGLD",
-      "title": "Cotation publique · $1.83 (API MultiversX economics)",
+      "title": "Cotation publique · $1.87 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1796599098000",
+      "id": "rss-CoinTelegraph-0-1796623211000",
+      "timestamp": "06:00",
+      "source": "CoinTelegraph",
+      "title": "BN254 explained: What Ethereum’s warning means for crypto",
+      "link": "https://cointelegraph.com/news/bn254-explained-what-ethereums-warning-means-for-crypto?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1796605020000",
+      "timestamp": "00:57",
+      "source": "CoinTelegraph",
+      "title": "NSA mulls restrictions on AI-powered cryptography research: Reuters",
+      "link": "https://cointelegraph.com/news/nsa-mulls-restrictions-on-ai-powered-cryptography-research-reuters?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1796600971000",
+      "timestamp": "23:49",
+      "source": "CoinTelegraph",
+      "title": "Cryptography behind Tornado Cash can ‘no longer be trusted,’ EF says",
+      "link": "https://cointelegraph.com/news/cryptography-behind-tornado-cash-can-no-longer-be-trusted-ef-says?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1796599098000",
       "timestamp": "23:18",
       "source": "CoinTelegraph",
       "title": "Crypto fights back! Did AI find a secret NSA backdoor? Hodler’s Digest",
       "link": "https://cointelegraph.com/magazine/crypto-fights-back-did-ai-find-a-secret-nsa-backdoor-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1796566800000",
+      "id": "rss-CoinTelegraph-4-1796566800000",
       "timestamp": "14:20",
       "source": "CoinTelegraph",
       "title": "Here’s what happened in crypto today",
       "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1796566080000",
+      "id": "rss-CoinTelegraph-5-1796566080000",
       "timestamp": "14:08",
       "source": "CoinTelegraph",
       "title": "Payward wins conditional OCC approval for US national trust bank",
       "link": "https://cointelegraph.com/news/payward-wins-conditional-occ-approval-for-us-national-trust-bank?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796565600000",
-      "timestamp": "14:00",
-      "source": "CoinTelegraph",
-      "title": "France’s DeFi liability proposal could leave platforms paying",
-      "link": "https://cointelegraph.com/opinion/frances-defi-liability-proposal-could-leave-platforms-paying?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796553600000",
-      "timestamp": "10:40",
-      "source": "CoinTelegraph",
-      "title": "Meta has cut 1.5M teen accounts following Australia social media ban: Reuters",
-      "link": "https://cointelegraph.com/news/meta-has-cut-15m-teen-accounts-following-australia-social-media-ban-reuters?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796542800000",
-      "timestamp": "07:40",
-      "source": "CoinTelegraph",
-      "title": "OpenAI, Anthropic say cryptography has weaknesses but faces no immediate threat",
-      "link": "https://cointelegraph.com/news/openai-anthropic-say-cryptography-has-weaknesses-but-faces-no-immediate-threat?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinDesk-0-1796364343000",
@@ -79,6 +79,34 @@
       "source": "CoinDesk",
       "title": "Bitcoin Core developers promise quantum fix proposals by end of January 2027",
       "link": "https://www.coindesk.com/markets/2026/12/03/bitcoin-core-developers-promise-quantum-fix-proposals-by-end-january-2027"
+    },
+    {
+      "id": "egld-1796601413606",
+      "timestamp": "23:56",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.83 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1796565600000",
+      "timestamp": "14:00",
+      "source": "CoinTelegraph",
+      "title": "France’s DeFi liability proposal could leave platforms paying",
+      "link": "https://cointelegraph.com/opinion/frances-defi-liability-proposal-could-leave-platforms-paying?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1796553600000",
+      "timestamp": "10:40",
+      "source": "CoinTelegraph",
+      "title": "Meta has cut 1.5M teen accounts following Australia social media ban: Reuters",
+      "link": "https://cointelegraph.com/news/meta-has-cut-15m-teen-accounts-following-australia-social-media-ban-reuters?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1796542800000",
+      "timestamp": "07:40",
+      "source": "CoinTelegraph",
+      "title": "OpenAI, Anthropic say cryptography has weaknesses but faces no immediate threat",
+      "link": "https://cointelegraph.com/news/openai-anthropic-say-cryptography-has-weaknesses-but-faces-no-immediate-threat?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "egld-1796570772374",
@@ -170,34 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin exchange inflows reach highest level since FTX collapse",
       "link": "https://cointelegraph.com/news/bitcoin-exchange-inflows-hit-four-year-high-investor-losses?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "egld-1796422794251",
-      "timestamp": "22:19",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.93 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796413930000",
-      "timestamp": "19:52",
-      "source": "CoinTelegraph",
-      "title": "Token Terminal to acquire Artemis’ crypto data business",
-      "link": "https://cointelegraph.com/news/token-terminal-acquire-artemis-crypto-data-business?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796406529000",
-      "timestamp": "17:48",
-      "source": "CoinTelegraph",
-      "title": "CFTC sets out public-interest test for prediction markets",
-      "link": "https://cointelegraph.com/news/cftc-public-interest-test-prediction-markets-rules?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "egld-1796394115406",
-      "timestamp": "14:21",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.05 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
     }
   ]
 }
