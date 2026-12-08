@@ -19,17 +19,23 @@ Daily **paper-only** signal generator for xArtists / xOrus.
 
 ## Run
 
-```bash
-python3 services/signals-worker/generate_daily_signal.py
-```
-
-Optional LLM polish (narrative only):
+Generate a public documentary edition from a reviewed JSON array of source records:
 
 ```bash
-export XORUS_LLM_BRIEFS=1
-export XAI_API_KEY=...      # optional Grok polish
-export OPENAI_API_KEY=...   # optional ChatGPT polish
-python3 services/signals-worker/generate_daily_signal.py
+python3 services/signals-worker/generate_daily_signal.py --documentary reviewed-sources.json
+python3 services/signals-worker/verify_pages_signals.py apps/frontend/public
 ```
 
-Cron: `.github/workflows/daily-signals.yml` at 08:00 UTC.
+Records must include source ID, publication and collection dates, reuse license,
+independence group, original URL and documented observation. Commit both file pairs
+together for review. The normal Pages publication workflow verifies the pair before deployment.
+
+Run a local paper-only analysis without modifying either public mirror:
+
+```bash
+python3 services/signals-worker/generate_daily_signal.py --paper-output-dir "$(mktemp -d)"
+```
+
+The scheduled workflow at 08:00 UTC runs paper analysis in a temporary directory.
+It cannot push to the repository or update the public edition. The public edition
+stays at the last reviewed documentary issue until a new one is published.

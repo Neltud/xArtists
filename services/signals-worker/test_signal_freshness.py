@@ -37,7 +37,8 @@ class SignalFreshnessTest(unittest.TestCase):
         self.assertFalse(dual["executable"])
 
     def test_pages_artifact_rejects_bad_digest_and_open_candle(self):
-        signal, dual = worker.build_signal([])
+        row = dict.fromkeys(worker.DOCUMENTARY_FIELDS, "test")
+        signal, dual = worker.build_signal([row])
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "data" / "signals"
             root.mkdir(parents=True)
@@ -56,3 +57,31 @@ class SignalFreshnessTest(unittest.TestCase):
             sf.write_text(json.dumps({**signal, "report_sha256": digest}))
             with self.assertRaisesRegex(ValueError, "still open"):
                 verify(Path(tmp))
+
+    def test_pages_artifact_rejects_empty_or_incomplete_source_records(self):
+        row = dict.fromkeys(worker.DOCUMENTARY_FIELDS, "test")
+        for observations in ([], [{**row, "reuse_license": "  "}], [{"observation": "no source"}]):
+            with self.subTest(observations=observations), tempfile.TemporaryDirectory() as tmp:
+                signal, dual = worker.build_signal(observations)
+                root = Path(tmp) / "data" / "signals"
+                root.mkdir(parents=True)
+                (root / "daily_signal.json").write_text(json.dumps(signal))
+                (root / "daily_dual_reports.json").write_text(json.dumps(dual))
+                with self.assertRaisesRegex(ValueError, "require documentary observations with provenance"):
+                    verify(Path(tmp))
+
+    def test_paper_cli_cannot_replace_the_public_pair(self):
+        with tempfile.TemporaryDirectory() as repo, tempfile.TemporaryDirectory() as paper:
+            refs = [Path(repo) / name for name in ("daily_signal.json", "daily_dual_reports.json")]
+            for ref in refs:
+                ref.write_bytes(b"last documentary edition")
+            with patch.object(worker, "ROOT", Path(repo)), patch.object(worker, "OUTS", refs[:1]), patch.object(worker, "REPORT_OUTS", refs[1:]), patch.object(worker, "build_signal", return_value=({"paper": True}, {"paper": True})) as generate:
+                for args in ([], ["--paper-output-dir", repo]):
+                    with self.assertRaises(SystemExit) as error:
+                        worker.main(args)
+                    self.assertEqual(error.exception.code, 2)
+                generate.assert_not_called()
+                self.assertEqual(worker.main(["--paper-output-dir", paper]), 0)
+                generate.assert_called_once_with()
+            self.assertEqual([x.read_bytes() for x in refs], [b"last documentary edition"] * 2)
+            self.assertEqual({x.name for x in Path(paper).iterdir()}, {"paper_signal.json", "paper_dual_reports.json"})

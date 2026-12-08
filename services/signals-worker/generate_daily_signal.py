@@ -462,19 +462,38 @@ def build_signal(observations: list[dict[str, Any]] | None = None) -> tuple[dict
     return signal, dual
 
 
-def main() -> int:
+DOCUMENTARY_FIELDS = ("source_id", "published_at", "collected_at", "reuse_license", "independence_group", "url", "observation")
+
+
+def has_documentary_provenance(records: object) -> bool:
+    return isinstance(records, list) and bool(records) and all(
+        isinstance(row, dict)
+        and all(isinstance(row.get(key), str) and row[key].strip() for key in DOCUMENTARY_FIELDS)
+        for row in records
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--documentary", type=Path, help="Local, rights-verified source records; skips the market feeds and LLMs")
-    args = parser.parse_args()
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--documentary", type=Path, help="Local, rights-verified source records; skips the market feeds and LLMs")
+    mode.add_argument("--paper-output-dir", type=Path, help="New market-only files outside the repository")
+    args = parser.parse_args(argv)
     observations = None
     if args.documentary:
         observations = json.loads(args.documentary.read_text(encoding="utf-8"))
-        fields = ("source_id", "published_at", "collected_at", "reuse_license", "independence_group", "url", "observation")
-        if not isinstance(observations, list) or not observations or any(
-            not isinstance(row, dict) or any(not isinstance(row.get(key), str) or not row[key].strip() for key in fields)
-            for row in observations
-        ):
+        if not has_documentary_provenance(observations):
             parser.error("--documentary requires nonempty source records with publication, collection, reuse and independence metadata")
+    else:
+        output = args.paper_output_dir.resolve()
+        if output.is_relative_to(ROOT):
+            parser.error("--paper-output-dir must be outside the repository")
+        signal, dual = build_signal()
+        output.mkdir(parents=True, exist_ok=True)
+        for name, payload in (("paper_signal.json", signal), ("paper_dual_reports.json", dual)):
+            with (output / name).open("x", encoding="utf-8") as file:
+                file.write(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+        return 0
     signal, dual = build_signal(observations)
     signal_text = json.dumps(signal, indent=2, ensure_ascii=False) + "\n"
     dual_text = json.dumps(dual, indent=2, ensure_ascii=False) + "\n"
