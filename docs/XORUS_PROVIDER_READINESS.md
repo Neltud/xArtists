@@ -10,3 +10,9 @@ Run from repo root: `python -m xorus.provider_readiness`. Tests: `python -m unit
 - Fomo: no integration without explicit provider authorization; see https://production.fomo.family/terms.
 
 All outputs remain ABSTAIN, executable=false, live_trading=false, funding_enabled=false. Do not expose keys in frontend or commit them. No wallet address is presumed to belong to the owner. This is a standalone CLI, not a deployed dashboard, and does not change canonical production entry or existing payment routes.
+
+## Cross-venue and research council
+
+- `python -m xorus.market_evidence`: Binance and Bybit public books, open interest, settled funding; timestamps validated, cross-venue comparison only within five seconds. License unknown means no commercial admission.
+- `python -m xorus.research_council`: local veto plus optional Grok and OpenAI methodology reviews. Disabled by default. To opt in on a private server, set XORUS_EXTERNAL_REVIEW=1 and provider-specific API key/model variables. Calls may cost money; no wallet data or raw market data is sent. No trading tools. Models may fail and cannot remove vetoes. No external inference has been verified.
+- Dedicated CI uses mock inputs, no network keys. No continuous scheduler or frontend has been deployed.
