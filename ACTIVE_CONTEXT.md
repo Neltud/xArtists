@@ -1,5 +1,17 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Sonde — 8 décembre 2026 (~05:35 UTC)
+
+- Lecture publique. Pages **0.141.0** sert `5dd001a1` (143 routes, `lia_live_trading=false`, construit `2026-12-06T22:02:49Z`). Culture City servi : **ALPHA 14**, joystick présent, 45 bâtiments. Le HTML public du jeu ne contient pas de GLB.
+- API Render HTTP **200**, SHA `43e780ae` (tip data du matin, y compris les commits `[skip ci]`). `api.xartists.art` **non résolu**.
+- Flags lus : checkout PayBox off (mode prod, configuré), Stripe live off, MoonPay off, enchères off, mint live off, dry-run on, upload Studio off, pont $TRO off, `lia_live_trading=0`, Artprice records off.
+- Code de cette tranche, **pas un GO** : normaliseur Coinbase public ([#707](https://github.com/Neltud/xArtists/issues/707) phase 1). `GET /v1/xorus/coinbase-public` reste fermé (`quotes=[]`, aucun appel réseau). EGLD-USD n'est qu'un imprimé spot USD, jamais un règlement MultiversX. Onramp et paiements non branchés.
+- Bloquants humains inchangés : [#428](https://github.com/Neltud/xArtists/issues/428), [#341](https://github.com/Neltud/xArtists/issues/341). [#506](https://github.com/Neltud/xArtists/issues/506) si le smoke xPortal n'est pas déjà collé. Ne pas activer le widget Guest Checkout.
+- Veille : produits publics Coinbase (ticker, book, bougies) répondent sans clé ; stats MultiversX HTTP 200, 3 shards, epoch 2317, `refreshRate` 600 (cache de stats, pas un temps de bloc). Aucun signer changé.
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-08.md`](docs/ops/PROBE_PUBLIC_2026-12-08.md).
+
 ## Sonde et Alpha 11 — 6 décembre 2026 (~05:34 UTC)
 
 - Lecture publique. Pages **0.141.0** sert `93da9ac9` (143 routes, `lia_live_trading=false`, construit `2026-12-04T13:48:04Z`). Culture City visible : **ALPHA 04**.
