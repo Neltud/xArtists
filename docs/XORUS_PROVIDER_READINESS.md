@@ -39,3 +39,16 @@ python -m xorus.research_store --db "$HOME/.local/state/xorus/research.sqlite"
 Single-shot collector; use a private persistent volume, not Git or the public web root. The SQLite database retains only whitelisted source metadata, first collection timestamp, provenance group and unverified rights status. Repeated publication timestamps deduplicate; writes are atomic and ordinary update/delete statements are blocked. This is not a tamper-proof archive against privileged DB access. No raw prices or unlicensed signal values stored. Does not replace deploy/neon/xorus-hub/shared/paper-ledger.mjs or its wallet-independent risk policy. No scheduler is installed and no persistent volume has been provisioned. Continuous operation needs a verified data-use policy, storage retention limits and owner-approved infrastructure.
 
 CI note: on V0.5 SHA 7c7e22a46de1a183c2e4774a5341c1a71360ace3 eight workflows passed; Render shared-image role integration failed at the stamped frontend build-info endpoint (HTTP 404). API health and financial lock checks had passed. Root cause not yet proven; no production deployment authorized.
+
+## Local quantitative terminal (V0.7)
+
+Generate the research report privately (ensure appropriate data-use rights):
+
+```bash
+umask 077
+python -m xorus.funding_backtest --end-ms 1796750999999 > "$HOME/.local/state/xorus/backtest.json"
+```
+
+Open the existing xOrus page, choose Simulation and import this JSON into the BTC quantitative report panel. It is parsed locally in memory, not sent to any API or localStorage. The 5 MB bound, paper-only flags, expected time window, result fields and journal P&L reconciliation are checked. The display is an unverified imported report, not a signed attestation or financial recommendation. No automatic transfer to the manual paper ledger. The public analysis view is unchanged.
+
+Render fix candidate: the build script now chains Vite and the city GLB exporter, so passing --base via npm run build appends it to the last command. Docker calls Vite with its explicit /xArtists/ base before exporting GLBs, then verifies release base and asset manifest. Existing stamped and unstamped integration checks remain intact. CI must confirm the fix; no deployment performed.
