@@ -16,3 +16,13 @@ All outputs remain ABSTAIN, executable=false, live_trading=false, funding_enable
 - `python -m xorus.market_evidence`: Binance and Bybit public books, open interest, settled funding; timestamps validated, cross-venue comparison only within five seconds. License unknown means no commercial admission.
 - `python -m xorus.research_council`: local veto plus optional Grok and OpenAI methodology reviews. Disabled by default. To opt in on a private server, set XORUS_EXTERNAL_REVIEW=1 and provider-specific API key/model variables. Calls may cost money; no wallet data or raw market data is sent. No trading tools. Models may fail and cannot remove vetoes. No external inference has been verified.
 - Dedicated CI uses mock inputs, no network keys. No continuous scheduler or frontend has been deployed.
+
+## Funding-aware reproducible backtest (V0.5)
+
+```bash
+python -m xorus.funding_backtest --end-ms 1796750999999
+```
+
+Six thousand closed 15m candles, strict 8-hour funding completeness, timestamp tolerance 1 second, no new positions on settlement bars, funding based on historical mark price. Stop-first on ambiguous OHLC bars; next-bar execution; 0.05% commission and 0.02% slippage per leg; exposure capped at account equity, assumed risk budget 0.5%. Independent 70/30 chronological runs, reset capital $121; stress doubles costs. Drawdown measured at bar closes only. No order placement or live wallet dependency. Funding sequence approximation near a bar boundary, not a tick-level replay. Research parameters not validated. Licenses unverified, no commercial admission.
+
+Connector-side experiment, 2026-10-07 through 2026-12-08: 6000 bars, 188 funding settlements, maximum observed offset 7ms. Test results: breakout -0.5675%, fade -4.8453%, momentum -5.8825%; all training results negative. The experiment ran separately in JavaScript, the Python implementation has not yet been validated against the raw data. No claim of production profitability. Historical data not committed.
