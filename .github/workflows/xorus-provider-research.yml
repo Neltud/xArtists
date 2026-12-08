@@ -4,6 +4,8 @@ on:
     paths:
       - 'xorus/provider_readiness.py'
       - 'xorus/market_evidence.py'
+      - 'xorus/research_store.py'
+      - 'tests/test_xorus_research_store.py'
       - 'xorus/funding_backtest.py'
       - 'tests/test_xorus_funding_backtest.py'
       - 'xorus/research_council.py'
@@ -25,3 +27,4 @@ jobs:
       - run: python -m unittest discover -s tests -p test_xorus_market_evidence.py -v
       - run: python -m unittest discover -s tests -p test_xorus_research_council.py -v
       - run: python -m unittest discover -s tests -p test_xorus_funding_backtest.py -v
+      - run: python -m unittest discover -s tests -p test_xorus_research_store.py -v
