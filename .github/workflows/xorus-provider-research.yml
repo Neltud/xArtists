@@ -4,6 +4,8 @@ on:
     paths:
       - 'xorus/provider_readiness.py'
       - 'xorus/market_evidence.py'
+      - 'xorus/research_council.py'
+      - 'tests/test_xorus_research_council.py'
       - 'tests/test_xorus_provider_readiness.py'
       - 'tests/test_xorus_market_evidence.py'
       - '.github/workflows/xorus-provider-research.yml'
@@ -19,3 +21,4 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_xorus_provider_readiness.py -v
       - run: python -m unittest discover -s tests -p test_xorus_market_evidence.py -v
+      - run: python -m unittest discover -s tests -p test_xorus_research_council.py -v
