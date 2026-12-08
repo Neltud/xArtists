@@ -306,7 +306,7 @@ function frame(now){
   refreshRoute();if(elapsed-lastSave>3){lastSave=elapsed;saveCheckpoint()}
  }
  if(!document.hidden&&!moduleHost.active&&!parentPaused){
-  if(!paused&&clock.dt>0){meanMs=meanMs*.95+clock.dt*1000*.05;qualityElapsed+=clock.dt;if(qualityElapsed>=2){qualityElapsed=0;renderScale=nextScale(renderScale,meanMs,qualityMode);$('qualityStatus').textContent=Math.round(1000/meanMs)+' i/s · '+Math.round(renderScale*100)+' % · mesure locale'}}
+  if(!paused&&clock.frameMs>0){meanMs=meanMs*.95+clock.frameMs*.05;qualityElapsed+=clock.frameMs/1000;if(qualityElapsed>=2){qualityElapsed=0;renderScale=nextScale(renderScale,meanMs,qualityMode);$('qualityStatus').textContent=Math.round(1000/meanMs)+' i/s · '+Math.round(renderScale*100)+' % · mesure locale'}}
   render();if(now-hudAt>=100){hudAt=now;minimap();updateHud()}
  }requestAnimationFrame(frame)
 }
