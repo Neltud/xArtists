@@ -26,3 +26,16 @@ python -m xorus.funding_backtest --end-ms 1796750999999
 Six thousand closed 15m candles, strict 8-hour funding completeness, timestamp tolerance 1 second, no new positions on settlement bars, funding based on historical mark price. Stop-first on ambiguous OHLC bars; next-bar execution; 0.05% commission and 0.02% slippage per leg; exposure capped at account equity, assumed risk budget 0.5%. Independent 70/30 chronological runs, reset capital $121; stress doubles costs. Drawdown measured at bar closes only. No order placement or live wallet dependency. Funding sequence approximation near a bar boundary, not a tick-level replay. Research parameters not validated. Licenses unverified, no commercial admission.
 
 Connector-side experiment, 2026-10-07 through 2026-12-08: 6000 bars, 188 funding settlements, maximum observed offset 7ms. Test results: breakout -0.5675%, fade -4.8453%, momentum -5.8825%; all training results negative. The experiment ran separately in JavaScript, the Python implementation has not yet been validated against the raw data. No claim of production profitability. Historical data not committed.
+
+## Private research provenance (V0.6)
+
+```bash
+install -d -m 700 "$HOME/.local/state/xorus"
+umask 077
+python -m xorus.research_store --db "$HOME/.local/state/xorus/research.sqlite" --collect
+python -m xorus.research_store --db "$HOME/.local/state/xorus/research.sqlite"
+```
+
+Single-shot collector; use a private persistent volume, not Git or the public web root. The SQLite database retains only whitelisted source metadata, first collection timestamp, provenance group and unverified rights status. Repeated publication timestamps deduplicate; writes are atomic and ordinary update/delete statements are blocked. This is not a tamper-proof archive against privileged DB access. No raw prices or unlicensed signal values stored. Does not replace deploy/neon/xorus-hub/shared/paper-ledger.mjs or its wallet-independent risk policy. No scheduler is installed and no persistent volume has been provisioned. Continuous operation needs a verified data-use policy, storage retention limits and owner-approved infrastructure.
+
+CI note: on V0.5 SHA 7c7e22a46de1a183c2e4774a5341c1a71360ace3 eight workflows passed; Render shared-image role integration failed at the stamped frontend build-info endpoint (HTTP 404). API health and financial lock checks had passed. Root cause not yet proven; no production deployment authorized.
