@@ -1,75 +1,82 @@
-import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phraseRuntime'
-/** Daily patronage signal — read-only, no auto trade. */
 import { useEffect, useState } from 'react'
+import { useI18n } from '../i18n/I18nContext'
+
+type DocumentaryObservation = {
+  source_id: string
+  published_at: string
+  collected_at: string
+  reuse_license: string
+  reuse_policy_url?: string
+  independence_group: string
+  observation: string
+  dataset?: string
+  url: string
+  data_url?: string
+}
 
 type DailySignal = {
   date?: string
   headline?: string
   summary?: string
-  regime?: string
-  confidence?: number
-  disclaimer?: string
-  patronage?: { rebalance_hint?: string }
+  documentary_observations?: DocumentaryObservation[]
 }
 
 const LOCAL = `${import.meta.env.BASE_URL || '/'}data/signals/daily_signal.json`
 
-function apiBase() {
-  return ((import.meta.env.VITE_ACCESS_API_BASE as string) || '').replace(/\/$/, '')
+function httpsLink(value?: string) {
+  try {
+    const url = new URL(value ?? '')
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : undefined
+  } catch {
+    return undefined
+  }
 }
 
-export default function DailySignalWidget({ compact }: { compact?: boolean }) {
+export default function DailySignalWidget() {
+  const { lang } = useI18n()
+  const fr = lang === 'fr'
   const [sig, setSig] = useState<DailySignal | null>(null)
+  const [unavailable, setUnavailable] = useState(false)
 
   useEffect(() => {
-    let c = false
-    ;(async () => {
-      const base = apiBase()
-      try {
-        if (base) {
-          const r = await fetch(`${base}/v1/signals/daily`, { cache: 'no-store' })
-          if (r.ok) {
-            const j = await r.json()
-            if (!c && j.signal) {
-              setSig(j.signal)
-              return
-            }
-          }
-        }
-        const r2 = await fetch(LOCAL, { cache: 'no-store' })
-        if (r2.ok && !c) setSig(await r2.json())
-      } catch {
-        /* */
-      }
-    })()
-    return () => {
-      c = true
-    }
+    const abort = new AbortController()
+    fetch(LOCAL, { cache: 'no-store', signal: abort.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error('Public edition unavailable')
+        const edition = await response.json() as DailySignal
+        if (!abort.signal.aborted) setSig(edition)
+      })
+      .catch(() => { if (!abort.signal.aborted) setUnavailable(true) })
+    return () => abort.abort()
   }, [])
 
-  if (!sig) return null
-
+  const sources = sig?.documentary_observations ?? []
   return (
-    <div
-      className={`rounded-2xl border border-white/10 bg-black/50 backdrop-blur-md text-left ${
-        compact ? 'p-3' : 'p-4'
-      }`}
-    >
-      <p className="text-[9px] uppercase tracking-[0.2em] text-zinc-500">{xaRender("Signal du jour")}</p>
-      <p className="mt-1 text-[13px] font-medium text-amber-50/95">{xaRender(sig.headline)}</p>
-      {xaRender(!compact && sig.summary ? (
-        <p className="mt-2 text-[11px] leading-relaxed text-zinc-400">{xaRender(sig.summary)}</p>
-      ) : null)}
-      <div className="mt-2 flex flex-wrap gap-2 text-[10px] text-zinc-500">
-        {xaRender(sig.regime ? <span className="rounded-full border border-white/10 px-2 py-0.5">{xaRender(sig.regime)}</span> : null)}
-        {xaRender(sig.patronage?.rebalance_hint ? (
-          <span className="rounded-full border border-white/10 px-2 py-0.5">
-            {xaRender(sig.patronage.rebalance_hint)}
-          </span>
-        ) : null)}
-        {xaRender(sig.date ? <span>{xaRender(sig.date)}</span> : null)}
-      </div>
-      <p className="mt-2 text-[9px] text-zinc-600">{xaRender(sig.disclaimer || 'Pas un conseil financier.')}</p>
-    </div>
+    <section className="rounded-2xl border border-white/10 bg-black/50 p-4 text-left" aria-labelledby="xorus-edition-title">
+      <h2 id="xorus-edition-title" className="text-lg font-semibold">{fr ? 'Édition publique xOrus' : 'Public xOrus edition'}</h2>
+      {!sig ? <p role="status">{unavailable ? (fr ? 'Édition indisponible.' : 'Edition unavailable.') : (fr ? 'Chargement…' : 'Loading…')}</p> : <>
+        {sig.date && <time className="text-sm text-zinc-400" dateTime={sig.date}>{sig.date}</time>}
+        {sources.length ? <ul className="mt-3 space-y-3">
+          {sources.map((source, index) => {
+            const bulletin = httpsLink(source.url)
+            const raw = httpsLink(source.data_url)
+            const license = httpsLink(source.reuse_policy_url)
+            return <li className="rounded-xl border border-white/10 p-3" key={`${source.source_id}-${source.dataset ?? index}`}>
+              <p>{source.observation}</p>
+              <p className="mt-2 break-words text-sm text-zinc-300">
+                {source.independence_group} · {source.source_id}{source.dataset && ` · ${source.dataset}`}
+                {' · '}{fr ? 'Publié le' : 'Published'} <time dateTime={source.published_at}>{source.published_at}</time>
+                {' · '}{fr ? 'Collecté le' : 'Collected'} <time dateTime={source.collected_at}>{source.collected_at}</time>
+              </p>
+              <div className="mt-1 flex flex-wrap gap-x-4 text-sm">
+                {bulletin && <a className="inline-flex min-h-[44px] items-center underline" href={bulletin} target="_blank" rel="noopener noreferrer">{fr ? 'Bulletin officiel' : 'Official release'}</a>}
+                {raw && <a className="inline-flex min-h-[44px] items-center underline" href={raw} target="_blank" rel="noopener noreferrer">{fr ? 'Données brutes (JSON)' : 'Raw data (JSON)'}</a>}
+              </div>
+              <p className="text-sm text-zinc-300">{license ? <a className="underline" href={license} target="_blank" rel="noopener noreferrer">{source.reuse_license}</a> : source.reuse_license}</p>
+            </li>
+          })}
+        </ul> : <p>{fr ? 'Aucune observation documentaire dans cette édition.' : 'No documentary observations in this edition.'}</p>}
+      </>}
+    </section>
   )
 }

@@ -1,10 +1,10 @@
-"""Fail closed if the exact Pages artifact contains mismatched or forward-dated reports."""
+"""Fail closed if the exact Pages artifact contains unsourced, mismatched or forward-dated reports."""
 import json
 import sys
 from datetime import datetime
 from pathlib import Path
 
-from generate_daily_signal import sha256_hex
+from generate_daily_signal import has_documentary_provenance, sha256_hex
 
 
 def verify(directory: Path) -> str:
@@ -18,6 +18,8 @@ def verify(directory: Path) -> str:
         raise ValueError("xOrus Pages reports are not the same verified issue")
     if signal["documentary_observations"] != dual["documentary_observations"]:
         raise ValueError("xOrus Pages documentary observations do not match")
+    if not has_documentary_provenance(dual["documentary_observations"]):
+        raise ValueError("xOrus Pages reports require documentary observations with provenance")
     source = dual["collection"]["source_ts"]
     if source and datetime.fromisoformat(source.replace("Z", "+00:00")) > generated:
         raise ValueError("xOrus report includes a candle that was still open at generation")

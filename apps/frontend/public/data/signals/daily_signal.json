@@ -1,51 +1,71 @@
 {
   "schema": "xartists_daily_signal/v2",
-  "generated_at": "2026-12-07T21:27:32.389566+00:00",
+  "generated_at": "2026-12-07T21:12:04.619171+00:00",
   "date": "2026-12-07",
-  "regime": "defensive",
-  "confidence": 0.56,
-  "headline": "EGLDUSDT · clôture horaire observée à 1.8340 USDT · 8/120 signaux",
-  "summary": "Collecte publique EGLDUSDT 1h (last~1.8340). Briefs duals: grok_note + chatgpt_brief (poids ChatGPT <= 15%). Aucune execution automatique. Sentinel garde le veto.",
-  "documentary_observations": [],
+  "regime": "neutral",
+  "confidence": 0.35,
+  "headline": "Eurostat, estimation du 7 décembre : au T3 2026, le PIB a augmenté de 0,4 % dans la zone euro et de 0,5 % dans l’UE sur un trimestre. Pour le T2, Eurostat révise la croissance de la zone euro de 0,6 % à 0,7 %.",
+  "summary": "Eurostat, estimation du 7 décembre : au T3 2026, le PIB a augmenté de 0,4 % dans la zone euro et de 0,5 % dans l’UE sur un trimestre. Pour le T2, Eurostat révise la croissance de la zone euro de 0,6 % à 0,7 %. Eurostat, estimation du 7 décembre : au T3 2026, l’emploi est stable dans la zone euro et progresse de 0,1 % dans l’UE sur un trimestre. L’estimation flash du 13 novembre donnait 0,0 % dans l’UE. Le JSON source donne le nombre d’emplois en milliers. Observations documentaires ; aucune exécution automatique.",
+  "documentary_observations": [
+    {
+      "source_id": "2-07122026-AP",
+      "published_at": "2026-12-07",
+      "collected_at": "2026-12-07",
+      "reuse_license": "Réutilisation commerciale des statistiques Eurostat autorisée avec attribution, sous réserve d’exceptions.",
+      "reuse_policy_url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "independence_group": "Eurostat",
+      "url": "https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/2-07122026-ap",
+      "dataset": "namq_10_gdp",
+      "data_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?lang=FR&freq=Q&unit=CLV_PCH_PRE&s_adj=SCA&na_item=B1GQ&geo=EA21&geo=EU27_2020&time=2026-Q2&time=2026-Q3",
+      "observation": "Eurostat, estimation du 7 décembre : au T3 2026, le PIB a augmenté de 0,4 % dans la zone euro et de 0,5 % dans l’UE sur un trimestre. Pour le T2, Eurostat révise la croissance de la zone euro de 0,6 % à 0,7 %."
+    },
+    {
+      "source_id": "2-07122026-AP",
+      "published_at": "2026-12-07",
+      "collected_at": "2026-12-07",
+      "reuse_license": "Réutilisation commerciale des statistiques Eurostat autorisée avec attribution, sous réserve d’exceptions.",
+      "reuse_policy_url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "independence_group": "Eurostat",
+      "url": "https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/2-07122026-ap",
+      "dataset": "namq_10_a10_e",
+      "observation": "Eurostat, estimation du 7 décembre : au T3 2026, l’emploi est stable dans la zone euro et progresse de 0,1 % dans l’UE sur un trimestre. L’estimation flash du 13 novembre donnait 0,0 % dans l’UE. Le JSON source donne le nombre d’emplois en milliers.",
+      "data_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_a10_e?lang=FR&freq=Q&unit=THS_PER&s_adj=SCA&na_item=EMP_DC&nace_r2=TOTAL&geo=EA21&geo=EU27_2020&time=2026-Q2&time=2026-Q3"
+    }
+  ],
   "decision": {
     "stance": "ABSTAIN",
-    "reason": "paper_observation_only"
+    "reason": "thin_tape"
   },
   "coverage": {
     "signals_defined": 120,
-    "signals_analyzed": 8,
-    "families_analyzed": 4,
-    "families": [
-      "price",
-      "risk",
-      "volatility",
-      "volume"
-    ],
+    "signals_analyzed": 0,
+    "families_analyzed": 0,
+    "families": [],
     "independently_verified_signals": 0
   },
   "external": {
     "grok_note": {
-      "sha256": "3d05ddebc8bef9241ac96c38816d084c40f601b62c5da36cbbbecaff059eb0ba",
+      "sha256": "d8b6fdc3acd7d01985a9f32aee72f400a471080e66468d3a4f17e2ecff9e373b",
       "llm_invoked": false,
-      "preview": "Paper brief (grok). Mode: observation only. No order, mint, or transfer.\nRegime: defensive. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 1.8340 USDT (unverified provider observation).\nMultiversX economics price field present: 1.83 (context only).\nScored with public e"
+      "preview": "Paper brief (grok). Mode: observation only. No order, mint, or transfer.\nRegime: neutral. Instrument: EGLDUSDT 1h public tape.\nCoverage: thin_tape — fewer than the evidence threshold; abstain from directional claims.\nSentinel veto remains absolute. ChatGPT external weight <= 15%."
     },
     "chatgpt_brief": {
-      "sha256": "9e0eceb861bd6d0303d972c576e83bdfc4873fe172bf58885a027396b79224b7",
+      "sha256": "373259cb1cf8506530605fee08e77a37b971866086b9e564f93e5f958b865cc4",
       "llm_invoked": false,
       "weight_cap": 0.15,
-      "preview": "Paper brief (chatgpt). Mode: observation only. No order, mint, or transfer.\nRegime: defensive. Instrument: EGLDUSDT 1h public tape.\nLast close observed: 1.8340 USDT (unverified provider observation).\nMultiversX economics price field present: 1.83 (context only).\nScored with publi"
+      "preview": "Paper brief (chatgpt). Mode: observation only. No order, mint, or transfer.\nRegime: neutral. Instrument: EGLDUSDT 1h public tape.\nCoverage: thin_tape — fewer than the evidence threshold; abstain from directional claims.\nSentinel veto remains absolute. ChatGPT external weight <= 1"
     }
   },
   "macro": {
     "usd_liquidity": "watch",
-    "risk_appetite": "defensive",
+    "risk_appetite": "mixed",
     "notes": [
-      "Observation MultiversX / Binance publique uniquement.",
+      "Sources institutionnelles documentées.",
       "Pas d'attestation independante des prix."
     ]
   },
   "crypto": {
-    "egld": "defensive",
+    "egld": "unknown",
     "tro": "observe",
     "notes": [
       "Pas de promesse de rendement.",
@@ -59,5 +79,5 @@
   "disclaimer": "Contenu informatif / educatif. Pas un conseil financier. Aucune TX n'est declenchee par ce fichier. ChatGPT <= 15% ; Sentinel veto.",
   "source": "signals-worker/v2",
   "dual_reports_ref": "data/signals/daily_dual_reports.json",
-  "report_sha256": "9c432689f8accf8d962fbecdfdaa9e6b9f3a60abb224ce13a6421d4337dd8356"
+  "report_sha256": "c533ae6bceb1fc4261dd703fbad219ae1a30d8a2093da476d8c05c8dc645300f"
 }
