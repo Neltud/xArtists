@@ -17,7 +17,7 @@ IDS = {"MEX": "maiar-dex", "EGLD": "elrond-erd-2", "HTM": "hatom"}
 
 def source_url(symbol: str) -> str:
     return ("https://api.coingecko.com/api/v3/coins/" + IDS[symbol]
-            + "/market_chart?vs_currency=usd&days=90&interval=daily")
+            + "/market_chart?vs_currency=usd&days=100&interval=daily")
 
 
 def daily_prices(payload: dict, today_ms: int) -> dict[int, float]:
