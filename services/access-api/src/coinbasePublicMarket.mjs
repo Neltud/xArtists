@@ -1,9 +1,10 @@
 /**
- * Coinbase Advanced Trade — public market normalizer (issue #707, phase 1).
+ * Coinbase Advanced Trade — public market normalizer (issue #707).
  *
- * Reads nothing by itself. The HTTP server exposes only a closed manifest.
- * A normalized print is not a fill, not an onramp, and not a MultiversX transfer.
- * EGLD-USD on this venue is a USD spot print. It must never be sent to an erd address.
+ * Phase 1 manifest stays closed. Phase 2 snapshot may read three hardcoded
+ * public tickers. A normalized print is not a fill, not an onramp, and not a
+ * MultiversX transfer. EGLD-USD is a USD spot print and must never be sent
+ * to an erd address.
  */
 
 const LOCK = Object.freeze({
@@ -258,5 +259,67 @@ export function createObservationCache({ ttlMs = 5000, maxEntries = 4 } = {}) {
       store.set(key, { at: now, observation })
       return true
     },
+  }
+}
+
+export async function coinbasePublicSnapshot({
+  now = Date.now(),
+  fetchImpl,
+  cache,
+  readEnabled = false,
+} = {}) {
+  const clock = Number.isFinite(now) ? now : Date.now()
+  if (readEnabled !== true) return coinbasePublicManifest(clock)
+  const products = Object.keys(ADMITTED)
+  const base = {
+    schema_version: 1,
+    policy_id: 'coinbase-public-market-v1',
+    enabled: false,
+    collection_enabled: true,
+    ...LOCK,
+    admitted_products: products,
+    egld_product_admitted_as_usd_print_only: true,
+    multiversx_settlement: false,
+    rights_status: 'public_market_endpoint_not_a_resale_license',
+    lia_live_trading: false,
+    checked_at: new Date(clock).toISOString(),
+  }
+  if (typeof fetchImpl !== 'function') {
+    return {
+      ...base,
+      status: 'public_read_unconfigured',
+      network_io_from_this_route: false,
+      quotes: [],
+      rejected: products.map((product_id) => ({ product_id, error: 'fetch_not_configured' })),
+      note: 'Phase 2 requested a public read, but no fetch implementation is configured. No price is invented.',
+    }
+  }
+  let network = false
+  const results = await Promise.all(products.map(async (productId) => {
+    const hit = cache && typeof cache.get === 'function' ? cache.get(productId, clock) : null
+    if (hit && hit.product_id === productId && hit.executable === false && hit.usable_as_fill === false) {
+      return { productId, observation: hit }
+    }
+    network = true
+    const out = await readCoinbasePublicTicker({ productId, fetchImpl, now: clock })
+    if (out.ok && out.observation && out.observation.product_id === productId
+      && out.observation.executable === false && out.observation.usable_as_fill === false) {
+      if (cache && typeof cache.set === 'function') cache.set(productId, out.observation, clock)
+      return { productId, observation: out.observation }
+    }
+    return { productId, observation: null, error: out.error || 'rejected' }
+  }))
+  const quotes = results.filter((row) => row.observation).map((row) => row.observation)
+  const rejected = results.filter((row) => !row.observation).map((row) => ({
+    product_id: row.productId,
+    error: row.error,
+  }))
+  return {
+    ...base,
+    status: quotes.length ? 'public_read_only' : 'public_read_empty',
+    network_io_from_this_route: network,
+    quotes,
+    rejected,
+    note: 'Phase 2 public prints only. A USD price is not a fill, not an onramp, and cannot settle on MultiversX.',
   }
 }

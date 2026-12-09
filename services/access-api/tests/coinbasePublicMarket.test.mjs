@@ -5,6 +5,7 @@ import {
   assessCandles,
   assessTicker,
   coinbasePublicManifest,
+  coinbasePublicSnapshot,
   createObservationCache,
   readCoinbasePublicTicker,
 } from '../src/coinbasePublicMarket.mjs'
@@ -175,10 +176,82 @@ test('cache drops executable rows and expires', () => {
   assert.equal(createObservationCache({ ttlMs: 999 }).get('BTC-USD'), null)
 })
 
-test('server route is GET-only and does not collect', () => {
+test('disabled snapshot does not call the network', async () => {
+  let called = false
+  const out = await coinbasePublicSnapshot({
+    now: NOW,
+    readEnabled: false,
+    fetchImpl: async () => { called = true; return { status: 500, json: async () => ({}) } },
+  })
+  assert.equal(called, false)
+  assert.equal(out.collection_enabled, false)
+  assert.deepEqual(out.quotes, [])
+  assert.equal(out.status, 'adapter_present_read_disabled')
+})
+
+test('snapshot publishes only fresh non-executable prints', async () => {
+  const eth = ticker()
+  eth.trades = [{ ...ticker().trades[0], product_id: 'ETH-USD', price: '1640.25' }]
+  const staleEgld = ticker()
+  staleEgld.trades = [{
+    ...ticker().trades[0],
+    product_id: 'EGLD-USD',
+    price: '1.8339',
+    time: '2026-12-09T05:19:53.829644Z',
+  }]
+  const seen = []
+  const out = await coinbasePublicSnapshot({
+    now: NOW,
+    readEnabled: true,
+    cache: createObservationCache(),
+    fetchImpl: async (url) => {
+      seen.push(url)
+      const productId = url.split('/').at(-2)
+      const body = productId === 'BTC-USD' ? ticker() : productId === 'ETH-USD' ? eth : staleEgld
+      return { status: 200, headers: { get: () => '80' }, json: async () => body }
+    },
+  })
+  assert.deepEqual(seen.map((url) => url.split('/').at(-2)).sort(), ['BTC-USD', 'EGLD-USD', 'ETH-USD'])
+  assert.equal(out.status, 'public_read_only')
+  assert.equal(out.enabled, false)
+  assert.equal(out.collection_enabled, true)
+  assert.equal(out.network_io_from_this_route, true)
+  assert.equal(out.trading_enabled, false)
+  assert.equal(out.onramp_enabled, false)
+  assert.equal(out.payments_enabled, false)
+  assert.equal(out.execution_authorized, false)
+  assert.equal(out.multiversx_settlement, false)
+  assert.equal(out.lia_live_trading, false)
+  assert.deepEqual(out.quotes.map((quote) => quote.product_id).sort(), ['BTC-USD', 'ETH-USD'])
+  assert.equal(out.quotes.every((quote) => quote.usable_as_fill === false && quote.chain === null), true)
+  assert.deepEqual(out.rejected, [{ product_id: 'EGLD-USD', error: 'stale_or_future' }])
+  assert.doesNotMatch(JSON.stringify(out), /1\.8339|api_key|secret|erd1/)
+})
+
+test('snapshot abstains without inventing a price when upstream fails', async () => {
+  const out = await coinbasePublicSnapshot({
+    now: NOW,
+    readEnabled: true,
+    fetchImpl: async () => ({ status: 429, json: async () => ({}) }),
+  })
+  assert.equal(out.status, 'public_read_empty')
+  assert.deepEqual(out.quotes, [])
+  assert.equal(out.rejected.length, 3)
+  assert.equal(out.rejected.every((row) => row.error === 'rate_limited'), true)
+  assert.equal(out.trading_enabled, false)
+  const bare = await coinbasePublicSnapshot({ now: NOW, readEnabled: true })
+  assert.equal(bare.status, 'public_read_unconfigured')
+  assert.equal(bare.network_io_from_this_route, false)
+  assert.deepEqual(bare.quotes, [])
+})
+
+test('server route is GET-only, kill-switch closed, and cannot order', () => {
   const source = readFileSync(new URL('../src/server.mjs', import.meta.url), 'utf8')
   assert.match(source, /pth === '\/v1\/xorus\/coinbase-public'/)
+  assert.match(source, /COINBASE_PUBLIC_READ === '0'/)
   assert.match(source, /coinbasePublicManifest\(\)/)
+  assert.match(source, /readEnabled: true/)
   assert.doesNotMatch(source, /readCoinbasePublicTicker\(/)
+  assert.doesNotMatch(source, /COINBASE_API_KEY|COINBASE_API_SECRET/)
   assert.doesNotMatch(source, /\/v1\/xorus\/coinbase-public\/(order|trade|onramp|buy)/)
 })

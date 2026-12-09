@@ -16,7 +16,8 @@ import { createWalletlessSchemaProbe } from './walletlessSchemaProbe.mjs'
 import { readAccountProjection } from './accountRepository.mjs'
 import { createWorldRightsHandler } from './worldRightsHttp.mjs'
 import {publicFreeSourcePolicy} from './xorusFreeSourcePolicy.mjs'
-import {coinbasePublicManifest} from './coinbasePublicMarket.mjs'
+import {coinbasePublicManifest, coinbasePublicSnapshot, createObservationCache} from './coinbasePublicMarket.mjs'
+const coinbaseObservationCache = createObservationCache()
 import { handleStripe } from './stripeHttp.mjs'
 import { stripeSandboxConfig } from './stripeCheckout.mjs'
 import { resolveAccessLevel, issueAccessToken, verifyJwt } from './verifyAccess.mjs'
@@ -293,7 +294,18 @@ async function handleRequest(req, res) {
   if (pth === '/v1/xorus/coinbase-public') {
     if(req.method!=='GET'){json(res,405,{ok:false,error:'method_not_allowed'});return}
     if(u.search){json(res,400,{ok:false,error:'query_not_supported'});return}
-    json(res,200,coinbasePublicManifest())
+    // Kill switch only. Default reads three hardcoded public tickers.
+    // COINBASE_PUBLIC_READ=0 restores the closed manifest. This is not an order route.
+    if (process.env.COINBASE_PUBLIC_READ === '0') {
+      json(res,200,coinbasePublicManifest())
+      return
+    }
+    const snapshot = await coinbasePublicSnapshot({
+      fetchImpl: fetch,
+      cache: coinbaseObservationCache,
+      readEnabled: true,
+    })
+    json(res,200,snapshot)
     return
   }
   if (pth === '/v1/xorus/analysis') {

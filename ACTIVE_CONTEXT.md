@@ -1,5 +1,18 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Sonde et lecture publique Coinbase — 9 décembre 2026 (~05:40 UTC)
+
+- Lecture publique. Pages **0.141.0** sert `2efbd136` (143 routes, `lia_live_trading=false`, construit `2026-12-08T12:44:02Z`, workflow `48062504154`). Culture City : **ALPHA 14**, joystick présent. Le manifeste GLB répond HTTP 200 ; le HTML du jeu ne contient pas les modèles.
+- API Render HTTP **200**, SHA `52a8eb7ce242911ed9750f23ba96cd6edfcda35d` avant ce correctif, `execution_authorized=false`. `api.xartists.art` **NXDOMAIN**.
+- Flags lus : checkout PayBox off (mode prod, configuré), Stripe live off, MoonPay off, enchères off, mint live off, dry-run on, upload Studio off, pont $TRO off, `lia_live_trading=0`, Artprice records off.
+- Code de cette tranche, **pas un GO commerce** : phase 2 de [#707](https://github.com/Neltud/xArtists/issues/707). `GET /v1/xorus/coinbase-public` peut maintenant lire trois tickers publics figés. Un prix n'est publié que s'il a moins de 15 secondes, reste `usable_as_fill=false`, et `EGLD-USD` ne règle rien sur MultiversX. `COINBASE_PUBLIC_READ=0` referme le manifeste. Onramp, Guest Checkout et paiements non branchés.
+- Bloquants humains inchangés : [#428](https://github.com/Neltud/xArtists/issues/428), [#341](https://github.com/Neltud/xArtists/issues/341). [#506](https://github.com/Neltud/xArtists/issues/506) tant que le smoke xPortal n'est pas collé. [#725](https://github.com/Neltud/xArtists/pull/725) reste un brouillon.
+- Veille : MultiversX opérationnel, epoch 2318, Supernova 600 ms inchangée. Post-quantique : tests annoncés en décembre, migration par étapes au T1 2027, pas de changement de signer. Print Coinbase `EGLD-USD` `1.8339` à 05:19 UTC, donc périmé pour la fenêtre de 15 s.
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-09.md`](docs/ops/PROBE_PUBLIC_2026-12-09.md).
+
+
 ## Sonde — 8 décembre 2026 (~05:35 UTC)
 
 - Lecture publique. Pages **0.141.0** sert `5dd001a1` (143 routes, `lia_live_trading=false`, construit `2026-12-06T22:02:49Z`). Culture City servi : **ALPHA 14**, joystick présent, 45 bâtiments. Le HTML public du jeu ne contient pas de GLB.
