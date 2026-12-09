@@ -1,21 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-08T23:09:09.330Z",
+  "updatedAt": "2026-12-09T09:50:32.939Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1796809832498",
+      "timestamp": "09:50",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.86 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1796806599000",
+      "timestamp": "08:56",
+      "source": "CoinTelegraph",
+      "title": "Ethereum Foundation declares ‘war mode’ to fast-track quantum security",
+      "link": "https://cointelegraph.com/news/ethereum-foundation-declares-post-quantum-war-mode?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1796804400000",
+      "timestamp": "08:20",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin ETFs draw $632M after six weeks of $7.8B in outflows",
+      "link": "https://cointelegraph.com/markets/bitcoin-etfs-632-million-inflow-six-week-selling?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1796796000000",
+      "timestamp": "06:00",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1796795047000",
+      "timestamp": "05:44",
+      "source": "CoinTelegraph",
+      "title": "Ethereum’s post-quantum testnet hums along 18 hours after launch",
+      "link": "https://cointelegraph.com/news/ethereums-post-quantum-testnet-hums-along-for-18-hours-and-counting?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1796786441000",
+      "timestamp": "03:20",
+      "source": "CoinTelegraph",
+      "title": "Megaport confirms 5 Latitude.sh servers breached amid crypto theft claims",
+      "link": "https://cointelegraph.com/news/megaport-confirms-5-latitudesh-servers-compromised-amid-crypto-theft-reports?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1796779651000",
+      "timestamp": "01:27",
+      "source": "CoinTelegraph",
+      "title": "Anthropic restricts frontier AI models from code-breaking research",
+      "link": "https://cointelegraph.com/news/claudes-frontier-ai-models-now-restricted-from-code-breaking-research?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1796803661000",
+      "timestamp": "08:07",
+      "source": "CoinDesk",
+      "title": "XRP Ledger catches a flaw that could have charged borrowers twice before lending launch",
+      "link": "https://www.coindesk.com/tech/2026/12/09/xrp-ledger-catches-a-flaw-that-could-have-charged-borrowers-twice-before-lending-launch"
+    },
+    {
+      "id": "rss-CoinDesk-1-1796800920000",
+      "timestamp": "07:22",
+      "source": "CoinDesk",
+      "title": "Ethereum Foundation enters 'war mode' to protect network against quantum and AI attacks",
+      "link": "https://www.coindesk.com/tech/2026/12/09/ethereum-foundation-enters-war-mode-to-protect-network-against-quantum-and-ai-attacks"
+    },
+    {
+      "id": "rss-CoinDesk-2-1796800191000",
+      "timestamp": "07:09",
+      "source": "CoinDesk",
+      "title": "A 2009 miner moved 19,300 bitcoin, and not a single coin went to an exchange",
+      "link": "https://www.coindesk.com/markets/2026/12/09/a-2009-miner-moved-19-300-bitcoin-and-not-a-single-coin-went-to-an-exchange"
+    },
+    {
+      "id": "rss-CoinDesk-3-1796799225000",
+      "timestamp": "06:53",
+      "source": "CoinDesk",
+      "title": "Senate military bill bans troops and spies from trading classified info on prediction markets, includes sports in definition",
+      "link": "https://www.coindesk.com/policy/2026/12/09/u-s-military-bill-bars-soldiers-from-using-classified-information-to-trade-on-prediction-markets-includes-sports-in-definition"
+    },
     {
       "id": "egld-1796771348960",
       "timestamp": "23:09",
       "source": "EGLD",
       "title": "Cotation publique · $1.88 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1796769291000",
-      "timestamp": "22:34",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-1-1796764753000",
@@ -128,76 +198,6 @@
       "source": "CoinDesk",
       "title": "Nearly 7 million bitcoin face a quantum threat. Here’s what a cryptography break could mean",
       "link": "https://www.coindesk.com/tech/2026/12/04/could-someone-steal-your-bitcoin-without-your-keys-the-math-behind-the-nsa-warning"
-    },
-    {
-      "id": "rss-CoinDesk-1-1796360035000",
-      "timestamp": "04:53",
-      "source": "CoinDesk",
-      "title": "Ripple makes XRP Ledger's quantum defenses a 2027 priority after U.S. warning",
-      "link": "https://www.coindesk.com/tech/2026/12/04/ripple-makes-xrp-ledger-s-quantum-defenses-a-2027-priority-after-u-s-warning"
-    },
-    {
-      "id": "rss-CoinDesk-2-1796357782000",
-      "timestamp": "04:16",
-      "source": "CoinDesk",
-      "title": "Japan's Metaplanet may sell $400 million bitcoin, abandons 100,000 BTC target",
-      "link": "https://www.coindesk.com/markets/2026/12/04/japan-s-metaplanet-may-sell-usd400-million-bitcoin-abandons-100-000-btc-target"
-    },
-    {
-      "id": "rss-CoinDesk-3-1796334147000",
-      "timestamp": "21:42",
-      "source": "CoinDesk",
-      "title": "Bitcoin Core developers promise quantum fix proposals by end of January 2027",
-      "link": "https://www.coindesk.com/markets/2026/12/03/bitcoin-core-developers-promise-quantum-fix-proposals-by-end-january-2027"
-    },
-    {
-      "id": "egld-1796682631592",
-      "timestamp": "22:30",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.82 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1796681131000",
-      "timestamp": "22:05",
-      "source": "CoinTelegraph",
-      "title": "Bank lobby backs Maxine Waters’ bid to reclaim House committee chair: Bloomberg",
-      "link": "https://cointelegraph.com/news/bank-backs-maxine-waters-house-committee-chair?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1796678508000",
-      "timestamp": "21:21",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin regains ground as investors weigh quantum risks, Fed decision",
-      "link": "https://cointelegraph.com/news/bitcoin-regains-ground-investors-weigh-quantum-risks-fed-decision?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1796674885000",
-      "timestamp": "20:21",
-      "source": "CoinTelegraph",
-      "title": "Kalshi asks Supreme Court to hold off on sports betting case",
-      "link": "https://cointelegraph.com/news/kalshi-supreme-court-new-jersey-sports-betting-case?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796673378000",
-      "timestamp": "19:56",
-      "source": "CoinTelegraph",
-      "title": "BlackRock, Fidelity back plan to shield Bitcoin from quantum attacks",
-      "link": "https://cointelegraph.com/news/blackrock-fidelity-back-plan-bitcoin-quantum-attack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796668177000",
-      "timestamp": "18:29",
-      "source": "CoinTelegraph",
-      "title": "CZ urges clear quantum security deadlines, warns of short-term disruption",
-      "link": "https://cointelegraph.com/news/cz-quantum-security-deadlines-warns-short-term-disruption?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796663855000",
-      "timestamp": "17:17",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin hovers below $50K as Tesla stock slides after SpaceX merger talks collapse",
-      "link": "https://cointelegraph.com/markets/bitcoin-hovers-below-50k-tesla-stock-drops-spacex-merger-breakdown?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
