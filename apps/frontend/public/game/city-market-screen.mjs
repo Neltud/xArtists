@@ -17,8 +17,8 @@ export function screenVertices(r){
  return new Float32Array([x,y,z,0,1,X,y,z,1,1,x,Y,z,0,0,x,Y,z,0,0,X,y,z,1,1,X,Y,z,1,0]);
 }
 export function createMarketScreens(gl){
- const vertex='attribute vec3 p;attribute vec2 uv;uniform mat4 v;uniform mat4 proj;varying vec2 t;void main(){t=uv;gl_Position=proj*v*vec4(p,1.);}';
- const fragment='precision mediump float;uniform sampler2D screen;varying vec2 t;void main(){gl_FragColor=texture2D(screen,t);}';
+ const vertex='attribute vec3 p;attribute vec2 uv;uniform mat4 v;uniform mat4 proj;varying mediump vec2 t;void main(){t=uv;gl_Position=proj*v*vec4(p,1.);}';
+ const fragment='precision mediump float;uniform sampler2D screen;varying mediump vec2 t;void main(){gl_FragColor=texture2D(screen,t);}';
  function compile(type,src){
   const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);
   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){gl.deleteShader(shader);throw Error('market screen shader');}
