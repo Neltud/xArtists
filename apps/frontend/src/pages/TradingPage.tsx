@@ -1,5 +1,6 @@
 import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phraseRuntime'
 /** Desk trading — paper LIA + accès salles pack. */
+import EsdtVmQuotePanel from '../components/EsdtVmQuotePanel'
 import EsdtPaperReplay from '../components/EsdtPaperReplay'
 import EsdtMarketBoard from '../components/EsdtMarketBoard'
 import PersonalPaperWallet from '../components/PersonalPaperWallet'
@@ -23,6 +24,7 @@ export default function TradingPage() {
 
       <PersonalPaperWallet />
       <EsdtMarketBoard />
+      <EsdtVmQuotePanel />
       <EsdtPaperReplay />
 
       <div className="card space-y-3 text-sm text-zinc-300">
