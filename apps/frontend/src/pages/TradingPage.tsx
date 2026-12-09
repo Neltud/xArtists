@@ -1,5 +1,6 @@
 import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phraseRuntime'
 /** Desk trading — paper LIA + accès salles pack. */
+import EsdtMarketBoard from '../components/EsdtMarketBoard'
 import PersonalPaperWallet from '../components/PersonalPaperWallet'
 import { Link } from 'react-router-dom'
 import { useWallet } from '../context/WalletContext'
@@ -20,6 +21,7 @@ export default function TradingPage() {
       </header>
 
       <PersonalPaperWallet />
+      <EsdtMarketBoard />
 
       <div className="card space-y-3 text-sm text-zinc-300">
         <p>
