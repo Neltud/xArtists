@@ -74,16 +74,16 @@ export const checkoutLegalFr: Dict = {
   'legal.tab.process': 'Processus',
   'legal.terms.1.title': '1 · Nature logicielle',
   'legal.terms.1.body':
-    "xArtists est une interface logicielle decentralisee. Ce n'est pas une plateforme de courtage ni un CASP MiCA, sauf prestataire tiers identifie (paiement fiat).",
+    "xArtists est une interface de découverte et de création. Les fonctions de gestion et d’exécution autonome sur crypto-actifs ne sont pas ouvertes. Toute activation est soumise à une revue réglementaire et aux autorisations applicables.",
   'legal.terms.2.title': '2 · Marches & exoneration',
   'legal.terms.2.body':
-    "Les prix $TRO / EGLD sont informatifs. Aucun conseil financier. L'editeur n'est pas responsable des pertes liees a la volatilite.",
+    "Les prix de marché sont indicatifs. Aucun conseil financier ni rendement garanti. Les crypto-actifs peuvent entraîner une perte totale du capital. Les droits légaux des utilisateurs demeurent applicables.",
   'legal.terms.3.title': '3 · Token $TRO',
   'legal.terms.3.body':
-    "$TRO est un jeton d'utilite et de gouvernance. Pas un produit d'investissement a rendement garanti.",
+    "$TRO est présenté dans la documentation du projet. Sa qualification réglementaire, les droits et les conditions de distribution doivent être validés avant toute offre. Aucun rendement garanti.",
   'legal.terms.4.title': '4 · Fiat & tiers',
   'legal.terms.4.body':
-    'Paiements carte / SEPA via entites tiers regulees (Stripe, Paybox). xArtists ne conserve pas les donnees de carte.',
+    'Les moyens de paiement ne sont proposés qu’après validation de leur disponibilité et des conditions applicables. Les prestataires, frais et modalités doivent être identifiés avant toute commande.',
   'legal.terms.5.title': '5 · LIA & paper',
   'legal.terms.5.body':
     'LIA est analytique ; mode public = paper trading educatif. Aucun depot de tresorerie utilisateur requis en mode paper.',
@@ -93,7 +93,7 @@ export const checkoutLegalFr: Dict = {
   'legal.mentions.hostingBody': 'Lectures de chaine via API publiques MultiversX.',
   'legal.mentions.liaWallet': 'Wallet protocole LIA (ops, ≠ wallet utilisateur) :',
   'legal.cgu.title': "Conditions d'utilisation",
-  'legal.cgu.intro': "L'acces a la dApp vaut acceptation des presentes. Service fourni en l'etat.",
+  'legal.cgu.intro': "La visite du site ne déclenche aucune commande ni signature. Les conditions propres à chaque service doivent être présentées avant tout engagement.",
   'legal.cgu.packs':
     "Packs — pas un fond d'investissement. Acquisition = acces produit + fonds ops LIA (paper), sans depot utilisateur.",
   'legal.cgu.lia': 'Trading LIA — simulation / paper par defaut.',
@@ -188,16 +188,16 @@ export const checkoutLegalEn: Dict = {
   'legal.tab.process': 'Process',
   'legal.terms.1.title': '1 · Software nature',
   'legal.terms.1.body':
-    'xArtists is a decentralized open-source software interface. Not a brokerage or MiCA CASP, except identified third-party fiat providers.',
+    'xArtists is an exploration and creation interface. Autonomous crypto-asset management and execution are not available. Activation requires regulatory review and applicable authorizations.',
   'legal.terms.2.title': '2 · Markets & disclaimer',
   'legal.terms.2.body':
-    '$TRO / EGLD prices are informational. No financial advice. Publisher not liable for volatility losses.',
+    'Market prices are indicative. No financial advice or guaranteed returns. Crypto-assets can result in total capital loss. Statutory user rights remain applicable.',
   'legal.terms.3.title': '3 · $TRO token',
   'legal.terms.3.body':
-    '$TRO is a utility and governance token. Not sold as an investment product with guaranteed yield.',
+    '$TRO is described in the project documentation. Regulatory classification, rights and distribution terms require review before any offer. No guaranteed returns.',
   'legal.terms.4.title': '4 · Fiat & third parties',
   'legal.terms.4.body':
-    'Card / SEPA via regulated third parties (Stripe, Paybox). xArtists does not store card data.',
+    'Payment methods are offered only after availability and applicable terms have been verified. Providers, fees and conditions must be identified before any order.',
   'legal.terms.5.title': '5 · LIA & paper',
   'legal.terms.5.body':
     'LIA is analytics; default public mode is educational paper trading. No user cash deposit required in paper mode.',
@@ -207,7 +207,7 @@ export const checkoutLegalEn: Dict = {
   'legal.mentions.hostingBody': 'Chain reads via public MultiversX APIs.',
   'legal.mentions.liaWallet': 'LIA protocol wallet (ops, ≠ user wallet):',
   'legal.cgu.title': 'Terms of use',
-  'legal.cgu.intro': 'Accessing the dApp means you accept these terms. Service provided as is.',
+  'legal.cgu.intro': 'Browsing does not create an order or signature. Service-specific terms must be presented before any commitment.',
   'legal.cgu.packs':
     'Packs — not an investment fund. Purchase funds product access and LIA ops fund (paper), with no user cash deposit.',
   'legal.cgu.lia': 'LIA trading — simulation / paper by default.',
