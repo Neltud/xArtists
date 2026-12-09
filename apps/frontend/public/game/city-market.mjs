@@ -4,7 +4,10 @@ const HISTORY='https://api.multiversx.com/mex/tokens/prices/hourly/';
 export const PAIRS=[
  ['MEX-455c57','WEGLD-bd4d79','MEX'],
  ['WEGLD-bd4d79','USDC-c76f1f','WEGLD'],
- ['HTM-f51d55','WEGLD-bd4d79','HTM']
+ ['HTM-f51d55','WEGLD-bd4d79','HTM'],
+ ['WBTC-5349b3','WEGLD-bd4d79','WBTC'],
+ ['WETH-b4ca29','WEGLD-bd4d79','WETH'],
+ ['TRO-94c925','WEGLD-bd4d79','TRO']
 ];
 const positive=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
 export function parseMarket(raw,pair,now=Date.now()){
@@ -13,7 +16,7 @@ export function parseMarket(raw,pair,now=Date.now()){
  return {symbol:pair[2],price:raw.basePrice,change:prior===null?null:(raw.basePrice/prior-1)*100,prior,observedAt:now};
 }
 export function marketStatus(row,now=Date.now()){
- return !row||now-row.observedAt>180000||now<row.observedAt?'unavailable':'observed';
+ return !row||now-row.observedAt>360000||now<row.observedAt?'unavailable':'observed';
 }
 export function parseHourly(raw,now=Date.now()){
  if(!Array.isArray(raw)||raw.length>500)return [];
@@ -26,8 +29,8 @@ export function parseHourly(raw,now=Date.now()){
  const recent=out.filter(p=>p.timestamp*1000>=now-26*3600000).slice(-25);
  return recent.length>=2&&now-recent.at(-1).timestamp*1000<=7200000?recent:[];
 }
-export async function collectMarkets(request=fetch){
- const entries=await Promise.all(PAIRS.map(async pair=>{
+export async function collectMarkets(request=fetch,symbols=PAIRS.map(p=>p[2])){
+ const entries=await Promise.all(PAIRS.filter(p=>symbols.includes(p[2])).map(async pair=>{
   try{
    const response=await request(API+pair[0]+'/'+pair[1],{signal:AbortSignal.timeout(8000),cache:'no-store',credentials:'omit',redirect:'error'});
    if(!response.ok)throw Error('http');
@@ -43,7 +46,7 @@ export async function collectMarkets(request=fetch){
  return Object.fromEntries(entries);
 }
 export function marketSymbol(building){
- return ({trading:'MEX',liquidity:'WEGLD',hatom:'HTM',lia:'MEX',analytics:'WEGLD',command:'WEGLD'})[building.id]||null;
+ return ({trading:'MEX',tro:'TRO',liquidity:'WEGLD',hatom:'HTM',lia:'MEX',analytics:'WBTC',command:'WEGLD','tro-crosschain':'WETH',staking:'WEGLD',dao:'MEX',portfolio:'WBTC'})[building.id]||null;
 }
 export function displayPrice(n){return positive(n)?'$'+(n<.001?n.toPrecision(4):n.toFixed(4)):'—'}
 export function drawMarketPanel(ctx,row,symbol,x,y,width,height,now=Date.now()){
