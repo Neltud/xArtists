@@ -4,7 +4,6 @@ from __future__ import annotations
 from dataclasses import dataclass, asdict
 from decimal import Decimal, localcontext, ROUND_DOWN
 from datetime import datetime, timezone
-import math
 
 from lia.brain.esdt_research_backtest import DAY
 from lia.guardian.spiral import guardian_gate, PolicyLimits
@@ -111,13 +110,16 @@ def step(state: dict, series: dict, day: int, *, today: int) -> tuple[dict, dict
         halt = drawdown*BPS >= p.max_drawdown_bps
         if pos:
             value = _atomic(Decimal(pos["quantity"])*prices[pos["asset"]]/prices["MEX"])
-            after = max(0, _atomic(Decimal(value)*factor)-gas_mex)
+            after = _atomic(Decimal(value)*factor)-gas_mex
             pnl = after-int(pos["basis_mex"])
             ret = Decimal(pnl)/int(pos["basis_mex"])
             exit_reason = ("drawdown_stop" if halt else "stop_loss" if ret*BPS <= -p.stop_bps
                            else "take_profit" if ret*BPS >= p.take_bps
                            else "signal_exit" if scores[pos["asset"]] <= 0 else None)
-            if exit_reason:
+            if exit_reason and after < 0:
+                s["status"] = "paused"
+                reason = "exit_cost_exceeds_position"
+            elif exit_reason:
                 lock = max(0, pnl)*p.lock_bps//BPS
                 s.update(mex=str(mex+after-lock), locked_mex=str(locked+lock), position=None,
                          realized_mex=str(int(s["realized_mex"])+pnl),
