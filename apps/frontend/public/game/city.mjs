@@ -27,12 +27,14 @@ function saveArt(){try{localStorage.setItem(artKey,JSON.stringify(wallArt));retu
 let suggestedPlace=null,inspection=null,inspectionZoom=1;
 let activeJourney=null,screenActive=false,screenExpanded=false,parentPaused=false;
 let carry=0,walkX=0,walkZ=0,heading=0,cameraDt=0,qualityMode='auto',renderScale=1,meanMs=16.7,qualityElapsed=0,hudAt=-1,locations=null;
-let marketScreens=null,marketRows={},marketPollAt=0,marketBusy=false;
-function refreshMarketPanels(){
+let marketScreens=null,marketRows={},marketPollAt=new Map(),marketBusy=false;
+function refreshMarketPanels(panels){
  const now=Date.now();
- if(marketBusy||document.hidden||parentPaused||now<marketPollAt)return;
- marketBusy=true;marketPollAt=now+120000;
- void collectMarkets().then(rows=>{marketRows=rows}).catch(()=>{marketRows={}}).finally(()=>{marketBusy=false});
+ if(marketBusy||document.hidden||parentPaused)return;
+ const symbols=[...new Set(panels.map(p=>p.symbol))].filter(s=>now>=(marketPollAt.get(s)||0));
+ if(!symbols.length)return;
+ marketBusy=true;for(const symbol of symbols)marketPollAt.set(symbol,now+300000);
+ void collectMarkets(fetch,symbols).then(rows=>{marketRows={...marketRows,...rows}}).catch(()=>{for(const symbol of symbols)marketRows[symbol]=null}).finally(()=>{marketBusy=false});
 }
 function updateMarketReadout(panels){
  const info=$('market-info'),readout=$('market-readout');
@@ -51,7 +53,7 @@ function drawMarketScreens(v,p,eye){
  const panels=places.flatMap(b=>{const symbol=marketSymbol(b),rect=inside?interiorScreen(b,inside.room):facadeScreen(b);return symbol&&rect?[{symbol,rect}]:[]});
  updateMarketReadout(panels);
  if(!panels.length)return;
- refreshMarketPanels();
+ refreshMarketPanels(panels);
  try{marketScreens.draw({panels,rows:marketRows,v,p,eye})}catch{marketScreens=null;updateMarketReadout([])}
  finally{gl.useProgram(program)}
 }
