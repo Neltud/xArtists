@@ -1,5 +1,6 @@
 import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phraseRuntime'
 /** Desk trading — paper LIA + accès salles pack. */
+import PersonalPaperWallet from '../components/PersonalPaperWallet'
 import { Link } from 'react-router-dom'
 import { useWallet } from '../context/WalletContext'
 import { useAgentAccess } from '../store/empireStore'
@@ -17,6 +18,8 @@ export default function TradingPage() {
         <p className="text-sm text-zinc-400">
           {xaRender("Signaux LIA en simulation. Pas de mandat, pas de promesse de performance. ")}</p>
       </header>
+
+      <PersonalPaperWallet />
 
       <div className="card space-y-3 text-sm text-zinc-300">
         <p>
