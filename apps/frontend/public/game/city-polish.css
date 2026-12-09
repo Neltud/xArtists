@@ -108,3 +108,5 @@
  .play-dock{margin-top:5px}
  .play-primary{gap:10px}
 }
+
+.city-legal{display:flex;flex-wrap:wrap;gap:4px 16px;padding:12px 0;color:#d9c8ef;font-size:12px}.city-legal a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
