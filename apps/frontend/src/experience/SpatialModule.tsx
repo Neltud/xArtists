@@ -24,7 +24,7 @@ export default function SpatialModule({module:m,children}:{module:Module,childre
    if(event.origin!==window.location.origin||event.source!==frame.current?.contentWindow||event.data?.type!=='xa:open-spatial-service')return
    const dest=modules.find(item=>item.id===event.data.id)
    if(!dest)return
-   if(dest.id!==m.id){navigate(dest.path);return}
+   if(dest.id!==m.id){navigate(dest.path+'?world=3d');return}
    toggleService(true)
   }
   window.addEventListener('message',receive);return()=>window.removeEventListener('message',receive)
