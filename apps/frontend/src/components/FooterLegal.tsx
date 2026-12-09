@@ -7,7 +7,7 @@ import { LINKS } from '../config/links'
 import { LEGAL_ENTITY } from '../config/legalEntity'
 
 export const LEGAL_FOOTER_DISCLAIMER =
-  'xArtists est une interface logicielle décentralisée et non-custodiale. Aucun conseil financier. Signaux fournis à titre éducatif (Paper Trading). Les services Fiat sont assurés par des entités tiers régulées.'
+  'xArtists · Exploration et outils non-custodiaux. LIA en simulation, sans conseil financier ni rendement garanti. Services de paiement soumis à disponibilité et validation.'
 
 export default function FooterLegal() {
   const year = new Date().getFullYear()
@@ -23,6 +23,8 @@ export default function FooterLegal() {
             {xaRender("Mentions légales ")}</Link>
           <Link to="/legal?tab=cgu" className="hover:text-zinc-400 underline-offset-2 hover:underline">
             {xaRender("Conditions ")}</Link>
+          <Link to="/legal?tab=privacy" className="hover:text-zinc-400 underline-offset-2 hover:underline">{xaRender("Confidentialité ")}</Link>
+          <Link to="/legal?tab=terms" className="hover:text-zinc-400 underline-offset-2 hover:underline">{xaRender("Conditions de vente ")}</Link>
           <Link to="/legal?tab=risk" className="hover:text-zinc-400 underline-offset-2 hover:underline">
             {xaRender("Risques ")}</Link>
           <a href={LINKS.github} className="hover:text-zinc-400" target="_blank" rel="noreferrer">
