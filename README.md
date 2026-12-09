@@ -18,7 +18,7 @@
 
 ## État de livraison
 
-- **Production constatée le 9 décembre à 05:40 UTC :** Pages 0.141.0, SHA `2efbd136`, ART HUNTER Alpha 14, 143 routes. [Sonde](docs/ops/PROBE_PUBLIC_2026-12-09.md).
+- **Production constatée le 9 décembre :** Pages 0.141.0, SHA `f7bbc392`, construit à 05:38 UTC, 143 routes, jeu accessible en HTML. L’API `/health` a répondu HTTP 503 lors de la dernière vérification. [Historique de sonde](docs/ops/PROBE_PUBLIC_2026-12-09.md).
 - **Alpha 15 :** [PR #727](https://github.com/Neltud/xArtists/pull/727), écrans marchés WebGL, HUD mobile, architecture des salles. En validation, non annoncé comme déployé.
 - **LIA personal paper :** [PR #726](https://github.com/Neltud/xArtists/pull/726), recherche et portefeuille simulé ; service privé et planificateur non certifiés.
 - Commerce, mint réel, enchères, upload et pont TRO désactivés lors de la dernière sonde. Aucun trading autonome réel. Une interface visible ne prouve pas une autorisation ou une transaction.
