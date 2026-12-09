@@ -12,7 +12,7 @@ import {inspectionSubject,inspectionDescription,inspectionPose,projectMarker,lay
 import {addRoomWallDesign} from './city-interior-design.mjs';
 import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs';
 import {attachJoystick} from './city-joystick.mjs';
-import {collectMarkets,marketSymbol} from './city-market.mjs';
+import {collectMarkets,marketSymbol,marketStatus,displayPrice} from './city-market.mjs';
 import {createMarketScreens,facadeScreen,interiorScreen} from './city-market-screen.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
@@ -34,13 +34,25 @@ function refreshMarketPanels(){
  marketBusy=true;marketPollAt=now+120000;
  void collectMarkets().then(rows=>{marketRows=rows}).catch(()=>{marketRows={}}).finally(()=>{marketBusy=false});
 }
+function updateMarketReadout(panels){
+ const info=$('market-info'),readout=$('market-readout');
+ if(!info||!readout)return;
+ info.hidden=!panels.length;
+ const symbols=[...new Set(panels.map(p=>p.symbol))];
+ const text=symbols.map(symbol=>{
+  const row=marketRows[symbol];
+  return marketStatus(row)!=='observed'?symbol+' : indisponible':symbol+' : '+displayPrice(row.price)+' · '+(Number.isFinite(row.change)?row.change.toFixed(2)+' % / 24h':'variation indisponible')+' · collecte '+new Date(row.observedAt).toISOString().slice(11,16)+' UTC';
+ }).join(' | ');
+ if(readout.textContent!==text)readout.textContent=text;
+}
 function drawMarketScreens(v,p,eye){
- if(!marketScreens||screenActive||inspection)return;
+ if(!marketScreens||screenActive||inspection){updateMarketReadout([]);return;}
  const places=inside?[inside.b]:buildings.filter(b=>Math.hypot(b.x-player.x,b.z-player.z)<45);
  const panels=places.flatMap(b=>{const symbol=marketSymbol(b),rect=inside?interiorScreen(b,inside.room):facadeScreen(b);return symbol&&rect?[{symbol,rect}]:[]});
+ updateMarketReadout(panels);
  if(!panels.length)return;
  refreshMarketPanels();
- try{marketScreens.draw({panels,rows:marketRows,v,p,eye})}catch{marketScreens=null}
+ try{marketScreens.draw({panels,rows:marketRows,v,p,eye})}catch{marketScreens=null;updateMarketReadout([])}
  finally{gl.useProgram(program)}
 }
 let inside=null,interiorBuffer=null,elapsed=0,activeQuest=null,route=[],routeOrigin=null,routeId=null,routeVehicle=false,lastRoute=-10,lastSave=0;
