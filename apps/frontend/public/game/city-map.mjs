@@ -67,10 +67,10 @@ export const bounds = { minX: -142, maxX: 142, minZ: -52, maxZ: 78 };
 
 export const roads = [
   { id: "boulevard-central", type: "avenue", path: [[-138, 0], [138, 0]], width: 7.5 },
-  { id: "north-cross", type: "street", path: [[0, -45], [0, 70]], width: 5.2 },
-  { id: "art-creator", type: "street", path: [[-112, -40], [-56, -40]], width: 4.5 },
+  { id: "north-cross", type: "street", path: [[8, -45], [8, 46], [12, 46], [12, 73]], width: 4.2 },
+  { id: "art-creator", type: "street", path: [[-112, -27], [-56, -27]], width: 4.5 },
   { id: "finance-civic", type: "street", path: [[56, 20], [112, 20]], width: 4.5 },
-  { id: "community-ring", type: "plaza", path: [[-30, 55], [30, 55], [30, 68], [-30, 68], [-30, 55]], width: 6 }
+  { id: "community-ring", type: "plaza", path: [[-32, 68], [-32, 46], [32, 46], [32, 68]], width: 4.5 }
 ];
 
 export const buildings = (() => {
@@ -111,9 +111,9 @@ export const parcels = buildings.map((b) => ({
   use: b.community ? "community" : "institutional",
   buildingId: b.id
 })).concat([
-  { id: "parcel-free-1", districtId: "community", rect: [-42, 48, -32, 58], use: "residential", buildingId: null },
-  { id: "parcel-free-2", districtId: "community", rect: [32, 48, 42, 58], use: "commercial", buildingId: null },
-  { id: "parcel-free-3", districtId: "community", rect: [-10, 70, 10, 76], use: "community", buildingId: null }
+  { id: "parcel-free-1", districtId: "community", rect: [-45, 48, -35, 58], use: "residential", buildingId: null },
+  { id: "parcel-free-2", districtId: "community", rect: [35, 48, 45, 58], use: "commercial", buildingId: null },
+  { id: "parcel-free-3", districtId: "community", rect: [-9.5, 71, 9.5, 77], use: "community", buildingId: null }
 ]);
 
 function pointInRect(x, z, rect) {
@@ -138,12 +138,13 @@ for (const b of buildings) {
   }
 }
 
-function candidateBuildings(x, z) {
+function candidateBuildings(x, z, r = 0) {
   const gx = Math.floor((x - gridMinX) / GRID_STEP);
   const gz = Math.floor((z - gridMinZ) / GRID_STEP);
   const set = new Set();
-  for (let dz = -1; dz <= 1; dz++) {
-    for (let dx = -1; dx <= 1; dx++) {
+  const reach = Math.min(Math.max(gridNX, gridNZ), Math.ceil(r / GRID_STEP) + 1);
+  for (let dz = -reach; dz <= reach; dz++) {
+    for (let dx = -reach; dx <= reach; dx++) {
       const ix = gx + dx, iz = gz + dz;
       if (ix < 0 || iz < 0 || ix >= gridNX || iz >= gridNZ) continue;
       for (const b of buildingGrid[iz * gridNX + ix]) set.add(b);
@@ -153,8 +154,9 @@ function candidateBuildings(x, z) {
 }
 
 export function blocked(x, z, r = 0.65) {
+  if (![x, z, r].every(Number.isFinite) || r < 0) return true;
   if (x < bounds.minX + r || x > bounds.maxX - r || z < bounds.minZ + r || z > bounds.maxZ - r) return true;
-  for (const b of candidateBuildings(x, z)) {
+  for (const b of candidateBuildings(x, z, r)) {
     if (Math.abs(x - b.x) < b.w / 2 + r && Math.abs(z - b.z) < b.depth / 2 + r) return true;
   }
   return false;
@@ -175,6 +177,8 @@ export function nearest(p, max = 4) {
 }
 
 export function districtAt(x, z = 0) {
+  const community = districts.find(d => d.id === "community");
+  if (community && pointInRect(x, z, community.rect)) return community;
   for (const d of districts) {
     if (pointInRect(x, z, d.rect)) return d;
   }
