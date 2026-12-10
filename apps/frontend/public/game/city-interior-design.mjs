@@ -3,7 +3,7 @@
 const seedFor=id=>[...id].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261)
 const shade=(c,k)=>c.map(x=>Math.max(0,Math.min(1,x*k)))
 export function roomWallDesign(room,building,finish){
- const seed=seedFor(room.id),panels=[]
+ const seed=seedFor(room.zone&&room.zone!=='hall'?room.id+'-'+room.zone:room.id),panels=[]
  for(let i=0;i<3;i++){
   const hash=(Math.imul(seed^(i*0x9e3779b9),2246822519)>>>0),x=(i-1)*Math.min(4,room.width/4),z=-room.depth/2+.24
   const w=Math.min(2.5,room.width/5),h=1.6,base=shade(building.color,.48+(hash%7)*.035)
