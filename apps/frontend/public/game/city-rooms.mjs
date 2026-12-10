@@ -222,3 +222,30 @@ export function roomTransition(b,room,p){
  if(insideBlocked(next,spawn.x,spawn.z))return null;
  return {room:next,spawn};
 }
+
+
+// Secret links are local scene transitions, not continuous tunnels.
+// Never cross an embedded module boundary or authorize a service.
+export const secretLinks=Object.freeze([
+ Object.freeze({id:'mosaic',a:'museum',b:'maison',name:'Passage des mosaïques',clue:'Un motif de mosaïque se répète dans les deux collections.'}),
+ Object.freeze({id:'atelier',a:'studio',b:'gallery-builder',name:'Passage des bâtisseurs',clue:'Les plans de l’atelier portent la même marque que la galerie.'}),
+ Object.freeze({id:'knowledge',a:'academy',b:'lab',name:'Passage des savoirs',clue:'Une inscription relie la bibliothèque au laboratoire.'}),
+ Object.freeze({id:'chronicle',a:'daily',b:'guide',name:'Passage des chroniques',clue:'Les archives dissimulent une ancienne carte de la cité.'})
+]);
+export function secretPortal(room,keys=[],embedded=false){
+ if(embedded||room?.zone!=='upper'||!Array.isArray(keys))return null;
+ const link=secretLinks.find(l=>l.a===room.id||l.b===room.id);if(!link)return null;
+ return {id:link.id,label:link.name,clue:link.clue,to:link.a===room.id?link.b:link.a,x:room.width/2-1.6,z:room.entry.z,unlocked:keys.includes(link.a)||keys.includes(link.b)};
+}
+export function nearbySecretPortal(room,p,keys=[],embedded=false){
+ const door=secretPortal(room,keys,embedded);
+ return door&&p&&[p.x,p.z].every(Number.isFinite)&&Math.hypot(p.x-door.x,p.z-door.z)<=1.15?door:null;
+}
+export function secretTransition(buildings,b,room,p,keys=[],embedded=false){
+ if(!b||room?.id!==b.id)return null;
+ const door=nearbySecretPortal(room,p,keys,embedded);if(!door?.unlocked)return null;
+ const dest=buildings.find(item=>item.id===door.to);if(!dest)return null;
+ const next=roomFor(dest,'upper'),arrival=secretPortal(next,keys,embedded);
+ if(!arrival?.unlocked||arrival.to!==b.id||insideBlocked(next,arrival.x,arrival.z))return null;
+ return {building:dest,room:next,spawn:{x:arrival.x,z:arrival.z},linkId:door.id};
+}
