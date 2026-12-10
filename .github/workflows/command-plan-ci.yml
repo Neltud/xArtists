@@ -1,0 +1,29 @@
+name: Command plan paper
+
+on:
+  pull_request:
+    paths:
+      - services/access-api/src/commandPlan.mjs
+      - services/access-api/tests/commandPlan.test.mjs
+      - .github/workflows/command-plan-ci.yml
+  push:
+    branches: [main]
+    paths:
+      - services/access-api/src/commandPlan.mjs
+      - services/access-api/tests/commandPlan.test.mjs
+      - .github/workflows/command-plan-ci.yml
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Paper planner cannot execute
+        run: node --test services/access-api/tests/commandPlan.test.mjs

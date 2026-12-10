@@ -15,6 +15,16 @@ xArtists est une dApp d'art et de création : découverte sans wallet, œuvres p
 
 Les identifiants historiques `/lia` et `lia/` restent en compatibilité pendant la migration vers **xOrus**. L'archive Vellum/Chorus n'est plus un moteur autorisé à lancer des transactions. Le vote externe ChatGPT est au plus de 15 % ; Sentinel garde son veto.
 
+## État confirmé au 10 décembre 2026
+
+Sonde `2026-12-10T05:37Z`. Pages **0.141.0** / **`f7bbc392`** / 143 routes / `lia_live_trading=false`, construit `2026-12-09T05:38:23Z`. API Render **HTTP 200**, SHA **`046353a0`**. Checkout, mint live, enchères, upload et pont $TRO **off**. PayBox configuré en prod, checkout **désactivé**.
+
+`GET /v1/xorus/coinbase-public` répond le manifeste fermé (`quotes=[]`). Le code lit les tickers publics tant que `COINBASE_PUBLIC_READ` n'est pas `0` ; l'hôte est sur ce kill switch. Un `EGLD-USD` de `05:24:47Z` serait de toute façon rejeté (fenêtre 15 s). Ce n'est pas un transfert MultiversX.
+
+Tranche de code, pas un GO commerce : planificateur papier, plafond 5 USD, sans route HTTP et sans prix. Détail : [sonde du 10 déc](docs/ops/PROBE_PUBLIC_2026-12-10.md).
+
+Le site de découverte est **live**. La lecture de marché publique est **déployée et fermée par l'hôte**. Le commerce ne l'est pas.
+
 ## État confirmé au 9 décembre 2026
 
 Sonde `2026-12-09T05:40Z`. Pages **0.141.0** / **`2efbd136`** / 143 routes / `lia_live_trading=false`, construit `2026-12-08T12:44:02Z`. [Culture City](https://xartists.art/game/) sert **ALPHA 14** (joystick, 45 bâtiments, manifeste GLB présent). API Render **HTTP 200**, SHA **`52a8eb7`** avant cette tranche. `api.xartists.art` non résolu. Checkout, mint live, enchères, upload et pont $TRO **off**. PayBox configuré en prod, checkout **désactivé**.
