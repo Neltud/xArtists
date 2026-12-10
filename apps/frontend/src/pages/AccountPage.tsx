@@ -5,6 +5,7 @@
  */
 import {useMemo,useState,type FormEvent} from 'react'
 import {Link} from 'react-router-dom'
+import PrivatePaperProfile from '../components/lia/PrivatePaperProfile'
 import {useI18n} from '../i18n/I18nContext'
 import {useCommercialCatalog} from '../hooks/useCommercialCatalog'
 import {
@@ -145,6 +146,7 @@ export default function AccountPage(){
       {info&&<p role="status" aria-live="polite" className="text-sm leading-6 text-amber-900 dark:text-amber-200">{info}</p>}
       <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-400">{t.emailHint}</p>
     </section> : null}
+    {profile&&live&&neonBase&&apiBase&&<PrivatePaperProfile key={profile.id} accountId={profile.id} authBase={neonBase} apiBase={apiBase} lang={lang}/>}
     <nav className="flex flex-wrap gap-3">
       <Link to="/offres" className="min-h-[44px] rounded-xl border border-zinc-300 px-4 py-3 text-sm dark:border-zinc-700">{t.offers}</Link>
       <Link to="/intelligence/xorus" className="min-h-[44px] rounded-xl border border-zinc-300 px-4 py-3 text-sm dark:border-zinc-700">{t.back}</Link>
