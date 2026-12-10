@@ -5,6 +5,7 @@ import {
   architectSpec,
   buildArchitectPreview,
   estimateGenerationCost,
+  validateArchitectPlacement,
   toGltf as architectToGltf
 } from './ai-architect.mjs';
 
@@ -73,4 +74,4 @@ export function toGltf(room) {
   return architectToGltf(room);
 }
 
-export { architectSpec, buildArchitectPreview, estimateGenerationCost };
+export { architectSpec, buildArchitectPreview, estimateGenerationCost, validateArchitectPlacement };
