@@ -185,7 +185,7 @@ test('native module routes and secondary pages share city locations, with classi
  assert(spatial.includes("get('view')==='page'"));assert(spatial.includes("prefers-reduced-motion"));
  assert(spatial.includes("event.origin!==window.location.origin"));assert(spatial.includes("event.source!==frame.current?.contentWindow"));
  assert(spatial.includes("modules.find(item=>item.id===event.data.id)"));assert(spatial.includes("{children}"));
- assert(engine.includes("if(openNativeService(inside.b))return true"));assert(engine.includes("window.parent.postMessage({type:'xa:open-spatial-service',id:b.id},window.location.origin)"));
+ assert(engine.includes("if(openNativeService(inside.b))return true"));assert(engine.includes("window.parent.postMessage({type:'xa:open-spatial-service',id:b.serviceId||b.id},window.location.origin)"));
 });
 
 import {screenCorners,projectScreen,screenTransform,canUseScreen} from '../public/game/spatial-screen.mjs';
