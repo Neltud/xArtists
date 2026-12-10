@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-09T09:50:32.939Z",
+  "updatedAt": "2026-12-10T02:27:59.738Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1796869679220",
+      "timestamp": "02:27",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.84 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1796864604000",
+      "timestamp": "01:03",
+      "source": "CoinTelegraph",
+      "title": "Anthropic’s elliptic curve attack could cost ‘hundreds of millions to billions’",
+      "link": "https://cointelegraph.com/news/anthropics-elliptic-curve-attack-could-cost-hundreds-of-millions-to-billions?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1796857825000",
+      "timestamp": "23:10",
+      "source": "CoinTelegraph",
+      "title": "Broadridge pilots stock tokenization for employee shareholders",
+      "link": "https://cointelegraph.com/news/broadridge-pilots-stock-tokenization-employee-shareholders?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1796855212000",
+      "timestamp": "22:26",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1796855017000",
+      "timestamp": "22:23",
+      "source": "CoinTelegraph",
+      "title": "Fed’s Warsh holds hawkish line as inflation outlook shows signs of relief",
+      "link": "https://cointelegraph.com/news/feds-warsh-signals-changes-to-interest-rate-forecasts-in-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1796851174000",
+      "timestamp": "21:19",
+      "source": "CoinTelegraph",
+      "title": "Cypherpunk moves to shore up share price with reverse stock split",
+      "link": "https://cointelegraph.com/news/cypherpunk-shore-up-share-price-reverse-stock-split-nasdaq?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1796849693000",
+      "timestamp": "20:54",
+      "source": "CoinTelegraph",
+      "title": "Lummis says US regulators could use stalled CLARITY Act as regulatory blueprint",
+      "link": "https://cointelegraph.com/news/lummis-us-sec-cftc-stalled-clarity-act-regulatory-blueprint?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1796859427000",
+      "timestamp": "23:37",
+      "source": "CoinDesk",
+      "title": "Some U.S. House Democrats think there’s still a place for next version of Clarity Act",
+      "link": "https://www.coindesk.com/policy/2026/12/09/some-u-s-house-democrats-think-there-s-still-a-place-for-next-version-of-clarity-act"
+    },
+    {
+      "id": "rss-CoinDesk-1-1796854799000",
+      "timestamp": "22:19",
+      "source": "CoinDesk",
+      "title": "AI threat isn't immediate, but companies and networks should be moving to PQC compliance, CISA official says",
+      "link": "https://www.coindesk.com/policy/2026/12/09/ai-threat-isn-t-immediate-but-companies-and-networks-should-be-moving-to-pqc-compliance-cisa-official-says"
+    },
+    {
+      "id": "rss-CoinDesk-2-1796842779000",
+      "timestamp": "18:59",
+      "source": "CoinDesk",
+      "title": "Fed raises interest rates by 25 basis points, expects at least two more hikes next year",
+      "link": "https://www.coindesk.com/markets/2026/12/09/fed-raises-benchmark-interest-rates-by-25-basis-points-as-expected"
+    },
+    {
+      "id": "rss-CoinDesk-3-1796841333000",
+      "timestamp": "18:35",
+      "source": "CoinDesk",
+      "title": "Bitcoin and Ethereum’s quantum race will heat up in 2027. Here’s what insiders expect",
+      "link": "https://www.coindesk.com/tech/2026/12/09/bitcoin-and-ethereum-s-quantum-race-will-heat-up-in-2027-here-s-what-insiders-expect"
+    },
     {
       "id": "egld-1796809832498",
       "timestamp": "09:50",
@@ -23,13 +100,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin ETFs draw $632M after six weeks of $7.8B in outflows",
       "link": "https://cointelegraph.com/markets/bitcoin-etfs-632-million-inflow-six-week-selling?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1796796000000",
-      "timestamp": "06:00",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-3-1796795047000",
@@ -128,76 +198,6 @@
       "source": "CoinDesk",
       "title": "Crypto’s Wild West lending era is ending as Wall Street-style risk managers take over in 2027",
       "link": "https://www.coindesk.com/business/2026/12/08/crypto-s-wild-west-lending-era-is-ending-as-wall-street-style-risk-managers-take-over-in-2027"
-    },
-    {
-      "id": "rss-CoinDesk-1-1796749633000",
-      "timestamp": "17:07",
-      "source": "CoinDesk",
-      "title": "U.S. finalizes 401(k) rule allowing crypto in retirement plans, even as market slides",
-      "link": "https://www.coindesk.com/policy/2026/12/08/u-s-finalizes-401-k-rule-allowing-crypto-in-retirement-plans-even-as-market-slides"
-    },
-    {
-      "id": "rss-CoinDesk-2-1796747422000",
-      "timestamp": "16:30",
-      "source": "CoinDesk",
-      "title": "Microsoft warns AI could crack encryption ahead of quantum computers, seeks new laws",
-      "link": "https://www.coindesk.com/markets/2026/12/08/microsoft-warns-ai-could-crack-encryption-ahead-of-quantum-computers-seeks-new-laws"
-    },
-    {
-      "id": "rss-CoinDesk-3-1796745176000",
-      "timestamp": "15:52",
-      "source": "CoinDesk",
-      "title": "U.S. SEC pushes framework for broker-dealers handling tokenized assets, non-security crypto",
-      "link": "https://www.coindesk.com/policy/2026/12/08/u-s-sec-proposes-framework-for-broker-dealers-handling-non-security-tokenized-assets"
-    },
-    {
-      "id": "egld-1796723780698",
-      "timestamp": "09:56",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.94 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1796718717000",
-      "timestamp": "08:31",
-      "source": "CoinTelegraph",
-      "title": "Fidelity’s $340M haul drags Bitcoin ETFs out of slump",
-      "link": "https://cointelegraph.com/markets/fidelitys-340m-haul-bitcoin-etfs-out-slump?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1796715829000",
-      "timestamp": "07:43",
-      "source": "CoinTelegraph",
-      "title": "Ionic Digital sells remaining Bitcoin for $175M to fund data center push",
-      "link": "https://cointelegraph.com/news/ionic-digital-sells-bitcoin-data-center-push?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796709430000",
-      "timestamp": "05:57",
-      "source": "CoinTelegraph",
-      "title": "Can Bitcoin ETFs meet redemptions during a quantum upgrade?",
-      "link": "https://cointelegraph.com/news/can-bitcoin-etfs-meet-redemptions-during-a-quantum-upgrade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796705855000",
-      "timestamp": "04:57",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin devs pitch high-level design for upgrading Bitcoin’s cryptography",
-      "link": "https://cointelegraph.com/news/bitcoin-devs-pitch-high-level-design-for-upgrading-bitcoins-cryptography?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796700163000",
-      "timestamp": "03:22",
-      "source": "CoinTelegraph",
-      "title": "Tempo forms post-quantum alliance with Stripe, Coinbase, Uniswap",
-      "link": "https://cointelegraph.com/news/tempo-forms-post-quantum-alliance-with-stripe-coinbase-uniswap?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1796364343000",
-      "timestamp": "06:05",
-      "source": "CoinDesk",
-      "title": "Nearly 7 million bitcoin face a quantum threat. Here’s what a cryptography break could mean",
-      "link": "https://www.coindesk.com/tech/2026/12/04/could-someone-steal-your-bitcoin-without-your-keys-the-math-behind-the-nsa-warning"
     }
   ]
 }
