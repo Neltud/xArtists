@@ -1,5 +1,5 @@
 // Original procedural luxury design. Material descriptors are render-only.
-export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8});
+export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8,sky:9});
 const profiles={
  explore:{stone:[.72,.69,.63],trim:[.70,.57,.36],glass:[.19,.28,.37],floor:[.71,.69,.65],wall:[.43,.40,.36],style:'palazzo'},
  create:{stone:[.42,.45,.48],trim:[.62,.65,.68],glass:[.17,.29,.34],floor:[.47,.45,.42],wall:[.29,.31,.34],style:'atelier'},
@@ -12,7 +12,7 @@ export function luxuryProfile(group){return profiles[group]||profiles.workspace}
 export function materialColor(rgb,kind='stone'){
  const c=rgb.slice(0,3).map(v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:0)));
  const id=MATERIAL[kind]||0;
- const props={1:[.77,0],2:[.27,.05],3:[.30,.82],4:[.12,.12],5:[.62,0],6:[.55,0],7:[.89,0],8:[.19,.08]}[id]||[.78,0];
+ const props={1:[.77,0],2:[.27,.05],3:[.30,.82],4:[.12,.12],5:[.62,0],6:[.55,0],7:[.89,0],8:[.19,.08],9:[1,0]}[id]||[.78,0];
  return Object.assign(c,{material:[id,...props]});
 }
 export function scaleMaterial(rgb,k){const c=rgb.map(v=>Math.max(0,Math.min(1,v*k)));return rgb.material?Object.assign(c,{material:rgb.material}):c}
@@ -81,4 +81,53 @@ export function shadowCasters(buildings,room,player){
  list.push({x:player.x,z:player.z,r:.29,h:1.72});
  const candidates=list.filter(p=>valid(p)&&Number.isFinite(p.r)&&p.r>0&&Number.isFinite(p.h)&&p.h>0&&Math.hypot(p.x-player.x,p.z-player.z)<(room?30:70)).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z)).slice(0,8);
  candidates.forEach((p,i)=>values.set([p.x,p.z,p.r,Math.min(35,p.h)],i*4));return values
+}
+
+/** Non-playable gardens placed beyond the existing map, with no collision changes. */
+export function urbanLandmarks(districts,bounds){
+ return districts.map((d,i)=>({id:d.id,x:d.x,z:d.id==='community'?bounds.maxZ+10:bounds.minZ-10,w:16,depth:12,fountain:i%2===0||d.id==='community'}));
+}
+export function addLuxuryLandscape(m,districts,bounds){
+ const cx=(bounds.minX+bounds.maxX)/2,cz=(bounds.minZ+bounds.maxZ)/2;
+ m.prism(cx,-3,cz,410,260,M([.25,.36,.53],'sky'),48);
+ const stone=M([.56,.54,.49],'stone'),bronze=M([.55,.40,.22],'metal'),water=M([.13,.37,.45],'water'),green=[.18,.32,.22],light=M([.96,.79,.51],'light');
+ for(const p of urbanLandmarks(districts,bounds)){
+  const {x,z,w,depth}=p;
+  m.box(x,-.38,z,w,.16,depth,stone);
+  for(const s of [-1,1]){
+   m.box(x+s*5.2,-.20,z,4.4,.15,9.3,green);
+   m.box(x+s*5.2,-.05,z,4.3,.07,.07,bronze);
+   for(const dz of [-3.6,3.6]){
+    m.prism(x+s*5.8,-.12,z+dz,.66,.54,stone,10);
+    m.prism(x+s*5.8,.42,z+dz,.15,2.1,[.27,.20,.14],8);
+    m.prism(x+s*5.8,1.8,z+dz,1.25,2.25,[.19,.34,.23],12,.22);
+    m.box(x+s*7.2,-.03,z+dz,.11,2.6,.11,bronze);
+    m.box(x+s*7.2,2.57,z+dz,.31,.16,.31,light);
+   }
+  }
+  m.prism(x,-.20,z,2.4,.44,stone,28);
+  if(p.fountain){
+   m.prism(x,.245,z,2.15,.027,water,28);
+   m.prism(x,.27,z,.51,.63,bronze,14,.30);
+   m.prism(x,.90,z,.78,.13,stone,18);
+   m.prism(x,1.03,z,.65,.025,water,18);
+  }else{
+   m.prism(x,.24,z,.77,.62,stone,8);
+   for(const s of [-1,1]){
+    m.prism(x+s*.36,.86,z,.45,2.6,bronze,5,.08);
+    m.prism(x+s*.26,1.12,z,.24,2.45,stone,4,.02);
+   }
+  }
+ }
+}
+export function addFountainEffects(m,landmarks,player,seconds,reduced=false,performance=false){
+ if(performance)return;
+ const t=reduced?0:seconds,water=M([.52,.83,.88],'water');
+ for(const p of landmarks)if(p.fountain&&Math.hypot(p.x-player.x,p.z-player.z)<42){
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4,f=((t*.68+i/8)%1+1)%1,r=.24+f*1.35;
+   m.prism(p.x+Math.cos(a)*r,1.04+Math.sin(f*Math.PI)*1.12,p.z+Math.sin(a)*r,.042,.14,water,5,.021);
+  }
+  m.prism(p.x,1.05,p.z,.045,1.48+.12*Math.sin(t*2),water,8,.025);
+ }
 }
