@@ -17,6 +17,7 @@ test('Community expansion collision grid agrees with direct bounds and footprint
 });
 test('Roads avoid buildings and free parcels; parcels never overlap',()=>{
  assert.equal(freeParcels().length,3);
+ for(const p of freeParcels()){const w=p.rect[2]-p.rect[0]-2,d=p.rect[3]-p.rect[1]-2;assert(w>=6&&d>=6);assert(validateArchitectPlacement({parcelId:p.id,width:6,depth:6},parcels).ok);assert.equal(districtAt((p.rect[0]+p.rect[2])/2,(p.rect[1]+p.rect[3])/2).id,'community');}
  for(const road of roads)for(let i=1;i<road.path.length;i++){
   const a=road.path[i-1],b=road.path[i],h=road.width/2;assert(a[0]===b[0]||a[1]===b[1]);
   const rr=[Math.min(a[0],b[0])-h,Math.min(a[1],b[1])-h,Math.max(a[0],b[0])+h,Math.max(a[1],b[1])+h];
