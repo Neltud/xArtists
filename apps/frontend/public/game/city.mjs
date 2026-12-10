@@ -31,16 +31,16 @@ let suggestedPlace=null,inspection=null,inspectionZoom=1,inspectionBuffer=null,i
 let activeJourney=null,screenActive=false,screenExpanded=false,parentPaused=false;
 let carry=0,walkX=0,walkZ=0,heading=0,cameraDt=0,qualityMode='auto',renderScale=1,meanMs=16.7,qualityElapsed=0,hudAt=-1,locations=null;
 let marketScreens=null;
-let artWallRows=[],artWallImages=new Map(),artWallState='idle',lastArtRead=0;
+let artWallRows=[],artWallImages=new Map(),artWallState='idle',lastArtRead=0,artDialogSignature='';
 function updateArtDialog(){
- const fresh=artWallRows.filter(row=>activeArtRow(row));const items=$('artWallItems');items.replaceChildren();
- $('artWallStatus').textContent=artWallState==='loading'?'Vérification…':artWallState==='error'?'Catalogue momentanément indisponible.':fresh.length?fresh.length+' annonces vérifiées · prix à revérifier':artWallRows.length?'Vérification expirée. Actualise.':'Aucune annonce vérifiée dans ce rayon.';
+ const fresh=artWallRows.filter(row=>activeArtRow(row));artDialogSignature=fresh.map(row=>row.listingId).join(',');const items=$('artWallItems');items.replaceChildren();
+ $('artWallStatus').textContent=artWallState==='loading'?'Vérification…':artWallState==='error'?'Catalogue momentanément indisponible.':fresh.length?fresh.length+' annonces vérifiées · prix à revérifier'+(artWallState==='partial'?' · inventaire partiel':''):artWallRows.length?'Vérification expirée. Actualise.':artWallState==='partial'?'Inventaire partiel · aucune annonce vérifiée dans ce rayon.':'Aucune annonce vérifiée dans ce rayon.';
  for(const row of fresh){const item=document.createElement('a');item.href='https://explorer.multiversx.com/nfts/'+encodeURIComponent(row.identifier);item.target='_blank';item.rel='noopener noreferrer';item.textContent=row.title+' · '+row.priceEgld+' EGLD ↗';items.append(item)}
 }
 async function refreshArtWall(){
  if(artWallState==='loading'||Date.now()-lastArtRead<30000)return;
  lastArtRead=Date.now();artWallState='loading';artWallRows=[];artWallImages.clear();$('artWallRefresh').disabled=true;updateArtDialog();
- try{const {readLiveMarketplaceListings}=await import('./verified-marketplace.mjs');const result=await readLiveMarketplaceListings({request:(url,opts)=>fetch(url,{...opts,credentials:'omit',referrerPolicy:'no-referrer'})});artWallRows=selectArtRows(result.listings);artWallState='ready';
+ try{const {readLiveMarketplaceListings}=await import('./verified-marketplace.mjs');const result=await readLiveMarketplaceListings({request:(url,opts)=>fetch(url,{...opts,credentials:'omit',referrerPolicy:'no-referrer'})});artWallRows=selectArtRows(result.listings);artWallState=result.limited?'partial':'ready';
  for(const row of artWallRows)if(row.image){const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.src=row.image;artWallImages.set(row.listingId,img)}
  }catch{artWallState='error'}finally{updateArtDialog();setTimeout(()=>{$('artWallRefresh').disabled=false},30000)}
 }
@@ -381,7 +381,7 @@ function updateJournal(){
 }
 function updateHud(){
  $('artWallButton').hidden=inside?.b.id!=='market'||!!inspection||screenActive;
- if($('artWallDialog').open&&artWallRows.length&&!artWallRows.some(row=>activeArtRow(row))&&$('artWallItems').children.length)updateArtDialog();
+ if($('artWallDialog').open&&artWallRows.filter(row=>activeArtRow(row)).map(row=>row.listingId).join(',')!==artDialogSignature)updateArtDialog();
  if(inspection)return;
  const brakeLabel=driving?'Frein · Maj':'Course · Maj';
  if($('brake').textContent!==brakeLabel)$('brake').textContent=brakeLabel;
