@@ -44,11 +44,11 @@ test('wall reliefs are deterministic, unique per building, and stay on the exist
   assert.equal(design.length,3);assert.deepEqual(design,roomWallDesign(room,b,finish))
   signatures.add(JSON.stringify(design));styles.add(finish.style)
   const geometry=[]
-  addRoomWallDesign({box:(...a)=>geometry.push(a),tri:(...a)=>geometry.push(a)},room,b,finish)
-  assert(geometry.length>8&&geometry.length<70)
+  addRoomWallDesign({box:(...a)=>geometry.push(a),tri:(...a)=>geometry.push(a),quad:(...a)=>geometry.push(a)},room,b,finish)
+  assert(geometry.length>8&&geometry.length<125)
   for(const a of geometry){
    if(a.length===7){const [x,y,z,w,h,d]=a;assert([x,y,z,w,h,d].every(Number.isFinite));assert(Math.abs(x)+w/2<=room.width/2);assert(z-d/2>=-room.depth/2&&z+d/2< -room.depth/2+.5);assert(y>=0&&y+h<room.height)}
-   else{for(const pt of a.slice(0,3)){assert(pt.every(Number.isFinite));assert(Math.abs(pt[0])<room.width/2);assert(pt[2]< -room.depth/2+.5)}}
+   else{for(const pt of a.slice(0,-1)){assert(pt.every(Number.isFinite));assert(Math.abs(pt[0])<room.width/2);assert(pt[2]< -room.depth/2+.5)}}
   }
  }
  assert.equal(signatures.size,45);assert.equal(styles.size,5)

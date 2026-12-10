@@ -12,6 +12,27 @@ export function roomWallDesign(room,building,finish){
  return panels
 }
 export function addRoomWallDesign(mesh,room,building,finish){
+ // Shared museum grammar: rear-wall bays, framed reliefs, plinth trim and indirect lighting.
+ const back=-room.depth/2, edge=room.width/2, accent=finish.light;
+ mesh.box(0,.09,back+.20,room.width-.3,.20,.16,finish.trim);
+ mesh.box(0,room.height-.36,back+.20,room.width-.3,.16,.18,finish.trim);
+ for(const side of [-1,1]){
+  const x=side*(edge-.55);
+  mesh.box(x,.13,back+.22,.62,.22,.38,finish.trim);
+  mesh.box(x,.35,back+.22,.27,room.height-.93,.24,shade(finish.wall,1.3));
+  mesh.box(x,room.height-.58,back+.22,.60,.16,.36,finish.trim);
+ }
+ // Gallery arches attached to the rear wall, preserving walkable floor.
+ for(const x of [-room.width*.30,room.width*.30]){
+  const radius=Math.min(1.45,room.width*.12),baseY=2.65,z=back+.31;
+  for(let i=0;i<16;i++){
+   const a=Math.PI*i/16,b=Math.PI*(i+1)/16;
+   const P=(r,t)=>[x+r*Math.cos(t),baseY+r*Math.sin(t),z];
+   mesh.quad(P(radius,a),P(radius,b),P(radius-.095,b),P(radius-.095,a),finish.trim);
+  }
+  for(const s of [-1,1])mesh.box(x+s*(radius-.047),.38,z-.03,.095,baseY-.38,.07,finish.trim);
+  mesh.box(x,baseY+radius+.11,z-.04,.64,.06,.08,accent);
+ }
  for(const p of roomWallDesign(room,building,finish)){
   const {x,y,z,w,h,base,accent,variant,style}=p
   mesh.box(x,y-.07,z-.07,w+.16,h+.14,.12,finish.trim)

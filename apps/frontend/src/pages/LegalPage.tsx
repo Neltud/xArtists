@@ -12,7 +12,8 @@ import { useI18n } from '../i18n/I18nContext'
 type Tab = 'mentions' | 'cgu' | 'privacy' | 'risk' | 'process' | 'terms'
 
 export default function LegalPage() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const fr = lang === 'fr'
   const [params] = useSearchParams()
   const [tab, setTab] = useState<Tab>('mentions')
   const year = useMemo(() => new Date().getFullYear(), [])
@@ -82,6 +83,7 @@ export default function LegalPage() {
             <p>{xaRender(t('legal.terms.4.body'))}</p>
             <h2 className="text-base font-semibold text-white pt-2">{xaRender(t('legal.terms.5.title'))}</h2>
             <p>{xaRender(t('legal.terms.5.body'))}</p>
+            <p>{fr ? 'Conditions commerciales à finaliser avant activation : prix et taxes, paiement, livraison, rétractation et garanties applicables, remboursements et médiation. Cette notice ne vaut pas autorisation de vente.' : 'Commercial terms pending before activation: prices and taxes, payment, delivery, applicable withdrawal and guarantees, refunds and mediation. This notice does not authorize sales.'}</p>
           </>
         ))}
         {xaRender(tab === 'mentions' && (
@@ -101,7 +103,7 @@ export default function LegalPage() {
               </span>
             </p>
             <p>
-              {xaRender(LEGAL_ENTITY.country)}. {xaRender(LEGAL_ENTITY.addressLine)}.
+              {xaRender(LEGAL_ENTITY.country)}. {fr ? 'Adresse professionnelle complète à confirmer.' : 'Full business address pending confirmation.'}
             </p>
             <p>
               <a className="text-[color:var(--xa-accent)] hover:underline" href={LINKS.github} target="_blank" rel="noreferrer">
@@ -109,12 +111,13 @@ export default function LegalPage() {
             </p>
             <h2 className="text-base font-semibold text-white pt-2">{xaRender(t('legal.mentions.hosting'))}</h2>
             <p>
-              {xaRender(LEGAL_ENTITY.hoster)}. {xaRender(t('legal.mentions.hostingBody'))} ({xaRender(LEGAL_ENTITY.chain)}).
+              {xaRender(LEGAL_ENTITY.hoster)}. {fr ? 'Coordonnées complètes de l’hébergeur et des services backend à confirmer.' : 'Full hosting and backend provider details pending confirmation.'} {xaRender(t('legal.mentions.hostingBody'))} ({xaRender(LEGAL_ENTITY.chain)}).
             </p>
             <h2 className="text-base font-semibold text-white pt-2">{xaRender(t('legal.mentions.contact'))}</h2>
             <p>
               {xaRender(LEGAL_ENTITY.contact)}
               {xaRender(LEGAL_ENTITY.contactEmail ? ` · ${LEGAL_ENTITY.contactEmail}` : '')}.
+              {' '}{fr ? 'Email et téléphone professionnels à confirmer. Ne publiez pas de données personnelles dans les issues.' : 'Business email and phone pending confirmation. Do not post personal data in public issues.'}
             </p>
             <p>
               {xaRender(t('legal.mentions.liaWallet'))}{xaRender(' ')}
@@ -149,6 +152,10 @@ export default function LegalPage() {
               <li>{xaRender(t('legal.privacy.2'))}</li>
               <li>{xaRender(t('legal.privacy.3'))}</li>
               <li>{xaRender(t('legal.privacy.4'))}</li>
+              <li>{fr ? 'ART HUNTER conserve localement la progression, les fresques et la position du joueur. Le stockage du site peut être effacé dans les réglages du navigateur.' : 'ART HUNTER stores progress, murals and player position locally. Site storage can be cleared in browser settings.'}</li>
+              <li>{fr ? 'Les écrans de marché du jeu n’interrogent pas de fournisseur de cotations.' : 'The game’s market screens do not contact any price provider.'}</li>
+              <li>{fr ? 'Droits RGPD : accès, rectification, effacement, limitation, opposition et portabilité selon les conditions applicables. Réclamation auprès de la CNIL.' : 'GDPR rights: access, correction, erasure, restriction, objection and portability where applicable. Complaints may be made to the CNIL.'} <a href="https://www.cnil.fr/" target="_blank" rel="noreferrer" className="underline">CNIL</a></li>
+              <li>{fr ? 'Notice en cours de finalisation : canal privé d’exercice des droits, bases légales, destinataires, transferts et durées de conservation restent à documenter précisément.' : 'Notice pending completion: private rights-request channel, legal bases, recipients, transfers and retention periods require further documentation.'}</li>
             </ul>
           </>
         ))}
@@ -160,6 +167,7 @@ export default function LegalPage() {
               <li>{xaRender(t('legal.risk.2'))}</li>
               <li>{xaRender(t('legal.risk.3'))}</li>
               <li>{xaRender(t('legal.risk.4'))}</li>
+              <li>{fr ? 'Les écrans du jeu ne sont pas des devis exécutables. Aucun mandat de gestion ni trading autonome réel n’est proposé par ce module de simulation.' : 'Game displays are not executable quotes. This simulation module offers no portfolio management mandate or real autonomous trading.'}</li>
             </ul>
           </>
         ))}
