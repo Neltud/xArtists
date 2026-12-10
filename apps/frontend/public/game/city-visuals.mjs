@@ -41,6 +41,15 @@ float groundShadow(vec3 pos){
  return shade;
 }
 void main(){
+ if(surface.x>8.5){
+  vec3 ray=normalize(worldPos-eyePos);float elevation=clamp(ray.y,0.,1.);
+  vec3 zenith=mix(vec3(.015,.023,.064),vec3(.10,.29,.53),daylight);
+  vec3 air=mix(sky,zenith,smoothstep(0.,.75,elevation));
+  float sun=max(0.,dot(ray,normalize(sunDir)));
+  air+=sunTint*(pow(sun,60.)*.10+pow(sun,1600.)*.65)*daylight;
+  if(daylight<.24&&detailLevel>.5){float star=hash(floor(ray*320.));air+=vec3(.7,.78,1.)*step(.998,star)*smoothstep(.15,.55,elevation)*(.24-daylight);}
+  gl_FragColor=vec4(clamp(air,0.,1.),1.);return;
+ }
  vec3 n=normalize(normal);if(!gl_FrontFacing)n=-n;
  vec3 key=normalize(sunDir);vec3 viewDir=normalize(eyePos-worldPos);vec3 halfDir=normalize(key+viewDir);
  float ndl=max(0.,dot(n,key)),ndv=max(.001,dot(n,viewDir)),ndh=max(.001,dot(n,halfDir));
@@ -66,7 +75,8 @@ void main(){
  vec3 direct=base*sunTint*(.57*ndl+.11*fill)*(.22+.78*daylight);
  float contact=mix(.76,1.,smoothstep(.0,.48,worldPos.y))*mix(1.,.93,1.-horizontal);
  vec3 lit=(ambient+direct*groundShadow(worldPos))*mood*contact;
- if(kind>3.5&&kind<4.5){vec3 reflected=reflect(-viewDir,n);float horizon=smoothstep(-.28,.55,reflected.y);lit+=mix(vec3(.12,.13,.16),sky+.12,horizon)*(.16+.48*pow(1.-ndv,3.));}
+ if(kind>3.5&&kind<4.5){vec3 reflected=reflect(-viewDir,n);float horizon=smoothstep(-.28,.55,reflected.y);lit+=mix(vec3(.12,.13,.16),sky+.12,horizon)*(.16+.48*pow(1.-ndv,3.));lit+=vec3(.35,.25,.12)*(.16*(1.-daylight));}
+ if(kind>7.5&&kind<8.5){float ripple=.5+.5*sin(worldPos.x*17.+worldPos.z*11.);lit+=mix(vec3(.035,.12,.17),sky*.65,ripple)*(.22+.34*pow(1.-ndv,4.));}
  if(kind>5.5&&kind<6.5)lit+=color*(.40+.42*(1.-daylight));
  lit+=fresnel*sunTint*spec*(.45+.55*daylight);
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
