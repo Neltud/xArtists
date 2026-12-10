@@ -1,0 +1,171 @@
+// Original procedural luxury design. Material descriptors are render-only.
+export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8,sky:9});
+const profiles={
+ explore:{stone:[.72,.69,.63],trim:[.70,.57,.36],glass:[.19,.28,.37],floor:[.71,.69,.65],wall:[.43,.40,.36],style:'palazzo'},
+ create:{stone:[.42,.45,.48],trim:[.62,.65,.68],glass:[.17,.29,.34],floor:[.47,.45,.42],wall:[.29,.31,.34],style:'atelier'},
+ intelligence:{stone:[.23,.27,.35],trim:[.48,.61,.72],glass:[.11,.22,.35],floor:[.29,.33,.41],wall:[.22,.25,.32],style:'observatory'},
+ finance:{stone:[.59,.55,.49],trim:[.72,.57,.32],glass:[.14,.23,.29],floor:[.52,.51,.49],wall:[.31,.30,.29],style:'grand-hall'},
+ workspace:{stone:[.62,.63,.57],trim:[.49,.53,.45],glass:[.20,.31,.29],floor:[.59,.51,.41],wall:[.39,.38,.34],style:'civic'},
+ community:{stone:[.66,.61,.52],trim:[.55,.47,.29],glass:[.22,.34,.29],floor:[.59,.47,.34],wall:[.43,.39,.33],style:'garden'}
+};
+export function luxuryProfile(group){return profiles[group]||profiles.workspace}
+export function materialColor(rgb,kind='stone'){
+ const c=rgb.slice(0,3).map(v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:0)));
+ const id=MATERIAL[kind]||0;
+ const props={1:[.77,0],2:[.27,.05],3:[.30,.82],4:[.12,.12],5:[.62,0],6:[.55,0],7:[.89,0],8:[.19,.08],9:[1,0]}[id]||[.78,0];
+ return Object.assign(c,{material:[id,...props]});
+}
+export function scaleMaterial(rgb,k){const c=rgb.map(v=>Math.max(0,Math.min(1,v*k)));return rgb.material?Object.assign(c,{material:rgb.material}):c}
+const tint=(c,k)=>c.map(v=>Math.max(0,Math.min(1,v*k)));
+const M=materialColor;
+export function luxuryFinish(group,base){
+ const p=luxuryProfile(group);
+ return {...base,floor:M(p.floor,['workspace','community'].includes(group)?'wood':'marble'),wall:M(p.wall,'stone'),trim:M(p.trim,'metal'),light:M(base.light,'light')};
+}
+// Ornamentation uses the existing collision envelope, leaving entrances, signs,
+// price screens and mural panels in the central facade bay unobstructed.
+export function addLuxuryFacade(m,b){
+ const {x,z,w,depth:d,height:h,shape}=b,p=luxuryProfile(b.group),stone=M(p.stone,'stone'),metal=M(p.trim,'metal'),glass=M(p.glass,'glass'),lamp=M([.94,.83,.62],'light');
+ const front=z+d/2-.14,edge=w*.455,top=Math.max(4,h*.72),variant=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7)%3;
+ const classical=['museum','bank','campus','archives','vault','villa','parliament','arena'].includes(shape);
+ for(const side of [-1,1]){
+  const X=x+side*edge;
+  m.box(X,.31,front,.55,.32,.24,stone);
+  m.box(X,.63,front,classical?.31:.18,top-.94,.18,classical?stone:metal);
+  m.box(X,top-.31,front,.55,.31,.28,metal);
+  m.box(X,3.55,front,.20,.11,.24,lamp);
+  for(let y=4.2;y<top-.7;y+=classical?2.45:1.75){
+   m.box(X-side*.38,y,front-.05,.30,.80,.08,glass);
+   m.box(X-side*.38,y-.07,front,.42,.055,.12,metal);
+  }
+  // Side elevations have ordered facade bays, not generic floating signs.
+  for(let i=0;i<3;i++){
+   const Z=z-d*.28+i*d*.28;
+   m.box(X,.32,Z,.15,Math.min(top-1,4.4+variant*.4),.18,metal);
+   for(let y=2.1;y<top-.55;y+=2.6){
+    m.box(X+side*.045,y,Z,.07,.87,.80,glass);
+    m.box(X+side*.08,y-.07,Z,.10,.055,1.04,metal);
+   }
+  }
+  // Side cornices remain at x/z within the building footprint.
+  m.box(X,top+.02,z,.24,.14,d*.88,stone);
+  m.box(X,top+.17,z,.18,.055,d*.86,lamp);
+ }
+ if(classical){
+  for(const s of [-1,1])m.box(x+s*w*.365,top-.08,front,.88,.17,.24,metal);
+ }else{
+  for(const s of [-1,1])m.box(x+s*w*.365,top-.08,front,.16,.75,.16,lamp);
+ }
+}
+export function addLuxuryInterior(m,room,b){
+ const p=luxuryProfile(b.group),trim=M(p.trim,'metal'),stone=M(p.stone,'stone'),lamp=M([.92,.82,.65],'light'),back=-room.depth/2,edge=room.width/2;
+ // Flush geometric floor inlays and a shallow rear-wall cornice preserve the cutaway camera.
+ for(const side of [-1,1]){
+  const x=side*(edge-.38);
+  m.box(x,.018,0,.045,.009,room.depth-.85,trim);
+  m.box(x+side*-.12,.018,0,.025,.009,room.depth-.85,trim);
+  m.box(side*(edge-.48),.58,back+.20,.24,room.height-.91,.19,stone);
+  m.box(side*(edge-.48),room.height-.39,back+.25,.40,.09,.28,lamp);
+ }
+ for(const z of [-room.depth/2+.46,room.depth/2-.46])m.box(0,.018,z,room.width-.80,.045,.009,trim);
+ m.box(0,room.height-.15,back+.21,room.width-.4,.11,.18,stone);
+ m.box(0,room.height-.30,back+.34,room.width-.65,.035,.075,lamp);
+}
+// Eight bounded analytic shadow casters, used only near the ground in high/auto
+// detail. This is a soft projected capsule approximation, not a shadow map.
+export function shadowCasters(buildings,room,player){
+ const valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
+ const values=new Float32Array(32);
+ if(!valid(player))return values;
+ const list=room?room.objects.map(o=>({x:o.x,z:o.z,r:Math.max(o.w,o.d)*.46,h:o.h})):buildings.map(b=>({x:b.x,z:b.z,r:Math.min(b.w,b.depth)*.48,h:b.height}));
+ list.push({x:player.x,z:player.z,r:.29,h:1.72});
+ const candidates=list.filter(p=>valid(p)&&Number.isFinite(p.r)&&p.r>0&&Number.isFinite(p.h)&&p.h>0&&Math.hypot(p.x-player.x,p.z-player.z)<(room?30:70)).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z)).slice(0,8);
+ candidates.forEach((p,i)=>values.set([p.x,p.z,p.r,Math.min(35,p.h)],i*4));return values
+}
+
+/** Non-playable gardens placed beyond the existing map, with no collision changes. */
+export function urbanLandmarks(districts,bounds){
+ return districts.map((d,i)=>({id:d.id,x:d.x,z:d.id==='community'?bounds.maxZ+10:bounds.minZ-10,w:16,depth:12,fountain:i%2===0||d.id==='community'}));
+}
+export function addLuxuryLandscape(m,districts,bounds){
+ const cx=(bounds.minX+bounds.maxX)/2,cz=(bounds.minZ+bounds.maxZ)/2;
+ m.prism(cx,-3,cz,410,260,M([.25,.36,.53],'sky'),48);
+ const stone=M([.56,.54,.49],'stone'),bronze=M([.55,.40,.22],'metal'),water=M([.13,.37,.45],'water'),green=[.18,.32,.22],light=M([.96,.79,.51],'light');
+ for(const p of urbanLandmarks(districts,bounds)){
+  const {x,z,w,depth}=p;
+  m.box(x,-.38,z,w,.16,depth,stone);
+  for(const s of [-1,1]){
+   m.box(x+s*5.2,-.20,z,4.4,.15,9.3,green);
+   m.box(x+s*5.2,-.05,z,4.3,.07,.07,bronze);
+   for(const dz of [-3.6,3.6]){
+    m.prism(x+s*5.8,-.12,z+dz,.66,.54,stone,10);
+    m.prism(x+s*5.8,.42,z+dz,.15,2.1,[.27,.20,.14],8);
+    m.prism(x+s*5.8,1.8,z+dz,1.25,2.25,[.19,.34,.23],12,.22);
+    m.box(x+s*7.2,-.03,z+dz,.11,2.6,.11,bronze);
+    m.box(x+s*7.2,2.57,z+dz,.31,.16,.31,light);
+   }
+  }
+  m.prism(x,-.20,z,2.4,.44,stone,28);
+  if(p.fountain){
+   m.prism(x,.245,z,2.15,.027,water,28);
+   m.prism(x,.27,z,.51,.63,bronze,14,.30);
+   m.prism(x,.90,z,.78,.13,stone,18);
+   m.prism(x,1.03,z,.65,.025,water,18);
+  }else{
+   m.prism(x,.24,z,.77,.62,stone,8);
+   for(const s of [-1,1]){
+    m.prism(x+s*.36,.86,z,.45,2.6,bronze,5,.08);
+    m.prism(x+s*.26,1.12,z,.24,2.45,stone,4,.02);
+   }
+  }
+ }
+}
+export function addFountainEffects(m,landmarks,player,seconds,reduced=false,performance=false){
+ if(performance)return;
+ const t=reduced?0:seconds,water=M([.52,.83,.88],'water');
+ for(const p of landmarks)if(p.fountain&&Math.hypot(p.x-player.x,p.z-player.z)<42){
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4,f=((t*.68+i/8)%1+1)%1,r=.24+f*1.35;
+   m.prism(p.x+Math.cos(a)*r,1.04+Math.sin(f*Math.PI)*1.12,p.z+Math.sin(a)*r,.042,.14,water,5,.021);
+  }
+  m.prism(p.x,1.05,p.z,.045,1.48+.12*Math.sin(t*2),water,8,.025);
+ }
+}
+
+/** Optional original synthesized ambient audio. No external files or microphone.
+ * AudioContext is created only after the visitor explicitly enables sound. */
+export function createLuxuryAmbience(Context){
+ let nodes=null;
+ const set=(param,value,time)=>param.setTargetAtTime(value,time,.18);
+ const position=(node,x,y,z)=>{if(node.positionX){node.positionX.value=x;node.positionY.value=y;node.positionZ.value=z}else node.setPosition?.(x,y,z)};
+ async function stop(){const old=nodes;nodes=null;if(old){try{old.source.stop();await old.ctx.close()}catch{}}return false}
+ return {
+  async toggle(){
+   if(nodes)return stop();
+   if(typeof Context!=='function')return false;
+   let ctx;
+   try{
+    ctx=new Context();const buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);
+    let seed=12719,low=0;for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;low=.73*low+.27*(seed/4294967296*2-1);data[i]=low*.65}
+    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),master=ctx.createGain(),water=ctx.createBiquadFilter(),waterGain=ctx.createGain(),panner=ctx.createPanner();
+    source.buffer=buffer;source.loop=true;filter.type='lowpass';filter.frequency.value=180;water.type='bandpass';water.frequency.value=1150;water.Q.value=.75;
+    master.gain.value=0;waterGain.gain.value=0;panner.panningModel='equalpower';panner.distanceModel='inverse';panner.refDistance=5;panner.maxDistance=50;panner.rolloffFactor=1.5;
+    source.connect(filter);filter.connect(master);source.connect(water);water.connect(waterGain);waterGain.connect(panner);panner.connect(master);master.connect(ctx.destination);
+    source.start();await ctx.resume();if(ctx.state!=='running')throw Error('audio not running');
+    nodes={ctx,source,filter,master,waterGain,panner};return true;
+   }catch{try{await ctx?.close()}catch{}return false}
+  },
+  update({player,inside,paused,landmarks=[],hour=12}){
+   if(!nodes)return;const {ctx,filter,master,waterGain,panner}=nodes,t=ctx.currentTime;
+   const silent=paused||!player||![player.x,player.z].every(Number.isFinite);
+   set(master.gain,silent?0:inside?.055:.085,t);
+   set(filter.frequency,inside?105:hour<6||hour>=18?155:235,t);
+   if(silent||inside){set(waterGain.gain,0,t);return}
+   const nearest=landmarks.filter(p=>p.fountain).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];
+   if(nearest){position(ctx.listener,player.x,1.6,player.z);position(panner,nearest.x,1.1,nearest.z);set(waterGain.gain,Math.hypot(nearest.x-player.x,nearest.z-player.z)<45?.32:0,t)}
+   else set(waterGain.gain,0,t);
+  },
+  silence(){if(nodes)set(nodes.master.gain,0,nodes.ctx.currentTime)},
+  stop
+ };
+}

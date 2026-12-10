@@ -9,6 +9,7 @@ test('articulated character geometry is finite, bounded and uses lower-cost dist
  for(const detail of [false,true])for(const speed of [0,.5,1])for(const facing of [0,Math.PI/2,Math.PI]){
   const m=mesh(),n=characterMesh(m,{x:10,z:-10,color:[.5,.4,.8],seconds:11.2,speed,facing,detail})
   assert.equal(n,m.p.length/9);assert(m.p.every(Number.isFinite))
+  assert(m.normalOverrides?.length>0);for(const q of m.normalOverrides){assert(q.start+q.normals.length<=m.p.length);for(let i=0;i<q.normals.length;i+=3)assert(Math.abs(Math.hypot(...q.normals.subarray(i,i+3))-1)<1e-5)}
   for(let i=0;i<m.p.length;i+=3){assert(Math.abs(m.p[i]-10)<.55);assert(m.p[i+1]>=0&&m.p[i+1]<2);assert(Math.abs(m.p[i+2]+10)<.55)}
   if(detail)full=n;else low=n
  }

@@ -92,7 +92,9 @@ try{
    await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %')
    const size=await page.locator('#world').evaluate(c=>({w:c.width,h:c.height}));assert(size.w<=1920&&size.h<=1200)
    await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %')
-   await page.locator('#qualityMode').selectOption('auto');console.log('PASS graphics presets and bounded render size')
+   assert.equal(await page.locator('#ambientToggle').getAttribute('aria-pressed'),'false')
+   assert.equal(await page.locator('#world').evaluate(canvas=>canvas.getContext('webgl')?.getError()??-1),0)
+   await page.locator('#qualityMode').selectOption('auto');console.log('PASS graphics presets, luxury shader and bounded render size; ambient sound starts muted')
   }
   await approach(page,page)
   await page.locator('#screenActivate').click()
@@ -400,6 +402,15 @@ try{
  assert(artCalls.some(x=>x.url===media))
  assert(artCalls.filter(x=>x.method==='POST').every(x=>x.url.endsWith('/query')))
  await artPage.locator('#artWallClose').click()
+ for(const id of ['museum','maison','gallery-builder','collective-gallery']){
+  await artPage.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
+  await wait(artPage,'#renderStatus','Ville 3D locale')
+  await artPage.locator('#artWallButton').click()
+  await wait(artPage,'#artWallStatus','1 annonces vérifiées')
+  await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
+  await artPage.locator('#artWallClose').click()
+  assert.equal(await artPage.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
+ }
  assert.deepEqual(artErrors,[])
  await artContext.close()
  console.log('PASS verified art-wall listing, exact EGLD price, real shared verifier and read-only requests')

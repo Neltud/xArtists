@@ -1,8 +1,9 @@
 // Display-only selection of current, on-chain verified Marketplace listings.
 // A listing or its image never authorizes payment or creates a sale.
 export const ART_AGE_MS=60000;
+export const ART_WALL_PLACES=Object.freeze(['market','museum','maison','gallery-builder','collective-gallery']);
 export function artWallFrames(room){
- if(room?.id!=='market')return [];
+ if(!ART_WALL_PLACES.includes(room?.id))return [];
  const w=Math.min(2.65,room.width/5.4),h=Math.min(2.3,room.height-1.6);
  return [-.36,-.12,.12,.36].map((x,i)=>({slot:i,x:x*room.width,y:1.04,z:-room.depth/2+.64,w,h}));
 }
@@ -33,7 +34,7 @@ export function drawArtPanel(ctx,row,image,state,now=Date.now()){
   ctx.drawImage(image,(512-w)/2,16+(370-h)/2,w,h);
  }else{
   ctx.fillStyle='#25232d';ctx.fillRect(16,16,480,370);
-  ctx.fillStyle='#d5ccbd';ctx.font='22px system-ui';ctx.fillText(active?'Média indisponible':state==='loading'?'Vérification…':row?'Annonce à revérifier':state==='ready'?'Aucune annonce dans ce cadre':'Catalogue indisponible',256,195,460);
+  ctx.fillStyle='#d5ccbd';ctx.font='22px system-ui';ctx.fillText(active?'Média indisponible':state==='loading'?'Vérification…':row?'Annonce à revérifier':state==='ready'?'Aucune annonce dans ce cadre':state==='partial'?'Inventaire partiel':'Catalogue indisponible',256,195,460);
  }
  ctx.fillStyle='#e7e0d5';ctx.font='600 25px system-ui';ctx.fillText(active?row.title:'xArtists · Galerie marchande',256,420,460);
  ctx.fillStyle='#c9ad84';ctx.font='22px system-ui';ctx.fillText(active?row.priceEgld+' EGLD · annonce vérifiée':'MultiversX · consultation',256,462,460);
