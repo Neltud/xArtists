@@ -5,7 +5,7 @@ import {roomWallDesign,addRoomWallDesign} from '../public/game/city-interior-des
 import {buildings} from '../public/game/city-map.mjs'
 import {interiorFor,stationPoints,insideBlocked} from '../public/game/city-life.mjs'
 import {roomFinish} from '../public/game/city-visuals.mjs'
-test('all 135 local inspection subjects map to actual room geometry and bounded lens poses',()=>{
+test('all 144 local inspection subjects map to actual room geometry and bounded lens poses',()=>{
  let count=0
  for(const b of buildings){
   const room=interiorFor(b)
@@ -24,7 +24,7 @@ test('all 135 local inspection subjects map to actual room geometry and bounded 
   assert.equal(inspectionSubject(room,{id:'wrong:0'}),null)
   assert.equal(inspectionSubject(room,{id:room.id+':99'}),null)
  }
- assert.equal(count,135)
+ assert.equal(count,144)
 })
 test('projected marker rejects off-screen and behind-camera points; active labels win collisions',()=>{
  const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]
@@ -51,5 +51,5 @@ test('wall reliefs are deterministic, unique per building, and stay on the exist
    else{for(const pt of a.slice(0,3)){assert(pt.every(Number.isFinite));assert(Math.abs(pt[0])<room.width/2);assert(pt[2]< -room.depth/2+.5)}}
   }
  }
- assert.equal(signatures.size,45);assert.equal(styles.size,5)
+ assert.equal(signatures.size,48);assert.equal(styles.size,5)
 })
