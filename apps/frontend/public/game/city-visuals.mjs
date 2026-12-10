@@ -15,7 +15,7 @@ export function walkPose(seconds,moving,phase=0){
  const t=seconds*8+phase;
  return {stride:moving?Math.sin(t)*.18:0,bob:moving?Math.abs(Math.cos(t))*.045:Math.sin(seconds*2+phase)*.012};
 }
-export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;uniform mat4 v;uniform mat4 proj;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying float fog;void main(){vec4 q=v*vec4(p,1.);gl_Position=proj*q;color=c;worldPos=p;normal=n;fog=clamp((-q.z-42.)/205.,0.,.78);}`;
+export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;attribute vec3 mat;uniform mat4 v;uniform mat4 proj;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;void main(){vec4 q=v*vec4(p,1.);gl_Position=proj*q;color=c;worldPos=p;normal=n;surface=mat;fog=clamp((-q.z-42.)/205.,0.,.78);}`;
 // Sun direction and color vary with the local simulated hour, not a live weather feed.
 export function solarLighting(hour,inside=false){
  if(inside)return {direction:[.42,.88,.34],tint:[1,.94,.87]}
@@ -25,8 +25,21 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform vec4 shadowCasters[8];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
+float groundShadow(vec3 pos){
+ if(detailLevel<.5||pos.y>(interior>.5?.045:.19)||pos.y<-.02)return 1.;
+ float shade=1.;
+ for(int i=0;i<8;i++){
+  vec4 c=shadowCasters[i];if(c.z<=0.)continue;
+  vec2 delta=-sunDir.xz*min(c.w/max(.24,sunDir.y),interior>.5?6.:30.);
+  vec2 offset=pos.xz-c.xy;
+  float t=clamp(dot(offset,delta)/max(.001,dot(delta,delta)),0.,1.);
+  float dist=length(offset-delta*t),soft=.12+c.z*.20+t*.65;
+  shade=min(shade,mix(.58,1.,smoothstep(max(.02,c.z-soft),c.z+soft,dist)));
+ }
+ return shade;
+}
 void main(){
  vec3 n=normalize(normal);if(!gl_FrontFacing)n=-n;
  vec3 key=normalize(sunDir);vec3 viewDir=normalize(eyePos-worldPos);vec3 halfDir=normalize(key+viewDir);
@@ -36,7 +49,15 @@ void main(){
  float horizontal=clamp(abs(n.y),0.,1.);
  float finish=mix(.92+grain*.12,.91+coarse*.13,.25);
  float metallic=smoothstep(.15,.55,color.b-color.r*.4)*.32;
- float roughness=mix(.78,.32,metallic),power=mix(72.,8.,roughness);
+ float roughness=mix(.78,.32,metallic),kind=surface.x;
+ if(kind>.5){roughness=surface.y;metallic=surface.z;}
+ if(detailLevel>.5){
+  if(kind>1.5&&kind<2.5){float vein=abs(sin(worldPos.x*.72+worldPos.z*.46+worldPos.y*.31+1.6*sin(worldPos.z*.41+worldPos.x*.23)));finish*=mix(.72,1.04,smoothstep(.03,.25,vein));}
+  else if(kind>2.5&&kind<3.5){finish*=.94+.08*sin(worldPos.y*112.+coarse*2.);}
+  else if(kind>4.5&&kind<5.5){finish*=.87+.16*sin(worldPos.x*17.+sin(worldPos.z*.85)*.8);}
+  else if(kind>6.5&&kind<7.5){finish*=.96+.06*grain;}
+ }
+ float power=mix(110.,7.,roughness);
  vec3 fresnel=mix(vec3(.045),color,metallic)+(vec3(1.)-mix(vec3(.045),color,metallic))*pow(1.-ndv,5.);
  float spec=pow(ndh,power)*ndl*(.15+metallic*.75);
  vec3 base=max(vec3(.001),color*finish);
@@ -44,7 +65,9 @@ void main(){
  vec3 ambient=base*hemi*mix(vec3(.66,.73,1.),vec3(1.,.98,.93),daylight);
  vec3 direct=base*sunTint*(.57*ndl+.11*fill)*(.22+.78*daylight);
  float contact=mix(.76,1.,smoothstep(.0,.48,worldPos.y))*mix(1.,.93,1.-horizontal);
- vec3 lit=(ambient+direct)*mood*contact;
+ vec3 lit=(ambient+direct*groundShadow(worldPos))*mood*contact;
+ if(kind>3.5&&kind<4.5){vec3 reflected=reflect(-viewDir,n);float horizon=smoothstep(-.28,.55,reflected.y);lit+=mix(vec3(.12,.13,.16),sky+.12,horizon)*(.16+.48*pow(1.-ndv,3.));}
+ if(kind>5.5&&kind<6.5)lit+=color*(.40+.42*(1.-daylight));
  lit+=fresnel*sunTint*spec*(.45+.55*daylight);
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
  lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));
