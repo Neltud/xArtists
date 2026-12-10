@@ -38,6 +38,15 @@ try{
   await page.keyboard.down('ArrowUp')
   try{await wait(root,'#near','Guide et terminal')}finally{await page.keyboard.up('ArrowUp')}
  }
+ await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
+ await page.waitForURL('**/game/')
+ await wait(page,'#renderStatus','Ville 3D locale')
+ assert.equal(await page.locator('#city-directory').isVisible(),false)
+ assert.equal(await page.locator('.xa-app').count(),0)
+ assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2))
+ await page.goto(origin+'/?view=page',{waitUntil:'domcontentloaded'})
+ await page.locator('.xa-first-hero').waitFor({state:'visible'})
+ console.log('PASS root enters fullscreen game; classic home remains explicit')
  await page.goto(origin+'/art-hunter/index.html',{waitUntil:'domcontentloaded'})
  await page.locator('.culture-city-link').click()
  await wait(page,'#renderStatus','Ville 3D locale')
@@ -354,6 +363,46 @@ try{
  assert.deepEqual(marketErrors,[])
  await markets.close()
  console.log('PASS market screens default closed, explicit public index read and cooldown')
+ // Exercise the real read-only contract verifier against deterministic fixtures.
+ // No live provider or signed transaction is contacted by this test.
+ const reader=await fetch(origin+'/game/verified-marketplace.mjs').then(r=>{assert(r.ok);return r.text()})
+ assert.equal(reader,await readFile(new URL('../src/lib/verifiedMarketplaceBuy.mjs',import.meta.url),'utf8'))
+ const artContext=await browser.newContext({viewport:{width:1440,height:1000}})
+ const artCalls=[],artErrors=[]
+ const contract='erd1qqqqqqqqqqqqqpgqx0araa285cdepdsfe8s23mer30r3dh9lvhxqq8txmm'
+ const uint=(n,size)=>{const b=Buffer.alloc(size);let v=BigInt(n);for(let i=size-1;i>=0;i--){b[i]=Number(v&255n);v>>=8n}return b}
+ const token='ART-abcdef',identifier=token+'-01',t=Buffer.from(token),price=uint('250000000000000001',8)
+ const listing=Buffer.concat([Buffer.alloc(32,1),uint(t.length,4),t,uint(1,8),uint(price.length,4),price,uint(200,2),Buffer.alloc(32),uint(1,1)]).toString('base64')
+ const media='https://media.multiversx.com/nfts/asset/test-art'
+ await artContext.route('**/*',route=>{
+  const req=route.request(),url=req.url();if(url.startsWith(origin+'/'))return route.continue()
+  artCalls.push({url,method:req.method()})
+  const json=value=>route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},json:value})
+  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type'}})
+  if(url===media){assert.equal(req.method(),'GET');return route.fulfill({status:200,contentType:'image/png',headers:{'access-control-allow-origin':'*'},body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==','base64')})}
+  if(url==='https://api.multiversx.com/accounts/'+contract)return json({address:contract,codeHash:'8TTszCmNyPZXjrzQ/fSKXX8+QzW7wFtCfdmiKsZBgFc=',isPayable:true,code:'abcd'})
+  if(url==='https://api.multiversx.com/accounts/'+contract+'/nfts?size=100')return json([{identifier,collection:token,balance:'1',nonce:1,name:'Œuvre vérifiée de test',media:[{url:media}]}])
+  if(url.startsWith('https://api.multiversx.com/accounts/'+contract+'/transactions?function=listNft'))return json([{status:'success',function:'listNft',sender:'erd1'+'q'.repeat(58),logs:{events:[{address:contract,identifier:'listNft',topics:['bGlzdA==',uint(1,8).toString('base64'),Buffer.alloc(32).toString('base64')]}]}}])
+  if(url==='https://gateway.multiversx.com/vm-values/query'||url==='https://api.multiversx.com/query'){
+   assert.equal(req.method(),'POST');const body=req.postDataJSON();assert.equal(body.scAddress,contract);assert(['isPaused','getFeeBps','getListing'].includes(body.funcName))
+   const data=body.funcName==='isPaused'?['']:body.funcName==='getFeeBps'?['ZA==']:[listing]
+   return json(url.includes('gateway.')?{code:'successful',data:{data:{ReturnCode:0,ReturnData:data}}}:{returnCode:0,returnData:data})
+  }
+  return route.abort()
+ })
+ const artPage=await artContext.newPage();artPage.on('pageerror',e=>artErrors.push(e.message))
+ await artPage.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
+ await wait(artPage,'#renderStatus','Ville 3D locale')
+ await artPage.locator('#artWallButton').click()
+ await wait(artPage,'#artWallStatus','1 annonces vérifiées')
+ await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
+ assert.equal(await artPage.locator('#artWallItems a').getAttribute('href'),'https://explorer.multiversx.com/nfts/'+identifier)
+ assert(artCalls.some(x=>x.url===media))
+ assert(artCalls.filter(x=>x.method==='POST').every(x=>x.url.endsWith('/query')))
+ await artPage.locator('#artWallClose').click()
+ assert.deepEqual(artErrors,[])
+ await artContext.close()
+ console.log('PASS verified art-wall listing, exact EGLD price, real shared verifier and read-only requests')
  assert.deepEqual(errors,[])
  console.log('PASS native parent service, classic fallback and mobile terminal')
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

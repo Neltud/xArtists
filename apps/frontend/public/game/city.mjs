@@ -16,6 +16,7 @@ import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs
 import {attachJoystick} from './city-joystick.mjs';
 import {marketSymbol,collectMarkets,marketStatus,displayPrice} from './city-market.mjs';
 import {createMarketScreens,facadeScreen,interiorScreen} from './city-market-screen.mjs';
+import {artWallFrames,activeArtRow,selectArtRows} from './city-art-wall.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
 const checkpointKey='culture-city-checkpoint-v1';let checkpointRaw=null;try{checkpointRaw=localStorage.getItem(checkpointKey)}catch{}const checkpoint=readCheckpoint(checkpointRaw),player=checkpoint.player,car=checkpoint.car;let driving=false,yaw=checkpoint.yaw,overview=false,target=null,opened=null,last=0,drag=null,gl=null,program=null,world=null,actor=null;
@@ -30,6 +31,21 @@ let suggestedPlace=null,inspection=null,inspectionZoom=1,inspectionBuffer=null,i
 let activeJourney=null,screenActive=false,screenExpanded=false,parentPaused=false;
 let carry=0,walkX=0,walkZ=0,heading=0,cameraDt=0,qualityMode='auto',renderScale=1,meanMs=16.7,qualityElapsed=0,hudAt=-1,locations=null;
 let marketScreens=null;
+let artWallRows=[],artWallImages=new Map(),artWallState='idle',lastArtRead=0,artDialogSignature='';
+function updateArtDialog(){
+ const fresh=artWallRows.filter(row=>activeArtRow(row));artDialogSignature=fresh.map(row=>row.listingId).join(',');const items=$('artWallItems');items.replaceChildren();
+ $('artWallStatus').textContent=artWallState==='loading'?'Vérification…':artWallState==='error'?'Catalogue momentanément indisponible.':fresh.length?fresh.length+' annonces vérifiées · prix à revérifier'+(artWallState==='partial'?' · inventaire partiel':''):artWallRows.length?'Vérification expirée. Actualise.':artWallState==='partial'?'Inventaire partiel · aucune annonce vérifiée dans ce rayon.':'Aucune annonce vérifiée dans ce rayon.';
+ for(const row of fresh){const item=document.createElement('a');item.href='https://explorer.multiversx.com/nfts/'+encodeURIComponent(row.identifier);item.target='_blank';item.rel='noopener noreferrer';item.textContent=row.title+' · '+row.priceEgld+' EGLD ↗';items.append(item)}
+}
+async function refreshArtWall(){
+ if(artWallState==='loading'||Date.now()-lastArtRead<30000)return;
+ lastArtRead=Date.now();artWallState='loading';artWallRows=[];artWallImages.clear();$('artWallRefresh').disabled=true;updateArtDialog();
+ try{const {readLiveMarketplaceListings}=await import('./verified-marketplace.mjs');const result=await readLiveMarketplaceListings({request:(url,opts)=>fetch(url,{...opts,credentials:'omit',referrerPolicy:'no-referrer'})});artWallRows=selectArtRows(result.listings);artWallState=result.limited?'partial':'ready';
+ for(const row of artWallRows)if(row.image){const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.src=row.image;artWallImages.set(row.listingId,img)}
+ }catch{artWallState='error'}finally{updateArtDialog();setTimeout(()=>{$('artWallRefresh').disabled=false},30000)}
+}
+function showArtWall(){clear();updateArtDialog();$('artWallDialog').showModal();if(artWallState==='idle'||!artWallRows.some(row=>activeArtRow(row)))void refreshArtWall()}
+
 const marketRows=Object.create(null);let marketPending=false,lastMarketRequest=0,currentMarketSymbols=[];
 function updateMarketReadout(panels){
  const info=$('market-info'),readout=$('market-readout');
@@ -51,8 +67,9 @@ function drawMarketScreens(v,p,eye){
  const places=inside?[inside.b]:buildings.filter(b=>Math.hypot(b.x-player.x,b.z-player.z)<45);
  const panels=places.flatMap(b=>{const symbol=marketSymbol(b),rect=inside?interiorScreen(b,inside.room):facadeScreen(b);return symbol&&rect?[{symbol,rect}]:[]});
  updateMarketReadout(panels);
- if(!panels.length)return;
- try{marketScreens.draw({panels,rows:marketRows,v,p,eye})}catch{marketScreens=null;updateMarketReadout([])}
+ const art=inside?artWallFrames(inside.room).map((rect,i)=>({symbol:'art-'+i,rect,art:true,row:artWallRows[i],image:artWallImages.get(artWallRows[i]?.listingId),state:artWallState})):[];
+ if(!panels.length&&!art.length)return;
+ try{marketScreens.draw({panels:[...panels,...art],rows:marketRows,v,p,eye})}catch{marketScreens=null;updateMarketReadout([])}
  finally{gl.useProgram(program)}
 }
 let inside=null,interiorBuffer=null,elapsed=0,activeQuest=null,route=[],routeOrigin=null,routeId=null,routeVehicle=false,lastRoute=-10,lastSave=0;
@@ -78,6 +95,7 @@ function enterInterior(b,zone='hall'){
  if(gl&&program)interiorBuffer=upload(interiorGeometry(inside.room,b),gl.STATIC_DRAW);
  if($('portal').open)$('portal').close();syncPlace(b);syncRoom();$('overview').disabled=true;$('vehicle').disabled=true;updateCameraControls();$('leaveBuilding').hidden=false;
  clear();updateHud();
+ if(b.id==='market'&&(artWallState==='idle'||!artWallRows.some(row=>activeArtRow(row))))void refreshArtWall();
 }
 function enterAdjacentRoom(){
  if(!inside||opened||inspection||screenActive||moduleHost.active||parentPaused)return false;
@@ -168,14 +186,29 @@ function interiorGeometry(room,b){
   for(const side of [-1,1])m.box(portal.x+side*.9,0,z,.16,2.8,.18,trim);
   m.box(portal.x,2.8,z,1.96,.14,.18,color);
  }
- addRoomWallDesign(m,room,b,finish);
+ if(b.id!=='market')addRoomWallDesign(m,room,b,finish);
+ for(const f of artWallFrames(room)){
+  m.box(f.x,f.y-.12,f.z-.18,f.w+.18,f.h+.24,.19,[.25,.21,.17]);
+  m.box(f.x,f.y+f.h+.20,f.z-.02,f.w*.72,.055,.16,[.91,.79,.60]);
+ }
+
  dimensionRelief(m,0,room.height-.42,-room.depth/2+.24,1.05);
  return m;
 }
 function freeParcelHere(){const p=parcelAt(player.x,player.z);return p&&!p.buildingId?p:null}
 function parcelStudio(p){return '/game/studio.html?parcel='+encodeURIComponent(p.id)}
 function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28,.27,.36],white=[.92,.88,.99];
- m.box((bounds.minX+bounds.maxX)/2,-.3,(bounds.minZ+bounds.maxZ)/2,bounds.maxX-bounds.minX,.25,bounds.maxZ-bounds.minZ,dark);
+ // Non-playable landscape extension avoids the abrupt void at map edges.
+ const cx=(bounds.minX+bounds.maxX)/2,cz=(bounds.minZ+bounds.maxZ)/2;
+ m.box(cx,-.65,cz,720,.26,720,[.16,.19,.22]);
+ for(const edge of [bounds.minZ-30,bounds.maxZ+30])for(let i=0;i<34;i++){
+  const x=bounds.minX-38+i*11,h=9+((i*37+(edge<0?13:7))%27),z=edge+(i%3)*3;
+  m.box(x,-.3,z,7.8,h,7,[.16+(i%4)*.025,.19+(i%3)*.022,.24+(i%5)*.021]);
+  m.box(x,h-.3,z,8,.28,7.2,[.31,.33,.40]);
+  for(let y=2;y<h-1;y+=3)m.box(x,y,z+(edge<0?3.53:-3.53),5.7,.32,.045,[.32,.37,.45]);
+ }
+ for(const x of [bounds.minX-12,bounds.maxX+12])for(let z=bounds.minZ-15;z<bounds.maxZ+15;z+=8){m.box(x,-.3,z,.35,3.8,.35,[.24,.18,.13]);m.prism(x,2.1,z,1.8,3.6,[.20,.34,.26],9,.5)}
+ m.box(cx,-.3,cz,bounds.maxX-bounds.minX,.25,bounds.maxZ-bounds.minZ,dark);
  m.box(0,-.045,65,96,.08,26,pave);
  for(const p of freeParcels()){
   const [x0,z0,x1,z1]=p.rect,x=(x0+x1)/2,z=(z0+z1)/2,w=x1-x0,d=z1-z0;
@@ -338,7 +371,7 @@ function drawRoomMarkers(v,p,w,h){
 const mx=x=>(x-bounds.minX)/(bounds.maxX-bounds.minX)*map.width,mz=z=>(z-bounds.minZ)/(bounds.maxZ-bounds.minZ)*map.height;
 function minimap(){if(inside){mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);const r=inside.room,k=Math.min((map.width-16)/r.width,(map.height-12)/r.depth),X=x=>map.width/2+x*k,Z=z=>map.height/2+z*k;mc.strokeStyle='#c8a9ff';mc.strokeRect(X(-r.width/2),Z(-r.depth/2),r.width*k,r.depth*k);mc.fillStyle='#a78bfa';for(const o of r.objects)mc.fillRect(X(o.x-o.w/2),Z(o.z-o.d/2),o.w*k,o.d*k);for(const s of stationPoints(r)){mc.fillStyle=progress.inspected.includes(s.id)?'#67c896':'#bf9aff';mc.fillRect(X(s.x)-2,Z(s.z)-2,4,4)}mc.fillStyle='#68d5df';for(const q of r.portals||[])mc.fillRect(X(q.x)-3,Z(q.z)-3,6,6);mc.fillStyle='#d5ff9b';mc.fillRect(X(r.terminal.x)-3,Z(r.terminal.z)-3,6,6);mc.fillStyle='#fff';mc.beginPath();mc.arc(X(player.x),Z(player.z),4,0,Math.PI*2);mc.fill();return}mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);for(const d of districts){mc.fillStyle='rgba(255,255,255,.035)';mc.fillRect(mx(d.rect[0]),mz(d.rect[1]),mx(d.rect[2])-mx(d.rect[0]),mz(d.rect[3])-mz(d.rect[1]))}for(const b of buildings){mc.fillStyle='rgb('+b.color.map(v=>Math.round(v*255)).join(',')+')';mc.fillRect(mx(b.x-b.w/2),mz(b.z-b.depth/2),b.w/(bounds.maxX-bounds.minX)*map.width,b.depth/(bounds.maxZ-bounds.minZ)*map.height)}for(const p of freeParcels()){const [x0,z0,x1,z1]=p.rect;mc.strokeStyle='#8de5a0';mc.strokeRect(mx(x0),mz(z0),mx(x1)-mx(x0),mz(z1)-mz(z0))}if(target){mc.fillStyle='#e1ff9d';mc.fillRect(mx(target.door.x)-2,mz(target.door.z)-2,4,4);if(route.length>1){mc.strokeStyle='#e1ff9d';mc.lineWidth=2;mc.beginPath();mc.moveTo(mx(route[0].x),mz(route[0].z));for(const p of route.slice(1))mc.lineTo(mx(p.x),mz(p.z));mc.stroke()}}mc.fillStyle='#fff';mc.beginPath();mc.arc(mx(player.x),mz(player.z),4,0,Math.PI*2);mc.fill()}
 function clear(){keys.clear();brakePointers.clear();joystick.reset();car.speed=0;walkX=0;walkZ=0;carry=0;drag=null;cameraPointers.clear()}
-function gameplayPaused(){return !$('city-directory').hidden||$('treasureDialog').open||opened||moduleHost.active||screenActive||inspection||parentPaused||document.hidden}
+function gameplayPaused(){return !$('city-directory').hidden||$('artWallDialog').open||$('treasureDialog').open||opened||moduleHost.active||screenActive||inspection||parentPaused||document.hidden}
 function updateWorldScreen(v,p){const el=$('worldScreen');if(!inside||inspection){el.hidden=true;return}$('screenName').textContent=inside.b.name;$('screenDesk').textContent=inside.room.desk;if(screenActive&&screenExpanded){el.hidden=false;return}const rect=canvas.getBoundingClientRect(),points=projectScreen(screenCorners(inside.room),v,p,rect.width,rect.height),transform=screenTransform(points,960,480);if(!transform){el.hidden=true;return}el.style.transform=transform;el.hidden=false;const ready=canUseScreen(inside.room,player);$('screenActivate').disabled=!ready;$('screenActivate').textContent=ready?'Utiliser le terminal':'Approche du terminal vert';$('screenName').textContent=inside.b.name;$('screenDesk').textContent=inside.room.desk;}
 function closeWorldScreen(){if(!screenActive)return;screenActive=false;screenExpanded=false;document.querySelector('.controls').inert=false;document.querySelector('.panel').inert=false;$('worldScreen').classList.remove('expanded');$('screenExpand').textContent='Agrandir le service';$('screenLive').removeAttribute('src');$('screenLive').hidden=true;$('screenWelcome').hidden=false;$('screenToolbar').hidden=true;clear();last=0;$('enter').focus()}
 function launchWorldScreen(){if(!inside||inspection||!canUseScreen(inside.room,player)||screenActive||moduleHost.active)return false;const t=moduleTarget(buildings,inside.b.id);if(!t)return false;if($('portal').open)$('portal').close();if(openNativeService(inside.b))return true;if(!gl||canvas.clientWidth<480)return moduleHost.open(t);screenActive=true;document.querySelector('.controls').inert=true;document.querySelector('.panel').inert=true;clear();saveCheckpoint();$('screenWelcome').hidden=true;$('screenLive').hidden=false;$('screenLive').src=t.immersive;$('screenClassic').href=t.classic;$('screenToolbar').hidden=false;$('screenClose').focus();return true}
@@ -347,6 +380,8 @@ function updateJournal(){
  $('stationProgress').textContent=inside?stationPoints(inside.room).filter(s=>progress.inspected.includes(s.id)).length+'/3 points découverts dans cette salle':progress.inspected.length+'/'+(buildings.length*roomZones.length*3)+' points découverts dans la ville';
 }
 function updateHud(){
+ $('artWallButton').hidden=inside?.b.id!=='market'||!!inspection||screenActive;
+ if($('artWallDialog').open&&artWallRows.filter(row=>activeArtRow(row)).map(row=>row.listingId).join(',')!==artDialogSignature)updateArtDialog();
  if(inspection)return;
  const brakeLabel=driving?'Frein · Maj':'Course · Maj';
  if($('brake').textContent!==brakeLabel)$('brake').textContent=brakeLabel;
@@ -391,7 +426,7 @@ function frame(now){
   render();if(now-hudAt>=100){hudAt=now;minimap();updateHud()}
  }requestAnimationFrame(frame)
 }
-window.addEventListener('keydown',e=>{if(inspection){if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&['Escape','e','E'].includes(e.key)){e.preventDefault();closeInspection()}return}if(!$('city-directory').hidden){if(e.key==='Escape'){e.preventDefault();setDrawer(false)}return}if(e.ctrlKey||e.altKey||e.metaKey||opened||$('treasureDialog').open||moduleHost.active||screenActive||parentPaused||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}else if(k==='g'&&!e.repeat){e.preventDefault();talkToCitizen()}else if(k==='v'&&!e.repeat){e.preventDefault();toggleCameraView()}else if(k==='+'||k==='='||k==='-'){e.preventDefault();changeZoom(k==='-'?1:-1)}});
+window.addEventListener('keydown',e=>{if(inspection){if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&['Escape','e','E'].includes(e.key)){e.preventDefault();closeInspection()}return}if(!$('city-directory').hidden){if(e.key==='Escape'){e.preventDefault();setDrawer(false)}return}if(e.ctrlKey||e.altKey||e.metaKey||opened||$('artWallDialog').open||$('treasureDialog').open||moduleHost.active||screenActive||parentPaused||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}else if(k==='g'&&!e.repeat){e.preventDefault();talkToCitizen()}else if(k==='v'&&!e.repeat){e.preventDefault();toggleCameraView()}else if(k==='+'||k==='='||k==='-'){e.preventDefault();changeZoom(k==='-'?1:-1)}});
 const moduleHost=createModuleHost({dialog:$('serviceDialog'),frame:$('serviceFrame'),title:$('serviceTitle'),status:$('serviceStatus'),classic:$('serviceClassic'),close:$('serviceClose'),onPause:()=>{clear();saveCheckpoint()},onResume:()=>{clear();last=0;$('enter').focus()}});
 const joystick=attachJoystick($('moveJoystick'),()=>!gameplayPaused());
 $('serviceOpen').onclick=launchWorldScreen;$('screenActivate').onclick=launchWorldScreen;$('screenClose').onclick=closeWorldScreen;$('screenExpand').onclick=()=>{if(!screenActive)return;screenExpanded=!screenExpanded;$('worldScreen').classList.toggle('expanded',screenExpanded);$('screenExpand').textContent=screenExpanded?'Replacer sur le terminal':'Agrandir le service'};
@@ -461,6 +496,7 @@ function openTreasure(){const spot=nearbyTreasure(inside?.room,player);if(!spot)
  dialog.showModal();return true;
 }
 $('treasureClose').onclick=()=>$('treasureDialog').close();$('treasureDialog').addEventListener('close',()=>{clear();last=0;updateHud();$('enter').focus()});updateTreasureCount();
+$('artWallButton').onclick=showArtWall;$('artWallRefresh').onclick=refreshArtWall;$('artWallClose').onclick=()=>$('artWallDialog').close();$('artWallDialog').addEventListener('close',()=>{clear();last=0;$('artWallButton').focus()});
 $('marketRefresh').onclick=refreshMarket;
 $('enter').onclick=enter;$('vehicle').onclick=vehicle;$('rotateLeft').onclick=()=>yaw-=.35;$('rotateRight').onclick=()=>yaw+=.35;$('overview').onclick=()=>{overview=!overview;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls()};$('reset').onclick=()=>{if(inside)leaveInterior();Object.assign(player,{x:0,z:0});Object.assign(car,{x:5,z:0,heading:Math.PI/2,speed:0});driving=false;target=null;route=[];routeId=null;yaw=.65;overview=false;wideView=false;zoom=cameraZoom=1;$('overview').setAttribute('aria-pressed','false');updateCameraControls();clear();saveCheckpoint()};
 $('visitInterior').onclick=()=>{if(opened&&!inside)enterInterior(opened)};$('leaveBuilding').onclick=leaveInterior;

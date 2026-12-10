@@ -168,3 +168,6 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 }
 
 #marketRefresh{margin:0 12px 12px}#treasureDialog::backdrop{background:#100a1bbd}#treasureDialog button{margin-top:5px}#treasureStatus{color:#e1ff9d}
+
+/* Quiet gallery UI: a single contextual action and a compact collection drawer. */
+#artWallButton{font-size:12px;padding:8px 10px;color:#e3ceb1;border-color:#a58c6d}#artWallDialog{width:min(440px,calc(100vw - 24px));max-height:85dvh;overflow:auto;background:#18161e;border:1px solid #867459;color:#f2eade;border-radius:12px}#artWallDialog::backdrop{background:#0b0a10b8}.art-wall-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.art-wall-heading h2{font-size:20px;margin:0}#artWallItems{display:grid;gap:6px;margin:12px 0}#artWallItems a{padding:10px;border-bottom:1px solid #534939;color:#eee1cd;overflow-wrap:anywhere}#artWallDialog>a{display:inline-flex;margin:8px}

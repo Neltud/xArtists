@@ -10,10 +10,13 @@ import './index.css'
 // Critical Factory styles travel with the entry, not a lazy route CSS chunk.
 import './experience/nft-factory-wizard.css'
 import { restorePublicRoute } from './lib/publicRoutes'
+import {gameHomeTarget} from './lib/gameHome'
 import { registerSW } from './pwa/registerSW'
 import { watchInstallPrompt } from './pwa/installPrompt'
 
 restorePublicRoute()
+const gameHome=gameHomeTarget(window.location.pathname,window.location.search,window.location.hash)
+if(gameHome&&window.self===window.top){window.location.replace(gameHome)}else{
 watchInstallPrompt()
 registerSW()
 
@@ -31,3 +34,5 @@ ReactDOM.createRoot(root).render(
     </BrowserRouter>
   </React.StrictMode>,
 )
+
+}

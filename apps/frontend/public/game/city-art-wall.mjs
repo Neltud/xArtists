@@ -1,0 +1,40 @@
+// Display-only selection of current, on-chain verified Marketplace listings.
+// A listing or its image never authorizes payment or creates a sale.
+export const ART_AGE_MS=60000;
+export function artWallFrames(room){
+ if(room?.id!=='market')return [];
+ const w=Math.min(2.65,room.width/5.4),h=Math.min(2.3,room.height-1.6);
+ return [-.36,-.12,.12,.36].map((x,i)=>({slot:i,x:x*room.width,y:1.04,z:-room.depth/2+.64,w,h}));
+}
+export function trustedArtImage(raw){
+ try{const u=new URL(raw);return u.protocol==='https:'&&u.hostname==='media.multiversx.com'&&!u.port&&!u.username&&!u.password&&u.pathname.startsWith('/nfts/')&&u.href.length<=2048?u.href:null}catch{return null}
+}
+export function activeArtRow(row,now=Date.now()){
+ return !!row&&Number.isFinite(now)&&Number.isFinite(row.checkedAt)&&row.checkedAt<=now&&now-row.checkedAt<=ART_AGE_MS;
+}
+export function selectArtRows(rows,now=Date.now()){
+ const seen=new Set(),out=[];
+ for(const q of Array.isArray(rows)?rows:[]){
+  if(!activeArtRow(q,now)||!Number.isSafeInteger(q.listingId)||q.listingId<=0||typeof q.identifier!=='string'||!/^[A-Za-z0-9]{3,20}-[a-f0-9]{6}-[a-f0-9]+$/.test(q.identifier)||seen.has(q.listingId)||typeof q.priceAtomic!=='string'||!/^[1-9][0-9]{0,77}$/.test(q.priceAtomic)||typeof q.priceEgld!=='string'||!/^[0-9]+(?:\.[0-9]{1,18})?$/.test(q.priceEgld))continue;
+  const [whole,fraction='']=q.priceEgld.split('.');
+  if(whole.length>78||BigInt(whole)*10n**18n+BigInt(fraction.padEnd(18,'0'))!==BigInt(q.priceAtomic))continue;
+  seen.add(q.listingId);out.push({listingId:q.listingId,identifier:q.identifier,title:typeof q.title==='string'?q.title.slice(0,100):q.identifier,priceEgld:q.priceEgld,checkedAt:q.checkedAt,image:trustedArtImage(q.image)});
+  if(out.length===4)break;
+ }
+ return out;
+}
+export function drawArtPanel(ctx,row,image,state,now=Date.now()){
+ ctx.fillStyle='#14121a';ctx.fillRect(0,0,512,512);
+ ctx.strokeStyle='#b9a17c';ctx.lineWidth=4;ctx.strokeRect(4,4,504,504);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ const active=activeArtRow(row,now);
+ if(active&&image?.complete&&image.naturalWidth>0&&image.naturalHeight>0){
+  const k=Math.min(458/image.naturalWidth,370/image.naturalHeight),w=image.naturalWidth*k,h=image.naturalHeight*k;
+  ctx.drawImage(image,(512-w)/2,16+(370-h)/2,w,h);
+ }else{
+  ctx.fillStyle='#25232d';ctx.fillRect(16,16,480,370);
+  ctx.fillStyle='#d5ccbd';ctx.font='22px system-ui';ctx.fillText(active?'Média indisponible':state==='loading'?'Vérification…':row?'Annonce à revérifier':state==='ready'?'Aucune annonce dans ce cadre':'Catalogue indisponible',256,195,460);
+ }
+ ctx.fillStyle='#e7e0d5';ctx.font='600 25px system-ui';ctx.fillText(active?row.title:'xArtists · Galerie marchande',256,420,460);
+ ctx.fillStyle='#c9ad84';ctx.font='22px system-ui';ctx.fillText(active?row.priceEgld+' EGLD · annonce vérifiée':'MultiversX · consultation',256,462,460);
+}
