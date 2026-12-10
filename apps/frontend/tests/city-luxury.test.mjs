@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MATERIAL,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience} from '../public/game/city-luxury.mjs';
-import {buildings,districts,bounds} from '../public/game/city-map.mjs';
+import {buildings,districts,bounds,parcels,blocked,gardenSites,nearbyGardenKiosk} from '../public/game/city-map.mjs';
+import {findRoute} from '../public/game/city-motion.mjs';
 import {roomFor,roomZones} from '../public/game/city-rooms.mjs';
 import {roomFinish} from '../public/game/city-visuals.mjs';
 test('six distinct finish profiles and explicit finite material descriptors',()=>{
@@ -19,10 +20,18 @@ test('shadow uniforms are finite and bounded to eight casters, including player'
  const player={x:0,z:0},rows=shadowCasters(buildings,null,player);assert.equal(rows.length,32);assert(rows.every(Number.isFinite));assert(Math.abs(rows[2]-.29)<.00001);assert(shadowCasters(buildings,null,{x:NaN,z:0}).every(x=>x===0));
 });
 
-test('six perimeter gardens never occupy playable plots; effects are budgeted and static with reduced motion',()=>{
+test('six walkable gardens avoid plots, have real collisions and accessible service kiosks',()=>{
  const points=urbanLandmarks(districts,bounds);assert.equal(points.length,6);
- for(const p of points)assert(p.z+p.depth/2<bounds.minZ||p.z-p.depth/2>bounds.maxZ);
- let staticCount=0;addLuxuryLandscape({box(){staticCount++},prism(){staticCount++}},districts,bounds);assert(staticCount>120&&staticCount<400);
+ for(const p of points){
+  assert(p.z+p.depth/2<bounds.maxZ&&p.z-p.depth/2>bounds.minZ);
+  assert(!parcels.some(q=>q.rect[0]<p.x+p.w/2&&q.rect[2]>p.x-p.w/2&&q.rect[1]<p.z+p.depth/2&&q.rect[3]>p.z-p.depth/2));
+  assert(blocked(p.x,p.z)&&blocked(p.kiosk.x,p.kiosk.z)&&!blocked(p.approach.x,p.approach.z));
+  assert(blocked(p.approach.x,p.approach.z,2.2));
+  assert.equal(nearbyGardenKiosk(p.approach).id,p.id);
+  assert(buildings.some(b=>b.id===p.service));assert(findRoute({x:0,z:0},p.approach).length>1);
+ }
+ assert.equal(gardenSites.length,6);for(const b of buildings)assert(!blocked(b.door.x,b.door.z));
+ let staticCount=0;addLuxuryLandscape({box(){staticCount++},prism(){staticCount++}},districts,bounds);assert(staticCount>120&&staticCount<450);
  const collect=(seconds,reduced,performance)=>{const a=[];addFountainEffects({prism(...args){a.push(args)}},points,points[0],seconds,reduced,performance);return a};
  assert.equal(collect(0,false,true).length,0);assert.equal(collect(0,false,false).length,9);assert.deepEqual(collect(0,true,false),collect(10,true,false));
 });
