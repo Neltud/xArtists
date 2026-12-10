@@ -1,4 +1,5 @@
 import {drawMarketPanel,marketSymbol,marketStatus} from './city-market.mjs';
+import {drawArtPanel,activeArtRow} from './city-art-wall.mjs';
 
 // Each screen occupies a world-space rectangle with its front facing +Z.
 // Rendered with depth testing, not as a floating HUD overlay.
@@ -32,7 +33,17 @@ export function createMarketScreens(gl){
  const buffer=gl.createBuffer(),textures=new Map();
  const surface=document.createElement('canvas');surface.width=512;surface.height=256;
  const ctx=surface.getContext('2d');if(!ctx)throw Error('market screen canvas');
- function textureFor(symbol,row,now){
+ function textureFor(symbol,row,now,panel){
+  if(panel.art){
+   const active=activeArtRow(panel.row,now),ready=!!(panel.image?.complete&&panel.image.naturalWidth>0),key=[panel.state,panel.row?.listingId,panel.row?.checkedAt,active,ready].join(':');
+   let current=textures.get(symbol);if(current?.key===key)return current.texture;
+   const texture=current?.texture||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
+   for(const [name,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,name,value);
+   surface.height=512;drawArtPanel(ctx,panel.row,panel.image,panel.state,now);
+   try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface)}catch{surface.height=512;drawArtPanel(ctx,panel.row,null,panel.state,now);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface)}
+   textures.set(symbol,{texture,key});return texture;
+  }
+  if(surface.height!==256)surface.height=256;
   const key=(row?.observedAt||0)+':'+marketStatus(row,now)+':'+(row?.history?.at(-1)?.timestamp||0)+':'+(row?.history?.length||0)+':'+(row?.history?.at(-1)&&now-row.history.at(-1).timestamp*1000<=7200000);
   let current=textures.get(symbol);
   if(current?.key===key)return current.texture;
@@ -52,9 +63,9 @@ export function createMarketScreens(gl){
   gl.useProgram(program);gl.uniformMatrix4fv(view,false,v);gl.uniformMatrix4fv(projection,false,p);gl.uniform1i(sampler,0);gl.activeTexture(gl.TEXTURE0);
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(position);gl.enableVertexAttribArray(uv);
   gl.vertexAttribPointer(position,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);
-  for(const {rect,symbol} of visible){
+  for(const panel of visible){const {rect,symbol}=panel;
    gl.bufferData(gl.ARRAY_BUFFER,screenVertices(rect),gl.DYNAMIC_DRAW);
-   gl.bindTexture(gl.TEXTURE_2D,textureFor(symbol,rows[symbol],now));gl.drawArrays(gl.TRIANGLES,0,6);
+   gl.bindTexture(gl.TEXTURE_2D,textureFor(symbol,rows[symbol],now,panel));gl.drawArrays(gl.TRIANGLES,0,6);
   }
   gl.disableVertexAttribArray(position);gl.disableVertexAttribArray(uv);
  }};
