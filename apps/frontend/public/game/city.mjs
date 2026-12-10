@@ -14,7 +14,7 @@ import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectio
 import {addRoomWallDesign} from './city-interior-design.mjs';
 import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs';
 import {attachJoystick} from './city-joystick.mjs';
-import {marketSymbol,collectMarkets,marketStatus,displayPrice} from './city-market.mjs';
+import {marketSymbol} from './city-market.mjs';
 import {createMarketScreens,facadeScreen,interiorScreen} from './city-market-screen.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
@@ -30,21 +30,15 @@ let suggestedPlace=null,inspection=null,inspectionZoom=1,inspectionBuffer=null,i
 let activeJourney=null,screenActive=false,screenExpanded=false,parentPaused=false;
 let carry=0,walkX=0,walkZ=0,heading=0,cameraDt=0,qualityMode='auto',renderScale=1,meanMs=16.7,qualityElapsed=0,hudAt=-1,locations=null;
 let marketScreens=null;
-const marketRows=Object.create(null);let marketPending=false,lastMarketRequest=0,currentMarketSymbols=[];
+// Keep the city quote-free; NFT listings are a different data surface.
+const marketRows=Object.freeze({});
 function updateMarketReadout(panels){
  const info=$('market-info'),readout=$('market-readout');
  if(!info||!readout)return;
  info.hidden=!panels.length;
  const symbols=[...new Set(panels.map(p=>p.symbol))];
- currentMarketSymbols=symbols;
- const text=symbols.map(symbol=>{const row=marketRows[symbol];return symbol+' : '+(marketStatus(row)==='observed'?displayPrice(row.price)+' · '+new Date(row.observedAt).toISOString().slice(11,16)+' UTC':'indisponible')}).join(' | ');
+ const text=symbols.map(symbol=>symbol+' : indisponible').join(' | ');
  if(readout.textContent!==text)readout.textContent=text;
-}
-async function refreshMarket(){
- if(marketPending||Date.now()-lastMarketRequest<30000||!currentMarketSymbols.length)return;
- const symbol=inside?marketSymbol(inside.b):currentMarketSymbols[0];if(!symbol)return;
- marketPending=true;lastMarketRequest=Date.now();$('marketRefresh').disabled=true;$('marketSource').textContent='Consultation MultiversX…';
- try{const rows=await collectMarkets(fetch,[symbol]);Object.assign(marketRows,rows);$('marketSource').textContent=marketStatus(rows[symbol])==='observed'?'MultiversX / xExchange · indice USD · heure de collecte, pas heure de publication · indicatif.':'Source indisponible ou réponse non valide. Aucun prix substitué.'}catch{$('marketSource').textContent='Source indisponible.'}finally{marketPending=false;setTimeout(()=>{$('marketRefresh').disabled=false},30000)}
 }
 function drawMarketScreens(v,p,eye){
  if(!marketScreens||screenActive||inspection){updateMarketReadout([]);return;}
@@ -461,7 +455,6 @@ function openTreasure(){const spot=nearbyTreasure(inside?.room,player);if(!spot)
  dialog.showModal();return true;
 }
 $('treasureClose').onclick=()=>$('treasureDialog').close();$('treasureDialog').addEventListener('close',()=>{clear();last=0;updateHud();$('enter').focus()});updateTreasureCount();
-$('marketRefresh').onclick=refreshMarket;
 $('enter').onclick=enter;$('vehicle').onclick=vehicle;$('rotateLeft').onclick=()=>yaw-=.35;$('rotateRight').onclick=()=>yaw+=.35;$('overview').onclick=()=>{overview=!overview;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls()};$('reset').onclick=()=>{if(inside)leaveInterior();Object.assign(player,{x:0,z:0});Object.assign(car,{x:5,z:0,heading:Math.PI/2,speed:0});driving=false;target=null;route=[];routeId=null;yaw=.65;overview=false;wideView=false;zoom=cameraZoom=1;$('overview').setAttribute('aria-pressed','false');updateCameraControls();clear();saveCheckpoint()};
 $('visitInterior').onclick=()=>{if(opened&&!inside)enterInterior(opened)};$('leaveBuilding').onclick=leaveInterior;
 $('tagSave').onclick=()=>{if(inside||driving||!opened)return;if(!setWallArt(wallArt,buildings,opened.id,player,$('tagText').value,$('tagColor').value)){$('tagFeedback').textContent='Saisis un tag de 1 à 12 lettres ou chiffres.';return}$('tagText').value=wallArt[opened.id].text;$('tagFeedback').textContent=saveArt()?'Fresque enregistrée sur ce mur, sur cet appareil.':'Fresque temporaire : stockage indisponible.'};
