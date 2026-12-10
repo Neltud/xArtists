@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-10T02:27:59.738Z",
+  "updatedAt": "2026-12-10T17:44:51.557Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1796924691134",
+      "timestamp": "17:44",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.87 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1796921107000",
+      "timestamp": "16:45",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin sinks to $47K as US inflation data, Fed outlook weigh on markets",
+      "link": "https://cointelegraph.com/markets/bitcoin-sinks-47k-us-inflation-data-fed-outlook-markets?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1796920200000",
+      "timestamp": "16:30",
+      "source": "CoinTelegraph",
+      "title": "Aptos Labs names new CTO to lead post-quantum push",
+      "link": "https://cointelegraph.com/news/aptos-labs-taps-founding-engineer-as-cto-to-lead-post-quantum-push?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1796909436000",
+      "timestamp": "13:30",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1796908833000",
+      "timestamp": "13:20",
+      "source": "CoinTelegraph",
+      "title": "Ethereum Foundation sets first Kernel funding review for Q2 2027",
+      "link": "https://cointelegraph.com/news/ethereum-foundation-framework-funding-critical-infrastructure?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1796906990000",
+      "timestamp": "12:49",
+      "source": "CoinTelegraph",
+      "title": "Dolomite’s USD1 pool has less than a cent available for withdrawals",
+      "link": "https://cointelegraph.com/news/dolomite-no-bad-debt-usd1-withdrawal-crunch?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1796904400000",
+      "timestamp": "12:06",
+      "source": "CoinTelegraph",
+      "title": "US bill targets anonymous access to foreign AI hacking tools",
+      "link": "https://cointelegraph.com/news/us-bipartisan-trace-act-targets-anonymous-access-ai-hacking-tools?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1796922159000",
+      "timestamp": "17:02",
+      "source": "CoinDesk",
+      "title": "Bitcoin’s 2026 treasury bust leaves Strategy below NAV and rivals heading for the exit",
+      "link": "https://www.coindesk.com/markets/2026/11/25/bitcoin-s-2026-treasury-bust-leaves-strategy-below-nav-and-rivals-heading-for-the-exit"
+    },
+    {
+      "id": "rss-CoinDesk-1-1796919910000",
+      "timestamp": "16:25",
+      "source": "CoinDesk",
+      "title": "U.S. FDIC's approval of GENIUS Act rule means most regulators are set for stablecoins",
+      "link": "https://www.coindesk.com/policy/2026/12/10/u-s-fdic-s-approval-of-genius-act-rule-means-most-regulators-are-set-for-stablecoins"
+    },
+    {
+      "id": "rss-CoinDesk-2-1796919167000",
+      "timestamp": "16:12",
+      "source": "CoinDesk",
+      "title": "Crypto for Advisors: Crypto learned the wrong lesson from one of its worst crashes",
+      "link": "https://www.coindesk.com/coindesk-indices/2026/12/10/crypto-for-advisors"
+    },
+    {
+      "id": "rss-CoinDesk-3-1796916032000",
+      "timestamp": "15:20",
+      "source": "CoinDesk",
+      "title": "NYSE picks Clear Street to handle tokenized stock trades in race with Nasdaq",
+      "link": "https://www.coindesk.com/tokenization/2026/12/10/nyse-picks-clear-street-to-handle-tokenized-stock-trades-in-race-with-nasdaq"
+    },
     {
       "id": "egld-1796869679220",
       "timestamp": "02:27",
@@ -23,13 +100,6 @@
       "source": "CoinTelegraph",
       "title": "Broadridge pilots stock tokenization for employee shareholders",
       "link": "https://cointelegraph.com/news/broadridge-pilots-stock-tokenization-employee-shareholders?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1796855212000",
-      "timestamp": "22:26",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-3-1796855017000",
@@ -128,76 +198,6 @@
       "source": "CoinDesk",
       "title": "XRP Ledger catches a flaw that could have charged borrowers twice before lending launch",
       "link": "https://www.coindesk.com/tech/2026/12/09/xrp-ledger-catches-a-flaw-that-could-have-charged-borrowers-twice-before-lending-launch"
-    },
-    {
-      "id": "rss-CoinDesk-1-1796800920000",
-      "timestamp": "07:22",
-      "source": "CoinDesk",
-      "title": "Ethereum Foundation enters 'war mode' to protect network against quantum and AI attacks",
-      "link": "https://www.coindesk.com/tech/2026/12/09/ethereum-foundation-enters-war-mode-to-protect-network-against-quantum-and-ai-attacks"
-    },
-    {
-      "id": "rss-CoinDesk-2-1796800191000",
-      "timestamp": "07:09",
-      "source": "CoinDesk",
-      "title": "A 2009 miner moved 19,300 bitcoin, and not a single coin went to an exchange",
-      "link": "https://www.coindesk.com/markets/2026/12/09/a-2009-miner-moved-19-300-bitcoin-and-not-a-single-coin-went-to-an-exchange"
-    },
-    {
-      "id": "rss-CoinDesk-3-1796799225000",
-      "timestamp": "06:53",
-      "source": "CoinDesk",
-      "title": "Senate military bill bans troops and spies from trading classified info on prediction markets, includes sports in definition",
-      "link": "https://www.coindesk.com/policy/2026/12/09/u-s-military-bill-bars-soldiers-from-using-classified-information-to-trade-on-prediction-markets-includes-sports-in-definition"
-    },
-    {
-      "id": "egld-1796771348960",
-      "timestamp": "23:09",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.88 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1796764753000",
-      "timestamp": "21:19",
-      "source": "CoinTelegraph",
-      "title": "Nexo eyes two crypto exchange deals before year-end as funding tightens",
-      "link": "https://cointelegraph.com/news/nexo-two-crypto-exchange-deals-year-end-2026-funding-tightens?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1796758584000",
-      "timestamp": "19:36",
-      "source": "CoinTelegraph",
-      "title": "Tether plans stake in Ethena Labs to widen its DeFi reach",
-      "link": "https://cointelegraph.com/news/tether-invest-ethena-labs-widen-defi-stablecoin?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796753665000",
-      "timestamp": "18:14",
-      "source": "CoinTelegraph",
-      "title": "Crypto in 401(k)s gets new ground rules from US Labor Department",
-      "link": "https://cointelegraph.com/news/us-labor-department-finalizes-rule-crypto-401ks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796749319000",
-      "timestamp": "17:01",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin consolidates near $47K as traders await Fed’s tone on rates",
-      "link": "https://cointelegraph.com/markets/bitcoin-consolidates-47k-traders-feds-tone-rates?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796746739000",
-      "timestamp": "16:18",
-      "source": "CoinTelegraph",
-      "title": "SEC proposes broker-dealer overhaul to bring crypto, securities under one roof",
-      "link": "https://cointelegraph.com/news/sec-proposes-new-rules-broker-dealers-crypto-tokenized-securities?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1796754540000",
-      "timestamp": "18:29",
-      "source": "CoinDesk",
-      "title": "Crypto’s Wild West lending era is ending as Wall Street-style risk managers take over in 2027",
-      "link": "https://www.coindesk.com/business/2026/12/08/crypto-s-wild-west-lending-era-is-ending-as-wall-street-style-risk-managers-take-over-in-2027"
     }
   ]
 }
