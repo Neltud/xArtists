@@ -131,3 +131,41 @@ export function addFountainEffects(m,landmarks,player,seconds,reduced=false,perf
   m.prism(p.x,1.05,p.z,.045,1.48+.12*Math.sin(t*2),water,8,.025);
  }
 }
+
+/** Optional original synthesized ambient audio. No external files or microphone.
+ * AudioContext is created only after the visitor explicitly enables sound. */
+export function createLuxuryAmbience(Context){
+ let nodes=null;
+ const set=(param,value,time)=>param.setTargetAtTime(value,time,.18);
+ const position=(node,x,y,z)=>{if(node.positionX){node.positionX.value=x;node.positionY.value=y;node.positionZ.value=z}else node.setPosition?.(x,y,z)};
+ async function stop(){const old=nodes;nodes=null;if(old){try{old.source.stop();await old.ctx.close()}catch{}}return false}
+ return {
+  async toggle(){
+   if(nodes)return stop();
+   if(typeof Context!=='function')return false;
+   let ctx;
+   try{
+    ctx=new Context();const buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);
+    let seed=12719,low=0;for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;low=.73*low+.27*(seed/4294967296*2-1);data[i]=low*.65}
+    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),master=ctx.createGain(),water=ctx.createBiquadFilter(),waterGain=ctx.createGain(),panner=ctx.createPanner();
+    source.buffer=buffer;source.loop=true;filter.type='lowpass';filter.frequency.value=180;water.type='bandpass';water.frequency.value=1150;water.Q.value=.75;
+    master.gain.value=0;waterGain.gain.value=0;panner.panningModel='equalpower';panner.distanceModel='inverse';panner.refDistance=5;panner.maxDistance=50;panner.rolloffFactor=1.5;
+    source.connect(filter);filter.connect(master);source.connect(water);water.connect(waterGain);waterGain.connect(panner);panner.connect(master);master.connect(ctx.destination);
+    source.start();await ctx.resume();if(ctx.state!=='running')throw Error('audio not running');
+    nodes={ctx,source,filter,master,waterGain,panner};return true;
+   }catch{try{await ctx?.close()}catch{}return false}
+  },
+  update({player,inside,paused,landmarks=[],hour=12}){
+   if(!nodes)return;const {ctx,filter,master,waterGain,panner}=nodes,t=ctx.currentTime;
+   const silent=paused||!player||![player.x,player.z].every(Number.isFinite);
+   set(master.gain,silent?0:inside?.055:.085,t);
+   set(filter.frequency,inside?105:hour<6||hour>=18?155:235,t);
+   if(silent||inside){set(waterGain.gain,0,t);return}
+   const nearest=landmarks.filter(p=>p.fountain).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];
+   if(nearest){position(ctx.listener,player.x,1.6,player.z);position(panner,nearest.x,1.1,nearest.z);set(waterGain.gain,Math.hypot(nearest.x-player.x,nearest.z-player.z)<45?.32:0,t)}
+   else set(waterGain.gain,0,t);
+  },
+  silence(){if(nodes)set(nodes.master.gain,0,nodes.ctx.currentTime)},
+  stop
+ };
+}
