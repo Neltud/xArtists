@@ -270,6 +270,26 @@ try{
  await wait(m,'#mode','Véhicule · 0 km/h')
  assert.deepEqual(mobileErrors,[])
  console.log('PASS touch joystick moves the player, accelerates the car and recenters after release and cancellation')
+ // The public build shows unavailable panels without contacting a price provider.
+ const markets=await browser.newContext({viewport:{width:1280,height:900}})
+ const externalMarketRequests=[]
+ await markets.route('**/*',route=>{
+  const url=route.request().url()
+  if(url.startsWith(origin+'/'))return route.continue()
+  externalMarketRequests.push(url)
+  return route.abort()
+ })
+ const marketPage=await markets.newPage(),marketErrors=[]
+ marketPage.on('pageerror',e=>marketErrors.push(e.message))
+ marketPage.on('console',m=>{if(m.type()==='error'&&m.text().includes('Content Security Policy'))marketErrors.push(m.text())})
+ await marketPage.goto(origin+'/game/?place=trading',{waitUntil:'domcontentloaded'})
+ await wait(marketPage,'#renderStatus','Ville 3D locale')
+ await marketPage.locator('#market-info summary').click()
+ await wait(marketPage,'#market-readout','MEX : indisponible')
+ assert.deepEqual(externalMarketRequests,[])
+ assert.deepEqual(marketErrors,[])
+ await markets.close()
+ console.log('PASS unavailable market screens do not request external quotes')
  assert.deepEqual(errors,[])
  console.log('PASS native parent service, classic fallback and mobile terminal')
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

@@ -255,8 +255,32 @@ test('fixed simulation time is consistent across refresh rates and bounds stalle
  assert(Math.abs(approachVelocity(0,6.5,16,1)-6.5)<.001);
  assert(Math.abs(approachAngle(Math.PI-.01,-Math.PI+.01,16,1)-(Math.PI+.01))<.001);
 });
+test('frame telemetry records wall-clock stalls without increasing simulation catch-up',()=>{
+ for(const frameMs of [16,100,250,1000]){
+  const t=advanceClock(1000,1000+frameMs);
+  assert.equal(t.frameMs,frameMs);
+  assert.equal(t.dt,Math.min(.1,frameMs/1000));
+  assert(t.steps<=12);
+ }
+ assert.equal(advanceClock(1000,1250).steps,12);
+ assert.equal(1000/advanceClock(1000,1250).frameMs,4);
+ assert.equal(advanceClock(0,5000).frameMs,0);
+ assert.equal(advanceClock(2000,1000).frameMs,0);
+});
 test('adaptive render sizes respect aspect ratio and bounded pixel budget',()=>{
  for(const [w,h] of [[1440,900],[390,292],[3840,2160],[640,480]])for(const dpr of [1,2,3])for(const scale of [.55,.65,1]){const r=renderSize(w,h,dpr,scale);assert(r.width<=1920&&r.height<=1200);assert(Math.abs(r.width/r.height-w/h)<.01);}
  assert.equal(nextScale(1,30,'auto'),.9);assert.equal(nextScale(.6,10,'quality'),1);assert.equal(nextScale(1,10,'performance'),.65);
  const out=new Float32Array(20).fill(42);assert.equal(faceNormals([0,0,0,1,0,0,0,1,0],out),out);assert.deepEqual([...out.slice(0,9)],[0,0,1,0,0,1,0,0,1]);assert.equal(out[9],42);
+});
+
+// Structural branding guard; physical WebGL visibility remains a browser/device gate.
+test('X Dimension is present in city geometry, HUD and embedded terminals',()=>{
+ const html=read('../public/game/index.html'),city=read('../public/game/city.mjs'),logo=read('../public/brands/xartists-dimension.svg');
+ assert.match(logo,/M24 23H67L136 87H93Z/);
+ assert.match(html,/class="city-hud-brand"/);
+ assert.match(html,/id="screenWelcome"><img class="city-screen-brand"/);
+ assert.match(html,/href="\.\.\/brands\/xartists-dimension\.svg"/);
+ assert.match(city,/dimensionRelief\(m,x,3\.8,z\+d\*\.50\+\.12,1\.6\)/);
+ assert.match(city,/dimensionRelief\(m,0,room\.height-\.42,-room\.depth\/2\+\.24,1\.05\)/);
+ assert.match(read('../src/experience/SpatialModule.tsx'),/\/brands\/xartists-dimension\.svg/);
 });
