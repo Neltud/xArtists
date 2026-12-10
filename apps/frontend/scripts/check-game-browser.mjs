@@ -28,6 +28,10 @@ try{
  assert.equal(assets.assets.length,5)
  for(const asset of assets.assets){const res=await fetch(origin+'/game/assets/'+asset.file);assert(res.ok);assert.equal(res.headers.get('content-type'),'model/gltf-binary');const data=Buffer.from(await res.arrayBuffer());assert.equal(data.length,asset.bytes);assert.equal(data.readUInt32LE(0),0x46546c67)}
  console.log('PASS production build contains five actual GLB binary assets')
+ const signature=await fetch(origin+'/game/assets/signature/manifest.json').then(r=>{assert(r.ok);return r.json()});assert.equal(signature.assets.length,48);
+ assert.deepEqual(signature.assets.map(a=>a.id).sort(),buildings.map(b=>b.id).sort());
+ for(const a of signature.assets){const res=await fetch(origin+'/game/assets/signature/'+a.file);assert(res.ok);const data=Buffer.from(await res.arrayBuffer());assert.equal(data.length,a.bytes);assert.equal(data.readUInt32LE(0),0x46546c67);assert.equal(data.readUInt32LE(8),a.bytes);assert(a.triangles<=2500)}
+ console.log('PASS all 48 original Signature architecture GLB models in build')
  const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
  await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const page=await desktop.newPage(),errors=[]
