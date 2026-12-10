@@ -197,3 +197,24 @@
     min-height: 48px;
   }
 }
+
+/* Mobile gallery: reserve a physical control strip rather than overlay artworks.
+   The 86px clearance remains for the external fixed navigation dock. */
+@media(max-width:720px){
+ .xa-museum-stage:not(.is-fullscreen){height:clamp(530px,78svh,740px);min-height:530px;--xa-museum-clearance:86px}
+ .xa-museum-stage.is-fullscreen{--xa-museum-clearance:max(12px,env(safe-area-inset-bottom))}
+ .xa-museum-stage .xa-museum-canvas{position:absolute;inset:0 0 calc(var(--xa-museum-clearance) + 108px);width:100%;height:auto}
+ .xa-museum-stage .xa-museum-joystick-wrap{bottom:var(--xa-museum-clearance)!important;left:12px!important;z-index:5}
+ .xa-museum-stage .xa-museum-joystick{width:80px!important;height:80px!important;background:radial-gradient(circle,#50357a80,#1a132bbb)!important}
+ .xa-museum-stage .xa-museum-control-caption{font-size:11px}
+ .xa-museum-stage .xa-museum-look-hint{display:none}
+ .xa-museum-stage .xa-museum-bottom-hud{bottom:calc(var(--xa-museum-clearance) + 14px)!important;left:104px!important;right:12px!important;width:auto!important;max-width:none!important;transform:none!important;text-align:right}
+ .xa-museum-stage .xa-museum-bottom-hud .xa-museum-inspect{max-width:100%;white-space:normal}
+ .xa-museum-stage .xa-museum-bottom-hud .xa-museum-walk-hint{max-width:100%;font-size:11px}
+ .xa-museum-stage .xa-museum-art-tour{top:72px;left:12px}
+ .xa-museum-stage .xa-museum-art-tour>span{display:none}
+ .xa-museum-stage .xa-museum-room-name .xa-eyebrow{display:none}
+ .xa-museum-stage .xa-museum-hud button>span{display:none}
+ .xa-museum-stage .xa-museum-help{top:124px}
+ .xa-museum-stage .xa-museum-image-status{top:130px}
+}
