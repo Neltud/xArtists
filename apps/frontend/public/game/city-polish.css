@@ -99,3 +99,14 @@
  .bar #enter.primary{min-width:0;max-width:100%;overflow-wrap:anywhere}
  .bar #near{min-width:0}
 }
+
+.market-info{border:1px solid #5c4a76;border-radius:14px;background:#1a1428;overflow:hidden}
+.market-info summary{min-height:44px;cursor:pointer;padding:12px 14px;font-weight:650;font-size:13px;color:#e8dcf8}
+.market-info p{margin:0;padding:0 14px 12px;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .stage,.page-embed .stage{aspect-ratio:auto;height:clamp(280px,49svh,500px)}
+ .play-dock{margin-top:5px}
+ .play-primary{gap:10px}
+}
+
+.city-legal{display:flex;flex-wrap:wrap;gap:4px 16px;padding:12px 0;color:#d9c8ef;font-size:12px}.city-legal a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
