@@ -38,6 +38,15 @@ try{
   await page.keyboard.down('ArrowUp')
   try{await wait(root,'#near','Guide et terminal')}finally{await page.keyboard.up('ArrowUp')}
  }
+ await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
+ await page.waitForURL('**/game/')
+ await wait(page,'#renderStatus','Ville 3D locale')
+ assert.equal(await page.locator('#city-directory').isVisible(),false)
+ assert.equal(await page.locator('.xa-app').count(),0)
+ assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2))
+ await page.goto(origin+'/?view=page',{waitUntil:'domcontentloaded'})
+ await page.locator('.xa-first-hero').waitFor({state:'visible'})
+ console.log('PASS root enters fullscreen game; classic home remains explicit')
  await page.goto(origin+'/art-hunter/index.html',{waitUntil:'domcontentloaded'})
  await page.locator('.culture-city-link').click()
  await wait(page,'#renderStatus','Ville 3D locale')
