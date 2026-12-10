@@ -66,19 +66,26 @@ void main(){
   else if(kind>4.5&&kind<5.5){finish*=.87+.16*sin(worldPos.x*17.+sin(worldPos.z*.85)*.8);}
   else if(kind>6.5&&kind<7.5){finish*=.96+.06*grain;}
  }
- float power=mix(110.,7.,roughness);
- vec3 fresnel=mix(vec3(.045),color,metallic)+(vec3(1.)-mix(vec3(.045),color,metallic))*pow(1.-ndv,5.);
- float spec=pow(ndh,power)*ndl*(.15+metallic*.75);
  vec3 base=max(vec3(.001),color*finish);
+ // Cook-Torrance microfacet BRDF: GGX distribution, Smith-Schlick visibility,
+ // Schlick Fresnel, energy-conserving diffuse. Procedural ambient, not an HDR probe.
+ float alpha=max(.045,roughness*roughness),a2=alpha*alpha;
+ float den=ndh*ndh*(a2-1.)+1.;float D=a2/max(.0001,3.14159265*den*den);
+ float k=(roughness+1.)*(roughness+1.)*.125;
+ float G=(ndv/max(.001,ndv*(1.-k)+k))*(ndl/max(.001,ndl*(1.-k)+k));
+ float vdh=max(0.,dot(viewDir,halfDir));vec3 F0=mix(vec3(.04),base,metallic);
+ vec3 fresnel=F0+(vec3(1.)-F0)*pow(1.-vdh,5.);
+ vec3 spec=min(vec3(5.),D*G*fresnel/max(.004,4.*ndv*ndl));
+ vec3 diffuse=(vec3(1.)-fresnel)*(1.-metallic)*base/3.14159265;
  float hemi=.19+.18*max(n.y,0.);
  vec3 ambient=base*hemi*mix(vec3(.66,.73,1.),vec3(1.,.98,.93),daylight);
- vec3 direct=base*sunTint*(.57*ndl+.11*fill)*(.22+.78*daylight);
+ vec3 direct=(diffuse*2.15+spec*.85)*sunTint*ndl*(.22+.78*daylight)+base*.11*fill;
  float contact=mix(.76,1.,smoothstep(.0,.48,worldPos.y))*mix(1.,.93,1.-horizontal);
  vec3 lit=(ambient+direct*groundShadow(worldPos))*mood*contact;
  if(kind>3.5&&kind<4.5){vec3 reflected=reflect(-viewDir,n);float horizon=smoothstep(-.28,.55,reflected.y);lit+=mix(vec3(.12,.13,.16),sky+.12,horizon)*(.16+.48*pow(1.-ndv,3.));lit+=vec3(.35,.25,.12)*(.16*(1.-daylight));}
  if(kind>7.5&&kind<8.5){float ripple=.5+.5*sin(worldPos.x*17.+worldPos.z*11.);lit+=mix(vec3(.035,.12,.17),sky*.65,ripple)*(.22+.34*pow(1.-ndv,4.));}
  if(kind>5.5&&kind<6.5)lit+=color*(.40+.42*(1.-daylight));
- lit+=fresnel*sunTint*spec*(.45+.55*daylight);
+ lit+=F0*(.06+.04*daylight);
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
  lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));
  vec3 mapped=lit/(vec3(.69)+lit*.42);

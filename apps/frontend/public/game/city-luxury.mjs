@@ -1,4 +1,5 @@
 // Original procedural luxury design. Material descriptors are render-only.
+import {gardenSites} from './city-map.mjs';
 export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8,sky:9});
 const profiles={
  explore:{stone:[.72,.69,.63],trim:[.70,.57,.36],glass:[.19,.28,.37],floor:[.71,.69,.65],wall:[.43,.40,.36],style:'palazzo'},
@@ -84,28 +85,35 @@ export function shadowCasters(buildings,room,player){
 }
 
 /** Non-playable gardens placed beyond the existing map, with no collision changes. */
-export function urbanLandmarks(districts,bounds){
- return districts.map((d,i)=>({id:d.id,x:d.x,z:d.id==='community'?bounds.maxZ+10:bounds.minZ-10,w:16,depth:12,fountain:i%2===0||d.id==='community'}));
-}
+export function urbanLandmarks(){return gardenSites}
 export function addLuxuryLandscape(m,districts,bounds){
  const cx=(bounds.minX+bounds.maxX)/2,cz=(bounds.minZ+bounds.maxZ)/2;
  m.prism(cx,-3,cz,410,260,M([.25,.36,.53],'sky'),48);
  const stone=M([.56,.54,.49],'stone'),bronze=M([.55,.40,.22],'metal'),water=M([.13,.37,.45],'water'),green=[.18,.32,.22],light=M([.96,.79,.51],'light');
  for(const p of urbanLandmarks(districts,bounds)){
   const {x,z,w,depth}=p;
-  m.box(x,-.38,z,w,.16,depth,stone);
+  // Raised by only 2 cm above the walkable road surface.
+  m.box(x,-.14,z,w,.17,depth,stone);
+  m.box(x,-.045,z+p.sign*8,3.1,.08,4.1,stone);
+  const k=p.kiosk;
+  m.box(k.x,.03,k.z,1.88,.97,.86,stone);
+  m.box(k.x,1.00,k.z,1.92,.08,.91,bronze);
+  for(const side of [-1,1])m.box(k.x+side*.85,1.08,k.z,.11,1.18,.11,bronze);
+  m.box(k.x,2.26,k.z,1.91,.17,.90,bronze);
+  m.box(k.x,2.10,k.z+p.sign*.38,1.25,.085,.12,light);
+  m.box(p.approach.x,.04,p.approach.z,1.42,.012,.67,light);
   for(const s of [-1,1]){
-   m.box(x+s*5.2,-.20,z,4.4,.15,9.3,green);
-   m.box(x+s*5.2,-.05,z,4.3,.07,.07,bronze);
+   m.box(x+s*5.2,.03,z,4.4,.015,9.3,green);
+   m.box(x+s*5.2,.046,z,4.3,.012,.07,bronze);
    for(const dz of [-3.6,3.6]){
-    m.prism(x+s*5.8,-.12,z+dz,.66,.54,stone,10);
+    m.prism(x+s*5.8,.03,z+dz,.66,.39,stone,10);
     m.prism(x+s*5.8,.42,z+dz,.15,2.1,[.27,.20,.14],8);
     m.prism(x+s*5.8,1.8,z+dz,1.25,2.25,[.19,.34,.23],12,.22);
     m.box(x+s*7.2,-.03,z+dz,.11,2.6,.11,bronze);
     m.box(x+s*7.2,2.57,z+dz,.31,.16,.31,light);
    }
   }
-  m.prism(x,-.20,z,2.4,.44,stone,28);
+  m.prism(x,.03,z,2.4,.21,stone,28);
   if(p.fountain){
    m.prism(x,.245,z,2.15,.027,water,28);
    m.prism(x,.27,z,.51,.63,bronze,14,.30);
