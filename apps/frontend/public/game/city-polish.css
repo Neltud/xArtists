@@ -166,3 +166,5 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
  #city-play>.controls.play-dock{display:flex}
  .play-dock details[open]{bottom:108px;max-height:calc(100dvh - 132px)}
 }
+
+#marketRefresh{margin:0 12px 12px}#treasureDialog::backdrop{background:#100a1bbd}#treasureDialog button{margin-top:5px}#treasureStatus{color:#e1ff9d}

@@ -54,7 +54,9 @@ try{
  await page.locator('#talk').click({timeout:3000})
  await wait(page,'#talkMessage','Chercheur')
  await page.locator('#talkRoute').click({timeout:3000})
+ await page.locator('#menuToggle').click()
  await wait(page,'#waypoint',buildings.find(b=>b.id==='lab').name)
+ await page.locator('#menuClose').click()
  await page.locator('.play-more > summary').click()
  await page.locator('#reset').click()
  console.log('PASS proximity NPC dialogue and explicit local route suggestion')
@@ -307,9 +309,19 @@ try{
  await marketPage.locator('#market-info summary').click()
  await wait(marketPage,'#market-readout','MEX : indisponible')
  assert.deepEqual(externalMarketRequests,[])
- assert.deepEqual(marketErrors,[])
+ // Explicit read only; provider response is intercepted for deterministic CI.
+ await markets.route('https://api.multiversx.com/**',route=>{const url=route.request().url();externalMarketRequests.push(url);assert.equal(route.request().method(),'GET');return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},json:url.includes('/hourly/')?[]:{baseId:'MEX-455c57',quoteId:'WEGLD-bd4d79',exchange:'xexchange',state:'active',basePrice:.000002,basePrevious24hPrice:.000001}})})
+ await marketPage.locator('#marketRefresh').click();await wait(marketPage,'#market-readout','MEX : 
  await markets.close()
- console.log('PASS unavailable market screens do not request external quotes')
+ console.log('PASS market screens default closed, explicit public index read and cooldown')
+ assert.deepEqual(errors,[])
+ console.log('PASS native parent service, classic fallback and mobile terminal')
+}finally{await browser?.close();await new Promise(r=>server.close(r))}
+)
+ assert.equal(externalMarketRequests.length,2);assert(externalMarketRequests.every(url=>url.startsWith('https://api.multiversx.com/mex/')))
+ assert(await marketPage.locator('#marketRefresh').isDisabled());assert.deepEqual(marketErrors,[])
+ await markets.close()
+ console.log('PASS market screens default closed, explicit public index read and cooldown')
  assert.deepEqual(errors,[])
  console.log('PASS native parent service, classic fallback and mobile terminal')
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
