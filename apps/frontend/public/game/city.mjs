@@ -12,6 +12,7 @@ import {zoomDistance,roomCameraBlocked,followCamera,avatarFacing} from './city-c
 import {characterMesh,contactShadow} from './city-character.mjs';
 import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectionPose,projectMarker,layoutMarkers} from './city-inspection.mjs';
 import {addRoomWallDesign} from './city-interior-design.mjs';
+import {materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters} from './city-luxury.mjs';
 import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs';
 import {attachJoystick} from './city-joystick.mjs';
 import {marketSymbol,collectMarkets,marketStatus,displayPrice} from './city-market.mjs';
@@ -100,7 +101,7 @@ function enterInterior(b,zone='hall'){
 function enterAdjacentRoom(){
  if(!inside||opened||inspection||screenActive||moduleHost.active||parentPaused)return false;
  const next=roomTransition(inside.b,inside.room,player);if(!next)return false;
- if(gl&&interiorBuffer){for(const k of ['p','c','n'])gl.deleteBuffer(interiorBuffer[k])}
+ if(gl&&interiorBuffer){for(const k of ['p','c','n','mat'])gl.deleteBuffer(interiorBuffer[k])}
  inside.room=next.room;interiorBuffer=null;activeQuest=null;Object.assign(player,next.spawn);
  yaw=.01;heading=0;clear();last=0;
  if(gl&&program)interiorBuffer=upload(interiorGeometry(inside.room,inside.b),gl.STATIC_DRAW);
@@ -108,13 +109,13 @@ function enterAdjacentRoom(){
 }
 function leaveInterior(){
  if(!inside)return;closeInspection(false);closeWorldScreen();$('worldScreen').hidden=true;Object.assign(player,inside.returnPos);yaw=inside.yaw;overview=inside.overview;
- if(gl&&interiorBuffer){gl.deleteBuffer(interiorBuffer.p);gl.deleteBuffer(interiorBuffer.c);gl.deleteBuffer(interiorBuffer.n)}
+ if(gl&&interiorBuffer){gl.deleteBuffer(interiorBuffer.p);gl.deleteBuffer(interiorBuffer.c);gl.deleteBuffer(interiorBuffer.n);gl.deleteBuffer(interiorBuffer.mat)}
  inside=null;interiorBuffer=null;activeQuest=null;updateJournal();syncPlace(null);refreshRoute(true);saveCheckpoint();$('overview').disabled=false;$('vehicle').disabled=false;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls();$('leaveBuilding').hidden=true;clear();updateHud();
 }
 
 const dir={arrowup:[0,-1],z:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],q:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
-const mul=(c,k)=>c.map(x=>Math.max(0,Math.min(1,x*k)));
-function mesh(){const p=[],c=[];return {p,c,tri(a,b,d,color){p.push(...a,...b,...d);c.push(...color,...color,...color)},quad(a,b,d,e,color){this.tri(a,b,d,color);this.tri(a,d,e,color)},
+const mul=scaleMaterial;
+function mesh(){const p=[],c=[],mat=[];return {p,c,mat,tri(a,b,d,color){while(mat.length<p.length)mat.push(0);const material=color.material||[0,0,0];mat.push(...material,...material,...material);p.push(...a,...b,...d);c.push(...color,...color,...color)},quad(a,b,d,e,color){this.tri(a,b,d,color);this.tri(a,d,e,color)},
  box(x,y,z,w,h,d,color){const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2],top=v=>[v[0],v[1]+h,v[2]];this.quad(a,b,top(b),top(a),mul(color,.63));this.quad(b,c,top(c),top(b),mul(color,.79));this.quad(c,e,top(e),top(c),mul(color,.94));this.quad(e,a,top(a),top(e),mul(color,.7));this.quad(top(a),top(b),top(c),top(e),color)},
  prism(x,y,z,r,h,color,n=12,topR=r){for(let i=0;i<n;i++){const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n,P=(a,r,y)=>[x+Math.cos(a)*r,y,z+Math.sin(a)*r];this.quad(P(a,r,y),P(b,r,y),P(b,topR,y+h),P(a,topR,y+h),mul(color,.64+.34*(1+Math.cos(a))/2));this.tri([x,y+h,z],P(a,topR,y+h),P(b,topR,y+h),color)}}
  }}
@@ -128,7 +129,7 @@ function dimensionRelief(m,x,y,z,width){
  face([[80,37],[98,55],[80,73],[62,55]],[.063,.043,.098],.008);
 }
 function appendRoomObject(m,o,i,c,light){
-   const {x,z,w,h,d,kind}=o,base=mul(c,.7+i*.1),dark=[.13,.14,.19],glass=[.28,.75,.83],ivory=[.86,.82,.73];
+   const {x,z,w,h,d,kind}=o,base=materialColor(mul(c,.7+i*.1),'stone'),dark=materialColor([.13,.14,.19],'metal'),glass=materialColor([.28,.55,.63],'glass'),ivory=materialColor([.86,.82,.73],'marble');
    const box=(y,W,H,D,col,dx=0,dz=0)=>m.box(x+dx,y,z+dz,W,H,D,col);
    if(['archive','rack','vault'].includes(kind)){
     box(0,w,h,d,dark);for(let y=.32;y<h-.15;y+=.4){box(y,w*.88,.12,d*.92,base);box(y+.12,w*.13,.13,.06,light,-w*.31,d*.51)}
@@ -152,7 +153,7 @@ function appendRoomObject(m,o,i,c,light){
    }
   }
 function interiorGeometry(room,b){
- const m=mesh(),c=b.color,finish=roomFinish(b.group),wall=finish.wall,floor=finish.floor,light=finish.light,trim=finish.trim;
+ const m=mesh(),c=b.color,finish=luxuryFinish(b.group,roomFinish(b.group)),wall=finish.wall,floor=finish.floor,light=finish.light,trim=finish.trim;
  m.box(0,-.15,0,room.width,.15,room.depth,floor);
  // Cutaway presentation: low front/side walls and full rear gallery wall.
  m.box(0,0,-room.depth/2,room.width,room.height,.18,wall);
@@ -186,6 +187,7 @@ function interiorGeometry(room,b){
   for(const side of [-1,1])m.box(portal.x+side*.9,0,z,.16,2.8,.18,trim);
   m.box(portal.x,2.8,z,1.96,.14,.18,color);
  }
+ addLuxuryInterior(m,room,b);
  if(b.id!=='market')addRoomWallDesign(m,room,b,finish);
  for(const f of artWallFrames(room)){
   m.box(f.x,f.y-.12,f.z-.18,f.w+.18,f.h+.24,.19,[.25,.21,.17]);
@@ -229,7 +231,7 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
  for(let x=-138;x<=138;x+=6)m.box(x,.145,0,2.4,.015,.1,[.65,.58,.77]);
  for(const d of districts.filter(d=>d.id!=='community'))for(const edge of [-24,24])for(let i=0;i<5;i++)m.box(d.x+edge-1.6+i*.8,.15,0,.4,.018,3.2,[.81,.78,.9]);
  for(const b of buildings){const c=mul(b.color,.8);m.box(b.x,.12,b.door.z+1.5,b.w*.7,.025,.22,c);}
- for(const b of buildings){const {x,z,w,depth:d,height:h,color:c,shape}=b;const base=mul(c,.56),glass=[.16,.22,.35],light=mul(c,1.35);
+ for(const b of buildings){const {x,z,w,depth:d,height:h,shape}=b,palette=luxuryProfile(b.group),c=materialColor(palette.stone,'stone');const base=mul(c,.72),glass=materialColor(palette.glass,'glass'),light=materialColor(palette.trim,'metal');
   m.box(x,.11,z,w+1,.18,d+1,base);
   if(['parliament','arena','globe','observatory','fountain'].includes(shape)){
    m.prism(x,.3,z,4.7,h*.6,c,shape==='parliament'?16:12);
@@ -273,6 +275,7 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
   // Recessed entrance details stay within existing building footprints.
   for(const s of [-1,1]){m.box(x+s*.95,.35,z+d*.49,.10,2.7,.11,light);m.box(x+s*.34,1.35,z+d*.50,.055,.32,.045,white)}
   m.box(x,3.10,z+d*.46,2.8,.12,.26,base);m.box(x,3.04,z+d*.48,2.4,.045,.12,light);
+  addLuxuryFacade(m,b);
   const panel=wallPanel(b);m.box(panel.x,panel.y-.08,panel.z-.065,panel.w+.09,panel.h+.16,.17,light);m.box(panel.x,panel.y,panel.z,panel.w,panel.h,.11,[.12,.10,.17]);
  }
  return m;
@@ -282,13 +285,13 @@ function camera(eye,t){const z=norm(eye.map((x,i)=>x-t[i])),x=norm(cross([0,1,0]
 function perspective(aspect,fov=Math.PI/3){const f=1/Math.tan(fov/2),n=.1,far=850;return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0])}
 const vec=(m,v)=>[0,1,2,3].map(i=>m[i]*v[0]+m[4+i]*v[1]+m[8+i]*v[2]+m[12+i]*v[3]);
 function shader(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o}
-function upload(m,usage){const b={p:gl.createBuffer(),c:gl.createBuffer(),n:gl.createBuffer(),count:0,capacity:0,arrays:null};return update(b,m,usage)}
-function update(b,m,usage){const n=m.p.length;b.count=n/3;if(!n)return b;const grow=n>b.capacity;if(grow){b.capacity=usage===gl.STATIC_DRAW?n:2**Math.ceil(Math.log2(n));b.arrays={p:new Float32Array(b.capacity),c:new Float32Array(b.capacity),n:new Float32Array(b.capacity)}}b.arrays.p.set(m.p);b.arrays.c.set(m.c);faceNormals(m.p,b.arrays.n);for(const {start,normals} of m.normalOverrides??[])b.arrays.n.set(normals,start);for(const k of ['p','c','n']){gl.bindBuffer(gl.ARRAY_BUFFER,b[k]);if(grow)gl.bufferData(gl.ARRAY_BUFFER,b.capacity*4,usage);gl.bufferSubData(gl.ARRAY_BUFFER,0,b.arrays[k].subarray(0,n))}return b}
-function init(){gl=canvas.getContext('webgl',{antialias:true});if(!gl)throw Error('WebGL indisponible');program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Programme WebGL invalide');gl.useProgram(program);locations={attributes:Object.fromEntries(['p','c','n'].map(k=>[k,gl.getAttribLocation(program,k)])),uniforms:Object.fromEntries(['daylight','sky','eyePos','mood','interior','sunDir','sunTint','v','proj'].map(k=>[k,gl.getUniformLocation(program,k)]))};gl.enable(gl.DEPTH_TEST);world=upload(scenery(),gl.STATIC_DRAW);actor=upload(mesh(),gl.DYNAMIC_DRAW);if(inside)interiorBuffer=upload(interiorGeometry(inside.room,inside.b),gl.STATIC_DRAW);try{marketScreens=createMarketScreens(gl)}catch{marketScreens=null}}
-function drawMesh(b){for(const [key,name] of [['p','p'],['c','c'],['n','n']]){gl.bindBuffer(gl.ARRAY_BUFFER,b[key]);const loc=locations.attributes[name];gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,b.count)}
+function upload(m,usage){const b={p:gl.createBuffer(),c:gl.createBuffer(),n:gl.createBuffer(),mat:gl.createBuffer(),count:0,capacity:0,arrays:null};return update(b,m,usage)}
+function update(b,m,usage){const n=m.p.length;b.count=n/3;if(!n)return b;const grow=n>b.capacity;if(grow){b.capacity=usage===gl.STATIC_DRAW?n:2**Math.ceil(Math.log2(n));b.arrays={p:new Float32Array(b.capacity),c:new Float32Array(b.capacity),n:new Float32Array(b.capacity),mat:new Float32Array(b.capacity)}}b.arrays.p.set(m.p);b.arrays.c.set(m.c);b.arrays.mat.fill(0,0,n);b.arrays.mat.set(m.mat);faceNormals(m.p,b.arrays.n);for(const {start,normals} of m.normalOverrides??[])b.arrays.n.set(normals,start);for(const k of ['p','c','n','mat']){gl.bindBuffer(gl.ARRAY_BUFFER,b[k]);if(grow)gl.bufferData(gl.ARRAY_BUFFER,b.capacity*4,usage);gl.bufferSubData(gl.ARRAY_BUFFER,0,b.arrays[k].subarray(0,n))}return b}
+function init(){gl=canvas.getContext('webgl',{antialias:true});if(!gl)throw Error('WebGL indisponible');program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Programme WebGL invalide');gl.useProgram(program);locations={attributes:Object.fromEntries(['p','c','n','mat'].map(k=>[k,gl.getAttribLocation(program,k)])),uniforms:Object.fromEntries(['daylight','sky','eyePos','mood','interior','sunDir','sunTint','detailLevel','shadowCasters[0]','v','proj'].map(k=>[k,gl.getUniformLocation(program,k)]))};gl.enable(gl.DEPTH_TEST);world=upload(scenery(),gl.STATIC_DRAW);actor=upload(mesh(),gl.DYNAMIC_DRAW);if(inside)interiorBuffer=upload(interiorGeometry(inside.room,inside.b),gl.STATIC_DRAW);try{marketScreens=createMarketScreens(gl)}catch{marketScreens=null}}
+function drawMesh(b){for(const [key,name] of [['p','p'],['c','c'],['n','n'],['mat','mat']]){gl.bindBuffer(gl.ARRAY_BUFFER,b[key]);const loc=locations.attributes[name];gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,b.count)}
 function person(m,x,z,c,moving=false,phase=0,facing=0,detail=false,speed=moving?.65:0,skin){
  const ground=inside?0:.15;
- if(detail)contactShadow(m,x,z,ground,inside?mul(roomFinish(inside.b.group).floor,.64):[.11,.105,.15]);
+ if(detail)contactShadow(m,x,z,ground,inside?mul(luxuryFinish(inside.b.group,roomFinish(inside.b.group)).floor,.64):[.11,.105,.15]);
  characterMesh(m,{x,z,color:c,seconds:elapsed,speed,phase,facing,detail,skin,ground});
 }
 function vehicleMesh(m,v,body){
@@ -338,7 +341,7 @@ if(!driving)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,
  for(const t of trafficAt(elapsed))if(overview||Math.hypot(t.x-player.x,t.z-player.z)<65)vehicleMesh(m,t,t.color);
  if(target)m.prism(target.door.x,.25,target.door.z,.55,2.8,[.86,1,.48],5,.05);return m}
 function resizeScene(){const {width,height}=renderSize(canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio,renderScale);if(canvas.width!==width||canvas.height!==height){canvas.width=overlay.width=width;canvas.height=overlay.height=height}}
-function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeScene();const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=cityLight(elapsed),d=inside?1:lighting.day,sky=inside?[.08,.06,.12]:[.06+.27*d,.045+.26*d,.14+.23*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);const sun=solarLighting(lighting.hour,!!inside);gl.uniform3fv(locations.uniforms.sunDir,sun.direction);gl.uniform3fv(locations.uniforms.sunTint,sun.tint);cameraZoom=approachVelocity(cameraZoom,zoom,12,cameraDt);let center,eye,fov=Math.PI/3;
+function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeScene();const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=cityLight(elapsed),d=inside?1:lighting.day,sky=inside?[.08,.06,.12]:[.06+.27*d,.045+.26*d,.14+.23*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);const sun=solarLighting(lighting.hour,!!inside);gl.uniform3fv(locations.uniforms.sunDir,sun.direction);gl.uniform3fv(locations.uniforms.sunTint,sun.tint);const detail=qualityMode!=='performance'&&renderScale>=.75&&!overview;gl.uniform1f(locations.uniforms.detailLevel,detail?1:0);gl.uniform4fv(locations.uniforms['shadowCasters[0]'],detail&&!inspection?shadowCasters(buildings,inside?.room,player):new Float32Array(32));cameraZoom=approachVelocity(cameraZoom,zoom,12,cameraDt);let center,eye,fov=Math.PI/3;
  const focus=inspection&&inspectionBounds?isolatedInspectionPose(inspectionBounds,inspectionZoom,w/h):null;
  if(focus){({center,eye,fov}=focus)}
  else if(screenActive&&inside){center=[0,2.42,inside.room.terminal.z-1.6];eye=[0,2.42,inside.room.terminal.z+4.4]}
@@ -454,7 +457,7 @@ function openInspection(station){
  $('enter').disabled=true;$('worldScreen').hidden=true;$('inspectionClose').focus();
 }
 function closeInspection(focus=true){
- if(!inspection)return;if(gl&&inspectionBuffer)for(const k of ['p','c','n'])gl.deleteBuffer(inspectionBuffer[k]);inspectionBuffer=null;inspectionBounds=null;inspection=null;inspectionZoom=1;$('inspectionPanel').hidden=true;
+ if(!inspection)return;if(gl&&inspectionBuffer)for(const k of ['p','c','n','mat'])gl.deleteBuffer(inspectionBuffer[k]);inspectionBuffer=null;inspectionBounds=null;inspection=null;inspectionZoom=1;$('inspectionPanel').hidden=true;
  document.querySelector('.controls').inert=false;document.querySelector('.panel').inert=false;
  clear();last=0;updateHud();if(focus)$('enter').focus();
 }
