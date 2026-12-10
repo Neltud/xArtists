@@ -13,7 +13,7 @@ test('Community expansion collision grid agrees with direct bounds and footprint
   assert.equal(blocked(x,z,r),expected);count++;
  }
  assert.equal(count,31320);
- assert(blocked(NaN,0));assert(blocked(0,NaN));assert(blocked(0,0,-1));assert(blocked(0,0,Infinity));assert.equal(districtAt(0,45).id,'community');
+ assert(blocked(NaN,0));assert(blocked(0,NaN));assert(blocked(0,0,-1));assert(blocked(0,0,Infinity));assert.equal(districtAt(0,60).id,'community');
 });
 test('Roads avoid buildings and free parcels; parcels never overlap',()=>{
  assert.equal(freeParcels().length,3);
