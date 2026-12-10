@@ -14,6 +14,7 @@ import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectio
 import {addRoomWallDesign} from './city-interior-design.mjs';
 import {materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience} from './city-luxury.mjs';
 import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs';
+import {appendSignatureBuilding} from './city-signature.mjs';
 import {attachJoystick} from './city-joystick.mjs';
 import {marketSymbol,collectMarkets,marketStatus,displayPrice} from './city-market.mjs';
 import {createMarketScreens,facadeScreen,interiorScreen} from './city-market-screen.mjs';
@@ -233,43 +234,8 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
  for(let x=-138;x<=138;x+=6)m.box(x,.145,0,2.4,.015,.1,[.65,.58,.77]);
  for(const d of districts.filter(d=>d.id!=='community'))for(const edge of [-24,24])for(let i=0;i<5;i++)m.box(d.x+edge-1.6+i*.8,.15,0,.4,.018,3.2,[.81,.78,.9]);
  for(const b of buildings){const c=mul(b.color,.8);m.box(b.x,.12,b.door.z+1.5,b.w*.7,.025,.22,c);}
- for(const b of buildings){const {x,z,w,depth:d,height:h,shape}=b,palette=luxuryProfile(b.group),c=materialColor(palette.stone,'stone');const base=mul(c,.72),glass=materialColor(palette.glass,'glass'),light=materialColor(palette.trim,'metal');
-  m.box(x,.11,z,w+1,.18,d+1,base);
-  if(['parliament','arena','globe','observatory','fountain'].includes(shape)){
-   m.prism(x,.3,z,4.7,h*.6,c,shape==='parliament'?16:12);
-   m.prism(x,h*.6+.3,z,4.4,h*.3,light,12,shape==='arena'?3.8:1.9);
-   if(shape==='parliament'){for(let i=0;i<8;i++){const a=i*Math.PI/4;m.prism(x+4*Math.cos(a),.3,z+4*Math.sin(a),.28,h*.57,white,6)}}
-   if(shape==='observatory'||shape==='globe')m.prism(x,h*.9+.3,z,1.9,h*.16,glass,10,.5);
-  }else if(['spire','tower','network','exchange','command'].includes(shape)){
-   m.box(x,.3,z,w*.77,h*.8,d*.77,c);
-   m.box(x,h*.8+.3,z,w*.48,h*.15,d*.48,glass);
-   m.prism(x,h*.95+.3,z,1.15,h*.13,light,4,.1);
-   if(shape==='network')for(const s of [-1,1])m.box(x+s*3.4,2,z,1.15,h*.55,2.4,light);
-   if(shape==='command')m.box(x,h*.43,z,w*.92,.8,d*.85,light);
-  }else if(shape==='twin'){
-   for(const s of [-1,1])m.box(x+s*2.35,.3,z,w*.4,h*(s===1?.96:.74),d*.76,c);
-   m.box(x,h*.57,z,5,1.2,2.6,light);
-  }else if(shape==='portal'){
-   for(const s of [-1,1])m.box(x+s*3.5,.3,z,2,h,d*.72,c);
-   m.box(x,h-2,z,w,2,d*.72,light);
-   m.box(x,.3,z-2.8,3.8,h-2,1.4,glass);
-  }else{
-   m.box(x,.3,z,w*.94,h*.76,d*.93,c);
-   if(['museum','campus','bank','archives','vault'].includes(shape)){
-    m.box(x,h*.76+.3,z,w,h*.12,d,light);
-    for(const s of [-1,1])m.box(x+s*w*.32,.3,z+d*.44,.65,h*.76,.65,white);
-    if(shape==='bank'||shape==='museum')m.prism(x,h*.88+.3,z,3.8,h*.16,light,4,0);
-   }else if(['factory','atelier','lab'].includes(shape)){
-    for(let i=0;i<3;i++)m.box(x-3+i*3,h*.76+.3,z,2.35,h*(.12+i*.045),d*.67,mul(c,.7+i*.15));
-    if(shape==='factory')m.prism(x+3.8,h*.76,z-2.8,.5,h*.45,light,8);
-   }else if(['market','billboard','press'].includes(shape)){
-    m.box(x,h*.76+.3,z,w*.96,.7,d,light);
-    m.box(x,h*.55,z+d*.49,w*.72,1.45,.16,glass);
-    if(shape==='billboard')m.box(x,h*.84,z,w*.72,2.5,.4,light);
-   }else{m.prism(x,h*.76+.3,z,4,h*.22,light,4,0)}
-  }
-  for(let i=0;i<Math.floor(h*.55/2);i++){const y=2+i*2;if(['parliament','arena','globe','observatory','fountain','portal','twin'].includes(shape))continue;for(let j=-1;j<=1;j++)m.box(x+j*w*.24,y,z+d*(h>16?.385:.47),w*.14,.55,.08,glass)}
-  m.box(x,.3,z+d*.48,1.9,2.65,.18,glass);
+ for(const b of buildings){const {x,z,w,depth:d}=b,palette=luxuryProfile(b.group),base=materialColor(palette.stone,'stone'),light=materialColor(palette.trim,'metal');
+  appendSignatureBuilding(m,b);
   m.box(b.door.x,.17,b.door.z,2.1,.07,1.9,light);
   m.box(b.door.x-1.6,.2,b.door.z,.12,2.3,.12,light);
   for(const s of [-1,1]){m.box(x+s*w*.41,.28,z+d*.46,.14,3.1,.14,base);m.box(x+s*w*.41,3.34,z+d*.46,.45,.12,.46,light)}
@@ -277,7 +243,6 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
   // Recessed entrance details stay within existing building footprints.
   for(const s of [-1,1]){m.box(x+s*.95,.35,z+d*.49,.10,2.7,.11,light);m.box(x+s*.34,1.35,z+d*.50,.055,.32,.045,white)}
   m.box(x,3.10,z+d*.46,2.8,.12,.26,base);m.box(x,3.04,z+d*.48,2.4,.045,.12,light);
-  addLuxuryFacade(m,b);
   const panel=wallPanel(b);m.box(panel.x,panel.y-.08,panel.z-.065,panel.w+.09,panel.h+.16,.17,light);m.box(panel.x,panel.y,panel.z,panel.w,panel.h,.11,[.12,.10,.17]);
  }
  return m;
