@@ -9,10 +9,10 @@ export const districts = [
   { id: "intelligence", name: "Intelligence District", rect: [-24, -52, 24, 52], color: [0.72, 0.49, 1], x: 0 },
   { id: "finance", name: "Finance District", rect: [24, -52, 80, 52], color: [0.86, 0.68, 0.32], x: 56 },
   { id: "workspace", name: "Civic District", rect: [80, -52, 142, 52], color: [0.35, 0.8, 0.58], x: 112 },
-  { id: "community", name: "Community Hub", rect: [-48, 40, 48, 78], color: [0.48, 0.78, 0.52], x: 0 }
+  { id: "community", name: "Community Hub", rect: [-48, 52, 48, 78], color: [0.48, 0.78, 0.52], x: 0 }
 ];
 
-export const modules = [
+const buildingCatalog = [
   {"id": "world-rights", "path": "/create/world-rights", "group": "create", "name": "xRights · Archives des droits", "shape": "archives", "height": 13},
   {"id": "app", "path": "/app", "group": "workspace", "name": "Maison xArtists App", "shape": "portal", "height": 9},
   {"id": "maison", "path": "/explore/maison", "group": "explore", "name": "Maison xArtists", "shape": "villa", "height": 10},
@@ -58,10 +58,13 @@ export const modules = [
   {"id": "status", "path": "/workspace/status", "group": "workspace", "name": "Observatoire réseau", "shape": "observatory", "height": 15},
   {"id": "legal", "path": "/legal", "group": "workspace", "name": "Palais de justice", "shape": "parliament", "height": 12},
   {"id": "guide", "path": "/guide", "group": "explore", "name": "Office d'accueil", "shape": "villa", "height": 9},
-  {"id": "civic-hall", "path": "/community/hall", "group": "community", "name": "Hall Communautaire", "shape": "campus", "height": 14, "community": true, "capacity": 80},
-  {"id": "collective-gallery", "path": "/community/gallery", "group": "community", "name": "Galerie Collective", "shape": "museum", "height": 12, "community": true, "capacity": 40},
-  {"id": "makers-house", "path": "/community/makers", "group": "community", "name": "Maison des Créateurs", "shape": "atelier", "height": 11, "community": true, "capacity": 25}
+  {"id": "civic-hall", "path": "/guide", "serviceId": "guide", "group": "community", "name": "Hall Communautaire", "shape": "campus", "height": 14, "community": true, "capacity": 80},
+  {"id": "collective-gallery", "path": "/explore/museum", "serviceId": "museum", "group": "community", "name": "Galerie Collective", "shape": "museum", "height": 12, "community": true, "capacity": 40},
+  {"id": "makers-house", "path": "/create/gallery", "serviceId": "gallery-builder", "group": "community", "name": "Maison des Créateurs", "shape": "atelier", "height": 11, "community": true, "capacity": 25}
 ];
+
+export const modules = buildingCatalog.filter(b=>!b.community);
+export const communityModules = buildingCatalog.filter(b=>b.community);
 
 export const bounds = { minX: -142, maxX: 142, minZ: -52, maxZ: 78 };
 
@@ -90,7 +93,7 @@ export const buildings = (() => {
       });
     });
   }
-  const communityMods = modules.filter(m => m.group === "community");
+  const communityMods = communityModules;
   const communityPositions = [{ x: -22, z: 58 }, { x: 0, z: 62 }, { x: 22, z: 58 }];
   communityMods.forEach((m, i) => {
     const pos = communityPositions[i] || { x: i * 18 - 18, z: 60 };
@@ -113,7 +116,7 @@ export const parcels = buildings.map((b) => ({
 })).concat([
   { id: "parcel-free-1", districtId: "community", rect: [-45, 48, -35, 58], use: "residential", buildingId: null },
   { id: "parcel-free-2", districtId: "community", rect: [35, 48, 45, 58], use: "commercial", buildingId: null },
-  { id: "parcel-free-3", districtId: "community", rect: [-9.5, 71, 9.5, 77], use: "community", buildingId: null }
+  { id: "parcel-free-3", districtId: "community", rect: [-47, 64, -36, 76], use: "community", buildingId: null }
 ]);
 
 function pointInRect(x, z, rect) {
