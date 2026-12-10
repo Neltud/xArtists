@@ -157,7 +157,7 @@ try{
  await page.locator('#tagErase').click()
  await wait(page,'#tagFeedback','Mur effacé')
  await page.locator('#closePortal').click()
- console.log('PASS all 45 rooms and mural persistence')
+ console.log('PASS all 48 rooms and mural persistence')
  await page.goto(origin+'/create/studio/',{waitUntil:'domcontentloaded'})
  const city=page.frameLocator('.xa-spatial-frame')
  await wait(city,'#renderStatus','Ville 3D locale')
