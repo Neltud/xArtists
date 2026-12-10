@@ -18,8 +18,8 @@
 
 ## État de livraison
 
-- **Production constatée le 9 décembre :** Pages 0.141.0, SHA `f7bbc392`, construit à 05:38 UTC, 143 routes, jeu accessible en HTML. L’API `/health` a répondu HTTP 503 lors de la dernière vérification. [Historique de sonde](docs/ops/PROBE_PUBLIC_2026-12-09.md).
-- **Alpha 15 :** [PR #727](https://github.com/Neltud/xArtists/pull/727), écrans marchés WebGL, HUD mobile, architecture des salles. En validation, non annoncé comme déployé.
+- **Alpha 15 :** [PR #727](https://github.com/Neltud/xArtists/pull/727). Salle du musée dégagée sur mobile, navigation 3D continue, architecture des salles et accès classique préservé. Les écrans du jeu ne collectent ni n’affichent de cotations.
+- **Production :** [sonde du 10 décembre](docs/ops/PROBE_PUBLIC_2026-12-10.md). Le flux public Coinbase reste désactivé sur l’hôte ; le planificateur papier ne dispose d’aucune route HTTP ni de prix.
 - **LIA personal paper :** [PR #726](https://github.com/Neltud/xArtists/pull/726), recherche et portefeuille simulé ; service privé et planificateur non certifiés.
 - Commerce, mint réel, enchères, upload et pont TRO désactivés lors de la dernière sonde. Aucun trading autonome réel. Une interface visible ne prouve pas une autorisation ou une transaction.
 

@@ -153,7 +153,7 @@ export default function LegalPage() {
               <li>{xaRender(t('legal.privacy.3'))}</li>
               <li>{xaRender(t('legal.privacy.4'))}</li>
               <li>{fr ? 'ART HUNTER conserve localement la progression, les fresques et la position du joueur. Le stockage du site peut être effacé dans les réglages du navigateur.' : 'ART HUNTER stores progress, murals and player position locally. Site storage can be cleared in browser settings.'}</li>
-              <li>{fr ? 'Les écrans marchés interrogent des API publiques ; les prix sont indicatifs. Les requêtes réseau peuvent transmettre des données techniques aux fournisseurs.' : 'Market screens request public APIs; prices are indicative. Network requests may expose technical data to providers.'}</li>
+              <li>{fr ? 'Les écrans de marché du jeu n’interrogent pas de fournisseur de cotations.' : 'The game’s market screens do not contact any price provider.'}</li>
               <li>{fr ? 'Droits RGPD : accès, rectification, effacement, limitation, opposition et portabilité selon les conditions applicables. Réclamation auprès de la CNIL.' : 'GDPR rights: access, correction, erasure, restriction, objection and portability where applicable. Complaints may be made to the CNIL.'} <a href="https://www.cnil.fr/" target="_blank" rel="noreferrer" className="underline">CNIL</a></li>
               <li>{fr ? 'Notice en cours de finalisation : canal privé d’exercice des droits, bases légales, destinataires, transferts et durées de conservation restent à documenter précisément.' : 'Notice pending completion: private rights-request channel, legal bases, recipients, transfers and retention periods require further documentation.'}</li>
             </ul>

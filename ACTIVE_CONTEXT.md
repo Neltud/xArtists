@@ -1,5 +1,20 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Sonde et plan papier — 10 décembre 2026 (~05:37 UTC)
+
+- Lecture publique. Pages **0.141.0** sert `f7bbc392` (143 routes, `lia_live_trading=false`, construit `2026-12-09T05:38:23Z`, workflow `48237413324`).
+- API Render HTTP **200**, SHA `046353a0` (pointe `main`, y compris les commits data). `api.xartists.art` **NXDOMAIN**.
+- Flags lus : checkout PayBox off (mode prod, configuré), Stripe live off, MoonPay off, enchères off, mint live off, dry-run on, upload Studio off, pont $TRO off, `lia_live_trading=0`, Artprice records off.
+- `GET /v1/xorus/coinbase-public` HTTP 200, `status=adapter_present_read_disabled`, `quotes=[]`, `network_io_from_this_route=false`. Le code de `main` lit trois tickers publics **sauf** si `COINBASE_PUBLIC_READ=0`. L'hôte est donc sur le kill switch. Ce n'est pas une régression du normaliseur. Un print direct Coinbase `EGLD-USD` à `2026-12-10T05:24:47Z` (`1.8974`) serait rejeté par la fenêtre de 15 s. BTC-USD et ETH-USD avaient un trade à moins d'une seconde de `05:37:28Z` ; ces prix ne sont pas recopiés ici et ne sont pas des quotes xOrus.
+- Code de cette tranche, **pas un GO commerce** : planificateur d'intention papier (`services/access-api/src/commandPlan.mjs`). Plafond 5 USD inclus, virgule et NBSP, veto drain / signature immédiate / levier / pont / paiement. Aucune route HTTP, aucun prix inventé, aucune conversion EUR. EGLD observé n'est pas un règlement MultiversX. Onramp et paiements non branchés.
+- Bloquants humains inchangés : [#428](https://github.com/Neltud/xArtists/issues/428), [#341](https://github.com/Neltud/xArtists/issues/341). [#506](https://github.com/Neltud/xArtists/issues/506) tant que le smoke xPortal n'est pas collé. [#707](https://github.com/Neltud/xArtists/issues/707) phase 2 est dans le binaire ; la lecture publique reste fermée par l'hôte. [#725](https://github.com/Neltud/xArtists/pull/725) reste un brouillon.
+- Veille : MultiversX opérationnel, epoch **2319**, 3 shards, `roundsPerEpoch` 144000, `refreshRate` 600 (cache de stats, pas un temps de bloc). Supernova 600 ms inchangée. Post-quantique : tests annoncés en décembre, migration par étapes au T1 2027, pas de changement de signer.
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert. Ne pas retirer `COINBASE_PUBLIC_READ=0` depuis git.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-10.md`](docs/ops/PROBE_PUBLIC_2026-12-10.md).
+
+
+
 ## Sonde et lecture publique Coinbase — 9 décembre 2026 (~05:40 UTC)
 
 - Lecture publique. Pages **0.141.0** sert `2efbd136` (143 routes, `lia_live_trading=false`, construit `2026-12-08T12:44:02Z`, workflow `48062504154`). Culture City : **ALPHA 14**, joystick présent. Le manifeste GLB répond HTTP 200 ; le HTML du jeu ne contient pas les modèles.

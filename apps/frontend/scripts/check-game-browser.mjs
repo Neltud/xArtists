@@ -250,24 +250,26 @@ try{
  await wait(m,'#mode','Véhicule · 0 km/h')
  assert.deepEqual(mobileErrors,[])
  console.log('PASS touch joystick moves the player, accelerates the car and recenters after release and cancellation')
- // Deterministic market transport fixtures only. No live network in browser CI.
+ // The public build shows unavailable panels without contacting a price provider.
  const markets=await browser.newContext({viewport:{width:1280,height:900}})
- await markets.route('**/*',async route=>{
-  const url=route.request().url();
+ const externalMarketRequests=[]
+ await markets.route('**/*',route=>{
+  const url=route.request().url()
   if(url.startsWith(origin+'/'))return route.continue()
-  if(url==='https://api.multiversx.com/mex/pairs/MEX-455c57/WEGLD-bd4d79')return route.fulfill({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({baseId:'MEX-455c57',quoteId:'WEGLD-bd4d79',exchange:'xexchange',state:'active',basePrice:.00000024,basePrevious24hPrice:.00000023})})
-  if(url==='https://api.multiversx.com/mex/tokens/prices/hourly/MEX-455c57'){const t=Math.floor(Date.now()/3600000)*3600;return route.fulfill({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify([{timestamp:t-3600,value:.00000023},{timestamp:t,value:.00000024}])})}
+  externalMarketRequests.push(url)
   return route.abort()
  })
  const marketPage=await markets.newPage(),marketErrors=[]
  marketPage.on('pageerror',e=>marketErrors.push(e.message))
+ marketPage.on('console',m=>{if(m.type()==='error'&&m.text().includes('Content Security Policy'))marketErrors.push(m.text())})
  await marketPage.goto(origin+'/game/?place=trading',{waitUntil:'domcontentloaded'})
  await wait(marketPage,'#renderStatus','Ville 3D locale')
  await marketPage.locator('#market-info summary').click()
- await wait(marketPage,'#market-readout','MEX : $2.400e-7')
+ await wait(marketPage,'#market-readout','MEX : indisponible')
+ assert.deepEqual(externalMarketRequests,[])
  assert.deepEqual(marketErrors,[])
  await markets.close()
- console.log('PASS spatial market screen with fixture and accessible source readout')
+ console.log('PASS unavailable market screens do not request external quotes')
  assert.deepEqual(errors,[])
  console.log('PASS native parent service, classic fallback and mobile terminal')
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

@@ -12,7 +12,7 @@ import {inspectionSubject,inspectionDescription,inspectionPose,projectMarker,lay
 import {addRoomWallDesign} from './city-interior-design.mjs';
 import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs';
 import {attachJoystick} from './city-joystick.mjs';
-import {collectMarkets,marketSymbol,marketStatus,displayPrice} from './city-market.mjs';
+import {marketSymbol} from './city-market.mjs';
 import {createMarketScreens,facadeScreen,interiorScreen} from './city-market-screen.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
@@ -27,24 +27,15 @@ function saveArt(){try{localStorage.setItem(artKey,JSON.stringify(wallArt));retu
 let suggestedPlace=null,inspection=null,inspectionZoom=1;
 let activeJourney=null,screenActive=false,screenExpanded=false,parentPaused=false;
 let carry=0,walkX=0,walkZ=0,heading=0,cameraDt=0,qualityMode='auto',renderScale=1,meanMs=16.7,qualityElapsed=0,hudAt=-1,locations=null;
-let marketScreens=null,marketRows={},marketPollAt=new Map(),marketBusy=false;
-function refreshMarketPanels(panels){
- const now=Date.now();
- if(marketBusy||document.hidden||parentPaused)return;
- const symbols=[...new Set(panels.map(p=>p.symbol))].filter(s=>now>=(marketPollAt.get(s)||0));
- if(!symbols.length)return;
- marketBusy=true;for(const symbol of symbols)marketPollAt.set(symbol,now+300000);
- void collectMarkets(fetch,symbols).then(rows=>{marketRows={...marketRows,...rows}}).catch(()=>{for(const symbol of symbols)marketRows[symbol]=null}).finally(()=>{marketBusy=false});
-}
+// Keep signs visible without requesting external prices until rights and provider freshness are verified.
+let marketScreens=null;
+const marketRows=Object.freeze({});
 function updateMarketReadout(panels){
  const info=$('market-info'),readout=$('market-readout');
  if(!info||!readout)return;
  info.hidden=!panels.length;
  const symbols=[...new Set(panels.map(p=>p.symbol))];
- const text=symbols.map(symbol=>{
-  const row=marketRows[symbol];
-  return marketStatus(row)!=='observed'?symbol+' : indisponible':symbol+' : '+displayPrice(row.price)+' · '+(Number.isFinite(row.change)?row.change.toFixed(2)+' % / 24h':'variation indisponible')+' · collecte '+new Date(row.observedAt).toISOString().slice(11,16)+' UTC';
- }).join(' | ');
+ const text=symbols.map(symbol=>symbol+' : indisponible').join(' | ');
  if(readout.textContent!==text)readout.textContent=text;
 }
 function drawMarketScreens(v,p,eye){
@@ -53,7 +44,6 @@ function drawMarketScreens(v,p,eye){
  const panels=places.flatMap(b=>{const symbol=marketSymbol(b),rect=inside?interiorScreen(b,inside.room):facadeScreen(b);return symbol&&rect?[{symbol,rect}]:[]});
  updateMarketReadout(panels);
  if(!panels.length)return;
- refreshMarketPanels(panels);
  try{marketScreens.draw({panels,rows:marketRows,v,p,eye})}catch{marketScreens=null;updateMarketReadout([])}
  finally{gl.useProgram(program)}
 }

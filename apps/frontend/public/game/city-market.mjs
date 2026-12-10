@@ -54,10 +54,11 @@ export function drawMarketPanel(ctx,row,symbol,x,y,width,height,now=Date.now()){
  ctx.fillStyle='#160f29';ctx.fillRect(0,0,width,height);
  ctx.strokeStyle='#bba1f0';ctx.lineWidth=3;ctx.strokeRect(2,2,width-4,height-4);
  ctx.textAlign='left';ctx.textBaseline='top';ctx.font='600 25px system-ui';ctx.fillStyle='#d9c8ff';
- ctx.fillText(symbol+' · INDEX USD',18,12,width-36);
+ ctx.fillText(symbol,18,12,width-36);
  if(marketStatus(row,now)!=='observed'){
   ctx.fillStyle='#e7d8f6';ctx.font='24px system-ui';ctx.fillText('Données indisponibles',18,62,width-36);ctx.restore();return;
  }
+ ctx.fillText('· INDEX USD',140,12,width-154);
  ctx.fillStyle='#fff';ctx.font='bold 34px system-ui';ctx.fillText(displayPrice(row.price),18,45,width-36);
  const change=row.change!==null&&Number.isFinite(row.change);
  ctx.fillStyle=change?(row.change>=0?'#84e8b3':'#ffb3bc'):'#cbbbe3';ctx.font='21px system-ui';
