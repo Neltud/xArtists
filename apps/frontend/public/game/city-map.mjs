@@ -66,7 +66,30 @@ const buildingCatalog = [
 export const modules = buildingCatalog.filter(b=>!b.community);
 export const communityModules = buildingCatalog.filter(b=>b.community);
 
-export const bounds = { minX: -142, maxX: 142, minZ: -52, maxZ: 78 };
+// New promenades extend only beyond the original plots; all module coordinates stay fixed.
+export const bounds = { minX: -142, maxX: 142, minZ: -72, maxZ: 98 };
+const gardenServices=['market','studio','academy','editions','museum','collective-gallery'];
+const gardenNames=['Galerie marchande','Atelier des créateurs','Pavillon des savoirs','Librairie des éditions','Maison des collections','Galerie communautaire'];
+export const gardenSites=Object.freeze(districts.map((d,i)=>{
+ const sign=d.id==='community'?-1:1,z=sign===1?d.rect[1]-10:d.rect[3]+10;
+ return Object.freeze({id:d.id,x:d.x,z,w:16,depth:12,fountain:i%2===0||d.id==='community',sign,service:gardenServices[i],name:gardenNames[i],kiosk:Object.freeze({x:d.x+3.4,z:z+sign*4.25}),approach:Object.freeze({x:d.x+3.4,z:z+sign*6.15})});
+}));
+export function nearbyGardenKiosk(p){
+ if(!p||![p.x,p.z].every(Number.isFinite))return null;
+ return gardenSites.find(g=>Math.hypot(p.x-g.approach.x,p.z-g.approach.z)<=1.4)||null;
+}
+export function gardenBlocked(x,z,r){
+ for(const g of gardenSites){
+  if(Math.abs(x-g.x)>g.w/2+r||Math.abs(z-g.z)>g.depth/2+r)continue;
+  if(r>=2.2)return true; // promenade is pedestrian-only
+  if(Math.hypot(x-g.x,z-g.z)<2.4+r)return true;
+  if(Math.abs(x-g.kiosk.x)<.94+r&&Math.abs(z-g.kiosk.z)<.43+r)return true;
+  for(const s of [-1,1])for(const dz of [-3.6,3.6]){
+   if(Math.hypot(x-(g.x+s*5.8),z-(g.z+dz))<.66+r||Math.hypot(x-(g.x+s*7.2),z-(g.z+dz))<.23+r)return true;
+  }
+ }
+ return false;
+}
 
 export const roads = [
   { id: "boulevard-central", type: "avenue", path: [[-138, 0], [138, 0]], width: 7.5 },
@@ -159,6 +182,7 @@ function candidateBuildings(x, z, r = 0) {
 export function blocked(x, z, r = 0.65) {
   if (![x, z, r].every(Number.isFinite) || r < 0) return true;
   if (x < bounds.minX + r || x > bounds.maxX - r || z < bounds.minZ + r || z > bounds.maxZ - r) return true;
+  if (gardenBlocked(x,z,r)) return true;
   for (const b of candidateBuildings(x, z, r)) {
     if (Math.abs(x - b.x) < b.w / 2 + r && Math.abs(z - b.z) < b.depth / 2 + r) return true;
   }
