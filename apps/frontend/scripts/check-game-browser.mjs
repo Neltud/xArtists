@@ -5,6 +5,9 @@ import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {buildings} from '../public/game/city-map.mjs'
+import {roomFor} from '../public/game/city-rooms.mjs'
+import {treasureSpot} from '../public/game/city-treasure.mjs'
+import {quests} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
 const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'}
@@ -109,14 +112,15 @@ try{
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#world').click({position:{x:12,y:12}})
- const readPosition=()=>page.locator('#map').evaluate(map=>{
+ const studio=buildings.find(b=>b.id==='studio')
+ const readPosition=()=>page.locator('#map').evaluate((map,room)=>{
   const ctx=map.getContext('2d'),{width:w,height:h}=map,rgba=ctx.getImageData(0,0,w,h).data
   let x=0,z=0,count=0
   for(let i=0;i<rgba.length;i+=4)if(rgba[i]===255&&rgba[i+1]===255&&rgba[i+2]===255&&rgba[i+3]===255){const at=i/4;x+=at%w;z+=Math.floor(at/w);count++}
   if(!count)return null
-  const k=Math.min((w-16)/14,(h-12)/18)
+  const k=Math.min((w-16)/room.width,(h-12)/room.depth)
   return {x:(x/count+.5-w/2)/k,z:(z/count+.5-h/2)/k}
- })
+ },roomFor(studio,new URL(page.url()).searchParams.get('room')))
  const moveAxis=async(axis,goal)=>{
   const deadline=Date.now()+25000;let position
   while(Date.now()<deadline){
@@ -162,6 +166,37 @@ try{
  await page.reload({waitUntil:'domcontentloaded'})
  await wait(page,'#mode','Salon des projets')
  console.log('PASS physical portal interaction and upper-room deep link')
+ // A chest requires its key; walk to both locations, answer the authored
+ // riddle, and verify that reload cannot produce a second local reward.
+ async function approachTreasure(zone){
+  await page.goto(origin+'/game/?place=studio&room='+zone,{waitUntil:'domcontentloaded'})
+  await wait(page,'#renderStatus','Ville 3D locale')
+  await page.locator('#world').click({position:{x:12,y:12}})
+  await moveAxis('x',treasureSpot(roomFor(studio,zone)).x)
+  await wait(page,'#near',zone==='wing'?'Énigme':'Coffre')
+  await page.keyboard.press('e')
+  await page.locator('#treasureDialog').waitFor({state:'visible'})
+ }
+ await approachTreasure('upper')
+ await wait(page,'#treasurePrompt','Trouve la clé')
+ assert.equal(await page.locator('#treasureActions button').count(),0)
+ await page.locator('#treasureClose').click()
+ await approachTreasure('wing')
+ const correct=quests.studio.correct
+ await page.locator('#treasureActions button').nth((correct+1)%3).click()
+ await wait(page,'#treasureStatus','Essaie')
+ await page.locator('#treasureActions button').nth(correct).click()
+ await wait(page,'#treasureStatus','Clé obtenue')
+ await page.locator('#treasureClose').click()
+ await approachTreasure('upper')
+ await page.getByRole('button',{name:'Récupérer la relique',exact:true}).click()
+ await wait(page,'#treasureStatus','Relique récupérée')
+ await page.locator('#treasureClose').click()
+ await approachTreasure('upper')
+ await wait(page,'#treasurePrompt','Relique déjà')
+ assert.equal(await page.locator('#treasureActions button').count(),0)
+ await page.locator('#treasureClose').click()
+ console.log('PASS local key puzzle, locked chest, once-only relic and reload persistence')
  // Save, reload and erase an actual local mural using only in-game controls.
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
