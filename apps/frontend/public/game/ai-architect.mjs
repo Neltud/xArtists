@@ -33,7 +33,12 @@ const PALETTES = {
 export function buildArchitectPreview(input) {
   const spec = architectSpec(input);
   const { width: w, depth: d, height: h, slots, theme, furniture } = spec;
-  const p = PALETTES[theme] || PALETTES.violet;
+  const base = PALETTES[theme] || PALETTES.violet;
+  // Color studies, not physical PBR materials.
+  const swatches = {ceramic:[.82,.80,.76],"brushed-metal":[.55,.60,.66],wood:[.56,.36,.19],concrete:[.43,.44,.47],glass:[.32,.62,.68]};
+  const tint = swatches[spec.materials];
+  const blend = (rgb,k) => rgb.map((v,i)=>v*(1-k)+tint[i]*k);
+  const p = {...base,wall:blend(base.wall,.38),floor:blend(base.floor,.55),trim:blend(base.trim,.30)};
   const positions = [], colors = [];
   function box(x, y, z, a, b, c, rgb) {
     const v = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
@@ -75,29 +80,35 @@ export function buildArchitectPreview(input) {
     box(0, 0.55, 0, 3.2, 0.9, 1.4, p.trim);
     box(-w*0.3, 0.4, -d*0.2, 1.1, 1.4, 0.6, p.trim);
   }
+  // Style-specific relief: preview, not collision geometry.
+  if(spec.style === "classic") for(const x of [-w*.42,w*.42]) {
+    box(x,h*.5,-d/2+.24,.22,h*.9,.2,p.trim);
+    box(x,h*.92,-d/2+.29,.45,.16,.3,p.trim);
+  }
+  if(spec.style === "brutalist") for(const x of [-w*.4,0,w*.4]) box(x,h*.5,-d/2+.18,.32,h*.94,.18,p.wall);
+  if(spec.style === "organic") for(let i=0;i<7;i++) {
+    const x=(i-3)*w*.12;
+    box(x,h*.86-Math.abs(i-3)*h*.06,-d/2+.22,w*.10,.12,.20,p.trim);
+  }
   return { spec, positions: new Float32Array(positions), colors: new Float32Array(colors), triangleCount: positions.length/9 };
 }
 
+export function validateArchitectPlacement(input, parcels) {
+  const spec = architectSpec(input);
+  const p = Array.isArray(parcels) ? parcels.find(p => p.id === spec.parcelId && p.buildingId === null) : null;
+  if(!p || !Array.isArray(p.rect) || p.rect.length!==4 || !p.rect.every(Number.isFinite)) return {ok:false,reason:"unknown_or_occupied_parcel"};
+  const width=p.rect[2]-p.rect[0]-2, depth=p.rect[3]-p.rect[1]-2;
+  if(spec.width>width || spec.depth>depth) return {ok:false,reason:"footprint_exceeds_parcel",width,depth};
+  return {ok:true,previewOnly:true,publicationAuthorized:false,parcelId:p.id,width,depth};
+}
+
 export function estimateGenerationCost(spec) {
-  const s = architectSpec(spec);
-  const area = s.width * s.depth;
-  const complexity = 1 + s.slots * 0.08 + (s.furniture !== "none" ? 0.25 : 0) + (s.style === "organic" ? 0.35 : 0);
-  const estimatedGpuSeconds = Math.round(18 + area * 0.35 * complexity);
-  const baseUsd = estimatedGpuSeconds * 0.0042;
-  const totalUsd = +(baseUsd * 1.18).toFixed(2);
   return {
-    quoteId: `qa-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`,
-    currency: "USD",
-    estimatedGpuSeconds,
-    estimatedCostUsd: totalUsd,
-    maxCapUsd: +(totalUsd * 1.35).toFixed(2),
-    provider: "local-preview-only",
-    model: "procedural-v1",
-    status: "preview-only",
-    liveBilling: false,
-    message: "Aperçu local gratuit. Le devis GPU réel sera calculé uniquement après réservation atomique et autorisation explicite.",
-    createdAt: new Date().toISOString(),
-    spec: s
+    quoteId:null,currency:"USD",estimatedGpuSeconds:null,estimatedCostUsd:null,maxCapUsd:null,
+    provider:null,model:"procedural-v1",status:"preview-only",pricingStatus:"unverified",
+    localCostUsd:0,liveBilling:false,billingAuthorized:false,
+    message:"Aperçu local gratuit. Aucun tarif GPU vérifié ; aucun devis ni réservation.",
+    spec:architectSpec(spec)
   };
 }
 
