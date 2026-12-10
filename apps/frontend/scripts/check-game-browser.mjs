@@ -5,7 +5,7 @@ import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {buildings} from '../public/game/city-map.mjs'
-import {roomFor} from '../public/game/city-rooms.mjs'
+import {roomFor,secretPortal} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
@@ -120,7 +120,7 @@ try{
   if(!count)return null
   const k=Math.min((w-16)/room.width,(h-12)/room.depth)
   return {x:(x/count+.5-w/2)/k,z:(z/count+.5-h/2)/k}
- },roomFor(studio,new URL(page.url()).searchParams.get('room')))
+ },roomFor(buildings.find(b=>b.id===new URL(page.url()).searchParams.get('place'))||studio,new URL(page.url()).searchParams.get('room')))
  const moveAxis=async(axis,goal)=>{
   const deadline=Date.now()+25000;let position
   while(Date.now()<deadline){
@@ -197,6 +197,20 @@ try{
  assert.equal(await page.locator('#treasureActions button').count(),0)
  await page.locator('#treasureClose').click()
  console.log('PASS local key puzzle, locked chest, once-only relic and reload persistence')
+ await page.goto(origin+'/game/?place=studio&room=upper',{waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#world').click({position:{x:12,y:12}})
+ await moveAxis('x',secretPortal(roomFor(studio,'upper'),['studio']).x)
+ await wait(page,'#near','Passage des bâtisseurs')
+ await page.keyboard.press('e')
+ await wait(page,'#district',buildings.find(b=>b.id==='gallery-builder').name)
+ assert.equal(new URL(page.url()).searchParams.get('place'),'gallery-builder')
+ assert.equal(new URL(page.url()).searchParams.get('room'),'upper')
+ await wait(page,'#near','Passage des bâtisseurs')
+ await page.keyboard.press('e')
+ await wait(page,'#district',studio.name)
+ assert.equal(new URL(page.url()).searchParams.get('place'),'studio')
+ console.log('PASS secret passage crosses real building identity and returns with the same local key')
  // Save, reload and erase an actual local mural using only in-game controls.
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
