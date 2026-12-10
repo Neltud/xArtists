@@ -10,7 +10,7 @@ test('game and studio are present in canonical public directory',()=>{
  assert.match(game,/CULTURE CITY/);assert.match(game,/href="\.\/studio\.html"/);assert.match(studio,/from "\.\/room\.mjs"/);
  assert.match(studio,/non connecté/);assert.match(game,/aucun wallet requis/);
  new Function(game.split('<script>')[1].split('</script>')[0]);
- new Function(studio.split('<script type="module">')[1].split('</script>')[0].replace(/^import .*?;\s*/m,''));
+ new Function(studio.split('<script type="module">')[1].split('</script>')[0].replace(/^import .*?;\s*/gm,''));
 });
 test('room limits and glTF output for all themes and extreme dimensions',()=>{
  assert.deepEqual(roomSpec({width:100,depth:-5,height:NaN,slots:999,theme:'unknown'}),{width:24,depth:6,height:4,theme:'violet',slots:12});
