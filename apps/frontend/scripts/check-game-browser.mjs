@@ -38,12 +38,15 @@ try{
  await page.goto(origin+'/art-hunter/index.html',{waitUntil:'domcontentloaded'})
  await page.locator('.culture-city-link').click()
  await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#menuToggle').click()
  await page.locator('[data-start-journey="artiste"]').click()
  await wait(page,'#dispatchStatus','Destination')
  assert.equal(await page.locator('#journeySelect').inputValue(),'artiste')
  await wait(page,'#waypoint',buildings.find(b=>b.id==='studio').name)
  await wait(page,'#navigationCue','prochain passage')
- console.log('PASS legacy link opens the guided city route')
+ await page.locator('#menuClose').click()
+ const stage=await page.locator('.stage').boundingBox();assert(stage&&stage.height>450&&stage.width>=1430);assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2));
+ console.log('PASS legacy link opens the guided city route and fullscreen viewport')
  // Test fixture starts near a deterministic local citizen, without external services.
  await page.addInitScript(()=>{if(sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-5.1,z:1.15},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))})
  await page.reload({waitUntil:'domcontentloaded'})
