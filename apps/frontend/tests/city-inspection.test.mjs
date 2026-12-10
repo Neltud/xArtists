@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {inspectionSubject,inspectionDescription,inspectionPose,projectMarker,layoutMarkers} from '../public/game/city-inspection.mjs'
+import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectionPose,projectMarker,layoutMarkers} from '../public/game/city-inspection.mjs'
 import {roomWallDesign,addRoomWallDesign} from '../public/game/city-interior-design.mjs'
 import {buildings} from '../public/game/city-map.mjs'
 import {interiorFor,stationPoints,insideBlocked} from '../public/game/city-life.mjs'
@@ -52,4 +52,11 @@ test('wall reliefs are deterministic, unique per building, and stay on the exist
   }
  }
  assert.equal(signatures.size,48);assert.equal(styles.size,5)
+})
+
+test('isolated mesh lens cannot enter its bounding sphere, at all tested aspect ratios',()=>{
+ for(const aspect of [.4,.6,1,1.6,2.4])for(const zoom of [.7,1,1.6]){
+  const p=isolatedInspectionPose({lo:[-2,0,-1],hi:[2,3,1]},zoom,aspect);assert(p.eye.every(Number.isFinite));assert.deepEqual(p.center,[0,1.5,0]);assert(Math.hypot(...p.eye.map((v,i)=>v-p.center[i]))>Math.hypot(2,1.5,1))
+ }
+ assert.equal(isolatedInspectionPose({lo:[0,0,0],hi:[NaN,1,1]}),null)
 })

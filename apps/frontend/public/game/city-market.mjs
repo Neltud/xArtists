@@ -13,7 +13,7 @@ const positive=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
 export function parseMarket(raw,pair,now=Date.now()){
  if(!raw||raw.baseId!==pair[0]||raw.quoteId!==pair[1]||raw.exchange!=='xexchange'||raw.state!=='active'||!positive(raw.basePrice))throw Error('invalid pair');
  const prior=positive(raw.basePrevious24hPrice)?raw.basePrevious24hPrice:null;
- return {symbol:pair[2],price:raw.basePrice,change:prior===null?null:(raw.basePrice/prior-1)*100,prior,observedAt:now};
+ return {symbol:pair[2],price:raw.basePrice,change:prior===null?null:(raw.basePrice/prior-1)*100,prior,observedAt:now,source:API+pair[0]+'/'+pair[1],sourcePublishedAt:null};
 }
 export function marketStatus(row,now=Date.now()){
  return !row||now-row.observedAt>360000||now<row.observedAt?'unavailable':'observed';

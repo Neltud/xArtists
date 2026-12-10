@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildings} from '../public/game/city-map.mjs';
+import {insideBlocked,nearbyStation,nearTerminal,quests} from '../public/game/city-life.mjs';
+import {roomFor,nearbyRoomPortal} from '../public/game/city-rooms.mjs';
+import {readTreasure,treasureSpot,nearbyTreasure,earnKey,claimChest} from '../public/game/city-treasure.mjs';
+function reachable(room,goal){const q=[room.entry],seen=new Set(["0:0"]);for(let i=0;i<q.length;i++){const p=q[i];if(Math.hypot(p.x-goal.x,p.z-goal.z)<.35)return true;for(const [dx,dz] of [[.25,0],[-.25,0],[0,.25],[0,-.25]]){const x=p.x+dx,z=p.z+dz,k=Math.round((x-room.entry.x)/.25)+":"+Math.round((z-room.entry.z)/.25);if(!seen.has(k)&&!insideBlocked(room,x,z)){seen.add(k);q.push({x,z})}}}return false}
+test('96 reachable local treasure spots clear of existing stations and doors; 48 once-only claims',()=>{const ids=buildings.map(b=>b.id),state=readTreasure(null,ids);let count=0;for(const b of buildings){for(const zone of ['wing','upper']){const room=roomFor(b,zone),p=treasureSpot(room);assert(!insideBlocked(room,p.x,p.z)&&!nearbyRoomPortal(room,p)&&!nearbyStation(room,p)&&!nearTerminal(room,p)&&reachable(room,p));assert(nearbyTreasure(room,p));count++}assert(!claimChest(state,b.id));assert(!earnKey(state,b.id,quests[b.id],-1));assert(earnKey(state,b.id,quests[b.id],quests[b.id].correct));assert(claimChest(state,b.id));assert(!claimChest(state,b.id))}assert.equal(count,96);assert.equal(readTreasure(JSON.stringify(state),ids).claims.length,48);assert.deepEqual(readTreasure('{"keys":["museum"],"claims":["unknown","museum","museum"]}',ids),{keys:['museum'],claims:['museum']})});

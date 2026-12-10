@@ -4,8 +4,9 @@ import {cityAssetForKind,cityAssetScale} from './city-assets.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 export function inspectionSubject(room,station){
  if(!room||!station||typeof station.id!=='string')return null
- const match=/^([a-z0-9-]+):([0-2])$/.exec(station.id)
- if(!match||match[1]!==room.id)return null
+ const prefix=room.zone&&room.zone!=='hall'?room.id+':'+room.zone:room.id
+ const match=/^([a-z0-9-]+(?::(?:wing|upper))?):([0-2])$/.exec(station.id)
+ if(!match||match[1]!==prefix)return null
  const object=room.objects[Number(match[2])]
  if(!object||![object.x,object.z,object.w,object.h,object.d].every(Number.isFinite))return null
  const asset=cityAssetForKind(object.kind),scale=cityAssetScale(object)
@@ -63,4 +64,13 @@ export function layoutMarkers(markers,width,height){
   placed.push({...m,x,y,width:w,height:h})
  }
  return placed
+}
+
+/** Fit the actual isolated mesh's bounding sphere, without walls or NPCs. */
+export function isolatedInspectionPose(bounds,zoom=1,aspect=1.6){
+ if(!bounds||!Array.isArray(bounds.lo)||!Array.isArray(bounds.hi)||bounds.lo.length!==3||bounds.hi.length!==3||![...bounds.lo,...bounds.hi,aspect].every(Number.isFinite)||aspect<=0||bounds.hi.some((v,i)=>v<bounds.lo[i]))return null;
+ const center=bounds.lo.map((v,i)=>(v+bounds.hi[i])/2),radius=Math.max(.15,Math.hypot(...bounds.hi.map((v,i)=>(v-bounds.lo[i])/2)));
+ const fov=Math.PI/3,half=Math.min(fov/2,Math.atan(Math.tan(fov/2)*aspect)),distance=Math.max(radius+.25,radius/Math.sin(half)*1.12/clamp(Number.isFinite(zoom)?zoom:1,.7,1.6));
+ const az=.55,tilt=.20,eye=[center[0]+distance*Math.sin(az)*Math.cos(tilt),center[1]+distance*Math.sin(tilt),center[2]+distance*Math.cos(az)*Math.cos(tilt)];
+ return {eye,center,fov};
 }

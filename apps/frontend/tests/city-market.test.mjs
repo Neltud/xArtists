@@ -10,6 +10,7 @@ const fixture={baseId:pair[0],quoteId:pair[1],exchange:'xexchange',state:'active
 test('pair identity, missing values and expiration are strict',()=>{
  const row=parseMarket(fixture,pair,now)
  assert.equal(row.change,100)
+ assert.equal(row.source,'https://api.multiversx.com/mex/pairs/MEX-455c57/WEGLD-bd4d79');assert.equal(row.sourcePublishedAt,null)
  assert.equal(marketStatus(row,now+360001),'unavailable')
  assert.equal(marketStatus(row,now-1),'unavailable')
  assert.equal(parseMarket({...fixture,basePrevious24hPrice:0},pair,now).change,null)

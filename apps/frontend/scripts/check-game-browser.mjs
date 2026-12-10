@@ -5,6 +5,9 @@ import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {buildings} from '../public/game/city-map.mjs'
+import {roomFor} from '../public/game/city-rooms.mjs'
+import {treasureSpot} from '../public/game/city-treasure.mjs'
+import {quests} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
 const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'}
@@ -38,12 +41,15 @@ try{
  await page.goto(origin+'/art-hunter/index.html',{waitUntil:'domcontentloaded'})
  await page.locator('.culture-city-link').click()
  await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#menuToggle').click()
  await page.locator('[data-start-journey="artiste"]').click()
  await wait(page,'#dispatchStatus','Destination')
  assert.equal(await page.locator('#journeySelect').inputValue(),'artiste')
  await wait(page,'#waypoint',buildings.find(b=>b.id==='studio').name)
  await wait(page,'#navigationCue','prochain passage')
- console.log('PASS legacy link opens the guided city route')
+ await page.locator('#menuClose').click()
+ const stage=await page.locator('.stage').boundingBox();assert(stage&&stage.height>450&&stage.width>=1430);assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2));
+ console.log('PASS legacy link opens the guided city route and fullscreen viewport')
  // Test fixture starts near a deterministic local citizen, without external services.
  await page.addInitScript(()=>{if(sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-5.1,z:1.15},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))})
  await page.reload({waitUntil:'domcontentloaded'})
@@ -51,7 +57,9 @@ try{
  await page.locator('#talk').click({timeout:3000})
  await wait(page,'#talkMessage','Chercheur')
  await page.locator('#talkRoute').click({timeout:3000})
+ await page.locator('#menuToggle').click()
  await wait(page,'#waypoint',buildings.find(b=>b.id==='lab').name)
+ await page.locator('#menuClose').click()
  await page.locator('.play-more > summary').click()
  await page.locator('#reset').click()
  console.log('PASS proximity NPC dialogue and explicit local route suggestion')
@@ -104,14 +112,15 @@ try{
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#world').click({position:{x:12,y:12}})
- const readPosition=()=>page.locator('#map').evaluate(map=>{
+ const studio=buildings.find(b=>b.id==='studio')
+ const readPosition=()=>page.locator('#map').evaluate((map,room)=>{
   const ctx=map.getContext('2d'),{width:w,height:h}=map,rgba=ctx.getImageData(0,0,w,h).data
   let x=0,z=0,count=0
   for(let i=0;i<rgba.length;i+=4)if(rgba[i]===255&&rgba[i+1]===255&&rgba[i+2]===255&&rgba[i+3]===255){const at=i/4;x+=at%w;z+=Math.floor(at/w);count++}
   if(!count)return null
-  const k=Math.min((w-16)/14,(h-12)/18)
+  const k=Math.min((w-16)/room.width,(h-12)/room.depth)
   return {x:(x/count+.5-w/2)/k,z:(z/count+.5-h/2)/k}
- })
+ },roomFor(studio,new URL(page.url()).searchParams.get('room')))
  const moveAxis=async(axis,goal)=>{
   const deadline=Date.now()+25000;let position
   while(Date.now()<deadline){
@@ -140,6 +149,54 @@ try{
  await page.locator('#inspectionPanel').waitFor({state:'hidden'})
  assert(!await page.locator('.controls').evaluate(el=>el.inert))
  console.log('PASS object proximity, inspection lens and return to existing scene')
+ await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#world').click({position:{x:12,y:12}})
+ await moveAxis('x',-5.4)
+ await wait(page,'#near','Atelier des matières')
+ await page.keyboard.press('e')
+ await wait(page,'#mode','Atelier des matières')
+ assert(new URL(page.url()).searchParams.get('room')==='wing')
+ await wait(page,'#near','Retour à l’accueil')
+ await page.keyboard.press('e')
+ await wait(page,'#mode','Accueil')
+ assert.equal(new URL(page.url()).searchParams.get('room'),null)
+ await page.goto(origin+'/game/?place=studio&room=upper',{waitUntil:'domcontentloaded'})
+ await wait(page,'#mode','Étage 1')
+ await page.reload({waitUntil:'domcontentloaded'})
+ await wait(page,'#mode','Salon des projets')
+ console.log('PASS physical portal interaction and upper-room deep link')
+ // A chest requires its key; walk to both locations, answer the authored
+ // riddle, and verify that reload cannot produce a second local reward.
+ async function approachTreasure(zone){
+  await page.goto(origin+'/game/?place=studio&room='+zone,{waitUntil:'domcontentloaded'})
+  await wait(page,'#renderStatus','Ville 3D locale')
+  await page.locator('#world').click({position:{x:12,y:12}})
+  await moveAxis('x',treasureSpot(roomFor(studio,zone)).x)
+  await wait(page,'#near',zone==='wing'?'Énigme':'Coffre')
+  await page.keyboard.press('e')
+  await page.locator('#treasureDialog').waitFor({state:'visible'})
+ }
+ await approachTreasure('upper')
+ await wait(page,'#treasurePrompt','Trouve la clé')
+ assert.equal(await page.locator('#treasureActions button').count(),0)
+ await page.locator('#treasureClose').click()
+ await approachTreasure('wing')
+ const correct=quests.studio.correct
+ await page.locator('#treasureActions button').nth((correct+1)%3).click()
+ await wait(page,'#treasureStatus','Essaie')
+ await page.locator('#treasureActions button').nth(correct).click()
+ await wait(page,'#treasureStatus','Clé obtenue')
+ await page.locator('#treasureClose').click()
+ await approachTreasure('upper')
+ await page.getByRole('button',{name:'Récupérer la relique',exact:true}).click()
+ await wait(page,'#treasureStatus','Relique récupérée')
+ await page.locator('#treasureClose').click()
+ await approachTreasure('upper')
+ await wait(page,'#treasurePrompt','Relique déjà')
+ assert.equal(await page.locator('#treasureActions button').count(),0)
+ await page.locator('#treasureClose').click()
+ console.log('PASS local key puzzle, locked chest, once-only relic and reload persistence')
  // Save, reload and erase an actual local mural using only in-game controls.
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
@@ -287,9 +344,16 @@ try{
  await marketPage.locator('#market-info summary').click()
  await wait(marketPage,'#market-readout','MEX : indisponible')
  assert.deepEqual(externalMarketRequests,[])
+ // Explicit read only; provider response is intercepted for deterministic CI.
+ await markets.route('https://api.multiversx.com/**',route=>{const url=route.request().url();externalMarketRequests.push(url);assert.equal(route.request().method(),'GET');return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},json:url.includes('/hourly/')?[]:{baseId:'MEX-455c57',quoteId:'WEGLD-bd4d79',exchange:'xexchange',state:'active',basePrice:.000002,basePrevious24hPrice:.000001}})})
+ await marketPage.locator('#marketRefresh').click()
+ await wait(marketPage,'#market-readout',/MEX : \$/)
+ assert.equal(externalMarketRequests.length,2)
+ assert(externalMarketRequests.every(url=>url.startsWith('https://api.multiversx.com/mex/')))
+ assert(await marketPage.locator('#marketRefresh').isDisabled())
  assert.deepEqual(marketErrors,[])
  await markets.close()
- console.log('PASS unavailable market screens do not request external quotes')
+ console.log('PASS market screens default closed, explicit public index read and cooldown')
  assert.deepEqual(errors,[])
  console.log('PASS native parent service, classic fallback and mobile terminal')
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

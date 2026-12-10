@@ -113,3 +113,58 @@
 
 /* Brand elements stay in document flow, outside the playable canvas. */
 .city-brand,.city-hud-brand{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}.city-brand img,.city-hud-brand img{display:block;object-fit:contain;flex:none}.city-hud-brand{color:#e6d9ff;font-weight:750}.city-screen-brand{justify-self:center;object-fit:contain}.page-embed .city-brand img{width:32px;height:22px}@media(max-width:600px){.city-hud-brand{font-size:12px}.city-hud-brand img{width:24px;height:17px}}
+
+/* Immersive viewport: no document scroll; menu and legal links in a drawer. */
+html,body{height:100%;overflow:hidden}
+body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padding:0;overflow:hidden}
+.layout,.page-embed .layout{display:block;position:relative;width:100%;height:100%;margin:0}
+#city-play{height:100%;display:flex;flex-direction:column;min-height:0;gap:0;position:relative}
+#city-play>.hud{flex:none;padding:4px max(8px,env(safe-area-inset-left));gap:5px 9px;justify-content:flex-start;align-items:center;font-size:12px;background:#110d1b}
+.hud button{min-width:44px;padding:4px 8px;line-height:1;font-size:19px;border-radius:8px}
+.hud #district{font-weight:750;color:#e8dcff}.hud #mode{color:#d7c8e8;min-width:0;overflow-wrap:anywhere}
+.hud #qualityStatus{margin-left:auto}.hud #clock{font-size:11px}
+.navigation-hud{flex:none;margin:0;padding:3px 9px;border:0;border-radius:0;font-size:12px;min-height:0}
+.navigation-hud>.muted{display:none}
+.xp-strip{flex:none;margin:0;padding:2px 9px;font-size:11px;background:#191325}
+#city-play>.stage,.page-embed #city-play>.stage{flex:1 1 0;min-height:0;height:auto!important;aspect-ratio:auto!important;width:100%;border:0;border-radius:0;box-shadow:none}
+#city-play>.bar{flex:none;margin:0;padding:3px 8px;min-height:48px;background:#191325;border:0}
+#city-play>.controls.play-dock{flex:none;display:flex;align-items:center;gap:6px;min-width:0;margin:0;padding:4px 8px max(5px,env(safe-area-inset-bottom));background:#110d1b;flex-wrap:nowrap}
+.play-dock>.play-primary{flex:1;min-width:0;display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px}
+.play-dock .move-joystick{width:104px;height:104px}
+.play-dock .play-core{max-width:none}
+.play-dock>.play-more,.play-dock>.play-help,.play-dock>.market-info{flex:0 0 auto;overflow:visible}
+.play-dock details>summary{padding:9px;display:flex;align-items:center;gap:5px;max-width:128px}
+.play-dock details[open]>.play-more-grid,.play-dock details[open]>p,.play-dock details[open]>button{background:#21172f}
+.play-dock details[open]{position:absolute;bottom:110px;right:8px;width:min(330px,calc(100% - 16px));max-height:calc(100dvh - 180px);overflow:auto;z-index:6;box-shadow:0 10px 40px #000b}
+.play-dock details[open]>summary{max-width:none}
+#city-directory{position:absolute;z-index:10;top:52px;bottom:8px;right:8px;width:min(365px,calc(100% - 16px));overflow:auto;overscroll-behavior:contain;border-radius:12px;background:#181324;box-shadow:0 16px 70px #000c}
+.drawer-head{position:sticky;top:-14px;display:flex;align-items:center;justify-content:space-between;background:#181324;padding:4px 0;z-index:1}
+#menuClose{min-width:44px;font-size:22px}
+#city-directory header{display:block}#city-directory header h1{font-size:19px;letter-spacing:-.02em}#city-directory header .city-brand{display:none}
+#city-directory header nav{font-size:12px}#city-directory .city-dispatch{display:block;padding:10px;margin:10px 0;border-radius:10px}
+#city-directory .city-dispatch h2{font-size:17px}#city-directory .city-dispatch p{font-size:12px}
+#city-directory .city-dispatch-actions{display:grid;grid-template-columns:1fr}
+#city-play>.inspection-panel{flex:none;margin:0;border-radius:0;padding:8px 12px;gap:8px;max-height:27dvh;overflow:auto}
+.inspection-copy h2{font-size:18px}.inspection-copy p,.inspection-copy small{font-size:12px}
+#screenToolbar{flex:none;margin:0;padding:4px 8px}
+#city-play>.citizen-dialogue{flex:none;margin:0;padding:0 8px}
+#serviceDialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+@media(max-width:700px){
+ .hud #clock{display:none}.hud #qualityStatus,.hud #renderStatus{font-size:10px}
+ .hud .city-hud-brand{display:none}
+ #city-play>.hud{padding:3px 5px;gap:4px 6px}
+ #city-play>.controls.play-dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ .play-dock>.play-primary{grid-column:1/-1}
+ .play-dock details>summary{font-size:11px;padding:5px;max-width:none;min-height:44px;overflow-wrap:anywhere}
+ .play-dock details[open]{bottom:152px}
+ .play-core button{min-height:44px}
+ #city-play>.inspection-panel{display:block;max-height:35dvh}
+ .inspection-actions{display:flex;flex-wrap:wrap}
+ #city-directory{top:48px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #city-play>.controls.play-dock{display:flex}
+ .play-dock details[open]{bottom:108px;max-height:calc(100dvh - 132px)}
+}
+
+#marketRefresh{margin:0 12px 12px}#treasureDialog::backdrop{background:#100a1bbd}#treasureDialog button{margin-top:5px}#treasureStatus{color:#e1ff9d}
