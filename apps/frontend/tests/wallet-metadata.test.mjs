@@ -24,6 +24,9 @@ test('WalletConnect uses real bundled xArtists assets and absolute HTTPS URLs', 
   }
 })
 
-test('Browser favicon references an existing official icon rather than a placeholder', () => {
-  assert.match(index, /rel="icon"[^>]+href="\/icons\/icon-192\.png"/)
+test('Browser favicon references the served X Dimension SVG', () => {
+  assert.match(index, /rel="icon" type="image\/svg\+xml" href="\/brands\/xartists-dimension\.svg"/)
+  const bytes = readFileSync(new URL('../public/brands/xartists-dimension.svg', import.meta.url))
+  assert.match(bytes.toString('utf8'), /^\s*<svg[\s>]/i)
+  assert.ok(bytes.length > 40)
 })
