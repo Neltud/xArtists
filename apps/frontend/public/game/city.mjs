@@ -92,6 +92,15 @@ function mesh(){const p=[],c=[];return {p,c,tri(a,b,d,color){p.push(...a,...b,..
  box(x,y,z,w,h,d,color){const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2],top=v=>[v[0],v[1]+h,v[2]];this.quad(a,b,top(b),top(a),mul(color,.63));this.quad(b,c,top(c),top(b),mul(color,.79));this.quad(c,e,top(e),top(c),mul(color,.94));this.quad(e,a,top(a),top(e),mul(color,.7));this.quad(top(a),top(b),top(c),top(e),color)},
  prism(x,y,z,r,h,color,n=12,topR=r){for(let i=0;i<n;i++){const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n,P=(a,r,y)=>[x+Math.cos(a)*r,y,z+Math.sin(a)*r];this.quad(P(a,r,y),P(b,r,y),P(b,topR,y+h),P(a,topR,y+h),mul(color,.64+.34*(1+Math.cos(a))/2));this.tri([x,y+h,z],P(a,topR,y+h),P(b,topR,y+h),color)}}
  }}
+// X Dimension: static, depth-tested brand relief; no extra collision or network state.
+function dimensionRelief(m,x,y,z,width){
+ const k=width/160,pt=([px,py])=>[x+(px-80)*k,y+(55-py)*k,z+.065];
+ m.box(x,y-55*k,z,width,110*k,.10,[.063,.043,.098]);
+ const face=(points,color,offset=0)=>{const a=points.map(p=>{const v=pt(p);v[2]+=offset;return v});m.quad(a[3],a[2],a[1],a[0],color)};
+ face([[24,23],[67,23],[136,87],[93,87]],[.545,.361,.965]);
+ face([[136,23],[93,23],[24,87],[67,87]],[.867,.839,.996],.004);
+ face([[80,37],[98,55],[80,73],[62,55]],[.063,.043,.098],.008);
+}
 function interiorGeometry(room,b){
  const m=mesh(),c=b.color,finish=roomFinish(b.group),wall=finish.wall,floor=finish.floor,light=finish.light,trim=finish.trim;
  m.box(0,-.15,0,room.width,.15,room.depth,floor);
@@ -145,6 +154,7 @@ function interiorGeometry(room,b){
  m.box(0,.02,room.terminal.z,2.4,.05,2.4,light);
  m.box(0,.02,room.entry.z,2.6,.05,1.4,[.85,.9,.98]);
  addRoomWallDesign(m,room,b,finish);
+ dimensionRelief(m,0,room.height-.42,-room.depth/2+.24,1.05);
  return m;
 }
 function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28,.27,.36],white=[.92,.88,.99];
@@ -197,6 +207,7 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
   m.box(b.door.x,.17,b.door.z,2.1,.07,1.9,light);
   m.box(b.door.x-1.6,.2,b.door.z,.12,2.3,.12,light);
   for(const s of [-1,1]){m.box(x+s*w*.41,.28,z+d*.46,.14,3.1,.14,base);m.box(x+s*w*.41,3.34,z+d*.46,.45,.12,.46,light)}
+  dimensionRelief(m,x,3.8,z+d*.50+.12,1.6);
   // Recessed entrance details stay within existing building footprints.
   for(const s of [-1,1]){m.box(x+s*.95,.35,z+d*.49,.10,2.7,.11,light);m.box(x+s*.34,1.35,z+d*.50,.055,.32,.045,white)}
   m.box(x,3.10,z+d*.46,2.8,.12,.26,base);m.box(x,3.04,z+d*.48,2.4,.045,.12,light);
