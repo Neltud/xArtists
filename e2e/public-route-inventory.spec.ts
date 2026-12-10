@@ -31,7 +31,7 @@ test.describe('all built routes and visible actions — anonymous, no signing', 
       try {
         expect(existsSync(dist + (path === '/' ? 'index.html' : path.slice(1) + '/index.html')),
           'A direct entry must exist in this build').toBe(true)
-        const response = await page.goto(BASE + (path === '/' ? '/' : path + '/'), { waitUntil: 'domcontentloaded' })
+        const response = await page.goto(BASE + (path === '/' ? '/?view=page' : path + '/'), { waitUntil: 'domcontentloaded' })
         expect(response?.status()).toBe(200)
         await expect(page.locator('#root')).toBeVisible()
         await expect(page.locator('.xa-module-body > .xa-loading')).toHaveCount(0, { timeout: 10_000 })
@@ -83,7 +83,7 @@ test.describe('all built routes and visible actions — anonymous, no signing', 
 test('mobile dock links navigate to the five public destinations', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto(BASE + '/')
+  await page.goto(BASE + '/?view=page')
   const dock = page.locator('.xa-mobile-dock')
   await expect(dock).toBeVisible()
   const hrefs = await dock.locator('a').evaluateAll(elements => elements.map(a => a.getAttribute('href')!))
