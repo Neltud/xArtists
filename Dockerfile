@@ -20,7 +20,12 @@ COPY deploy/neon/xorus-hub/shared/paper-ledger.mjs ./deploy/neon/xorus-hub/share
 COPY deploy/neon/xorus-hub/risk-policy.mjs ./deploy/neon/xorus-hub/risk-policy.mjs
 WORKDIR /app/apps/frontend
 # Render still serves the SPA below /xArtists/. Pages uses the origin root.
-RUN npm install --legacy-peer-deps && VITE_ACCESS_API_BASE="$VITE_ACCESS_API_BASE" npm run build -- --base=/xArtists/
+# npm run build appends arguments to the last command (city exporter),
+# not Vite, now that the script contains two commands.
+RUN npm install --legacy-peer-deps \
+    && VITE_ACCESS_API_BASE="$VITE_ACCESS_API_BASE" npm exec -- vite build --base=/xArtists/ \
+    && node scripts/export-city-assets.mjs \
+    && node --input-type=module -e 'import fs from "node:fs"; const m=JSON.parse(fs.readFileSync("dist/dapp-release.json","utf8")); if(m.base_path!=="/xArtists/") throw new Error("invalid_render_base_path"); if(!fs.existsSync("dist/game/assets/manifest.json")) throw new Error("missing_city_assets")'
 
 # Production API dependencies in a separate stage. No tokens, PATs or
 # production database credentials enter the image at build time.
