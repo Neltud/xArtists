@@ -28,7 +28,7 @@ export function Home(){
  const c=useCopy(), {lang}=useI18n(), fr=lang==='fr'
  return <div className="xa-container xa-first-visit xa-workspace-home xa-editorial-v3">
   <section className="xa-first-hero xa-home-editorial" aria-labelledby="xa-first-title"><div className="xa-home-editorial-copy">
-   <p className="xa-eyebrow">xArtists · Art × Création × Intelligence</p>
+   <p className="xa-eyebrow">xArtists · {fr?'Un monde à créer':'A world to create'}</p>
    <h1 id="xa-first-title">{c('navHomeTitle')}</h1>
    <p className="xa-first-lead">{c('navHomeIntro')}</p>
    <div className="xa-first-actions"><a className="xa-button primary" href="#xa-first-what">{c('navHomeChoose')}<Icon name="arrow" size={17}/></a><Link className="xa-button secondary" to="/marketplace">{c('market')}<Icon name="diagonal" size={17}/></Link></div>
@@ -46,7 +46,7 @@ export function Home(){
   <section className="xa-home-feature" aria-labelledby="xa-culture-city-title">
    <a href="/game/" className="xa-home-feature-card" data-feature="culture-city">
     <span className="xa-home-feature-badge">05 · PLAY · ALPHA</span>
-    <h2 id="xa-culture-city-title">Culture City</h2>
+    <h2 id="xa-culture-city-title">xArtists · {fr?'Monde 3D':'3D world'}</h2>
     <p>{fr?'Explorez une ville culturelle, découvrez ses quêtes et ses univers. Alpha gratuite, sans wallet ni paiement.':'Explore a cultural city, discover its quests and worlds. Free alpha, no wallet or payment required.'}</p>
     <span className="xa-home-feature-cta">{fr?'Entrer dans la ville':'Enter the city'}<Icon name="arrow" size={18}/></span>
    </a>

@@ -26,7 +26,7 @@ export default function NavReticle({ movingRef }: Props) {
 
   return (
     <div
-      className="pointer-events-none absolute inset-0 flex items-center justify-center z-10"
+      className="xa-museum-reticle pointer-events-none absolute inset-0 flex items-center justify-center z-10"
       aria-hidden
     >
       <svg

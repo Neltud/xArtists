@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "xArtists — Art & Intelligence",
+  "name": "xArtists — A world to create",
   "short_name": "xArtists",
   "description": "Art, NFT and creative intelligence on MultiversX.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#10120f",
-  "theme_color": "#cdf58b",
+  "background_color": "#100b19",
+  "theme_color": "#8b5cf6",
   "lang": "fr",
   "categories": [
     "art",
@@ -15,6 +15,12 @@
     "productivity"
   ],
   "icons": [
+    {
+      "src": "/brands/xartists-dimension-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "/icons/icon-192.png",
       "sizes": "192x192",

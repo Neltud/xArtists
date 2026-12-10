@@ -103,20 +103,40 @@ test('Vite CSS/JS preload errors ask for explicit full reload, not a React-only 
   assert.match(boundary, /onClick=\{this\.retry\}/)
 })
 
-test('PWA manifest declares real PNG dimensions and keeps shortcuts inside its scope', async () => {
+test('PWA manifest declares real icon assets (SVG + PNG) and keeps shortcuts inside its scope', async () => {
   const manifest = JSON.parse(await fs.readFile(path.join(frontend, 'public/manifest.webmanifest'), 'utf8'))
   assert.equal(manifest.id, '/')
   assert.equal(manifest.start_url, manifest.scope)
   for (const icon of manifest.icons) {
-    const bytes = await fs.readFile(path.join(frontend, 'public', icon.src.replace(/^\//, '')))
-    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
-    assert.equal(`${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`, icon.sizes)
+    const filePath = path.join(frontend, 'public', icon.src.replace(/^\//, ''))
+    const bytes = await fs.readFile(filePath)
+    const isSvg = icon.type === 'image/svg+xml' || String(icon.src).endsWith('.svg')
+    if (isSvg) {
+      assert.equal(icon.sizes, 'any', `SVG icon ${icon.src} must declare sizes any`)
+      assert.match(bytes.toString('utf8'), /^\s*<svg[\s>]/i, `SVG icon ${icon.src} must start with <svg`)
+      assert.ok(bytes.length > 40, `SVG icon ${icon.src} looks empty`)
+    } else {
+      assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `PNG signature for ${icon.src}`)
+      assert.equal(`${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`, icon.sizes, `PNG dimensions for ${icon.src}`)
+    }
   }
   for (const shortcut of manifest.shortcuts) assert(shortcut.url.startsWith(manifest.scope))
   const apple = await fs.readFile(path.join(frontend, 'public/icons/apple-touch-icon.png'))
   assert.equal(apple.readUInt32BE(16), 180)
   const metadataIcon = await fs.readFile(path.join(frontend, 'public/xartists-logo.png'))
   assert.equal(metadataIcon.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+})
+
+test('favicon and apple-touch-icon match the formats actually served', async () => {
+  const html = await fs.readFile(path.join(frontend, 'index.html'), 'utf8')
+  assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/brands\/xartists-dimension\.svg"/)
+  assert.match(html, /rel="apple-touch-icon" sizes="180x180" href="\/icons\/apple-touch-icon\.png"/)
+  const favicon = await fs.readFile(path.join(frontend, 'public/brands/xartists-dimension.svg'))
+  assert.match(favicon.toString('utf8'), /^\s*<svg[\s>]/i)
+  const apple = await fs.readFile(path.join(frontend, 'public/icons/apple-touch-icon.png'))
+  assert.equal(apple.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+  assert.equal(apple.readUInt32BE(16), 180)
+  assert.equal(apple.readUInt32BE(20), 180)
 })
 
 test('an install prompt survives navigation, is used once, and is not reported installed before appinstalled', async () => {
@@ -201,9 +221,9 @@ test('missing JS never receives HTML, offline navigation is explicit, and failed
 test('pack page titles resolve both product route families without labelling them 404', () => {
   const { packNameForPublicPath } = loadSource('src/lib/publicRoutes.ts')
   for (const [id, name] of [['pulse', 'Pulse'], ['yield', 'Yield'], ['sentinel', 'Sentinel']]) {
-    for (const prefix of ['/packs/', '/intelligence/agents/']) {
-      assert.equal(packNameForPublicPath(prefix + id), name)
-      assert.equal(packNameForPublicPath(prefix + id + '/'), name)
+    for (const prefix of ['packs', 'intelligence/agents']) {
+      assert.equal(packNameForPublicPath('/' + prefix + '/' + id), name)
+      assert.equal(packNameForPublicPath('/' + prefix + '/' + id + '/'), name)
     }
   }
   for (const path of ['/packs/unknown', '/packs/__proto__', '/packs/pulse/extra', '/workspace/pulse', '/packs']) {

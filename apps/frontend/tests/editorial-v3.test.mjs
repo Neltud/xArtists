@@ -25,7 +25,7 @@ test('related actions are real registered aliases and universe assignment is pre
  assert.doesNotMatch(s,/sendTransaction|fetch\(|localStorage|signTransaction/)
 })
 
-test('Culture City has one free alpha entry before the four worlds',()=>{
+test('xArtists has one free alpha entry before the four worlds',()=>{
  const src=read('experience/Pages.tsx'), home=src.slice(src.indexOf('export function Home'),src.indexOf('const LEGACY_GROUP_AREA'))
  const feature=home.indexOf('className="xa-home-feature"')
  assert.ok(feature>home.indexOf('className="xa-first-hero'))
@@ -52,4 +52,13 @@ test('home uses one grid and the directory exposes search before optional detail
  assert.match(directory,/<ul className="xa-directory-list">/)
  assert.match(directory,/StageBadge stage=\{publicStage\(m.id\)\}/)
  assert.doesNotMatch(directory,/xa-directory-starters|xa-module-grid/)
+})
+
+
+test('one xArtists brand and canonical museum entry',()=>{
+ const home=read('experience/Pages.tsx'),museum=read('pages/MuseumPage.tsx');
+ assert.match(home,/Un monde à créer/);
+ assert.match(home,/A world to create/);
+ assert.match(museum,/href="\/game\/\?place=museum"/);
+ assert.doesNotMatch(museum,/href="\/art-hunter\/index\.html"/);
 })
