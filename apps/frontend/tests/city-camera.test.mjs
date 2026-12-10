@@ -29,7 +29,7 @@ test('third person follows the avatar, zooms and faces actual movement',()=>{
   close(Math.cos(avatarFacing(h)),-Math.cos(h))
  }
 })
-test('all 45 room entries support finite follow poses and walls stop orbit rays',()=>{
+test('all 48 room entries support finite follow poses and walls stop orbit rays',()=>{
  for(const b of buildings){
   const room=interiorFor(b)
   assert(!roomCameraBlocked(room,room.entry.x,room.entry.z))
