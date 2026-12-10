@@ -33,6 +33,21 @@ test.describe('all built routes and visible actions — anonymous, no signing', 
           'A direct entry must exist in this build').toBe(true)
         const response = await page.goto(BASE + (path === '/' ? '/?view=page' : path + '/'), { waitUntil: 'domcontentloaded' })
         expect(response?.status()).toBe(200)
+        // Legacy hub and slot aliases now enter the standalone world.
+        // Validate their actual destination instead of expecting the old React shell.
+        if (path === '/hub' || path === '/slot') {
+          await page.waitForURL('**/game/')
+          await expect(page.locator('#world')).toBeVisible()
+          await expect(page.locator('#menuToggle')).toBeVisible()
+          await expect(page.locator('#city-directory')).toBeHidden()
+          expect(await page.locator('.xa-app').count()).toBe(0)
+          row.finalUrl = new URL(page.url()).pathname
+          row.horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+          expect(row.horizontalOverflow).toBeLessThanOrEqual(12)
+          expect(errors.filter(message => !/ResizeObserver loop/i.test(message))).toEqual([])
+          row.status = 'rendered'
+          return
+        }
         await expect(page.locator('#root')).toBeVisible()
         await expect(page.locator('.xa-module-body > .xa-loading')).toHaveCount(0, { timeout: 10_000 })
         await expect(page.locator('.xa-not-found')).toHaveCount(0)
