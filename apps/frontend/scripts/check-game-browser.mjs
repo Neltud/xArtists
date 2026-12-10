@@ -4,7 +4,8 @@ import {createServer} from 'node:http'
 import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {buildings} from '../public/game/city-map.mjs'
+import {buildings,gardenSites} from '../public/game/city-map.mjs'
+import {stairPlan} from '../public/game/city-signature-stairs.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests} from '../public/game/city-life.mjs'
@@ -137,10 +138,10 @@ try{
   const k=Math.min((w-16)/room.width,(h-12)/room.depth)
   return {x:(x/count+.5-w/2)/k,z:(z/count+.5-h/2)/k}
  },roomFor(studio,new URL(page.url()).searchParams.get('room')))
- const moveAxis=async(axis,goal)=>{
+ const moveAxis=async(axis,goal,read=readPosition)=>{
   const deadline=Date.now()+25000;let position
   while(Date.now()<deadline){
-   position=await readPosition();if(!position){await page.waitForTimeout(100);continue}
+   position=await read();if(!position){await page.waitForTimeout(100);continue}
    const error=goal-position[axis];if(Math.abs(error)<.33)return
    const key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown')
    await page.keyboard.down(key)
@@ -182,6 +183,44 @@ try{
  await page.reload({waitUntil:'domcontentloaded'})
  await wait(page,'#mode','Salon des projets')
  console.log('PASS physical portal interaction and upper-room deep link')
+ // The museum is the continuous vertical pilot; use the actual keyboard
+ // and minimap feedback, not injected avatar movement or room teleportation.
+ const museum=buildings.find(b=>b.id==='museum'),plan=stairPlan(museum);
+ await page.goto(origin+'/game/?place=museum',{waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('.play-more > summary').click()
+ await page.locator('#qualityMode').selectOption('performance')
+ await page.locator('.play-more > summary').click()
+ await page.locator('#world').click({position:{x:12,y:12}})
+ const readMuseum=async()=>{
+  const stair=(await page.locator('#mode').textContent()).startsWith('Escalier'),zone=new URL(page.url()).searchParams.get('room')||'hall';
+  return page.locator('#map').evaluate((map,view)=>{
+   const ctx=map.getContext('2d'),{width:w,height:h}=map,rgba=ctx.getImageData(0,0,w,h).data;let x=0,z=0,count=0;
+   for(let i=0;i<rgba.length;i+=4)if(rgba[i]===255&&rgba[i+1]===255&&rgba[i+2]===255&&rgba[i+3]===255){const at=i/4;x+=at%w;z+=Math.floor(at/w);count++}
+   if(!count)return null;const k=Math.min((w-16)/view.width,(h-12)/view.depth);
+   return {x:(x/count+.5-w/2)/k+view.cx,z:(z/count+.5-h/2)/k+view.cz};
+  },stair?{width:plan.rects[4][2]-plan.rects[0][0],depth:7.3,cx:(plan.rects[4][2]+plan.rects[0][0])/2,cz:plan.front-.20}:{...roomFor(museum,zone),cx:0,cz:0});
+ }
+ await moveAxis('x',plan.vestibules[0].x,readMuseum)
+ await wait(page,'#near','Escalier')
+ await page.keyboard.press('e')
+ await wait(page,'#mode','Escalier')
+ await moveAxis('z',plan.front+1.775,readMuseum)
+ await moveAxis('x',plan.vestibules[1].x,readMuseum)
+ await wait(page,'#mode','4.80 m')
+ await page.keyboard.down('ArrowUp')
+ try{await wait(page,'#mode','Galerie contemporaine')}finally{await page.keyboard.up('ArrowUp')}
+ assert.equal(new URL(page.url()).searchParams.get('room'),'upper')
+ await wait(page,'#near','Escalier')
+ await page.keyboard.press('e')
+ await wait(page,'#mode','Escalier')
+ await moveAxis('z',plan.front+1.775,readMuseum)
+ await moveAxis('x',plan.vestibules[0].x,readMuseum)
+ await wait(page,'#mode','0.00 m')
+ await page.keyboard.down('ArrowUp')
+ try{await wait(page,'#mode','Accueil')}finally{await page.keyboard.up('ArrowUp')}
+ assert.equal(new URL(page.url()).searchParams.get('room'),null)
+ console.log('PASS continuous museum staircase ascends and descends via actual keyboard movement')
  // A chest requires its key; walk to both locations, answer the authored
  // riddle, and verify that reload cannot produce a second local reward.
  async function approachTreasure(zone){
@@ -419,6 +458,19 @@ try{
  assert.deepEqual(artErrors,[])
  await artContext.close()
  console.log('PASS verified art-wall listing, exact EGLD price, real shared verifier and read-only requests')
+ const gardenContext=await browser.newContext({viewport:{width:1440,height:1000}})
+ await gardenContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+ const gardenPage=await gardenContext.newPage(),gardenErrors=[],site=gardenSites[0];gardenPage.on('pageerror',e=>gardenErrors.push(e.message))
+ await gardenPage.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),site.approach)
+ await gardenPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await wait(gardenPage,'#renderStatus','Ville 3D locale');await wait(gardenPage,'#near',site.name)
+ await gardenPage.locator('#enter').click();await gardenPage.locator('#portal').waitFor({state:'visible'})
+ await wait(gardenPage,'#buildingName',site.name)
+ assert.equal(await gardenPage.locator('#moduleLink').getAttribute('href'),buildings.find(b=>b.id===site.service).path+'/?view=page')
+ assert(await gardenPage.locator('#visitInterior').isHidden())
+ await gardenPage.locator('#closePortal').click()
+ assert.deepEqual(gardenErrors,[]);await gardenContext.close()
+ console.log('PASS accessible garden kiosk links to the existing service without a transaction')
  assert.deepEqual(errors,[])
  console.log('PASS native parent service, classic fallback and mobile terminal')
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
