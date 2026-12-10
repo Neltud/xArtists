@@ -114,8 +114,8 @@ export const parcels = buildings.map((b) => ({
   use: b.community ? "community" : "institutional",
   buildingId: b.id
 })).concat([
-  { id: "parcel-free-1", districtId: "community", rect: [-45, 48, -35, 58], use: "residential", buildingId: null },
-  { id: "parcel-free-2", districtId: "community", rect: [35, 48, 45, 58], use: "commercial", buildingId: null },
+  { id: "parcel-free-1", districtId: "community", rect: [-45, 52, -35, 62], use: "residential", buildingId: null },
+  { id: "parcel-free-2", districtId: "community", rect: [35, 52, 45, 62], use: "commercial", buildingId: null },
   { id: "parcel-free-3", districtId: "community", rect: [-47, 64, -36, 76], use: "community", buildingId: null }
 ]);
 
