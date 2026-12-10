@@ -12,7 +12,7 @@ import {zoomDistance,roomCameraBlocked,followCamera,avatarFacing} from './city-c
 import {characterMesh,contactShadow} from './city-character.mjs';
 import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectionPose,projectMarker,layoutMarkers} from './city-inspection.mjs';
 import {addRoomWallDesign} from './city-interior-design.mjs';
-import {materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects} from './city-luxury.mjs';
+import {materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience} from './city-luxury.mjs';
 import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs';
 import {attachJoystick} from './city-joystick.mjs';
 import {marketSymbol,collectMarkets,marketStatus,displayPrice} from './city-market.mjs';
@@ -31,7 +31,8 @@ function saveArt(){try{localStorage.setItem(artKey,JSON.stringify(wallArt));retu
 let suggestedPlace=null,inspection=null,inspectionZoom=1,inspectionBuffer=null,inspectionBounds=null;
 let activeJourney=null,screenActive=false,screenExpanded=false,parentPaused=false;
 let carry=0,walkX=0,walkZ=0,heading=0,cameraDt=0,qualityMode='auto',renderScale=1,meanMs=16.7,qualityElapsed=0,hudAt=-1,locations=null;
-let marketScreens=null;
+let marketScreens=null,ambience=null,audioAt=-1;
+const luxuryLandmarks=urbanLandmarks(districts,bounds);
 let artWallRows=[],artWallImages=new Map(),artWallState='idle',lastArtRead=0,artDialogSignature='';
 function updateArtDialog(){
  const fresh=artWallRows.filter(row=>activeArtRow(row));artDialogSignature=fresh.map(row=>row.listingId).join(',');const items=$('artWallItems');items.replaceChildren();
@@ -337,7 +338,7 @@ function actorMesh(){const m=mesh();if(inside){if(!inspection)person(m,player.x,
  return m}
  for(const p of pedestrians(elapsed)){const distance=Math.hypot(p.x-player.x,p.z-player.z);if(distance<65||overview)person(m,p.x,p.z,p.color,true,p.phase,p.facing,distance<12&&!overview&&qualityMode!=='performance'&&renderScale>=.75,.32,p.skin)}
 if(!driving)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8));
- addFountainEffects(m,urbanLandmarks(districts,bounds),player,elapsed,reducedFX,qualityMode==='performance'||renderScale<.75);
+ addFountainEffects(m,luxuryLandmarks,player,elapsed,reducedFX,qualityMode==='performance'||renderScale<.75);
  for(const b of buildings)if(wallArt[b.id]&&(overview||Math.hypot(b.x-player.x,b.z-player.z)<65))paintMesh(m,b,wallArt[b.id]);
  vehicleMesh(m,car,[.49,.23,.82]);
  for(const t of trafficAt(elapsed))if(overview||Math.hypot(t.x-player.x,t.z-player.z)<65)vehicleMesh(m,t,t.color);
@@ -408,6 +409,7 @@ function vehicle(){if(inside)return;if(driving){if(Math.abs(car.speed)>1)return;
 function frame(now){
  const clock=advanceClock(last,now,carry);last=now;cameraDt=clock.dt;
  const paused=gameplayPaused();
+ if(ambience&&now-audioAt>200){audioAt=now;ambience.update({player,inside:!!inside,paused,landmarks:luxuryLandmarks,hour:cityLight(elapsed).hour})}
  if(paused){carry=0}else{
   carry=clock.carry;elapsed+=clock.steps*STEP;
   const has=(...k)=>k.some(v=>keys.has(v));
@@ -435,7 +437,8 @@ window.addEventListener('keydown',e=>{if(inspection){if(!e.ctrlKey&&!e.altKey&&!
 const moduleHost=createModuleHost({dialog:$('serviceDialog'),frame:$('serviceFrame'),title:$('serviceTitle'),status:$('serviceStatus'),classic:$('serviceClassic'),close:$('serviceClose'),onPause:()=>{clear();saveCheckpoint()},onResume:()=>{clear();last=0;$('enter').focus()}});
 const joystick=attachJoystick($('moveJoystick'),()=>!gameplayPaused());
 $('serviceOpen').onclick=launchWorldScreen;$('screenActivate').onclick=launchWorldScreen;$('screenClose').onclick=closeWorldScreen;$('screenExpand').onclick=()=>{if(!screenActive)return;screenExpanded=!screenExpanded;$('worldScreen').classList.toggle('expanded',screenExpanded);$('screenExpand').textContent=screenExpanded?'Replacer sur le terminal':'Agrandir le service'};
-window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{clear();last=0});
+window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{clear();last=0;if(document.hidden)ambience?.silence()});
+window.addEventListener('pagehide',()=>{ambience?.silence();void ambience?.stop()});
 const brakeButton=$('brake');
 brakeButton.addEventListener('pointerdown',event=>{
  if(event.button!==0||gameplayPaused())return;
@@ -502,6 +505,7 @@ function openTreasure(){const spot=nearbyTreasure(inside?.room,player);if(!spot)
 }
 $('treasureClose').onclick=()=>$('treasureDialog').close();$('treasureDialog').addEventListener('close',()=>{clear();last=0;updateHud();$('enter').focus()});updateTreasureCount();
 $('artWallButton').onclick=showArtWall;$('artWallRefresh').onclick=refreshArtWall;$('artWallClose').onclick=()=>$('artWallDialog').close();$('artWallDialog').addEventListener('close',()=>{clear();last=0;$('artWallButton').focus()});
+$('ambientToggle').onclick=async()=>{const btn=$('ambientToggle');btn.disabled=true;try{ambience??=createLuxuryAmbience(window.AudioContext||window.webkitAudioContext);const on=await ambience.toggle();btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Ambiance sonore · activée':'Ambiance sonore · désactivée'}finally{btn.disabled=false}};
 $('marketRefresh').onclick=refreshMarket;
 $('enter').onclick=enter;$('vehicle').onclick=vehicle;$('rotateLeft').onclick=()=>yaw-=.35;$('rotateRight').onclick=()=>yaw+=.35;$('overview').onclick=()=>{overview=!overview;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls()};$('reset').onclick=()=>{if(inside)leaveInterior();Object.assign(player,{x:0,z:0});Object.assign(car,{x:5,z:0,heading:Math.PI/2,speed:0});driving=false;target=null;route=[];routeId=null;yaw=.65;overview=false;wideView=false;zoom=cameraZoom=1;$('overview').setAttribute('aria-pressed','false');updateCameraControls();clear();saveCheckpoint()};
 $('visitInterior').onclick=()=>{if(opened&&!inside)enterInterior(opened)};$('leaveBuilding').onclick=leaveInterior;
