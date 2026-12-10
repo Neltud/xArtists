@@ -1,7 +1,7 @@
 import {buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,districtAt} from './city-map.mjs';
 import {interiorFor,insideMove,nearTerminal,readProgress,visit,answer,xp,cityLight,pedestrians,quests,stationPoints,nearbyStation,inspectStation,journeys,journeyStatus,nearbyCitizen,citizenDialogue} from './city-life.mjs';
 import {CAR_RADIUS,drive,readCheckpoint,findRoute,routeLength,navigationCue} from './city-motion.mjs';
-import {roomFor,nearbyRoomPortal,roomTransition,roomZones} from './city-rooms.mjs';
+import {roomFor,nearbyRoomPortal,roomTransition,roomZones,secretPortal,nearbySecretPortal,secretTransition} from './city-rooms.mjs';
 import {readTreasure,treasureSpot,nearbyTreasure,earnKey,claimChest} from './city-treasure.mjs';
 import {moduleTarget,createModuleHost} from './module-host.mjs';
 import {faceNormals,districtLight,vertexSource,fragmentSource,roomFinish,trafficAt,solarLighting} from './city-visuals.mjs';
@@ -87,6 +87,22 @@ function enterAdjacentRoom(){
  yaw=.01;heading=0;clear();last=0;
  if(gl&&program)interiorBuffer=upload(interiorGeometry(inside.room,inside.b),gl.STATIC_DRAW);
  syncPlace(inside.b);syncRoom();updateJournal();updateHud();return true;
+}
+// Cross-building portals preserve the destination's canonical service identity.
+function enterSecretPassage(){
+ if(!inside||opened||inspection||screenActive||moduleHost.active||parentPaused||$('treasureDialog').open)return false;
+ const door=nearbySecretPortal(inside.room,player,treasure.keys,pageEmbed);if(!door)return false;
+ const next=secretTransition(buildings,inside.b,inside.room,player,treasure.keys,pageEmbed);
+ if(!next){$('discoveryMessage').textContent=door.clue;$('treasureTitle').textContent='Inscription énigmatique';$('treasurePrompt').textContent=door.clue;$('treasureActions').replaceChildren();$('treasureStatus').textContent='Le passage est scellé. Découvre la clé de l’un des deux lieux.';clear();$('treasureDialog').showModal();return true}
+ if(gl&&interiorBuffer)for(const k of ['p','c','n'])gl.deleteBuffer(interiorBuffer[k]);
+ inside.b=next.building;inside.room=next.room;inside.returnPos={...next.building.door};inside.yaw=.65;inside.overview=false;
+ interiorBuffer=null;activeQuest=null;target=null;route=[];routeId=null;Object.assign(player,next.spawn);
+ visit(progress,inside.b.id,ids);save();saveCheckpoint();yaw=.01;heading=0;clear();last=0;
+ if(gl&&program)interiorBuffer=upload(interiorGeometry(inside.room,inside.b),gl.STATIC_DRAW);
+ syncPlace(inside.b);syncRoom();updateJournal();updateHud();
+ $('discoveryMessage').textContent=door.label+' · passage découvert';
+ $('navigationCue').textContent=door.label+' · '+inside.b.name;
+ return true;
 }
 function leaveInterior(){
  if(!inside)return;closeInspection(false);closeWorldScreen();$('worldScreen').hidden=true;Object.assign(player,inside.returnPos);yaw=inside.yaw;overview=inside.overview;
@@ -284,6 +300,14 @@ function actorMesh(){const m=mesh();if(inside){if(!inspection)person(m,player.x,
   m.prism(loot.x,.035,loot.z,.65,.045,gold,16,.65);
   const count=qualityMode==='performance'||reducedFX?3:8;for(let i=0;i<count;i++){const t=phase+i*2*Math.PI/count;m.prism(x+Math.cos(t)*.65,1.35+.14*Math.sin(t*2),z+Math.sin(t)*.46,.045,.12,gold,4,.02)}
  }
+ // Secret passage relief: subtle locked glyph, animated arch after discovery.
+ const secret=secretPortal(inside.room,treasure.keys,pageEmbed);
+ if(secret){const x=secret.x,z=inside.room.depth/2-.34,active=secret.unlocked,color=active?[.36,.91,.84]:[.30,.26,.38],phase=reducedFX?0:elapsed;
+  m.box(x,0,z,1.95,.10,.55,color);
+  for(const side of [-1,1]){m.box(x+side*.88,.06,z,.13,2.4,.15,color);m.box(x+side*.68,2.40,z,.42,.13,.15,color)}
+  m.box(x,2.53,z,1.15,.12,.15,color);
+  if(active){const count=qualityMode==='performance'||reducedFX?4:12;for(let i=0;i<count;i++){const t=phase+i*2*Math.PI/count;m.prism(x+Math.cos(t)*.67,1.30+Math.sin(t)*.93,z+.12,.035,.075,color,4,.015)}}
+ }
  // Clearly decorative signals, never market prices or transaction state.
  const tz=inside.room.terminal.z;
  m.prism(0,.1,tz,.82,.055,light,24,.82);m.prism(0,1.85+Math.sin(elapsed*2)*.12,tz,.20,.42,light,6,.02);
@@ -330,6 +354,8 @@ function drawRoomMarkers(v,p,w,h){
  const portal=nearbyRoomPortal(inside.room,player);
  for(const q of inside.room.portals||[])raw.push({x:q.x,z:q.z,y:1.55,text:(portal===q?'E · ':'')+q.label,active:portal===q});
  const loot=treasureSpot(inside.room);if(loot)raw.push({...loot,y:1.55,text:(nearbyTreasure(inside.room,player)?'E · ':'')+(loot.kind==='key'?'Énigme':'Coffre'),active:!!nearbyTreasure(inside.room,player)});
+ const secret=nearbySecretPortal(inside.room,player,treasure.keys,pageEmbed);
+ if(secret)raw.push({...secret,y:1.55,text:'E · '+(secret.unlocked?secret.label:'Inscription énigmatique'),active:true});
  const markers=[];
  for(const a of raw){const pt=projectMarker([a.x,a.y,a.z],v,p,w,h);if(!pt)continue;markers.push({...a,...pt,width:lc.measureText(a.text).width+18*scale,height})}
  for(const a of layoutMarkers(markers,w,h)){lc.fillStyle=a.active?'rgba(26,35,23,.94)':'rgba(18,12,30,.89)';lc.fillRect(a.x,a.y,a.width,a.height);lc.strokeStyle=a.terminal||a.active?'#e1ff9d':a.done?'#8be2ac':'#c3a2f5';lc.strokeRect(a.x,a.y,a.width,a.height);lc.fillStyle=a.active||a.terminal?'#e1ff9d':'#fff';lc.fillText(a.text,a.x+a.width/2,a.y+a.height/2,Math.max(1,a.width-8*scale))}
@@ -351,7 +377,7 @@ function updateHud(){
  const brakeLabel=driving?'Frein · Maj':'Course · Maj';
  if($('brake').textContent!==brakeLabel)$('brake').textContent=brakeLabel;
  const citizen=!inside&&!driving?nearbyCitizen(player,elapsed):null;$('talk').disabled=!citizen;if(!citizen&&suggestedPlace){suggestedPlace=null;$('talkRoute').hidden=true;$('talkMessage').textContent=''}const cue=!inside&&target&&!overview?navigationCue(player,route,yaw,driving):null;const label=cue?cue.direction+' '+cue.distance+' m · prochain passage':target&&!inside?'Suivre le plan':'Exploration libre';if($('navigationCue').textContent!==label)$('navigationCue').textContent=label;const hour=Math.floor(cityLight(elapsed).hour);$('clock').textContent=String(hour).padStart(2,'0')+':00 · heure du jeu';$('progress').textContent=xp(progress)+' XP · '+progress.visited.length+'/'+ids.length+' lieux · '+progress.solved.length+'/'+Object.keys(quests).length+' missions';
- if(inside){$('district').textContent=inside.b.name;$('mode').textContent='Intérieur · '+(inside.room.floor?'Étage 1':'RDC')+' · '+inside.room.title;const ready=nearTerminal(inside.room,player),station=nearbyStation(inside.room,player),portal=nearbyRoomPortal(inside.room,player),loot=nearbyTreasure(inside.room,player);$('near').textContent=portal?'E · '+portal.label:loot?'E · '+(loot.kind==='key'?'Énigme':'Coffre'):ready?'E · Guide et terminal':station?'E · '+station.label+(progress.inspected.includes(station.id)?' · découvert':' · découvrir'):'Rejoins un repère violet, une porte bleue ou le terminal vert';$('enter').disabled=screenActive||(!ready&&!station&&!portal&&!loot);$('enter').textContent=portal?'Passer · E':loot?'Interagir · E':ready?'Guide · E':station?'Découvrir · E':'Interagir · E';$('waypoint').textContent=inside.room.desk;return}
+ if(inside){$('district').textContent=inside.b.name;$('mode').textContent='Intérieur · '+(inside.room.floor?'Étage 1':'RDC')+' · '+inside.room.title;const ready=nearTerminal(inside.room,player),station=nearbyStation(inside.room,player),portal=nearbyRoomPortal(inside.room,player),loot=nearbyTreasure(inside.room,player),secret=nearbySecretPortal(inside.room,player,treasure.keys,pageEmbed);$('near').textContent=portal?'E · '+portal.label:secret?'E · '+(secret.unlocked?secret.label:'Inscription énigmatique'):loot?'E · '+(loot.kind==='key'?'Énigme':'Coffre'):ready?'E · Guide et terminal':station?'E · '+station.label+(progress.inspected.includes(station.id)?' · découvert':' · découvrir'):'Rejoins un repère violet, une porte bleue ou le terminal vert';$('enter').disabled=screenActive||(!ready&&!station&&!portal&&!loot&&!secret);$('enter').textContent=portal||secret?.unlocked?'Passer · E':secret?'Examiner · E':loot?'Interagir · E':ready?'Guide · E':station?'Découvrir · E':'Interagir · E';$('waypoint').textContent=inside.room.desk;return}
  const n=nearest(player),plot=!pageEmbed&&!driving?freeParcelHere():null,d=districtAt(player.x,player.z);$('district').textContent=d.name;$('mode').textContent=driving?'Véhicule · '+Math.round(Math.abs(car.speed)*3.6)+' km/h':'À pied';$('near').textContent=n?'E · Entrer : '+n.building.name:plot?'E · Concevoir sur '+plot.id:'Approche une entrée lumineuse ou une parcelle verte';$('enter').disabled=(!n&&!plot)||(driving&&Math.abs(car.speed)>1);$('enter').textContent=!n&&plot?'Concevoir · E':'Entrer · E';$('waypoint').textContent=target?target.name+' · '+(route.length>1?'trajet ~'+Math.round(routeLength(route))+' m':'repère · '+Math.round(Math.hypot(player.x-target.door.x,player.z-target.door.z))+' m à vol d’oiseau'):'Aucune destination';}
 function open(b){
  opened=b;clear();$('buildingName').textContent=b.name;$('buildingArea').textContent=inside?inside.room.role:districts.find(d=>d.id===b.group).name;$('moduleLink').href=b.path+'/?view=page';$('architectLink').hidden=b.id!=='makers-house';
@@ -363,7 +389,7 @@ function open(b){
  else q.answers.forEach((text,i)=>{const a=document.createElement('button');a.type='button';a.textContent=text;a.onclick=()=>{if(answer(progress,b.id,i)){save();updateJournal();$('questFeedback').textContent='+100 XP · '+q.explanation;$('questAnswers').replaceChildren();updateHud()}else $('questFeedback').textContent='Essaie une autre réponse.'};$('questAnswers').append(a)})}
  $('portal').showModal();
 }
-function enter(){if(inspection){closeInspection();return}if(screenActive||parentPaused||moduleHost.active||$('treasureDialog').open||!$('city-directory').hidden)return;if(inside){if(enterAdjacentRoom())return;if(openTreasure())return;if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station){const found=inspectStation(progress,inside.room,player);if(found)save();$('discoveryMessage').textContent=station.label+(found?' · +5 XP de découverte locale':' · déjà découvert');updateJournal();openInspection(station)}return}const n=nearest(player);if(n&&(!driving||Math.abs(car.speed)<=1)){open(n.building);return}const p=!pageEmbed&&!driving?freeParcelHere():null;if(p){clear();saveCheckpoint();location.assign(parcelStudio(p))}}
+function enter(){if(inspection){closeInspection();return}if(screenActive||parentPaused||moduleHost.active||$('treasureDialog').open||!$('city-directory').hidden)return;if(inside){if(enterAdjacentRoom())return;if(enterSecretPassage())return;if(openTreasure())return;if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station){const found=inspectStation(progress,inside.room,player);if(found)save();$('discoveryMessage').textContent=station.label+(found?' · +5 XP de découverte locale':' · déjà découvert');updateJournal();openInspection(station)}return}const n=nearest(player);if(n&&(!driving||Math.abs(car.speed)<=1)){open(n.building);return}const p=!pageEmbed&&!driving?freeParcelHere():null;if(p){clear();saveCheckpoint();location.assign(parcelStudio(p))}}
 function vehicle(){if(inside)return;if(driving){if(Math.abs(car.speed)>1)return;const p=[{x:car.x+2.6,z:car.z},{x:car.x-2.6,z:car.z},{x:car.x,z:car.z+2.6},{x:car.x,z:car.z-2.6}].find(p=>!blocked(p.x,p.z));if(!p)return;Object.assign(player,p);driving=false}else if(Math.hypot(player.x-car.x,player.z-car.z)<5.5&&!blocked(car.x,car.z,CAR_RADIUS)){Object.assign(player,car);driving=true}car.speed=0;refreshRoute(true);saveCheckpoint();updateHud()}
 function frame(now){
  const clock=advanceClock(last,now,carry);last=now;cameraDt=clock.dt;
