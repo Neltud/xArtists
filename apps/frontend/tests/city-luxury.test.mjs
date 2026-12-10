@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MATERIAL,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters} from '../public/game/city-luxury.mjs';
-import {buildings,districts} from '../public/game/city-map.mjs';
+import {MATERIAL,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience} from '../public/game/city-luxury.mjs';
+import {buildings,districts,bounds} from '../public/game/city-map.mjs';
 import {roomFor,roomZones} from '../public/game/city-rooms.mjs';
 import {roomFinish} from '../public/game/city-visuals.mjs';
 test('six distinct finish profiles and explicit finite material descriptors',()=>{
@@ -18,3 +18,12 @@ test('48 facades and 144 interiors stay inside their original collision envelope
 test('shadow uniforms are finite and bounded to eight casters, including player',()=>{
  const player={x:0,z:0},rows=shadowCasters(buildings,null,player);assert.equal(rows.length,32);assert(rows.every(Number.isFinite));assert(Math.abs(rows[2]-.29)<.00001);assert(shadowCasters(buildings,null,{x:NaN,z:0}).every(x=>x===0));
 });
+
+test('six perimeter gardens never occupy playable plots; effects are budgeted and static with reduced motion',()=>{
+ const points=urbanLandmarks(districts,bounds);assert.equal(points.length,6);
+ for(const p of points)assert(p.z+p.depth/2<bounds.minZ||p.z-p.depth/2>bounds.maxZ);
+ let staticCount=0;addLuxuryLandscape({box(){staticCount++},prism(){staticCount++}},districts,bounds);assert(staticCount>120&&staticCount<400);
+ const collect=(seconds,reduced,performance)=>{const a=[];addFountainEffects({prism(...args){a.push(args)}},points,points[0],seconds,reduced,performance);return a};
+ assert.equal(collect(0,false,true).length,0);assert.equal(collect(0,false,false).length,9);assert.deepEqual(collect(0,true,false),collect(10,true,false));
+});
+test('ambient controller fails closed when Web Audio is unavailable',async()=>{const audio=createLuxuryAmbience(undefined);assert.equal(await audio.toggle(),false);audio.update({player:{x:0,z:0},paused:false});audio.silence();assert.equal(await audio.stop(),false)});
