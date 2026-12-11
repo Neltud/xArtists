@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-10T17:44:51.557Z",
+  "updatedAt": "2026-12-11T08:55:32.726Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1796979332261",
+      "timestamp": "08:55",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.84 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1796975916000",
+      "timestamp": "07:58",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin extends losses as AI financing fears hit Asian stocks",
+      "link": "https://cointelegraph.com/markets/bitcoin-losses-ai-financing-fears-asian-stocks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1796968800000",
+      "timestamp": "06:00",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1796961083000",
+      "timestamp": "03:51",
+      "source": "CoinTelegraph",
+      "title": "Anthropic warns it may be unable to stop AI from deploying itself",
+      "link": "https://cointelegraph.com/news/anthropic-warns-it-may-be-unable-to-stop-ai-from-deploying-itself?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1796957007000",
+      "timestamp": "02:43",
+      "source": "CoinTelegraph",
+      "title": "Tezos co-founder pitches emergency ‘rescue keys’ in post-quantum upgrade",
+      "link": "https://cointelegraph.com/news/tezos-co-founder-pitches-emergency-rescue-keys-in-post-quantum-upgrade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1796950547000",
+      "timestamp": "00:55",
+      "source": "CoinTelegraph",
+      "title": "Triple-leveraged Bitcoin ETF sheds 16.5% on first day of trading",
+      "link": "https://cointelegraph.com/news/triple-leveraged-bitcoin-etf-sheds-first-day-trading?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1796947907000",
+      "timestamp": "00:11",
+      "source": "CoinTelegraph",
+      "title": "Ledger users urged to update devices over Bitcoin Taproot flaw",
+      "link": "https://cointelegraph.com/news/outdated-ledger-users-warned-of-possible-bitcoin-taproot-security-flaw?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1796971969000",
+      "timestamp": "06:52",
+      "source": "CoinDesk",
+      "title": "Zcash’s quantum-resistant payment upgrade goes live on official testnet",
+      "link": "https://www.coindesk.com/tech/2026/12/11/zcash-s-quantum-resistant-payment-upgrade-goes-live-on-official-testnet"
+    },
+    {
+      "id": "rss-CoinDesk-1-1796971331000",
+      "timestamp": "06:42",
+      "source": "CoinDesk",
+      "title": "No one is immune: New Zealand central bank pulls website offline, citing vulnerabilities",
+      "link": "https://www.coindesk.com/tech/2026/12/11/no-one-is-immune-new-zealand-central-bank-pulls-website-offline-citing-vulnerabilities"
+    },
+    {
+      "id": "rss-CoinDesk-2-1796969206000",
+      "timestamp": "06:06",
+      "source": "CoinDesk",
+      "title": "Goldman pulls the plug on its Bitcoin income ETF before it ever launches",
+      "link": "https://www.coindesk.com/markets/2026/12/11/goldman-pulls-the-plug-on-its-bitcoin-income-etf-before-it-ever-launches"
+    },
+    {
+      "id": "rss-CoinDesk-3-1796968237000",
+      "timestamp": "05:50",
+      "source": "CoinDesk",
+      "title": "Bitcoin drops nearly 5% to $46,700 as AI fears hammer Asian tech stocks",
+      "link": "https://www.coindesk.com/markets/2026/12/11/bitcoin-drops-nearly-5-to-usd46-700-as-ai-fears-hammer-asian-tech-stocks"
+    },
     {
       "id": "egld-1796924691134",
       "timestamp": "17:44",
@@ -23,13 +100,6 @@
       "source": "CoinTelegraph",
       "title": "Aptos Labs names new CTO to lead post-quantum push",
       "link": "https://cointelegraph.com/news/aptos-labs-taps-founding-engineer-as-cto-to-lead-post-quantum-push?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1796909436000",
-      "timestamp": "13:30",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-3-1796908833000",
@@ -81,13 +151,6 @@
       "link": "https://www.coindesk.com/tokenization/2026/12/10/nyse-picks-clear-street-to-handle-tokenized-stock-trades-in-race-with-nasdaq"
     },
     {
-      "id": "egld-1796869679220",
-      "timestamp": "02:27",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.84 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
       "id": "rss-CoinTelegraph-0-1796864604000",
       "timestamp": "01:03",
       "source": "CoinTelegraph",
@@ -135,69 +198,6 @@
       "source": "CoinDesk",
       "title": "AI threat isn't immediate, but companies and networks should be moving to PQC compliance, CISA official says",
       "link": "https://www.coindesk.com/policy/2026/12/09/ai-threat-isn-t-immediate-but-companies-and-networks-should-be-moving-to-pqc-compliance-cisa-official-says"
-    },
-    {
-      "id": "rss-CoinDesk-2-1796842779000",
-      "timestamp": "18:59",
-      "source": "CoinDesk",
-      "title": "Fed raises interest rates by 25 basis points, expects at least two more hikes next year",
-      "link": "https://www.coindesk.com/markets/2026/12/09/fed-raises-benchmark-interest-rates-by-25-basis-points-as-expected"
-    },
-    {
-      "id": "rss-CoinDesk-3-1796841333000",
-      "timestamp": "18:35",
-      "source": "CoinDesk",
-      "title": "Bitcoin and Ethereum’s quantum race will heat up in 2027. Here’s what insiders expect",
-      "link": "https://www.coindesk.com/tech/2026/12/09/bitcoin-and-ethereum-s-quantum-race-will-heat-up-in-2027-here-s-what-insiders-expect"
-    },
-    {
-      "id": "egld-1796809832498",
-      "timestamp": "09:50",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.86 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1796806599000",
-      "timestamp": "08:56",
-      "source": "CoinTelegraph",
-      "title": "Ethereum Foundation declares ‘war mode’ to fast-track quantum security",
-      "link": "https://cointelegraph.com/news/ethereum-foundation-declares-post-quantum-war-mode?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1796804400000",
-      "timestamp": "08:20",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin ETFs draw $632M after six weeks of $7.8B in outflows",
-      "link": "https://cointelegraph.com/markets/bitcoin-etfs-632-million-inflow-six-week-selling?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796795047000",
-      "timestamp": "05:44",
-      "source": "CoinTelegraph",
-      "title": "Ethereum’s post-quantum testnet hums along 18 hours after launch",
-      "link": "https://cointelegraph.com/news/ethereums-post-quantum-testnet-hums-along-for-18-hours-and-counting?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796786441000",
-      "timestamp": "03:20",
-      "source": "CoinTelegraph",
-      "title": "Megaport confirms 5 Latitude.sh servers breached amid crypto theft claims",
-      "link": "https://cointelegraph.com/news/megaport-confirms-5-latitudesh-servers-compromised-amid-crypto-theft-reports?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796779651000",
-      "timestamp": "01:27",
-      "source": "CoinTelegraph",
-      "title": "Anthropic restricts frontier AI models from code-breaking research",
-      "link": "https://cointelegraph.com/news/claudes-frontier-ai-models-now-restricted-from-code-breaking-research?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1796803661000",
-      "timestamp": "08:07",
-      "source": "CoinDesk",
-      "title": "XRP Ledger catches a flaw that could have charged borrowers twice before lending launch",
-      "link": "https://www.coindesk.com/tech/2026/12/09/xrp-ledger-catches-a-flaw-that-could-have-charged-borrowers-twice-before-lending-launch"
     }
   ]
 }
