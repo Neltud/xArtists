@@ -1,35 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-12T02:11:48.851Z",
+  "updatedAt": "2026-12-12T17:45:31.717Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1797041508371",
-      "timestamp": "02:11",
+      "id": "egld-1797097531232",
+      "timestamp": "17:45",
       "source": "EGLD",
-      "title": "Cotation publique · $1.92 (API MultiversX economics)",
+      "title": "Cotation publique · $1.90 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1797026241000",
-      "timestamp": "21:57",
+      "id": "rss-CoinTelegraph-0-1797081540000",
+      "timestamp": "13:19",
       "source": "CoinTelegraph",
       "title": "Here’s what happened in crypto today",
       "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1797025945000",
+      "id": "rss-CoinTelegraph-1-1797076920000",
+      "timestamp": "12:02",
+      "source": "CoinTelegraph",
+      "title": "Coinbase chief Armstrong says crypto will become preferred currency of AI",
+      "link": "https://cointelegraph.com/news/coinbase-chief-armstrong-says-crypto-will-be-preferred-currency-of-ai?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797066780000",
+      "timestamp": "09:13",
+      "source": "CoinTelegraph",
+      "title": "Scaramucci says Bitcoin’s price may drop into the low-$30,000 range: Report",
+      "link": "https://cointelegraph.com/news/scaramucci-says-bitcoin-price-may-drop-into-the-low-30000-range-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797057840000",
+      "timestamp": "06:44",
+      "source": "CoinTelegraph",
+      "title": "ECB considering adaptable digital euro protected by ‘cryptoagility,’ report says",
+      "link": "https://cointelegraph.com/news/ecb-considering-adaptable-digital-euro-protected-by-cryptoagility-report-says?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797025945000",
       "timestamp": "21:52",
       "source": "CoinTelegraph",
       "title": "US lawmaker moves to block CFTC’s prediction market framework",
       "link": "https://cointelegraph.com/news/us-lawmaker-seeks-overturn-cftcs-new-prediction-market-rule?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1797024758000",
+      "id": "rss-CoinTelegraph-5-1797024758000",
       "timestamp": "21:32",
       "source": "CoinTelegraph",
       "title": "Mesh expands into Brazil with Aurex acquisition, tapping Pix payment network",
       "link": "https://cointelegraph.com/news/mesh-brazil-aurex-acquisition-pix-payment-network?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1797095799000",
+      "timestamp": "17:16",
+      "source": "CoinDesk",
+      "title": "DeFi protocol collected $2.68 million in fees as a hack wiped out $9.9 million in its deposits",
+      "link": "https://www.coindesk.com/business/2026/12/12/defi-protocol-collected-usd2-68-million-in-fees-as-a-hack-wiped-out-usd9-9-million-in-its-deposits"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797094548000",
+      "timestamp": "16:55",
+      "source": "CoinDesk",
+      "title": "Australian crypto app Bamboo freezes withdrawals, leaving $18.5 million of customer funds in limbo",
+      "link": "https://www.coindesk.com/business/2026/12/12/australian-crypto-app-bamboo-freezes-withdrawals-leaving-usd18-5-million-of-customer-funds-in-limbo"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797087600000",
+      "timestamp": "15:00",
+      "source": "CoinDesk",
+      "title": "A 'Darwinian market' is coming, and Fed is the reason",
+      "link": "https://www.coindesk.com/opinion/2026/12/12/a-darwinian-market-is-coming-and-fed-is-the-reason"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797082680000",
+      "timestamp": "13:38",
+      "source": "CoinDesk",
+      "title": "Bitcoin rebounds toward $48,000 as it closes in on snapping nine-week slide",
+      "link": "https://www.coindesk.com/markets/2026/12/12/bitcoin-rebounds-toward-usd48-000-as-it-closes-in-on-snapping-nine-week-slide"
+    },
+    {
+      "id": "egld-1797041508371",
+      "timestamp": "02:11",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.92 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-3-1797019179000",
@@ -142,62 +198,6 @@
       "source": "CoinDesk",
       "title": "Goldman pulls the plug on its Bitcoin income ETF before it ever launches",
       "link": "https://www.coindesk.com/markets/2026/12/11/goldman-pulls-the-plug-on-its-bitcoin-income-etf-before-it-ever-launches"
-    },
-    {
-      "id": "rss-CoinDesk-3-1796968237000",
-      "timestamp": "05:50",
-      "source": "CoinDesk",
-      "title": "Bitcoin drops nearly 5% to $46,700 as AI fears hammer Asian tech stocks",
-      "link": "https://www.coindesk.com/markets/2026/12/11/bitcoin-drops-nearly-5-to-usd46-700-as-ai-fears-hammer-asian-tech-stocks"
-    },
-    {
-      "id": "egld-1796924691134",
-      "timestamp": "17:44",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.87 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1796921107000",
-      "timestamp": "16:45",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin sinks to $47K as US inflation data, Fed outlook weigh on markets",
-      "link": "https://cointelegraph.com/markets/bitcoin-sinks-47k-us-inflation-data-fed-outlook-markets?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1796920200000",
-      "timestamp": "16:30",
-      "source": "CoinTelegraph",
-      "title": "Aptos Labs names new CTO to lead post-quantum push",
-      "link": "https://cointelegraph.com/news/aptos-labs-taps-founding-engineer-as-cto-to-lead-post-quantum-push?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796908833000",
-      "timestamp": "13:20",
-      "source": "CoinTelegraph",
-      "title": "Ethereum Foundation sets first Kernel funding review for Q2 2027",
-      "link": "https://cointelegraph.com/news/ethereum-foundation-framework-funding-critical-infrastructure?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796906990000",
-      "timestamp": "12:49",
-      "source": "CoinTelegraph",
-      "title": "Dolomite’s USD1 pool has less than a cent available for withdrawals",
-      "link": "https://cointelegraph.com/news/dolomite-no-bad-debt-usd1-withdrawal-crunch?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796904400000",
-      "timestamp": "12:06",
-      "source": "CoinTelegraph",
-      "title": "US bill targets anonymous access to foreign AI hacking tools",
-      "link": "https://cointelegraph.com/news/us-bipartisan-trace-act-targets-anonymous-access-ai-hacking-tools?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1796922159000",
-      "timestamp": "17:02",
-      "source": "CoinDesk",
-      "title": "Bitcoin’s 2026 treasury bust leaves Strategy below NAV and rivals heading for the exit",
-      "link": "https://www.coindesk.com/markets/2026/11/25/bitcoin-s-2026-treasury-bust-leaves-strategy-below-nav-and-rivals-heading-for-the-exit"
     }
   ]
 }
