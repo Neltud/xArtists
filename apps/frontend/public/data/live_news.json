@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-11T08:55:32.726Z",
+  "updatedAt": "2026-12-12T02:11:48.851Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1797041508371",
+      "timestamp": "02:11",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.92 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1797026241000",
+      "timestamp": "21:57",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797025945000",
+      "timestamp": "21:52",
+      "source": "CoinTelegraph",
+      "title": "US lawmaker moves to block CFTC’s prediction market framework",
+      "link": "https://cointelegraph.com/news/us-lawmaker-seeks-overturn-cftcs-new-prediction-market-rule?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797024758000",
+      "timestamp": "21:32",
+      "source": "CoinTelegraph",
+      "title": "Mesh expands into Brazil with Aurex acquisition, tapping Pix payment network",
+      "link": "https://cointelegraph.com/news/mesh-brazil-aurex-acquisition-pix-payment-network?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797019179000",
+      "timestamp": "19:59",
+      "source": "CoinTelegraph",
+      "title": "Ledger finds 7 more apps affected by private key vulnerability",
+      "link": "https://cointelegraph.com/news/ledger-finds-seven-apps-affected-private-key-vulnerability-bitcoin?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797011024000",
+      "timestamp": "17:43",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin eyes $45K as oil tumbles, tech stocks rebound",
+      "link": "https://cointelegraph.com/markets/bitcoin-45k-oil-tumbles-tech-stocks-rebound?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1797008744000",
+      "timestamp": "17:05",
+      "source": "CoinTelegraph",
+      "title": "Goldman Sachs scraps Bitcoin income ETF as acquisitions change the playbook",
+      "link": "https://cointelegraph.com/news/goldman-sachs-withdraws-bitcoin-income-etf-after-acquisitions?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1797032281000",
+      "timestamp": "23:38",
+      "source": "CoinDesk",
+      "title": "After AI ate the seed funding, crypto venture faces 2027 reckoning",
+      "link": "https://www.coindesk.com/business/2026/12/11/after-ai-ate-the-seed-funding-crypto-venture-faces-2027-reckoning"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797017393000",
+      "timestamp": "19:29",
+      "source": "CoinDesk",
+      "title": "AI agents went mainstream in 2026, but their use of crypto was mostly limited to micropayments. That might not change in 2027",
+      "link": "https://www.coindesk.com/business/2026/12/11/ai-agents-went-mainstream-in-2026-but-their-use-of-crypto-was-mostly-limited-to-micropayments-that-might-not-change-in-2027"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797004980000",
+      "timestamp": "16:03",
+      "source": "CoinDesk",
+      "title": "Kraken owner Payward offered to buy FalconX for around $2 billion last year",
+      "link": "https://www.coindesk.com/business/2026/12/07/kraken-owner-payward-offered-to-buy-falconx-for-around-usd2-billion-last-year"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797004474000",
+      "timestamp": "15:54",
+      "source": "CoinDesk",
+      "title": "AI is solving the math that once seemed impossible. What does that mean for Bitcoin in 2027?",
+      "link": "https://www.coindesk.com/tech/2026/12/11/ai-is-solving-the-math-that-once-seemed-impossible-what-does-that-mean-for-bitcoin-in-2027"
+    },
     {
       "id": "egld-1796979332261",
       "timestamp": "08:55",
@@ -16,13 +93,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin extends losses as AI financing fears hit Asian stocks",
       "link": "https://cointelegraph.com/markets/bitcoin-losses-ai-financing-fears-asian-stocks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1796968800000",
-      "timestamp": "06:00",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-2-1796961083000",
@@ -128,76 +198,6 @@
       "source": "CoinDesk",
       "title": "Bitcoin’s 2026 treasury bust leaves Strategy below NAV and rivals heading for the exit",
       "link": "https://www.coindesk.com/markets/2026/11/25/bitcoin-s-2026-treasury-bust-leaves-strategy-below-nav-and-rivals-heading-for-the-exit"
-    },
-    {
-      "id": "rss-CoinDesk-1-1796919910000",
-      "timestamp": "16:25",
-      "source": "CoinDesk",
-      "title": "U.S. FDIC's approval of GENIUS Act rule means most regulators are set for stablecoins",
-      "link": "https://www.coindesk.com/policy/2026/12/10/u-s-fdic-s-approval-of-genius-act-rule-means-most-regulators-are-set-for-stablecoins"
-    },
-    {
-      "id": "rss-CoinDesk-2-1796919167000",
-      "timestamp": "16:12",
-      "source": "CoinDesk",
-      "title": "Crypto for Advisors: Crypto learned the wrong lesson from one of its worst crashes",
-      "link": "https://www.coindesk.com/coindesk-indices/2026/12/10/crypto-for-advisors"
-    },
-    {
-      "id": "rss-CoinDesk-3-1796916032000",
-      "timestamp": "15:20",
-      "source": "CoinDesk",
-      "title": "NYSE picks Clear Street to handle tokenized stock trades in race with Nasdaq",
-      "link": "https://www.coindesk.com/tokenization/2026/12/10/nyse-picks-clear-street-to-handle-tokenized-stock-trades-in-race-with-nasdaq"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1796864604000",
-      "timestamp": "01:03",
-      "source": "CoinTelegraph",
-      "title": "Anthropic’s elliptic curve attack could cost ‘hundreds of millions to billions’",
-      "link": "https://cointelegraph.com/news/anthropics-elliptic-curve-attack-could-cost-hundreds-of-millions-to-billions?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1796857825000",
-      "timestamp": "23:10",
-      "source": "CoinTelegraph",
-      "title": "Broadridge pilots stock tokenization for employee shareholders",
-      "link": "https://cointelegraph.com/news/broadridge-pilots-stock-tokenization-employee-shareholders?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796855017000",
-      "timestamp": "22:23",
-      "source": "CoinTelegraph",
-      "title": "Fed’s Warsh holds hawkish line as inflation outlook shows signs of relief",
-      "link": "https://cointelegraph.com/news/feds-warsh-signals-changes-to-interest-rate-forecasts-in-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796851174000",
-      "timestamp": "21:19",
-      "source": "CoinTelegraph",
-      "title": "Cypherpunk moves to shore up share price with reverse stock split",
-      "link": "https://cointelegraph.com/news/cypherpunk-shore-up-share-price-reverse-stock-split-nasdaq?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796849693000",
-      "timestamp": "20:54",
-      "source": "CoinTelegraph",
-      "title": "Lummis says US regulators could use stalled CLARITY Act as regulatory blueprint",
-      "link": "https://cointelegraph.com/news/lummis-us-sec-cftc-stalled-clarity-act-regulatory-blueprint?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1796859427000",
-      "timestamp": "23:37",
-      "source": "CoinDesk",
-      "title": "Some U.S. House Democrats think there’s still a place for next version of Clarity Act",
-      "link": "https://www.coindesk.com/policy/2026/12/09/some-u-s-house-democrats-think-there-s-still-a-place-for-next-version-of-clarity-act"
-    },
-    {
-      "id": "rss-CoinDesk-1-1796854799000",
-      "timestamp": "22:19",
-      "source": "CoinDesk",
-      "title": "AI threat isn't immediate, but companies and networks should be moving to PQC compliance, CISA official says",
-      "link": "https://www.coindesk.com/policy/2026/12/09/ai-threat-isn-t-immediate-but-companies-and-networks-should-be-moving-to-pqc-compliance-cisa-official-says"
     }
   ]
 }
