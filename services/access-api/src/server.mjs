@@ -12,6 +12,7 @@ import { createXorusPrivateDelivery } from './xorusPrivateDelivery.mjs'
 import { publicCommercialCatalog } from './publicCommercialCatalog.mjs'
 import { createWalletlessSessionService } from './walletlessSession.mjs'
 import { createWalletlessAccountProfileService } from './walletlessProfile.mjs'
+import { createLiaPaperProfile } from './liaPaperProfile.mjs'
 import { createWalletlessSchemaProbe } from './walletlessSchemaProbe.mjs'
 import { readAccountProjection } from './accountRepository.mjs'
 import { createWorldRightsHandler } from './worldRightsHttp.mjs'
@@ -123,6 +124,11 @@ if (WANT_EMAIL_SESSIONS) {
     // An invalid operator configuration must never fall back to unverified login.
   }
 }
+
+const LIA_PAPER_PROFILE = createLiaPaperProfile({
+  enabled:emailSessionsLive && process.env.LIA_PAPER_PROFILE_ENABLED==='1' && process.env.LIA_PAPER_DATABASE_TARGET_CONFIRMED==='1',
+  profileService:EMAIL_PROFILE,pool:emailPool,
+})
 
 // This is a strictly separate private-report reader. A licence flag alone,
 // a JWT without account mapping, or a missing PostgreSQL schema never grants access.
@@ -248,6 +254,13 @@ async function handleRequest(req, res) {
       walletlessAccountEnabled:accountSchemaReady,
       privateAnalysisEnabled:privateAnalysisLive&&accountSchemaReady,
     }))
+    return
+  }
+  if (pth === '/v1/lia/paper/me') {
+    if(req.method!=='GET'){json(res,405,{ok:false,error:'method_not_allowed'});return}
+    if(u.search){json(res,400,{ok:false,error:'query_not_supported'});return}
+    const out=await LIA_PAPER_PROFILE.read({authorization:req.headers.authorization,origin:req.headers.origin})
+    json(res,out.status,out.body)
     return
   }
   if (pth === '/v1/account/me') {

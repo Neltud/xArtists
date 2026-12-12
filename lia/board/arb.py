@@ -7,6 +7,7 @@ Soul = experimental (excluded from mainnet arb).
 from __future__ import annotations
 
 import time
+import math
 from itertools import combinations
 from typing import Any, Optional
 
@@ -19,13 +20,19 @@ from lia.venues.onchain_feeds import (
 ARB_VENUES = ("xexchange", "onedex", "jexchange", "ashswap")
 
 
-def _mids_from_feeds(feeds: dict[str, Any]) -> dict[str, float]:
+def _mids_from_feeds(feeds: dict[str, Any], token: str) -> dict[str, float]:
+    """Legacy index values are observations, not venue-specific price evidence."""
     venues = feeds.get("venues") or {}
     out: dict[str, float] = {}
     for vid in ARB_VENUES:
         v = venues.get(vid) or {}
-        mid = float(v.get("mid_usd") or 0)
-        if mid > 0:
+        if v.get("token") != token or v.get("ok") is not True:
+            continue
+        try:
+            mid = float(v.get("mid_usd") or 0)
+        except (ValueError, TypeError):
+            continue
+        if math.isfinite(mid) and mid > 0:
             out[vid] = mid
     return out
 
@@ -62,15 +69,14 @@ def scan_block_arb(
     lim = limits or DEFAULT_LIMITS
     block = network_block_meta()
     data = feeds or all_placement_feeds(token=token)
-    mids = _mids_from_feeds(data)
-    edges = pairwise_edges(mids)
-    best = edges[0] if edges else None
-    fee = lim.fee_roundtrip
-    min_edge = lim.min_edge_after_fees
+    reference_mids = _mids_from_feeds(data, token)
+    # Legacy feeds reuse the token index and do not supply a firm amount-in/out,
+    # route identity, or quote timestamp. Never forward them as venue quotes
+    # (including to the cross-chain scanner, which consumes "mids").
+    mids: dict[str, float] = {}
+    edges: list[dict[str, Any]] = []
+    best = None
     actionable = False
-    if best and best["edge"] > (fee + min_edge):
-        if trades_today < lim.max_trades_per_day:
-            actionable = True
 
     return {
         "hf_mode": lim.hf_mode,
@@ -78,6 +84,8 @@ def scan_block_arb(
         "block": block,
         "token": token,
         "mids": mids,
+        "reference_mids": reference_mids,
+        "quote_status": "no_verified_venue_quotes",
         "pairs": edges,
         "best": best,
         "actionable": actionable,
@@ -88,7 +96,7 @@ def scan_block_arb(
         },
         "note": (
             "Block-time scan only (~6s). Not sub-ms HFT. "
-            "When all mids come from the same MVX index, edges≈0 until venue-specific quotes are wired."
+            "Index references are diagnostic only. Independent amount-specific quotes required."
         ),
         "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
