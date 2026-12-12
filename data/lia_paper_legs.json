@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T17:51:57Z",
+  "updated": "2026-12-12T09:16:41Z",
   "paper": true,
   "legs": [
     {
@@ -8840,6 +8840,45 @@
       "fee_egld": 0.0008,
       "fee_usd_est": 0.00156,
       "pnl_usd_friction": 0.064196,
+      "friction_model": "gas_0.0008_egld+slip_liquidity"
+    },
+    {
+      "id": "1b3b7c35-9d9",
+      "ts": "2026-12-12T09:16:41Z",
+      "ok": true,
+      "paper": true,
+      "side": "BUY",
+      "asset": "EGLD",
+      "amount": 9.48,
+      "size": 9.48,
+      "strategy": "STRAT_YIELD_OPTIMIZER",
+      "liquidity": 0.6322,
+      "pnl_usd": 0.090392,
+      "gate": {
+        "decision": "BUY",
+        "confidence": 0.5812,
+        "size_usd": 9.48,
+        "source": "shadow_sprint",
+        "level": 1,
+        "strategy": "STRAT_YIELD_OPTIMIZER",
+        "allow_size": true
+      },
+      "decision_proof": {
+        "decision_id": "b91ff2d5-9802-4c",
+        "action_name": "BUY",
+        "reason": "sideways_liquid|sent=0.064|vol=0.368|STRAT_YIELD_OPTIMIZER",
+        "paper": true
+      },
+      "verification": "PaperOnly",
+      "scan": {
+        "egld_usd": 1.93,
+        "sentiment": 0.0644,
+        "volatility": 0.3678
+      },
+      "slippage_pct": 2.5,
+      "fee_egld": 0.0008,
+      "fee_usd_est": 0.001544,
+      "pnl_usd_friction": 0.088622,
       "friction_model": "gas_0.0008_egld+slip_liquidity"
     }
   ],
