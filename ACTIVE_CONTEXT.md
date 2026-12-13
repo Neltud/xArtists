@@ -1,5 +1,19 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Sonde et orchestrateur papier — 13 décembre 2026 (~05:34 UTC)
+
+- Lecture publique. Pages **0.141.0** sert `1d1c2975` (143 routes, `lia_live_trading=false`, construit `2026-12-10T21:29:57Z`, workflow `48651773299`). Présentation `8a607c88`.
+- API Render HTTP **200**, SHA `e94b46e6` (tip `main`, y compris les commits data). `api.xartists.art` **NXDOMAIN**.
+- Flags lus : checkout PayBox off (mode prod, configuré), Stripe live off, MoonPay off, enchères off, mint live off, dry-run on, upload Studio off, pont $TRO off, `lia_live_trading=0`, Artprice records off, exécution OpenSea off, analyse privée xOrus off, SIWX requis, comptes sans wallet off.
+- `GET /v1/xorus/coinbase-public` HTTP 200, `status=adapter_present_read_disabled`, `quotes=[]`, `network_io_from_this_route=false`. Le kill switch hôte tient. Ce n'est pas une régression du normaliseur.
+- Code de cette tranche, **pas un GO commerce** : admission papier de liquidité (`services/access-api/src/liquidityPaper.mjs`). Deux impressions fraîches de 15 s, prix en chaîne, écart en points de base, `rebalance_authorized=false`. EGLD-USD n'est pas un règlement MultiversX. **Aucune route HTTP.** Le planificateur du 10 décembre reste non monté.
+- Bloquants humains inchangés : [#428](https://github.com/Neltud/xArtists/issues/428), [#341](https://github.com/Neltud/xArtists/issues/341), [#506](https://github.com/Neltud/xArtists/issues/506). [#707](https://github.com/Neltud/xArtists/issues/707) phase 2 est dans le binaire ; la lecture publique reste fermée par l'hôte.
+- Veille : MultiversX opérationnel, epoch **2322**, 3 shards, `roundsPassed` 77819, `roundsPerEpoch` 144000, `refreshRate` 600 (cache de stats, pas un temps de bloc). TVL chaîne DefiLlama ~8,41 MUSD. Hatom dépôts MultiversX ~5,30 MUSD, emprunté ~2,30 MUSD non additionné. xExchange ~2,59 MUSD. Émission MEX abaissée le 12 décembre (160k → 120k / 6 s). Print Coinbase `EGLD-USD` `1.912` à 03:32 UTC, donc périmé pour 15 s. BTC-USD `48459.73` et ETH-USD `1486.71` étaient frais à la sonde ; ces lectures directes ne sont pas des quotes xOrus.
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-13.md`](docs/ops/PROBE_PUBLIC_2026-12-13.md).
+
+
 ## Sonde et plan papier — 10 décembre 2026 (~05:37 UTC)
 
 - Lecture publique. Pages **0.141.0** sert `f7bbc392` (143 routes, `lia_live_trading=false`, construit `2026-12-09T05:38:23Z`, workflow `48237413324`).
