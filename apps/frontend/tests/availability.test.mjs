@@ -108,7 +108,7 @@ test('PWA manifest declares real icon assets (SVG + PNG) and keeps shortcuts ins
   assert.equal(manifest.id, '/')
   assert.equal(manifest.start_url, manifest.scope)
   for (const icon of manifest.icons) {
-    const filePath = path.join(frontend, 'public', icon.src.replace(/^\//, ''))
+    const filePath = path.join(frontend, 'public', new URL(icon.src,'https://xartists.art').pathname.slice(1))
     const bytes = await fs.readFile(filePath)
     const isSvg = icon.type === 'image/svg+xml' || String(icon.src).endsWith('.svg')
     if (isSvg) {
@@ -130,7 +130,7 @@ test('PWA manifest declares real icon assets (SVG + PNG) and keeps shortcuts ins
 test('favicon and apple-touch-icon match the formats actually served', async () => {
   const html = await fs.readFile(path.join(frontend, 'index.html'), 'utf8')
   assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/brands\/xartists-dimension\.svg"/)
-  assert.match(html, /rel="apple-touch-icon" sizes="180x180" href="\/icons\/apple-touch-icon\.png"/)
+  assert.match(html, /rel="apple-touch-icon" sizes="180x180" href="\/icons\/apple-touch-icon\.png\?v=x-dimension"/)
   const favicon = await fs.readFile(path.join(frontend, 'public/brands/xartists-dimension.svg'))
   assert.match(favicon.toString('utf8'), /^\s*<svg[\s>]/i)
   const apple = await fs.readFile(path.join(frontend, 'public/icons/apple-touch-icon.png'))

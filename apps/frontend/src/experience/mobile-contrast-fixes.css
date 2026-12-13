@@ -18,7 +18,7 @@
     white-space: nowrap;
     letter-spacing: -.04em;
   }
-  .xa-logo svg { width: 27px; height: 27px; flex: 0 0 27px; }
+  .xa-logo .xa-logo-mark { width: 27px; height: 27px; flex: 0 0 27px; }
   .xa-header-actions { display: flex; flex: 0 0 auto; min-width: 0; gap: 4px; }
   .xa-header-actions .xa-lang { display: none; }
   /* On mobile, language and theme settings live at the top of the menu. */
@@ -43,7 +43,7 @@
   .xa-header-inner { width: calc(100% - 18px); gap: 4px; }
   .xa-header-actions { gap: 2px; }
   .xa-logo > span { font-size: 18px; }
-  .xa-logo svg { width: 25px; height: 25px; flex-basis: 25px; }
+  .xa-logo .xa-logo-mark { width: 25px; height: 25px; flex-basis: 25px; }
   .xa-theme-toggle { width: 36px; min-width: 36px; height: 36px; }
   .xa-connect { width: 36px; min-width: 36px; max-width: 36px; min-height: 36px; }
   .xa-mobile-trigger { width: 36px; min-width: 36px; height: 36px; }

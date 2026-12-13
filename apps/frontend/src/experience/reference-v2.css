@@ -33,7 +33,7 @@
   }
   .xa-ref-v2 .xa-rail-brand { padding: 0 12px 32px; }
   .xa-ref-v2 .xa-rail-brand .xa-logo { color: #fff; }
-  .xa-ref-v2 .xa-rail-brand .xa-logo > svg { color: #9b50ff; }
+  .xa-ref-v2 .xa-rail-brand .xa-logo > .xa-logo-mark { color: #9b50ff; }
   .xa-ref-v2 .xa-rail-brand .xa-logo > span { font-size: 25px; }
   .xa-ref-v2 .xa-rail-navigation,
   .xa-ref-v2 .xa-rail-utility { display: flex; flex-direction: column; gap: 7px; }

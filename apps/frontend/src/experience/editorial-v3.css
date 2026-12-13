@@ -2,7 +2,7 @@
 /* Editorial V3: genuine page composition, scoped presentation, no commerce gates. */
 .xa-brand-v3 { --xa-v3-ink:#f7f1fb; --xa-v3-muted:#c6b9d1; --xa-v3-night:#100b18; --xa-v3-panel:#1d1428; --xa-v3-light:#dfbaff; --xa-v3-line:#675174; --xa-v3-serif:Georgia,'Times New Roman',serif; }
 .xa-brand-v3 .xa-logo > span {font-family:var(--xa-v3-serif);font-weight:400;letter-spacing:-.055em;font-size:clamp(23px,2.4vw,36px)}
-.xa-brand-v3 .xa-logo > svg {width:27px;height:27px;flex:none}
+.xa-brand-v3 .xa-logo > .xa-logo-mark {width:27px;height:27px;flex:none}
 .xa-brand-v3 .xa-logo-dot {font-family:system-ui,sans-serif;font-size:.42em}
 .xa-brand-v3 .xa-logo:focus-visible,.xa-brand-v3 .xa-v3-world:focus-visible {outline:3px solid #af79ed;outline-offset:4px}
 .xa-brand-v3 .xa-header .xa-connect {border-radius:999px}
@@ -146,7 +146,7 @@ html[data-theme] .xa-brand-v3 .xa-editorial-v3 .xa-home-editorial-art {grid-area
 .xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card::before {content:"";position:absolute;z-index:-1;inset:0 0 0 38%;background:repeating-linear-gradient(90deg,transparent 0 39px,#cba9ff22 40px),repeating-linear-gradient(0deg,transparent 0 39px,#cba9ff22 40px);transform:perspective(360px) rotateY(-12deg);opacity:.65;pointer-events:none}
 .xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card:focus-visible {outline:3px solid #dfbaff;outline-offset:4px}
 .xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card:hover {border-color:#e0bbff}
-.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-badge {font-size:12px;letter-spacing:.16em;font-weight:600;color:#e3c9ff}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-badge {display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.16em;font-weight:600;color:#e3c9ff}
 .xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card h2 {margin:0;font:400 clamp(36px,6vw,76px)/1.04 var(--xa-v3-serif);letter-spacing:-.045em;color:#faf4ff}
 .xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card p {margin:0;max-width:48ch;font-size:clamp(16px,1.5vw,20px);line-height:1.55;color:#e9def5}
 .xa-brand-v3 .xa-editorial-v3 .xa-home-feature-cta {display:inline-flex;align-items:center;gap:14px;min-height:48px;padding:10px 20px;margin-top:8px;border-radius:999px;background:#dfbaff;color:#21112e;font-weight:600}

@@ -33,7 +33,7 @@ test('xArtists has one free alpha entry before the four worlds',()=>{
  assert.equal((home.match(/href="\/game\/"/g)||[]).length,1)
  const banner=home.slice(feature,home.indexOf('className="xa-first-journeys"'))
  assert.match(banner,/href="\/game\/" className="xa-home-feature-card"/)
- for(const marker of ['05 · PLAY · ALPHA','sans wallet ni paiement','no wallet or payment required','Entrer dans la ville','Enter the city'])assert.ok(banner.includes(marker),marker)
+ for(const marker of ['ART HUNTER · ALPHA','sans wallet ni paiement','no wallet or payment required','Entrer dans la ville','Enter the city'])assert.ok(banner.includes(marker),marker)
  assert.equal((home.match(/data-world="/g)||[]).length,4)
  assert.doesNotMatch(banner,/sendTransaction|signTransaction|connectWallet|checkout/i)
  const css=read('experience/editorial-v3.css')
