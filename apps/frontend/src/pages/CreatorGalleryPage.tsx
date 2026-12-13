@@ -352,7 +352,10 @@ export default function CreatorGalleryPage(){
             setNotice('Brouillon local effacé.')
           }}>Effacer le brouillon</button>
         </div>
-        {!inGame&&<Link to="/explore/museum" className="xa-button secondary">Musée public</Link>}
+        {!inGame&&<div className="flex flex-wrap gap-2">
+          <Link to="/explore/museum" className="xa-button secondary">Musée public</Link>
+          <Link to="/create/world-rights" className="xa-button secondary">Droits des œuvres</Link>
+        </div>}
       </details>
     </>}
   </section>
