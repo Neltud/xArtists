@@ -57,7 +57,7 @@ export function journeyStatus(journey,progress){
 }
 
 export function freshProgress(){return {visited:[],solved:[],inspected:[]}}
-export function readProgress(raw,ids){try{const p=JSON.parse(raw);return {visited:[...new Set((Array.isArray(p?.visited)?p.visited:[]).filter(id=>ids.includes(id)))],solved:[...new Set((Array.isArray(p?.solved)?p.solved:[]).filter(id=>Object.hasOwn(quests,id)&&ids.includes(id)))],inspected:[...new Set((Array.isArray(p?.inspected)?p.inspected:[]).filter(key=>typeof key==='string'&&/^[a-z0-9-]+(?::(?:wing|upper))?:[0-2]$/.test(key)&&ids.includes(key.split(':')[0])&&(Array.isArray(p?.visited)&&p.visited.includes(key.split(':')[0]))))]}}catch{return freshProgress()}}
+export function readProgress(raw,ids){try{const p=JSON.parse(raw);return {visited:[...new Set((Array.isArray(p?.visited)?p.visited:[]).filter(id=>ids.includes(id)))],solved:[...new Set((Array.isArray(p?.solved)?p.solved:[]).filter(id=>Object.hasOwn(quests,id)&&ids.includes(id)))],inspected:[...new Set((Array.isArray(p?.inspected)?p.inspected:[]).filter(key=>typeof key==='string'&&/^(?:[a-z0-9-]+(?::(?:wing|upper))?|museum:(?:modern|cabinet)):[0-2]$/.test(key)&&ids.includes(key.split(':')[0])&&(Array.isArray(p?.visited)&&p.visited.includes(key.split(':')[0]))))]}}catch{return freshProgress()}}
 export function visit(progress,id,ids){if(ids.includes(id)&&!progress.visited.includes(id))progress.visited.push(id);return progress}
 export function answer(progress,id,index){if(!Object.hasOwn(quests,id)||!progress.visited.includes(id)||quests[id].correct!==index)return false;if(!progress.solved.includes(id))progress.solved.push(id);return true}
 export function xp(progress){return progress.visited.length*10+progress.solved.length*100+(progress.inspected?.length||0)*5}

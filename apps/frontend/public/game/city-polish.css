@@ -188,3 +188,12 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
  #galleryWorkshop{grid-column:1;justify-self:start}
  #city-play>.bar #enter{grid-column:2;justify-self:end}
 }
+
+#museumPlan{border-block:1px solid #55436d;margin:8px 0 12px;padding:4px 0;color:#eadac5}
+#museumPlan p{margin:4px 0}
+#museumDoorList{list-style:none;padding:0;margin:6px 0;font-size:12px;line-height:1.8}
+#museumPosition{font-weight:700;color:#fff4df}
+#city-directory.museum-directory:not([hidden]){display:flex;flex-direction:column}
+#city-directory.museum-directory>*{order:2;flex-shrink:0}
+#city-directory.museum-directory>.drawer-head{order:0}
+#city-directory.museum-directory>#cityMapSection{order:1;padding-top:8px}
