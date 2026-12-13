@@ -18,7 +18,7 @@ Lecture seule. Aucun drapeau de commerce, de mint ou de trading n'est levé par 
 ## Veille
 
 - **MultiversX** : `GET https://api.multiversx.com/stats` HTTP 200, 3 shards, epoch **2318**, `roundsPassed` 77773, `roundsPerEpoch` 144000, `refreshRate` 600. Ce taux est le cache de stats, pas un temps de bloc. Supernova reste en blocs de 600 ms depuis le 10 septembre 2026. PulsAPI : opérationnel au 8 décembre 23:58 UTC, 9/9 composants, pas d'incident ouvert. Migration post-quantique : prototypes, premiers tests annoncés en décembre, étapes prévues au T1 2027, **aucune date d'activation**, aucun signer modifié ici.
-- **Coinbase** : ticker public Advanced Trade HTTP 200 sans clé pour `BTC-USD` et `EGLD-USD`. Dernier print `EGLD-USD` observé à cette sonde : `1.8339` USD à `2026-12-09T05:19:53Z`. Il a plus de 15 secondes : le normaliseur doit le **rejeter** comme périmé. Ce n'est pas un fill et pas un transfert MultiversX. Onramp et Guest Checkout ne sont pas branchés. Headless Onramp existe côté Coinbase depuis juin 2026 ; ce n'est pas une autorisation de l'activer.
+- **Coinbase** : le ticker public Advanced Trade répondait sans clé. Le dernier échange EGLD-USD était trop ancien pour la fenêtre de 15 s. Aucun prix reproduit ici ; ce n’est ni un fill ni un transfert MultiversX. Onramp et Guest Checkout ne sont pas branchés.
 - **PR ouverte non fusionnée** : [#725](https://github.com/Neltud/xArtists/pull/725) reste un brouillon (préparation xOrus, pas un GO). [#711](https://github.com/Neltud/xArtists/pull/711) release 0.142.0 non fusionnée.
 
 ## Code de cette tranche

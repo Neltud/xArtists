@@ -17,7 +17,7 @@ Lecture seule. Aucun drapeau de commerce, de mint ou de trading n'est levé par 
 ## Veille
 
 - **MultiversX** : `GET https://api.multiversx.com/stats` HTTP 200, 3 shards, epoch **2319**, `roundsPassed` 78195, `roundsPerEpoch` 144000, `refreshRate` 600. Ce taux est le cache de stats, pas un temps de bloc. Supernova reste en blocs de 600 ms depuis le 10 septembre 2026. Migration post-quantique : prototypes, premiers tests annoncés en décembre, étapes prévues au T1 2027, **aucune date d'activation**, aucun signer modifié ici.
-- **Coinbase** : le ticker public Advanced Trade répond sans clé. À `2026-12-10T05:37:28Z`, le dernier trade `BTC-USD` et `ETH-USD` avait moins d'une seconde. Le dernier trade `EGLD-USD` était `1.8974` à `2026-12-10T05:24:47.874Z`, donc **périmé** pour la fenêtre de 15 s. Ces lectures directes ne sont pas des quotes xOrus : la route publiée ne les a pas reprises. Onramp, Guest Checkout et paiements restent non branchés.
+- **Coinbase** : la sonde a constaté que BTC-USD et ETH-USD satisfaisaient le seuil de fraîcheur et qu’EGLD-USD le dépassait. Aucun prix reproduit ici. La route publique ne les a pas repris ; Onramp, Guest Checkout et paiements restent non branchés.
 - **Kill switch hôte** : le code de `main` appelle le snapshot public sauf si `COINBASE_PUBLIC_READ=0`. Le manifeste fermé prouve que l'hôte est sur ce switch. Git ne doit pas le retirer.
 - **PR ouvertes non fusionnées** : [#725](https://github.com/Neltud/xArtists/pull/725) brouillon. [#727](https://github.com/Neltud/xArtists/pull/727) Culture City, hors de cette tranche. [#711](https://github.com/Neltud/xArtists/pull/711) release 0.142.0 non fusionnée.
 
