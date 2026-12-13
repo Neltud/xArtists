@@ -24,6 +24,8 @@ export default function CreatorGalleryPage(){
     ?newGalleryDraft():loadGalleryDraft(window.localStorage))
   const [form,setForm]=useState<Entry>(initial)
   const [notice,setNotice]=useState('')
+  const [view,setView]=useState<'edit'|'visit'>('edit')
+  const inGame=typeof window!=='undefined'&&window.self!==window.top
   const [selectedImage,setSelectedImage]=useState<{file:File;sourceSha256:string;localFileName:string}|null>(null)
   const [checkingImage,setCheckingImage]=useState(false)
   const [importingDraft,setImportingDraft]=useState(false)
@@ -90,7 +92,7 @@ export default function CreatorGalleryPage(){
       if(revision!==selectionRevision.current)return
       setSelectedImage({file,...info})
       setForm(value=>({...value,image:''}))
-      setNotice('Format et SHA-256 contrôlés sur cet appareil. Aucun upload, NFT ou certificat.')
+      setNotice('Image prête à accrocher.')
     }catch{
       if(revision===selectionRevision.current)
         setNotice('Photo refusée : JPG/PNG/WebP réels, 16 Mio maximum. Aucun fichier transmis.')
@@ -116,17 +118,18 @@ export default function CreatorGalleryPage(){
   const add=()=>{
     if(checkingImage)return
     if(!form.title.trim()){setNotice('Indique un titre.');return}
+    if(!selectedImage&&!form.image.trim()){setNotice('Choisis une image.');return}
     const next=addArtworkToDraft(draft,{...form,
       ...(selectedImage?{image:'',sourceSha256:selectedImage.sourceSha256,
         localFileName:selectedImage.localFileName}:{}),
       priceEgld:form.priceEgld===''?null:Number(form.priceEgld)})
-    if(!next){setNotice('Œuvre invalide ou 16 emplacements atteints.');return}
+    if(!next||(!selectedImage&&!next.works[next.works.length-1]?.image)){setNotice('Image HTTPS invalide ou 16 emplacements atteints.');return}
     const created=next.works[next.works.length-1]
     update(next)
     if(selectedImage){
       try{
         putPreview(created.id,selectedImage.file)
-        setNotice('Œuvre ajoutée avec aperçu privé. Fichier non sauvegardé ni publié.')
+        setNotice('Œuvre accrochée. Tu peux visiter la salle ou ajouter une autre image.')
       }catch{
         setNotice('Œuvre ajoutée ; aperçu indisponible sur cet appareil.')
       }
@@ -189,7 +192,7 @@ export default function CreatorGalleryPage(){
       a.href=url;a.download=shareableGalleryFileName(current?.name||'')
       document.body.appendChild(a);a.click();a.remove()
       setTimeout(()=>URL.revokeObjectURL(url),1000)
-      setNotice('Exposition HTML téléchargée avec les images. Ouvrez le fichier pour la visiter ; partagez ce fichier ou hébergez-le sur le site de votre choix.')
+      setNotice('Exposition téléchargée. Le fichier s’ouvre même sans Internet.')
     }catch(error){
       const code=error instanceof Error?error.message:''
       setNotice(code==='gallery_export_too_large'
@@ -200,106 +203,63 @@ export default function CreatorGalleryPage(){
     }finally{setExportingPage(false)}
   }
   const field=(key:keyof Entry,value:string)=>setForm(v=>({...v,[key]:value}))
-  return <main className="mx-auto max-w-6xl px-3 pb-20 pt-6 space-y-6"
-    data-testid="creator-gallery">
-    <header className="space-y-3">
-      <p className="text-xs uppercase tracking-widest text-amber-500">xArtists · Expositions</p>
-      <h1 className="text-3xl font-semibold">Créer ma galerie 3D</h1>
-      <p className="max-w-3xl text-sm">
-        Artistes, galeries et vendeurs : composez une salle immersive, accrochez
-        vos œuvres et préparez vos fiches de vente. Visite WebGL ou mode mobile compatible.
+  return <section className="mx-auto max-w-4xl px-4 pb-20 pt-5 space-y-4"
+    data-testid="creator-gallery" aria-labelledby="gallery-title">
+    <header className="space-y-2">
+      <h1 id="gallery-title" className="text-2xl font-semibold">Mon exposition</h1>
+      <p className="text-sm" data-testid="gallery-readiness">
+        Brouillon sur cet appareil. Rien n’est publié ni mis en vente.
       </p>
-      <p className="rounded-xl border border-amber-500/50 px-4 py-3 text-sm"
-        data-testid="gallery-readiness">
-        Brouillon local — non publié, sans vente active. Prix indicatifs ;
-        aucun paiement, NFT, droit ni propriété certifiés.
-      </p>
+      {!inGame&&<a href="/game/?place=gallery-builder" className="xa-button secondary">Ouvrir dans ART HUNTER</a>}
     </header>
-    <div className="grid gap-6 lg:grid-cols-[minmax(320px,2fr)_minmax(270px,1fr)]">
-      <section className="min-w-0 space-y-4" aria-label="Salle immersive 3D">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold">{draft.name||'Mon exposition'}</h2>
-          <span>{frames.length} / {MAX_ART} œuvres</span>
-        </div>
-        <MuseumHall blueprint={blueprint} frames={frames} room="white" allowBuy={false}
-          emptyLabel="Ajoutez une première œuvre pour aménager la salle."
-          roomTitle={draft.name||'Exposition en préparation'}/>
-        <div className="grid gap-2 sm:grid-cols-2" data-testid="gallery-work-grid">
-          {draft.works.map(w=><article key={w.id} className="rounded-xl border p-3 space-y-2">
-            <p className="font-semibold">{w.title}</p>
-            <p className="text-sm">{w.artist||'Artiste non renseigné'} · {w.kind}</p>
-            <p className="text-sm">{w.priceEgld===null?'Prix non indiqué':String(w.priceEgld)+' EGLD indicatifs'}</p>
-            <p className="text-xs">Propriété, droits et listing : non vérifiés.</p>
-            {w.sourceSha256&&<div className="space-y-2 rounded-lg border border-[color:var(--xa-border)] p-2">
-              <p className="text-xs break-words">Source locale : {w.localFileName||'image'} ·
-                {previews[w.id]?' aperçu temporaire actif':' fichier à réassocier après rechargement'}</p>
-              <p className="font-mono break-all text-[11px]" title="Empreinte fournie localement ; ne prouve pas les droits">
-                SHA-256 : {w.sourceSha256}
-              </p>
-              {!previews[w.id]&&<label className="block text-xs">
-                Réassocier le même fichier (sans upload)
-                <input className="block w-full min-h-[44px] text-xs" type="file"
-                  accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-                  onChange={e=>{void restorePreview(w.id,e.target.files?.[0]||null)}}/>
-              </label>}
-            </div>}
-            <button type="button" className="xa-button secondary"
-              onClick={()=>{forgetPreview(w.id);update({...draft,works:draft.works.filter(x=>x.id!==w.id)})}}>
-              Retirer du brouillon
-            </button>
-          </article>)}
-        </div>
-        <div className="flex gap-3 flex-wrap">
-          <Link to="/explore/museum" className="xa-button secondary">Visiter le musée public</Link>
-          <Link to="/explore/market" className="xa-button secondary">Consulter la marketplace</Link>
-        </div>
-      </section>
-      <section className="space-y-4" aria-label="Éditeur de galerie">
-        <div className="rounded-xl border p-4 space-y-3">
-          <h2 className="text-lg font-semibold">1. Mon exposition</h2>
-          <label className="block text-sm space-y-1">Profil
-            <select className={inputClass} value={draft.role}
-              onChange={e=>update({...draft,role:e.target.value})}>
-              {roles.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
-            </select>
-          </label>
-          <label className="block text-sm space-y-1">Titre
-            <input className={inputClass} maxLength={110} value={draft.name}
-              onChange={e=>update({...draft,name:e.target.value})}/>
-          </label>
-          <label className="block text-sm space-y-1">Texte de présentation
-            <textarea className={inputClass} maxLength={800} rows={3}
-              value={draft.description}
-              onChange={e=>update({...draft,description:e.target.value})}/>
-          </label>
-        </div>
-        <div className="rounded-xl border p-4 space-y-3">
-          <h2 className="text-lg font-semibold">2. Accrocher une œuvre</h2>
-          <label className="block text-sm space-y-1">Titre *
-            <input className={inputClass} maxLength={100} value={form.title}
-              onChange={e=>field('title',e.target.value)}/>
-          </label>
+
+    <div role="group" aria-label="Vue de l’exposition" className="flex flex-wrap gap-2">
+      <button type="button" className={'xa-button '+(view==='edit'?'primary':'secondary')}
+        aria-pressed={view==='edit'} onClick={()=>setView('edit')}>Atelier</button>
+      <button type="button" className={'xa-button '+(view==='visit'?'primary':'secondary')}
+        disabled={!frames.length} aria-pressed={view==='visit'}
+        onClick={()=>setView('visit')}>Visiter en 3D</button>
+    </div>
+
+    <p role="status" aria-live="polite" className="text-sm">{notice}</p>
+
+    {view==='visit'&&frames.length>0?<section aria-label="Salle immersive 3D">
+      <MuseumHall blueprint={blueprint} frames={frames} room="white" allowBuy={false}
+        emptyLabel="Ajoutez une première œuvre pour aménager la salle."
+        roomTitle={draft.name||'Mon exposition'}/>
+    </section>:<>
+      <form className="rounded-xl border border-[color:var(--xa-border)] p-4 space-y-3"
+        onSubmit={event=>{event.preventDefault();add()}}>
+        <h2 className="text-lg font-semibold">Ajouter une œuvre</h2>
+        <label className="block text-sm space-y-1">Image (JPG, PNG, WebP)
+          <input ref={fileInputRef} className={inputClass+' min-h-[44px]'} type="file"
+            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            onChange={e=>{void chooseLocalImage(e.target.files?.[0]||null)}}/>
+        </label>
+        <label className="block text-sm space-y-1">Titre de l’œuvre
+          <input required className={inputClass} maxLength={100} value={form.title}
+            onChange={e=>field('title',e.target.value)}/>
+        </label>
+        <button type="submit" className="xa-button primary"
+          disabled={checkingImage||draft.works.length>=MAX_ART||!form.title.trim()||(!selectedImage&&!form.image.trim())}>
+          {checkingImage?'Vérification…':'Accrocher l’œuvre'}
+        </button>
+        <details className="space-y-2">
+          <summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold">Détails de l’œuvre</summary>
           <label className="block text-sm space-y-1">Artiste
             <input className={inputClass} maxLength={100} value={form.artist}
               onChange={e=>field('artist',e.target.value)}/>
           </label>
+          <label className="block text-sm space-y-1">Cartel
+            <textarea className={inputClass} maxLength={500} rows={2}
+              value={form.description} onChange={e=>field('description',e.target.value)}/>
+          </label>
           <label className="block text-sm space-y-1">Support
-            <select className={inputClass} value={form.kind}
-              onChange={e=>field('kind',e.target.value)}>
+            <select className={inputClass} value={form.kind} onChange={e=>field('kind',e.target.value)}>
               {kinds.map(k=><option key={k.id} value={k.id}>{k.label}</option>)}
             </select>
           </label>
-          <label className="block text-sm space-y-1">Photo depuis mon appareil (JPG, PNG, WebP)
-            <input ref={fileInputRef} className={inputClass} type="file"
-              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-              onChange={e=>{void chooseLocalImage(e.target.files?.[0]||null)}}/>
-          </label>
-          <p className="text-xs text-[color:var(--xa-text-secondary)]">
-            {checkingImage?'Contrôle des octets en cours…':
-              selectedImage?'Image prête : '+selectedImage.localFileName+' (aucun upload)':
-              'Aperçu privé seulement. Le fichier reste sur votre appareil et ne persiste pas après rechargement.'}
-          </p>
-          <label className="block text-sm space-y-1">Ou image HTTPS déjà autorisée
+          <label className="block text-sm space-y-1">Image HTTPS autorisée
             <input className={inputClass} type="url" value={form.image}
               onChange={e=>{
                 ++selectionRevision.current
@@ -309,82 +269,94 @@ export default function CreatorGalleryPage(){
                 field('image',e.target.value)
               }} placeholder="https://…"/>
           </label>
-          <label className="block text-sm space-y-1">Prix envisagé (EGLD)
+          <label className="block text-sm space-y-1">Prix indicatif (EGLD, sans vente)
             <input className={inputClass} type="number" min="0" step="0.0001"
               value={form.priceEgld} onChange={e=>field('priceEgld',e.target.value)}/>
           </label>
-          <label className="block text-sm space-y-1">Description et technique
-            <textarea className={inputClass} maxLength={500} rows={2}
-              value={form.description} onChange={e=>field('description',e.target.value)}/>
-          </label>
-          <button type="button" className="xa-button primary"
-            disabled={checkingImage||draft.works.length>=MAX_ART} onClick={add}>Accrocher dans la salle</button>
-        </div>
-        <div className="rounded-xl border p-4 space-y-3">
-          <h2 className="text-lg font-semibold">3. Mes NFT</h2>
-          <p className="text-sm">Importer les NFT visibles dans votre wallet, sans mise en vente.</p>
-          <button type="button" className="xa-button secondary"
-            disabled={!connected||account.loading||!account.nfts.length||
-              draft.works.length>=MAX_ART} onClick={importWallet}>
-            {connected?'Importer mes NFT ('+account.nfts.length+')':'Wallet nécessaire pour importer'}
-          </button>
-        </div>
-        <div className="rounded-xl border p-4 space-y-3">
-          <h2 className="text-lg font-semibold">4. Préparer la publication</h2>
-          <section className="rounded-xl border border-[color:var(--xa-border)] bg-[color:var(--xa-panel)] p-3 space-y-3" aria-labelledby="gallery-shareable-title">
-            <h3 id="gallery-shareable-title" className="font-semibold">Une exposition Web à partager</h3>
-            <p className="text-sm">Téléchargez une page HTML autonome avec vos images, titres et cartels.
-              Elle s’ouvre sans compte, sans wallet et sans connexion Internet. Jusqu’à 16 œuvres et 20 Mio d’images au total.
-              Utilisez des images ajoutées depuis votre appareil ; réassociez-les après rechargement.</p>
-            <label className="flex items-start gap-2 text-sm">
-              <input type="checkbox" checked={includeImages} onChange={e=>setIncludeImages(e.target.checked)}/>
-              J’inclus mes images et mes textes dans le fichier à partager. Je dispose des droits de présentation.
-            </label>
-            <button type="button" className="xa-button primary"
-              disabled={exportingPage||!includeImages||!draft.works.length} onClick={()=>void exportPage()}>
-              {exportingPage?'Préparation du fichier…':'Télécharger mon exposition HTML'}
-            </button>
-            <p className="text-xs">Le fichier téléchargé contient les images. Partagez-le seulement avec les personnes voulues.
-              Aucun envoi au serveur ni publication automatique.</p>
-          </section>
-          <p className="text-sm">
-            Le texte et les empreintes du brouillon sont sauvegardés dans ce navigateur,
-            pas les photos locales. Après actualisation, réassociez le même fichier.
-            L’empreinte seule ne prouve ni l’auteur ni la propriété. Une galerie publique
-            avec ventes nécessitera un compte vérifié, les droits sur les œuvres,
-            un listing signé et une livraison vérifiée.
-          </p>
-          <div className="flex gap-2 flex-wrap">
-            <button type="button" className="xa-button secondary" onClick={exportDraft}>
-              Exporter le brouillon
-            </button>
-            <label className="text-sm font-semibold">
-              Importer un brouillon JSON
+        </details>
+      </form>
+
+      {draft.works.length>0&&<section aria-label="Œuvres accrochées" className="space-y-2">
+        <h2 className="text-lg font-semibold">Œuvres accrochées <small>({draft.works.length}/{MAX_ART})</small></h2>
+        {Object.keys(previews).length>0&&<p className="text-sm">Les photos restent ici jusqu’à la fermeture de l’atelier.</p>}
+        <div className="grid gap-2 sm:grid-cols-2" data-testid="gallery-work-grid">
+          {draft.works.map(w=><article key={w.id} className="rounded-xl border border-[color:var(--xa-border)] p-3 space-y-2">
+            {previews[w.id]&&<img src={previews[w.id]} alt={w.title}
+              className="h-24 max-w-full rounded-lg object-contain" width={128} height={96}/>}
+            <h3 className="font-semibold">{w.title}</h3>
+            {w.artist&&<p className="text-sm">{w.artist}</p>}
+            {w.sourceSha256&&!previews[w.id]&&<label className="block text-sm">
+              Réassocier la photo d’origine
               <input className="block min-h-[44px] w-full text-xs" type="file"
-                accept=".json,application/json" disabled={importingDraft}
-                onChange={e=>{const file=e.target.files?.[0]||null;e.currentTarget.value='';void importDraft(file)}}/>
-            </label>
+                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                onChange={e=>{void restorePreview(w.id,e.target.files?.[0]||null)}}/>
+            </label>}
             <button type="button" className="xa-button secondary"
-              onClick={()=>{
-                ++selectionRevision.current
-                setSelectedImage(null)
-                clearPreviews()
-                update(newGalleryDraft())
-                setNotice('Brouillon local réinitialisé et aperçus temporaires libérés.')
-              }}>
-              Effacer
+              aria-label={'Retirer '+w.title}
+              onClick={()=>{forgetPreview(w.id);update({...draft,works:draft.works.filter(x=>x.id!==w.id)})}}>
+              Retirer
             </button>
-          </div>
-          <p className="text-xs text-[color:var(--xa-muted)]">
-            Le JSON contient titres, descriptions, URLs d’images, prix envisagés et empreintes déclarées.
-            Ne le partagez pas s’il contient des informations privées. Les fichiers image ne sont jamais inclus.
-          </p>
-          <p role="status" aria-live="polite" className="text-sm">{notice}</p>
-          <p className="font-semibold text-sm">
-            Publication, achat et vente : indisponibles dans cet éditeur.
-          </p>
+          </article>)}
         </div>
-      </section>
-    </div>
-  </main>
+      </section>}
+
+      {draft.works.length>0&&<details className="rounded-xl border border-[color:var(--xa-border)] p-4 space-y-2">
+        <summary className="min-h-[44px] cursor-pointer font-semibold">Partager hors ligne</summary>
+        <p className="text-sm">Télécharge une page avec tes photos locales. Rien n’est envoyé.</p>
+        <label className="flex min-h-[44px] items-center gap-2 text-sm">
+          <input type="checkbox" checked={includeImages} onChange={e=>setIncludeImages(e.target.checked)}/>
+          J’ai les droits et j’inclus mes images.
+        </label>
+        <button type="button" className="xa-button primary"
+          disabled={exportingPage||!includeImages||!draft.works.every(w=>previews[w.id])} onClick={()=>void exportPage()}>
+          {exportingPage?'Préparation…':'Télécharger mon exposition HTML'}
+        </button>
+        {!draft.works.every(w=>previews[w.id])&&<p className="text-sm">Ajoute ou réassocie chaque photo sur cet appareil pour exporter.</p>}
+      </details>}
+
+      <details className="rounded-xl border border-[color:var(--xa-border)] p-4 space-y-3">
+        <summary className="min-h-[44px] cursor-pointer font-semibold">Options de l’exposition</summary>
+        <label className="block text-sm space-y-1">Nom de l’exposition
+          <input className={inputClass} maxLength={110} value={draft.name}
+            onChange={e=>update({...draft,name:e.target.value})}/>
+        </label>
+        <label className="block text-sm space-y-1">Texte de présentation
+          <textarea className={inputClass} maxLength={800} rows={2} value={draft.description}
+            onChange={e=>update({...draft,description:e.target.value})}/>
+        </label>
+        <label className="block text-sm space-y-1">Profil
+          <select className={inputClass} value={draft.role} onChange={e=>update({...draft,role:e.target.value})}>
+            {roles.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
+          </select>
+        </label>
+        <p className="text-xs">Les images locales sont temporaires. Garde le HTML avant de fermer l’atelier.</p>
+        <button type="button" className="xa-button secondary"
+          disabled={!connected||account.loading||!account.nfts.length||draft.works.length>=MAX_ART} onClick={importWallet}>
+          {connected?'Importer mes NFT ('+account.nfts.length+')':'Importer mes NFT (portefeuille requis)'}
+        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="xa-button secondary" onClick={exportDraft}>Exporter le brouillon JSON</button>
+          <label className="text-sm font-semibold">Importer un brouillon JSON
+            <input className="block min-h-[44px] w-full text-xs" type="file" accept=".json,application/json"
+              disabled={importingDraft}
+              onChange={e=>{const file=e.target.files?.[0]||null;e.currentTarget.value='';void importDraft(file)}}/>
+          </label>
+          <button type="button" className="xa-button secondary" onClick={()=>{
+            ++selectionRevision.current
+            setCheckingImage(false)
+            setSelectedImage(null)
+            if(fileInputRef.current)fileInputRef.current.value=''
+            setForm(initial)
+            clearPreviews()
+            update(newGalleryDraft())
+            setNotice('Brouillon local effacé.')
+          }}>Effacer le brouillon</button>
+        </div>
+        {!inGame&&<div className="flex flex-wrap gap-2">
+          <Link to="/explore/museum" className="xa-button secondary">Musée public</Link>
+          <Link to="/create/world-rights" className="xa-button secondary">Droits des œuvres</Link>
+        </div>}
+      </details>
+    </>}
+  </section>
 }

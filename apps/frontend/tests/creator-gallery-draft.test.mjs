@@ -175,12 +175,27 @@ test('page is a Three.js museum gallery creator, no mint, checkout or live-selli
  assert.match(page,/restorePreview/)
  assert.match(page,/forgetPreview/)
  assert.match(page,/type="file"/)
- assert.match(page,/Aucun upload|aucun upload/)
+ assert.match(page,/Rien n’est envoyé/)
  assert.match(page,/sourceSha256/)
  assert.match(page,/allowBuy=\{false\}/)
  assert.match(page,/createObjectURL/)
- assert.match(page,/publish_status|Publication, achat et vente/)
+ assert.match(page,/Rien n’est publié ni mis en vente/)
  assert.match(routes,/module\('gallery-builder','\/create\/gallery'/)
  assert.match(museum,/to="\/create\/gallery"/)
  assert.doesNotMatch(page,/sendTransactions|createCheckout|buyPack|rentPayLive|mintJob|signAndSend|broadcastTransaction/)
+})
+
+
+test('gallery spaces share one workshop and unrelated districts do not gain it',async()=>{
+ const {buildings}=await import('../public/game/city-map.mjs')
+ const {galleryWorkshopTarget}=await import('../public/game/module-host.mjs')
+ for (const id of ['gallery-builder','makers-house','collective-gallery','museum']){
+   assert.deepEqual(galleryWorkshopTarget(buildings,id),{
+     id:'gallery-builder', title:'Atelier d’exposition', compact:true,
+     classic:'/create/gallery/?view=page', immersive:'/create/gallery/?view=immersive',
+   })
+ }
+ for (const id of ['market','world-rights','','//other.example'])assert.equal(galleryWorkshopTarget(buildings,id),null)
+ const game=readFileSync(new URL('../public/game/index.html',import.meta.url),'utf8')
+ assert.match(game,/<\/div><div class="bar">[^]*id="galleryWorkshop"[^]*<div class="controls play-dock">/)
 })
