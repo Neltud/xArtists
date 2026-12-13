@@ -24,3 +24,25 @@ Candidate: Eurostat care responsibilities, 2026-12-11, https://ec.europa.eu/euro
 5. Review and reconcile technical social preflight #706 (not merged at audit). Once public edition and image verified, confirm authorized Instagram/Facebook identities, check scheduled and published duplicates by date/link/media, then schedule bilingual post only once and retain IDs. No YouTube without authorized original video. No mint, payments, spend or blockchain actions.
 
 No change to the validator, archive, runtime, or social accounts in this technical catalogue PR.
+
+
+## Independent editorial review record (required, not yet completed)
+For each edition retain an approval record from a human editor independent of the draft author: editor identity, review date/time (actual UTC), exact source URLs and item-specific rights evidence, source primary IDs and independent origin groups, timestamp evidence, checked facts and contradictions, bilingual text revision/digest, original art provenance and approved JPEG SHA-256, approval or rejection with reasons. A code review or automated test cannot substitute for this record. Keep credentials and personal information out of public Git history. Do not mark approved until the reviewer has actually signed off.
+
+### Policy recheck — 2026-12-13
+All five policy pages above were retrieved and read. Eurostat expressly excludes third-party material, including stock imagery, and requires attribution, indication of changes and a translation disclaimer where applicable. Statistics Canada requires its prescribed attribution for adaptations; ONS has OGL exemptions; Statbel covers its own data and requires attribution plus licence link and changes; World Bank requires dataset-specific metadata and additional terms. These are policy-level confirmations only.
+
+### Historical recovery: additional leads, not admitted
+- ONS published release calendar indexed GDP October 2026 at 07:00 UK time on 11 December (07:00 UTC): https://www.ons.gov.uk/releasecalendar?highlight=true&limit=50&page=1&release-type=type-published&sort=date-newest ; candidate bulletin https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/gdpmonthlyestimateuk/october2026 . Direct bulletin and calendar readback could not be completed; do not mark as fully verified.
+- Statistics Canada national balance sheet and honey releases indexed for 11 December; individual HTML links could not be retrieved. No admission.
+- None of these leads substantiates the original surveillance theme. They do not fix the historical timestamp constraint.
+- Public archive and game terminal probes could not be retrieved on 13 December; no assertion of deployment or downtime.
+
+## Acceptance checks before distribution
+- [ ] Independent editor approval of exact edition and media digest.
+- [ ] Date uniqueness rechecked on latest main and pending PRs.
+- [ ] Actual UTC publication time and source window pass current validator.
+- [ ] Public archive and game terminal readback, not merely a successful local build.
+- [ ] Public JPEG MIME, SHA-256 and exact edition match.
+- [ ] Authorized Instagram and Facebook identities checked; planner/history duplicates reconciled.
+- [ ] Provider IDs and actual publication state recorded; never blindly retry.
