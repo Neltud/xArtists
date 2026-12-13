@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { admitPrint, comparePrints } from '../src/liquidityPaper.mjs'
 
-const NOW = Date.parse('2026-12-13T05:34:00.000Z')
+// All timestamps and prices below are synthetic test data.
+const NOW = Date.parse('2026-01-01T00:00:15.000Z')
 
 function locks(out) {
   assert.equal(out.executable, false)
@@ -18,9 +19,9 @@ function locks(out) {
 test('a fresh string price is admitted and a stale print is not a quote', () => {
   const fresh = admitPrint({
     venue: 'coinbase_public',
-    product: 'BTC-USD',
-    price: '48459.73',
-    observed_at: '2026-12-13T05:33:50.000Z',
+    product: 'TEST-USD',
+    price: '100.00',
+    observed_at: '2026-01-01T00:00:05.000Z',
   }, NOW)
   assert.equal(fresh.ok, true)
   assert.equal(fresh.observation.quote, null)
@@ -30,8 +31,8 @@ test('a fresh string price is admitted and a stale print is not a quote', () => 
   const stale = admitPrint({
     venue: 'coinbase_public',
     product: 'EGLD-USD',
-    price: '1.912',
-    observed_at: '2026-12-13T03:32:55.488Z',
+    price: '100.00',
+    observed_at: '2025-12-31T23:59:59.999Z',
   }, NOW)
   assert.equal(stale.ok, false)
   assert.equal(stale.reason, 'stale')
@@ -42,19 +43,19 @@ test('a fresh string price is admitted and a stale print is not a quote', () => 
 test('numbers, unknown venues and EGLD product mismatch cannot become an order', () => {
   assert.equal(admitPrint({
     venue: 'coinbase_public',
-    product: 'BTC-USD',
+    product: 'TEST-USD',
     price: 100,
-    observed_at: '2026-12-13T05:33:59.000Z',
+    observed_at: '2026-01-01T00:00:05.000Z',
   }, NOW).reason, 'price_not_string')
   assert.equal(admitPrint({
     venue: 'binance_guess',
-    product: 'BTC-USD',
-    price: '1',
-    observed_at: '2026-12-13T05:33:59.000Z',
+    product: 'TEST-USD',
+    price: '100.00',
+    observed_at: '2026-01-01T00:00:05.000Z',
   }, NOW).reason, 'venue_not_admitted')
   const mismatch = comparePrints(
-    { venue: 'coinbase_public', product: 'EGLD-USD', price: '1.90', observed_at: '2026-12-13T05:33:59.000Z' },
-    { venue: 'xexchange_public', product: 'EGLD', price: '1.90', observed_at: '2026-12-13T05:33:59.000Z' },
+    { venue: 'coinbase_public', product: 'EGLD-USD', price: '100.00', observed_at: '2026-01-01T00:00:05.000Z' },
+    { venue: 'xexchange_public', product: 'EGLD', price: '100.00', observed_at: '2026-01-01T00:00:05.000Z' },
     NOW,
   )
   assert.equal(mismatch.reason, 'product_mismatch')
@@ -62,10 +63,10 @@ test('numbers, unknown venues and EGLD product mismatch cannot become an order',
   locks(mismatch)
 })
 
-test('equal fresh prints report zero spread and still refuse a rebalance', () => {
+test('synthetic 100/101 yields 100 bps and never authorizes a rebalance', () => {
   const out = comparePrints(
-    { venue: 'coinbase_public', product: 'ETH-USD', price: '1486.71', observed_at: '2026-12-13T05:33:59.000Z' },
-    { venue: 'xexchange_public', product: 'ETH-USD', price: '1501.5771', observed_at: '2026-12-13T05:33:59.000Z' },
+    { venue: 'coinbase_public', product: 'TEST-USD', price: '100.00', observed_at: '2026-01-01T00:00:05.000Z' },
+    { venue: 'xexchange_public', product: 'TEST-USD', price: '101.00', observed_at: '2026-01-01T00:00:05.000Z' },
     NOW,
   )
   assert.equal(out.ok, true)
