@@ -151,7 +151,7 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 #serviceDialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
 @media(max-width:700px){
  .hud #clock{display:none}.hud #qualityStatus,.hud #renderStatus{font-size:10px}
- .hud .city-hud-brand{display:none}
+ .hud .city-hud-brand>span{display:none}
  #city-play>.hud{padding:3px 5px;gap:4px 6px}
  #city-play>.controls.play-dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
  .play-dock>.play-primary{grid-column:1/-1}
@@ -171,3 +171,20 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 
 #serviceClassic[hidden],#galleryWorkshop[hidden]{display:none}
 #galleryWorkshop{white-space:nowrap;min-height:44px}
+
+
+/* Shared X Dimension palette; the controls stay outside the artwork. */
+#city-play>.hud{background:#100b19;border-bottom:1px solid #342747}
+.city-hud-brand{color:#f3eaff;letter-spacing:.11em}
+.city-hud-brand img{width:30px;height:21px}
+#city-play>.bar{background:#191225;border-top:1px solid #3c2b52}
+#city-play>.controls.play-dock{background:#100b19}
+#galleryWorkshop{border-color:#9c77cc;background:#362449;color:#fff4ff}
+#galleryWorkshop:hover{background:#4b3264}
+@media(max-width:700px){.hud .city-hud-brand img{width:23px;height:16px}}
+@media(max-width:600px) and (orientation:portrait){
+ #city-play>.bar{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;padding:4px 8px}
+ #city-play>.bar #near{grid-column:1/-1;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+ #galleryWorkshop{grid-column:1;justify-self:start}
+ #city-play>.bar #enter{grid-column:2;justify-self:end}
+}

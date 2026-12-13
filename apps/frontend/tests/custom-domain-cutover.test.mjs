@@ -21,7 +21,7 @@ test('custom domain build serves the app from root without old /xArtists/ base p
   assert.match(main, /basename=\{import\.meta\.env\.BASE_URL\}/)
   assert.match(html, /href="\/manifest\.webmanifest"/)
   assert.match(html, /href="\/brands\/xartists-dimension\.svg"/)
-  assert.match(html, /href="\/icons\/apple-touch-icon\.png"/)
+  assert.match(html, /href="\/icons\/apple-touch-icon\.png\?v=x-dimension"/)
   // Fallback raster icons remain available for older clients and PWA install surfaces.
   assert.match(manifest.icons.map(i => i.src).join(' '), /\/icons\/icon-192\.png/)
   assert.match(manifest.icons.map(i => i.src).join(' '), /\/icons\/icon-512\.png/)

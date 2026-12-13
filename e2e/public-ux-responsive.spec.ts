@@ -1302,7 +1302,7 @@ for (const width of [390,1440]) {
    const cityFeature=page.locator('.xa-home-feature-card[data-feature="culture-city"]')
    await expect(cityFeature).toBeVisible()
    await expect(cityFeature).toHaveAttribute('href','/game/')
-   await expect(cityFeature).toContainText('05 · PLAY · ALPHA')
+   await expect(cityFeature).toContainText('ART HUNTER · ALPHA')
    await expect(cityFeature).toContainText('sans wallet ni paiement')
    expect(await page.locator('.xa-home-editorial + .xa-home-feature + .xa-first-journeys .xa-v3-universes').count()).toBe(1)
    await expect(page.locator('.xa-home-feature canvas')).toHaveCount(0)

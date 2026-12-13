@@ -1,5 +1,5 @@
 /* Only immutable assets and the explicit offline page are cached. Wallet/API data stays on the network. */
-const CACHE = 'xartists-public-v11'
+const CACHE = 'xartists-public-v12'
 const base = new URL('./', self.location.href)
 const offline = new URL('offline.html', base).href
 self.addEventListener('install', event => {

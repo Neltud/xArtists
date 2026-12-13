@@ -18,7 +18,7 @@ import {COMMUNITY_CONTACTS} from '../config/communityLinks'
 import './beginner-navigation.css'
 import SpatialModule from './SpatialModule'
 
-function Logo(){return <Link to="/" className="xa-logo" aria-label="xArtists"><svg viewBox="0 0 160 110" width="34" height="34" aria-hidden="true"><path d="M24 23H67L136 87H93Z" fill="#8b5cf6"/><path d="M136 23H93L24 87H67Z" fill="#ddd6fe" fillOpacity=".85"/><path d="M80 37L98 55L80 73L62 55Z" fill="#100b19"/></svg><span>xArtists</span></Link>}
+function Logo(){return <Link to="/" className="xa-logo" aria-label="xArtists"><img className="xa-logo-mark" src="/brands/xartists-dimension.svg" alt="" width="34" height="34"/><span>xArtists</span></Link>}
 
 /** Fixed, task-first desktop navigation based on the approved visual reference.
  * Uses the existing route catalogue; does not grant permissions or change commerce.

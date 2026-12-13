@@ -45,7 +45,7 @@ export function Home(){
    </div></section>
   <section className="xa-home-feature" aria-labelledby="xa-culture-city-title">
    <a href="/game/" className="xa-home-feature-card" data-feature="culture-city">
-    <span className="xa-home-feature-badge">05 · PLAY · ALPHA</span>
+    <span className="xa-home-feature-badge"><img src="/brands/xartists-dimension.svg" alt="" width="31" height="22"/>ART HUNTER · ALPHA</span>
     <h2 id="xa-culture-city-title">xArtists · {fr?'Monde 3D':'3D world'}</h2>
     <p>{fr?'Explorez une ville culturelle, découvrez ses quêtes et ses univers. Alpha gratuite, sans wallet ni paiement.':'Explore a cultural city, discover its quests and worlds. Free alpha, no wallet or payment required.'}</p>
     <span className="xa-home-feature-cta">{fr?'Entrer dans la ville':'Enter the city'}<Icon name="arrow" size={18}/></span>

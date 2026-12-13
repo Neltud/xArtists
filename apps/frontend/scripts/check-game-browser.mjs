@@ -278,6 +278,11 @@ try{
   for(const control of await m.locator('.play-primary button:visible').all()){
    const rect=await control.boundingBox();assert(rect&&rect.height>=44&&rect.width>=44,'touch target below 44px')
   }
+  const brand=m.locator('.city-hud-brand img')
+  assert(await brand.evaluate(img=>img.complete&&img.naturalWidth>0),'X Dimension failed to load at '+width)
+  const markRect=await brand.boundingBox(),sceneRect=await m.locator('.stage').boundingBox()
+  assert(markRect&&sceneRect&&markRect.y+markRect.height<=sceneRect.y,'X Dimension covers the scene at '+width)
+  assert(stickBox.y>=sceneRect.y+sceneRect.height-1,'joystick covers the scene at '+width)
   assert(await m.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+2),'mobile HUD overflow '+width)
  }
  await m.locator('.play-more > summary').tap()
