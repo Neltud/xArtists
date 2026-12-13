@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-12T17:45:31.717Z",
+  "updatedAt": "2026-12-13T07:20:08.430Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1797097531232",
-      "timestamp": "17:45",
+      "id": "egld-1797146408143",
+      "timestamp": "07:20",
       "source": "EGLD",
-      "title": "Cotation publique · $1.90 (API MultiversX economics)",
+      "title": "Cotation publique · $1.92 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
@@ -53,18 +53,39 @@
       "link": "https://cointelegraph.com/news/mesh-brazil-aurex-acquisition-pix-payment-network?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinDesk-0-1797095799000",
+      "id": "rss-CoinDesk-0-1797101727000",
+      "timestamp": "18:55",
+      "source": "CoinDesk",
+      "title": "Bitcoin staking pioneer Babylon sees deposits plunge 92% in 17 days as Kraken exits",
+      "link": "https://www.coindesk.com/business/2026/12/12/bitcoin-staking-pioneer-babylon-sees-deposits-plunge-92-in-17-days-as-kraken-exits"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797097428000",
+      "timestamp": "17:43",
+      "source": "CoinDesk",
+      "title": "A bitcoin miner scoops up $1.1 million in misplaced BTC after apparent transfer error",
+      "link": "https://www.coindesk.com/business/2026/12/12/a-bitcoin-miner-scoops-up-usd1-1-million-in-misplaced-btc-after-apparent-transfer-error"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797095799000",
       "timestamp": "17:16",
       "source": "CoinDesk",
       "title": "DeFi protocol collected $2.68 million in fees as a hack wiped out $9.9 million in its deposits",
       "link": "https://www.coindesk.com/business/2026/12/12/defi-protocol-collected-usd2-68-million-in-fees-as-a-hack-wiped-out-usd9-9-million-in-its-deposits"
     },
     {
-      "id": "rss-CoinDesk-1-1797094548000",
+      "id": "rss-CoinDesk-3-1797094548000",
       "timestamp": "16:55",
       "source": "CoinDesk",
       "title": "Australian crypto app Bamboo freezes withdrawals, leaving $18.5 million of customer funds in limbo",
       "link": "https://www.coindesk.com/business/2026/12/12/australian-crypto-app-bamboo-freezes-withdrawals-leaving-usd18-5-million-of-customer-funds-in-limbo"
+    },
+    {
+      "id": "egld-1797097531232",
+      "timestamp": "17:45",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.90 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinDesk-2-1797087600000",
@@ -79,13 +100,6 @@
       "source": "CoinDesk",
       "title": "Bitcoin rebounds toward $48,000 as it closes in on snapping nine-week slide",
       "link": "https://www.coindesk.com/markets/2026/12/12/bitcoin-rebounds-toward-usd48-000-as-it-closes-in-on-snapping-nine-week-slide"
-    },
-    {
-      "id": "egld-1797041508371",
-      "timestamp": "02:11",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.92 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-3-1797019179000",
@@ -184,20 +198,6 @@
       "source": "CoinDesk",
       "title": "Zcash’s quantum-resistant payment upgrade goes live on official testnet",
       "link": "https://www.coindesk.com/tech/2026/12/11/zcash-s-quantum-resistant-payment-upgrade-goes-live-on-official-testnet"
-    },
-    {
-      "id": "rss-CoinDesk-1-1796971331000",
-      "timestamp": "06:42",
-      "source": "CoinDesk",
-      "title": "No one is immune: New Zealand central bank pulls website offline, citing vulnerabilities",
-      "link": "https://www.coindesk.com/tech/2026/12/11/no-one-is-immune-new-zealand-central-bank-pulls-website-offline-citing-vulnerabilities"
-    },
-    {
-      "id": "rss-CoinDesk-2-1796969206000",
-      "timestamp": "06:06",
-      "source": "CoinDesk",
-      "title": "Goldman pulls the plug on its Bitcoin income ETF before it ever launches",
-      "link": "https://www.coindesk.com/markets/2026/12/11/goldman-pulls-the-plug-on-its-bitcoin-income-etf-before-it-ever-launches"
     }
   ]
 }
