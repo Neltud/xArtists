@@ -5,7 +5,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 export function inspectionSubject(room,station){
  if(!room||!station||typeof station.id!=='string')return null
  const prefix=room.zone&&room.zone!=='hall'?room.id+':'+room.zone:room.id
- const match=/^([a-z0-9-]+(?::(?:wing|upper))?):([0-2])$/.exec(station.id)
+ const match=/^([a-z0-9-]+(?::(?:wing|upper))?|museum:(?:modern|cabinet)):([0-2])$/.exec(station.id)
  if(!match||match[1]!==prefix)return null
  const object=room.objects[Number(match[2])]
  if(!object||![object.x,object.z,object.w,object.h,object.d].every(Number.isFinite))return null

@@ -197,19 +197,50 @@ export const roomNames=Object.freeze({
 });
 export const roomZones=Object.freeze(['hall','wing','upper']);
 export function normalizeRoomZone(zone){return roomZones.includes(zone)?zone:'hall'}
+// The museum is the first building with a legible ground-floor corridor.
+const galleryDoors=Object.freeze([
+ {to:'wing',label:'Aile des civilisations',number:'01',side:-1,z:5.2},
+ {to:'modern',label:'Salle des matières',number:'02',side:1,z:5.2},
+ {to:'cabinet',label:'Cabinet des œuvres',number:'03',side:-1,z:-4.3},
+ {to:'upper',label:'Étage 1 · Galerie contemporaine',number:'04',side:1,z:-4.3},
+].map(Object.freeze));
+export const roomZonesFor=b=>b?.id==='museum'?[...roomZones,'modern','cabinet']:roomZones;
+export const museumDoors=()=>galleryDoors;
+export function museumLocation(room,player){
+ if(room?.id!=='museum')return '';
+ if(room.zone!=='hall')return (room.number?room.number+' · ':'')+room.title;
+ if(player.z>7.5)return 'Entrée';
+ if(player.z<-6.8)return 'Fond du couloir';
+ return 'Couloir';
+}
+export function nearMuseumExit(room,player){
+ return Boolean(room?.exit&&Math.hypot(room.exit.x-player.x,room.exit.z-player.z)<=1.05);
+}
+function museumHall(base){
+ const width=13,depth=25,height=4.8;
+ const objects=base.objects.map((o,i)=>({...o,x:[-3.85,3.8,3.75][i],z:[8.25,.25,-2.5][i]}));
+ return {...base,zone:'hall',floor:0,title:'Couloir des galeries',role:'Entrée et orientation',
+  architecture:'museum-corridor',width,depth,height,objects,entry:{x:0,z:9.3},
+  terminal:{x:0,z:-7.9},exit:{x:0,z:11.2,label:'Rue'},
+  portals:galleryDoors.map(door=>({...door,x:door.side*(width/2-1.6)}))};
+}
 export function roomFor(b,requested='hall'){
- const base=interiorFor(b),zone=normalizeRoomZone(requested),labels=roomNames[b.id];
+ const base=interiorFor(b),zone=roomZonesFor(b).includes(requested)?requested:'hall',labels=roomNames[b.id];
  if(!labels)throw new Error('Missing room plan: '+b.id);
+ if(zone==='hall'&&b.id==='museum')return museumHall(base);
  if(zone==='hall'){
   const z=base.entry.z,x=base.width/2-1.6;
   return {...base,zone,floor:0,title:'Accueil',portals:[{to:'wing',label:labels[0],x:-x,z},{to:'upper',label:'Étage 1 · '+labels[1],x,z}]};
  }
- const n=zone==='wing'?1:2,width=base.width+(n===1?2:0),depth=base.depth+(n===2?2:0);
- const order=n===1?[1,2,0]:[2,0,1];
+ const extra=zone==='modern'||zone==='cabinet', n=zone==='upper'?2:1;
+ const width=extra?14:base.width+(n===1?2:0),depth=extra?16:base.depth+(n===2?2:0);
+ const order=extra?(zone==='modern'?[1,0,2]:[2,1,0]):n===1?[1,2,0]:[2,0,1];
  const positions=[[-width/2+3.1,-2.0],[width/2-3.1,-2.5],[0,-depth/2+2.6]];
  const objects=order.map((i,j)=>({...base.objects[i],x:positions[j][0],z:positions[j][1]}));
- const title=labels[n-1],entry={x:0,z:depth/2-2.3};
- return {...base,zone,floor:n===2?1:0,title,width,depth,height:base.height+(n===2?.35:0),desk:title,objects,entry,quest:null,stationOrder:order,portals:[{to:'hall',label:'Retour à l’accueil',...entry}]};
+ const door=b.id==='museum'?galleryDoors.find(d=>d.to===zone):null;
+ const title=extra?door.label:labels[n-1],entry={x:0,z:depth/2-2.3};
+ return {...base,zone,floor:n===2?1:0,title,
+  ...(door?{architecture:'museum-gallery',number:door.number}:{}),width,depth,height:base.height+(n===2?.35:0),desk:title,objects,entry,quest:null,stationOrder:order,portals:[{to:'hall',label:door?'Retour au couloir':'Retour à l’accueil',...entry}]};
 }
 export function nearbyRoomPortal(room,p){
  if(!p||![p.x,p.z].every(Number.isFinite))return null;
