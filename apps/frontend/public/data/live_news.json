@@ -1,21 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-13T07:20:08.430Z",
+  "updatedAt": "2026-12-14T00:33:46.736Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1797208426275",
+      "timestamp": "00:33",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.88 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1797206563000",
+      "timestamp": "00:02",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin snaps 9-week losing streak with nearly 3% gain",
+      "link": "https://cointelegraph.com/markets/bitcoin-snaps-9-week-losing-streak-with-nearly-3-gain?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797203787000",
+      "timestamp": "23:16",
+      "source": "CoinTelegraph",
+      "title": "Vitalik ‘not selling,’ OG Bitcoin devs back urgent fork and P-521: Hodler’s Digest",
+      "link": "https://cointelegraph.com/magazine/vitalik-not-selling-og-bitcoin-devs-back-urgent-fork-and-p-521-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797171900000",
+      "timestamp": "14:25",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797164100000",
+      "timestamp": "12:15",
+      "source": "CoinTelegraph",
+      "title": "Sports betting reportedly linked to increases in US bankruptcy, suicide",
+      "link": "https://cointelegraph.com/news/sports-betting-reportedly-linked-to-increases-in-us-bankruptcy-suicide?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797156660000",
+      "timestamp": "10:11",
+      "source": "CoinTelegraph",
+      "title": "Australian PM to discuss wave of cyberattacks with AI chiefs at G-20",
+      "link": "https://cointelegraph.com/news/australian-pm-to-discuss-wave-of-cyberattacks-with-ai-chiefs-at-g-20?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1797145620000",
+      "timestamp": "07:07",
+      "source": "CoinTelegraph",
+      "title": "Hylo offers 10% bounty to recover funds after $9.86M Solana exploit",
+      "link": "https://cointelegraph.com/news/hylo-offers-10-bounty-to-recover-funds-after-986m-solana-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1797190200000",
+      "timestamp": "19:30",
+      "source": "CoinDesk",
+      "title": "Kalshi asks SCOTUS not to step in yet: State of Crypto",
+      "link": "https://www.coindesk.com/policy/2026/12/13/kalshi-asks-scotus-not-to-step-in-yet-state-of-crypto"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797184569000",
+      "timestamp": "17:56",
+      "source": "CoinDesk",
+      "title": "Blockchain-based bank N3XT bets on full-reserve banking as AI threatens to speed up bank runs",
+      "link": "https://www.coindesk.com/business/2026/12/13/blockchain-based-bank-n3xt-bets-on-full-reserve-banking-as-ai-threatens-to-speed-up-bank-runs"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797183131000",
+      "timestamp": "17:32",
+      "source": "CoinDesk",
+      "title": "Bitcoin’s security scare raises a question for Wall Street’s tokenized stocks",
+      "link": "https://www.coindesk.com/tokenization/2026/12/13/bitcoin-s-security-scare-raises-a-question-for-wall-street-s-tokenized-stocks"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797175877000",
+      "timestamp": "15:31",
+      "source": "CoinDesk",
+      "title": "Rare bitcoin collectibles linked to $30 million in transfers amid quantum debate",
+      "link": "https://www.coindesk.com/tech/2026/12/13/rare-bitcoin-collectibles-linked-to-usd30-million-in-transfers-amid-quantum-debate"
+    },
     {
       "id": "egld-1797146408143",
       "timestamp": "07:20",
       "source": "EGLD",
       "title": "Cotation publique · $1.92 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1797081540000",
-      "timestamp": "13:19",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-1-1797076920000",
@@ -128,76 +198,6 @@
       "source": "CoinDesk",
       "title": "After AI ate the seed funding, crypto venture faces 2027 reckoning",
       "link": "https://www.coindesk.com/business/2026/12/11/after-ai-ate-the-seed-funding-crypto-venture-faces-2027-reckoning"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797017393000",
-      "timestamp": "19:29",
-      "source": "CoinDesk",
-      "title": "AI agents went mainstream in 2026, but their use of crypto was mostly limited to micropayments. That might not change in 2027",
-      "link": "https://www.coindesk.com/business/2026/12/11/ai-agents-went-mainstream-in-2026-but-their-use-of-crypto-was-mostly-limited-to-micropayments-that-might-not-change-in-2027"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797004980000",
-      "timestamp": "16:03",
-      "source": "CoinDesk",
-      "title": "Kraken owner Payward offered to buy FalconX for around $2 billion last year",
-      "link": "https://www.coindesk.com/business/2026/12/07/kraken-owner-payward-offered-to-buy-falconx-for-around-usd2-billion-last-year"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797004474000",
-      "timestamp": "15:54",
-      "source": "CoinDesk",
-      "title": "AI is solving the math that once seemed impossible. What does that mean for Bitcoin in 2027?",
-      "link": "https://www.coindesk.com/tech/2026/12/11/ai-is-solving-the-math-that-once-seemed-impossible-what-does-that-mean-for-bitcoin-in-2027"
-    },
-    {
-      "id": "egld-1796979332261",
-      "timestamp": "08:55",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.84 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1796975916000",
-      "timestamp": "07:58",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin extends losses as AI financing fears hit Asian stocks",
-      "link": "https://cointelegraph.com/markets/bitcoin-losses-ai-financing-fears-asian-stocks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1796961083000",
-      "timestamp": "03:51",
-      "source": "CoinTelegraph",
-      "title": "Anthropic warns it may be unable to stop AI from deploying itself",
-      "link": "https://cointelegraph.com/news/anthropic-warns-it-may-be-unable-to-stop-ai-from-deploying-itself?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1796957007000",
-      "timestamp": "02:43",
-      "source": "CoinTelegraph",
-      "title": "Tezos co-founder pitches emergency ‘rescue keys’ in post-quantum upgrade",
-      "link": "https://cointelegraph.com/news/tezos-co-founder-pitches-emergency-rescue-keys-in-post-quantum-upgrade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1796950547000",
-      "timestamp": "00:55",
-      "source": "CoinTelegraph",
-      "title": "Triple-leveraged Bitcoin ETF sheds 16.5% on first day of trading",
-      "link": "https://cointelegraph.com/news/triple-leveraged-bitcoin-etf-sheds-first-day-trading?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1796947907000",
-      "timestamp": "00:11",
-      "source": "CoinTelegraph",
-      "title": "Ledger users urged to update devices over Bitcoin Taproot flaw",
-      "link": "https://cointelegraph.com/news/outdated-ledger-users-warned-of-possible-bitcoin-taproot-security-flaw?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1796971969000",
-      "timestamp": "06:52",
-      "source": "CoinDesk",
-      "title": "Zcash’s quantum-resistant payment upgrade goes live on official testnet",
-      "link": "https://www.coindesk.com/tech/2026/12/11/zcash-s-quantum-resistant-payment-upgrade-goes-live-on-official-testnet"
     }
   ]
 }
