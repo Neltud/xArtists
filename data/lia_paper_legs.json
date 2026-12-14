@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T15:44:47Z",
+  "updated": "2026-12-14T06:13:17Z",
   "paper": true,
   "legs": [
     {
@@ -8957,6 +8957,45 @@
       "fee_egld": 0.0008,
       "fee_usd_est": 0.001536,
       "pnl_usd_friction": -0.011969,
+      "friction_model": "gas_0.0008_egld+slip_liquidity"
+    },
+    {
+      "id": "27d9ff58-23f",
+      "ts": "2026-12-14T06:13:17Z",
+      "ok": true,
+      "paper": true,
+      "side": "BUY",
+      "asset": "USDC",
+      "amount": 9.58,
+      "size": 9.58,
+      "strategy": "STRAT_YIELD_OPTIMIZER",
+      "liquidity": 0.5805,
+      "pnl_usd": -0.099771,
+      "gate": {
+        "decision": "BUY",
+        "confidence": 0.6696,
+        "size_usd": 9.58,
+        "source": "shadow_sprint",
+        "level": 2,
+        "strategy": "STRAT_YIELD_OPTIMIZER",
+        "allow_size": true
+      },
+      "decision_proof": {
+        "decision_id": "75e377fd-bd0c-4d",
+        "action_name": "BUY",
+        "reason": "default_foundation|sent=0.194|vol=0.419|STRAT_YIELD_OPTIMIZER",
+        "paper": true
+      },
+      "verification": "PaperOnly",
+      "scan": {
+        "egld_usd": 1.91,
+        "sentiment": 0.1943,
+        "volatility": 0.4195
+      },
+      "slippage_pct": 2.5,
+      "fee_egld": 0.0008,
+      "fee_usd_est": 0.001528,
+      "pnl_usd_friction": -0.101548,
       "friction_model": "gas_0.0008_egld+slip_liquidity"
     }
   ],
