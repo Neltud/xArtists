@@ -1,0 +1,42 @@
+name: Security documentation boundary
+
+on:
+  pull_request:
+    paths:
+      - 'docs/security/bounty/**'
+      - '.github/workflows/security-doc-boundary.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'docs/security/bounty/**'
+      - '.github/workflows/security-doc-boundary.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  docs-boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validate allowed documentation path and file mode
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          import sys
+          entries = subprocess.check_output(['git', 'ls-files', '--stage', '-z', '--', 'docs/security/bounty/']).split(b'\0')
+          expected = [(b'100644', b'0', b'docs/security/bounty/README.md')]
+          actual = []
+          for entry in filter(None, entries):
+              metadata, path = entry.split(b'\t', 1)
+              mode, _, stage = metadata.split()
+              actual.append((mode, stage, path))
+          if actual != expected:
+              sys.exit('Boundary check failed: only the regular README is allowed.')
+          print('DOC_BOUNDARY_PASS: path and mode only; content review required.')
+          PY
