@@ -15,6 +15,14 @@ xArtists est une dApp d'art et de création : découverte sans wallet, œuvres p
 
 Les identifiants historiques `/lia` et `lia/` restent en compatibilité pendant la migration vers **xOrus**. L'archive Vellum/Chorus n'est plus un moteur autorisé à lancer des transactions. Le vote externe ChatGPT est au plus de 15 % ; Sentinel garde son veto.
 
+## État confirmé au 15 décembre 2026
+
+Sonde `2026-12-15T05:33Z`. Pages **0.141.0** / **`c7fb5198`** / `lia_live_trading=false`, construit `2026-12-13T20:49:40Z`. API Render **HTTP 200** après un 503 de démarrage à froid, SHA **`26a3d23d`** (pointe `main`). `api.xartists.art` non résolu. Checkout, mint live, enchères, upload et pont $TRO **off**. PayBox configuré en prod, checkout **désactivé**. `GET /v1/xorus/coinbase-public` : `adapter_present_read_disabled`, `quotes=[]`.
+
+Tranche de code, pas un GO commerce : bureau papier qui joint le planificateur et l'admission de liquidité (`services/access-api/src/paperDesk.mjs`). Sans impression fournie, aucun prix n'est inventé. Un achat papier n'est pas routé. **Aucune route HTTP.** EGLD-USD n'est pas un règlement MultiversX. Détail : [sonde du 15 déc](docs/ops/PROBE_PUBLIC_2026-12-15.md).
+
+Le site de découverte est **live**. La lecture de marché publique est **déployée et fermée par l'hôte**. Le commerce ne l'est pas.
+
 ## État confirmé au 10 décembre 2026
 
 Sonde `2026-12-10T05:37Z`. Pages **0.141.0** / **`f7bbc392`** / 143 routes / `lia_live_trading=false`, construit `2026-12-09T05:38:23Z`. API Render **HTTP 200**, SHA **`046353a0`**. Checkout, mint live, enchères, upload et pont $TRO **off**. PayBox configuré en prod, checkout **désactivé**.

@@ -1,5 +1,19 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Bureau papier — 15 décembre 2026 (~05:33 UTC)
+
+- Lecture publique. Pages **0.141.0** sert `c7fb519856059fc1fe6addcd273103b4cd9f6c6d` (`lia_live_trading=false`, construit `2026-12-13T20:49:40.056Z`). Présentation `8a607c88`.
+- API Render HTTP **200** après un 503 de cold start, SHA `26a3d23d1b76191c1275992291f86716b5dabea0` (tip `main`, commits data inclus). `api.xartists.art` **non résolu**.
+- Flags lus : checkout PayBox off (mode prod, configuré), Stripe live off, MoonPay off, enchères off, mint live off, dry-run on, upload Studio off, pont $TRO off, `lia_live_trading=0`, Artprice records off, exécution OpenSea off, analyse privée xOrus off, SIWX requis, comptes sans wallet off.
+- `GET /v1/xorus/coinbase-public` HTTP 200, `status=adapter_present_read_disabled`, `quotes=[]`, `network_io_from_this_route=false`. Le kill switch hôte tient.
+- Code de cette tranche, **pas un GO commerce** : `services/access-api/src/paperDesk.mjs` joint une phrase déjà planifiée et, seulement si l'appelant les fournit, deux impressions fraîches. Sans impression : `prints_absent`, aucun prix inventé. Achat papier : `buy_not_routed`. `http_mounted=false`. Le planificateur et l'admission restent non montés séparément. EGLD-USD n'est pas un règlement MultiversX.
+- Veille : MultiversX opérationnel, epoch **2324**, 3 shards, `roundsPassed` 77793, `roundsPerEpoch` 144000, `refreshRate` 600. TVL DefiLlama chaîne ~8,18 MUSD. Hatom TVL affichée ~6,45 MUSD, xExchange ~2,52 MUSD, non additionnées à un emprunt et non admises comme prints. Post-quantique inchangé : aucun signer modifié.
+- Bloquants humains inchangés : [#428](https://github.com/Neltud/xArtists/issues/428), [#341](https://github.com/Neltud/xArtists/issues/341). [#707](https://github.com/Neltud/xArtists/issues/707) phase 2 est dans le binaire ; la lecture publique reste fermée par l'hôte.
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-15.md`](docs/ops/PROBE_PUBLIC_2026-12-15.md).
+
+
 ## Sonde et orchestrateur papier — 13 décembre 2026 (~05:34 UTC)
 
 - Lecture publique. Pages **0.141.0** sert `1d1c2975` (143 routes, `lia_live_trading=false`, construit `2026-12-10T21:29:57Z`, workflow `48651773299`). Présentation `8a607c88`.
