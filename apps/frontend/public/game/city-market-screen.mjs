@@ -1,10 +1,12 @@
+import {rotatePoint} from './city-layout.mjs';
 import {drawMarketPanel,marketSymbol,marketStatus} from './city-market.mjs';
 
 // Each screen occupies a world-space rectangle with its front facing +Z.
 // Rendered with depth testing, not as a floating HUD overlay.
 export function facadeScreen(b){
  if(!marketSymbol(b))return null;
- return {x:b.x,y:Math.max(3.35,b.height*.35),z:b.z+b.depth*.5+.035,w:Math.min(7,b.w*.68),h:Math.min(3.5,b.height*.28)};
+ const q=rotatePoint(b,b.x,b.z+b.depth*.5+.035);
+ return {...q,angle:b.angle||0,y:Math.max(3.35,b.height*.35),w:Math.min(7,b.w*.68),h:Math.min(3.5,b.height*.28)};
 }
 export function interiorScreen(b,room){
  if(!marketSymbol(b))return null;
@@ -14,7 +16,8 @@ export function interiorScreen(b,room){
 }
 export function screenVertices(r){
  const x=r.x-r.w/2,X=r.x+r.w/2,y=r.y,Y=r.y+r.h,z=r.z;
- return new Float32Array([x,y,z,0,1,X,y,z,1,1,x,Y,z,0,0,x,Y,z,0,0,X,y,z,1,1,X,Y,z,1,0]);
+ const vertices=new Float32Array([x,y,z,0,1,X,y,z,1,1,x,Y,z,0,0,x,Y,z,0,0,X,y,z,1,1,X,Y,z,1,0]);
+ for(let i=0;i<vertices.length;i+=5){const q=rotatePoint(r,vertices[i],vertices[i+2]);vertices[i]=q.x;vertices[i+2]=q.z}return vertices;
 }
 export function createMarketScreens(gl){
  const vertex='attribute vec3 p;attribute vec2 uv;uniform mat4 v;uniform mat4 proj;varying mediump vec2 t;void main(){t=uv;gl_Position=proj*v*vec4(p,1.);}';
@@ -47,7 +50,7 @@ export function createMarketScreens(gl){
   textures.set(symbol,{texture,key});return texture;
  }
  return {draw({panels,rows,v,p,eye,now=Date.now()}){
-  const visible=panels.filter(({rect})=>eye[2]>rect.z&&Math.hypot(eye[0]-rect.x,eye[2]-rect.z)<75);
+  const visible=panels.filter(({rect})=>(eye[0]-rect.x)*Math.sin(rect.angle||0)+(eye[2]-rect.z)*Math.cos(rect.angle||0)>0&&Math.hypot(eye[0]-rect.x,eye[2]-rect.z)<75);
   if(!visible.length)return;
   gl.useProgram(program);gl.uniformMatrix4fv(view,false,v);gl.uniformMatrix4fv(projection,false,p);gl.uniform1i(sampler,0);gl.activeTexture(gl.TEXTURE0);
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(position);gl.enableVertexAttribArray(uv);
