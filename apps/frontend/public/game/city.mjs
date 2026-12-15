@@ -246,13 +246,38 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
  const cx=(bounds.minX+bounds.maxX)/2,cz=(bounds.minZ+bounds.maxZ)/2;
  m.box(cx,-.65,cz,720,.26,720,[.16,.19,.22]);
  addLuxuryLandscape(m,districts,bounds);
- for(const edge of [bounds.minZ-30,bounds.maxZ+30])for(let i=0;i<34;i++){
-  const x=bounds.minX-38+i*11,h=9+((i*37+(edge<0?13:7))%27),z=edge+(i%3)*3;
-  m.box(x,-.3,z,7.8,h,7,[.16+(i%4)*.025,.19+(i%3)*.022,.24+(i%5)*.021]);
-  m.box(x,h-.3,z,8,.28,7.2,[.31,.33,.40]);
-  for(let y=2;y<h-1;y+=3)m.box(x,y,z+(edge<0?3.53:-3.53),5.7,.32,.045,[.32,.37,.45]);
+ // Layered, irregular skyline: separate clusters, varied setbacks and tapered crowns.
+ // All decorative structures remain outside the playable city boundary.
+ for(const side of [-1,1])for(let i=0;i<32;i++){
+  const seed=(i*73+19+(side+1)*31)%101;
+  const x=bounds.minX-42+i*12+Math.sin(i*2.39+side)*3.2;
+  const z=(side<0?bounds.minZ:bounds.maxZ)+side*(22+seed%19+12*Math.sin(i*.47)**2);
+  const w=4.8+seed%6,d=5.2+(seed*3)%7,h=8+(seed*7)%29;
+  const color=[.17+(seed%5)*.021,.20+(seed%7)*.014,.24+(seed%4)*.027];
+  if(i%4===0){
+   m.prism(x,-.3,z,w*.49,h,color,12,.78);
+   m.prism(x,h-.3,z,w*.39,3.8,[.30,.34,.40],12,.22);
+  }else if(i%4===1){
+   m.box(x,-.3,z,w,h*.64,d,color);
+   m.box(x+w*.12,h*.64-.3,z,w*.68,h*.36,d*.76,mul(color,1.12));
+  }else if(i%4===2){
+   m.box(x,-.3,z,w,h,d,color);
+   m.box(x,h-.3,z,w*.75,1.4,d*.78,[.30,.33,.40]);
+   m.box(x-w*.27,h*.42,z,w*.35,h*.24,d*.85,mul(color,.86));
+  }else{
+   m.box(x,-.3,z,w*.42,h,d,color);
+   m.box(x+w*.38,-.3,z,w*.38,h*.74,d*.85,mul(color,1.16));
+  }
+  for(let y=2;y<h*.62;y+=3.1)m.box(x,y,z-side*(d/2+.03),w*.54,.24,.05,[.32,.37,.45]);
  }
- for(const x of [bounds.minX-12,bounds.maxX+12])for(let z=bounds.minZ-15;z<bounds.maxZ+15;z+=8){m.box(x,-.3,z,.35,3.8,.35,[.24,.18,.13]);m.prism(x,2.1,z,1.8,3.6,[.20,.34,.26],9,.5)}
+ // Uneven groves soften the edges instead of forming a straight tree wall.
+ for(const side of [-1,1])for(let i=0;i<22;i++){
+  const z=bounds.minZ-15+i*8.8+Math.sin(i*1.73)*2.8;
+  const x=(side<0?bounds.minX:bounds.maxX)+side*(10+5*Math.sin(i*.87)**2);
+  const h=2.8+(i*7%5)*.38,r=1.2+(i*3%5)*.19;
+  m.box(x,-.3,z,.32,h,.32,[.24,.18,.13]);
+  m.prism(x,h*.48,z,r,h*.92,[.20+(i%3)*.035,.34+(i%4)*.025,.26],9,.48);
+ }
  m.box(cx,-.3,cz,bounds.maxX-bounds.minX,.25,bounds.maxZ-bounds.minZ,dark);
  m.box(0,-.045,65,96,.08,26,pave);
  for(const p of freeParcels()){
