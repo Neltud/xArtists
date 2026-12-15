@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-14T18:35:20.454Z",
+  "updatedAt": "2026-12-15T15:16:28.899Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1797347788461",
+      "timestamp": "15:16",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.79 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1797342383000",
+      "timestamp": "13:46",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797341400000",
+      "timestamp": "13:30",
+      "source": "CoinTelegraph",
+      "title": "AI listings could suck oxygen from crypto for 6 months: Bybit CEO",
+      "link": "https://cointelegraph.com/magazine/ai-listings-could-suck-oxygen-from-crypto-for-6-months-bybit-ceo?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797340667000",
+      "timestamp": "13:17",
+      "source": "CoinTelegraph",
+      "title": "Hong Kong taps wholesale CBDC for after-hours derivatives trading",
+      "link": "https://cointelegraph.com/news/hong-kong-wholesale-cbdc-derivatives-trading?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797338998000",
+      "timestamp": "12:49",
+      "source": "CoinTelegraph",
+      "title": "Ledger traces private key vulnerability to operating system bug",
+      "link": "https://cointelegraph.com/news/ledger-traces-private-key-vulnerability-operating-system-bug?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797334746000",
+      "timestamp": "11:39",
+      "source": "CoinTelegraph",
+      "title": "Euroclear, French central bank launch tokenized debt in $322B market",
+      "link": "https://cointelegraph.com/news/euroclear-french-central-bank-tokenized-debt?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1797334200000",
+      "timestamp": "11:30",
+      "source": "CoinTelegraph",
+      "title": "Perpetuals targets perps trading losses with mandatory stop-loss contracts",
+      "link": "https://cointelegraph.com/news/perpetuals-crypto-trading-losses-with-mandatory-stop-loss-contracts?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1797346550000",
+      "timestamp": "14:55",
+      "source": "CoinDesk",
+      "title": "Saylor's Strategy acknowledges mistakes: 'We did over-issue STRC'",
+      "link": "https://www.coindesk.com/markets/2026/12/15/saylor-s-strategy-acknowledges-mistakes-we-did-over-issue-strc"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797343200000",
+      "timestamp": "14:00",
+      "source": "CoinDesk",
+      "title": "Treasury's financial surveillance dragnet just hit a wall",
+      "link": "https://www.coindesk.com/opinion/2026/12/15/treasury-s-financial-surveillance-dragnet-just-hit-a-wall"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797339825000",
+      "timestamp": "13:03",
+      "source": "CoinDesk",
+      "title": "Kraken pulls backing from $345 million SPAC that relied on its crypto industry connections",
+      "link": "https://www.coindesk.com/business/2026/12/15/kraken-pulls-backing-from-usd345-million-spac-that-relied-on-its-crypto-industry-connections"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797336900000",
+      "timestamp": "12:15",
+      "source": "CoinDesk",
+      "title": "Australia sold half its gold, and that makes bitcoin's future at central banks look shakier",
+      "link": "https://www.coindesk.com/daybook-us/2026/12/15/australia-sold-half-its-gold-and-that-makes-bitcoin-s-future-at-central-banks-look-shakier"
+    },
     {
       "id": "egld-1797273319862",
       "timestamp": "18:35",
@@ -102,13 +179,6 @@
       "link": "https://cointelegraph.com/magazine/vitalik-not-selling-og-bitcoin-devs-back-urgent-fork-and-p-521-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1797171900000",
-      "timestamp": "14:25",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
       "id": "rss-CoinTelegraph-3-1797164100000",
       "timestamp": "12:15",
       "source": "CoinTelegraph",
@@ -128,76 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Hylo offers 10% bounty to recover funds after $9.86M Solana exploit",
       "link": "https://cointelegraph.com/news/hylo-offers-10-bounty-to-recover-funds-after-986m-solana-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797190200000",
-      "timestamp": "19:30",
-      "source": "CoinDesk",
-      "title": "Kalshi asks SCOTUS not to step in yet: State of Crypto",
-      "link": "https://www.coindesk.com/policy/2026/12/13/kalshi-asks-scotus-not-to-step-in-yet-state-of-crypto"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797184569000",
-      "timestamp": "17:56",
-      "source": "CoinDesk",
-      "title": "Blockchain-based bank N3XT bets on full-reserve banking as AI threatens to speed up bank runs",
-      "link": "https://www.coindesk.com/business/2026/12/13/blockchain-based-bank-n3xt-bets-on-full-reserve-banking-as-ai-threatens-to-speed-up-bank-runs"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797183131000",
-      "timestamp": "17:32",
-      "source": "CoinDesk",
-      "title": "Bitcoin’s security scare raises a question for Wall Street’s tokenized stocks",
-      "link": "https://www.coindesk.com/tokenization/2026/12/13/bitcoin-s-security-scare-raises-a-question-for-wall-street-s-tokenized-stocks"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797175877000",
-      "timestamp": "15:31",
-      "source": "CoinDesk",
-      "title": "Rare bitcoin collectibles linked to $30 million in transfers amid quantum debate",
-      "link": "https://www.coindesk.com/tech/2026/12/13/rare-bitcoin-collectibles-linked-to-usd30-million-in-transfers-amid-quantum-debate"
-    },
-    {
-      "id": "egld-1797146408143",
-      "timestamp": "07:20",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.92 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1797076920000",
-      "timestamp": "12:02",
-      "source": "CoinTelegraph",
-      "title": "Coinbase chief Armstrong says crypto will become preferred currency of AI",
-      "link": "https://cointelegraph.com/news/coinbase-chief-armstrong-says-crypto-will-be-preferred-currency-of-ai?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1797066780000",
-      "timestamp": "09:13",
-      "source": "CoinTelegraph",
-      "title": "Scaramucci says Bitcoin’s price may drop into the low-$30,000 range: Report",
-      "link": "https://cointelegraph.com/news/scaramucci-says-bitcoin-price-may-drop-into-the-low-30000-range-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1797057840000",
-      "timestamp": "06:44",
-      "source": "CoinTelegraph",
-      "title": "ECB considering adaptable digital euro protected by ‘cryptoagility,’ report says",
-      "link": "https://cointelegraph.com/news/ecb-considering-adaptable-digital-euro-protected-by-cryptoagility-report-says?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1797025945000",
-      "timestamp": "21:52",
-      "source": "CoinTelegraph",
-      "title": "US lawmaker moves to block CFTC’s prediction market framework",
-      "link": "https://cointelegraph.com/news/us-lawmaker-seeks-overturn-cftcs-new-prediction-market-rule?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797024758000",
-      "timestamp": "21:32",
-      "source": "CoinTelegraph",
-      "title": "Mesh expands into Brazil with Aurex acquisition, tapping Pix payment network",
-      "link": "https://cointelegraph.com/news/mesh-brazil-aurex-acquisition-pix-payment-network?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
