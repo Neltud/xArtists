@@ -241,11 +241,63 @@ function interiorGeometry(room,b){
 }
 function freeParcelHere(){const p=parcelAt(player.x,player.z);return p&&!p.buildingId?p:null}
 function parcelStudio(p){return '/game/studio.html?parcel='+encodeURIComponent(p.id)}
+function naturalLandscape(m,bounds){
+ const {minX,maxX,minZ,maxZ}=bounds;
+ const waterY=-.16,step=8,segments=56,left=minX-82,right=left+step*segments;
+ const river=(x)=>({z:maxZ+75+8*Math.sin(x*.021)+3*Math.sin(x*.047),half:6+1.6*Math.sin(x*.032+1)});
+ const water=[.12,.32,.40],bank=[.29,.35,.29],grass=[.20,.31,.25];
+ const quad=(a,b,c,d,color)=>{m.tri(a,d,c,color);m.tri(a,c,b,color)};
+ // The river and hills are scenery beyond the collision boundary, not traversable terrain.
+ for(let i=0;i<segments;i++){
+  const x=left+i*step,X=x+step,a=river(x),b=river(X);
+  quad([x,waterY,a.z-a.half],[X,waterY,b.z-b.half],[X,waterY,b.z+b.half],[x,waterY,a.z+a.half],water);
+  for(const sign of [-1,1]){
+   const innerA=[x,waterY,a.z+sign*a.half],innerB=[X,waterY,b.z+sign*b.half];
+   const outerA=[x,.12,a.z+sign*(a.half+3)],outerB=[X,.12,b.z+sign*(b.half+3)];
+   if(sign===1)quad(innerA,innerB,outerB,outerA,bank);else quad(outerA,outerB,innerB,innerA,bank);
+  }
+  // Narrow, alternating highlights suggest flow, without claiming physical reflection.
+  if(i%3===0){const z=a.z+.8*Math.sin(i),Z=b.z+.8*Math.sin(i);quad([x+1,waterY+.012,z],[X-1,waterY+.012,Z],[X-1,waterY+.012,Z+.18],[x+1,waterY+.012,z+.18],[.24,.45,.51]);}
+ }
+ // Two distant crossings, aligned with the actual river width at each site.
+ for(const x of [-82,73]){
+  const r=river(x),length=2*r.half+12;
+  m.box(x,.13,r.z,5.6,.38,length,[.50,.49,.43]);
+  for(const side of [-1,1]){
+   m.box(x+side*2.7,.51,r.z,.18,.65,length,[.38,.40,.42]);
+   for(const z of [r.z-length*.42,r.z+length*.42])m.box(x+side*2.5,-.35,z,.7,.92,.9,[.40,.42,.41]);
+  }
+ }
+ // Continuous low-poly hills, smoothly blending to the existing ground at the edges.
+ const ground=-.38;
+ for(const side of [-1,1]){
+  const edge=side===1?maxZ+99:minZ-65;
+  const point=(i,j)=>{
+   const x=left+i*step,z=edge+side*j*9;
+   const blend=Math.sin(Math.PI*j/12)**2*Math.sin(Math.PI*i/segments)**2;
+   const height=blend*(7+5*Math.sin(x*.026+j*.42)**2+5*Math.cos(x*.015-j*.26)**2);
+   return [x,ground+height,z];
+  };
+  for(let i=0;i<segments;i++)for(let j=0;j<12;j++){
+   const a=point(i,j),b=point(i+1,j),c=point(i+1,j+1),d=point(i,j+1);
+   const tint=.025*Math.sin(i*.62+j*.47),color=grass.map(v=>v+tint);
+   if(side===1)quad(a,b,c,d,color);else quad(d,c,b,a,color);
+  }
+ }
+}
+function organicCommunityPlaza(m){
+ const center=[0,.006,65],outline=[[-43,-7],[-32,-11],[-12,-10],[3,-12],[25,-9],[43,-5],[45,3],[32,11],[8,12],[-15,10],[-35,12],[-46,4]];
+ for(let i=0;i<outline.length;i++){
+  const a=outline[i],b=outline[(i+1)%outline.length];
+  m.tri(center,[b[0],.006,65+b[1]],[a[0],.006,65+a[1]],[.33,.32,.36]);
+ }
+}
 function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28,.27,.36],white=[.92,.88,.99];
  // Non-playable landscape extension avoids the abrupt void at map edges.
  const cx=(bounds.minX+bounds.maxX)/2,cz=(bounds.minZ+bounds.maxZ)/2;
  m.box(cx,-.65,cz,720,.26,720,[.16,.19,.22]);
  addLuxuryLandscape(m,districts,bounds);
+ naturalLandscape(m,bounds);
  // Layered, irregular skyline: separate clusters, varied setbacks and tapered crowns.
  // All decorative structures remain outside the playable city boundary.
  for(const side of [-1,1])for(let i=0;i<32;i++){
@@ -279,7 +331,7 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
   m.prism(x,h*.48,z,r,h*.92,[.20+(i%3)*.035,.34+(i%4)*.025,.26],9,.48);
  }
  m.box(cx,-.3,cz,bounds.maxX-bounds.minX,.25,bounds.maxZ-bounds.minZ,dark);
- m.box(0,-.045,65,96,.08,26,pave);
+ organicCommunityPlaza(m);
  for(const p of freeParcels()){
   const [x0,z0,x1,z1]=p.rect,x=(x0+x1)/2,z=(z0+z1)/2,w=x1-x0,d=z1-z0;
   m.box(x,.02,z,w,.035,d,[.18,.27,.25]);
