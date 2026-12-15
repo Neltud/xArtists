@@ -179,6 +179,19 @@ function interiorGeometry(room,b){
 }
 function freeParcelHere(){const p=parcelAt(player.x,player.z);return p&&!p.buildingId?p:null}
 function parcelStudio(p){return '/game/studio.html?parcel='+encodeURIComponent(p.id)}
+// Beveled and tapered volumes retain the authored facade and entrance axis.
+function sculptedMass(m,x,y,z,w,h,d,color,style){
+ const corner=style==='villa'?.29:style==='tower'||style==='spire'?.18:.10;
+ const points=[[-.5+corner,-.5],[.5-corner,-.5],[.5,-.5+corner],[.5,.5-corner],[.5-corner,.5],[-.5+corner,.5],[-.5,.5-corner],[-.5,-.5+corner]];
+ const upper=style==='spire'?.68:style==='tower'?.83:style==='villa'?.88:1;
+ const top=(p)=>[x+p[0]*w*upper,y+h,z+p[1]*d*upper];
+ const bottom=(p)=>[x+p[0]*w,y,z+p[1]*d];
+ for(let i=0;i<points.length;i++){
+  const a=points[i],b=points[(i+1)%points.length];
+  m.quad(bottom(a),bottom(b),top(b),top(a),mul(color,.68+.28*(i%4)/3));
+  m.tri([x,y+h,z],top(a),top(b),color);
+ }
+}
 function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28,.27,.36],white=[.92,.88,.99];
  m.box((bounds.minX+bounds.maxX)/2,-.3,(bounds.minZ+bounds.maxZ)/2,bounds.maxX-bounds.minX,.25,bounds.maxZ-bounds.minZ,dark);
  // Community buildings sit in an open landscape, not a rectangular slab.
@@ -214,27 +227,28 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
   m.prism(x+.5,.03,z-.4,.65,.025,[.34,.47,.29],9);
  }
  for(const b of buildings){const {x,z,w,depth:d,height:h,color:c,shape}=b;const base=mul(c,.56),glass=[.16,.22,.35],light=mul(c,1.35),vertexStart=m.p.length,doorZ=z+d/2+3.4;
-  m.box(x,.11,z,w+1,.18,d+1,base);
+  sculptedMass(m,x,.11,z,w+1,.18,d+1,base,'villa');
+  m.box(x,.035,z+d/2+1.65,2.25,.04,3.8,mul(c,.68));
   if(['parliament','arena','globe','observatory','fountain'].includes(shape)){
    m.prism(x,.3,z,4.7,h*.6,c,shape==='parliament'?16:12);
    m.prism(x,h*.6+.3,z,4.4,h*.3,light,12,shape==='arena'?3.8:1.9);
    if(shape==='parliament'){for(let i=0;i<8;i++){const a=i*Math.PI/4;m.prism(x+4*Math.cos(a),.3,z+4*Math.sin(a),.28,h*.57,white,6)}}
    if(shape==='observatory'||shape==='globe')m.prism(x,h*.9+.3,z,1.9,h*.16,glass,10,.5);
   }else if(['spire','tower','network','exchange','command'].includes(shape)){
-   m.box(x,.3,z,w*.77,h*.8,d*.77,c);
-   m.box(x,h*.8+.3,z,w*.48,h*.15,d*.48,glass);
+   sculptedMass(m,x,.3,z,w*.89,h*.8,d*.89,c,shape);
+   sculptedMass(m,x,h*.8+.3,z,w*.54,h*.15,d*.54,glass,shape);
    m.prism(x,h*.95+.3,z,1.15,h*.13,light,4,.1);
    if(shape==='network')for(const s of [-1,1])m.box(x+s*3.4,2,z,1.15,h*.55,2.4,light);
    if(shape==='command')m.box(x,h*.43,z,w*.92,.8,d*.85,light);
   }else if(shape==='twin'){
-   for(const s of [-1,1])m.box(x+s*2.35,.3,z,w*.4,h*(s===1?.96:.74),d*.76,c);
+   for(const s of [-1,1])sculptedMass(m,x+s*2.35,.3,z,w*.4,h*(s===1?.96:.74),d*.76,c,'tower');
    m.box(x,h*.57,z,5,1.2,2.6,light);
   }else if(shape==='portal'){
    for(const s of [-1,1])m.box(x+s*3.5,.3,z,2,h,d*.72,c);
    m.box(x,h-2,z,w,2,d*.72,light);
    m.box(x,.3,z-2.8,3.8,h-2,1.4,glass);
   }else{
-   m.box(x,.3,z,w*.94,h*.76,d*.93,c);
+   sculptedMass(m,x,.3,z,w*.94,h*.76,d*.93,c,shape);
    if(['museum','campus','bank','archives','vault'].includes(shape)){
     m.box(x,h*.76+.3,z,w,h*.12,d,light);
     for(const s of [-1,1])m.box(x+s*w*.32,.3,z+d*.44,.65,h*.76,.65,white);
