@@ -1,3 +1,4 @@
+import {boulevardLoop,pointAlongPath} from './city-map.mjs';
 // Local cultural progression and bounded interior layouts. No financial or wallet state.
 export const quests={
  museum:{title:"Les formes du regard",question:"Quel mouvement artistique représente plusieurs points de vue dans une même composition ?",answers:["Le cubisme","Le pointillisme","Le fauvisme"],correct:0,explanation:"Le cubisme déconstruit la perspective unique, notamment chez Braque et Picasso."},
@@ -63,11 +64,12 @@ export function answer(progress,id,index){if(!Object.hasOwn(quests,id)||!progres
 export function xp(progress){return progress.visited.length*10+progress.solved.length*100+(progress.inspected?.length||0)*5}
 export function cityLight(seconds){const phase=((seconds%240)+240)%240/240,day=.25+.75*(.5+.5*Math.cos((phase-.25)*Math.PI*2));return {day,hour:(6+24*phase)%24}}
 const citizenSkins=[[.78,.57,.45],[.48,.29,.20],[.65,.43,.29],[.86,.68,.55],[.35,.22,.16]];
+const pedestrianLoop=boulevardLoop(6.3);
 export function pedestrians(seconds){
  const t=Number.isFinite(seconds)?seconds:0;
  return Array.from({length:15},(_,i)=>{
-  const a=((t*(.8+(i%3)*.14)+i*18.7)%544+544)%544,east=a<272;
-  return {id:'citizen-'+i,x:-136+(east?a:544-a),z:i%2?1.15:-1.15,color:[.45+(i%4)*.1,.42+(i%3)*.12,.8],facing:east?Math.PI/2:-Math.PI/2,phase:i*1.73,skin:citizenSkins[i%citizenSkins.length]};
+  const p=pointAlongPath(pedestrianLoop,t*(.8+(i%3)*.14)+i*36.7,true);
+  return {id:'citizen-'+i,x:p.x,z:p.z,color:[.45+(i%4)*.1,.42+(i%3)*.12,.8],facing:p.heading,phase:i*1.73,skin:citizenSkins[i%citizenSkins.length]};
  });
 }
 
