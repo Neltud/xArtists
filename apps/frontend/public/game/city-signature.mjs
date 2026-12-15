@@ -49,7 +49,25 @@ export function signatureBuilding(b){
  box(0,0,.12,0,w,.22,d);
  if(round){frustum(0,0,.34,0,w*.45,top-.34,w*.45,20,d*.45,d*.45)}
  else if(b.shape==='twin'){for(const side of [-1,1])box(0,side*w*.24,.34,0,w*.43,top*(side===1?1:.86)-.34,d*.90);box(2,0,top*.57,0,w*.60,.45,d*.58)}
- else box(0,0,.34,0,w*.92,top-.34,d*.92);
+ else {
+  // Articulated footprints: deep setbacks, side wings, stepped towers and
+  // offset volumes. The conservative collision envelope and front door stay stable.
+  const side=seed%2?1:-1;
+  box(0,0,.34,0,w*.92,Math.min(top-.34,3.05),d*.92);
+  if(tower){
+   box(3,-side*w*.11,3.39,-d*.04,w*.58,top-3.39,d*.80);
+   box(0,side*w*.27,3.39,-d*.16,w*.33,(top-3.39)*.55,d*.60);
+   box(2,-side*w*.38,3.39,0,w*.055,top-3.39,d*.76);
+  }else if(['villa','atelier','factory','press','billboard'].includes(b.shape)){
+   box(0,-side*w*.18,3.39,0,w*.55,top-3.39,d*.90);
+   box(0,side*w*.25,3.39,-d*.22,w*.38,(top-3.39)*.70,d*.47);
+   box(3,side*w*.23,3.39,d*.19,w*.35,(top-3.39)*.40,d*.32);
+  }else{
+   box(0,0,3.39,-d*.09,w*.72,top-3.39,d*.74);
+   for(const s of [-1,1])box(0,s*w*.35,3.39,-d*.18,w*.22,(top-3.39)*.66,d*.56);
+   box(1,0,3.39,d*.33,w*.56,(top-3.39)*.44,d*.24);
+  }
+ }
  // Distinct silhouettes: roof terraces, eaves, geometric crown or domed roof.
  if(family==='explore'||round){
   frustum(1,0,top,0,w*.43,h*.065,w*.43,24,d*.43,d*.43);
