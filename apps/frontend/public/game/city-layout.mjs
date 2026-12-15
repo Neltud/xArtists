@@ -150,3 +150,24 @@ export function layout(catalog,districts){
  }
  throw Error('No safe organic layout');
 }
+
+// Two offset lanes form a closed circuit with end turns on the boulevard.
+export function boulevardLoop(offset=1.5){
+ const path=organicRoads[0].path.map(p=>[...p]);
+ const trim=(a,b,n)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return [a[0]+(b[0]-a[0])*n/l,a[1]+(b[1]-a[1])*n/l]};
+ path[0]=trim(path[0],path[1],5);path[path.length-1]=trim(path.at(-1),path.at(-2),5);
+ const lane=side=>path.map((p,i)=>{
+  const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+  return [p[0]-dz/l*offset*side,p[1]+dx/l*offset*side];
+ });
+ return [...lane(1),...lane(-1).reverse()];
+}
+export function loopLength(path){return path.reduce((n,a,i)=>{const b=path[(i+1)%path.length];return n+Math.hypot(b[0]-a[0],b[1]-a[1]);},0)}
+export function loopPoint(path,distance){
+ const total=loopLength(path);let d=((distance%total)+total)%total;
+ for(let i=0;i<path.length;i++){
+  const a=path[i],b=path[(i+1)%path.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+  if(d<=l||i===path.length-1)return {x:a[0]+dx*d/l,z:a[1]+dz*d/l,heading:Math.atan2(dx,-dz)};
+  d-=l;
+ }
+}
