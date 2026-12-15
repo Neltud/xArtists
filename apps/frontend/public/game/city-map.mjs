@@ -1,3 +1,4 @@
+import {organicRoads,layout,extent,localPoint} from './city-layout.mjs';
 // Culture City — extensible map (districts, parcels, roads, community buildings)
 // One building per module in src/experience/modules.ts. Coverage checked in CI.
 // P0: rect-based districts, roads, parcels, spatial collision, community buildings.
@@ -68,49 +69,14 @@ export const communityModules = buildingCatalog.filter(b=>b.community);
 
 export const bounds = { minX: -142, maxX: 142, minZ: -52, maxZ: 78 };
 
-export const roads = [
-  { id: "boulevard-central", type: "avenue", path: [[-138, 0], [138, 0]], width: 7.5 },
-  { id: "north-cross", type: "street", path: [[8, -45], [8, 46], [12, 46], [12, 73]], width: 4.2 },
-  { id: "art-creator", type: "street", path: [[-112, -27], [-56, -27]], width: 4.5 },
-  { id: "finance-civic", type: "street", path: [[56, 20], [112, 20]], width: 4.5 },
-  { id: "community-ring", type: "plaza", path: [[-32, 68], [-32, 46], [32, 46], [32, 68]], width: 4.5 }
-];
+export const roads = organicRoads;
 
-export const buildings = (() => {
-  const out = [];
-  for (const d of districts.filter(d => d.id !== "community")) {
-    const list = modules.filter(m => m.group === d.id);
-    list.forEach((m, i) => {
-      const col = i % 3, row = Math.floor(i / 3);
-      const x = d.x + (col - 1) * 16;
-      const z = -39 + row * 24;
-      const w = 10 + (i % 2);
-      const depth = 10;
-      out.push({
-        ...m, x, z, w, depth,
-        color: d.color.map((v, k) => Math.min(0.99, v * (0.8 + (i % 4) * 0.06) + (k === i % 3 ? 0.07 : 0))),
-        door: { x, z: z + depth / 2 + 2.4 }
-      });
-    });
-  }
-  const communityMods = communityModules;
-  const communityPositions = [{ x: -22, z: 58 }, { x: 0, z: 62 }, { x: 22, z: 58 }];
-  communityMods.forEach((m, i) => {
-    const pos = communityPositions[i] || { x: i * 18 - 18, z: 60 };
-    const w = 12, depth = 11;
-    out.push({
-      ...m, x: pos.x, z: pos.z, w, depth,
-      color: districts.find(d => d.id === "community").color.map((v, k) => Math.min(0.99, v * (0.85 + i * 0.05))),
-      door: { x: pos.x, z: pos.z + depth / 2 + 2.4 }
-    });
-  });
-  return out;
-})();
+export const buildings = layout(buildingCatalog,districts);
 
 export const parcels = buildings.map((b) => ({
   id: `parcel-${b.id}`,
   districtId: b.group,
-  rect: [b.x - b.w / 2 - 1.5, b.z - b.depth / 2 - 1.5, b.x + b.w / 2 + 1.5, b.z + b.depth / 2 + 3],
+  rect: extent(b,1.5),
   use: b.community ? "community" : "institutional",
   buildingId: b.id
 })).concat([
@@ -130,10 +96,11 @@ const gridNZ = Math.ceil((bounds.maxZ - bounds.minZ) / GRID_STEP) + 1;
 const buildingGrid = Array.from({ length: gridNX * gridNZ }, () => []);
 
 for (const b of buildings) {
-  const x0 = Math.floor((b.x - b.w / 2 - gridMinX) / GRID_STEP);
-  const x1 = Math.floor((b.x + b.w / 2 - gridMinX) / GRID_STEP);
-  const z0 = Math.floor((b.z - b.depth / 2 - gridMinZ) / GRID_STEP);
-  const z1 = Math.floor((b.z + b.depth / 2 - gridMinZ) / GRID_STEP);
+  const [left,back,right,front]=extent(b,.6);
+  const x0 = Math.floor((left - gridMinX) / GRID_STEP);
+  const x1 = Math.floor((right - gridMinX) / GRID_STEP);
+  const z0 = Math.floor((back - gridMinZ) / GRID_STEP);
+  const z1 = Math.floor((front - gridMinZ) / GRID_STEP);
   for (let gz = Math.max(0, z0); gz <= Math.min(gridNZ - 1, z1); gz++) {
     for (let gx = Math.max(0, x0); gx <= Math.min(gridNX - 1, x1); gx++) {
       buildingGrid[gz * gridNX + gx].push(b);
@@ -160,7 +127,8 @@ export function blocked(x, z, r = 0.65) {
   if (![x, z, r].every(Number.isFinite) || r < 0) return true;
   if (x < bounds.minX + r || x > bounds.maxX - r || z < bounds.minZ + r || z > bounds.maxZ - r) return true;
   for (const b of candidateBuildings(x, z, r)) {
-    if (Math.abs(x - b.x) < b.w / 2 + r && Math.abs(z - b.z) < b.depth / 2 + r) return true;
+    const q=localPoint(b,x,z);
+    if (Math.abs(q.x-b.x) < b.w/2+.6+r && Math.abs(q.z-b.z) < b.depth/2+.6+r) return true;
   }
   return false;
 }
@@ -180,16 +148,12 @@ export function nearest(p, max = 4) {
 }
 
 export function districtAt(x, z = 0) {
-  const community = districts.find(d => d.id === "community");
-  if (community && pointInRect(x, z, community.rect)) return community;
-  for (const d of districts) {
-    if (pointInRect(x, z, d.rect)) return d;
-  }
-  return districts.reduce((best, d) => Math.abs(x - d.x) < Math.abs(x - best.x) ? d : best, districts[0]);
+  const closest=buildings.reduce((best,b)=>Math.hypot(x-b.x,z-b.z)<Math.hypot(x-best.x,z-best.z)?b:best,buildings[0]);
+  return districts.find(d=>d.id===closest.group)||districts[0];
 }
 
 export function parcelAt(x, z) {
-  return parcels.find(p => pointInRect(x, z, p.rect)) || null;
+  return parcels.find(p => !p.buildingId && pointInRect(x,z,p.rect)) || parcels.find(p => pointInRect(x, z, p.rect)) || null;
 }
 
 export function freeParcels(districtId = null) {
