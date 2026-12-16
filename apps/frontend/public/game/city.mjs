@@ -430,7 +430,7 @@ function actorMesh(){const m=mesh();if(inside?.stair){person(m,player.x,player.z
   }
  }
  return m}
- for(const p of pedestrians(elapsed)){const distance=Math.hypot(p.x-player.x,p.z-player.z);if(distance<65||overview)person(m,p.x,p.z,p.color,true,p.phase,p.facing,distance<12&&!overview&&qualityMode!=='performance'&&renderScale>=.75,.32,p.skin)}
+ for(const p of pedestrians(elapsed)){const distance=Math.hypot(p.x-player.x,p.z-player.z);if(distance<65||overview)person(m,p.x,p.z,p.color,p.moving,p.phase,p.facing,distance<12&&!overview&&qualityMode!=='performance'&&renderScale>=.75,p.speed,p.skin)}
 if(!driving)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8));
  addFountainEffects(m,luxuryLandmarks,player,elapsed,reducedFX,qualityMode==='performance'||renderScale<.75);
  for(const b of buildings)if(wallArt[b.id]&&(overview||Math.hypot(b.x-player.x,b.z-player.z)<65))paintMesh(m,b,wallArt[b.id]);
@@ -633,7 +633,7 @@ function talkToCitizen(){
  const citizen=nearbyCitizen(player,elapsed);if(!citizen)return;
  const dialogue=citizenDialogue(districtAt(citizen.x,citizen.z).id);
  suggestedPlace=buildings.find(b=>b.id===dialogue.destination)||null;
- $('talkMessage').textContent=dialogue.role+' : '+dialogue.text;
+ $('talkMessage').textContent=dialogue.role+' · '+citizen.activity+' : '+dialogue.text;
  $('talkRoute').hidden=!suggestedPlace;
 }
 $('talk').onclick=talkToCitizen;
