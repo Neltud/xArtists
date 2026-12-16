@@ -139,7 +139,7 @@ test('standalone game is required by the production artifact gate',t=>{
  const f=fixture(t);
  const files=['index.html','arcade.html','studio.html','city.mjs','city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs','room.mjs','ai-architect.mjs','city-camera.mjs','city-character.mjs','city-inspection.mjs','city-interior-design.mjs','city-museum-architecture.mjs','city-assets.mjs','city-polish.css','city-market.mjs','city-market-screen.mjs','city-rooms.mjs','city-treasure.mjs','city-art-wall.mjs','city-luxury.mjs','city-signature.mjs','city-signature-rig.mjs','city-signature-stairs.mjs','verified-marketplace.mjs'];
  assert.throws(()=>f.verify({requireGame:true}),/game/);
- for(const name of files)f.write('game/'+name,readFileSync(new URL('../public/game/'+name,import.meta.url),'utf8'));
+ for(const name of files)f.write('game/'+name,readFileSync(new URL(name==='verified-marketplace.mjs'?'../src/lib/verifiedMarketplaceBuy.mjs':'../public/game/'+name,import.meta.url),'utf8'));
  assert.equal(f.verify({requireGame:true}).game_assets_checked,files.length);
  rmSync(join(f.root,'game/module-host.mjs'));
  assert.throws(()=>f.verify({requireGame:true}),/module-host/);
