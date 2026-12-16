@@ -18,9 +18,9 @@ function buildSide(m,room,side,portals){
   m.box(x,doorHigh,p.z,.24,room.height-doorHigh,doorWide,stone);
   for(const z of [a,b])m.box(x-side*.12,0,z,.32,doorHigh,.14,jamb);
   m.box(x-side*.13,doorHigh-.12,p.z,.33,.13,doorWide,brass);
-  m.box(x+side*.11,.03,p.z,.035,doorHigh-.07,doorWide-.27,door);
+  if(!room.continuous){m.box(x+side*.11,.03,p.z,.035,doorHigh-.07,doorWide-.27,door);
   for(const z of [p.z-.35,p.z+.35])m.box(x-side*.03,.25,z,.15,2.34,.075,jamb);
-  m.box(x-side*.25,1.22,p.z+.53,.18,.12,.19,brass);
+  m.box(x-side*.25,1.22,p.z+.53,.18,.12,.19,brass)}
   m.box((x+p.x)/2,.035,p.z,Math.abs(x-p.x)+.31,.04,doorWide,brass);
   m.box(x-side*.19,doorHigh+.16,p.z,.13,.23,.62,brass);
   cursor=b;
