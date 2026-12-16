@@ -1,3 +1,5 @@
+import {materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience} from './city-luxury.mjs';
+import {appendSignatureBuilding} from './city-signature.mjs';
 import {buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,districtAt} from './city-map.mjs';
 import {interiorFor,insideMove,nearTerminal,readProgress,visit,answer,xp,cityLight,pedestrians,quests,stationPoints,nearbyStation,inspectStation,journeys,journeyStatus,nearbyCitizen,citizenDialogue} from './city-life.mjs';
 import {CAR_RADIUS,drive,readCheckpoint,findRoute,routeLength,navigationCue} from './city-motion.mjs';
@@ -178,9 +180,97 @@ function interiorGeometry(room,b){
 }
 function freeParcelHere(){const p=parcelAt(player.x,player.z);return p&&!p.buildingId?p:null}
 function parcelStudio(p){return '/game/studio.html?parcel='+encodeURIComponent(p.id)}
+function naturalLandscape(m,bounds){
+ const {minX,maxX,minZ,maxZ}=bounds;
+ const waterY=-.16,step=8,segments=56,left=minX-82,right=left+step*segments;
+ const river=(x)=>({z:maxZ+75+8*Math.sin(x*.021)+3*Math.sin(x*.047),half:6+1.6*Math.sin(x*.032+1)});
+ const water=[.12,.32,.40],bank=[.29,.35,.29],grass=[.20,.31,.25];
+ const quad=(a,b,c,d,color)=>{m.tri(a,d,c,color);m.tri(a,c,b,color)};
+ // The river and hills are scenery beyond the collision boundary, not traversable terrain.
+ for(let i=0;i<segments;i++){
+  const x=left+i*step,X=x+step,a=river(x),b=river(X);
+  quad([x,waterY,a.z-a.half],[X,waterY,b.z-b.half],[X,waterY,b.z+b.half],[x,waterY,a.z+a.half],water);
+  for(const sign of [-1,1]){
+   const innerA=[x,waterY,a.z+sign*a.half],innerB=[X,waterY,b.z+sign*b.half];
+   const outerA=[x,.12,a.z+sign*(a.half+3)],outerB=[X,.12,b.z+sign*(b.half+3)];
+   if(sign===1)quad(innerA,innerB,outerB,outerA,bank);else quad(outerA,outerB,innerB,innerA,bank);
+  }
+  // Narrow, alternating highlights suggest flow, without claiming physical reflection.
+  if(i%3===0){const z=a.z+.8*Math.sin(i),Z=b.z+.8*Math.sin(i);quad([x+1,waterY+.012,z],[X-1,waterY+.012,Z],[X-1,waterY+.012,Z+.18],[x+1,waterY+.012,z+.18],[.24,.45,.51]);}
+ }
+ // Two distant crossings, aligned with the actual river width at each site.
+ for(const x of [-82,73]){
+  const r=river(x),length=2*r.half+12;
+  m.box(x,.13,r.z,5.6,.38,length,[.50,.49,.43]);
+  for(const side of [-1,1]){
+   m.box(x+side*2.7,.51,r.z,.18,.65,length,[.38,.40,.42]);
+   for(const z of [r.z-length*.42,r.z+length*.42])m.box(x+side*2.5,-.35,z,.7,.92,.9,[.40,.42,.41]);
+  }
+ }
+ // Continuous low-poly hills, smoothly blending to the existing ground at the edges.
+ const ground=-.38;
+ for(const side of [-1,1]){
+  const edge=side===1?maxZ+99:minZ-65;
+  const point=(i,j)=>{
+   const x=left+i*step,z=edge+side*j*9;
+   const blend=Math.sin(Math.PI*j/12)**2*Math.sin(Math.PI*i/segments)**2;
+   const height=blend*(7+5*Math.sin(x*.026+j*.42)**2+5*Math.cos(x*.015-j*.26)**2);
+   return [x,ground+height,z];
+  };
+  for(let i=0;i<segments;i++)for(let j=0;j<12;j++){
+   const a=point(i,j),b=point(i+1,j),c=point(i+1,j+1),d=point(i,j+1);
+   const tint=.025*Math.sin(i*.62+j*.47),color=grass.map(v=>v+tint);
+   if(side===1)quad(a,b,c,d,color);else quad(d,c,b,a,color);
+  }
+ }
+}
+function organicCommunityPlaza(m){
+ const center=[0,.006,65],outline=[[-43,-7],[-32,-11],[-12,-10],[3,-12],[25,-9],[43,-5],[45,3],[32,11],[8,12],[-15,10],[-35,12],[-46,4]];
+ for(let i=0;i<outline.length;i++){
+  const a=outline[i],b=outline[(i+1)%outline.length];
+  m.tri(center,[b[0],.006,65+b[1]],[a[0],.006,65+a[1]],[.33,.32,.36]);
+ }
+}
 function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28,.27,.36],white=[.92,.88,.99];
- m.box((bounds.minX+bounds.maxX)/2,-.3,(bounds.minZ+bounds.maxZ)/2,bounds.maxX-bounds.minX,.25,bounds.maxZ-bounds.minZ,dark);
- m.box(0,-.045,65,96,.08,26,pave);
+ // Non-playable landscape extension avoids the abrupt void at map edges.
+ const cx=(bounds.minX+bounds.maxX)/2,cz=(bounds.minZ+bounds.maxZ)/2;
+ m.box(cx,-.65,cz,720,.26,720,[.16,.19,.22]);
+ addLuxuryLandscape(m,districts,bounds);
+ naturalLandscape(m,bounds);
+ // Layered, irregular skyline: separate clusters, varied setbacks and tapered crowns.
+ // All decorative structures remain outside the playable city boundary.
+ for(const side of [-1,1])for(let i=0;i<32;i++){
+  const seed=(i*73+19+(side+1)*31)%101;
+  const x=bounds.minX-42+i*12+Math.sin(i*2.39+side)*3.2;
+  const z=(side<0?bounds.minZ:bounds.maxZ)+side*(22+seed%19+12*Math.sin(i*.47)**2);
+  const w=4.8+seed%6,d=5.2+(seed*3)%7,h=8+(seed*7)%29;
+  const color=[.17+(seed%5)*.021,.20+(seed%7)*.014,.24+(seed%4)*.027];
+  if(i%4===0){
+   m.prism(x,-.3,z,w*.49,h,color,12,.78);
+   m.prism(x,h-.3,z,w*.39,3.8,[.30,.34,.40],12,.22);
+  }else if(i%4===1){
+   m.box(x,-.3,z,w,h*.64,d,color);
+   m.box(x+w*.12,h*.64-.3,z,w*.68,h*.36,d*.76,mul(color,1.12));
+  }else if(i%4===2){
+   m.box(x,-.3,z,w,h,d,color);
+   m.box(x,h-.3,z,w*.75,1.4,d*.78,[.30,.33,.40]);
+   m.box(x-w*.27,h*.42,z,w*.35,h*.24,d*.85,mul(color,.86));
+  }else{
+   m.box(x,-.3,z,w*.42,h,d,color);
+   m.box(x+w*.38,-.3,z,w*.38,h*.74,d*.85,mul(color,1.16));
+  }
+  for(let y=2;y<h*.62;y+=3.1)m.box(x,y,z-side*(d/2+.03),w*.54,.24,.05,[.32,.37,.45]);
+ }
+ // Uneven groves soften the edges instead of forming a straight tree wall.
+ for(const side of [-1,1])for(let i=0;i<22;i++){
+  const z=bounds.minZ-15+i*8.8+Math.sin(i*1.73)*2.8;
+  const x=(side<0?bounds.minX:bounds.maxX)+side*(10+5*Math.sin(i*.87)**2);
+  const h=2.8+(i*7%5)*.38,r=1.2+(i*3%5)*.19;
+  m.box(x,-.3,z,.32,h,.32,[.24,.18,.13]);
+  m.prism(x,h*.48,z,r,h*.92,[.20+(i%3)*.035,.34+(i%4)*.025,.26],9,.48);
+ }
+ m.box(cx,-.3,cz,bounds.maxX-bounds.minX,.25,bounds.maxZ-bounds.minZ,dark);
+ organicCommunityPlaza(m);
  for(const p of freeParcels()){
   const [x0,z0,x1,z1]=p.rect,x=(x0+x1)/2,z=(z0+z1)/2,w=x1-x0,d=z1-z0;
   m.box(x,.02,z,w,.035,d,[.18,.27,.25]);
@@ -188,55 +278,29 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
   for(const edge of [z0+.2,z1-.2])m.box(x,.06,edge,w-.4,.035,.14,[.65,.91,.67]);
   m.box(x,.06,z,2,.025,.2,[.65,.91,.67]);m.box(x,.06,z,.2,.025,2,[.65,.91,.67]);
  }
- for(const r of roads)for(let i=1;i<r.path.length;i++){
-  const a=r.path[i-1],b=r.path[i],dx=Math.abs(a[0]-b[0]),dz=Math.abs(a[1]-b[1]);
-  m.box((a[0]+b[0])/2,.075,(a[1]+b[1])/2,dx+r.width,.025,dz+r.width,road);
+ // Render the authored polylines as narrow ribbons, not axis-aligned bounding boxes.
+ function ribbon(a,b,width,y,color){
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.001)return;
+  const nx=-dz/l*width/2,nz=dx/l*width/2;
+  const p=[a[0]+nx,y,a[1]+nz],q=[b[0]+nx,y,b[1]+nz],r=[b[0]-nx,y,b[1]-nz],t=[a[0]-nx,y,a[1]-nz];
+  m.tri(p,q,r,color);m.tri(p,r,t,color);
  }
- for(const d of districts.filter(d=>d.id!=='community')){m.box(d.x,-.045,0,54,.08,103,pave);for(const z of [-51,-27,-3,21,45]){m.box(d.x,.035,z,54,.025,5.4,road);for(let x=d.x-24;x<d.x+25;x+=6)m.box(x,.065,z,2,.014,.12,mul(white,.65))}
- for(const x of [d.x-24,d.x-8,d.x+8,d.x+24])m.box(x,.03,0,3.8,.025,102,road)}
- for(const x of [-140,-84,-28,28,84,140])m.box(x,.06,0,3.5,.025,104,road);
- m.box(0,.1,0,282,.035,3.8,road);
- // Flush road markings, not new obstacles: continuous cultural boulevard.
- for(let x=-138;x<=138;x+=6)m.box(x,.145,0,2.4,.015,.1,[.65,.58,.77]);
- for(const d of districts.filter(d=>d.id!=='community'))for(const edge of [-24,24])for(let i=0;i<5;i++)m.box(d.x+edge-1.6+i*.8,.15,0,.4,.018,3.2,[.81,.78,.9]);
- for(const b of buildings){const c=mul(b.color,.8);m.box(b.x,.12,b.door.z+1.5,b.w*.7,.025,.22,c);}
- for(const b of buildings){const {x,z,w,depth:d,height:h,color:c,shape}=b;const base=mul(c,.56),glass=[.16,.22,.35],light=mul(c,1.35);
-  m.box(x,.11,z,w+1,.18,d+1,base);
-  if(['parliament','arena','globe','observatory','fountain'].includes(shape)){
-   m.prism(x,.3,z,4.7,h*.6,c,shape==='parliament'?16:12);
-   m.prism(x,h*.6+.3,z,4.4,h*.3,light,12,shape==='arena'?3.8:1.9);
-   if(shape==='parliament'){for(let i=0;i<8;i++){const a=i*Math.PI/4;m.prism(x+4*Math.cos(a),.3,z+4*Math.sin(a),.28,h*.57,white,6)}}
-   if(shape==='observatory'||shape==='globe')m.prism(x,h*.9+.3,z,1.9,h*.16,glass,10,.5);
-  }else if(['spire','tower','network','exchange','command'].includes(shape)){
-   m.box(x,.3,z,w*.77,h*.8,d*.77,c);
-   m.box(x,h*.8+.3,z,w*.48,h*.15,d*.48,glass);
-   m.prism(x,h*.95+.3,z,1.15,h*.13,light,4,.1);
-   if(shape==='network')for(const s of [-1,1])m.box(x+s*3.4,2,z,1.15,h*.55,2.4,light);
-   if(shape==='command')m.box(x,h*.43,z,w*.92,.8,d*.85,light);
-  }else if(shape==='twin'){
-   for(const s of [-1,1])m.box(x+s*2.35,.3,z,w*.4,h*(s===1?.96:.74),d*.76,c);
-   m.box(x,h*.57,z,5,1.2,2.6,light);
-  }else if(shape==='portal'){
-   for(const s of [-1,1])m.box(x+s*3.5,.3,z,2,h,d*.72,c);
-   m.box(x,h-2,z,w,2,d*.72,light);
-   m.box(x,.3,z-2.8,3.8,h-2,1.4,glass);
-  }else{
-   m.box(x,.3,z,w*.94,h*.76,d*.93,c);
-   if(['museum','campus','bank','archives','vault'].includes(shape)){
-    m.box(x,h*.76+.3,z,w,h*.12,d,light);
-    for(const s of [-1,1])m.box(x+s*w*.32,.3,z+d*.44,.65,h*.76,.65,white);
-    if(shape==='bank'||shape==='museum')m.prism(x,h*.88+.3,z,3.8,h*.16,light,4,0);
-   }else if(['factory','atelier','lab'].includes(shape)){
-    for(let i=0;i<3;i++)m.box(x-3+i*3,h*.76+.3,z,2.35,h*(.12+i*.045),d*.67,mul(c,.7+i*.15));
-    if(shape==='factory')m.prism(x+3.8,h*.76,z-2.8,.5,h*.45,light,8);
-   }else if(['market','billboard','press'].includes(shape)){
-    m.box(x,h*.76+.3,z,w*.96,.7,d,light);
-    m.box(x,h*.55,z+d*.49,w*.72,1.45,.16,glass);
-    if(shape==='billboard')m.box(x,h*.84,z,w*.72,2.5,.4,light);
-   }else{m.prism(x,h*.76+.3,z,4,h*.22,light,4,0)}
+ for(const r of roads){
+  for(let i=1;i<r.path.length;i++){
+   const a=r.path[i-1],b=r.path[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+   ribbon(a,b,r.width+2.6,.035,pave);ribbon(a,b,r.width,.075,road);
+   if(r.type==='avenue')for(let t=1;t+2<l;t+=5)ribbon([a[0]+dx*t/l,a[1]+dz*t/l],[a[0]+dx*(t+2)/l,a[1]+dz*(t+2)/l],.13,.09,mul(white,.65));
   }
-  for(let i=0;i<Math.floor(h*.55/2);i++){const y=2+i*2;if(['parliament','arena','globe','observatory','fountain','portal','twin'].includes(shape))continue;for(let j=-1;j<=1;j++)m.box(x+j*w*.24,y,z+d*(h>16?.385:.47),w*.14,.55,.08,glass)}
-  m.box(x,.3,z+d*.48,1.9,2.65,.18,glass);
+  for(const [x,z] of r.path){m.prism(x,.025,z,(r.width+2.6)/2,.01,pave,20);m.prism(x,.065,z,r.width/2,.01,road,20);}
+ }
+ // Individual forecourts and paths to the actual service entrances.
+ for(const b of buildings){
+  m.box(b.x,.012,b.z,b.w+1.4,.035,b.depth+1.4,pave);
+  ribbon([b.x,b.z+b.depth/2],[b.door.x,b.door.z+1.3],2.7,.095,pave);
+ }
+ for(const b of buildings){const c=mul(b.color,.8);m.box(b.x,.12,b.door.z+1.5,b.w*.7,.025,.22,c);}
+ for(const b of buildings){const {x,z,w,depth:d}=b,palette=luxuryProfile(b.group),base=materialColor(palette.stone,'stone'),light=materialColor(palette.trim,'metal');
+  appendSignatureBuilding(m,b);
   m.box(b.door.x,.17,b.door.z,2.1,.07,1.9,light);
   m.box(b.door.x-1.6,.2,b.door.z,.12,2.3,.12,light);
   for(const s of [-1,1]){m.box(x+s*w*.41,.28,z+d*.46,.14,3.1,.14,base);m.box(x+s*w*.41,3.34,z+d*.46,.45,.12,.46,light)}
