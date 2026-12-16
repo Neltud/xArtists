@@ -18,7 +18,9 @@ function contrastRatio(foreground: string, background: string): number {
 mkdirSync('artifacts/ux-mobile', { recursive: true })
 
 async function visit(page: import('@playwright/test').Page, path: string) {
-  await page.goto(BASE + path, { waitUntil: 'domcontentloaded' })
+  // Editorial assertions deliberately exercise the explicit accessible classic view.
+  const url=new URL(path,'https://local.invalid');if(url.pathname==='/'&&!url.searchParams.has('view'))url.searchParams.set('view','page')
+  await page.goto(BASE + url.pathname+url.search+url.hash, { waitUntil: 'domcontentloaded' })
   await expect(page.locator('#root')).toBeVisible()
 }
 
