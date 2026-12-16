@@ -1,3 +1,4 @@
+import {artWallFrames,activeArtRow,selectArtRows} from './city-art-wall.mjs';
 import {appendSignatureAvatar} from './city-signature-rig.mjs';
 import {materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience} from './city-luxury.mjs';
 import {appendSignatureBuilding} from './city-signature.mjs';
@@ -35,6 +36,21 @@ let activeJourney=null,screenActive=false,screenExpanded=false,parentPaused=fals
 let carry=0,walkX=0,walkZ=0,heading=0,cameraDt=0,qualityMode='auto',renderScale=1,meanMs=16.7,qualityElapsed=0,hudAt=-1,locations=null;
 let marketScreens=null,ambience=null,audioAt=-1;
 const luxuryLandmarks=urbanLandmarks(districts,bounds);
+let artWallRows=[],artWallImages=new Map(),artWallState='idle',lastArtRead=0,artDialogSignature='';
+function updateArtDialog(){
+ const fresh=artWallRows.filter(row=>activeArtRow(row));artDialogSignature=fresh.map(row=>row.listingId).join(',');const items=$('artWallItems');items.replaceChildren();
+ $('artWallStatus').textContent=artWallState==='loading'?'Vérification…':artWallState==='error'?'Catalogue momentanément indisponible.':fresh.length?fresh.length+' annonces vérifiées · prix à revérifier'+(artWallState==='partial'?' · inventaire partiel':''):artWallRows.length?'Vérification expirée. Actualise.':artWallState==='partial'?'Inventaire partiel · aucune annonce vérifiée dans ce rayon.':'Aucune annonce vérifiée dans ce rayon.';
+ for(const row of fresh){const item=document.createElement('a');item.href='https://explorer.multiversx.com/nfts/'+encodeURIComponent(row.identifier);item.target='_blank';item.rel='noopener noreferrer';item.textContent=row.title+' · '+row.priceEgld+' EGLD ↗';items.append(item)}
+}
+async function refreshArtWall(){
+ if(artWallState==='loading'||Date.now()-lastArtRead<30000)return;
+ lastArtRead=Date.now();artWallState='loading';artWallRows=[];artWallImages.clear();$('artWallRefresh').disabled=true;updateArtDialog();
+ try{const {readLiveMarketplaceListings}=await import('./verified-marketplace.mjs');const result=await readLiveMarketplaceListings({request:(url,opts)=>fetch(url,{...opts,credentials:'omit',referrerPolicy:'no-referrer'})});artWallRows=selectArtRows(result.listings);artWallState=result.limited?'partial':'ready';
+ for(const row of artWallRows)if(row.image){const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.src=row.image;artWallImages.set(row.listingId,img)}
+ }catch{artWallState='error'}finally{updateArtDialog();setTimeout(()=>{$('artWallRefresh').disabled=false},30000)}
+}
+function showArtWall(){clear();updateArtDialog();$('artWallDialog').showModal();if(artWallState==='idle'||!artWallRows.some(row=>activeArtRow(row)))void refreshArtWall()}
+
 // Keep the city quote-free; NFT listings are a different data surface.
 const marketRows=Object.freeze({});
 function updateMarketReadout(panels){
@@ -50,8 +66,9 @@ function drawMarketScreens(v,p,eye){
  const places=inside?[inside.b]:buildings.filter(b=>Math.hypot(b.x-player.x,b.z-player.z)<45);
  const panels=places.flatMap(b=>{const symbol=marketSymbol(b),rect=inside?interiorScreen(b,inside.room):facadeScreen(b);return symbol&&rect?[{symbol,rect}]:[]});
  updateMarketReadout(panels);
- if(!panels.length)return;
- try{marketScreens.draw({panels,rows:marketRows,v,p,eye})}catch{marketScreens=null;updateMarketReadout([])}
+ const art=inside?artWallFrames(inside.room).map((rect,i)=>({symbol:'art-'+i,rect,art:true,row:artWallRows[i],image:artWallImages.get(artWallRows[i]?.listingId),state:artWallState})):[];
+ if(!panels.length&&!art.length)return;
+ try{marketScreens.draw({panels:[...panels,...art],rows:marketRows,v,p,eye})}catch{marketScreens=null;updateMarketReadout([])}
  finally{gl.useProgram(program)}
 }
 let inside=null,interiorBuffer=null,elapsed=0,activeQuest=null,route=[],routeOrigin=null,routeId=null,routeVehicle=false,lastRoute=-10,lastSave=0;
@@ -431,7 +448,7 @@ function museumMap(r){
 }
 function minimap(){if(inside?.b.id==='museum'){museumMap(inside.room);return}if(inside){mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);const r=inside.room,k=Math.min((map.width-16)/r.width,(map.height-12)/r.depth),X=x=>map.width/2+x*k,Z=z=>map.height/2+z*k;mc.strokeStyle='#c8a9ff';mc.strokeRect(X(-r.width/2),Z(-r.depth/2),r.width*k,r.depth*k);mc.fillStyle='#a78bfa';for(const o of r.objects)mc.fillRect(X(o.x-o.w/2),Z(o.z-o.d/2),o.w*k,o.d*k);for(const s of stationPoints(r)){mc.fillStyle=progress.inspected.includes(s.id)?'#67c896':'#bf9aff';mc.fillRect(X(s.x)-2,Z(s.z)-2,4,4)}mc.fillStyle='#68d5df';for(const q of r.portals||[])mc.fillRect(X(q.x)-3,Z(q.z)-3,6,6);mc.fillStyle='#d5ff9b';mc.fillRect(X(r.terminal.x)-3,Z(r.terminal.z)-3,6,6);mc.fillStyle='#fff';mc.beginPath();mc.arc(X(player.x),Z(player.z),4,0,Math.PI*2);mc.fill();return}mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);for(const d of districts){mc.fillStyle='rgba(255,255,255,.035)';mc.fillRect(mx(d.rect[0]),mz(d.rect[1]),mx(d.rect[2])-mx(d.rect[0]),mz(d.rect[3])-mz(d.rect[1]))}for(const b of buildings){mc.fillStyle='rgb('+b.color.map(v=>Math.round(v*255)).join(',')+')';mc.fillRect(mx(b.x-b.w/2),mz(b.z-b.depth/2),b.w/(bounds.maxX-bounds.minX)*map.width,b.depth/(bounds.maxZ-bounds.minZ)*map.height)}for(const p of freeParcels()){const [x0,z0,x1,z1]=p.rect;mc.strokeStyle='#8de5a0';mc.strokeRect(mx(x0),mz(z0),mx(x1)-mx(x0),mz(z1)-mz(z0))}if(target){mc.fillStyle='#e1ff9d';mc.fillRect(mx(target.door.x)-2,mz(target.door.z)-2,4,4);if(route.length>1){mc.strokeStyle='#e1ff9d';mc.lineWidth=2;mc.beginPath();mc.moveTo(mx(route[0].x),mz(route[0].z));for(const p of route.slice(1))mc.lineTo(mx(p.x),mz(p.z));mc.stroke()}}mc.fillStyle='#fff';mc.beginPath();mc.arc(mx(player.x),mz(player.z),4,0,Math.PI*2);mc.fill()}
 function clear(){keys.clear();brakePointers.clear();joystick.reset();car.speed=0;walkX=0;walkZ=0;carry=0;drag=null;cameraPointers.clear()}
-function gameplayPaused(){return !$('city-directory').hidden||$('treasureDialog').open||opened||moduleHost.active||screenActive||inspection||parentPaused||document.hidden}
+function gameplayPaused(){return $('artWallDialog').open||!$('city-directory').hidden||$('treasureDialog').open||opened||moduleHost.active||screenActive||inspection||parentPaused||document.hidden}
 function updateWorldScreen(v,p){const el=$('worldScreen');if(!inside||inspection){el.hidden=true;return}$('screenName').textContent=inside.b.name;$('screenDesk').textContent=inside.room.desk;if(screenActive&&screenExpanded){el.hidden=false;return}const rect=canvas.getBoundingClientRect(),points=projectScreen(screenCorners(inside.room),v,p,rect.width,rect.height),transform=screenTransform(points,960,480);if(!transform){el.hidden=true;return}el.style.transform=transform;el.hidden=false;const ready=canUseScreen(inside.room,player);$('screenActivate').disabled=!ready;$('screenActivate').textContent=ready?'Utiliser le terminal':'Approche du terminal vert';$('screenName').textContent=inside.b.name;$('screenDesk').textContent=inside.room.desk;}
 function closeWorldScreen(){if(!screenActive)return;screenActive=false;screenExpanded=false;document.querySelector('.controls').inert=false;document.querySelector('.panel').inert=false;$('worldScreen').classList.remove('expanded');$('screenExpand').textContent='Agrandir le service';$('screenLive').removeAttribute('src');$('screenLive').hidden=true;$('screenWelcome').hidden=false;$('screenToolbar').hidden=true;clear();last=0;$('enter').focus()}
 function launchWorldScreen(){if(!inside||inspection||!canUseScreen(inside.room,player)||screenActive||moduleHost.active)return false;const t=moduleTarget(buildings,inside.b.id);if(!t)return false;if($('portal').open)$('portal').close();if(openNativeService(inside.b))return true;if(!gl||canvas.clientWidth<480)return moduleHost.open(t);screenActive=true;document.querySelector('.controls').inert=true;document.querySelector('.panel').inert=true;clear();saveCheckpoint();$('screenWelcome').hidden=true;$('screenLive').hidden=false;$('screenLive').src=t.immersive;$('screenClassic').href=t.classic;$('screenToolbar').hidden=false;$('screenClose').focus();return true}
@@ -440,6 +457,8 @@ function updateJournal(){
  $('stationProgress').textContent=inside?stationPoints(inside.room).filter(s=>progress.inspected.includes(s.id)).length+'/3 points découverts dans cette salle':progress.inspected.length+'/'+(buildings.reduce((count,b)=>count+roomZonesFor(b).length,0)*3)+' points découverts dans la ville';
 }
 function updateHud(){
+ $('artWallButton').hidden=!artWallFrames(inside?.room).length||!!inspection||screenActive;
+ if($('artWallDialog').open&&artWallRows.filter(row=>activeArtRow(row)).map(row=>row.listingId).join(',')!==artDialogSignature)updateArtDialog();
  $('galleryWorkshop').hidden=!inside||!hasGalleryWorkshop(inside.b.id)||!!inspection;
  if(inspection)return;
  const brakeLabel=driving?'Frein · Maj':'Course · Maj';
@@ -626,3 +645,5 @@ if(pageEmbed){window.addEventListener('message',event=>{if(event.origin!==window
 window.addEventListener('pagehide',()=>{clear();saveCheckpoint()});$('moduleLink').addEventListener('click',saveCheckpoint);updateHud();requestAnimationFrame(frame);
 
 $('ambientToggle').onclick=async()=>{const btn=$('ambientToggle');btn.disabled=true;try{ambience??=createLuxuryAmbience(window.AudioContext||window.webkitAudioContext);const on=await ambience.toggle();btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Ambiance sonore · activée':'Ambiance sonore · désactivée'}finally{btn.disabled=false}};
+
+$('artWallButton').onclick=showArtWall;$('artWallRefresh').onclick=refreshArtWall;$('artWallClose').onclick=()=>$('artWallDialog').close();$('artWallDialog').addEventListener('close',()=>{clear();last=0;$('artWallButton').focus()});
