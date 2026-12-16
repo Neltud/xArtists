@@ -139,7 +139,7 @@ export function boulevardLoop(offset){
 export const parcels = buildings.map((b) => ({
   id: `parcel-${b.id}`,
   districtId: b.group,
-  rect: [b.x - b.w / 2 - 1.5, b.z - b.depth / 2 - 1.5, b.x + b.w / 2 + 1.5, b.z + b.depth / 2 + 3],
+  rect: [b.x - b.w / 2 - .65, b.z - b.depth / 2 - .65, b.x + b.w / 2 + .65, b.z + b.depth / 2 + 2.4],
   use: b.community ? "community" : "institutional",
   buildingId: b.id
 })).concat([
