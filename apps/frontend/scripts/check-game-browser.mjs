@@ -5,7 +5,7 @@ import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {buildings,gardenSites,blocked,districtAt} from '../public/game/city-map.mjs'
-import {stairPlan} from '../public/game/city-signature-stairs.mjs'
+import {museumWorld} from '../public/game/city-museum-world.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
@@ -186,42 +186,41 @@ try{
  await page.reload({waitUntil:'domcontentloaded'})
  await wait(page,'#mode','Salon des projets')
  console.log('PASS physical portal interaction and upper-room deep link')
- // The museum is the continuous vertical pilot; use the actual keyboard
- // and minimap feedback, not injected avatar movement or room teleportation.
- const museum=buildings.find(b=>b.id==='museum'),plan=stairPlan(museum);
+ // The museum uses a single spatial frame. Follow real keyboard movement
+ // using the navigation HUD's read-only coordinates, not injected positions.
+ const museum=buildings.find(b=>b.id==='museum'),museumPlan=museumWorld(museum),upperLink=museumPlan.links.upper;
  await page.goto(origin+'/game/?place=museum',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('.play-more > summary').click()
  await page.locator('#qualityMode').selectOption('performance')
  await page.locator('.play-more > summary').click()
  await page.locator('#world').click({position:{x:12,y:12}})
- const readMuseum=async()=>{
-  const stair=(await page.locator('#mode').textContent()).startsWith('Escalier'),zone=new URL(page.url()).searchParams.get('room')||'hall';
-  return page.locator('#map').evaluate((map,view)=>{
-   const ctx=map.getContext('2d'),{width:w,height:h}=map,rgba=ctx.getImageData(0,0,w,h).data;let x=0,z=0,count=0;
-   for(let i=0;i<rgba.length;i+=4)if(rgba[i]===255&&rgba[i+1]===255&&rgba[i+2]===255&&rgba[i+3]===255){const at=i/4;x+=at%w;z+=Math.floor(at/w);count++}
-   if(!count)return null;const k=Math.min((w-16)/view.width,(h-12)/view.depth);
-   return {x:(x/count+.5-w/2)/k+view.cx,z:(z/count+.5-h/2)/k+view.cz};
-  },stair?{width:plan.rects[4][2]-plan.rects[0][0],depth:7.3,cx:(plan.rects[4][2]+plan.rects[0][0])/2,cz:plan.front-.20}:{...roomFor(museum,zone),cx:0,cz:0});
+ const readMuseum=()=>page.locator('#map').evaluate(map=>{
+  const {worldX,worldZ,worldY,zone}=map.dataset;
+  if(!zone)return null;
+  return {x:Number(worldX),z:Number(worldZ),y:Number(worldY),zone};
+ })
+ const walkMuseum=async(goal,axis,zone)=>{
+  const deadline=Date.now()+30000;let p;
+  while(Date.now()<deadline){
+   p=await readMuseum();if(!p){await page.waitForTimeout(100);continue}
+   if(zone?p.zone===zone:Math.abs(p[axis]-goal)<.18)return p;
+   const error=goal-p[axis],key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown');
+   await page.keyboard.down(key)
+   try{await page.waitForTimeout(Math.min(180,Math.max(35,Math.abs(error)*100)))}finally{await page.keyboard.up(key)}
+   await page.waitForTimeout(200)
+  }
+  assert.fail('Museum route did not reach '+(zone||axis+'='+goal)+' from '+JSON.stringify(p))
  }
- await moveAxis('x',plan.vestibules[0].x,readMuseum)
- await wait(page,'#near','Escalier')
- await page.keyboard.press('e')
- await wait(page,'#mode','Escalier')
- await moveAxis('z',plan.front+1.775,readMuseum)
- await moveAxis('x',plan.vestibules[1].x,readMuseum)
- await wait(page,'#mode','4.80 m')
- await page.keyboard.down('ArrowUp')
- try{await wait(page,'#mode','Galerie contemporaine')}finally{await page.keyboard.up('ArrowUp')}
+ const [lower,upper]=upperLink.vestibules
+ await walkMuseum(lower.z,'z')
+ await walkMuseum(upper.x,'x','passage:upper')
+ const ascent=await walkMuseum(upper.x,'x','upper')
+ assert(Math.abs(ascent.y-4.8)<1e-8)
  assert.equal(new URL(page.url()).searchParams.get('room'),'upper')
- await wait(page,'#near','Escalier')
- await page.keyboard.press('e')
- await wait(page,'#mode','Escalier')
- await moveAxis('z',plan.front+1.775,readMuseum)
- await moveAxis('x',plan.vestibules[0].x,readMuseum)
- await wait(page,'#mode','0.00 m')
- await page.keyboard.down('ArrowUp')
- try{await wait(page,'#mode','Accueil')}finally{await page.keyboard.up('ArrowUp')}
+ await walkMuseum(lower.x,'x','passage:upper')
+ const descent=await walkMuseum(lower.x,'x','hall')
+ assert(Math.abs(descent.y)<1e-8)
  assert.equal(new URL(page.url()).searchParams.get('room'),null)
  console.log('PASS continuous museum staircase ascends and descends via actual keyboard movement')
  // A chest requires its key; walk to both locations, answer the authored
