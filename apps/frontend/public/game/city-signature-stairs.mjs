@@ -1,14 +1,14 @@
-// Continuous two-level cutaway museum pilot. A shared world-space stair and
-// both rooms remain in one geometry; local room coordinates are rebased only
-// after walking across a landing. No teleport, timer, or forced ascent.
+// Two-level museum stair pilot. The corridor plan uses a dedicated connector
+// scene with doorway-local rebasing; height changes only by walking the stairs.
 import {roomFor} from './city-rooms.mjs';
 import {materialColor} from './city-luxury.mjs';
 export const STAIR_PILOT='museum';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function stairPlan(building){
  if(building?.id!==STAIR_PILOT)return null;
- const hall=roomFor(building,'hall'),upper=roomFor(building,'upper'),front=hall.depth/2,lowerX=hall.portals.find(p=>p.to==='upper').x;
- const rise=4.8,steps=28,tread=.32,start=hall.width/2+1,end=start+steps*tread,upperX=end+upper.width/2+1.5,upperZ=(hall.depth-upper.depth)/2;
+ const hall=roomFor(building,'hall'),upper=roomFor(building,'upper'),portal=hall.portals.find(p=>p.to==='upper');
+ const corridor=hall.architecture==='museum-corridor',front=corridor?0:hall.depth/2,lowerX=corridor?0:portal.x;
+ const rise=4.8,steps=28,tread=.32,start=corridor?3:hall.width/2+1,end=start+steps*tread,upperX=corridor?end+3:end+upper.width/2+1.5,upperZ=(hall.depth-upper.depth)/2;
  const vestibules=[{x:lowerX,z:front-2.3,zone:'hall'},{x:upperX,z:front-2.3,zone:'upper'}];
  // One union of walkable floor rectangles; no artificial wall at rectangle seams.
  const rects=[
@@ -18,10 +18,11 @@ export function stairPlan(building){
   [end,front+.10,upperX+1.42,front+3.45],
   [upperX-1.42,front-3.85,upperX+1.42,front+3.45]
  ];
- return {hall,upper,front,start,end,upperX,upperZ,rise,steps,tread,vestibules,rects};
+ const offsets=corridor?{hall:[-portal.x,0,front-2.3-portal.z],upper:[upperX-upper.entry.x,rise,front-2.3-upper.entry.z]}:null;
+ return {hall,upper,front,start,end,upperX,upperZ,rise,steps,tread,vestibules,rects,offsets};
 }
 export function roomOffset(plan,zone){
- return zone==='upper'?[plan.upperX,plan.rise,plan.upperZ]:[0,0,0];
+ return plan.offsets?.[zone]??(zone==='upper'?[plan.upperX,plan.rise,plan.upperZ]:[0,0,0]);
 }
 export function stairWorld(plan,zone,p){
  const [x,y,z]=roomOffset(plan,zone);return {x:p.x+x,z:p.z+z,y};
@@ -68,10 +69,10 @@ export function addStairGeometry(mesh,plan){
  const marble=materialColor([.72,.69,.65],'marble'),metal=materialColor([.68,.54,.32],'metal'),lamp=materialColor([.98,.85,.58],'light');
  const {front,start,end,upperX,steps,tread,rise}=plan,z=front+1.775,lowerX=plan.vestibules[0].x;
  const floor=(x0,x1,z0,z1,h)=>mesh.box((x0+x1)/2,h-.16,(z0+z1)/2,x1-x0,.16,z1-z0,marble);
- floor(lowerX-1.42,lowerX+1.42,front,front+3.45,0);
+ floor(lowerX-1.42,lowerX+1.42,plan.offsets?front-3.85:front,front+3.45,0);
  floor(lowerX+1.42,start,front+.10,front+3.45,0);
  floor(end,upperX-1.42,front+.10,front+3.45,rise);
- floor(upperX-1.42,upperX+1.42,front,front+3.45,rise);
+ floor(upperX-1.42,upperX+1.42,plan.offsets?front-3.85:front,front+3.45,rise);
  for(let i=0;i<steps;i++){
   const h=(i+1)*rise/steps,x=start+(i+.5)*tread;
   mesh.box(x,-.16,z,tread,h+.16,3.35,marble);
