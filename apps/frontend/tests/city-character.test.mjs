@@ -52,7 +52,12 @@ test('NPC dialogue is local, proximity gated and recommends only real destinatio
  const citizens=pedestrians(0)
  assert.equal(new Set(citizens.map(p=>p.id)).size,15)
  assert.equal(nearbyCitizen(citizens[0],0).id,citizens[0].id)
- assert.equal(nearbyCitizen({x:0,z:30},0),null)
+ // Choose a point provably outside all dialogue radii, independent of the city layout.
+ const distant=[{x:0,z:30},{x:0,z:-60},{x:135,z:90}].find(p=>citizens.every(c=>Math.hypot(p.x-c.x,p.z-c.z)>2.8))
+ assert(distant);assert.equal(nearbyCitizen(distant,0),null)
+ const first=citizens[0]
+ assert.equal(nearbyCitizen({x:first.x,z:first.z},0,.1).id,first.id)
+ assert.equal(nearbyCitizen(first,0,0),null)
  assert.equal(nearbyCitizen({x:NaN,z:0},0),null)
  for(const d of districts){const tip=citizenDialogue(d.id);assert(tip.text.length>20);assert(buildings.some(b=>b.id===tip.destination))}
 })

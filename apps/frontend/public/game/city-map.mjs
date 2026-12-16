@@ -91,49 +91,55 @@ export function gardenBlocked(x,z,r){
  return false;
 }
 
+// An authored, non-uniform plan; all service IDs remain stable.
+export const boulevard = [[-137,0],[-114,3],[-84,-2],[-54,2],[-28,-3],[0,0],[28,3],[57,-2],[84,1],[113,-2],[137,0]];
 export const roads = [
-  { id: "boulevard-central", type: "avenue", path: [[-138, 0], [138, 0]], width: 7.5 },
-  { id: "north-cross", type: "street", path: [[8, -45], [8, 46], [12, 46], [12, 73]], width: 4.2 },
-  { id: "art-creator", type: "street", path: [[-112, -27], [-56, -27]], width: 4.5 },
-  { id: "finance-civic", type: "street", path: [[56, 20], [112, 20]], width: 4.5 },
-  { id: "community-ring", type: "plaza", path: [[-32, 68], [-32, 46], [32, 46], [32, 68]], width: 4.5 }
+ {id:'boulevard-central',type:'avenue',path:boulevard,width:9.2},
+ {id:'art-north',type:'street',path:[[-137,-31],[-110,-33],[-84,-30],[-55,-32],[-28,-30],[0,-32],[28,-30],[56,-32],[84,-30],[112,-32],[137,-31]],width:3.8},
+ {id:'south-promenade',type:'street',path:[[-137,31],[-112,32],[-84,30],[-54,32],[-28,30],[0,32],[28,30],[56,32],[84,30],[112,32],[137,31]],width:3.8},
+ ...[-84,-28,28,84].map((x,i)=>({id:'connector-'+i,type:'street',path:[[x,-51],[x+(i%2?1:-1),-26],[x,0],[x+(i%2?-1:1),27],[x,49]],width:3.6})),
+ {id:'community-approach',type:'street',path:[[0,32],[3,47],[0,51]],width:3.8}
 ];
-
-export const buildings = (() => {
-  const out = [];
-  for (const d of districts.filter(d => d.id !== "community")) {
-    const list = modules.filter(m => m.group === d.id);
-    list.forEach((m, i) => {
-      const col = i % 3, row = Math.floor(i / 3);
-      const x = d.x + (col - 1) * 16;
-      const z = -39 + row * 24;
-      const w = 10 + (i % 2);
-      const depth = 10;
-      out.push({
-        ...m, x, z, w, depth,
-        color: d.color.map((v, k) => Math.min(0.99, v * (0.8 + (i % 4) * 0.06) + (k === i % 3 ? 0.07 : 0))),
-        door: { x, z: z + depth / 2 + 2.4 }
-      });
-    });
-  }
-  const communityMods = communityModules;
-  const communityPositions = [{ x: -22, z: 58 }, { x: 0, z: 62 }, { x: 22, z: 58 }];
-  communityMods.forEach((m, i) => {
-    const pos = communityPositions[i] || { x: i * 18 - 18, z: 60 };
-    const w = 12, depth = 11;
-    out.push({
-      ...m, x: pos.x, z: pos.z, w, depth,
-      color: districts.find(d => d.id === "community").color.map((v, k) => Math.min(0.99, v * (0.85 + i * 0.05))),
-      door: { x: pos.x, z: pos.z + depth / 2 + 2.4 }
-    });
-  });
-  return out;
-})();
+// Each tuple is local x, world z, width, depth. Different setbacks, scales and
+// staggered rows preserve navigation while avoiding identical blocks.
+const layouts={
+ explore:[[-13,-43,10,9],[1,-46,9,10],[16,-42,15,12],[-14,-19,12,12],[0,-16,9,8],[15,-21,12,11],[-12,19,9,10],[2,17,11,12],[16,21,10,9],[-14,42,10,10],[4,43,13,9]],
+ create:[[-15,-42,10,9],[0,-46,13,12],[16,-42,12,11],[-14,-18,12,10],[2,-20,10,13],[15,-17,10,8],[-4,20,14,12]],
+ intelligence:[[-15,-43,9,11],[0,-46,12,10],[15,-41,10,12],[-15,-18,9,9],[0,-20,11,12],[15,-17,10,9],[-7,20,13,11]],
+ finance:[[-15,-42,11,10],[0,-45,10,11],[15,-41,12,12],[-16,-19,11,9],[0,-17,10,12],[15,-21,12,10],[-15,18,12,12],[1,21,13,10],[16,18,10,9],[0,42,11,10]],
+ workspace:[[-13,-43,10,12],[1,-45,11,9],[14,-41,10,11],[-15,-18,12,10],[0,-21,9,11],[14,-17,11,9],[-13,19,11,12],[2,17,12,10],[15,21,9,9],[0,42,13,10]],
+ community:[[-22,59,13,10],[0,64,14,12],[23,58,11,9]]
+};
+export const buildings = districts.flatMap(d=>{
+ const list=buildingCatalog.filter(m=>m.group===d.id);
+ if(list.length!==layouts[d.id].length)throw Error('Missing authored city site: '+d.id);
+ return list.map((m,i)=>{
+  const [offset,z,w,depth]=layouts[d.id][i],x=d.x+offset;
+  return {...m,x,z,w,depth,color:d.color.map((v,k)=>Math.min(.99,v*(.8+(i%4)*.06)+(k===i%3?.07:0))),
+   door:{x,z:z+depth/2+2.4}};
+ });
+});
+// Shared arc-length interpolation for road traffic and pedestrian paths.
+export function pointAlongPath(path,distance,closed=false){
+ const segments=[];let total=0;
+ for(let i=1;i<path.length+(closed?1:0);i++){
+  const a=path[i-1],b=path[i%path.length],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+  if(length){segments.push({a,dx,dz,length});total+=length;}
+ }
+ if(!total)return {x:path[0][0],z:path[0][1],heading:0};
+ let remain=((distance%total)+total)%total;
+ for(const s of segments){if(remain<=s.length)return {x:s.a[0]+s.dx*remain/s.length,z:s.a[1]+s.dz*remain/s.length,heading:Math.atan2(s.dx,-s.dz)};remain-=s.length;}
+ const a=path[0];return {x:a[0],z:a[1],heading:0};
+}
+export function boulevardLoop(offset){
+ const first=boulevard.map(([x,z])=>[x,z+offset]),second=boulevard.slice().reverse().map(([x,z])=>[x,z-offset]);
+ return first.concat(second);
+}
 
 export const parcels = buildings.map((b) => ({
   id: `parcel-${b.id}`,
   districtId: b.group,
-  rect: [b.x - b.w / 2 - 1.5, b.z - b.depth / 2 - 1.5, b.x + b.w / 2 + 1.5, b.z + b.depth / 2 + 3],
+  rect: [b.x - b.w / 2 - .65, b.z - b.depth / 2 - .65, b.x + b.w / 2 + .65, b.z + b.depth / 2 + 2.4],
   use: b.community ? "community" : "institutional",
   buildingId: b.id
 })).concat([

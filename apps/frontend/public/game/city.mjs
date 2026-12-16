@@ -241,20 +241,97 @@ function interiorGeometry(room,b){
 }
 function freeParcelHere(){const p=parcelAt(player.x,player.z);return p&&!p.buildingId?p:null}
 function parcelStudio(p){return '/game/studio.html?parcel='+encodeURIComponent(p.id)}
+function naturalLandscape(m,bounds){
+ const {minX,maxX,minZ,maxZ}=bounds;
+ const waterY=-.16,step=8,segments=56,left=minX-82,right=left+step*segments;
+ const river=(x)=>({z:maxZ+75+8*Math.sin(x*.021)+3*Math.sin(x*.047),half:6+1.6*Math.sin(x*.032+1)});
+ const water=[.12,.32,.40],bank=[.29,.35,.29],grass=[.20,.31,.25];
+ const quad=(a,b,c,d,color)=>{m.tri(a,d,c,color);m.tri(a,c,b,color)};
+ // The river and hills are scenery beyond the collision boundary, not traversable terrain.
+ for(let i=0;i<segments;i++){
+  const x=left+i*step,X=x+step,a=river(x),b=river(X);
+  quad([x,waterY,a.z-a.half],[X,waterY,b.z-b.half],[X,waterY,b.z+b.half],[x,waterY,a.z+a.half],water);
+  for(const sign of [-1,1]){
+   const innerA=[x,waterY,a.z+sign*a.half],innerB=[X,waterY,b.z+sign*b.half];
+   const outerA=[x,.12,a.z+sign*(a.half+3)],outerB=[X,.12,b.z+sign*(b.half+3)];
+   if(sign===1)quad(innerA,innerB,outerB,outerA,bank);else quad(outerA,outerB,innerB,innerA,bank);
+  }
+  // Narrow, alternating highlights suggest flow, without claiming physical reflection.
+  if(i%3===0){const z=a.z+.8*Math.sin(i),Z=b.z+.8*Math.sin(i);quad([x+1,waterY+.012,z],[X-1,waterY+.012,Z],[X-1,waterY+.012,Z+.18],[x+1,waterY+.012,z+.18],[.24,.45,.51]);}
+ }
+ // Two distant crossings, aligned with the actual river width at each site.
+ for(const x of [-82,73]){
+  const r=river(x),length=2*r.half+12;
+  m.box(x,.13,r.z,5.6,.38,length,[.50,.49,.43]);
+  for(const side of [-1,1]){
+   m.box(x+side*2.7,.51,r.z,.18,.65,length,[.38,.40,.42]);
+   for(const z of [r.z-length*.42,r.z+length*.42])m.box(x+side*2.5,-.35,z,.7,.92,.9,[.40,.42,.41]);
+  }
+ }
+ // Continuous low-poly hills, smoothly blending to the existing ground at the edges.
+ const ground=-.38;
+ for(const side of [-1,1]){
+  const edge=side===1?maxZ+99:minZ-65;
+  const point=(i,j)=>{
+   const x=left+i*step,z=edge+side*j*9;
+   const blend=Math.sin(Math.PI*j/12)**2*Math.sin(Math.PI*i/segments)**2;
+   const height=blend*(7+5*Math.sin(x*.026+j*.42)**2+5*Math.cos(x*.015-j*.26)**2);
+   return [x,ground+height,z];
+  };
+  for(let i=0;i<segments;i++)for(let j=0;j<12;j++){
+   const a=point(i,j),b=point(i+1,j),c=point(i+1,j+1),d=point(i,j+1);
+   const tint=.025*Math.sin(i*.62+j*.47),color=grass.map(v=>v+tint);
+   if(side===1)quad(a,b,c,d,color);else quad(d,c,b,a,color);
+  }
+ }
+}
+function organicCommunityPlaza(m){
+ const center=[0,.006,65],outline=[[-43,-7],[-32,-11],[-12,-10],[3,-12],[25,-9],[43,-5],[45,3],[32,11],[8,12],[-15,10],[-35,12],[-46,4]];
+ for(let i=0;i<outline.length;i++){
+  const a=outline[i],b=outline[(i+1)%outline.length];
+  m.tri(center,[b[0],.006,65+b[1]],[a[0],.006,65+a[1]],[.33,.32,.36]);
+ }
+}
 function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28,.27,.36],white=[.92,.88,.99];
  // Non-playable landscape extension avoids the abrupt void at map edges.
  const cx=(bounds.minX+bounds.maxX)/2,cz=(bounds.minZ+bounds.maxZ)/2;
  m.box(cx,-.65,cz,720,.26,720,[.16,.19,.22]);
  addLuxuryLandscape(m,districts,bounds);
- for(const edge of [bounds.minZ-30,bounds.maxZ+30])for(let i=0;i<34;i++){
-  const x=bounds.minX-38+i*11,h=9+((i*37+(edge<0?13:7))%27),z=edge+(i%3)*3;
-  m.box(x,-.3,z,7.8,h,7,[.16+(i%4)*.025,.19+(i%3)*.022,.24+(i%5)*.021]);
-  m.box(x,h-.3,z,8,.28,7.2,[.31,.33,.40]);
-  for(let y=2;y<h-1;y+=3)m.box(x,y,z+(edge<0?3.53:-3.53),5.7,.32,.045,[.32,.37,.45]);
+ naturalLandscape(m,bounds);
+ // Layered, irregular skyline: separate clusters, varied setbacks and tapered crowns.
+ // All decorative structures remain outside the playable city boundary.
+ for(const side of [-1,1])for(let i=0;i<32;i++){
+  const seed=(i*73+19+(side+1)*31)%101;
+  const x=bounds.minX-42+i*12+Math.sin(i*2.39+side)*3.2;
+  const z=(side<0?bounds.minZ:bounds.maxZ)+side*(22+seed%19+12*Math.sin(i*.47)**2);
+  const w=4.8+seed%6,d=5.2+(seed*3)%7,h=8+(seed*7)%29;
+  const color=[.17+(seed%5)*.021,.20+(seed%7)*.014,.24+(seed%4)*.027];
+  if(i%4===0){
+   m.prism(x,-.3,z,w*.49,h,color,12,.78);
+   m.prism(x,h-.3,z,w*.39,3.8,[.30,.34,.40],12,.22);
+  }else if(i%4===1){
+   m.box(x,-.3,z,w,h*.64,d,color);
+   m.box(x+w*.12,h*.64-.3,z,w*.68,h*.36,d*.76,mul(color,1.12));
+  }else if(i%4===2){
+   m.box(x,-.3,z,w,h,d,color);
+   m.box(x,h-.3,z,w*.75,1.4,d*.78,[.30,.33,.40]);
+   m.box(x-w*.27,h*.42,z,w*.35,h*.24,d*.85,mul(color,.86));
+  }else{
+   m.box(x,-.3,z,w*.42,h,d,color);
+   m.box(x+w*.38,-.3,z,w*.38,h*.74,d*.85,mul(color,1.16));
+  }
+  for(let y=2;y<h*.62;y+=3.1)m.box(x,y,z-side*(d/2+.03),w*.54,.24,.05,[.32,.37,.45]);
  }
- for(const x of [bounds.minX-12,bounds.maxX+12])for(let z=bounds.minZ-15;z<bounds.maxZ+15;z+=8){m.box(x,-.3,z,.35,3.8,.35,[.24,.18,.13]);m.prism(x,2.1,z,1.8,3.6,[.20,.34,.26],9,.5)}
+ // Uneven groves soften the edges instead of forming a straight tree wall.
+ for(const side of [-1,1])for(let i=0;i<22;i++){
+  const z=bounds.minZ-15+i*8.8+Math.sin(i*1.73)*2.8;
+  const x=(side<0?bounds.minX:bounds.maxX)+side*(10+5*Math.sin(i*.87)**2);
+  const h=2.8+(i*7%5)*.38,r=1.2+(i*3%5)*.19;
+  m.box(x,-.3,z,.32,h,.32,[.24,.18,.13]);
+  m.prism(x,h*.48,z,r,h*.92,[.20+(i%3)*.035,.34+(i%4)*.025,.26],9,.48);
+ }
  m.box(cx,-.3,cz,bounds.maxX-bounds.minX,.25,bounds.maxZ-bounds.minZ,dark);
- m.box(0,-.045,65,96,.08,26,pave);
+ organicCommunityPlaza(m);
  for(const p of freeParcels()){
   const [x0,z0,x1,z1]=p.rect,x=(x0+x1)/2,z=(z0+z1)/2,w=x1-x0,d=z1-z0;
   m.box(x,.02,z,w,.035,d,[.18,.27,.25]);
@@ -262,17 +339,26 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
   for(const edge of [z0+.2,z1-.2])m.box(x,.06,edge,w-.4,.035,.14,[.65,.91,.67]);
   m.box(x,.06,z,2,.025,.2,[.65,.91,.67]);m.box(x,.06,z,.2,.025,2,[.65,.91,.67]);
  }
- for(const r of roads)for(let i=1;i<r.path.length;i++){
-  const a=r.path[i-1],b=r.path[i],dx=Math.abs(a[0]-b[0]),dz=Math.abs(a[1]-b[1]);
-  m.box((a[0]+b[0])/2,.075,(a[1]+b[1])/2,dx+r.width,.025,dz+r.width,road);
+ // Render the authored polylines as narrow ribbons, not axis-aligned bounding boxes.
+ function ribbon(a,b,width,y,color){
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.001)return;
+  const nx=-dz/l*width/2,nz=dx/l*width/2;
+  const p=[a[0]+nx,y,a[1]+nz],q=[b[0]+nx,y,b[1]+nz],r=[b[0]-nx,y,b[1]-nz],t=[a[0]-nx,y,a[1]-nz];
+  m.tri(p,q,r,color);m.tri(p,r,t,color);
  }
- for(const d of districts.filter(d=>d.id!=='community')){m.box(d.x,-.045,0,54,.08,103,pave);for(const z of [-51,-27,-3,21,45]){m.box(d.x,.035,z,54,.025,5.4,road);for(let x=d.x-24;x<d.x+25;x+=6)m.box(x,.065,z,2,.014,.12,mul(white,.65))}
- for(const x of [d.x-24,d.x-8,d.x+8,d.x+24])m.box(x,.03,0,3.8,.025,102,road)}
- for(const x of [-140,-84,-28,28,84,140])m.box(x,.06,0,3.5,.025,104,road);
- m.box(0,.1,0,282,.035,3.8,road);
- // Flush road markings, not new obstacles: continuous cultural boulevard.
- for(let x=-138;x<=138;x+=6)m.box(x,.145,0,2.4,.015,.1,[.65,.58,.77]);
- for(const d of districts.filter(d=>d.id!=='community'))for(const edge of [-24,24])for(let i=0;i<5;i++)m.box(d.x+edge-1.6+i*.8,.15,0,.4,.018,3.2,[.81,.78,.9]);
+ for(const r of roads){
+  for(let i=1;i<r.path.length;i++){
+   const a=r.path[i-1],b=r.path[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+   ribbon(a,b,r.width+2.6,.035,pave);ribbon(a,b,r.width,.075,road);
+   if(r.type==='avenue')for(let t=1;t+2<l;t+=5)ribbon([a[0]+dx*t/l,a[1]+dz*t/l],[a[0]+dx*(t+2)/l,a[1]+dz*(t+2)/l],.13,.09,mul(white,.65));
+  }
+  for(const [x,z] of r.path){m.prism(x,.025,z,(r.width+2.6)/2,.01,pave,20);m.prism(x,.065,z,r.width/2,.01,road,20);}
+ }
+ // Individual forecourts and paths to the actual service entrances.
+ for(const b of buildings){
+  m.box(b.x,.012,b.z,b.w+1.4,.035,b.depth+1.4,pave);
+  ribbon([b.x,b.z+b.depth/2],[b.door.x,b.door.z+1.3],2.7,.095,pave);
+ }
  for(const b of buildings){const c=mul(b.color,.8);m.box(b.x,.12,b.door.z+1.5,b.w*.7,.025,.22,c);}
  for(const b of buildings){const {x,z,w,depth:d}=b,palette=luxuryProfile(b.group),base=materialColor(palette.stone,'stone'),light=materialColor(palette.trim,'metal');
   appendSignatureBuilding(m,b);
@@ -344,7 +430,7 @@ function actorMesh(){const m=mesh();if(inside?.stair){person(m,player.x,player.z
   }
  }
  return m}
- for(const p of pedestrians(elapsed)){const distance=Math.hypot(p.x-player.x,p.z-player.z);if(distance<65||overview)person(m,p.x,p.z,p.color,true,p.phase,p.facing,distance<12&&!overview&&qualityMode!=='performance'&&renderScale>=.75,.32,p.skin)}
+ for(const p of pedestrians(elapsed)){const distance=Math.hypot(p.x-player.x,p.z-player.z);if(distance<65||overview)person(m,p.x,p.z,p.color,p.moving,p.phase,p.facing,distance<12&&!overview&&qualityMode!=='performance'&&renderScale>=.75,p.speed,p.skin)}
 if(!driving)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8));
  addFountainEffects(m,luxuryLandmarks,player,elapsed,reducedFX,qualityMode==='performance'||renderScale<.75);
  for(const b of buildings)if(wallArt[b.id]&&(overview||Math.hypot(b.x-player.x,b.z-player.z)<65))paintMesh(m,b,wallArt[b.id]);
@@ -393,7 +479,7 @@ function minimap(){if(inside?.stair){
  for(const [a,b,c,d] of plan.rects)mc.fillRect(X(a),Z(b),(c-a)*k,(d-b)*k);
  mc.strokeStyle='#5e503f';for(let i=0;i<plan.steps;i++){const x=plan.start+i*plan.tread;mc.beginPath();mc.moveTo(X(x),Z(plan.front+.1));mc.lineTo(X(x),Z(plan.front+3.45));mc.stroke()}
  mc.fillStyle='#fff';mc.beginPath();mc.arc(X(player.x),Z(player.z),4,0,Math.PI*2);mc.fill();return;
- }if(inside){mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);const r=inside.room,k=Math.min((map.width-16)/r.width,(map.height-12)/r.depth),X=x=>map.width/2+x*k,Z=z=>map.height/2+z*k;mc.strokeStyle='#c8a9ff';mc.strokeRect(X(-r.width/2),Z(-r.depth/2),r.width*k,r.depth*k);mc.fillStyle='#a78bfa';for(const o of r.objects)mc.fillRect(X(o.x-o.w/2),Z(o.z-o.d/2),o.w*k,o.d*k);for(const s of stationPoints(r)){mc.fillStyle=progress.inspected.includes(s.id)?'#67c896':'#bf9aff';mc.fillRect(X(s.x)-2,Z(s.z)-2,4,4)}mc.fillStyle='#68d5df';for(const q of r.portals||[])mc.fillRect(X(q.x)-3,Z(q.z)-3,6,6);mc.fillStyle='#d5ff9b';mc.fillRect(X(r.terminal.x)-3,Z(r.terminal.z)-3,6,6);mc.fillStyle='#fff';mc.beginPath();mc.arc(X(player.x),Z(player.z),4,0,Math.PI*2);mc.fill();return}mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);for(const d of districts){mc.fillStyle='rgba(255,255,255,.035)';mc.fillRect(mx(d.rect[0]),mz(d.rect[1]),mx(d.rect[2])-mx(d.rect[0]),mz(d.rect[3])-mz(d.rect[1]))}for(const b of buildings){mc.fillStyle='rgb('+b.color.map(v=>Math.round(v*255)).join(',')+')';mc.fillRect(mx(b.x-b.w/2),mz(b.z-b.depth/2),b.w/(bounds.maxX-bounds.minX)*map.width,b.depth/(bounds.maxZ-bounds.minZ)*map.height)}for(const p of luxuryLandmarks){mc.fillStyle='#92c3a0';mc.fillRect(mx(p.x-p.w/2),mz(p.z-p.depth/2),p.w/(bounds.maxX-bounds.minX)*map.width,p.depth/(bounds.maxZ-bounds.minZ)*map.height)}for(const p of freeParcels()){const [x0,z0,x1,z1]=p.rect;mc.strokeStyle='#8de5a0';mc.strokeRect(mx(x0),mz(z0),mx(x1)-mx(x0),mz(z1)-mz(z0))}if(target){mc.fillStyle='#e1ff9d';mc.fillRect(mx(target.door.x)-2,mz(target.door.z)-2,4,4);if(route.length>1){mc.strokeStyle='#e1ff9d';mc.lineWidth=2;mc.beginPath();mc.moveTo(mx(route[0].x),mz(route[0].z));for(const p of route.slice(1))mc.lineTo(mx(p.x),mz(p.z));mc.stroke()}}mc.fillStyle='#fff';mc.beginPath();mc.arc(mx(player.x),mz(player.z),4,0,Math.PI*2);mc.fill()}
+ }if(inside){mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);const r=inside.room,k=Math.min((map.width-16)/r.width,(map.height-12)/r.depth),X=x=>map.width/2+x*k,Z=z=>map.height/2+z*k;mc.strokeStyle='#c8a9ff';mc.strokeRect(X(-r.width/2),Z(-r.depth/2),r.width*k,r.depth*k);mc.fillStyle='#a78bfa';for(const o of r.objects)mc.fillRect(X(o.x-o.w/2),Z(o.z-o.d/2),o.w*k,o.d*k);for(const s of stationPoints(r)){mc.fillStyle=progress.inspected.includes(s.id)?'#67c896':'#bf9aff';mc.fillRect(X(s.x)-2,Z(s.z)-2,4,4)}mc.fillStyle='#68d5df';for(const q of r.portals||[])mc.fillRect(X(q.x)-3,Z(q.z)-3,6,6);mc.fillStyle='#d5ff9b';mc.fillRect(X(r.terminal.x)-3,Z(r.terminal.z)-3,6,6);mc.fillStyle='#fff';mc.beginPath();mc.arc(X(player.x),Z(player.z),4,0,Math.PI*2);mc.fill();return}mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);for(const d of districts){mc.fillStyle='rgba(255,255,255,.035)';mc.fillRect(mx(d.rect[0]),mz(d.rect[1]),mx(d.rect[2])-mx(d.rect[0]),mz(d.rect[3])-mz(d.rect[1]))}for(const r of roads){mc.strokeStyle=r.type==='avenue'?'#777084':'#514c60';mc.lineWidth=Math.max(1,r.width*map.width/(bounds.maxX-bounds.minX));mc.beginPath();mc.moveTo(mx(r.path[0][0]),mz(r.path[0][1]));for(const p of r.path.slice(1))mc.lineTo(mx(p[0]),mz(p[1]));mc.stroke()}for(const b of buildings){mc.fillStyle='rgb('+b.color.map(v=>Math.round(v*255)).join(',')+')';mc.fillRect(mx(b.x-b.w/2),mz(b.z-b.depth/2),b.w/(bounds.maxX-bounds.minX)*map.width,b.depth/(bounds.maxZ-bounds.minZ)*map.height)}for(const p of luxuryLandmarks){mc.fillStyle='#92c3a0';mc.fillRect(mx(p.x-p.w/2),mz(p.z-p.depth/2),p.w/(bounds.maxX-bounds.minX)*map.width,p.depth/(bounds.maxZ-bounds.minZ)*map.height)}for(const p of freeParcels()){const [x0,z0,x1,z1]=p.rect;mc.strokeStyle='#8de5a0';mc.strokeRect(mx(x0),mz(z0),mx(x1)-mx(x0),mz(z1)-mz(z0))}if(target){mc.fillStyle='#e1ff9d';mc.fillRect(mx(target.door.x)-2,mz(target.door.z)-2,4,4);if(route.length>1){mc.strokeStyle='#e1ff9d';mc.lineWidth=2;mc.beginPath();mc.moveTo(mx(route[0].x),mz(route[0].z));for(const p of route.slice(1))mc.lineTo(mx(p.x),mz(p.z));mc.stroke()}}mc.fillStyle='#fff';mc.beginPath();mc.arc(mx(player.x),mz(player.z),4,0,Math.PI*2);mc.fill()}
 function clear(){keys.clear();brakePointers.clear();joystick.reset();car.speed=0;walkX=0;walkZ=0;carry=0;drag=null;cameraPointers.clear()}
 function gameplayPaused(){return !$('city-directory').hidden||$('artWallDialog').open||$('treasureDialog').open||opened||moduleHost.active||screenActive||inspection||parentPaused||document.hidden}
 function updateWorldScreen(v,p){const el=$('worldScreen');if(!inside||inside.stair||inspection){el.hidden=true;return}$('screenName').textContent=inside.b.name;$('screenDesk').textContent=inside.room.desk;if(screenActive&&screenExpanded){el.hidden=false;return}const rect=canvas.getBoundingClientRect(),points=projectScreen(screenCorners(inside.room),v,p,rect.width,rect.height),transform=screenTransform(points,960,480);if(!transform){el.hidden=true;return}el.style.transform=transform;el.hidden=false;const ready=canUseScreen(inside.room,player);$('screenActivate').disabled=!ready;$('screenActivate').textContent=ready?'Utiliser le terminal':'Approche du terminal vert';$('screenName').textContent=inside.b.name;$('screenDesk').textContent=inside.room.desk;}
@@ -547,7 +633,7 @@ function talkToCitizen(){
  const citizen=nearbyCitizen(player,elapsed);if(!citizen)return;
  const dialogue=citizenDialogue(districtAt(citizen.x,citizen.z).id);
  suggestedPlace=buildings.find(b=>b.id===dialogue.destination)||null;
- $('talkMessage').textContent=dialogue.role+' : '+dialogue.text;
+ $('talkMessage').textContent=dialogue.role+' · '+citizen.activity+' : '+dialogue.text;
  $('talkRoute').hidden=!suggestedPlace;
 }
 $('talk').onclick=talkToCitizen;

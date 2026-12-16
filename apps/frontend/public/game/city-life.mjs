@@ -1,3 +1,5 @@
+import {buildings} from './city-map.mjs';
+import {findRoute,routeLength} from './city-motion.mjs';
 // Local cultural progression and bounded interior layouts. No financial or wallet state.
 export const quests={
  museum:{title:"Les formes du regard",question:"Quel mouvement artistique représente plusieurs points de vue dans une même composition ?",answers:["Le cubisme","Le pointillisme","Le fauvisme"],correct:0,explanation:"Le cubisme déconstruit la perspective unique, notamment chez Braque et Picasso."},
@@ -63,11 +65,52 @@ export function answer(progress,id,index){if(!Object.hasOwn(quests,id)||!progres
 export function xp(progress){return progress.visited.length*10+progress.solved.length*100+(progress.inspected?.length||0)*5}
 export function cityLight(seconds){const phase=((seconds%240)+240)%240/240,day=.25+.75*(.5+.5*Math.cos((phase-.25)*Math.PI*2));return {day,hour:(6+24*phase)%24}}
 const citizenSkins=[[.78,.57,.45],[.48,.29,.20],[.65,.43,.29],[.86,.68,.55],[.35,.22,.16]];
+const citizenClothes=[[.27,.39,.57],[.64,.42,.29],[.26,.48,.38],[.55,.29,.45],[.72,.69,.58],[.25,.25,.32]];
+// Authored local journeys between real cultural venues, not simulated purchases.
+const citizenJourneys=[
+ ['museum','market','Visite culturelle'],['maison','daily','Promenade'],['editions','venues','Sortie culturelle'],
+ ['studio','academy','Atelier'],['gallery-builder','world-rights','Exposition'],['twin','nft-factory','Création'],
+ ['lia','lab','Recherche'],['command','agents','Rencontre'],['simulation','entities','Étude'],
+ ['dao','tip','Vie civique'],['sale','liquidity','Promenade'],['tro','hatom','Rendez-vous'],
+ ['account','status','Vie de quartier'],['civic-hall','collective-gallery','Exposition'],['makers-house','collective-gallery','Atelier partagé']
+];
+let citizenSchedules;
+function scheduleCitizens(){
+ if(citizenSchedules)return citizenSchedules;
+ citizenSchedules=citizenJourneys.map(([from,to,activity],i)=>{
+  const a=buildings.find(b=>b.id===from),b=buildings.find(b=>b.id===to);
+  if(!a||!b)throw Error('Missing citizen destination');
+  const path=findRoute(a.door,b.door);
+  const speed=.83+(i%5)*.11,dwell=7+(i%4)*3;
+  const length=routeLength(path);
+  const legs=path.slice(1).map((p,j)=>({a:path[j],b:p,length:Math.hypot(p.x-path[j].x,p.z-path[j].z)})).filter(l=>l.length>0);
+  return {a,b,activity,speed,dwell,length,legs};
+ });
+ return citizenSchedules;
+}
+function walkCitizen(schedule,distance,reverse){
+ let remaining=Math.max(0,Math.min(schedule.length,reverse?schedule.length-distance:distance));
+ for(const leg of schedule.legs){
+  if(remaining<=leg.length){
+   const f=remaining/leg.length,dx=leg.b.x-leg.a.x,dz=leg.b.z-leg.a.z;
+   return {x:leg.a.x+f*dx,z:leg.a.z+f*dz,facing:Math.atan2(reverse?-dx:dx,reverse?dz:-dz)};
+  }
+  remaining-=leg.length;
+ }
+ return {...schedule.b.door,facing:0};
+}
 export function pedestrians(seconds){
  const t=Number.isFinite(seconds)?seconds:0;
- return Array.from({length:15},(_,i)=>{
-  const a=((t*(.8+(i%3)*.14)+i*18.7)%544+544)%544,east=a<272;
-  return {id:'citizen-'+i,x:-136+(east?a:544-a),z:i%2?1.15:-1.15,color:[.45+(i%4)*.1,.42+(i%3)*.12,.8],facing:east?Math.PI/2:-Math.PI/2,phase:i*1.73,skin:citizenSkins[i%citizenSkins.length]};
+ return scheduleCitizens().map((s,i)=>{
+  const base={id:'citizen-'+i,color:citizenClothes[i%citizenClothes.length],phase:i*1.73,skin:citizenSkins[i%citizenSkins.length],activity:s.activity};
+  // Keep the resident at a verified door if a future map makes the journey unreachable.
+  if(!s.length)return {...base,...s.a.door,facing:0,moving:false,speed:0,destination:s.a.id};
+  const travel=s.length/s.speed,cycle=2*(travel+s.dwell);
+  const time=((t+i*17.3)%cycle+cycle)%cycle;
+  if(time<s.dwell)return {...base,...walkCitizen(s,0,false),moving:false,speed:0,destination:s.a.id};
+  if(time<s.dwell+travel)return {...base,...walkCitizen(s,(time-s.dwell)*s.speed,false),moving:true,speed:.42+(i%5)*.06,destination:s.b.id};
+  if(time<2*s.dwell+travel)return {...base,...walkCitizen(s,0,true),moving:false,speed:0,destination:s.b.id};
+  return {...base,...walkCitizen(s,(time-2*s.dwell-travel)*s.speed,true),moving:true,speed:.42+(i%5)*.06,destination:s.a.id};
  });
 }
 

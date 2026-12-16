@@ -4,11 +4,11 @@ import {createServer} from 'node:http'
 import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {buildings,gardenSites} from '../public/game/city-map.mjs'
+import {buildings,gardenSites,blocked,districtAt} from '../public/game/city-map.mjs'
 import {stairPlan} from '../public/game/city-signature-stairs.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
-import {quests} from '../public/game/city-life.mjs'
+import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
 const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'}
@@ -66,14 +66,17 @@ try{
  const stage=await page.locator('.stage').boundingBox();assert(stage&&stage.height>450&&stage.width>=1430);assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2));
  console.log('PASS legacy link opens the guided city route and fullscreen viewport')
  // Test fixture starts near a deterministic local citizen, without external services.
- await page.addInitScript(()=>{if(sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-5.1,z:1.15},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))})
+ const resident=pedestrians(0).find(p=>!p.moving&&!blocked(p.x,p.z,.65)&&Array.from({length:33},(_,i)=>nearbyCitizen(p,i/4)?.id===p.id).every(Boolean))
+ assert(resident,'A resident must remain within dialogue range during initial browser frames')
+ const tip=citizenDialogue(districtAt(resident.x,resident.z).id)
+ await page.addInitScript(({x,z})=>{if(sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:resident.x,z:resident.z})
  await page.reload({waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#talk').click({timeout:3000})
- await wait(page,'#talkMessage','Chercheur')
+ await wait(page,'#talkMessage',tip.role)
  await page.locator('#talkRoute').click({timeout:3000})
  await page.locator('#menuToggle').click()
- await wait(page,'#waypoint',buildings.find(b=>b.id==='lab').name)
+ await wait(page,'#waypoint',buildings.find(b=>b.id===tip.destination).name)
  await page.locator('#menuClose').click()
  await page.locator('.play-more > summary').click()
  await page.locator('#reset').click()

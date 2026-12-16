@@ -41,6 +41,16 @@ export function geometryBuilder(materials){
  }
  return {parts,materials,face,box,frustum,arch};
 }
+export function roofStyle(shape){
+ if(['arena','globe','observatory','fountain','parliament'].includes(shape))return 'dome';
+ if(['spire','tower','network'].includes(shape))return 'spire';
+ if(['villa','press','campus'].includes(shape))return 'gable';
+ if(['bank','exchange','vault','archives'].includes(shape))return 'terraces';
+ if(['factory','atelier','billboard'].includes(shape))return 'sawtooth';
+ if(shape==='twin')return 'twin';
+ if(['market','portal','museum'].includes(shape))return 'canopy';
+ return 'penthouse';
+}
 export function signatureBuilding(b){
  if(!b||typeof b.id!=='string'||![b.w,b.depth,b.height].every(v=>Number.isFinite(v)&&v>=6&&v<=35))throw Error('Invalid building');
  const p=luxuryProfile(b.group),colors=[p.stone,p.floor,p.trim,p.glass,[.38,.26,.17],[.95,.80,.52]],materials=palette.map(([name,kind,roughness,metallic],i)=>({name,kind,color:colors[i],roughness,metallic}));
@@ -49,20 +59,59 @@ export function signatureBuilding(b){
  box(0,0,.12,0,w,.22,d);
  if(round){frustum(0,0,.34,0,w*.45,top-.34,w*.45,20,d*.45,d*.45)}
  else if(b.shape==='twin'){for(const side of [-1,1])box(0,side*w*.24,.34,0,w*.43,top*(side===1?1:.86)-.34,d*.90);box(2,0,top*.57,0,w*.60,.45,d*.58)}
- else box(0,0,.34,0,w*.92,top-.34,d*.92);
- // Distinct silhouettes: roof terraces, eaves, geometric crown or domed roof.
- if(family==='explore'||round){
-  frustum(1,0,top,0,w*.43,h*.065,w*.43,24,d*.43,d*.43);
-  frustum(0,0,top+h*.065,0,w*.41,h*.09,w*.34,24,d*.41,d*.34);
-  frustum(2,0,top+h*.155,0,w*.34,h*.075,w*.13,24,d*.34,d*.13);
- }else if(family==='create'||family==='community'){
-  for(let i=0;i<3;i++){const y=top+i*(h-top)/3,scale=1-i*.20;box(4,0,y,0,w*.64*scale,(h-top)*.22,d*.60*scale);frustum(2,0,y+(h-top)*.22,0,w*.49*scale,(h-top)*.10,w*.34*scale,4,d*.49*scale,d*.34*scale)}
- }else if(family==='finance'){
-  for(let i=0;i<4;i++){const scale=1-i*.17;box(i%2?1:0,0,top+i*(h-top)/4,0,w*.90*scale,(h-top)/4-.04,d*.86*scale)}
- }else if(family==='intelligence'||tower){
-  box(3,0,top,0,w*.60,(h-top)*.53,d*.58);frustum(2,0,top+(h-top)*.53,0,w*.28,(h-top)*.42,.09,8,d*.27,.09);
+ else {
+  // Articulated footprints: deep setbacks, side wings, stepped towers and
+  // offset volumes. The conservative collision envelope and front door stay stable.
+  const side=seed%2?1:-1;
+  box(0,0,.34,0,w*.92,Math.min(top-.34,3.05),d*.92);
+  if(tower){
+   box(3,-side*w*.11,3.39,-d*.04,w*.58,top-3.39,d*.80);
+   box(0,side*w*.27,3.39,-d*.16,w*.33,(top-3.39)*.55,d*.60);
+   box(2,-side*w*.38,3.39,0,w*.055,top-3.39,d*.76);
+  }else if(['villa','atelier','factory','press','billboard'].includes(b.shape)){
+   box(0,-side*w*.18,3.39,0,w*.55,top-3.39,d*.90);
+   box(0,side*w*.25,3.39,-d*.22,w*.38,(top-3.39)*.70,d*.47);
+   box(3,side*w*.23,3.39,d*.19,w*.35,(top-3.39)*.40,d*.32);
+  }else{
+   box(0,0,3.39,-d*.09,w*.72,top-3.39,d*.74);
+   for(const s of [-1,1])box(0,s*w*.35,3.39,-d*.18,w*.22,(top-3.39)*.66,d*.56);
+   box(1,0,3.39,d*.33,w*.56,(top-3.39)*.44,d*.24);
+  }
+ }
+ // Roof identity follows the building's function, not its district.
+ const rise=h-top;
+ const roofKind=roofStyle(b.shape);
+ if(roofKind==='dome'){
+  frustum(1,0,top,0,w*.43,rise*.14,w*.43,20,d*.43,d*.43);
+  frustum(0,0,top+rise*.14,0,w*.43,rise*.34,w*.34,20,d*.43,d*.34);
+  frustum(2,0,top+rise*.48,0,w*.34,rise*.40,w*.08,20,d*.34,d*.08);
+ }else if(roofKind==='spire'){
+  frustum(3,0,top,0,w*.34,rise*.58,w*.25,12,d*.34,d*.25);
+  frustum(2,0,top+rise*.58,0,w*.25,rise*.42,.035,8,d*.25,.035);
+ }else if(roofKind==='gable'){
+  const a=[-w*.45,top,-d*.43],b0=[w*.45,top,-d*.43],c=[w*.45,top,d*.43],e=[-w*.45,top,d*.43];
+  const r=[-w*.45,top+rise*.80,0],s=[w*.45,top+rise*.80,0];
+  g.face(4,[a,r,s,b0]);g.face(4,[e,c,s,r]);g.face(0,[a,e,r]);g.face(0,[b0,s,c]);
+ }else if(roofKind==='terraces'){
+  for(let i=0;i<3;i++){const scale=1-i*.20;box(i===1?1:0,w*.035*i,top+i*rise/3,0,w*.86*scale,rise/3-.04,d*.80*scale)}
+ }else if(roofKind==='sawtooth'){
+  for(let i=0;i<3;i++){
+   const x=-w*.42+i*w*.28,x1=x+w*.27,z=d*.40,y=top+rise*(.42+i*.18);
+   g.face(3,[[x,top,-z],[x,y,-z],[x,y,z],[x,top,z]]);
+   g.face(2,[[x,y,-z],[x1,top,-z],[x1,top,z],[x,y,z]]);
+   g.face(0,[[x,top,-z],[x1,top,-z],[x,y,-z]]);
+   g.face(0,[[x,top,z],[x,y,z],[x1,top,z]]);
+  }
+ }else if(roofKind==='twin'){
+  for(const side of [-1,1]){const y=side===1?top:top*.86;frustum(2,side*w*.24,y,0,w*.18,(h-y)*.77,w*.08,8,d*.34,d*.10)}
+ }else if(roofKind==='canopy'){
+  box(1,0,top,0,w*.92,.18,d*.90);
+  frustum(4,0,top+.18,0,w*.43,rise*.38,w*.29,8,d*.43,d*.29);
+  frustum(2,0,top+.18+rise*.38,0,w*.29,rise*.30,w*.17,8,d*.29,d*.17);
  }else{
-  box(1,0,top,0,w*.96,.28,d*.96);frustum(0,0,top+.28,0,w*.45,h-top-.28,w*.12,4,d*.45,d*.12);
+  box(1,0,top,0,w*.91,.20,d*.88);
+  box(3,-w*.12,top+.20,-d*.08,w*.48,rise*.65,d*.54);
+  box(2,-w*.12,top+.20+rise*.65,-d*.08,w*.53,.13,d*.58);
  }
  // Facade orders, side glazing, stone bases and light rails. No invented services.
  const columnCount=family==='explore'||family==='workspace'?6:4;
