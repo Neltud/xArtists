@@ -1,15 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildings,bounds,roads,parcels,blocked,districtAt,freeParcels,communityBuildings} from '../public/game/city-map.mjs';
+import {buildings,bounds,roads,parcels,blocked,gardenSites,districtAt,freeParcels,communityBuildings} from '../public/game/city-map.mjs';
 import {findRoute,segmentClear,CAR_RADIUS} from '../public/game/city-motion.mjs';
 import {buildArchitectPreview,validateArchitectPlacement,estimateGenerationCost} from '../public/game/ai-architect.mjs';
 
 const overlaps=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
 const footprint=b=>[b.x-b.w/2,b.z-b.depth/2,b.x+b.w/2,b.z+b.depth/2];
+// Independent direct garden reference: physical fixtures and pedestrian-only zones.
+function gardenReference(x,z,r){
+ return gardenSites.some(g=>{
+  if(Math.abs(x-g.x)>g.w/2+r||Math.abs(z-g.z)>g.depth/2+r)return false;
+  const circle=(cx,cz,rad)=>(x-cx)**2+(z-cz)**2<(rad+r)**2;
+  const kiosk=Math.abs(x-g.kiosk.x)<.94+r&&Math.abs(z-g.kiosk.z)<.43+r;
+  const fixtures=[-1,1].flatMap(s=>[-3.6,3.6].flatMap(dz=>[[g.x+s*5.8,g.z+dz,.66],[g.x+s*7.2,g.z+dz,.23]]));
+  return r>=2.2||circle(g.x,g.z,2.4)||kiosk||fixtures.some(([cx,cz,rad])=>circle(cx,cz,rad));
+ });
+}
+// Separating-axis test between a road ribbon and a rectangular footprint.
+function roadOverlap(a,b,h,rect){
+ const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+ if(!l)return false;
+ const ux=dx/l,uz=dz/l,nx=-uz,nz=ux;
+ const cx=(a[0]+b[0])/2,cz=(a[1]+b[1])/2;
+ const rx=(rect[0]+rect[2])/2,rz=(rect[1]+rect[3])/2,hw=(rect[2]-rect[0])/2,hd=(rect[3]-rect[1])/2;
+ return [[1,0],[0,1],[ux,uz],[nx,nz]].every(([x,z])=>
+  Math.abs((cx-rx)*x+(cz-rz)*z)<l/2*Math.abs(ux*x+uz*z)+h*Math.abs(nx*x+nz*z)+hw*Math.abs(x)+hd*Math.abs(z));
+}
+function capOverlap(p,h,rect){
+ const x=Math.max(rect[0],Math.min(rect[2],p[0])),z=Math.max(rect[1],Math.min(rect[3],p[1]));
+ return Math.hypot(x-p[0],z-p[1])<h;
+}
 test('Community expansion collision grid agrees with direct bounds and footprints',()=>{
  let count=0;
  for(let x=-144;x<=144;x+=2.5)for(let z=-54;z<=80;z+=2.5)for(const r of [0,.65,2.2,9,17]){
-  const expected=x<bounds.minX+r||x>bounds.maxX-r||z<bounds.minZ+r||z>bounds.maxZ-r||buildings.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.depth/2+r);
+  const expected=x<bounds.minX+r||x>bounds.maxX-r||z<bounds.minZ+r||z>bounds.maxZ-r||gardenReference(x,z,r)||buildings.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.depth/2+r);
   assert.equal(blocked(x,z,r),expected);count++;
  }
  assert.equal(count,31320);
@@ -19,10 +43,10 @@ test('Roads avoid buildings and free parcels; parcels never overlap',()=>{
  assert.equal(freeParcels().length,3);
  for(const p of freeParcels()){const w=p.rect[2]-p.rect[0]-2,d=p.rect[3]-p.rect[1]-2;assert(w>=6&&d>=6);assert(validateArchitectPlacement({parcelId:p.id,width:6,depth:6},parcels).ok);assert.equal(districtAt((p.rect[0]+p.rect[2])/2,(p.rect[1]+p.rect[3])/2).id,'community');}
  for(const road of roads)for(let i=1;i<road.path.length;i++){
-  const a=road.path[i-1],b=road.path[i],h=road.width/2;assert(a[0]===b[0]||a[1]===b[1]);
-  const rr=[Math.min(a[0],b[0])-h,Math.min(a[1],b[1])-h,Math.max(a[0],b[0])+h,Math.max(a[1],b[1])+h];
-  for(const building of buildings)assert(!overlaps(rr,footprint(building)),road.id+' '+building.id);
-  for(const p of freeParcels())assert(!overlaps(rr,p.rect),road.id+' '+p.id);
+  const a=road.path[i-1],b=road.path[i],h=road.width/2;
+  const intersects=rect=>roadOverlap(a,b,h,rect)||capOverlap(a,h,rect)||capOverlap(b,h,rect);
+  for(const building of buildings)assert(!intersects(footprint(building)),road.id+' '+building.id);
+  for(const p of freeParcels())assert(!intersects(p.rect),road.id+' '+p.id);
  }
  for(let i=0;i<parcels.length;i++)for(let j=i+1;j<parcels.length;j++)assert(!overlaps(parcels[i].rect,parcels[j].rect));
 });
