@@ -40,7 +40,7 @@ test('museum staircase is physically traversable both ways, rebasing preserves w
   for(let i=1;i<points.length;i++){const from=points[i-1],to=points[i],n=Math.ceil(Math.hypot(to.x-from.x,to.z-from.z)/.06);
    for(let j=0;j<n;j++){cursor=stairMove(p,cursor,(to.x-from.x)/n,(to.z-from.z)/n);assert(stairWalkable(p,cursor.x,cursor.z));const y=stairHeight(p,cursor.x);assert(Math.abs(y-last)<=p.rise/p.steps+1e-6);last=y;count++}
    assert(Math.hypot(cursor.x-to.x,cursor.z-to.z)<.02);
-  }assert(count>450);
+  }assert(count>=Math.ceil((Math.abs(high.x-low.x)+Math.abs(z-low.z)+Math.abs(z-high.z))/.06));
  }
  for(const v of p.vestibules){const local=stairLocal(p,v.zone,v),room=v.zone==='hall'?p.hall:p.upper;assert(!insideBlocked(room,local.x,local.z));assert(stairEntryAllowed(p,v.zone,local));assert.equal(stairLanding(p,v),v.zone);const world=stairWorld(p,v.zone,local);assert.equal(world.x,v.x);assert.equal(world.z,v.z);assert.equal(world.y,roomOffset(p,v.zone)[1])}
  assert(!stairWalkable(p,(p.start+p.end)/2,p.front-2));
