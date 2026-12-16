@@ -50,7 +50,7 @@ async function refreshArtWall(){
  for(const row of artWallRows)if(row.image){const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.src=row.image;artWallImages.set(row.listingId,img)}
  }catch{artWallState='error'}finally{updateArtDialog();setTimeout(()=>{$('artWallRefresh').disabled=false},30000)}
 }
-function showArtWall(){clear();updateArtDialog();$('artWallDialog').showModal();if(artWallState==='idle'||!artWallRows.some(row=>activeArtRow(row)))void refreshArtWall()}
+function showArtWall(){if(!inside||inside.stair||!artWallFrames(inside.room).length||gameplayPaused())return;clear();updateArtDialog();$('artWallDialog').showModal();if(artWallState==='idle'||!artWallRows.some(row=>activeArtRow(row)))void refreshArtWall()}
 
 // Keep the city quote-free; NFT listings are a different data surface.
 const marketRows=Object.freeze({});
@@ -133,7 +133,7 @@ function enterInterior(b,zone='hall'){
  visit(progress,b.id,ids);save();updateJournal();
  if(gl&&program)interiorBuffer=upload(interiorGeometry(inside.room,b),gl.STATIC_DRAW);
  if($('portal').open)$('portal').close();syncPlace(b);syncRoom();$('overview').disabled=true;$('vehicle').disabled=true;updateCameraControls();$('leaveBuilding').hidden=false;
- clear();updateHud();
+ clear();updateHud();if(artWallFrames(inside.room).length)void refreshArtWall();
 }
 function enterAdjacentRoom(){
  if(!inside||opened||inspection||screenActive||moduleHost.active||parentPaused)return false;
@@ -143,7 +143,7 @@ function enterAdjacentRoom(){
  inside.room=next.room;interiorBuffer=null;activeQuest=null;Object.assign(player,next.spawn);
  yaw=.01;heading=0;clear();last=0;
  if(gl&&program)interiorBuffer=upload(interiorGeometry(inside.room,inside.b),gl.STATIC_DRAW);
- syncPlace(inside.b);syncRoom();updateJournal();updateHud();return true;
+ syncPlace(inside.b);syncRoom();updateJournal();updateHud();if(artWallFrames(inside.room).length)void refreshArtWall();return true;
 }
 function leaveInterior(){
  if(!inside)return;closeInspection(false);closeWorldScreen();$('worldScreen').hidden=true;Object.assign(player,inside.returnPos);yaw=inside.yaw;overview=inside.overview;
@@ -516,24 +516,32 @@ function updateHud(){
  }
  if(inside?.stair){const plan=inside.stair.plan,landing=stairLanding(plan,player);$('artWallButton').hidden=true;$('galleryWorkshop').hidden=true;$('district').textContent=inside.b.name;$('mode').textContent='Escalier · '+stairHeight(plan,player.x).toFixed(2)+' m';$('near').textContent=landing?'E · Rejoindre le palier':'Monter ou descendre à pied';$('enter').disabled=!landing;$('enter').textContent='Palier · E';$('waypoint').textContent='RDC ↔ Étage 1';$('museumPosition').textContent=$('mode').textContent;$('navigationCue').textContent='Suivre les marches';return}
  if(inside){$('district').textContent=inside.b.name;$('mode').textContent='Intérieur · '+(inside.room.floor?'Étage 1':'RDC')+' · '+inside.room.title;const ready=nearTerminal(inside.room,player),station=nearbyStation(inside.room,player),portal=nearbyRoomPortal(inside.room,player),loot=nearbyTreasure(inside.room,player),exit=nearMuseumExit(inside.room,player);$('near').textContent=exit?'E · Sortir vers la rue':portal?'E · '+portal.label:loot?'E · '+(loot.kind==='key'?'Énigme':'Coffre'):ready?'E · Guide et terminal':station?'E · '+station.label+(progress.inspected.includes(station.id)?' · découvert':' · découvrir'):inMuseum?'Portes numérotées · plan du musée':'Repères violets · portes bleues · terminal vert';$('enter').disabled=screenActive||(!ready&&!station&&!portal&&!loot&&!exit);$('enter').textContent=exit?'Sortir · E':portal?'Passer · E':loot?'Interagir · E':ready?'Guide · E':station?'Découvrir · E':'Interagir · E';$('waypoint').textContent=inside.room.desk;return}
- const n=nearest(player),plot=!pageEmbed&&!driving?freeParcelHere():null,kiosk=!pageEmbed&&!driving?nearbyGardenKiosk(player):null,d=districtAt(player.x,player.z);$('district').textContent=d.name;$('mode').textContent=driving?'Véhicule · '+Math.round(Math.abs(car.speed)*3.6)+' km/h':'À pied';$('near').textContent=n?'E · Entrer : '+n.building.name:plot?'E · Concevoir sur '+plot.id:kiosk?'E · '+kiosk.name:'Entrées lumineuses · parcelles vertes';$('enter').disabled=(!n&&!plot&&!kiosk)||(driving&&Math.abs(car.speed)>1);$('enter').textContent=!n&&plot?'Concevoir · E':!n&&kiosk?'Consulter · E':'Entrer · E';$('waypoint').textContent=target?target.name+' · '+(route.length>1?'trajet ~'+Math.round(routeLength(route))+' m':'repère · '+Math.round(Math.hypot(player.x-target.door.x,player.z-target.door.z))+' m à vol d’oiseau'):'Aucune destination';}
+ const n=nearest(player),plot=!pageEmbed&&!driving?freeParcelHere():null,kiosk=!driving?nearbyGardenKiosk(player):null,d=districtAt(player.x,player.z);$('district').textContent=d.name;$('mode').textContent=driving?'Véhicule · '+Math.round(Math.abs(car.speed)*3.6)+' km/h':'À pied';$('near').textContent=n?'E · Entrer : '+n.building.name:plot?'E · Concevoir sur '+plot.id:kiosk?'E · '+kiosk.name:'Entrées lumineuses · parcelles vertes';$('enter').disabled=(!n&&!plot&&!kiosk)||(driving&&Math.abs(car.speed)>1);$('enter').textContent=!n&&plot?'Concevoir · E':!n&&kiosk?'Consulter · E':'Entrer · E';$('waypoint').textContent=target?target.name+' · '+(route.length>1?'trajet ~'+Math.round(routeLength(route))+' m':'repère · '+Math.round(Math.hypot(player.x-target.door.x,player.z-target.door.z))+' m à vol d’oiseau'):'Aucune destination';}
 function open(b){
  opened=b;clear();$('buildingName').textContent=b.name;$('buildingArea').textContent=inside?inside.room.role:districts.find(d=>d.id===b.group).name;$('moduleLink').href=b.path+'/?view=page';$('architectLink').hidden=b.id!=='makers-house';
  $('artEditor').hidden=!!inside||driving||!canPaint(b,player);$('tagText').value=wallArt[b.id]?.text||'';$('tagColor').value=wallArt[b.id]?.color||'violet';$('tagFeedback').textContent='';
- $('visitInterior').hidden=!!inside;$('serviceOpen').hidden=!inside;$('portalText').textContent=inside?inside.room.desk+' · '+inside.room.role+'. Accède au service réel sans transaction automatique.':'Entre dans le bâtiment en 3D ou ouvre directement le module xArtists.';
+ $('visitInterior').hidden=!!inside;$('serviceOpen').hidden=!inside;$('serviceOpen').textContent=pageEmbed?'Utiliser le service de cette page':'Utiliser le terminal dans le lieu';$('portalText').textContent=inside?inside.room.desk+' · '+inside.room.role+'. Accède au service réel sans transaction automatique.':'Entre dans le bâtiment en 3D ou ouvre directement le module xArtists.';
  const q=inside?inside.room.quest:null;activeQuest=q?b.id:null;$('quest').hidden=!q;$('questAnswers').replaceChildren();$('questFeedback').textContent='';
  if(q){$('questTitle').textContent=q.title;$('questQuestion').textContent=q.question;
  if(progress.solved.includes(b.id))$('questFeedback').textContent='Mission accomplie. '+q.explanation;
  else q.answers.forEach((text,i)=>{const a=document.createElement('button');a.type='button';a.textContent=text;a.onclick=()=>{if(answer(progress,b.id,i)){save();updateJournal();$('questFeedback').textContent='+100 XP · '+q.explanation;$('questAnswers').replaceChildren();updateHud()}else $('questFeedback').textContent='Essaie une autre réponse.'};$('questAnswers').append(a)})}
  $('portal').showModal();
 }
+function openCommercialService(){
+ const b=opened;if(!b||inside?.stair||inspection||moduleHost.active||parentPaused)return false;
+ if(inside&&inside.b.id===b.id)return launchWorldScreen();
+ const target=moduleTarget(buildings,b.id);if(!target)return false;
+ if($('portal').open)$('portal').close();
+ if(openNativeService(b))return true;
+ return moduleHost.open(target);
+}
 function openGardenKiosk(kiosk){
  const b=buildings.find(b=>b.id===kiosk.service);if(!b)return false;
  open(b);$('buildingName').textContent=kiosk.name;$('buildingArea').textContent='Pavillon culturel';
  $('portalText').textContent='Consulter le service xArtists. Aucun achat automatique.';
- $('artEditor').hidden=true;$('visitInterior').hidden=true;$('architectLink').hidden=true;return true;
+ $('artEditor').hidden=true;$('visitInterior').hidden=true;$('architectLink').hidden=true;$('serviceOpen').hidden=false;$('serviceOpen').textContent='Utiliser le commerce';return true;
 }
-function enter(){if(inspection){closeInspection();return}if(screenActive||parentPaused||moduleHost.active||$('treasureDialog').open||!$('city-directory').hidden)return;if(inside){if(inside.stair){const landing=stairLanding(inside.stair.plan,player);if(landing)finishStair(landing);return}if(nearMuseumExit(inside.room,player)){leaveInterior();return}if(enterAdjacentRoom())return;if(openTreasure())return;if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station){const found=inspectStation(progress,inside.room,player);if(found)save();$('discoveryMessage').textContent=station.label+(found?' · +5 XP de découverte locale':' · déjà découvert');updateJournal();openInspection(station)}return}const n=nearest(player);if(n&&(!driving||Math.abs(car.speed)<=1)){open(n.building);return}const p=!pageEmbed&&!driving?freeParcelHere():null;if(p){clear();saveCheckpoint();location.assign(parcelStudio(p));return}const kiosk=!pageEmbed&&!driving?nearbyGardenKiosk(player):null;if(kiosk)openGardenKiosk(kiosk)}
+function enter(){if(inspection){closeInspection();return}if(screenActive||parentPaused||moduleHost.active||$('treasureDialog').open||!$('city-directory').hidden)return;if(inside){if(inside.stair){const landing=stairLanding(inside.stair.plan,player);if(landing)finishStair(landing);return}if(nearMuseumExit(inside.room,player)){leaveInterior();return}if(enterAdjacentRoom())return;if(openTreasure())return;if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station){const found=inspectStation(progress,inside.room,player);if(found)save();$('discoveryMessage').textContent=station.label+(found?' · +5 XP de découverte locale':' · déjà découvert');updateJournal();openInspection(station)}return}const n=nearest(player);if(n&&(!driving||Math.abs(car.speed)<=1)){open(n.building);return}const p=!pageEmbed&&!driving?freeParcelHere():null;if(p){clear();saveCheckpoint();location.assign(parcelStudio(p));return}const kiosk=!driving?nearbyGardenKiosk(player):null;if(kiosk)openGardenKiosk(kiosk)}
 function vehicle(){if(inside)return;if(driving){if(Math.abs(car.speed)>1)return;const p=[{x:car.x+2.6,z:car.z},{x:car.x-2.6,z:car.z},{x:car.x,z:car.z+2.6},{x:car.x,z:car.z-2.6}].find(p=>!blocked(p.x,p.z));if(!p)return;Object.assign(player,p);driving=false}else if(Math.hypot(player.x-car.x,player.z-car.z)<5.5&&!blocked(car.x,car.z,CAR_RADIUS)){Object.assign(player,car);driving=true}car.speed=0;refreshRoute(true);saveCheckpoint();updateHud()}
 function frame(now){
  const clock=advanceClock(last,now,carry);last=now;cameraDt=clock.dt;
@@ -565,7 +573,7 @@ function frame(now){
 window.addEventListener('keydown',e=>{if(inspection){if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&['Escape','e','E'].includes(e.key)){e.preventDefault();closeInspection()}return}if(!$('city-directory').hidden){if(e.key==='Escape'){e.preventDefault();setDrawer(false)}return}if(e.ctrlKey||e.altKey||e.metaKey||opened||$('treasureDialog').open||moduleHost.active||screenActive||parentPaused||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}else if(k==='g'&&!e.repeat){e.preventDefault();talkToCitizen()}else if(k==='v'&&!e.repeat){e.preventDefault();toggleCameraView()}else if(k==='+'||k==='='||k==='-'){e.preventDefault();changeZoom(k==='-'?1:-1)}});
 const moduleHost=createModuleHost({dialog:$('serviceDialog'),frame:$('serviceFrame'),title:$('serviceTitle'),status:$('serviceStatus'),classic:$('serviceClassic'),close:$('serviceClose'),onPause:()=>{clear();saveCheckpoint()},onResume:target=>{clear();last=0;(target?.compact&&!$('galleryWorkshop').hidden?$('galleryWorkshop'):$('enter')).focus()}});
 const joystick=attachJoystick($('moveJoystick'),()=>!gameplayPaused());
-$('galleryWorkshop').onclick=openGalleryWorkshop;$('serviceOpen').onclick=launchWorldScreen;$('screenActivate').onclick=launchWorldScreen;$('screenClose').onclick=closeWorldScreen;$('screenExpand').onclick=()=>{if(!screenActive)return;screenExpanded=!screenExpanded;$('worldScreen').classList.toggle('expanded',screenExpanded);$('screenExpand').textContent=screenExpanded?'Replacer sur le terminal':'Agrandir le service'};
+$('galleryWorkshop').onclick=openGalleryWorkshop;$('serviceOpen').onclick=openCommercialService;$('screenActivate').onclick=launchWorldScreen;$('screenClose').onclick=closeWorldScreen;$('screenExpand').onclick=()=>{if(!screenActive)return;screenExpanded=!screenExpanded;$('worldScreen').classList.toggle('expanded',screenExpanded);$('screenExpand').textContent=screenExpanded?'Replacer sur le terminal':'Agrandir le service'};
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{clear();last=0;if(document.hidden)ambience?.silence()});
 window.addEventListener('pagehide',()=>{ambience?.silence();void ambience?.stop()});
 const brakeButton=$('brake');
