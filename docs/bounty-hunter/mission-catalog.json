@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "reviewedOn": "2026-12-16",
+  "execution": "none",
+  "rewardPolicy": "No reward or eligibility is confirmed by this catalogue.",
+  "missions": [
+    {
+      "id": "btc-enigma",
+      "chain": "Bitcoin",
+      "kind": "educational",
+      "state": "source-unverified",
+      "source": "https://x.com/Koji1676128/status/2133185387011113351?s=19",
+      "activity": "Historical and cryptographic literacy; use synthetic game clues only until the original challenge and terms are confirmed.",
+      "reward": "unverified"
+    },
+    {
+      "id": "btc-research",
+      "chain": "Bitcoin",
+      "kind": "research",
+      "state": "reference-verified",
+      "source": "https://bitcoincore.org/en/security-advisories/",
+      "activity": "Read published security notices and review update hygiene."
+    },
+    {
+      "id": "eth-research",
+      "chain": "Ethereum",
+      "kind": "research",
+      "state": "reference-verified",
+      "source": "https://ethereum.org/bug-bounty/",
+      "activity": "Study documented security policy and local test network principles."
+    },
+    {
+      "id": "egld-research",
+      "chain": "MultiversX",
+      "kind": "research",
+      "state": "reference-verified",
+      "source": "https://multiversx.com/legal/responsible-disclosure-policy",
+      "activity": "Review responsible disclosure policy and wallet safety."
+    },
+    {
+      "id": "sol-research",
+      "chain": "Solana",
+      "kind": "research",
+      "state": "reference-verified",
+      "source": "https://github.com/anza-xyz/agave/security",
+      "activity": "Review public client security policy."
+    },
+    {
+      "id": "stacks-research",
+      "chain": "Stacks",
+      "kind": "research",
+      "state": "reference-verified",
+      "source": "https://immunefi.com/bug-bounty/stacks/information/",
+      "activity": "Study public documentation on Bitcoin-connected smart contracts."
+    },
+    {
+      "id": "rootstock-research",
+      "chain": "Rootstock",
+      "kind": "research",
+      "state": "reference-verified",
+      "source": "https://immunefi.com/bug-bounty/rootstocklabs/information/",
+      "activity": "Study public documentation on Bitcoin-connected networks."
+    },
+    {
+      "id": "sbtc-research",
+      "chain": "Stacks / sBTC",
+      "kind": "research",
+      "state": "reference-verified",
+      "source": "https://immunefi.com/bug-bounty/sbtc/information/",
+      "activity": "Review published documentation on Bitcoin-backed assets."
+    }
+  ]
+}
