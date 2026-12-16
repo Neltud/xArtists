@@ -486,11 +486,33 @@ function museumMap(r){
  mc.moveTo(X(player.x),Z(player.z));mc.lineTo(X(player.x-Math.sin(yaw)*1.25),Z(player.z-Math.cos(yaw)*1.25));mc.stroke();
  mc.fillStyle='#fff';mc.beginPath();mc.arc(X(player.x),Z(player.z),4,0,Math.PI*2);mc.fill();mc.lineWidth=1;
 }
+function sharedMuseumMap(world,p){
+ const frames=Object.values(world.rooms),links=Object.values(world.links),w=map.width,h=map.height;
+ const rects=frames.map(f=>{const a=toMuseum(f,{x:-f.room.width/2,z:-f.room.depth/2}),b=toMuseum(f,{x:f.room.width/2,z:f.room.depth/2});return {frame:f,x0:Math.min(a.x,b.x),x1:Math.max(a.x,b.x),z0:Math.min(a.z,b.z),z1:Math.max(a.z,b.z)}});
+ const x0=Math.min(...rects.map(r=>r.x0)),x1=Math.max(...rects.map(r=>r.x1)),z0=Math.min(...rects.map(r=>r.z0)),z1=Math.max(...rects.map(r=>r.z1)),k=Math.min((w-18)/(x1-x0),(h-34)/(z1-z0)),X=x=>w/2+(x-(x0+x1)/2)*k,Z=z=>h/2+4+(z-(z0+z1)/2)*k;
+ mc.fillStyle='#181424';mc.fillRect(0,0,w,h);
+ for(const link of links){
+  mc.strokeStyle=link.steps?'#d8b27b':'#77658d';mc.lineWidth=Math.max(2,2.24*k);mc.lineJoin='round';mc.beginPath();
+  link.points.forEach((v,i)=>{if(i)mc.lineTo(X(v.x),Z(v.z));else mc.moveTo(X(v.x),Z(v.z))});mc.stroke();
+  if(link.steps){mc.strokeStyle='#4b3540';mc.lineWidth=1;for(let i=0;i<link.steps;i+=3){const x=link.start+i*link.tread;mc.beginPath();mc.moveTo(X(x),Z(link.points[0].z)-k);mc.lineTo(X(x),Z(link.points[0].z)+k);mc.stroke()}}
+ }
+ mc.lineWidth=1;mc.textAlign='center';mc.textBaseline='middle';mc.font='bold 10px system-ui';
+ for(const r of rects){
+  const active=!inside.stair&&inside.room.zone===r.frame.room.zone,upper=r.frame.y>0;
+  mc.fillStyle=active?'#655174':upper?'#58432f':'#30243c';mc.strokeStyle=active?'#fff4df':upper?'#d8b27b':'#ae94ce';
+  mc.fillRect(X(r.x0),Z(r.z0),(r.x1-r.x0)*k,(r.z1-r.z0)*k);mc.strokeRect(X(r.x0),Z(r.z0),(r.x1-r.x0)*k,(r.z1-r.z0)*k);
+  mc.fillStyle='#fff4df';mc.fillText(r.frame.room.number||(upper?'R+1':'RDC'),X(r.frame.x),Z(r.frame.z));
+ }
+ const headingWorld=inside.stair?heading:heading+world.rooms[inside.room.zone].turn;
+ mc.strokeStyle='#fff';mc.lineWidth=1.5;mc.beginPath();mc.moveTo(X(p.x),Z(p.z));mc.lineTo(X(p.x+Math.sin(headingWorld)*1.6),Z(p.z-Math.cos(headingWorld)*1.6));mc.stroke();
+ mc.fillStyle='#fff';mc.beginPath();mc.arc(X(p.x),Z(p.z),3.5,0,Math.PI*2);mc.fill();
+ mc.fillStyle='#e2bb8b';mc.font='10px system-ui';mc.fillText(p.y>0.01?'Altitude '+p.y.toFixed(2)+' m':'Rez-de-chaussée',w/2,11);mc.lineWidth=1;
+}
 function minimap(){
  // Local navigation telemetry also exposes the shared coordinate frame to
  // accessibility and browser checks; no movement or test-only controls.
  if(inside?.museum){const p=inside.stair?{x:player.x,z:player.z,y:connectorHeight(inside.stair.plan,player.x)}:toMuseum(inside.museum.rooms[inside.room.zone],player);
-  Object.assign(map.dataset,{worldX:String(p.x),worldZ:String(p.z),worldY:String(p.y),zone:inside.stair?'passage:'+inside.stair.plan.zone:inside.room.zone});
+  Object.assign(map.dataset,{worldX:String(p.x),worldZ:String(p.z),worldY:String(p.y),zone:inside.stair?'passage:'+inside.stair.plan.zone:inside.room.zone});sharedMuseumMap(inside.museum,p);return;
  }else for(const key of ['worldX','worldZ','worldY','zone'])delete map.dataset[key];
  if(inside?.stair){const p=inside.stair.plan,w=map.width,h=map.height,x0=Math.min(...p.rects.map(r=>r[0])),x1=Math.max(...p.rects.map(r=>r[2])),z0=Math.min(...p.rects.map(r=>r[1])),z1=Math.max(...p.rects.map(r=>r[3])),k=Math.min((w-16)/(x1-x0),(h-12)/(z1-z0)),X=x=>w/2+(x-(x0+x1)/2)*k,Z=z=>h/2+(z-(z0+z1)/2)*k;mc.fillStyle='#181424';mc.fillRect(0,0,w,h);mc.fillStyle='#ba9970';for(const r of p.rects)mc.fillRect(X(r[0]),Z(r[1]),(r[2]-r[0])*k,(r[3]-r[1])*k);mc.fillStyle='#fff';mc.beginPath();mc.arc(X(player.x),Z(player.z),4,0,Math.PI*2);mc.fill();return}if(inside?.b.id==='museum'){museumMap(inside.room);return}if(inside){mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);const r=inside.room,k=Math.min((map.width-16)/r.width,(map.height-12)/r.depth),X=x=>map.width/2+x*k,Z=z=>map.height/2+z*k;mc.strokeStyle='#c8a9ff';mc.strokeRect(X(-r.width/2),Z(-r.depth/2),r.width*k,r.depth*k);mc.fillStyle='#a78bfa';for(const o of r.objects)mc.fillRect(X(o.x-o.w/2),Z(o.z-o.d/2),o.w*k,o.d*k);for(const s of stationPoints(r)){mc.fillStyle=progress.inspected.includes(s.id)?'#67c896':'#bf9aff';mc.fillRect(X(s.x)-2,Z(s.z)-2,4,4)}mc.fillStyle='#68d5df';for(const q of r.portals||[])mc.fillRect(X(q.x)-3,Z(q.z)-3,6,6);mc.fillStyle='#d5ff9b';mc.fillRect(X(r.terminal.x)-3,Z(r.terminal.z)-3,6,6);mc.fillStyle='#fff';mc.beginPath();mc.arc(X(player.x),Z(player.z),4,0,Math.PI*2);mc.fill();return}mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);for(const d of districts){mc.fillStyle='rgba(255,255,255,.035)';mc.fillRect(mx(d.rect[0]),mz(d.rect[1]),mx(d.rect[2])-mx(d.rect[0]),mz(d.rect[3])-mz(d.rect[1]))}for(const b of buildings){mc.fillStyle='rgb('+b.color.map(v=>Math.round(v*255)).join(',')+')';mc.fillRect(mx(b.x-b.w/2),mz(b.z-b.depth/2),b.w/(bounds.maxX-bounds.minX)*map.width,b.depth/(bounds.maxZ-bounds.minZ)*map.height)}for(const p of freeParcels()){const [x0,z0,x1,z1]=p.rect;mc.strokeStyle='#8de5a0';mc.strokeRect(mx(x0),mz(z0),mx(x1)-mx(x0),mz(z1)-mz(z0))}if(target){mc.fillStyle='#e1ff9d';mc.fillRect(mx(target.door.x)-2,mz(target.door.z)-2,4,4);if(route.length>1){mc.strokeStyle='#e1ff9d';mc.lineWidth=2;mc.beginPath();mc.moveTo(mx(route[0].x),mz(route[0].z));for(const p of route.slice(1))mc.lineTo(mx(p.x),mz(p.z));mc.stroke()}}mc.fillStyle='#fff';mc.beginPath();mc.arc(mx(player.x),mz(player.z),4,0,Math.PI*2);mc.fill()}
 function clear(){keys.clear();brakePointers.clear();joystick.reset();car.speed=0;walkX=0;walkZ=0;carry=0;drag=null;cameraPointers.clear()}
