@@ -209,6 +209,22 @@ export function nearest(p, max = 4) {
   }, null);
 }
 
+// Sliding entrance vestibules share their axes with the movement gate.
+export const entranceDoorSeconds=.48;
+export const entranceDoorPlane=b=>b.door.z-.60;
+export function entranceDoorNear(b,p){
+  return Math.abs(p.x-b.door.x)<=1.45 && p.z>=b.door.z-1.30 && p.z<=b.door.z+3.1;
+}
+export function entranceDoorOpening(before,dt,target,reducedMotion=false){
+  if(reducedMotion)return target?1:0;
+  return Math.max(0,Math.min(1,before+(target?1:-1)*Math.max(0,dt)/entranceDoorSeconds));
+}
+export function entranceDoorStep(b,from,to,opening){
+  if(!b||opening>=1||to.z>=from.z||from.z<=b.door.z-1.25)return to;
+  const stop=entranceDoorPlane(b)+.65;
+  if(to.z>=stop||Math.abs(to.x-b.door.x)>.70)return to;
+  return {...to,z:Math.min(from.z,stop+.005)};
+}
 // Crossing the central approach, not the broad interaction radius, enters the hall.
 // The threshold stays outside the solid facade and player collision margin.
 export function crossedEntrance(from, to) {
