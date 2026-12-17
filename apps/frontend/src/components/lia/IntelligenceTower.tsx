@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { parsePrivateResearch } from '../../lib/liaPrivateResearch.mjs'
 
 const sources = [
   {name:'Solana', modules:[
@@ -18,6 +19,15 @@ const sources = [
 
 /** Local navigation only. No private observations or implied live connection. */
 export default function IntelligenceTower(){
+  const [snapshot,setSnapshot]=useState<ReturnType<typeof parsePrivateResearch>|null>(null)
+  const [error,setError]=useState('')
+  async function importSnapshot(file:File){
+    setSnapshot(null);setError('')
+    try{
+      if(file.size>500000)throw Error('size')
+      setSnapshot(parsePrivateResearch(JSON.parse(await file.text())))
+    }catch{setError('Fichier invalide ou observation expirée.')}
+  }
   const [chain,setChain]=useState(0)
   const [selected,setSelected]=useState<number|null>(null)
   const module=selected===null?null:sources[chain].modules[selected]
@@ -45,6 +55,23 @@ export default function IntelligenceTower(){
         <p className="text-xs text-zinc-400">Flux privé non connecté · aucune observation disponible.</p>
       </div>}
     </div>
+    {chain===0&&<div className="space-y-2 border-t border-zinc-700 pt-3">
+      <label className="block text-sm">Importer un rapport privé Solana (JSON)
+        <input type="file" accept=".json,application/json" className="block w-full text-sm" onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(file)void importSnapshot(file)}}/>
+      </label>
+      <p className="text-xs text-zinc-400">Lecture locale uniquement · aucun envoi ni stockage.</p>
+      {error&&<p role="alert">{error}</p>}
+      {snapshot&&<div className="space-y-2">
+        <button type="button" className="btn-secondary" onClick={()=>setSnapshot(null)}>Effacer le rapport</button>
+        <p>{snapshot.rows.length} observations · {snapshot.complete?'collecte complète':'collecte partielle'}</p>
+        {snapshot.rows.slice(0,20).map(r=><article key={r.mint} className="rounded border border-zinc-700 p-2 text-sm break-words">
+          <strong>{r.name}</strong><p>Liquidité USD : {r.liquidity??'—'} · FDV : {r.fdv??'—'}</p>
+          <p>Capitalisation : {r.cap??'—'} · 24h : {r.change??'—'} %</p>
+          <p className="text-xs">{r.status} · {r.collectedAt} · GeckoTerminal</p>
+          <p className="text-xs">{r.mint}</p>
+        </article>)}
+      </div>}
+    </div>}
     <div className="flex justify-between gap-2 text-xs text-zinc-400">
       <span>Live feed: —</span><span>Execution: OFF</span>
     </div>
