@@ -108,10 +108,10 @@ export default function DaoGovernance() {
       <section aria-labelledby="artx-draft-title" className="rounded-2xl border border-purple-500/30 bg-black/85 p-4 space-y-3">
         <p className="text-xs uppercase tracking-widest text-purple-300">DAO · Étude économique · Brouillon</p>
         <div className="flex items-center gap-3">
-          <img src={ARTX_DRAFT.logo} alt="X Dimension — xArtists" width={80} height={55} className="shrink-0 object-contain" />
+          <img src={ARTX_DRAFT.logo} alt="ARTX — X Dimension violet et or" width={80} height={55} className="shrink-0 object-contain" />
           <div className="min-w-0">
             <h3 id="artx-draft-title" className="text-lg font-semibold">ARTX — xArtists Experience Token</h3>
-            <p className="text-xs text-zinc-400">Identité officielle xArtists · X Dimension</p>
+            <p className="text-xs text-zinc-400">Monogramme officiel X Dimension · déclinaison ARTX violet et or</p>
           </div>
         </div>
         <p className="text-xs text-zinc-300">Paramètres de conception validés ; vote DAO en attente. Aucun token émis, aucune prévente ni mint actif. Le pouvoir de vote TRO reste inchangé.</p>
