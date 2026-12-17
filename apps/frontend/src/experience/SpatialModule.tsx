@@ -1,3 +1,4 @@
+import {SpatialQuoteBoundary} from './SpatialQuoteBoundary'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {useNavigate,useLocation} from 'react-router-dom'
 import {modules,type Module} from './modules'
@@ -9,7 +10,11 @@ import './spatial-module.css'
 export default function SpatialModule({module:m,children}:{module:Module,children:ReactNode}){
  const c=useCopy(),{lang}=useI18n(),fr=lang==='fr',navigate=useNavigate(),{search,hash,pathname}=useLocation()
  const params=new URLSearchParams(search),world=params.get('world'),classic=world==='page'||params.get('view')==='page'
- const [enabled,setEnabled]=useState(false),[compact,setCompact]=useState(false),[serviceOpen,setServiceOpen]=useState(false),[expanded,setExpanded]=useState(false),serviceButton=useRef<HTMLButtonElement>(null),frame=useRef<HTMLIFrameElement>(null),service=useRef<HTMLDivElement>(null)
+ // Resolve automatic 3D before child effects, so no market request slips
+ // through the first render on desktop or on switching to the native terminal.
+ const hasMedia=()=>typeof window!=='undefined'&&typeof window.matchMedia==='function'
+ const matches=(query:string)=>hasMedia()&&window.matchMedia(query).matches
+ const [enabled,setEnabled]=useState(()=>hasMedia()&&!matches('(prefers-reduced-motion: reduce)')&&!matches('(max-width: 700px)')),[compact,setCompact]=useState(()=>matches('(max-width: 700px)')),[serviceOpen,setServiceOpen]=useState(false),[expanded,setExpanded]=useState(false),serviceButton=useRef<HTMLButtonElement>(null),frame=useRef<HTMLIFrameElement>(null),service=useRef<HTMLDivElement>(null)
  useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)'),mobile=window.matchMedia('(max-width: 700px)');const sync=()=>{setCompact(mobile.matches);setEnabled(!media.matches&&!mobile.matches)};sync();media.addEventListener('change',sync);mobile.addEventListener('change',sync);return()=>{media.removeEventListener('change',sync);mobile.removeEventListener('change',sync)}},[])
  const gallerySimple=m.id==='gallery-builder'&&world!=='3d'
  const show=!classic&&!gallerySimple&&(enabled||world==='3d')
@@ -38,6 +43,6 @@ export default function SpatialModule({module:m,children}:{module:Module,childre
    {show&&<iframe key={m.id} ref={frame} className="xa-spatial-frame" title={'xArtists — '+c(m.label)} src={'/game/?place='+encodeURIComponent(m.id)+'&embed=page'} loading="lazy" onLoad={()=>{if(serviceOpen)frame.current?.contentWindow?.postMessage({type:'xa:spatial-pause',paused:true},window.location.origin)}} referrerPolicy="same-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"/>}
    <button type="button" ref={serviceButton} className="xa-spatial-service-link" onClick={()=>{if(show)toggleService(true);else{service.current?.focus({preventScroll:true});service.current?.scrollIntoView({block:'start',behavior:'instant'})}}}>{fr?'Utiliser le service':'Use service'}</button>
   </section>}
-  <div ref={service} className={show&&serviceOpen?"xa-spatial-service xa-spatial-service-open":"xa-spatial-service"} tabIndex={-1} onKeyDown={event=>{if(serviceOpen&&event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();returnToPlace()}}}>{show&&serviceOpen&&<div className="xa-spatial-service-bar"><strong>xArtists / {c(m.label)}</strong><button type="button" onClick={returnToPlace}>{fr?'Retour au lieu':'Return to place'}</button></div>}{children}</div>
+  <div ref={service} className={show&&serviceOpen?"xa-spatial-service xa-spatial-service-open":"xa-spatial-service"} tabIndex={-1} onKeyDown={event=>{if(serviceOpen&&event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();returnToPlace()}}}>{show&&serviceOpen&&<div className="xa-spatial-service-bar"><strong>xArtists / {c(m.label)}</strong><button type="button" onClick={returnToPlace}>{fr?'Retour au lieu':'Return to place'}</button></div>}<SpatialQuoteBoundary active={show}>{children}</SpatialQuoteBoundary></div>
  </div>
 }

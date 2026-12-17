@@ -18,7 +18,9 @@ function contrastRatio(foreground: string, background: string): number {
 mkdirSync('artifacts/ux-mobile', { recursive: true })
 
 async function visit(page: import('@playwright/test').Page, path: string) {
-  await page.goto(BASE + path, { waitUntil: 'domcontentloaded' })
+  // Editorial assertions deliberately exercise the explicit accessible classic view.
+  const url=new URL(path,'https://local.invalid');if(url.pathname==='/'&&!url.searchParams.has('view'))url.searchParams.set('view','page')
+  await page.goto(BASE + url.pathname+url.search+url.hash, { waitUntil: 'domcontentloaded' })
   await expect(page.locator('#root')).toBeVisible()
 }
 
@@ -171,7 +173,8 @@ test.describe('xArtists public accessibility, local built frontend only', () => 
         if(lang==='fr'&&!unavailable)return
         return route.fulfill({status:503,body:'unavailable'})
       })
-      await visit(page,`/intelligence/xorus/?lang=${lang}`)
+      // This fixture verifies the classic quote tape, not the quote-free 3D experience.
+      await visit(page,`/intelligence/xorus/?lang=${lang}&view=page`)
       const quotes=page.getByTestId('market-quotes-first')
       await expect(quotes).toBeVisible()
       await expect(quotes.getByRole('heading',{name:lang==='fr'?'Cours des marchés':'Market prices'})).toBeVisible()

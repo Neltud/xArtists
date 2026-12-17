@@ -1,3 +1,4 @@
+import {useSpatialQuoteFree} from '../experience/SpatialQuoteBoundary'
 import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phraseRuntime'
 /**
  * Command Center — 3 salles pack (Pulse · Yield · Sentinel).
@@ -58,6 +59,7 @@ export default function CommandCenterPage() {
 
 function CommandCenterInner() {
   const { t } = useI18n()
+  const quoteFree = useSpatialQuoteFree()
   const { connected, address } = useWallet()
   const account = useUserAccount(connected ? address : null)
   const status = useMemo(() => holderStatus(account.nfts || [], address), [account.nfts, address])
@@ -192,7 +194,7 @@ function CommandCenterInner() {
       {xaRender(room === 'hub' && (
         <>
           <MarketTape />
-          <LiveAssetTape />
+          {!quoteFree&&<LiveAssetTape />}
           <CommandWall
             room="hub"
             paper
@@ -221,17 +223,17 @@ function CommandCenterInner() {
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[12px] text-amber-100">
             {xaRender("GOLD — aperçu des capacités · signaux agent non vérifiés ")}</div>
           <MarketTape />
-          <LiveAssetTape />
+          {!quoteFree&&<LiveAssetTape />}
           <CommandWall
             room="pulse"
             paper
           />
           <AgentNftOrb packId="pulse" aura="stable" />
-          <LiaShadowPanel />
+          {!quoteFree&&<LiaShadowPanel />}
           <AgentStrategyConfigPanel />
           <LiaSignalPanel />
           <IntentXPortalPanel />
-          <LiveNewsStream />
+          {!quoteFree&&<LiveNewsStream />}
           <ClickGuide />
         </>
       ))}
@@ -299,7 +301,7 @@ function CommandCenterInner() {
               {xaRender("TCA Academy → Module Zero-Trust ")}</Link>
           </section>
           <IntentXPortalPanel />
-          <LiveNewsStream />
+          {!quoteFree&&<LiveNewsStream />}
         </>
       ))}
 

@@ -1,3 +1,4 @@
+import {silverMoon,addSilverMoon,addLunarTower,lunarTowerOffsets} from '../public/game/city-silver-moon.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -5,6 +6,11 @@ import {buildRoom,roomSpec,toGltf} from '../public/game/room.mjs';
 import {addMuseumArchitecture} from '../public/game/city-museum-architecture.mjs';
 import {roomFor,roomZonesFor} from '../public/game/city-rooms.mjs';
 import {addRoomWallDesign} from '../public/game/city-interior-design.mjs';
+import {artWallFrames} from '../public/game/city-art-wall.mjs';
+import {appendSignatureBuilding} from '../public/game/city-signature.mjs';
+import {appendSignatureAvatar} from '../public/game/city-signature-rig.mjs';
+import * as signatureStairs from '../public/game/city-signature-stairs.mjs';
+import {materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience} from '../public/game/city-luxury.mjs';
 import {appendCityAsset,cityAssetForKind,cityAssetScale} from '../public/game/city-assets.mjs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 test('game and studio are present in canonical public directory',()=>{
@@ -31,7 +37,7 @@ test('production navigation exposes the standalone game without SPA interception
 });
 
 import * as life from '../public/game/city-life.mjs';
-import {modules,communityModules,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest} from '../public/game/city-map.mjs';
+import {modules,communityModules,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk} from '../public/game/city-map.mjs';
 import * as motion from '../public/game/city-motion.mjs';
 test('every canonical module has exactly one unique city building and a clear entrance',()=>{
  const source=read('../src/experience/modules.ts');
@@ -55,11 +61,12 @@ test('3D city entrypoint, scene geometry and original arcade are available',()=>
  assert.match(city,/src="\.\/city\.mjs"/);assert.match(city,/href="\.\/arcade\.html"/);assert.match(city,/href="\.\/studio\.html"/);
  const stripped=engine.replace(/^import .*?;\s*/gm,'');
  new Function(stripped);
- const ctx={buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={silverMoon,addSilverMoon,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),stripped.split("window.addEventListener")[0]+"\nreturn {scenery,interiorGeometry};")(...Object.values(ctx));
  const geometry=scene.scenery();
  for(const building of buildings){for(const zone of roomZonesFor(building)){const g=scene.interiorGeometry(roomFor(building,zone),building);assert(g.p.length>0&&g.p.length===g.c.length&&g.p.length%9===0);assert(g.p.every(Number.isFinite)&&g.c.every(v=>Number.isFinite(v)&&v>=0&&v<=1));}}
- assert(geometry.p.length>0);assert.equal(geometry.p.length,geometry.c.length);assert.equal(geometry.p.length%9,0);
+ for(const building of buildings){const g=scene.interiorGeometry(life.interiorFor(building),building);assert(g.p.length>0&&g.p.length===g.c.length&&g.p.length%9===0);assert(g.p.every(Number.isFinite)&&g.c.every(v=>Number.isFinite(v)&&v>=0&&v<=1));}
+ assert(geometry.p.length>0);assert.equal(geometry.p.length,geometry.c.length);assert.equal(geometry.p.length,geometry.mat.length);assert(geometry.mat.every(Number.isFinite));assert.equal(geometry.p.length%9,0);
  assert(geometry.p.every(Number.isFinite));assert(geometry.c.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
 });
 
@@ -94,7 +101,7 @@ test('all 45 registered modules and 3 community venues have unique authored 3D p
 test('each module page has a 3D entrance and the game retains direct service access',()=>{
  const shell=read('../src/experience/Shell.tsx'),engine=read('../public/game/city.mjs');
  assert(shell.includes('<SpatialModule module={spatial}>'));const spatial=read('../src/experience/SpatialModule.tsx');assert(spatial.includes("'/game/?place='+encodeURIComponent(m.id)+'&embed=page'"));
- assert(engine.includes("new URLSearchParams(location.search).get('place')"));
+ assert.match(engine,/new URLSearchParams\(location\.search\)/);assert.match(engine,/locationParams\.get\('place'\)/);
  assert(engine.includes("history.replaceState(null,'',b?placeUrl(b):pageEmbed?'/game/?embed=page':'/game/')"));
  assert(engine.includes("direct.href=b.path+'/?view=page'"));
 });
@@ -193,7 +200,7 @@ test('native module routes and secondary pages share city locations, with classi
 import {screenCorners,projectScreen,screenTransform,canUseScreen} from '../public/game/spatial-screen.mjs';
 test('every room has a valid world screen, reachable activation and perspective projection',()=>{
  const engine=read('../public/game/city.mjs').replace(/^import .*?;\s*/gm,'');
- const ctx={buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={silverMoon,addSilverMoon,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),engine.split("window.addEventListener")[0]+"\nreturn {camera,perspective};")(...Object.values(ctx));
  for(const b of buildings){
   const r=life.interiorFor(b),corners=screenCorners(r);
@@ -285,4 +292,45 @@ test('X Dimension is present in city geometry, HUD and embedded terminals',()=>{
  assert.match(city,/dimensionRelief\(m,x,3\.8,z\+d\*\.50\+\.12,1\.6\)/);
  assert.match(city,/dimensionRelief\(m,0,room\.height-\.42,-room\.depth\/2\+\.24,1\.05\)/);
  assert.match(read('../src/experience/SpatialModule.tsx'),/\/brands\/xartists-dimension\.svg/);
+});
+
+test('lunar overlook keeps a clear central aisle and a bounded skyline mesh',()=>{
+ const {x,z}=silverMoon.door;
+ for(let dz=-5;dz<=7;dz++)for(let dx=-2;dx<=2;dx++)assert(!blocked(x+dx,z+dz,.28));
+ let triangles=0;
+ const finite=values=>assert(values.flat(Infinity).every(v=>typeof v!=='number'||Number.isFinite(v)));
+ const point=p=>{if(Math.abs(p[0]-x)<=2.30&&p[2]>=z-5.3&&p[2]<=z+7.3)assert(p[1]<.19)};
+ addSilverMoon({
+  tri(a,b,c,col){finite([a,b,c,col]);[a,b,c].forEach(point);triangles++},
+  quad(a,b,c,d,col){finite([a,b,c,d,col]);[a,b,c,d].forEach(point);triangles+=2},
+  box(px,y,pz,w,h,d,col){
+   finite([px,y,pz,w,h,d,col]);assert(w>0&&h>0&&d>0);
+   if(Math.abs(px-x)<2.30+w/2&&Math.abs(pz-z-1)<6.3+d/2)assert(y+h<.19);
+   triangles+=10;
+  },
+  prism(px,y,pz,r,h,col,segments,topR=r){
+   finite([px,y,pz,r,h,col,segments,topR]);
+   assert(pz-Math.max(r,topR)>bounds.maxZ);
+   triangles+=segments*3;
+  },
+ });
+ assert(triangles>=2400&&triangles<=3500);
+});
+
+test('the three heraldic towers have one aligned repeatable silhouette',()=>{
+ assert.deepEqual(lunarTowerOffsets,[-12,0,12]);
+ const geometry=(x)=>{
+  const primitives=[];
+  addLunarTower({
+   box(px,y,z,w,h,d,color){primitives.push([+(px-x).toFixed(7),y,z,w,h,d,color]);},
+   quad(a,b,c,d){primitives.push([a,b,c,d].map(([px,y,z])=>[+(px-x).toFixed(7),y,z]));},
+   tri(a,b,c){primitives.push([a,b,c].map(([px,y,z])=>[+(px-x).toFixed(7),y,z]));},
+  },x,127);
+  return primitives;
+ };
+ assert.deepEqual(geometry(97),geometry(109));
+ assert.deepEqual(geometry(121),geometry(109));
+ const crenels=geometry(109).filter(v=>v[1]===20.69);
+ assert.equal(crenels.length,8);
+ assert.equal(crenels.filter(v=>v[2]<124).length,3);
 });

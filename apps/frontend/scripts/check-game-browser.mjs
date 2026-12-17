@@ -4,10 +4,12 @@ import {createServer} from 'node:http'
 import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {buildings} from '../public/game/city-map.mjs'
+import {buildings,gardenSites,blocked,districtAt} from '../public/game/city-map.mjs'
+import {museumWorld} from '../public/game/city-museum-world.mjs'
+import {checkGameTerminalQuotes} from './check-game-terminal-quotes.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
-import {quests} from '../public/game/city-life.mjs'
+import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
 const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'}
@@ -28,6 +30,11 @@ try{
  assert.equal(assets.assets.length,5)
  for(const asset of assets.assets){const res=await fetch(origin+'/game/assets/'+asset.file);assert(res.ok);assert.equal(res.headers.get('content-type'),'model/gltf-binary');const data=Buffer.from(await res.arrayBuffer());assert.equal(data.length,asset.bytes);assert.equal(data.readUInt32LE(0),0x46546c67)}
  console.log('PASS production build contains five actual GLB binary assets')
+ const signature=await fetch(origin+'/game/assets/signature/manifest.json').then(r=>{assert(r.ok);return r.json()});assert.equal(signature.assets.length,48);
+ assert.deepEqual(signature.assets.map(a=>a.id).sort(),buildings.map(b=>b.id).sort());
+ for(const a of signature.assets){const res=await fetch(origin+'/game/assets/signature/'+a.file);assert(res.ok);const data=Buffer.from(await res.arrayBuffer());assert.equal(data.length,a.bytes);assert.equal(data.readUInt32LE(0),0x46546c67);assert.equal(data.readUInt32LE(8),a.bytes);assert(a.triangles<=2500)}
+ const avatarResponse=await fetch(origin+'/game/assets/signature/avatar.glb');assert(avatarResponse.ok);const avatarBytes=Buffer.from(await avatarResponse.arrayBuffer());assert.equal(avatarBytes.length,signature.avatar.bytes);const avatarJson=JSON.parse(avatarBytes.subarray(20,20+avatarBytes.readUInt32LE(12)).toString());assert.equal(avatarJson.skins[0].joints.length,17);assert.deepEqual(avatarJson.animations.map(a=>a.name),['Idle','Walk','Run']);
+ console.log('PASS all 48 original Signature architecture GLB models and skinned avatar in build')
  const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
  await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const page=await desktop.newPage(),errors=[]
@@ -38,6 +45,15 @@ try{
   await page.keyboard.down('ArrowUp')
   try{await wait(root,'#near','Guide et terminal')}finally{await page.keyboard.up('ArrowUp')}
  }
+ await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
+ await page.waitForURL('**/game/')
+ await wait(page,'#renderStatus','Ville 3D locale')
+ assert.equal(await page.locator('#city-directory').isVisible(),false)
+ assert.equal(await page.locator('.xa-app').count(),0)
+ assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2))
+ await page.goto(origin+'/?view=page',{waitUntil:'domcontentloaded'})
+ await page.locator('.xa-first-hero').waitFor({state:'visible'})
+ console.log('PASS root enters fullscreen game; classic home remains explicit')
  await page.goto(origin+'/art-hunter/index.html',{waitUntil:'domcontentloaded'})
  await page.locator('.culture-city-link').click()
  await wait(page,'#renderStatus','Ville 3D locale')
@@ -51,14 +67,19 @@ try{
  const stage=await page.locator('.stage').boundingBox();assert(stage&&stage.height>450&&stage.width>=1430);assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2));
  console.log('PASS legacy link opens the guided city route and fullscreen viewport')
  // Test fixture starts near a deterministic local citizen, without external services.
- await page.addInitScript(()=>{if(sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-5.1,z:1.15},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))})
+ const resident=pedestrians(0).find(p=>!p.moving&&!blocked(p.x,p.z,.65)&&Array.from({length:33},(_,i)=>nearbyCitizen(p,i/4)?.id===p.id).every(Boolean))
+ assert(resident,'A resident must remain within dialogue range during initial browser frames')
+ const tip=citizenDialogue(districtAt(resident.x,resident.z).id)
+ await page.addInitScript(({x,z})=>{if(sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:resident.x,z:resident.z})
  await page.reload({waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#talk').click({timeout:3000})
- await wait(page,'#talkMessage','Chercheur')
+ await wait(page,'#talkMessage',tip.role)
+ await page.locator('#talkDialog[open]').waitFor()
  await page.locator('#talkRoute').click({timeout:3000})
+ await page.locator('#talkDialog').waitFor({state:'hidden'})
  await page.locator('#menuToggle').click()
- await wait(page,'#waypoint',buildings.find(b=>b.id==='lab').name)
+ await wait(page,'#waypoint',buildings.find(b=>b.id===tip.destination).name)
  await page.locator('#menuClose').click()
  await page.locator('.play-more > summary').click()
  await page.locator('#reset').click()
@@ -83,7 +104,9 @@ try{
    await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %')
    const size=await page.locator('#world').evaluate(c=>({w:c.width,h:c.height}));assert(size.w<=1920&&size.h<=1200)
    await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %')
-   await page.locator('#qualityMode').selectOption('auto');console.log('PASS graphics presets and bounded render size')
+   assert.equal(await page.locator('#ambientToggle').getAttribute('aria-pressed'),'false')
+   assert.equal(await page.locator('#world').evaluate(canvas=>canvas.getContext('webgl')?.getError()??-1),0)
+   await page.locator('#qualityMode').selectOption('auto');console.log('PASS graphics presets, luxury shader and bounded render size; ambient sound starts muted')
   }
   await approach(page,page)
   await page.locator('#screenActivate').click()
@@ -121,10 +144,10 @@ try{
   const k=Math.min((w-16)/room.width,(h-12)/room.depth)
   return {x:(x/count+.5-w/2)/k,z:(z/count+.5-h/2)/k}
  },roomFor(studio,new URL(page.url()).searchParams.get('room')))
- const moveAxis=async(axis,goal)=>{
+ const moveAxis=async(axis,goal,read=readPosition)=>{
   const deadline=Date.now()+25000;let position
   while(Date.now()<deadline){
-   position=await readPosition();if(!position){await page.waitForTimeout(100);continue}
+   position=await read();if(!position){await page.waitForTimeout(100);continue}
    const error=goal-position[axis];if(Math.abs(error)<.33)return
    const key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown')
    await page.keyboard.down(key)
@@ -166,6 +189,55 @@ try{
  await page.reload({waitUntil:'domcontentloaded'})
  await wait(page,'#mode','Salon des projets')
  console.log('PASS physical portal interaction and upper-room deep link')
+ // The museum uses a single spatial frame. Follow real keyboard movement
+ // using the navigation HUD's read-only coordinates, not injected positions.
+ const museum=buildings.find(b=>b.id==='museum'),museumPlan=museumWorld(museum),upperLink=museumPlan.links.upper;
+ await page.goto(origin+'/game/?place=museum',{waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('.play-more > summary').click()
+ await page.locator('#qualityMode').selectOption('performance')
+ await page.locator('.play-more > summary').click()
+ await page.locator('#world').click({position:{x:12,y:12}})
+ const readMuseum=()=>page.locator('#map').evaluate(map=>{
+  const {worldX,worldZ,worldY,zone}=map.dataset;
+  if(!zone)return null;
+  return {x:Number(worldX),z:Number(worldZ),y:Number(worldY),zone};
+ })
+ const walkMuseum=async(goal,axis,zone)=>{
+  const deadline=Date.now()+30000;let p;
+  while(Date.now()<deadline){
+   p=await readMuseum();if(!p){await page.waitForTimeout(100);continue}
+   // The lane accepts .58 m either side. Stay inside half of it while
+   // allowing for keyboard pulses quantized by software-rendered CI frames.
+   const approachTolerance=axis==='z'?.29:.18;
+   if(zone?p.zone===zone:Math.abs(p[axis]-goal)<approachTolerance)return p;
+   const error=goal-p[axis],key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown');
+   await page.keyboard.down(key)
+   try{await page.waitForTimeout(Math.min(180,Math.max(35,Math.abs(error)*100)))}finally{await page.keyboard.up(key)}
+   await page.waitForTimeout(200)
+  }
+  assert.fail('Museum route did not reach '+(zone||axis+'='+goal)+' from '+JSON.stringify(p))
+ }
+ const [lower,upper]=upperLink.vestibules
+ await walkMuseum(lower.z,'z')
+ const closedPosition=await walkMuseum(lower.x,'x')
+ await wait(page,'#near','Ouvrir')
+ await page.keyboard.down('ArrowRight')
+ try{await page.waitForTimeout(1000)}finally{await page.keyboard.up('ArrowRight')}
+ const blockedPosition=await readMuseum()
+ assert.equal(blockedPosition.zone,'hall');assert(blockedPosition.x>=closedPosition.x&&blockedPosition.x<6)
+ await page.keyboard.press('e')
+ await wait(page,'#near','Franchir')
+ assert.equal((await readMuseum()).zone,'hall')
+ await walkMuseum(upper.x,'x','passage:upper')
+ const ascent=await walkMuseum(upper.x,'x','upper')
+ assert(Math.abs(ascent.y-4.8)<1e-8)
+ assert.equal(new URL(page.url()).searchParams.get('room'),'upper')
+ await walkMuseum(lower.x,'x','passage:upper')
+ const descent=await walkMuseum(lower.x,'x','hall')
+ assert(Math.abs(descent.y)<1e-8)
+ assert.equal(new URL(page.url()).searchParams.get('room'),null)
+ console.log('PASS continuous museum staircase ascends and descends via actual keyboard movement')
  // A chest requires its key; walk to both locations, answer the authored
  // riddle, and verify that reload cannot produce a second local reward.
  async function approachTreasure(zone){
@@ -358,6 +430,69 @@ try{
  assert.deepEqual(marketErrors,[])
  await markets.close()
  console.log('PASS market screens remain unavailable and send zero external requests')
+ // Exercise the real read-only contract verifier against deterministic fixtures.
+ // No live provider or signed transaction is contacted by this test.
+ const reader=await fetch(origin+'/game/verified-marketplace.mjs').then(r=>{assert(r.ok);return r.text()})
+ assert.equal(reader,await readFile(new URL('../src/lib/verifiedMarketplaceBuy.mjs',import.meta.url),'utf8'))
+ const artContext=await browser.newContext({viewport:{width:1440,height:1000}})
+ const artCalls=[],artErrors=[]
+ const contract='erd1qqqqqqqqqqqqqpgqx0araa285cdepdsfe8s23mer30r3dh9lvhxqq8txmm'
+ const uint=(n,size)=>{const b=Buffer.alloc(size);let v=BigInt(n);for(let i=size-1;i>=0;i--){b[i]=Number(v&255n);v>>=8n}return b}
+ const token='ART-abcdef',identifier=token+'-01',t=Buffer.from(token),price=uint('250000000000000001',8)
+ const listing=Buffer.concat([Buffer.alloc(32,1),uint(t.length,4),t,uint(1,8),uint(price.length,4),price,uint(200,2),Buffer.alloc(32),uint(1,1)]).toString('base64')
+ const media='https://media.multiversx.com/nfts/asset/test-art'
+ await artContext.route('**/*',route=>{
+  const req=route.request(),url=req.url();if(url.startsWith(origin+'/'))return route.continue()
+  artCalls.push({url,method:req.method()})
+  const json=value=>route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},json:value})
+  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type'}})
+  if(url===media){assert.equal(req.method(),'GET');return route.fulfill({status:200,contentType:'image/png',headers:{'access-control-allow-origin':'*'},body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==','base64')})}
+  if(url==='https://api.multiversx.com/accounts/'+contract)return json({address:contract,codeHash:'8TTszCmNyPZXjrzQ/fSKXX8+QzW7wFtCfdmiKsZBgFc=',isPayable:true,code:'abcd'})
+  if(url==='https://api.multiversx.com/accounts/'+contract+'/nfts?size=100')return json([{identifier,collection:token,balance:'1',nonce:1,name:'Œuvre vérifiée de test',media:[{url:media}]}])
+  if(url.startsWith('https://api.multiversx.com/accounts/'+contract+'/transactions?function=listNft'))return json([{status:'success',function:'listNft',sender:'erd1'+'q'.repeat(58),logs:{events:[{address:contract,identifier:'listNft',topics:['bGlzdA==',uint(1,8).toString('base64'),Buffer.alloc(32).toString('base64')]}]}}])
+  if(url==='https://gateway.multiversx.com/vm-values/query'||url==='https://api.multiversx.com/query'){
+   assert.equal(req.method(),'POST');const body=req.postDataJSON();assert.equal(body.scAddress,contract);assert(['isPaused','getFeeBps','getListing'].includes(body.funcName))
+   const data=body.funcName==='isPaused'?['']:body.funcName==='getFeeBps'?['ZA==']:[listing]
+   return json(url.includes('gateway.')?{code:'successful',data:{data:{ReturnCode:0,ReturnData:data}}}:{returnCode:0,returnData:data})
+  }
+  return route.abort()
+ })
+ const artPage=await artContext.newPage();artPage.on('pageerror',e=>artErrors.push(e.message))
+ await artPage.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
+ await wait(artPage,'#renderStatus','Ville 3D locale')
+ await artPage.locator('#artWallButton').click()
+ await wait(artPage,'#artWallStatus','1 annonces vérifiées')
+ await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
+ assert.equal(await artPage.locator('#artWallItems a').getAttribute('href'),'https://explorer.multiversx.com/nfts/'+identifier)
+ assert(artCalls.some(x=>x.url===media))
+ assert(artCalls.filter(x=>x.method==='POST').every(x=>x.url.endsWith('/query')))
+ await artPage.locator('#artWallClose').click()
+ for(const id of ['museum','maison','gallery-builder','collective-gallery']){
+  await artPage.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
+  await wait(artPage,'#renderStatus','Ville 3D locale')
+  await artPage.locator('#artWallButton').click()
+  await wait(artPage,'#artWallStatus','1 annonces vérifiées')
+  await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
+  await artPage.locator('#artWallClose').click()
+  assert.equal(await artPage.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
+ }
+ assert.deepEqual(artErrors,[])
+ await artContext.close()
+ console.log('PASS verified art-wall listing, exact EGLD price, real shared verifier and read-only requests')
+ const gardenContext=await browser.newContext({viewport:{width:1440,height:1000}})
+ await gardenContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+ const gardenPage=await gardenContext.newPage(),gardenErrors=[],site=gardenSites[0];gardenPage.on('pageerror',e=>gardenErrors.push(e.message))
+ await gardenPage.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),site.approach)
+ await gardenPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await wait(gardenPage,'#renderStatus','Ville 3D locale');await wait(gardenPage,'#near',site.name)
+ await gardenPage.locator('#enter').click();await gardenPage.locator('#portal').waitFor({state:'visible'})
+ await wait(gardenPage,'#buildingName',site.name)
+ assert.equal(await gardenPage.locator('#moduleLink').getAttribute('href'),buildings.find(b=>b.id===site.service).path+'/?view=page')
+ assert(await gardenPage.locator('#visitInterior').isHidden())
+ await gardenPage.locator('#closePortal').click()
+ assert.deepEqual(gardenErrors,[]);await gardenContext.close()
+ console.log('PASS accessible garden kiosk links to the existing service without a transaction')
  assert.deepEqual(errors,[])
  console.log('PASS native parent service, classic fallback and mobile terminal')
+ await checkGameTerminalQuotes(browser,origin)
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

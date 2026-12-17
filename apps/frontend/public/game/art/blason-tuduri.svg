@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="112" viewBox="0 0 100 112">
+<title>Reconstitution du blason attribué au nom Tuduri</title>
+<desc>Trois tours d’or en ligne, surmontées d’un croissant d’argent, sur un écu rouge. Dessin xArtists d’après la description du catalogue 43355.</desc>
+<path d="M3 4H97L95 57Q91 86 50 108Q9 86 5 57Z" fill="#851626" stroke="#dcaf59" stroke-width="4"/>
+<path d="M32 22Q50 43 68 22Q65 44 50 46Q35 44 32 22Z" fill="#f3f4fd"/>
+<defs><g id="tour"><path d="M-9 47h4v4h3v-4h4v4h3v-4h4v10H7v18H-7V57h-2Z" fill="#efc461"/><path d="M-1.6 59h3.2v4h-3.2Zm-1.4 16v-6a3 3 0 0 1 6 0v6Z" fill="#851626"/></g></defs>
+<use href="#tour" x="23"/><use href="#tour" x="50"/><use href="#tour" x="77"/>
+</svg>

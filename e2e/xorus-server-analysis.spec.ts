@@ -22,7 +22,8 @@ for(const [lang,width] of [['fr',390],['en',1440]] as const){
       ?route.fulfill({status:503,headers,json:{ok:false,error:'analysis_unavailable'}})
       :route.fulfill({headers,json:{ok:true,report:{...current(collected),provider_payload:'private-provider-secret'}}}))
     await page.route('https://api.multiversx.com/economics*',route=>route.fulfill({status:503,body:'unavailable'}))
-    await page.goto(`/intelligence/xorus/?lang=${lang}`,{waitUntil:'domcontentloaded'})
+    // Server reports belong to the classic analysis surface, not the quote-free 3D terminal.
+    await page.goto(`/intelligence/xorus/?lang=${lang}&view=page`,{waitUntil:'domcontentloaded'})
     const desk=page.getByTestId('xorus-decision-desk'),analysis=page.getByTestId('xorus-analysis-report')
     await expect(desk).toContainText(lang==='fr'?'Analyse calculée sur 6 indicateurs':'Analysis calculated from 6')
     await expect(analysis).toContainText('Binance Spot · EGLD/USDT')
@@ -47,7 +48,7 @@ for(const [lang,width] of [['fr',390],['en',1440]] as const){
       collection:{...collected.collection,state:'rate_limited',candles_used:0,payload_sha256:null}})
     await page.route('https://analysis-api.invalid/v1/xorus/analysis',route=>route.fulfill({headers,json:{ok:true,report}}))
     await page.route('https://api.multiversx.com/economics*',route=>route.fulfill({status:503}))
-    await page.goto(`/intelligence/xorus/?lang=${lang}`,{waitUntil:'domcontentloaded'})
+    await page.goto(`/intelligence/xorus/?lang=${lang}&view=page`,{waitUntil:'domcontentloaded'})
     const analysis=page.getByTestId('xorus-analysis-report')
     await expect(analysis).toContainText(lang==='fr'?'Source temporairement limitée':'Source temporarily rate limited')
     await expect(analysis).toContainText(lang==='fr'?'Aucune entrée exploitable':'No usable inputs')
