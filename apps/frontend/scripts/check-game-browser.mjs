@@ -109,7 +109,8 @@ try{
    await page.locator('#qualityMode').selectOption('auto');console.log('PASS graphics presets, luxury shader and bounded render size; ambient sound starts muted')
   }
   await approach(page,page)
-  await page.locator('#screenActivate').click()
+  await page.locator('#enter').click()
+  assert(await page.locator('#portal').isHidden())
   await page.locator('#screenLive').waitFor({state:'visible'})
   assert(await page.locator('.controls.play-dock').evaluate(el=>el.inert))
   const b=buildings.find(b=>b.id===id)
@@ -433,10 +434,13 @@ try{
  }
  await startJoystick(0,-.55)
  try{await wait(m,'#near','Guide et terminal')}finally{await endJoystick('touchEnd')}
- await m.locator('#screenActivate').click()
- await m.locator('#serviceDialog').waitFor({state:'visible'})
- await m.locator('#serviceClose').click()
- await m.locator('#serviceDialog').waitFor({state:'hidden'})
+ await m.locator('#enter').tap()
+ await m.locator('#screenLive').waitFor({state:'visible'})
+ assert(await m.locator('#worldScreen').evaluate(el=>el.classList.contains('expanded')))
+ assert(await m.locator('#serviceDialog').isHidden())
+ assert(await m.locator('#portal').isHidden())
+ await m.locator('#screenClose').tap()
+ await m.locator('#screenLive').waitFor({state:'hidden'})
 
  await m.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(m,'#renderStatus','Ville 3D locale')
