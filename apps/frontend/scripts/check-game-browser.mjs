@@ -370,6 +370,43 @@ try{
  await m.locator('.xa-spatial-actions button').click()
  await m.frameLocator('.xa-spatial-frame').locator('#world').waitFor()
  assert(new URL(m.url()).searchParams.get('world')==='3d')
+ // Fresh guest: approaching the museum does not unlock it; entering via the
+ // street does. Exercise the real read-only module and focus return on touch.
+ const museumDoor=buildings.find(b=>b.id==='museum').door
+ await m.addInitScript(door=>{
+  if(sessionStorage.getItem('notebook-street-fixture'))return;
+  sessionStorage.setItem('notebook-street-fixture','1');
+  localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:door,car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}));
+ },museumDoor)
+ await m.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await wait(m,'#renderStatus','Ville 3D locale')
+ await m.locator('#menuToggle').tap()
+ await wait(m,'#count','0 / 48')
+ assert.equal(await m.locator('#directory li').count(),0)
+ await m.locator('#menuClose').tap()
+ await m.locator('#enter').tap()
+ await m.locator('#portal').waitFor({state:'visible'})
+ assert.equal(await m.locator('#directory li').count(),0)
+ assert(await m.locator('#moduleLink').isHidden())
+ await m.locator('#visitInterior').tap()
+ await wait(m,'#mode','Couloir des galeries')
+ const museumUrl=m.url()
+ await m.locator('#menuToggle').tap()
+ await wait(m,'#count','1 / 48')
+ const museumEntry=m.locator('#notebook-museum')
+ assert.equal(await m.locator('#directory li button').count(),1)
+ await museumEntry.tap()
+ await m.frameLocator('#serviceFrame').locator('[data-immersive="true"]').waitFor({timeout:40000})
+ await m.locator('#serviceClose').tap()
+ await m.locator('#city-directory').waitFor({state:'visible'})
+ assert(await museumEntry.evaluate(el=>el===document.activeElement))
+ assert.equal(m.url(),museumUrl)
+ await m.reload({waitUntil:'domcontentloaded'})
+ await wait(m,'#renderStatus','Ville 3D locale')
+ await m.locator('#menuToggle').tap()
+ await wait(m,'#count','1 / 48')
+ await m.locator('#menuClose').tap()
+ console.log('PASS touch: museum unlocks only after entry, real service returns to the same place and focus, reload persists')
  await m.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
  await wait(m,'#renderStatus','Ville 3D locale')
  const mobileErrors=[];m.on('pageerror',e=>mobileErrors.push(e.message))
