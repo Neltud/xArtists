@@ -4,6 +4,7 @@ import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phra
  */
 import { useState, useCallback } from 'react'
 import { ARTX_DRAFT, artxEconomicSummary, artxSaleScenario, artxReleaseEnvelope, formatArtxResearchAmount } from '../config/artxTokenomics'
+import { ARTX_CONTRIBUTION_POLICY } from '../config/artxContributionPolicy'
 import { Link } from 'react-router-dom'
 import { TRO_GOVERNANCE_ADDRESS } from '../config/scStatus'
 import { useTroStakedBalance } from '../hooks/useTroStakedBalance'
@@ -151,6 +152,18 @@ export default function DaoGovernance() {
               <div><dt>Partenaires cumulés</dt><dd>{artxAmount(artxEnvelope.partners)} ARTX</dd></div>
             </dl>
             <p className="text-xs text-zinc-400">Plafonds calendaires théoriques, non distribués. Les budgets DAO et preuves de contribution restent requis. Trésorerie et liquidité hors calendrier automatique.</p>
+          </div>
+        </details>
+        <details className="border-t border-white/10 pt-3">
+          <summary className="cursor-pointer text-sm font-medium">Contributions culturelles · règles proposées</summary>
+          <div className="space-y-2 pt-2">
+            {ARTX_CONTRIBUTION_POLICY.categories.map(category => (
+              <div key={category.id} className="text-xs">
+                <p className="font-medium">{category.title}</p>
+                <p className="text-zinc-400">{category.evidence}</p>
+              </div>
+            ))}
+            <p className="text-xs text-zinc-300">Chaque dossier nécessite une revue indépendante, un contrôle des doublons et un budget voté. Aucun dossier accepté ni versement automatique. Le casino est exclu.</p>
           </div>
         </details>
         <p className="text-xs text-zinc-300">Utilité culturelle et services hors jeux de hasard. Aucun lien avec les résultats ou les crédits du casino. Conditions et conformité à valider avant toute offre.</p>
