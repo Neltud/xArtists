@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from lia.venues.solana_rpc_research import inspect, TOKEN_2022
+from lia.venues.solana_rpc_research import inspect, TOKEN_2022, compare_provider
 
 MINT="11111111111111111111111111111112"
 A="11111111111111111111111111111113"
@@ -75,3 +75,14 @@ class RpcResearchTests(unittest.TestCase):
         self.assertIsNone(r["holder_evidence"])
         self.assertEqual(r["mint_evidence"]["supply"],"1000")
         self.assertFalse(r["security_verified"])
+
+    def test_provider_comparison_does_not_certify_safety(self):
+        r=inspect(MINT,caller=self.caller)
+        report={"mint":MINT,"tokenProgram":TOKEN_2022,"mintAuthority":None,
+                "freezeAuthority":None,"token":{"mintAuthority":None,"freezeAuthority":None,
+                                               "supply":1000,"decimals":6}}
+        c=compare_provider(r,report)
+        self.assertEqual(c["status"],"selected_fields_agree")
+        self.assertFalse(c["security_verified"])
+        report["token"]["supply"]=999
+        self.assertEqual(compare_provider(r,report)["different_fields"],["supply"])
