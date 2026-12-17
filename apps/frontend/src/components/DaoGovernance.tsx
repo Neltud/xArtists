@@ -3,7 +3,7 @@ import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phra
  * DAO governance UI — pouvoir de vote uniquement proportionnel au TRO staké.
  */
 import { useState, useCallback } from 'react'
-import { ARTX_DRAFT } from '../config/artxTokenomics'
+import { ARTX_DRAFT, artxEconomicSummary, artxSaleScenario, artxReleaseEnvelope, formatArtxResearchAmount } from '../config/artxTokenomics'
 import { Link } from 'react-router-dom'
 import { TRO_GOVERNANCE_ADDRESS } from '../config/scStatus'
 import { useTroStakedBalance } from '../hooks/useTroStakedBalance'
@@ -40,6 +40,13 @@ export default function DaoGovernance() {
   const { userTro, loading } = useTroStakedBalance()
   const [votes, setVotes] = useState(loadVotes)
   const [msg, setMsg] = useState('')
+  const [artxSold, setArtxSold] = useState(100)
+  const [artxMonth, setArtxMonth] = useState(12)
+  const artxSummary = artxEconomicSummary()
+  const artxScenario = artxSaleScenario(artxSold * 100)
+  const artxEnvelope = artxReleaseEnvelope(artxMonth)
+  const artxAmount = (n: bigint) => formatArtxResearchAmount(n, ARTX_DRAFT.decimals)
+  const quoteAmount = (n: bigint) => formatArtxResearchAmount(n, ARTX_DRAFT.quoteDecimals)
 
   const troStaked = userTro ?? 0
   const votingPower = Math.max(0, troStaked)
@@ -110,19 +117,42 @@ export default function DaoGovernance() {
         <p className="text-xs text-zinc-300">Paramètres de conception validés ; vote DAO en attente. Aucun token émis, aucune prévente ni mint actif. Le pouvoir de vote TRO reste inchangé.</p>
         <dl className="grid grid-cols-2 gap-3 text-sm">
           <div><dt>Supply maximale retenue</dt><dd>{ARTX_DRAFT.maxSupply.toLocaleString('fr-FR')} ARTX</dd></div>
-          <div><dt>Prix indicatif</dt><dd>0,000025 USDC (prix indicatif)</dd></div>
+          <div><dt>Prix indicatif</dt><dd>{formatArtxResearchAmount(BigInt(ARTX_DRAFT.priceQuoteAtomicPerToken), ARTX_DRAFT.quoteDecimals)} USDC</dd></div>
           <div><dt>Réseau cible</dt><dd>{ARTX_DRAFT.network}</dd></div>
-          <div><dt>FDV théorique</dt><dd>25 000 USDC</dd></div>
+          <div><dt>FDV théorique</dt><dd>{quoteAmount(artxSummary.fullyDilutedQuoteAtomic)} USDC</dd></div>
         </dl>
         <div className="space-y-2">
-          {ARTX_DRAFT.allocations.map(a => (
+          {artxSummary.allocations.map(a => (
             <div key={a.label}>
               <div className="flex justify-between gap-2 text-xs"><span>{a.label}</span><span>{a.bps / 100} %</span></div>
               <div className="h-1.5 rounded bg-zinc-800" aria-hidden="true"><div className="h-full rounded bg-purple-400" style={{width: (a.bps / 100) + '%'}} /></div>
+              <p className="text-xs text-zinc-300 tabular-nums">{artxAmount(a.atomic)} ARTX</p>
               <p className="text-xs text-zinc-400">{a.release}</p>
             </div>
           ))}
         </div>
+        <details className="border-t border-white/10 pt-3 space-y-3">
+          <summary className="cursor-pointer text-sm font-medium">Simulateur économique · lecture seule</summary>
+          <div className="space-y-2 pt-2">
+            <label htmlFor="artx-sale-scenario" className="block text-xs">Tranche de prévente vendue (hypothèse) : {artxSold} %</label>
+            <input id="artx-sale-scenario" type="range" min={0} max={100} step={5} value={artxSold}
+              onChange={e => setArtxSold(Number(e.target.value))} className="w-full accent-purple-400" />
+            <dl className="grid grid-cols-2 gap-3 text-xs" aria-live="polite">
+              <div><dt>Quantité théorique</dt><dd>{artxAmount(artxScenario.soldAtomic)} ARTX</dd></div>
+              <div><dt>Produit brut théorique</dt><dd>{quoteAmount(artxScenario.grossQuoteAtomic)} USDC</dd></div>
+            </dl>
+            <p className="text-xs text-zinc-400">Aucune levée garantie ; hors frais. Aucun achat possible.</p>
+            <label htmlFor="artx-release-month" className="block text-xs">Mois après une hypothétique date initiale : {artxMonth}</label>
+            <input id="artx-release-month" type="range" min={0} max={48} step={1} value={artxMonth}
+              onChange={e => setArtxMonth(Number(e.target.value))} className="w-full accent-purple-400" />
+            <dl className="text-xs space-y-1" aria-live="polite">
+              <div><dt>Enveloppe culture cumulée</dt><dd>{artxAmount(artxEnvelope.culture)} ARTX</dd></div>
+              <div><dt>Équipe cumulée (cliff 12 mois)</dt><dd>{artxAmount(artxEnvelope.team)} ARTX</dd></div>
+              <div><dt>Partenaires cumulés</dt><dd>{artxAmount(artxEnvelope.partners)} ARTX</dd></div>
+            </dl>
+            <p className="text-xs text-zinc-400">Plafonds calendaires théoriques, non distribués. Les budgets DAO et preuves de contribution restent requis. Trésorerie et liquidité hors calendrier automatique.</p>
+          </div>
+        </details>
         <p className="text-xs text-zinc-300">Utilité culturelle et services hors jeux de hasard. Aucun lien avec les résultats ou les crédits du casino. Conditions et conformité à valider avant toute offre.</p>
       </section>
       <p role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-4 text-sm text-amber-100">{c('daoDemoWarning')}</p>
