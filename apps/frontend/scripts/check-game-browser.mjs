@@ -4,7 +4,7 @@ import {createServer} from 'node:http'
 import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {buildings,gardenSites,blocked,districtAt} from '../public/game/city-map.mjs'
+import {buildings,gardenSites,blocked,districtAt,crossedEntrance} from '../public/game/city-map.mjs'
 import {museumWorld} from '../public/game/city-museum-world.mjs'
 import {checkGameTerminalQuotes} from './check-game-terminal-quotes.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
@@ -294,6 +294,32 @@ try{
  await wait(page,'#tagFeedback','Mur effacé')
  await page.locator('#closePortal').click()
  console.log('PASS all 48 rooms and mural persistence')
+ // Crossing the narrow entrance on foot enters the hall without an action or dialog.
+ const entryBuilding=buildings.find(b=>b.id==='studio')
+ for(const b of buildings){
+  const z=b.door.z-1.25
+  const p={x:b.door.x,z:z+.1},q={x:b.door.x,z:z-.1}
+  assert.equal(crossedEntrance(p,q)?.id,b.id)
+  assert.equal(crossedEntrance(q,p),null)
+  assert.equal(crossedEntrance(p,p),null)
+  assert.equal(crossedEntrance({...p,x:p.x+1.2},{...q,x:q.x+1.2}),null)
+ }
+ const walkingContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ await walkingContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+ await walkingContext.addInitScript(door=>{if(sessionStorage.getItem('walking-fixture'))return;sessionStorage.setItem('walking-fixture','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:door,car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},entryBuilding.door)
+ const walkingPage=await walkingContext.newPage(),walkingErrors=[]
+ walkingPage.on('pageerror',e=>walkingErrors.push(e.message))
+ await walkingPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await wait(walkingPage,'#renderStatus','Ville 3D locale')
+ await walkingPage.keyboard.down('ArrowUp')
+ try{await walkingPage.locator('#leaveBuilding').waitFor({state:'visible',timeout:15000})}finally{await walkingPage.keyboard.up('ArrowUp')}
+ assert(await walkingPage.locator('#portal').isHidden())
+ await wait(walkingPage,'#district',entryBuilding.name)
+ await walkingPage.locator('#leaveBuilding').click()
+ assert(await walkingPage.locator('#portal').isHidden())
+ assert.deepEqual(walkingErrors,[])
+ await walkingContext.close()
+ console.log('PASS all 48 entrance thresholds and direct walking entry in mobile viewport')
  await page.goto(origin+'/game/studio.html?parcel=parcel-free-1',{waitUntil:'domcontentloaded'})
  await page.locator('#parcelId').waitFor()
  assert.equal(await page.locator('#parcelId').inputValue(),'parcel-free-1')
