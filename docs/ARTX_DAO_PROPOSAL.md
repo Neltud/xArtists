@@ -3,7 +3,7 @@
 Aucun token ARTX émis par ce chantier. Aucun identifiant ESDT attribué, aucune offre ouverte, aucun paiement, aucun mint public et aucune promesse de rendement. Paramètres de conception validés par le demandeur le 17 décembre 2026 ; cette validation ne constitue pas un vote DAO, une autorisation réglementaire ou une émission.
 
 ## Identité visuelle
-Réutiliser exclusivement le X Dimension officiel, `apps/frontend/public/brands/xartists-dimension.svg`, sans redessin ni recoloration. Voir `apps/frontend/BRAND_V3.md`. Le ticker ARTX accompagne la marque sans remplacer son symbole.
+Déclinaison ARTX validée : `apps/frontend/public/brands/artx-dimension.svg`. Les trois tracés et le viewBox du monogramme X Dimension officiel sont repris à l’identique ; seuls les dégradés changent (violet intense et or orangé, inversion des accents au croisement). Le logo maître `xartists-dimension.svg` reste inchangé. Voir `apps/frontend/BRAND_V3.md`.
 
 ## Séparation des rôles
 - TRO : conserver la règle du pouvoir de vote TRO staké dans DaoGovernance.tsx. Le plafond produit existant de 500 000 TRO n'est pas modifié.
