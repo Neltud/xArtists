@@ -4,7 +4,7 @@ import {createServer} from 'node:http'
 import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {buildings,gardenSites,blocked,districtAt,crossedEntrance} from '../public/game/city-map.mjs'
+import {buildings,gardenSites,blocked,districtAt,crossedEntrance,entranceDoorPlane,entranceDoorNear,entranceDoorOpening,entranceDoorStep} from '../public/game/city-map.mjs'
 import {museumWorld} from '../public/game/city-museum-world.mjs'
 import {checkGameTerminalQuotes} from './check-game-terminal-quotes.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
@@ -303,7 +303,20 @@ try{
   assert.equal(crossedEntrance(q,p),null)
   assert.equal(crossedEntrance(p,p),null)
   assert.equal(crossedEntrance({...p,x:p.x+1.2},{...q,x:q.x+1.2}),null)
+  const approach={x:b.door.x,z:entranceDoorPlane(b)+.8}
+  assert(entranceDoorNear(b,approach))
+  assert(!entranceDoorNear(b,{...approach,x:approach.x+2}))
+  const stopped=entranceDoorStep(b,approach,q,.5)
+  assert(stopped.z>=entranceDoorPlane(b)+.65)
+  assert.equal(crossedEntrance(approach,stopped),null)
+  assert.deepEqual(entranceDoorStep(b,approach,q,1),q)
+  assert.equal(crossedEntrance(approach,q)?.id,b.id)
+  assert.deepEqual(entranceDoorStep(b,q,approach,0),approach)
  }
+ assert.equal(entranceDoorOpening(0,.24,true),.5)
+ assert.equal(entranceDoorOpening(.5,.24,true),1)
+ assert.equal(entranceDoorOpening(1,.48,false),0)
+ assert.equal(entranceDoorOpening(0,0,true,true),1)
  const walkingContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  await walkingContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  await walkingContext.addInitScript(door=>{if(sessionStorage.getItem('walking-fixture'))return;sessionStorage.setItem('walking-fixture','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:door,car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},entryBuilding.door)
