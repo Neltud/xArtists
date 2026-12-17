@@ -10,8 +10,15 @@ test('ARTX approved design is distinct from DAO and network activation',()=>{
  assert.equal(ARTX_DRAFT.daoApproved,false);
  assert.equal(ARTX_DRAFT.tokenId,null);
  for(const key of ['saleEnabled','mintEnabled','rewardsEnabled','casinoIntegrationEnabled'])assert.equal(ARTX_DRAFT[key],false);
- assert.equal(ARTX_DRAFT.logo,'/brands/xartists-dimension.svg');
- assert(readFileSync(new URL('../public'+ARTX_DRAFT.logo,import.meta.url),'utf8').includes('M24 23H67L136 87H93Z'));
+ assert.equal(ARTX_DRAFT.logo,'/brands/artx-dimension.svg');
+ const logo=readFileSync(new URL('../public'+ARTX_DRAFT.logo,import.meta.url),'utf8');
+ const master=readFileSync(new URL('../public/brands/xartists-dimension.svg',import.meta.url),'utf8');
+ const contours=svg=>[...svg.matchAll(/<path\s+d="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(contours(master).length,3);
+ assert.deepEqual(contours(logo),contours(master));
+ assert.equal(logo.match(/viewBox="([^"]+)"/)[1],master.match(/viewBox="([^"]+)"/)[1]);
+ assert.match(logo,/id="violetGold"/);
+ assert.match(logo,/id="goldViolet"/);
 });
 test('ARTX exact supply, allocations and reference USDC price',()=>{
  const s=artxEconomicSummary();
