@@ -135,9 +135,9 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 .play-dock>.play-more,.play-dock>.play-help,.play-dock>.market-info{flex:0 0 auto;overflow:visible}
 .play-dock details>summary{padding:9px;display:flex;align-items:center;gap:5px;max-width:128px}
 .play-dock details[open]>.play-more-grid,.play-dock details[open]>p,.play-dock details[open]>button{background:#21172f}
-.play-dock details[open]{position:absolute;bottom:110px;right:8px;width:min(330px,calc(100% - 16px));max-height:calc(100dvh - 180px);overflow:auto;z-index:6;box-shadow:0 10px 40px #000b}
+
 .play-dock details[open]>summary{max-width:none}
-#city-directory{position:absolute;z-index:10;top:52px;bottom:8px;right:8px;width:min(365px,calc(100% - 16px));overflow:auto;overscroll-behavior:contain;border-radius:12px;background:#181324;box-shadow:0 16px 70px #000c}
+#city-directory{min-height:0;min-width:0;width:100%;margin:0;overflow:auto;overscroll-behavior:contain;border-radius:0;background:#181324}
 .drawer-head{position:sticky;top:-14px;display:flex;align-items:center;justify-content:space-between;background:#181324;padding:4px 0;z-index:1}
 #menuClose{min-width:44px;font-size:22px}
 #city-directory header{display:block}#city-directory header h1{font-size:19px;letter-spacing:-.02em}#city-directory header .city-brand{display:none}
@@ -155,15 +155,12 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
  #city-play>.controls.play-dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
  .play-dock>.play-primary{grid-column:1/-1}
  .play-dock details>summary{font-size:11px;padding:5px;max-width:none;min-height:44px;overflow-wrap:anywhere}
- .play-dock details[open]{bottom:152px}
  .play-core button{min-height:44px}
  #city-play>.inspection-panel{display:block;max-height:35dvh}
  .inspection-actions{display:flex;flex-wrap:wrap}
- #city-directory{top:48px}
 }
 @media(max-height:500px) and (orientation:landscape){
  #city-play>.controls.play-dock{display:flex}
- .play-dock details[open]{bottom:108px;max-height:calc(100dvh - 132px)}
 }
 
 #marketRefresh{margin:0 12px 12px}#treasureDialog::backdrop{background:#100a1bbd}#treasureDialog button{margin-top:5px}#treasureStatus{color:#e1ff9d}
@@ -280,9 +277,63 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 #city-play #menuToggle{width:auto;padding-inline:10px;display:inline-flex;align-items:center;gap:5px}
 #city-play #menuToggle span{font-size:.77rem}
 #discoveryToast{color:#ffe0b0;overflow-wrap:anywhere}
-@media(min-width:851px){#city-directory{width:min(390px,calc(100% - 16px))}}
+
 @media(max-width:850px){#city-directory .drawer-head{top:-12px;margin:-12px -12px 0;padding:12px}}
 
 #fallbackStage{position:absolute;inset:0;display:grid;align-content:center;justify-items:start;padding:clamp(20px,7vw,72px);background:radial-gradient(ellipse at 18% 8%,#52354d,#211824 68%)}
 #fallbackStage h2,#fallbackStage p{margin:0 0 .75rem;max-width:36ch}
 #fallbackStage h2{color:#fff3e5;font-size:clamp(24px,6vw,42px);line-height:1}
+
+/* Options and notebook reserve their own space, never covering the 3D canvas. */
+#city-play>.controls.play-dock:has(>details[open]:not([hidden])){
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,min(53vw,620px));
+ align-items:stretch;
+}
+.play-dock:has(>details[open]:not([hidden]))>details:not([open]){display:none}
+.play-dock>details[open]{position:static;width:auto;overflow:hidden}
+.play-dock>details[open]>summary{max-width:none;min-height:44px;background:#21182c}
+.play-dock>details[open]>.play-panel-body{
+ max-height:min(25dvh,180px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+.play-dock .play-more-grid{
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;
+ padding:6px;gap:6px;font-size:13px;
+}
+.play-dock .play-more-grid .graphics label{font-size:12px}
+.play-dock .play-more-grid .graphics select{margin:0;width:100%;min-height:44px}
+.play-dock .play-more-grid .camera-row,.play-dock .play-more-grid .camera-controls{grid-column:1/-1}
+.play-dock .play-more-grid #reset{grid-column:1/-1}
+.play-dock .camera-row{display:grid;grid-template-columns:44px 44px 1fr 1fr;gap:5px}
+.play-dock .camera-row button{min-width:0;padding:4px;line-height:1.2}
+.layout:has(>#city-directory:not([hidden])),.page-embed .layout:has(>#city-directory:not([hidden])){
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,min(40vw,390px));
+ grid-template-rows:minmax(0,1fr);
+}
+.layout:has(>#city-directory:not([hidden])) #city-play>.controls.play-dock{display:none}
+@media(max-width:700px){
+ #city-play>.controls.play-dock:has(>details[open]:not([hidden])){grid-template-columns:minmax(0,1fr)}
+ .play-dock:has(>details[open]:not([hidden]))>.play-primary{display:none}
+ .play-dock>details[open]>.play-panel-body{max-height:min(20dvh,108px)}
+ .layout:has(>#city-directory:not([hidden])),.page-embed .layout:has(>#city-directory:not([hidden])){
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) min(42dvh,350px);
+ }
+}
+@media(max-height:500px){
+ .play-dock>details[open]>.play-panel-body{max-height:min(21dvh,130px)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #city-play:has(>.play-dock>details[open]:not([hidden])){
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(215px,36vw);
+  grid-template-rows:auto auto auto minmax(0,1fr) auto;
+ }
+ #city-play:has(>.play-dock>details[open]:not([hidden]))>.hud{grid-area:1/1/2/3}
+ #city-play:has(>.play-dock>details[open]:not([hidden]))>.navigation-hud{grid-area:2/1/3/3}
+ #city-play:has(>.play-dock>details[open]:not([hidden]))>#progress{grid-area:3/1/4/3}
+ #city-play:has(>.play-dock>details[open]:not([hidden]))>.stage{grid-area:4/1/5/2}
+ #city-play:has(>.play-dock>details[open]:not([hidden]))>.bar{grid-area:5/1/6/2}
+ #city-play>.controls.play-dock:has(>details[open]:not([hidden])){
+  grid-area:4/2/6/3;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+ }
+ .play-dock:has(>details[open]:not([hidden]))>.play-primary{display:none}
+ .play-dock>details[open]>.play-panel-body{max-height:calc(100% - 44px)}
+}

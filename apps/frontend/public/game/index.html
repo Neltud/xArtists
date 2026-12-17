@@ -14,23 +14,23 @@
       <button type="button" id="talk" disabled>Parler · G</button>
     </div>
   </div>
-  <details class="play-more">
+  <details class="play-more" name="play-tools">
     <summary>Caméra & options</summary>
-    <div class="play-more-grid">
-      <button type="button" id="ambientToggle" aria-pressed="false">Ambiance sonore · désactivée</button><div class="graphics"><label for="qualityMode">Graphismes</label><select id="qualityMode"><option value="auto">Automatique</option><option value="quality">Qualité</option><option value="performance">Fluidité</option></select></div>
+    <div class="play-more-grid play-panel-body">
+      <div class="camera-controls" role="group" aria-label="Zoom de la caméra"><button type="button" id="zoomOut" aria-label="Éloigner la caméra">−</button><output id="cameraStatus" aria-live="polite">3e personne · 100 %</output><button type="button" id="zoomIn" aria-label="Rapprocher la caméra">+</button></div>
       <div class="camera-row">
         <button id="rotateLeft" type="button" aria-label="Tourner la caméra à gauche">↶</button>
         <button id="rotateRight" type="button" aria-label="Tourner la caméra à droite">↷</button>
         <button id="overview" type="button" aria-pressed="false">Vue aérienne</button>
         <button id="cameraView" type="button" aria-pressed="false">Vue large · V</button>
       </div>
-      <div class="camera-controls" role="group" aria-label="Zoom de la caméra"><button type="button" id="zoomOut" aria-label="Éloigner la caméra">−</button><output id="cameraStatus" aria-live="polite">3e personne · 100 %</output><button type="button" id="zoomIn" aria-label="Rapprocher la caméra">+</button></div>
+      <button type="button" id="ambientToggle" aria-pressed="false">Ambiance sonore · désactivée</button><div class="graphics"><label for="qualityMode">Graphismes</label><select id="qualityMode"><option value="auto">Automatique</option><option value="quality">Qualité</option><option value="performance">Fluidité</option></select></div>
       <button id="reset" type="button">Retour au départ</button>
     </div>
   </details>
-  <details class="market-info" id="market-info" hidden><summary>Données des écrans marchés</summary><p id="market-readout" class="muted" aria-live="polite">Données indisponibles.</p><p class="muted">Les cotations ne sont pas activées.</p></details><details class="play-help">
+  <details class="market-info" id="market-info" name="play-tools" hidden><summary>Données des écrans marchés</summary><div class="play-panel-body"><p id="market-readout" class="muted" aria-live="polite">Données indisponibles.</p><p class="muted">Les cotations ne sont pas activées.</p></div></details><details class="play-help" name="play-tools">
     <summary>Aide contrôles</summary>
-    <p class="muted">Glisse le joystick pour marcher ou conduire et dose la vitesse en l’écartant du centre. Maintiens Course à pied ou Frein en véhicule. Au clavier, utilise les flèches, ZQSD ou WASD pour te déplacer, Maj pour courir ou freiner, F pour le véhicule, E pour interagir et G pour parler. Glisse sur la scène pour tourner la caméra et utilise le pincement, la molette ou +/− pour zoomer. V active la vue large et Échap ferme une inspection.</p>
+    <div class="play-panel-body"><p class="muted">Glisse le joystick pour marcher ou conduire et dose la vitesse en l’écartant du centre. Maintiens Course à pied ou Frein en véhicule. Au clavier, utilise les flèches, ZQSD ou WASD pour te déplacer, Maj pour courir ou freiner, F pour le véhicule, E pour interagir et G pour parler. Glisse sur la scène pour tourner la caméra et utilise le pincement, la molette ou +/− pour zoomer. V active la vue large et Échap ferme une inspection.</p></div>
   </details>
 </div>
 <dialog class="citizen-dialogue" id="talkDialog" aria-labelledby="talkTitle"><h2 id="talkTitle">Conversation de quartier</h2><p id="talkMessage" role="status"></p><div class="citizen-actions"><button id="talkRoute" type="button" hidden>Suivre le conseil</button><button id="talkClose" type="button">Retour au jeu</button></div></dialog></section>

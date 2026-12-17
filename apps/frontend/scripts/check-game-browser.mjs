@@ -40,6 +40,12 @@ try{
  const page=await desktop.newPage(),errors=[]
  page.on('pageerror',error=>errors.push(error.message))
  const wait=async(root,selector,text)=>{await root.locator(selector).filter({hasText:text}).waitFor({timeout:20000})}
+ async function separatedFromScene(page,selector){
+  const scene=await page.locator('.stage').boundingBox(),panel=await page.locator(selector).boundingBox()
+  assert(scene&&panel&&scene.height>=100,'stage must remain visible with '+selector)
+  assert(scene.x+scene.width<=panel.x+1||panel.x+panel.width<=scene.x+1||
+   scene.y+scene.height<=panel.y+1||panel.y+panel.height<=scene.y+1,selector+' overlaps the stage')
+ }
  async function approach(root,page){
   await root.locator('#world').click({position:{x:12,y:12}})
   await page.keyboard.down('ArrowUp')
@@ -374,14 +380,16 @@ try{
  // street does. Exercise the real read-only module and focus return on touch.
  const museumDoor=buildings.find(b=>b.id==='museum').door
  await m.addInitScript(door=>{
-  if(sessionStorage.getItem('notebook-street-fixture'))return;
+  if(window.top!==window||sessionStorage.getItem('notebook-street-fixture'))return;
   sessionStorage.setItem('notebook-street-fixture','1');
+  localStorage.removeItem('culture-city-progress-v1');
   localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:door,car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}));
  },museumDoor)
  await m.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(m,'#renderStatus','Ville 3D locale')
  await m.locator('#menuToggle').tap()
  await wait(m,'#count','0 / 48')
+ await separatedFromScene(m,'#city-directory')
  assert.equal(await m.locator('#directory li').count(),0)
  await m.locator('#menuClose').tap()
  await m.locator('#enter').tap()
@@ -429,6 +437,14 @@ try{
   assert(stickBox.y>=sceneRect.y+sceneRect.height-1,'joystick covers the scene at '+width)
   assert(await m.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+2),'mobile HUD overflow '+width)
  }
+ for(const [width,height] of [[320,650],[390,690],[430,844],[760,400]]){
+  await m.setViewportSize({width,height})
+  await m.locator('.play-more > summary').tap()
+  await separatedFromScene(m,'.play-more')
+  assert(await m.locator('#qualityMode').isVisible())
+  await m.locator('.play-more > summary').tap()
+ }
+ await m.setViewportSize({width:390,height:844})
  await m.locator('.play-more > summary').tap()
  await m.locator('#zoomIn').tap();await wait(m,'#cameraStatus','117 %')
  await m.locator('#zoomOut').tap();await wait(m,'#cameraStatus','100 %')
@@ -437,7 +453,7 @@ try{
  assert(await m.locator('.play-help p').isVisible())
  await m.locator('.play-help > summary').tap()
  assert(!await m.locator('.play-help p').isVisible())
- console.log('PASS compact mobile HUD at 320/390/430px, foldable help and working touch zoom')
+ console.log('PASS compact mobile HUD at 320/390/430px, docked options never cover the scene, working touch zoom')
 
  const touch=await mobile.newCDPSession(m)
  async function startJoystick(horizontal,vertical){
