@@ -5,7 +5,7 @@ import {artWallFrames,activeArtRow,selectArtRows} from './city-art-wall.mjs';
 import {appendSignatureAvatar} from './city-signature-rig.mjs';
 import {materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience} from './city-luxury.mjs';
 import {appendSignatureBuilding} from './city-signature.mjs';
-import {buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,crossedEntrance,districtAt,nearbyGardenKiosk} from './city-map.mjs';
+import {buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,crossedEntrance,entranceDoorPlane,entranceDoorNear,entranceDoorOpening,entranceDoorStep,districtAt,nearbyGardenKiosk} from './city-map.mjs';
 import {interiorFor,insideMove,insideBlocked,nearTerminal,readProgress,visit,answer,xp,cityLight,pedestrians,quests,stationPoints,nearbyStation,inspectStation,journeys,journeyStatus,nearbyCitizen,citizenDialogue} from './city-life.mjs';
 import {CAR_RADIUS,drive,readCheckpoint,findRoute,routeLength,navigationCue} from './city-motion.mjs';
 import {roomFor,nearbyRoomPortal,roomTransition,roomZonesFor,museumLocation,museumDoors,nearMuseumExit} from './city-rooms.mjs';
@@ -74,6 +74,38 @@ function drawMarketScreens(v,p,eye){
  if(!panels.length&&!art.length)return;
  try{marketScreens.draw({panels:[...panels,...art],rows:marketRows,v,p,eye})}catch{marketScreens=null;updateMarketReadout([])}
  finally{gl.useProgram(program)}
+}
+const entranceDoors=new Map();
+function tickEntranceDoors(dt){
+ if(inside)return;
+ for(const b of buildings){
+  const before=entranceDoors.get(b.id)||0;
+  const next=entranceDoorOpening(before,dt,!driving&&entranceDoorNear(b,player),reducedFX);
+  if(next>0)entranceDoors.set(b.id,next);else entranceDoors.delete(b.id);
+ }
+}
+function addEntranceFrame(m,b){
+ const z=entranceDoorPlane(b),x=b.door.x,p=luxuryProfile(b.group),metal=materialColor(p.trim,'metal'),stone=materialColor(p.stone,'stone');
+ m.box(x,.035,z-.5,4.7,.045,1.95,stone);
+ for(const side of [-1,1]){
+  m.box(x+side*2.15,.08,z-.34,.22,2.95,.90,metal);
+  m.box(x+side*1.72,.10,z,.82,2.80,.17,materialColor(p.glass,'glass'));
+ }
+ m.box(x,2.91,z-.34,4.54,.20,.95,stone);
+ m.box(x,2.82,z+.13,4.22,.065,.09,metal);
+ m.box(x,.08,z+.13,2.58,.025,.10,metal);
+}
+function addEntranceLeaves(m,b,opening){
+ const z=entranceDoorPlane(b),p=luxuryProfile(b.group),metal=materialColor(p.trim,'metal'),glass=materialColor(p.glass,'glass');
+ const slide=opening*opening*(3-2*opening)*1.20;
+ for(const side of [-1,1]){
+  const x=b.door.x+side*(.56+slide);
+  m.box(x,.12,z+.045,1.09,2.67,.09,glass);
+  for(const edge of [-1,1])m.box(x+edge*.53,.12,z+.11,.045,2.67,.06,metal);
+  m.box(x,.12,z+.11,1.09,.075,.065,metal);
+  m.box(x,2.73,z+.11,1.09,.065,.065,metal);
+  m.box(x-side*.39,1.19,z+.13,.045,.36,.065,metal);
+ }
 }
 let inside=null,interiorBuffer=null,museumDoorBuffer=null,elapsed=0,activeQuest=null,route=[],routeOrigin=null,routeId=null,routeVehicle=false,lastRoute=-10,lastSave=0;
 function saveCheckpoint(){try{localStorage.setItem(checkpointKey,JSON.stringify({player:inside?inside.returnPos:player,car:{...car,speed:0},yaw:inside?inside.yaw:yaw}))}catch{}}
@@ -398,8 +430,7 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
  for(const b of buildings){const c=mul(b.color,.8);m.box(b.x,.12,b.door.z+1.5,b.w*.7,.025,.22,c);}
  for(const b of buildings){const {x,z,w,depth:d}=b,palette=luxuryProfile(b.group),base=materialColor(palette.stone,'stone'),light=materialColor(palette.trim,'metal');
   appendSignatureBuilding(m,b);
-  m.box(b.door.x,.17,b.door.z,2.1,.07,1.9,light);
-  m.box(b.door.x-1.6,.2,b.door.z,.12,2.3,.12,light);
+  addEntranceFrame(m,b);
   for(const s of [-1,1]){m.box(x+s*w*.41,.28,z+d*.46,.14,3.1,.14,base);m.box(x+s*w*.41,3.34,z+d*.46,.45,.12,.46,light)}
   dimensionRelief(m,x,3.8,z+d*.50+.12,1.6);
   // Recessed entrance details stay within existing building footprints.
@@ -468,7 +499,12 @@ function actorMesh(){const m=mesh();if(inside?.stair){person(m,player.x,player.z
  return m}
  for(const p of pedestrians(elapsed)){const distance=Math.hypot(p.x-player.x,p.z-player.z);if(distance<65||overview)person(m,p.x,p.z,p.color,p.moving,p.phase,p.facing,distance<12&&!overview&&qualityMode!=='performance'&&renderScale>=.75,p.speed,p.skin,p.style)}
 if(!driving)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit);
- for(const b of buildings)if(wallArt[b.id]&&(overview||Math.hypot(b.x-player.x,b.z-player.z)<65))paintMesh(m,b,wallArt[b.id]);
+ for(const b of buildings){
+  if(overview||Math.hypot(b.x-player.x,b.z-player.z)<65){
+   addEntranceLeaves(m,b,entranceDoors.get(b.id)||0);
+   if(wallArt[b.id])paintMesh(m,b,wallArt[b.id]);
+  }
+ }
  vehicleMesh(m,car,[.49,.23,.82]);
  for(const t of trafficAt(elapsed))if(overview||Math.hypot(t.x-player.x,t.z-player.z)<65)vehicleMesh(m,t,t.color);
  if(target)m.prism(target.door.x,.25,target.door.z,.55,2.8,[.86,1,.48],5,.05); addFountainEffects(m,luxuryLandmarks,player,elapsed,reducedFX,qualityMode==='performance'||renderScale<.75); 
@@ -634,7 +670,7 @@ function frame(now){
  const paused=gameplayPaused();
  if(ambience&&now-audioAt>200){audioAt=now;ambience.update({player,inside:!!inside,paused,landmarks:luxuryLandmarks,hour:cityLight(elapsed).hour})}
  if(paused){carry=0}else{
-  carry=clock.carry;elapsed+=clock.steps*STEP;tickMuseumDoors(clock.steps*STEP);
+  carry=clock.carry;elapsed+=clock.steps*STEP;tickMuseumDoors(clock.steps*STEP);tickEntranceDoors(clock.steps*STEP);
   const has=(...k)=>k.some(v=>keys.has(v));
   const shifting=keys.has('shift')||brakePointers.size>0;
   const keyboardX=Number(has('arrowright','d'))-Number(has('arrowleft','q','a'));
@@ -648,9 +684,14 @@ function frame(now){
     walkX=approachVelocity(walkX,tx,x||z?16:25,STEP);walkZ=approachVelocity(walkZ,tz,x||z?16:25,STEP);
     if(Math.hypot(walkX,walkZ)>.04){heading=approachAngle(heading,Math.atan2(walkX,-walkZ),16,STEP);if(inside?.stair)advanceStair(walkX*STEP,walkZ*STEP);else if(inside?.museum&&gl&&program)advanceMuseumRoom(walkX*STEP,walkZ*STEP);else if(inside)Object.assign(player,insideMove(inside.room,player,walkX*STEP,walkZ*STEP));
      else{
-      const next=move(player,walkX*STEP,walkZ*STEP,.65);
+      let next=move(player,walkX*STEP,walkZ*STEP,.65);
+      const door=gl&&program?nearest(player,4)?.building:null;
+      if(door)next=entranceDoorStep(door,player,next,entranceDoors.get(door.id)||0);
       const entry=gl&&program&&(x||z)?crossedEntrance(player,next):null;
-      if(entry){enterInterior(entry);break}
+      if(entry){
+       Object.assign(player,{x:entry.door.x,z:entry.door.z+.70});
+       enterInterior(entry);break
+      }
       Object.assign(player,next);
      }}
    }
