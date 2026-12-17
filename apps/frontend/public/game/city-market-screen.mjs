@@ -30,7 +30,7 @@ export function createMarketScreens(gl){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);throw Error('market screen program');}
  const position=gl.getAttribLocation(program,'p'),uv=gl.getAttribLocation(program,'uv');
  const view=gl.getUniformLocation(program,'v'),projection=gl.getUniformLocation(program,'proj'),sampler=gl.getUniformLocation(program,'screen');
- const buffer=gl.createBuffer(),textures=new Map();
+ const textures=new Map();
  const geometry=new Map();
  const MAX_GEOMETRY=64;
  const surface=document.createElement('canvas');surface.width=512;surface.height=256;
@@ -53,22 +53,29 @@ export function createMarketScreens(gl){
   const visible=panels.filter(({rect})=>eye[2]>rect.z&&Math.hypot(eye[0]-rect.x,eye[2]-rect.z)<75);
   if(!visible.length)return;
   gl.useProgram(program);gl.uniformMatrix4fv(view,false,v);gl.uniformMatrix4fv(projection,false,p);gl.uniform1i(sampler,0);gl.activeTexture(gl.TEXTURE0);
-  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(position);gl.enableVertexAttribArray(uv);
-  gl.vertexAttribPointer(position,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);
+  gl.enableVertexAttribArray(position);gl.enableVertexAttribArray(uv);
   for(const {rect,symbol} of visible){
    const key=[rect.x,rect.y,rect.z,rect.w,rect.h].join(':');
-   let vertices=geometry.get(key);
-   if(!vertices){
-    vertices=screenVertices(rect);
-    if(geometry.size>=MAX_GEOMETRY)geometry.delete(geometry.keys().next().value);
-    geometry.set(key,vertices);
-   }
-   gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.DYNAMIC_DRAW);
+   let buffer=geometry.get(key);
+   if(!buffer){
+    buffer=gl.createBuffer();
+    if(!buffer)throw Error('market screen buffer');
+    if(geometry.size>=MAX_GEOMETRY){
+     const oldest=geometry.keys().next().value;
+     gl.deleteBuffer(geometry.get(oldest));geometry.delete(oldest);
+    }
+    geometry.set(key,buffer);
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+    gl.bufferData(gl.ARRAY_BUFFER,screenVertices(rect),gl.STATIC_DRAW);
+   }else gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+   gl.vertexAttribPointer(position,3,gl.FLOAT,false,20,0);
+   gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);
    gl.bindTexture(gl.TEXTURE_2D,textureFor(symbol,rows[symbol],now));gl.drawArrays(gl.TRIANGLES,0,6);
   }
   gl.disableVertexAttribArray(position);gl.disableVertexAttribArray(uv);
  },dispose(){
   for(const entry of textures.values())gl.deleteTexture(entry.texture);
-  textures.clear();geometry.clear();gl.deleteBuffer(buffer);gl.deleteProgram(program);
+  for(const buffer of geometry.values())gl.deleteBuffer(buffer);
+  textures.clear();geometry.clear();gl.deleteProgram(program);
  }};
 }
