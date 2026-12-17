@@ -41,7 +41,10 @@ test('market surfaces are bounded, depth-testable rectangles for matching module
   const symbol=marketSymbol(b),outside=facadeScreen(b),room=interiorFor(b),inside=interiorScreen(b,room)
   if(!symbol){assert.equal(outside,null);assert.equal(inside,null);continue}
   count++
-  assert(PAIRS.some(p=>p[2]===symbol))
+  if(symbol==='LIA'){
+   assert.equal(b.id,'lia')
+   assert(!PAIRS.some(p=>p[2]===symbol),'status screen must not become a market pair')
+  }else assert(PAIRS.some(p=>p[2]===symbol))
   assert(outside.w<=b.w&&outside.y>=3&&outside.y+outside.h<=b.height)
   assert(inside.y>=0&&inside.y+inside.h<room.height&&inside.w<room.width)
   for(const rect of [inside,outside]){const v=screenVertices(rect);assert.equal(v.length,30);assert(v.every(Number.isFinite))}
