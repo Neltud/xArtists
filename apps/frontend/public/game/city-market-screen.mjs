@@ -9,7 +9,8 @@ export function facadeScreen(b){
 export function interiorScreen(b,room){
  if(!marketSymbol(b))return null;
  // Place above the wall reliefs, clear of the service terminal and floor.
- const h=Math.min(1.7,room.height-3.1);
+ const h=Math.min(1.7,room.height-3.1,(room.width-.4)/2);
+ if(!Number.isFinite(h)||h<=0)return null;
  return {x:0,y:room.height-h-.2,z:-room.depth/2+.24+.1,w:h*2,h};
 }
 export function screenVertices(r){
@@ -30,6 +31,8 @@ export function createMarketScreens(gl){
  const position=gl.getAttribLocation(program,'p'),uv=gl.getAttribLocation(program,'uv');
  const view=gl.getUniformLocation(program,'v'),projection=gl.getUniformLocation(program,'proj'),sampler=gl.getUniformLocation(program,'screen');
  const buffer=gl.createBuffer(),textures=new Map();
+ const geometry=new Map();
+ const MAX_GEOMETRY=64;
  const surface=document.createElement('canvas');surface.width=512;surface.height=256;
  const ctx=surface.getContext('2d');if(!ctx)throw Error('market screen canvas');
  function textureFor(symbol,row,now){
@@ -53,9 +56,19 @@ export function createMarketScreens(gl){
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(position);gl.enableVertexAttribArray(uv);
   gl.vertexAttribPointer(position,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);
   for(const {rect,symbol} of visible){
-   gl.bufferData(gl.ARRAY_BUFFER,screenVertices(rect),gl.DYNAMIC_DRAW);
+   const key=[rect.x,rect.y,rect.z,rect.w,rect.h].join(':');
+   let vertices=geometry.get(key);
+   if(!vertices){
+    vertices=screenVertices(rect);
+    if(geometry.size>=MAX_GEOMETRY)geometry.delete(geometry.keys().next().value);
+    geometry.set(key,vertices);
+   }
+   gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.DYNAMIC_DRAW);
    gl.bindTexture(gl.TEXTURE_2D,textureFor(symbol,rows[symbol],now));gl.drawArrays(gl.TRIANGLES,0,6);
   }
   gl.disableVertexAttribArray(position);gl.disableVertexAttribArray(uv);
+ },dispose(){
+  for(const entry of textures.values())gl.deleteTexture(entry.texture);
+  textures.clear();geometry.clear();gl.deleteBuffer(buffer);gl.deleteProgram(program);
  }};
 }
