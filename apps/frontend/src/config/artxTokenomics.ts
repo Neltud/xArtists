@@ -1,0 +1,25 @@
+/** Draft for DAO review only; not a token issuance, offer or transaction. */
+export const ARTX_DRAFT = Object.freeze({
+  name: 'xArtists Experience Token',
+  ticker: 'ARTX',
+  network: 'MultiversX mainnet (cible)',
+  tokenId: null,
+  status: 'draft',
+  maxSupply: 1_000_000_000,
+  decimals: 18,
+  indicativePrice: '0.000025',
+  quoteAsset: 'USDC',
+  quoteConfirmed: false,
+  saleEnabled: false,
+  mintEnabled: false,
+  rewardsEnabled: false,
+  casinoIntegrationEnabled: false,
+  allocations: [
+    { label: 'Contributions culturelles', bps: 3500, release: '48 mois, budget annuel soumis à la DAO' },
+    { label: 'Trésorerie DAO', bps: 2500, release: 'Budget et échéancier à voter' },
+    { label: 'Prévente', bps: 1000, release: 'Conditions à voter ; aucune vente ouverte' },
+    { label: 'Réserve de liquidité', bps: 1500, release: 'Déblocage sur décision documentée' },
+    { label: 'Équipe et développement', bps: 1000, release: '12 mois de cliff, puis 36 mois linéaires' },
+    { label: 'Partenaires culturels', bps: 500, release: '24 mois, selon livrables vérifiés' },
+  ] as const,
+} as const)
