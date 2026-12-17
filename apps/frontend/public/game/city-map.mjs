@@ -211,13 +211,34 @@ export function nearest(p, max = 4) {
 
 // Sliding entrance vestibules share their axes with the movement gate.
 export const entranceDoorSeconds=.48;
+export const entranceStyles=Object.freeze({
+ medieval:{mode:'hinge',seconds:.85,leaf:[.29,.17,.09],trim:[.54,.40,.23]},
+ gothic:{mode:'hinge',seconds:.76,leaf:[.13,.14,.21],trim:[.47,.43,.55]},
+ futuristic:{mode:'slide',seconds:.38,leaf:[.19,.33,.46],trim:[.31,.86,.96]},
+ portal:{mode:'split',seconds:.55,leaf:[.20,.12,.43],trim:[.72,.47,.98]},
+ modern:{mode:'slide',seconds:.48,leaf:[.32,.42,.49],trim:[.72,.77,.80]},
+ industrial:{mode:'lift',seconds:.68,leaf:[.28,.30,.32],trim:[.82,.57,.19]},
+ monumental:{mode:'hinge',seconds:.95,leaf:[.21,.17,.13],trim:[.82,.68,.39]},
+ artistic:{mode:'slide',seconds:.54,leaf:[.36,.19,.38],trim:[.92,.49,.70]}
+});
+export function entranceStyle(b){
+ const id=b.id;
+ if(['rwa','staking','wallet','history'].includes(id))return 'medieval';
+ if(['world-rights','identity','academy','legal'].includes(id))return 'gothic';
+ if(['tro-crosschain','app','lightning','entities'].includes(id))return 'portal';
+ if(['dao','auction','museum','hatom','tro','civic-hall','account','lia'].includes(id))return 'monumental';
+ if(['nft-factory','burnify','payments','command'].includes(id))return 'industrial';
+ if(['studio','gallery-builder','makers-house','collective-gallery','ads','editions'].includes(id))return 'artistic';
+ if(b.group==='intelligence'||['trading','twin'].includes(id))return 'futuristic';
+ return 'modern';
+}
 export const entranceDoorPlane=b=>b.door.z-.60;
 export function entranceDoorNear(b,p){
   return Math.abs(p.x-b.door.x)<=1.45 && p.z>=b.door.z-1.30 && p.z<=b.door.z+3.1;
 }
-export function entranceDoorOpening(before,dt,target,reducedMotion=false){
+export function entranceDoorOpening(before,dt,target,reducedMotion=false,seconds=entranceDoorSeconds){
   if(reducedMotion)return target?1:0;
-  return Math.max(0,Math.min(1,before+(target?1:-1)*Math.max(0,dt)/entranceDoorSeconds));
+  return Math.max(0,Math.min(1,before+(target?1:-1)*Math.max(0,dt)/seconds));
 }
 export function entranceDoorStep(b,from,to,opening){
   if(!b||opening>=1||to.z>=from.z||from.z<=b.door.z-1.25)return to;
