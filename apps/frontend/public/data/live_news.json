@@ -1,42 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-17T01:42:41.461Z",
+  "updatedAt": "2026-12-17T09:18:03.206Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1797471760948",
-      "timestamp": "01:42",
+      "id": "egld-1797499082825",
+      "timestamp": "09:18",
       "source": "EGLD",
-      "title": "Cotation publique · $1.78 (API MultiversX economics)",
+      "title": "Cotation publique · $1.84 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1797468255000",
+      "id": "rss-CoinTelegraph-0-1797495455000",
+      "timestamp": "08:17",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin reclaims $45K as tech stocks rally on US-China chip optimism",
+      "link": "https://cointelegraph.com/markets/bitcoin-45k-tech-stocks-rally-us-china-chips?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797487200000",
+      "timestamp": "06:00",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797484469000",
+      "timestamp": "05:14",
+      "source": "CoinTelegraph",
+      "title": "Justin Drake urges Tornado Cash users to exit ‘over the coming days’",
+      "link": "https://cointelegraph.com/news/justin-drake-urges-tornado-cash-users-to-exit-over-the-coming-days?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797468255000",
       "timestamp": "00:44",
       "source": "CoinTelegraph",
       "title": "SEC staff says certain DeFi lending activities don’t require registration",
       "link": "https://cointelegraph.com/news/sec-staff-says-certain-defi-lending-activities-dont-require-registration?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1797465263000",
+      "id": "rss-CoinTelegraph-4-1797465263000",
       "timestamp": "23:54",
       "source": "CoinTelegraph",
       "title": "Robinhood joins crypto firms seeking US national bank charters",
       "link": "https://cointelegraph.com/news/robinhood-joins-crypto-firms-seeking-us-national-bank-charters?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1797459517000",
-      "timestamp": "22:18",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1797457486000",
+      "id": "rss-CoinTelegraph-5-1797457486000",
       "timestamp": "21:44",
       "source": "CoinTelegraph",
       "title": "Bitcoin mining could make a comeback as AI economics shift: Schwab strategist",
       "link": "https://cointelegraph.com/interview/bitcoin-mining-comeback-ai-economics-shift-schwab-strategist?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1797484796000",
+      "timestamp": "05:19",
+      "source": "CoinDesk",
+      "title": "Major privacy coin debuts quantum defenses on its mainnet",
+      "link": "https://www.coindesk.com/tech/2026/12/17/major-privacy-coin-debuts-quantum-defenses-on-its-mainnet-with-a-catch"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797455638000",
+      "timestamp": "21:13",
+      "source": "CoinDesk",
+      "title": "Next U.S. House Speaker pushing AI bill of rights that starts with power to switch it off",
+      "link": "https://www.coindesk.com/policy/2026/12/16/next-u-s-house-speaker-pushing-ai-bill-of-rights-that-starts-with-power-to-switch-it-off"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797447008000",
+      "timestamp": "18:50",
+      "source": "CoinDesk",
+      "title": "U.S. Senator Sherrod Brown wins leadership of Senate panel overseeing CFTC",
+      "link": "https://www.coindesk.com/policy/2026/12/15/u-s-senator-sherrod-brown-wins-leadership-of-senate-panel-overseeing-cftc"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797445345000",
+      "timestamp": "18:22",
+      "source": "CoinDesk",
+      "title": "For the first time in three years, bitcoin is falling harder than other coins",
+      "link": "https://www.coindesk.com/markets/2026/12/16/for-the-first-time-in-three-years-bitcoin-is-falling-harder-than-other-coins"
+    },
+    {
+      "id": "egld-1797471760948",
+      "timestamp": "01:42",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.78 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-4-1797455993000",
@@ -51,27 +100,6 @@
       "source": "CoinTelegraph",
       "title": "Drift Foundation says recovery efforts will continue despite Velocity closure",
       "link": "https://cointelegraph.com/news/drift-frozen-crypto-assets-recovery-efforts-velocity?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797455638000",
-      "timestamp": "21:13",
-      "source": "CoinDesk",
-      "title": "Next U.S. House Speaker pushing AI bill of rights that starts with power to switch it off",
-      "link": "https://www.coindesk.com/policy/2026/12/16/next-u-s-house-speaker-pushing-ai-bill-of-rights-that-starts-with-power-to-switch-it-off"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797447008000",
-      "timestamp": "18:50",
-      "source": "CoinDesk",
-      "title": "U.S. Senator Sherrod Brown wins leadership of Senate panel overseeing CFTC",
-      "link": "https://www.coindesk.com/policy/2026/12/15/u-s-senator-sherrod-brown-wins-leadership-of-senate-panel-overseeing-cftc"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797445345000",
-      "timestamp": "18:22",
-      "source": "CoinDesk",
-      "title": "For the first time in three years, bitcoin is falling harder than other coins",
-      "link": "https://www.coindesk.com/markets/2026/12/16/for-the-first-time-in-three-years-bitcoin-is-falling-harder-than-other-coins"
     },
     {
       "id": "rss-CoinDesk-3-1797443614000",
@@ -170,34 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin dormant for 15 years moves at record pace: Galaxy",
       "link": "https://cointelegraph.com/news/record-23100-btc-dormant-15-years-moves-galaxy?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797391201000",
-      "timestamp": "03:20",
-      "source": "CoinDesk",
-      "title": "Strategy's bitcoin 'floor' falls to $16,152 after STRC buybacks",
-      "link": "https://www.coindesk.com/markets/2026/12/16/strategy-cut-its-bitcoin-floor-price-to-usd16-152-through-strc-buybacks"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797369548000",
-      "timestamp": "21:19",
-      "source": "CoinDesk",
-      "title": "U.S. CFTC weighs wider trading hours, hearing from crypto veterans in 24/7 action",
-      "link": "https://www.coindesk.com/policy/2026/12/15/u-s-cftc-weighs-wider-trading-hours-hearing-from-crypto-veterans-in-24-7-action"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797356628000",
-      "timestamp": "17:43",
-      "source": "CoinDesk",
-      "title": "WisdomTree gets SEC relief that could open $16 trillion ETF market for tokenization",
-      "link": "https://www.coindesk.com/tokenization/2026/12/15/wisdomtree-gets-sec-relief-that-could-open-usd16-trillion-etf-market-for-tokenization"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797356146000",
-      "timestamp": "17:35",
-      "source": "CoinDesk",
-      "title": "U.S. Senator Warren previews next year, grilling Trump banking chief over World Liberty",
-      "link": "https://www.coindesk.com/policy/2026/12/15/u-s-senator-warren-previews-next-year-grilling-trump-banking-chief-over-world-liberty"
     }
   ]
 }
