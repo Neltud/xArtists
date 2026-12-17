@@ -337,3 +337,12 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
  .play-dock:has(>details[open]:not([hidden]))>.play-primary{display:none}
  .play-dock>details[open]>.play-panel-body{max-height:calc(100% - 44px)}
 }
+
+.map-key{margin:8px 0 2px}
+#city-directory.museum-directory .map-key{display:none}
+#journeyLesson{min-height:2em}
+
+.drawer-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+#notebookRoutes{color:#ffdcac;padding:8px;font-size:12px}
+#cityJourneys{scroll-margin-top:70px}
+@media(max-width:350px){#city-directory .drawer-head h1{font-size:21px}}
