@@ -46,7 +46,7 @@ export async function collectMarkets(request=fetch,symbols=PAIRS.map(p=>p[2])){
  return Object.fromEntries(entries);
 }
 export function marketSymbol(building){
- return ({trading:'MEX',tro:'TRO',liquidity:'WEGLD',hatom:'HTM',lia:'MEX',analytics:'WBTC',command:'WEGLD','tro-crosschain':'WETH',staking:'WEGLD',dao:'MEX',portfolio:'WBTC'})[building.id]||null;
+ return ({trading:'MEX',tro:'TRO',liquidity:'WEGLD',hatom:'HTM',lia:'LIA',analytics:'WBTC',command:'WEGLD','tro-crosschain':'WETH',staking:'WEGLD',dao:'MEX',portfolio:'WBTC'})[building.id]||null;
 }
 export function displayPrice(n){return positive(n)?'$'+(n<.001?n.toPrecision(4):n.toFixed(4)):'—'}
 export function drawMarketPanel(ctx,row,symbol,x,y,width,height,now=Date.now()){
@@ -54,6 +54,16 @@ export function drawMarketPanel(ctx,row,symbol,x,y,width,height,now=Date.now()){
  ctx.fillStyle='#160f29';ctx.fillRect(0,0,width,height);
  ctx.strokeStyle='#bba1f0';ctx.lineWidth=3;ctx.strokeRect(2,2,width-4,height-4);
  ctx.textAlign='left';ctx.textBaseline='top';ctx.font='600 25px system-ui';ctx.fillStyle='#d9c8ff';
+ if(symbol==='LIA'){
+  ctx.fillText('LIA · INTELLIGENCE TOWER',18,12,width-36);
+  ctx.font='600 25px system-ui';ctx.fillStyle='#fff';
+  ctx.fillText('SOLANA  /  MULTIVERSX',18,55,width-36);
+  ctx.font='20px system-ui';ctx.fillStyle='#d9c8ff';
+  ctx.fillText('Radar · Liquidité · Risques',18,100,width-36);
+  ctx.fillText('Flux privé non connecté',18,137,width-36);
+  ctx.fillStyle='#84e8b3';ctx.fillText('RESEARCH / PAPER · LIVE OFF',18,190,width-36);
+  ctx.restore();return;
+ }
  ctx.fillText(symbol+' · INDEX USD',18,12,width-36);
  if(marketStatus(row,now)!=='observed'){
   ctx.fillStyle='#e7d8f6';ctx.font='24px system-ui';ctx.fillText('Données indisponibles',18,62,width-36);ctx.restore();return;
