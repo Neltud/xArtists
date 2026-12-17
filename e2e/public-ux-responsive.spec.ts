@@ -173,7 +173,8 @@ test.describe('xArtists public accessibility, local built frontend only', () => 
         if(lang==='fr'&&!unavailable)return
         return route.fulfill({status:503,body:'unavailable'})
       })
-      await visit(page,`/intelligence/xorus/?lang=${lang}`)
+      // This fixture verifies the classic quote tape, not the quote-free 3D experience.
+      await visit(page,`/intelligence/xorus/?lang=${lang}&view=page`)
       const quotes=page.getByTestId('market-quotes-first')
       await expect(quotes).toBeVisible()
       await expect(quotes.getByRole('heading',{name:lang==='fr'?'Cours des marchés':'Market prices'})).toBeVisible()

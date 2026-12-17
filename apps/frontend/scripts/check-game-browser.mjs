@@ -207,7 +207,10 @@ try{
   const deadline=Date.now()+30000;let p;
   while(Date.now()<deadline){
    p=await readMuseum();if(!p){await page.waitForTimeout(100);continue}
-   if(zone?p.zone===zone:Math.abs(p[axis]-goal)<.18)return p;
+   // The lane accepts .58 m either side. Stay inside half of it while
+   // allowing for keyboard pulses quantized by software-rendered CI frames.
+   const approachTolerance=axis==='z'?.29:.18;
+   if(zone?p.zone===zone:Math.abs(p[axis]-goal)<approachTolerance)return p;
    const error=goal-p[axis],key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown');
    await page.keyboard.down(key)
    try{await page.waitForTimeout(Math.min(180,Math.max(35,Math.abs(error)*100)))}finally{await page.keyboard.up(key)}

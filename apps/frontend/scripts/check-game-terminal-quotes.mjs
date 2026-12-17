@@ -28,7 +28,8 @@ export async function checkGameTerminalQuotes(browser, origin){
    await page.locator('#serviceClose').tap()
    await page.locator('#serviceDialog').waitFor({state:'hidden'})
    assert.equal(await page.locator('#mode').innerText(),placeLabel)
-   await page.waitForFunction(()=>!document.querySelector('#serviceFrame').hasAttribute('src'))
+   // Keep the production CSP intact: wait for the public DOM state without eval.
+   await page.locator('#serviceFrame[src]').waitFor({state:'detached'})
    await page.close()
 
    const native=await desktop.newPage(), nativeRequests=[]
