@@ -1,28 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-17T17:40:34.926Z",
+  "updatedAt": "2026-12-17T21:48:37.845Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1797529234318",
-      "timestamp": "17:40",
+      "id": "egld-1797544117562",
+      "timestamp": "21:48",
       "source": "EGLD",
-      "title": "Cotation publique · $2.26 (API MultiversX economics)",
+      "title": "Cotation publique · $2.38 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1797527526000",
+      "id": "rss-CoinTelegraph-0-1797540943000",
+      "timestamp": "20:55",
+      "source": "CoinTelegraph",
+      "title": "Japan’s megabanks near stablecoin trading approval: Report",
+      "link": "https://cointelegraph.com/news/japans-megabanks-stablecoin-trading-approval-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797537906000",
+      "timestamp": "20:05",
+      "source": "CoinTelegraph",
+      "title": "S&P ranks Ethereum lowest risk for DeFi lending, ahead of Solana and Base",
+      "link": "https://cointelegraph.com/news/sp-ranks-ethereum-lowest-risk-defi-lending-solana-base?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797533133000",
+      "timestamp": "18:45",
+      "source": "CoinTelegraph",
+      "title": "Russia, Brazil move to close gaps in crypto regulation",
+      "link": "https://cointelegraph.com/news/russia-brazil-move-close-gaps-crypto-regulation?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797528938000",
+      "timestamp": "17:35",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin holds above $45K as tech stocks rally, ECB raises rates",
+      "link": "https://cointelegraph.com/news/bitcoin-reclaims-45k-tech-stocks-rally-ecb-raises-rates?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797527526000",
       "timestamp": "17:12",
       "source": "CoinTelegraph",
       "title": "Crypto lobby resets Washington strategy as Democrats take Congress",
       "link": "https://cointelegraph.com/news/crypto-advocacy-groups-seek-to-depoliticize-industry-after-us-midterms?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1797516000000",
+      "id": "rss-CoinTelegraph-5-1797516000000",
       "timestamp": "14:00",
       "source": "CoinTelegraph",
       "title": "Crypto theft hits record $10B in 2026 as AI reshapes security threats: Chainalysis",
       "link": "https://cointelegraph.com/news/crypto-theft-hits-record-10b-2026-ai-security-threats-chainalysis?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1797544022000",
+      "timestamp": "21:47",
+      "source": "CoinDesk",
+      "title": "Cash App builder Block to pay $1 billion to settle Bank Secrecy Act violations",
+      "link": "https://www.coindesk.com/policy/2026/12/17/cash-app-builder-block-to-pay-usd1-billion-to-settle-bank-secrecy-act-violations"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797540273000",
+      "timestamp": "20:44",
+      "source": "CoinDesk",
+      "title": "UBS joins stablecoin reserve race with new fund, plans tokenized shares for 2027",
+      "link": "https://www.coindesk.com/business/2026/12/17/ubs-joins-stablecoin-reserve-race-with-new-fund-plans-tokenized-shares-for-2027"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797530400000",
+      "timestamp": "18:00",
+      "source": "CoinDesk",
+      "title": "Coinbase’s Base enlists Aave, Uniswap and 31 others to prepare for quantum threats",
+      "link": "https://www.coindesk.com/tech/2026/12/17/coinbase-s-base-enlists-aave-uniswap-and-31-others-to-prepare-for-quantum-threats"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797523898000",
+      "timestamp": "16:11",
+      "source": "CoinDesk",
+      "title": "Crypto for Advisors: Payments, trust and AI: the year in digital assets",
+      "link": "https://www.coindesk.com/coindesk-indices/2026/12/17/crypto-for-advisors-payments-trust-and-ai-the-year-in-digital-assets"
+    },
+    {
+      "id": "egld-1797529234318",
+      "timestamp": "17:40",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.26 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-2-1797513638000",
@@ -51,13 +114,6 @@
       "source": "CoinTelegraph",
       "title": "Fireblocks claims its security tool prevented $500M in potential crypto theft",
       "link": "https://cointelegraph.com/news/fireblocks-api-system-prevented-500m-crypto-theft?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797523898000",
-      "timestamp": "16:11",
-      "source": "CoinDesk",
-      "title": "Crypto for Advisors: Payments, trust and AI: the year in digital assets",
-      "link": "https://www.coindesk.com/coindesk-indices/2026/12/17/crypto-for-advisors-payments-trust-and-ai-the-year-in-digital-assets"
     },
     {
       "id": "rss-CoinDesk-1-1797523757000",
@@ -142,62 +198,6 @@
       "source": "CoinDesk",
       "title": "U.S. Senator Sherrod Brown wins leadership of Senate panel overseeing CFTC",
       "link": "https://www.coindesk.com/policy/2026/12/15/u-s-senator-sherrod-brown-wins-leadership-of-senate-panel-overseeing-cftc"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797445345000",
-      "timestamp": "18:22",
-      "source": "CoinDesk",
-      "title": "For the first time in three years, bitcoin is falling harder than other coins",
-      "link": "https://www.coindesk.com/markets/2026/12/16/for-the-first-time-in-three-years-bitcoin-is-falling-harder-than-other-coins"
-    },
-    {
-      "id": "egld-1797471760948",
-      "timestamp": "01:42",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.78 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1797455993000",
-      "timestamp": "21:19",
-      "source": "CoinTelegraph",
-      "title": "Commodity markets split on 24/7 trading as crypto platforms gain ground",
-      "link": "https://cointelegraph.com/news/commodity-markets-split-24-trading-crypto-platforms-gain-ground?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797452456000",
-      "timestamp": "20:20",
-      "source": "CoinTelegraph",
-      "title": "Drift Foundation says recovery efforts will continue despite Velocity closure",
-      "link": "https://cointelegraph.com/news/drift-frozen-crypto-assets-recovery-efforts-velocity?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797443614000",
-      "timestamp": "17:53",
-      "source": "CoinDesk",
-      "title": "Ukraine raises $7.7 million for war effort with first-ever sale of seized crypto",
-      "link": "https://www.coindesk.com/business/2026/12/16/ukraine-raises-usd7-7-million-for-war-effort-with-first-ever-sale-of-seized-crypto"
-    },
-    {
-      "id": "egld-1797448677482",
-      "timestamp": "19:17",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.79 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1797447251000",
-      "timestamp": "18:54",
-      "source": "CoinTelegraph",
-      "title": "Gemini seeks $50M debt raise, flags potential Bitcoin sales",
-      "link": "https://cointelegraph.com/news/gemini-50m-debt-raise-flags-potential-bitcoin-sales?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1797445045000",
-      "timestamp": "18:17",
-      "source": "CoinTelegraph",
-      "title": "Dutch Senate passes tax reform, keeps crypto subject to unrealized gains tax",
-      "link": "https://cointelegraph.com/news/dutch-senate-passes-tax-reform-keeps-crypto-subject-unrealized-gains-tax?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
