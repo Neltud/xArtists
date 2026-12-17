@@ -100,11 +100,17 @@ export default function DaoGovernance() {
 
       <section aria-labelledby="artx-draft-title" className="rounded-2xl border border-purple-500/30 bg-black/85 p-4 space-y-3">
         <p className="text-xs uppercase tracking-widest text-purple-300">DAO · Étude économique · Brouillon</p>
-        <h3 id="artx-draft-title" className="text-lg font-semibold">ARTX — xArtists Experience Token</h3>
-        <p className="text-xs text-zinc-300">Proposition non votée. Aucun token émis, aucune prévente ni mint actif. Le pouvoir de vote TRO reste inchangé.</p>
+        <div className="flex items-center gap-3">
+          <img src={ARTX_DRAFT.logo} alt="X Dimension — xArtists" width={80} height={55} className="shrink-0 object-contain" />
+          <div className="min-w-0">
+            <h3 id="artx-draft-title" className="text-lg font-semibold">ARTX — xArtists Experience Token</h3>
+            <p className="text-xs text-zinc-400">Identité officielle xArtists · X Dimension</p>
+          </div>
+        </div>
+        <p className="text-xs text-zinc-300">Paramètres de conception validés ; vote DAO en attente. Aucun token émis, aucune prévente ni mint actif. Le pouvoir de vote TRO reste inchangé.</p>
         <dl className="grid grid-cols-2 gap-3 text-sm">
-          <div><dt>Supply maximale proposée</dt><dd>{ARTX_DRAFT.maxSupply.toLocaleString('fr-FR')} ARTX</dd></div>
-          <div><dt>Prix indicatif</dt><dd>0,000025 USDC (devise à confirmer)</dd></div>
+          <div><dt>Supply maximale retenue</dt><dd>{ARTX_DRAFT.maxSupply.toLocaleString('fr-FR')} ARTX</dd></div>
+          <div><dt>Prix indicatif</dt><dd>0,000025 USDC (prix indicatif)</dd></div>
           <div><dt>Réseau cible</dt><dd>{ARTX_DRAFT.network}</dd></div>
           <div><dt>FDV théorique</dt><dd>25 000 USDC</dd></div>
         </dl>
