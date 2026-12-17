@@ -2,6 +2,9 @@
 export const ARTX_DRAFT = Object.freeze({
   name: 'xArtists Experience Token',
   ticker: 'ARTX',
+  logo: '/brands/xartists-dimension.svg',
+  designApproved: true,
+  daoApproved: false,
   network: 'MultiversX mainnet (cible)',
   tokenId: null,
   status: 'draft',
@@ -9,7 +12,7 @@ export const ARTX_DRAFT = Object.freeze({
   decimals: 18,
   indicativePrice: '0.000025',
   quoteAsset: 'USDC',
-  quoteConfirmed: false,
+  quoteConfirmed: true,
   saleEnabled: false,
   mintEnabled: false,
   rewardsEnabled: false,
