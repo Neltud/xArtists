@@ -5,6 +5,8 @@ import { useWallet } from '../context/WalletContext'
 import { useAgentAccess } from '../store/empireStore'
 import { requestOpenConnect } from '../lib/walletEvents'
 
+import IntelligenceTower from '../components/lia/IntelligenceTower'
+
 export default function TradingPage() {
   const { connected } = useWallet()
   const access = useAgentAccess()
@@ -18,6 +20,7 @@ export default function TradingPage() {
           {xaRender("Signaux LIA en simulation. Pas de mandat, pas de promesse de performance. ")}</p>
       </header>
 
+      <IntelligenceTower />
       <div className="card space-y-3 text-sm text-zinc-300">
         <p>
           {xaRender("Accès packs :")}{xaRender(' ')}
