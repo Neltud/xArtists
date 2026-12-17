@@ -27,3 +27,6 @@ The share card uses the same mark and palette. Do not copy old brand files
 into new routes. Run `python3 scripts/render-x-dimension.py` from the frontend
 with Pillow and DejaVu Sans to regenerate icons, the social card and checksums.
 Prior installs and previously cached social previews can retain old images.
+
+## ARTX — token identity
+Approved ARTX colorway: `public/brands/artx-dimension.svg`. The two official diagonal paths and central diamond, as well as their viewBox, must remain identical to X Dimension. Only the ARTX asset uses violet and yellow-orange gold gradients with reversed accents near the crossing. Do not replace the master xArtists asset, favicon, app icon or other module branding. ARTX remains a tokenomics proposal, not an issuance announcement.
