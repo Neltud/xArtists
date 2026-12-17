@@ -7,7 +7,7 @@ import time
 from datetime import datetime, timezone
 from urllib.request import Request, urlopen
 
-from lia.venues.solana_gems_risk import address, TOKEN_2022, TOKEN_LEGACY
+from lia.venues.solana_gems_risk import address, TOKEN_2022, TOKEN_LEGACY, get_report
 
 RPC = "https://api.mainnet-beta.solana.com"
 METHODS = {"getAccountInfo","getTokenLargestAccounts","getMultipleAccounts"}
@@ -141,12 +141,49 @@ def inspect(mint, *, caller=rpc, clock=time.time):
     return out
 
 
+def compare_provider(evidence, report):
+    if evidence.get("mint")!=report.get("mint"):
+        raise ValueError("provider mint mismatch")
+    fields=evidence["mint_evidence"]
+    token=report.get("token")
+    if not isinstance(token,dict):
+        raise ValueError("provider mint unavailable")
+    differences=[]
+    unknown=[]
+    if report.get("tokenProgram")!=fields["program"]:
+        differences.append("program")
+    for key, field in (("mintAuthority","mint_authority_present"),("freezeAuthority","freeze_authority_present")):
+        if key not in token or key not in report or token[key]!=report[key] or token[key] is not None and not address(token[key]):
+            unknown.append(key)
+        elif (token[key] is not None)!=fields[field]:
+            differences.append(key)
+    supply=token.get("supply")
+    if type(supply) is not int or not 0<supply<2**64:
+        unknown.append("supply")
+    elif str(supply)!=fields["supply"]:
+        differences.append("supply")
+    if type(token.get("decimals")) is not int:
+        unknown.append("decimals")
+    elif token["decimals"]!=fields["decimals"]:
+        differences.append("decimals")
+    return {"status":"reference_conflict" if differences else "incomplete" if unknown else "selected_fields_agree",
+            "different_fields":differences,"unknown_fields":unknown,
+            "source":"https://api.rugcheck.xyz/v1/tokens/"+evidence["mint"]+"/report",
+            "report_freshness_verified":False,"security_verified":False,"actionable":False}
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("mint")
+    p.add_argument("--compare-rugcheck",action="store_true")
     args=p.parse_args()
     try:
         result=inspect(args.mint)
+        if args.compare_rugcheck:
+            try:
+                result["provider_comparison"]=compare_provider(result,get_report(args.mint))
+            except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError):
+                result["provider_comparison"]={"status":"unavailable","actionable":False}
     except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError) as exc:
         result={"status":"rpc_unavailable","reason":type(exc).__name__,"paper_only":True,"actionable":False,"security_verified":False}
     print(json.dumps(result,indent=2,allow_nan=False))
