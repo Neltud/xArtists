@@ -12,7 +12,7 @@
 @media(max-width:850px){.camera-controls{flex:1 1 100%;justify-content:space-between}.camera-controls output{flex:1}}
 @media(prefers-reduced-motion:reduce){.camera-controls *{transition:none!important}}
 .navigation-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 0 7px;padding:8px 12px;border:1px solid #6c548c;border-radius:10px;background:#1e172c;color:#e1ff9d;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
-.citizen-dialogue{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;color:#e5d7f7;font-size:13px}.citizen-dialogue:has(p:empty){display:none}.citizen-dialogue p{flex:1;min-width:12rem;margin:0}.citizen-dialogue button{border-color:#b69ce0;background:#392650}
+.citizen-dialogue{color:#f1e7fa;background:#241a31;border:1px solid #80659c;border-radius:16px;padding:18px;width:min(470px,calc(100% - 24px));max-width:none;box-sizing:border-box}.citizen-dialogue:not([open]){display:none}.citizen-dialogue::backdrop{background:#100a1bbd}.citizen-dialogue h2{margin:0 0 8px;font-size:17px}.citizen-dialogue p{margin:0 0 14px;line-height:1.55}.citizen-actions{display:flex;flex-wrap:wrap;gap:8px}.citizen-dialogue button{border-color:#b69ce0;background:#392650;min-height:44px}
 
 /* Alpha 14: museum-style object inspection, no obstruction of the service iframe. */
 .inspection-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 20px;margin:12px 0;padding:clamp(12px,2vw,22px);border:1px solid #a68bd1;border-radius:16px;background:radial-gradient(ellipse at 2% 0%,#422956,#21172e 75%);box-shadow:0 10px 24px #10091b55;color:#faf3ff}
@@ -147,7 +147,6 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 #city-play>.inspection-panel{flex:none;margin:0;border-radius:0;padding:8px 12px;gap:8px;max-height:27dvh;overflow:auto}
 .inspection-copy h2{font-size:18px}.inspection-copy p,.inspection-copy small{font-size:12px}
 #screenToolbar{flex:none;margin:0;padding:4px 8px}
-#city-play>.citizen-dialogue{flex:none;margin:0;padding:0 8px}
 #serviceDialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
 @media(max-width:700px){
  .hud #clock{display:none}.hud #qualityStatus,.hud #renderStatus{font-size:10px}
