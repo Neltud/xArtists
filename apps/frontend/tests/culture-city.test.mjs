@@ -54,7 +54,7 @@ test('every canonical module has exactly one unique city building and a clear en
  }
  const dao=buildings.find(b=>b.id==='dao'),market=buildings.find(b=>b.id==='market');
  assert.equal(dao.path,'/finance/governance');assert.equal(market.path,'/explore/market');assert.notEqual(dao.shape,market.shape);
- assert.deepEqual(move({x:bounds.maxX-1,z:0},2,0),{x:bounds.maxX-1,z:0});
+ const edge=move({x:bounds.maxX-1,z:0},2,0);assert(edge.x>bounds.maxX-1&&edge.x<=bounds.maxX-.65);assert.equal(edge.z,0);
 });
 test('3D city entrypoint, scene geometry and original arcade are available',()=>{
  const city=read('../public/game/index.html'),engine=read('../public/game/city.mjs');
@@ -98,12 +98,13 @@ test('all 45 registered modules and 3 community venues have unique authored 3D p
  }
  assert.equal(signatures.size,48);assert.equal(desks.size,48);assert.equal(kinds.size,20);
 });
-test('each module page has a 3D entrance and the game retains direct service access',()=>{
+test('each module page has a 3D entrance and discovered services open within the game',()=>{
  const shell=read('../src/experience/Shell.tsx'),engine=read('../public/game/city.mjs');
  assert(shell.includes('<SpatialModule module={spatial}>'));const spatial=read('../src/experience/SpatialModule.tsx');assert(spatial.includes("'/game/?place='+encodeURIComponent(m.id)+'&embed=page'"));
  assert.match(engine,/new URLSearchParams\(location\.search\)/);assert.match(engine,/locationParams\.get\('place'\)/);
  assert(engine.includes("history.replaceState(null,'',b?placeUrl(b):pageEmbed?'/game/?embed=page':'/game/')"));
- assert(engine.includes("direct.href=b.path+'/?view=page'"));
+ assert(engine.includes("if(!progress.visited.includes(b.id)||screenActive||inspection||moduleHost.active)return false;"));
+ assert(engine.includes("moduleHost.open({...target,restore:{trigger:'notebook-'+b.id,place:null}})"));
 });
 
 import {moduleTarget,createModuleHost} from '../public/game/module-host.mjs';

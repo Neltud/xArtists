@@ -261,3 +261,28 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 .moon-crest{margin:16px 0;display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:12px}
 .moon-crest figcaption{font-size:12px;line-height:1.55}
 #moonInfoClose{min-height:44px;background:#d6bdff;color:#241834;border-color:#d6bdff}
+
+/* Le carnet est l’unique lanceur des services déjà découverts. */
+#city-directory{background:linear-gradient(180deg,#211927,#17121d 240px);border-color:#6b5262}
+#city-directory .drawer-head{position:sticky;top:-14px;z-index:1;margin:-14px -14px 0;padding:14px;gap:14px;background:#211927;border-bottom:1px solid #5e4657}
+#city-directory .drawer-head .eyebrow{margin:0;color:#e5c193}
+#city-directory .drawer-head h1{font-size:clamp(22px,6vw,32px);line-height:1.04;letter-spacing:-.04em}
+#city-directory .city-dispatch{border-color:#735969;background:linear-gradient(145deg,#412b41,#251e2d)}
+.notebook-places{margin:16px 0;padding:12px;border:1px solid #71576a;border-radius:12px;background:#2c2230}
+.notebook-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.notebook-heading h2{color:#fff3e5}.notebook-heading #count{margin:0;color:#ffdcac;font-variant-numeric:tabular-nums}
+#directory{margin:0;max-height:none;overflow:visible}
+#directory .notebook-place{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff4e8;font-size:14px}
+#directory .notebook-action{color:#ffdcac;font-size:12px;flex-shrink:0}
+#city-directory summary{display:flex;align-items:center;min-height:44px;color:#ebd6ec;cursor:pointer}
+#city-directory summary::before{content:'＋';margin-right:.5em;color:#ffdcac}
+#city-directory details[open]>summary::before{content:'−'}
+#city-play #menuToggle{width:auto;padding-inline:10px;display:inline-flex;align-items:center;gap:5px}
+#city-play #menuToggle span{font-size:.77rem}
+#discoveryToast{color:#ffe0b0;overflow-wrap:anywhere}
+@media(min-width:851px){#city-directory{width:min(390px,calc(100% - 16px))}}
+@media(max-width:850px){#city-directory .drawer-head{top:-12px;margin:-12px -12px 0;padding:12px}}
+
+#fallbackStage{position:absolute;inset:0;display:grid;align-content:center;justify-items:start;padding:clamp(20px,7vw,72px);background:radial-gradient(ellipse at 18% 8%,#52354d,#211824 68%)}
+#fallbackStage h2,#fallbackStage p{margin:0 0 .75rem;max-width:36ch}
+#fallbackStage h2{color:#fff3e5;font-size:clamp(24px,6vw,42px);line-height:1}
