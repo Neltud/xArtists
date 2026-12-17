@@ -48,7 +48,25 @@ test('shared mesh rotates positions and normals; stair geometry is finite',()=>{
 });
 test('engine retains a single shared museum buffer across room boundaries',()=>{
  const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');
- const passage=source.slice(source.indexOf('function beginStair('),source.indexOf('function enterInterior('));
+ const passage=source.slice(source.indexOf('function beginStair('),source.indexOf('const museumDoorColors='));
  assert(!/upload\(|deleteBuffer\(|rebuildInterior\(/.test(passage));
- assert(source.includes('Object.values(inside.museum.rooms)'));assert(source.includes('tryMuseumConnector(walkX*STEP,walkZ*STEP)'));
+ assert(source.includes('Object.values(inside.museum.rooms)'));assert(source.includes('advanceMuseumRoom(walkX*STEP,walkZ*STEP)'));
+});
+
+test('all museum gates block until fully open and lead to their own traversable vestibule',async()=>{
+ const {museumDoorFrame,museumDoorOpening,museumPortalForStep,museumDoorStep}=await import('../public/game/city-museum-doors.mjs');
+ for(const [zone,link] of Object.entries(world.links))for(const roomZone of ['hall',zone]){
+  const frame=world.rooms[roomZone],room=frame.room,portal=room.portals.find(p=>p.to===(roomZone==='hall'?zone:'hall'));
+  const axis=museumDoorFrame(room,portal), point=out=>({x:axis.x+axis.nx*out,z:axis.z+axis.nz*out});
+  const edge=portal.side?-.57:-1.19,from=point(edge-.02),to=point(edge+.02);
+  assert.equal(museumPortalForStep(room,to),portal);
+  const closed=museumDoorStep(room,portal,from,to,0);
+  assert(!closed.crosses);assert.notDeepEqual(closed.point,to);
+  assert(!museumDoorStep(room,portal,from,to,museumDoorOpening(0,.27,true)).crosses);
+  const open=museumDoorStep(room,portal,from,to,museumDoorOpening(0,.55,true));
+  assert(open.crosses);assert.deepEqual(open.point,to);
+  assert(!museumDoorStep(room,portal,from,from,1).crosses);
+  const p=toMuseum(frame,from);assert(connectorWalkable(link,p.x,p.z));
+ }
+ assert.equal(museumDoorOpening(0,0,true,true),1);
 });

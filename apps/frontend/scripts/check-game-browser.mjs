@@ -6,6 +6,7 @@ import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {buildings,gardenSites,blocked,districtAt} from '../public/game/city-map.mjs'
 import {museumWorld} from '../public/game/city-museum-world.mjs'
+import {checkGameTerminalQuotes} from './check-game-terminal-quotes.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
@@ -214,6 +215,15 @@ try{
  }
  const [lower,upper]=upperLink.vestibules
  await walkMuseum(lower.z,'z')
+ const closedPosition=await walkMuseum(lower.x,'x')
+ await wait(page,'#near','Ouvrir')
+ await page.keyboard.down('ArrowRight')
+ try{await page.waitForTimeout(1000)}finally{await page.keyboard.up('ArrowRight')}
+ const blockedPosition=await readMuseum()
+ assert.equal(blockedPosition.zone,'hall');assert(blockedPosition.x>=closedPosition.x&&blockedPosition.x<6)
+ await page.keyboard.press('e')
+ await wait(page,'#near','Franchir')
+ assert.equal((await readMuseum()).zone,'hall')
  await walkMuseum(upper.x,'x','passage:upper')
  const ascent=await walkMuseum(upper.x,'x','upper')
  assert(Math.abs(ascent.y-4.8)<1e-8)
@@ -479,4 +489,5 @@ try{
  console.log('PASS accessible garden kiosk links to the existing service without a transaction')
  assert.deepEqual(errors,[])
  console.log('PASS native parent service, classic fallback and mobile terminal')
+ await checkGameTerminalQuotes(browser,origin)
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

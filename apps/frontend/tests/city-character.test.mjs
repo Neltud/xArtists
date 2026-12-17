@@ -61,3 +61,35 @@ test('NPC dialogue is local, proximity gated and recommends only real destinatio
  assert.equal(nearbyCitizen({x:NaN,z:0},0),null)
  for(const d of districts){const tip=citizenDialogue(d.id);assert(tip.text.length>20);assert(buildings.some(b=>b.id===tip.destination))}
 })
+
+test('four authored silhouettes stay distinct across both graphics tiers',()=>{
+ for(const detail of [false,true]){
+  const bodies=['explorer','curator','visitor','architect'].map(style=>{
+   const m=mesh();
+   characterMesh(m,{x:0,z:0,color:[.5,.4,.8],style,detail});
+   return m.p;
+  });
+  assert.equal(new Set(bodies.map(p=>p.join(','))).size,4);
+  assert(bodies.every(p=>p.length/9<(detail?1400:550)));
+ }
+ assert.deepEqual(pedestrians(0).map(p=>p.style),pedestrians(20).map(p=>p.style));
+ assert.equal(new Set(pedestrians(0).map(p=>p.style)).size,3);
+});
+
+test('wardrobe choices stay independent, bounded and safe with malformed saved values',async()=>{
+ const {avatarOutfits,normalizeAvatarOutfit}=await import('../public/game/city-character.mjs');
+ assert.deepEqual(avatarOutfits,['future','vintage','astral','eagle']);
+ for(const val of [undefined,null,'__proto__','vintage '])assert.equal(normalizeAvatarOutfit(val),'future');
+ assert.equal(normalizeAvatarOutfit('vintage'),'vintage');
+ for(const detail of [true,false]){
+  const bodies=avatarOutfits.map(style=>{
+   const m=mesh();
+   characterMesh(m,{x:0,z:0,color:[.5,.4,.8],style,detail,speed:.7,seconds:4});
+   assert(m.p.every(Number.isFinite));
+   assert(m.p.length/9<(detail?1920:900));
+   for(let i=0;i<m.p.length;i+=3)assert(Math.abs(m.p[i])<.52&&m.p[i+1]>=0&&m.p[i+1]<2);
+   return m.p;
+  });
+  assert.equal(new Set(bodies.map(p=>p.join(','))).size,4);
+ }
+});

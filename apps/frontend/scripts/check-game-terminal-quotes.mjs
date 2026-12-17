@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+
+// Network guard covers the external providers and the bundled headline files.
+// NFT listing and read-only chain traffic are deliberately not quote matches.
+const quoteRequest = /coingecko\.|frankfurter\.|gold-api\.|coinbase\.|binance\.|\/economics\b|\/mex\/(pairs|tokens\/prices)\/|\/data\/(live_news|mvx_news)\.json|\/v1\/xorus\/analysis/i
+const wait = (root, selector, text) => root.locator(selector).filter({hasText:text}).waitFor({timeout:20000})
+const tape = '[data-testid="market-quotes-first"]'
+export async function checkGameTerminalQuotes(browser, origin){
+ const mobile=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'})
+ const desktop=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'})
+ try {
+  for(const ctx of [mobile,desktop])await ctx.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+  for(const [place,path] of [['command','command'],['lia','xorus']]){
+   const page=await mobile.newPage(), requests=[]
+   page.on('request',req=>{if(quoteRequest.test(req.url())) requests.push(req.url())})
+   await page.goto(origin+'/game/?place='+place,{waitUntil:'domcontentloaded'})
+   await wait(page,'#renderStatus','Ville 3D locale')
+   const placeLabel=await page.locator('#mode').innerText()
+   await page.keyboard.down('ArrowUp')
+   try{await wait(page,'#near','Guide et terminal')}finally{await page.keyboard.up('ArrowUp')}
+   await page.locator('#enter').tap()
+   await page.locator('#serviceOpen').tap()
+   const frame=page.frameLocator('#serviceFrame')
+   await frame.locator('.xa-app[data-immersive="true"] h1').first().waitFor({timeout:20000})
+   if(path==='xorus')await frame.locator('#xorus-edition-title').waitFor({timeout:10000})
+   assert.equal(await frame.locator(tape).count(),0)
+   assert.deepEqual(requests,[])
+   await page.locator('#serviceClose').tap()
+   await page.locator('#serviceDialog').waitFor({state:'hidden'})
+   assert.equal(await page.locator('#mode').innerText(),placeLabel)
+   await page.waitForFunction(()=>!document.querySelector('#serviceFrame').hasAttribute('src'))
+   await page.close()
+
+   const native=await desktop.newPage(), nativeRequests=[]
+   native.on('request',req=>{if(quoteRequest.test(req.url()))nativeRequests.push(req.url())})
+   for(const query of ['?world=3d','']){
+    await native.goto(origin+'/intelligence/'+path+'/'+query,{waitUntil:'domcontentloaded'})
+    await native.locator('.xa-spatial-frame').waitFor({timeout:20000})
+    await native.locator('.xa-spatial-service-link').click()
+    await native.locator('.xa-spatial-service-open h1').first().waitFor({timeout:20000})
+    assert.equal(await native.locator(tape).count(),0)
+    assert.deepEqual(nativeRequests,[])
+    await native.getByRole('button',{name:/Retour au lieu|Return to place/}).click()
+    await native.locator('.xa-spatial-service-open').waitFor({state:'hidden'})
+   }
+   await Promise.all([
+    native.waitForRequest(req=>quoteRequest.test(req.url()),{timeout:20000}),
+    native.goto(origin+'/intelligence/'+path+'/?view=page',{waitUntil:'domcontentloaded'}),
+   ])
+   await native.locator(tape).waitFor({timeout:20000})
+   await native.close()
+  }
+ }finally{await Promise.all([mobile.close(),desktop.close()])}
+ console.log('PASS Command Center and xOrus terminals stay quote-free in portrait and native 3D; classic retains its tape')
+}

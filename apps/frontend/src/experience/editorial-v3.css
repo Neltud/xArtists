@@ -178,3 +178,68 @@ html[data-theme] .xa-brand-v3 .xa-editorial-v3 .xa-home-editorial-art {grid-area
  .xa-directory-list li > a > .xa-module-status{grid-column:2;grid-row:2;justify-self:start}
  .xa-directory-list li > a > svg{grid-column:3;grid-row:1 / span 2}
 }
+
+/* X Dimension: restrained gallery surfaces, one illustrated doorway to the city. */
+html[data-theme] .xa-brand-v3 .xa-editorial-v3 .xa-home-editorial {
+  grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
+  border:1px solid #5f4a79; border-radius:20px;
+  background:radial-gradient(ellipse at 87% 2%,#583c76 0%,#251832 46%,#171121 78%);
+}
+html[data-theme] .xa-brand-v3 .xa-editorial-v3 .xa-home-editorial-copy h1 {font-size:clamp(42px,5.3vw,82px);max-width:15ch;text-wrap:balance}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-artwork {border-radius:8px;outline-offset:3px}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-artwork:focus-visible {outline:3px solid #f3deff}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card {
+  min-height:clamp(240px,27vw,330px);border-radius:20px;
+  background:linear-gradient(90deg,#181022 10%,#251832 60%,#302043);
+}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card::before {
+  inset:0 0 0 41%;opacity:1;transform:none;
+  background:linear-gradient(90deg,#21152c 0%,transparent 35%),url('/brands/dimension-city.svg') right center/auto 115% no-repeat;
+}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card h2 {max-width:13ch;font-size:clamp(38px,5.2vw,72px);text-wrap:balance}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card p {max-width:min(40ch,56%)}
+.xa-brand-v3 .xa-editorial-v3 .xa-v3-world {border-radius:12px}
+.xa-brand-v3 .xa-editorial-v3 .xa-v3-world:focus-visible {outline:3px solid var(--xa-accent);outline-offset:4px}
+.xa-brand-v3 .xa-header {border-block-end:1px solid var(--xa-border)}
+.xa-brand-v3 .xa-desktop-nav a[aria-current="page"] {text-decoration:underline;text-underline-offset:.42em}
+.xa-brand-v3 .xa-directory-page .xa-directory-simple-controls {
+  padding:clamp(12px,2vw,20px);border:1px solid var(--xa-border);
+  border-radius:14px;background:var(--xa-panel);
+}
+.xa-brand-v3 .xa-directory-page .xa-filter-search:focus-within {outline:2px solid var(--xa-accent);outline-offset:2px}
+.xa-brand-v3 .xa-directory-page .xa-directory-list li>a:focus-visible,
+.xa-brand-v3 .xa-module-sidebar a:focus-visible {outline:2px solid var(--xa-accent);outline-offset:-2px;border-radius:8px}
+.xa-brand-v3 .xa-directory-page .xa-directory-area h2 {letter-spacing:-.025em}
+.xa-brand-v3 .xa-directory-page .xa-directory-list li>a {min-height:50px}
+@media(max-width:760px){
+  html[data-theme] .xa-brand-v3 .xa-editorial-v3 .xa-home-editorial {grid-template-columns:minmax(0,1fr);padding:clamp(16px,5vw,25px)}
+  .xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card {min-height:0;padding:24px;padding-top:132px}
+  .xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card::before {
+    inset:0 0 auto;height:160px;background:linear-gradient(0deg,#181022 3%,transparent 54%),url('/brands/dimension-city.svg') center 53%/100% auto no-repeat;
+  }
+  .xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card p {max-width:42ch}
+}
+
+/* Only the dark exhibition cards own their pale text; surrounding paper stays readable. */
+html[data-theme="light"] .xa-brand-v3 .xa-editorial-v3 .xa-first-heading h2{color:#2b2040}
+html[data-theme="light"] .xa-brand-v3 .xa-editorial-v3 .xa-first-heading a,
+html[data-theme="light"] .xa-brand-v3 .xa-editorial-v3 .xa-home-utilities a{color:#523a75}
+html[data-theme="light"] .xa-brand-v3[data-area="home"] .xa-footer{--xa-muted:#c6b7d7;--xa-dim:#ad9abd}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-artwork:has(img[hidden]){
+ background:radial-gradient(ellipse at 68% 28%,#4a3662,#261c38 68%);
+}
+.xa-brand-v3 .xa-editorial-v3 .xa-home-artwork:has(img[hidden])::before{
+ content:"";position:absolute;inset:0 12% 50px;opacity:.38;
+ background:url('/brands/xartists-dimension.svg') center/34% auto no-repeat;pointer-events:none;
+}
+@media(max-width:600px){
+ .xa-brand-v3 .xa-directory-page .xa-directory-simple-controls{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+ .xa-brand-v3 .xa-directory-page .xa-directory-area-field{display:grid;grid-template-columns:minmax(90px,1fr) minmax(112px,1fr);align-items:center;gap:8px}
+ .xa-brand-v3 .xa-directory-page .xa-directory-area-field select{height:44px;min-height:44px}
+}
+@media(max-width:600px){
+ .xa-brand-v3 .xa-editorial-v3 .xa-home-artwork,
+ .xa-brand-v3 .xa-editorial-v3 .xa-home-artwork:nth-child(2){aspect-ratio:3/2;margin-block-end:0}
+ .xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card{padding-top:104px}
+ .xa-brand-v3 .xa-editorial-v3 .xa-home-feature-card::before{height:124px}
+}

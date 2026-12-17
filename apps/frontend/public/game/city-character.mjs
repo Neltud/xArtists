@@ -20,53 +20,172 @@ function oval(m,center,radii,color,segments,rings){
  }
  smoothSurface(m,start,normals)
 }
-function limb(m,a,b,ra,rb,color,n){
- const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz)||1
- const axis=[dx/len,dy/len,dz/len],helper=Math.abs(axis[1])>.9?[1,0,0]:[0,1,0]
- const cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
- const q=cross(axis,helper),l=Math.hypot(...q)||1,u=q.map(v=>v/l),v=cross(axis,u)
- const start=m.p.length,normals=[],radial=i=>u.map((x,k)=>x*Math.cos(i*TAU/n)+v[k]*Math.sin(i*TAU/n));
- const ring=(p,r,i)=>p.map((x,k)=>x+r*radial(i)[k]);
- for(let i=0;i<n;i++){
-  m.quad(ring(a,ra,i),ring(a,ra,i+1),ring(b,rb,i+1),ring(b,rb,i),color);
-  const A=radial(i),B=radial(i+1);normals.push(...A,...B,...B,...A,...B,...A)
+// Elliptical sections form one continuous surface, rather than stacked ball joints.
+function loft(m,rows,color,n){
+ const start=m.p.length,positions=[],normals=[],buffer=[];
+ const normal=(a,b)=>{const v=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],l=Math.hypot(...v)||1;return v.map(x=>x/l)};
+ for(let j=0;j<rows.length;j++){
+  const [x,y,z,rx,rz]=rows[j],A=rows[Math.max(0,j-1)],B=rows[Math.min(rows.length-1,j+1)];
+  for(let i=0;i<n;i++){
+   const t=i*TAU/n,c=Math.cos(t),s=Math.sin(t);
+   positions.push([x+rx*c,y,z+rz*s]);
+   normals.push(normal([B[0]-A[0]+(B[3]-A[3])*c,B[1]-A[1],B[2]-A[2]+(B[4]-A[4])*s],[-rx*s,0,rz*c]));
+  }
  }
- smoothSurface(m,start,normals)
+ const tri=(a,b,c)=>{m.tri(positions[a],positions[b],positions[c],color);buffer.push(...normals[a],...normals[b],...normals[c])};
+ for(let j=0;j<rows.length-1;j++)for(let i=0;i<n;i++){
+  const a=j*n+i,b=j*n+(i+1)%n;tri(a,a+n,b+n);tri(a,b+n,b);
+ }
+ smoothSurface(m,start,buffer);
 }
-export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,detail=true,skin=[.70,.47,.34],ground=0}){
- const start=m.p.length,normalStart=m.normalOverrides?.length||0,segments=detail?10:6,rings=detail?6:3
- const pose=gait(seconds,speed,phase),{stride,lift,oppositeLift,arm}=pose;
- const breath=detail&&speed<.1?Math.sin(seconds*2.15+phase)*.007:0,bob=pose.bob+breath;
- const pants=shade(color,.38),shoes=[.09,.085,.12],hair=[.12,.09,.10],trim=shade(color,1.3)
- const body=(p,r,c)=>oval(m,p,r,c,segments,rings)
- const joint=(p,r,c)=>oval(m,p,[r,r,r],c,detail?8:6,detail?4:3)
- body([0,.88+bob,0],[.24,.15,.15],pants)
- body([0,1.14+bob,0],[.275,.305,.165],color)
- limb(m,[0,1.33+bob,0],[0,1.47+bob,0],.09,.08,skin,segments)
- body([0,1.59+bob,0],[.155,.205,.145],skin)
- body([0,1.71+bob,-.018],[.16,.10,.15],hair)
+export const avatarOutfits=Object.freeze(['future','vintage','astral','eagle']);
+export const avatarOutfitKey='culture-city-avatar-outfit-v1';
+export const normalizeAvatarOutfit=value=>avatarOutfits.includes(value)?value:'future';
+const profiles=Object.freeze({
+ eagle:{hair:[.20,.22,.29],hairLevel:1.75,shoulder:.277,hem:.198,hemY:.79,depth:.17,base:[.20,.225,.31],trim:[.78,.82,.91]},
+ astral:{hair:[.065,.27,.29],hairLevel:1.75,shoulder:.277,hem:.219,hemY:.79,depth:.181,base:[.08,.41,.42],trim:[.87,.76,.98]},
+ future:{hair:[.095,.079,.12],hairLevel:1.715,shoulder:.293,hem:.188,hemY:.86,depth:.17,base:[.20,.135,.35],trim:[.54,.92,.97]},
+ vintage:{hair:[.23,.14,.10],hairLevel:1.72,shoulder:.266,hem:.227,hemY:.77,depth:.15,base:[.40,.23,.17],trim:[.94,.76,.49]},
+ explorer:{hair:[.105,.075,.09],hairLevel:1.72,shoulder:.279,hem:.188,hemY:.86,depth:.158,base:[.32,.22,.48],trim:[.79,.65,.95]},
+ curator:{hair:[.095,.071,.074],hairLevel:1.75,shoulder:.245,hem:.216,hemY:.77,depth:.139,base:[.13,.34,.31],trim:[.89,.74,.50]},
+ visitor:{hair:[.20,.12,.08],hairLevel:1.695,shoulder:.263,hem:.181,hemY:.91,depth:.151},
+ architect:{hair:[.14,.11,.14],hairLevel:1.708,shoulder:.258,hem:.194,hemY:.84,depth:.15,base:[.35,.27,.39],trim:[.85,.79,.69]}
+});
+export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,detail=true,skin=[.70,.47,.34],ground=0,style='explorer'}){
+ const start=m.p.length,normalStart=m.normalOverrides?.length||0,n=detail?12:6
+ const profile=Object.hasOwn(profiles,style)?profiles[style]:profiles.visitor;
+ const {stride,lift,oppositeLift,arm,bob:stepBob}=gait(seconds,speed,phase);
+ const bob=stepBob+(detail&&speed<.1?Math.sin(seconds*2.15+phase)*.006:0);
+ const cloth=profile.base||shade(color,.74),trim=profile.trim||shade(color,1.15);
+ const future=style==='future',vintage=style==='vintage',astral=style==='astral',eagle=style==='eagle';
+ const pants=eagle?shade(cloth,.79):astral?shade(cloth,.86):vintage?[.22,.19,.175]:shade(cloth,.44),boots=eagle?[.30,.26,.23]:astral?shade(cloth,.81):vintage?[.21,.13,.09]:[.083,.076,.12],shirt=shade(cloth,.52),hair=profile.hair;
+ const volume=(p,r,c,count=n,rings=detail?5:3)=>oval(m,p,r,c,count,rings);
+ const torso=(sections,c,count=n)=>loft(m,sections.map(([y,rx,rz,z=0])=>[0,y+bob,z,rx,rz]),c,count);
+ torso([[.79,.135,.088],[.85,.187,.12],[.99,.179,.121],[1.026,.08,.063]],pants);
+ torso([[profile.hemY,.16,.12],[profile.hemY+.04,profile.hem,.134],[1.08,.191,.133],
+  [1.25,profile.shoulder-.032,profile.depth],[1.335,profile.shoulder,.127],
+  [1.409,.141,.097],[1.427,.087,.069]],cloth);
+ torso([[1.397,.081,.071],[1.51,.069,.061]],skin);
+ torso([[1.465,.056,.059,.022],[1.505,.094,.091,.012],[1.575,.127,.123],
+  [1.644,.135,.13,-.003],[1.725,.121,.113,-.007],[1.778,.073,.073,-.015],[1.791,.009,.009,-.018]],skin);
+ const h=profile.hairLevel;
+ if(astral){
+  // Plush cap follows the head, keeping the wearer's face exposed.
+  torso([[1.46,.086,.081,-.027],[1.535,.145,.114,-.037],[1.66,.163,.136,-.038],
+   [1.745,.151,.142,-.034],[1.814,.111,.094,-.032],[1.852,.020,.025,-.027]],cloth);
+  for(const sign of [-1,1]){
+   const y=sign===1?0:.018;
+   loft(m,[[sign*.109,1.76+bob,-.028,.051,.035],
+     [sign*.155,1.856+bob,-.036,.047,.03],
+     [sign*.191,1.951-y+bob,-.046,.019,.017],
+     [sign*.185,1.971-y+bob,-.045,.004,.004]],cloth,detail?8:5);
+   m.tri([sign*.128,1.809+bob,-.002],[sign*.192,1.916-y+bob,-.026],[sign*.180,1.821+bob,-.002],[.96,.68,.56]);
+  }
+ }else if(eagle){
+  const silver=[.83,.80,.72],amber=[.90,.66,.30],shadow=[.44,.32,.20];
+  // Hawk-like costume hood: the wearer's face stays visible beneath the beak.
+  torso([[1.46,.079,.084,-.041],[1.525,.134,.116,-.036],[1.641,.165,.141,-.041],
+   [1.745,.165,.154,-.014],[1.819,.119,.101,-.017],[1.852,.015,.023,-.026]],silver);
+  const L=[-.073,1.76+bob,.125],R=[.073,1.76+bob,.125],tip=[0,1.718+bob,.241],hook=[0,1.675+bob,.177];
+  m.tri(L,tip,R,amber);
+  m.tri(tip,hook,R,shadow);
+  m.tri(L,hook,tip,shade(amber,.79));
+  for(const s of [-1,1])m.tri([s*.051,1.78+bob,.115],[s*.128,1.788+bob,.076],[s*.092,1.743+bob,.109],[.20,.20,.27]);
+ }else torso([[h-.062,.105,.080,-.046],[h-.011,.137,.116,-.021],[h+.032,.125,.129,-.017],
+  [h+.079,.086,.092,-.031],[h+.103,.009,.011,-.043]],hair);
+ // Collar and front seam are fitted to the jacket rather than hovering plates.
+ torso([[1.357,.106,.091],[1.412,.095,.082],[1.44,.092,.076]],shirt);
  if(detail){
-  body([0,1.565+bob,.137],[.034,.047,.028],skin)
   for(const sign of [-1,1]){
-   body([sign*.15,1.59+bob,0],[.024,.055,.036],skin)
-   body([sign*.052,1.628+bob,.132],[.025,.009,.009],hair)
-   m.box(sign*.18,1.17+bob,.151,.08,.08,.028,trim)
+   if(!astral&&!eagle){
+    volume([sign*.128,1.59+bob,-.015],[.019,.044,.024],skin,6,3);
+    m.tri([0,1.397+bob,.103],[sign*.123,1.353+bob,.114],[sign*.053,1.235+bob,.161],shade(cloth,1.34));
+    m.tri([sign*.123,1.353+bob,.116],[sign*.091,1.323+bob,.148],[sign*.053,1.235+bob,.163],trim);
+   }
+   volume([sign*.050,1.625+bob,.12],[.022,.008,.01],shade(hair,1.13),6,3);
   }
-  m.box(0,1.02+bob,.17,.018,.34,.018,shade(color,.57))
-  // Tailored collar and lapels, small original details within body silhouette.
-  for(const sign of [-1,1]){
-   m.tri([0,1.36+bob,.158],[sign*.12,1.34+bob,.157],[sign*.06,1.20+bob,.183],trim);
-   m.tri([sign*.09,1.34+bob,.159],[sign*.20,1.29+bob,.146],[sign*.07,1.18+bob,.181],shade(color,.74));
+  volume([0,1.582+bob,.12],[.023,.038,.03],skin,6,3);
+  if(!astral&&!eagle){m.box(0,profile.hemY+.06+bob,.133,.012,1.23-profile.hemY,.012,shirt);m.box(.126,1.23+bob,.131,.045,.055,.025,trim);}
+  // Tiny face markings follow the head at both anterior semiaxis changes.
+  if(future||vintage||astral||eagle){
+   const lip=shade(skin,.66);
+   volume([0,1.535+bob,.109],[.026,.006,.008],lip,6,3);
   }
-  m.box(0,1.48+bob,.11,.13,.025,.04,shade(color,.6))
+ }
+ // The back is the player's most common view. Silhouette and fittings
+ // distinguish the two outfits even when the low-detail model is used.
+ const P=(x,y,z)=>[x,y+bob,z];
+ if(future){
+  for(const side of [-1,1]){
+   const X=(x,y,z)=>P(x*side,y,z);
+   m.quad(X(.104,1.342,-.145),X(.134,1.325,-.143),X(-.086,1.150,-.148),X(-.111,1.165,-.143),trim);
+   const accent=shade(cloth,1.53);
+   m.quad(X(.155,1.337,.118),X(.236,1.314,.095),X(.190,1.250,.139),X(.119,1.278,.156),accent);
+   m.quad(X(.147,1.269,.144),X(.183,1.255,.143),X(.119,1.193,.153),X(.098,1.205,.161),trim);
+  }
+  m.box(0,1.07+bob,-.14,.058,.07,.045,shade(cloth,1.58));
+  m.box(0,1.084+bob,-.168,.041,.04,.019,trim);
+ }else if(vintage){
+  const leather=[.23,.126,.085],lining=[.26,.14,.10];
+  m.quad(P(-.101,1.385,.106),P(-.168,1.31,.12),P(-.052,1.146,.155),P(-.034,1.279,.152),shade(cloth,1.34));
+  m.quad(P(.10,1.385,.106),P(.171,1.31,.12),P(.059,1.155,.155),P(.036,1.281,.152),shade(cloth,.72));
+  m.quad(P(-.182,1.02,-.075),P(.182,1.02,-.075),P(.193,1.069,-.101),P(-.193,1.069,-.101),leather);
+  m.box(0,1.018+bob,-.111,.079,.057,.043,trim);
+  for(const side of [-1,1]){
+   m.quad(P(side*.174,.89,.091),P(side*.072,.905,.138),P(side*.075,.931,.138),P(side*.171,.917,.097),lining);
+   for(const y of detail?[.93,1.03,1.13]:[.94,1.075])volume([side*.055,y+bob,.132],[.014,.016,.009],trim,5,3);
+  }
+ }else if(astral){
+  const cream=[.99,.84,.59],deep=[.055,.27,.32];
+  volume([0,1.122+bob,.12],[.142,.232,.074],cream,detail?10:6,detail?5:3);
+  m.quad(P(0,1.28,.179),P(.044,1.212,.199),P(0,1.146,.202),P(-.044,1.212,.199),deep);
+  // Broad tail still fits safely through the existing collision capsule.
+  loft(m,[[0,.824+bob,-.11,.072,.062],[.039,.84+bob,-.22,.089,.129],
+   [.083,.928+bob,-.306,.083,.176],[.104,1.007+bob,-.371,.053,.141]],deep,detail?9:6);
+  loft(m,[[.104,1.006+bob,-.371,.053,.141],[.124,1.035+bob,-.397,.047,.100],
+   [.142,1.072+bob,-.417,.031,.062],[.141,1.095+bob,-.402,.005,.012]],trim,detail?9:6);
+ }else if(eagle){
+  const plume=[.34,.38,.50],silver=[.75,.79,.87],slate=[.14,.16,.24];
+  // Folded cloth wings are a cosmetic mantle, not a movement or collision change.
+  for(const side of [-1,1]){
+   const W=(x,y,z)=>P(side*x,y,z);
+   const feather=(a,b,c,color)=>side===1?m.tri(a,b,c,color):m.tri(a,c,b,color);
+   const wingQuad=(a,b,c,d,color)=>{feather(a,b,c,color);feather(a,c,d,color)};
+   wingQuad(W(.066,1.389,-.099),W(.280,1.338,-.082),W(.356,1.072,-.176),W(.120,.974,-.185),plume);
+   for(let i=0;i<5;i++){
+    const x=.127+i*.046,y=1.255-i*.024;
+    const a=W(x,y,-.151),b=W(x+.07,y-.028,-.135),c=W(x+.048,y-.36,-.229),d=W(x+.003,y-.286,-.211);
+    wingQuad(a,b,c,d,i%2?plume:slate);
+    feather(W(x+.006,y-.212,-.196),W(x+.056,y-.248,-.198),c,silver);
+   }
+   feather(W(.085,1.39,.103),W(.124,1.227,.153),W(.230,1.324,.118),silver);
+   feather(W(.131,1.247,.15),W(.187,1.175,.137),W(.226,1.27,.125),plume);
+  }
+  for(const side of [-1,0,1]){
+   const x=side*.073;
+   m.quad(P(x-.035,.866,-.14),P(x+.037,.866,-.14),P(x+.042,.66,-.226),P(x-.035,.635,-.233),side===0?silver:plume);
+  }
+ }else{
+  for(const side of [-1,1]){
+   const X=(x,y,z)=>P(x*side,y,z);
+   m.quad(X(.104,1.340,-.136),X(.134,1.323,-.134),X(-.086,1.150,-.148),X(-.111,1.165,-.143),trim);
+  }
  }
  for(const sign of [-1,1]){
-  const offset=sign*stride,stepLift=sign===1?lift:oppositeLift
-  const hip=[sign*.125,.85+bob,0],knee=[sign*.13,.47+stepLift*.45,offset*.58],ankle=[sign*.13,.13+stepLift,offset]
-  limb(m,hip,knee,.115,.086,pants,segments);joint(knee,.087,pants);limb(m,knee,ankle,.084,.063,pants,segments)
-  body([ankle[0],.09+stepLift,offset+.055],[.10,.075,.17],shoes)
-  const shoulder=[sign*.285,1.33+bob,0],elbow=[sign*.33,1.07+bob,-sign*arm*.55],wrist=[sign*.30,.83+bob,-sign*arm]
-  joint(shoulder,.097,color);limb(m,shoulder,elbow,.093,.069,color,segments);joint(elbow,.07,color);limb(m,elbow,wrist,.069,.049,color,segments);joint(wrist,.058,skin)
+  const offset=sign*stride,stepLift=sign===1?lift:oppositeLift;
+  loft(m,[[sign*.125,.122+stepLift,offset,.063,.071],[sign*.13,.45+stepLift*.45,offset*.58,.078,.087],
+   [sign*.125,.65+bob*.65,offset*.20,.096,.092],[sign*.125,.86+bob,0,.112,.105]],pants,n);
+  const toe=offset+.048,k=astral||eagle?1.18:1;
+  loft(m,[[sign*.13,.027+stepLift,toe,.091*k,.138*k],[sign*.13,.052+stepLift,toe,.096*k,.145*k],
+   [sign*.13,.109+stepLift,offset+.024,.082*k,.114*k],[sign*.13,.177+stepLift,offset,.059,.069]],boots,detail?10:6);
+  if(astral||eagle){
+   for(const toeX of [-.048,0,.048])m.box(sign*.13+toeX,.045+stepLift,toe+.14,.023,.023,.042,eagle?[.87,.66,.35]:[.91,.73,.60]);
+  }else if(detail)m.box(sign*.13,.042+stepLift,toe+.135,.09,.024,.021,shade(trim,.66));
+  const shoulder=profile.shoulder,elbow=sign*(shoulder+.056),wrist=sign*(shoulder+.033),dz=-sign*arm;
+  loft(m,[[wrist,.854+bob,dz,.054,.054],[elbow,1.078+bob,dz*.55,.068,.071],
+   [sign*(shoulder-.011),1.252+bob,dz*.12,.087,.088],[sign*(shoulder-.01),1.338+bob,0,.078,.076]],cloth,n);
+  if(detail||future||vintage)loft(m,[[wrist,.844+bob,dz,.054,.055],[wrist,.881+bob,dz*.98,.057,.058]],future?trim:shirt,detail?8:5);
+  volume([wrist+sign*.003,.811+bob,dz],astral||eagle?[.065,.067,.064]:[.045,.062,.047],astral||eagle?boots:skin,detail?8:5,3);
  }
  const co=Math.cos(facing),si=Math.sin(facing)
  for(const item of (m.normalOverrides||[]).slice(normalStart))for(let i=0;i<item.normals.length;i+=3){const dx=item.normals[i],dz=item.normals[i+2];item.normals[i]=dx*co+dz*si;item.normals[i+2]=dz*co-dx*si}

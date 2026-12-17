@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-14T23:52:22.492Z",
+  "generatedAt": "2026-12-16T16:28:30.285Z",
   "source": "collectionapi.metmuseum.org",
   "note": "Public domain only · daily refresh · not an investment",
-  "count": 26,
+  "count": 24,
   "works": [
     {
       "id": "met-436532",
@@ -18,7 +18,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:14.281Z"
+      "updatedAt": "2026-12-16T16:28:21.637Z"
     },
     {
       "id": "met-437402",
@@ -34,7 +34,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:14.642Z"
+      "updatedAt": "2026-12-16T16:28:22.010Z"
     },
     {
       "id": "met-436121",
@@ -50,7 +50,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:15.080Z"
+      "updatedAt": "2026-12-16T16:28:22.607Z"
     },
     {
       "id": "met-437658",
@@ -66,7 +66,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:15.531Z"
+      "updatedAt": "2026-12-16T16:28:23.343Z"
     },
     {
       "id": "met-436105",
@@ -82,7 +82,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:16.225Z"
+      "updatedAt": "2026-12-16T16:28:24.297Z"
     },
     {
       "id": "met-437812",
@@ -98,7 +98,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:16.473Z"
+      "updatedAt": "2026-12-16T16:28:24.647Z"
     },
     {
       "id": "met-437749",
@@ -114,7 +114,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:16.694Z"
+      "updatedAt": "2026-12-16T16:28:24.908Z"
     },
     {
       "id": "met-436896",
@@ -130,7 +130,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:17.071Z"
+      "updatedAt": "2026-12-16T16:28:25.438Z"
     },
     {
       "id": "met-435904",
@@ -146,7 +146,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:17.293Z"
+      "updatedAt": "2026-12-16T16:28:25.657Z"
     },
     {
       "id": "met-437368",
@@ -162,7 +162,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:17.497Z"
+      "updatedAt": "2026-12-16T16:28:25.914Z"
     },
     {
       "id": "met-437283",
@@ -178,7 +178,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:17.852Z"
+      "updatedAt": "2026-12-16T16:28:26.305Z"
     },
     {
       "id": "met-437995",
@@ -194,7 +194,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:18.066Z"
+      "updatedAt": "2026-12-16T16:28:26.512Z"
     },
     {
       "id": "met-437792",
@@ -210,7 +210,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:18.396Z"
+      "updatedAt": "2026-12-16T16:28:26.789Z"
     },
     {
       "id": "met-544439",
@@ -226,7 +226,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:18.567Z"
+      "updatedAt": "2026-12-16T16:28:26.975Z"
     },
     {
       "id": "met-544448",
@@ -242,7 +242,7 @@
       "kind": "sculpture",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:18.770Z"
+      "updatedAt": "2026-12-16T16:28:27.179Z"
     },
     {
       "id": "met-247414",
@@ -258,7 +258,7 @@
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:18.988Z"
+      "updatedAt": "2026-12-16T16:28:27.451Z"
     },
     {
       "id": "met-546502",
@@ -274,7 +274,7 @@
       "kind": "sculpture",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:19.555Z"
+      "updatedAt": "2026-12-16T16:28:28.173Z"
     },
     {
       "id": "met-547802",
@@ -290,135 +290,103 @@
       "kind": "sculpture",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:19.776Z"
+      "updatedAt": "2026-12-16T16:28:28.384Z"
     },
     {
-      "id": "met-436536",
-      "metId": 436536,
-      "title": "Women Picking Olives",
-      "artist": "Vincent van Gogh",
-      "year": "1889",
-      "medium": "Oil on canvas",
-      "dimensions": "72.7 x 91.4 cm",
-      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-17161-001.jpg",
-      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/DP-17161-001.jpg",
-      "department": "European Paintings",
-      "kind": "painting",
-      "license": "Met Open Access / Public Domain",
-      "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:20.127Z"
-    },
-    {
-      "id": "met-437407",
-      "metId": 437407,
-      "title": "Christ with a Staff",
-      "artist": "Rembrandt",
-      "year": "",
-      "medium": "Oil on canvas",
-      "dimensions": "95.3 x 82.6 cm",
-      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DT1347.jpg",
-      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/DT1347.jpg",
-      "department": "European Paintings",
-      "kind": "painting",
-      "license": "Met Open Access / Public Domain",
-      "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:20.456Z"
-    },
-    {
-      "id": "met-436127",
-      "metId": 436127,
-      "title": "Woman Bathing in a Shallow Tub",
-      "artist": "Edgar Degas",
-      "year": "1885",
-      "medium": "Charcoal and pastel on light green wove paper, now discolored to warm gray, laid down on silk bolting",
-      "dimensions": "81.3 x 56.2cm",
-      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DP253483.jpg",
-      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/DP253483.jpg",
-      "department": "European Paintings",
-      "kind": "painting",
-      "license": "Met Open Access / Public Domain",
-      "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:20.781Z"
-    },
-    {
-      "id": "met-436106",
-      "metId": 436106,
-      "title": "Antoine Laurent Lavoisier (1743–1794) and Marie Anne Lavoisier (Marie Anne Pierrette Paulze, 1758–1836)",
-      "artist": "Jacques Louis David",
-      "year": "1788",
-      "medium": "Oil on canvas",
-      "dimensions": "259.7 x 194.6 cm",
-      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-19709-001.jpg",
-      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/DP-19709-001.jpg",
-      "department": "European Paintings",
-      "kind": "painting",
-      "license": "Met Open Access / Public Domain",
-      "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:21.350Z"
-    },
-    {
-      "id": "met-437814",
-      "metId": 437814,
-      "title": "The Glorification of the Giustiniani Family",
-      "artist": "Giovanni Domenico Tiepolo",
-      "year": "1783",
-      "medium": "Oil on canvas",
-      "dimensions": "116.8 x 82.6 cm",
-      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DP123832.jpg",
-      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/DP123832.jpg",
-      "department": "European Paintings",
-      "kind": "painting",
-      "license": "Met Open Access / Public Domain",
-      "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:21.617Z"
-    },
-    {
-      "id": "met-437752",
-      "metId": 437752,
+      "id": "met-436538",
+      "metId": 436538,
       "title": "Portrait of a Man",
-      "artist": "Theodor Friedrich Stein",
-      "year": "",
-      "medium": "Ivory",
-      "dimensions": "1 5/8 x 2 1/4 in. (41 x 62 mm)",
-      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/175522.jpg",
-      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/175522.jpg",
+      "artist": "Jan Gossart (called Mabuse)",
+      "year": "ca. 1520–25",
+      "medium": "Oil on wood",
+      "dimensions": "47 x 34.9 cm",
+      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DP231747.jpg",
+      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/DP231747.jpg",
       "department": "European Paintings",
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:21.809Z"
+      "updatedAt": "2026-12-16T16:28:28.602Z"
     },
     {
-      "id": "met-436900",
-      "metId": 436900,
-      "title": "Madonna and Child",
-      "artist": "Lippo di Benivieni",
-      "year": "",
-      "medium": "Tempera on wood, gold ground",
-      "dimensions": "170.8 x 85.7 cm",
-      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/0007.jpg",
-      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/0007.jpg",
-      "department": "European Paintings",
-      "kind": "painting",
-      "license": "Met Open Access / Public Domain",
-      "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:22.147Z"
-    },
-    {
-      "id": "met-435909",
-      "metId": 435909,
-      "title": "View of La Crescenza",
-      "artist": "Claude Lorrain (Claude Gellée)",
-      "year": "1648–50",
+      "id": "met-436122",
+      "metId": 436122,
+      "title": "The Collector of Prints",
+      "artist": "Edgar Degas",
+      "year": "1866",
       "medium": "Oil on canvas",
-      "dimensions": "38.7 x 58.1 cm",
-      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-27909-001.jpg",
-      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/DP-27909-001.jpg",
+      "dimensions": "53 x 40 cm",
+      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-25461-001.jpg",
+      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/DP-25461-001.jpg",
       "department": "European Paintings",
       "kind": "painting",
       "license": "Met Open Access / Public Domain",
       "source": "met-api",
-      "updatedAt": "2026-12-14T23:52:22.372Z"
+      "updatedAt": "2026-12-16T16:28:28.937Z"
+    },
+    {
+      "id": "met-437660",
+      "metId": 437660,
+      "title": "Portrait of a Horseman",
+      "artist": "James Seymour",
+      "year": "",
+      "medium": "Oil on canvas",
+      "dimensions": "94 x 131.1 cm",
+      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DP169220.jpg",
+      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/DP169220.jpg",
+      "department": "European Paintings",
+      "kind": "painting",
+      "license": "Met Open Access / Public Domain",
+      "source": "met-api",
+      "updatedAt": "2026-12-16T16:28:29.128Z"
+    },
+    {
+      "id": "met-436108",
+      "metId": 436108,
+      "title": "Head of a Child",
+      "artist": "Jacques Louis David",
+      "year": "",
+      "medium": "Oil on canvas",
+      "dimensions": "40 x 32.1 cm",
+      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DP312864.jpg",
+      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/DP312864.jpg",
+      "department": "European Paintings",
+      "kind": "painting",
+      "license": "Met Open Access / Public Domain",
+      "source": "met-api",
+      "updatedAt": "2026-12-16T16:28:29.337Z"
+    },
+    {
+      "id": "met-437754",
+      "metId": 437754,
+      "title": "After the Ball",
+      "artist": "Alfred Stevens",
+      "year": "1874",
+      "medium": "Oil on canvas",
+      "dimensions": "95.9 x 68.9 cm",
+      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DT12025.jpg",
+      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/DT12025.jpg",
+      "department": "European Paintings",
+      "kind": "painting",
+      "license": "Met Open Access / Public Domain",
+      "source": "met-api",
+      "updatedAt": "2026-12-16T16:28:29.787Z"
+    },
+    {
+      "id": "met-436902",
+      "metId": 436902,
+      "title": "The Gathering of Manna",
+      "artist": "Aurelio Lomi",
+      "year": "",
+      "medium": "Oil on canvas",
+      "dimensions": "105.4 x 108.6 cm",
+      "image": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-18296-009.jpg",
+      "imageFull": "https://images.metmuseum.org/CRDImages/ep/original/DP-18296-009.jpg",
+      "department": "European Paintings",
+      "kind": "painting",
+      "license": "Met Open Access / Public Domain",
+      "source": "met-api",
+      "updatedAt": "2026-12-16T16:28:29.992Z"
     }
   ]
 }

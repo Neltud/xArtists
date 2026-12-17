@@ -18,7 +18,7 @@ export function createModuleHost({dialog,frame,title,status,classic,close,onPaus
  const finish=()=>{const previous=active;frame.removeAttribute('src');active=null;ready=false;status.textContent='';onResume(previous)};
  close.addEventListener('click',()=>dialog.close());
  dialog.addEventListener('close',finish);
- frame.addEventListener('load',()=>{if(active&&!ready)status.textContent='Page reçue. Si le module ne s’affiche pas, utilise la page complète.'});
+ frame.addEventListener('load',()=>{if(active?.localReader){status.textContent='';return}if(active&&!ready)status.textContent='Page reçue. Si le module ne s’affiche pas, utilise la page complète.'});
  eventTarget.addEventListener?.('message',event=>{if(!active||event.origin!==origin||event.source!==frame.contentWindow||event.data?.type!=='xa:immersive-ready'||event.data?.id!==active.id)return;ready=true;status.textContent=active.compact?'':'Module xArtists prêt. Pour une signature ou une navigation externe, utilise la page complète si nécessaire.'});
  return {get active(){return active!==null},open(target){
   if(!target||active)return false;

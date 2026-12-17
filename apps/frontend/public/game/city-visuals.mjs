@@ -42,13 +42,38 @@ float groundShadow(vec3 pos){
  return shade;
 }
 void main(){
- if(surface.x>8.5){
+ if(surface.x>12.5){
+  vec3 ray=normalize(worldPos-eyePos);
+  float bands=.50+.5*sin(worldPos.z*2.7+.66*sin(worldPos.x*.62));
+  float moon=exp(-abs(worldPos.x-109.+sin(worldPos.z*1.1)*.57)*.37);
+  float shore=smoothstep(98.,120.,worldPos.z);
+  vec3 pool=color*(.50+bands*.11)+vec3(.11,.12,.19)*pow(1.-abs(ray.y),6.);
+  pool+=vec3(.25,.36,.53)*moon*shore*(.14+.26*bands);
+  gl_FragColor=vec4(pool,1.);return;
+ }
+ if(surface.x>11.5){gl_FragColor=vec4(color,1.);return;}
+ if(surface.x>8.5&&surface.x<9.5){
   vec3 ray=normalize(worldPos-eyePos);float elevation=clamp(ray.y,0.,1.);
   vec3 zenith=mix(vec3(.015,.023,.064),vec3(.10,.29,.53),daylight);
   vec3 air=mix(sky,zenith,smoothstep(0.,.75,elevation));
   float sun=max(0.,dot(ray,normalize(sunDir)));
   air+=sunTint*(pow(sun,60.)*.10+pow(sun,1600.)*.65)*daylight;
   if(daylight<.24&&detailLevel>.5){float star=hash(floor(ray*320.));air+=vec3(.7,.78,1.)*step(.998,star)*smoothstep(.15,.55,elevation)*(.24-daylight);}
+  // Local blue-hour art direction, blended into the existing sky dome.
+  float lunar=(1.-smoothstep(27.,48.,length(eyePos.xz-vec2(109.,80.))))*smoothstep(.20,.75,ray.z);
+  if(lunar>.001){
+   vec3 along=normalize(vec3(109.,34.,140.)-eyePos);
+   float lift=smoothstep(-.02,.58,ray.y);
+   vec3 dusk=mix(vec3(.32,.33,.47),vec3(.055,.078,.20),lift);
+   dusk+=vec3(.26,.26,.44)*exp(-17.*length(ray-along));
+   dusk+=vec3(.19,.095,.096)*exp(-9.*abs(ray.y-.018));
+   if(detailLevel>.5){
+    vec3 grid=ray*310.;
+    float star=step(.994,hash(floor(grid)))*(1.-smoothstep(.19,.44,length(fract(grid)-.5)));
+    dusk+=vec3(.52,.61,.8)*star*smoothstep(.04,.52,ray.y);
+   }
+   air=mix(air,dusk,lunar);
+  }
   gl_FragColor=vec4(clamp(air,0.,1.),1.);return;
  }
  vec3 n=normalize(normal);if(!gl_FrontFacing)n=-n;
@@ -86,6 +111,7 @@ void main(){
  if(kind>3.5&&kind<4.5){vec3 reflected=reflect(-viewDir,n);float horizon=smoothstep(-.28,.55,reflected.y);lit+=mix(vec3(.12,.13,.16),sky+.12,horizon)*(.16+.48*pow(1.-ndv,3.));lit+=vec3(.35,.25,.12)*(.16*(1.-daylight));}
  if(kind>7.5&&kind<8.5){float ripple=.5+.5*sin(worldPos.x*17.+worldPos.z*11.);lit+=mix(vec3(.035,.12,.17),sky*.65,ripple)*(.22+.34*pow(1.-ndv,4.));}
  if(kind>5.5&&kind<6.5)lit+=color*(.40+.42*(1.-daylight));
+ if(kind>10.5&&kind<11.5)lit+=base*(.20+.13*fill)*vec3(.78,.87,1.);
  lit+=F0*(.06+.04*daylight);
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
  lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));

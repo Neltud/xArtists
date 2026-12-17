@@ -44,11 +44,11 @@ function weightsAt(x,y,z){
  return blend(0,1,(y-.88)/.20);
 }
 const cache=new Map();
-export function signatureAvatarGeometry(color=[.82,.64,.98],skin=[.70,.47,.34]){
- const key=[...color,...skin].join(',');
+export function signatureAvatarGeometry(color=[.82,.64,.98],skin=[.70,.47,.34],style='explorer'){
+ const key=[style,...color,...skin].join(',');
  if(cache.has(key))return cache.get(key);
  const m={p:[],c:[],tri(a,b,c,col){this.p.push(...a,...b,...c);this.c.push(...col,...col,...col)},quad(a,b,c,d,col){this.tri(a,b,c,col);this.tri(a,c,d,col)},box(x,y,z,w,h,d,col){const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2],T=p=>[p[0],p[1]+h,p[2]],A=T(a),B=T(b),C=T(c),E=T(e);for(const q of [[b,a,A,B],[c,b,B,C],[e,c,C,E],[a,e,E,A],[E,C,B,A],[a,b,c,e]])this.quad(...q,col)}};
- characterMesh(m,{x:0,z:0,color,skin,seconds:0,speed:0,facing:0,detail:true,ground:0});
+ characterMesh(m,{x:0,z:0,color,skin,style,seconds:0,speed:0,facing:0,detail:true,ground:0});
  const p=new Float32Array(m.p),c=new Float32Array(m.c),n=faceNormals(p),j=new Uint16Array(p.length/3*4),w=new Float32Array(j.length);
  for(const override of m.normalOverrides||[])n.set(override.normals,override.start);
  for(let i=0;i<p.length/3;i++){const a=weightsAt(p[i*3],p[i*3+1],p[i*3+2]);j.set(a.j,i*4);w.set(a.w,i*4)}
@@ -74,8 +74,8 @@ export function skinSignatureAvatar(geometry,pose){
  }
  return {p,n,low};
 }
-export function appendSignatureAvatar(mesh,{x,z,color,skin,seconds=0,speed=0,phase=0,facing=0,ground=0}){
- const g=signatureAvatarGeometry(color,skin),pose=skinSignatureAvatar(g,rigPose(seconds,speed,phase)),start=mesh.p.length,co=Math.cos(facing),si=Math.sin(facing),normals=new Float32Array(g.p.length);
+export function appendSignatureAvatar(mesh,{x,z,color,skin,seconds=0,speed=0,phase=0,facing=0,ground=0,style='explorer'}){
+ const g=signatureAvatarGeometry(color,skin,style),pose=skinSignatureAvatar(g,rigPose(seconds,speed,phase)),start=mesh.p.length,co=Math.cos(facing),si=Math.sin(facing),normals=new Float32Array(g.p.length);
  const offset=ground-Math.min(0,pose.low);
  for(let i=0;i<g.p.length;i+=9){
   const vertices=[];for(let j=i;j<i+9;j+=3){const a=pose.p[j],b=pose.p[j+2],nx=pose.n[j],nz=pose.n[j+2];vertices.push([x+a*co+b*si,pose.p[j+1]+offset,z+b*co-a*si]);normals.set([nx*co+nz*si,pose.n[j+1],nz*co-nx*si],j)}
@@ -83,8 +83,8 @@ export function appendSignatureAvatar(mesh,{x,z,color,skin,seconds=0,speed=0,pha
  }
  (mesh.normalOverrides??=[]).push({start,normals});return g.p.length/9;
 }
-export function exportSignatureAvatar(){
- const g=signatureAvatarGeometry(),{json,accessor,finish}=glbWriter();
+export function exportSignatureAvatar(style='explorer'){
+ const g=signatureAvatarGeometry(undefined,undefined,style),{json,accessor,finish}=glbWriter();
  const attrs={POSITION:accessor(g.p,'VEC3',5126,34962,true),NORMAL:accessor(g.n,'VEC3',5126,34962),COLOR_0:accessor(g.c,'VEC3',5126,34962),JOINTS_0:accessor(g.j,'VEC4',5123,34962),WEIGHTS_0:accessor(g.w,'VEC4',5126,34962)};
  json.materials=[{name:'Signature tailored outfit',pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.78}}];
  json.meshes=[{name:'Signature citizen',primitives:[{attributes:attrs,material:0,mode:4}]}];

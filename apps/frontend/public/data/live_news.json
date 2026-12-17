@@ -1,203 +1,203 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-15T15:16:28.899Z",
+  "updatedAt": "2026-12-17T01:42:41.461Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1797347788461",
-      "timestamp": "15:16",
+      "id": "egld-1797471760948",
+      "timestamp": "01:42",
       "source": "EGLD",
-      "title": "Cotation publique · $1.79 (API MultiversX economics)",
+      "title": "Cotation publique · $1.78 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1797342383000",
-      "timestamp": "13:46",
+      "id": "rss-CoinTelegraph-0-1797468255000",
+      "timestamp": "00:44",
+      "source": "CoinTelegraph",
+      "title": "SEC staff says certain DeFi lending activities don’t require registration",
+      "link": "https://cointelegraph.com/news/sec-staff-says-certain-defi-lending-activities-dont-require-registration?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797465263000",
+      "timestamp": "23:54",
+      "source": "CoinTelegraph",
+      "title": "Robinhood joins crypto firms seeking US national bank charters",
+      "link": "https://cointelegraph.com/news/robinhood-joins-crypto-firms-seeking-us-national-bank-charters?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797459517000",
+      "timestamp": "22:18",
       "source": "CoinTelegraph",
       "title": "Here’s what happened in crypto today",
       "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1797341400000",
-      "timestamp": "13:30",
+      "id": "rss-CoinTelegraph-3-1797457486000",
+      "timestamp": "21:44",
       "source": "CoinTelegraph",
-      "title": "AI listings could suck oxygen from crypto for 6 months: Bybit CEO",
-      "link": "https://cointelegraph.com/magazine/ai-listings-could-suck-oxygen-from-crypto-for-6-months-bybit-ceo?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Bitcoin mining could make a comeback as AI economics shift: Schwab strategist",
+      "link": "https://cointelegraph.com/interview/bitcoin-mining-comeback-ai-economics-shift-schwab-strategist?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1797340667000",
-      "timestamp": "13:17",
+      "id": "rss-CoinTelegraph-4-1797455993000",
+      "timestamp": "21:19",
       "source": "CoinTelegraph",
-      "title": "Hong Kong taps wholesale CBDC for after-hours derivatives trading",
-      "link": "https://cointelegraph.com/news/hong-kong-wholesale-cbdc-derivatives-trading?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Commodity markets split on 24/7 trading as crypto platforms gain ground",
+      "link": "https://cointelegraph.com/news/commodity-markets-split-24-trading-crypto-platforms-gain-ground?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-3-1797338998000",
-      "timestamp": "12:49",
+      "id": "rss-CoinTelegraph-5-1797452456000",
+      "timestamp": "20:20",
       "source": "CoinTelegraph",
-      "title": "Ledger traces private key vulnerability to operating system bug",
-      "link": "https://cointelegraph.com/news/ledger-traces-private-key-vulnerability-operating-system-bug?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Drift Foundation says recovery efforts will continue despite Velocity closure",
+      "link": "https://cointelegraph.com/news/drift-frozen-crypto-assets-recovery-efforts-velocity?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-4-1797334746000",
-      "timestamp": "11:39",
-      "source": "CoinTelegraph",
-      "title": "Euroclear, French central bank launch tokenized debt in $322B market",
-      "link": "https://cointelegraph.com/news/euroclear-french-central-bank-tokenized-debt?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797334200000",
-      "timestamp": "11:30",
-      "source": "CoinTelegraph",
-      "title": "Perpetuals targets perps trading losses with mandatory stop-loss contracts",
-      "link": "https://cointelegraph.com/news/perpetuals-crypto-trading-losses-with-mandatory-stop-loss-contracts?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797346550000",
-      "timestamp": "14:55",
+      "id": "rss-CoinDesk-0-1797455638000",
+      "timestamp": "21:13",
       "source": "CoinDesk",
-      "title": "Saylor's Strategy acknowledges mistakes: 'We did over-issue STRC'",
-      "link": "https://www.coindesk.com/markets/2026/12/15/saylor-s-strategy-acknowledges-mistakes-we-did-over-issue-strc"
+      "title": "Next U.S. House Speaker pushing AI bill of rights that starts with power to switch it off",
+      "link": "https://www.coindesk.com/policy/2026/12/16/next-u-s-house-speaker-pushing-ai-bill-of-rights-that-starts-with-power-to-switch-it-off"
     },
     {
-      "id": "rss-CoinDesk-1-1797343200000",
-      "timestamp": "14:00",
+      "id": "rss-CoinDesk-1-1797447008000",
+      "timestamp": "18:50",
       "source": "CoinDesk",
-      "title": "Treasury's financial surveillance dragnet just hit a wall",
-      "link": "https://www.coindesk.com/opinion/2026/12/15/treasury-s-financial-surveillance-dragnet-just-hit-a-wall"
+      "title": "U.S. Senator Sherrod Brown wins leadership of Senate panel overseeing CFTC",
+      "link": "https://www.coindesk.com/policy/2026/12/15/u-s-senator-sherrod-brown-wins-leadership-of-senate-panel-overseeing-cftc"
     },
     {
-      "id": "rss-CoinDesk-2-1797339825000",
-      "timestamp": "13:03",
+      "id": "rss-CoinDesk-2-1797445345000",
+      "timestamp": "18:22",
       "source": "CoinDesk",
-      "title": "Kraken pulls backing from $345 million SPAC that relied on its crypto industry connections",
-      "link": "https://www.coindesk.com/business/2026/12/15/kraken-pulls-backing-from-usd345-million-spac-that-relied-on-its-crypto-industry-connections"
+      "title": "For the first time in three years, bitcoin is falling harder than other coins",
+      "link": "https://www.coindesk.com/markets/2026/12/16/for-the-first-time-in-three-years-bitcoin-is-falling-harder-than-other-coins"
     },
     {
-      "id": "rss-CoinDesk-3-1797336900000",
-      "timestamp": "12:15",
+      "id": "rss-CoinDesk-3-1797443614000",
+      "timestamp": "17:53",
       "source": "CoinDesk",
-      "title": "Australia sold half its gold, and that makes bitcoin's future at central banks look shakier",
-      "link": "https://www.coindesk.com/daybook-us/2026/12/15/australia-sold-half-its-gold-and-that-makes-bitcoin-s-future-at-central-banks-look-shakier"
+      "title": "Ukraine raises $7.7 million for war effort with first-ever sale of seized crypto",
+      "link": "https://www.coindesk.com/business/2026/12/16/ukraine-raises-usd7-7-million-for-war-effort-with-first-ever-sale-of-seized-crypto"
     },
     {
-      "id": "egld-1797273319862",
-      "timestamp": "18:35",
+      "id": "egld-1797448677482",
+      "timestamp": "19:17",
+      "source": "EGLD",
+      "title": "Cotation publique · $1.79 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1797447251000",
+      "timestamp": "18:54",
+      "source": "CoinTelegraph",
+      "title": "Gemini seeks $50M debt raise, flags potential Bitcoin sales",
+      "link": "https://cointelegraph.com/news/gemini-50m-debt-raise-flags-potential-bitcoin-sales?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797445045000",
+      "timestamp": "18:17",
+      "source": "CoinTelegraph",
+      "title": "Dutch Senate passes tax reform, keeps crypto subject to unrealized gains tax",
+      "link": "https://cointelegraph.com/news/dutch-senate-passes-tax-reform-keeps-crypto-subject-unrealized-gains-tax?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797438255000",
+      "timestamp": "16:24",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin sinks below $43K as investors pull $780M from ETFs",
+      "link": "https://cointelegraph.com/markets/bitcoin-sinks-43k-investors-pull-780m-etfs?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797426900000",
+      "timestamp": "13:15",
+      "source": "CoinTelegraph",
+      "title": "Ethereum staking holds up despite 1.5M ETH exit queue: Figment",
+      "link": "https://cointelegraph.com/news/ethereum-staking-holds-up-exit-queue-figment?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1797426334000",
+      "timestamp": "13:05",
+      "source": "CoinTelegraph",
+      "title": "AI paper claims cryptographic advance, poses no immediate Bitcoin threat",
+      "link": "https://cointelegraph.com/news/ai-paper-cryptographic-advance-no-bitcoin-threat?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797436907000",
+      "timestamp": "16:01",
+      "source": "CoinDesk",
+      "title": "2026 in review: War in Iran, AI euphoria, and crypto capitulation",
+      "link": "https://www.coindesk.com/markets/2026/12/16/2026-in-review-war-in-iran-ai-euphoria-and-crypto-capitulation"
+    },
+    {
+      "id": "egld-1797409355200",
+      "timestamp": "08:22",
       "source": "EGLD",
       "title": "Cotation publique · $1.82 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1797269262000",
-      "timestamp": "17:27",
+      "id": "rss-CoinTelegraph-0-1797408449000",
+      "timestamp": "08:07",
       "source": "CoinTelegraph",
-      "title": "Bitcoin slips below $47K as US stocks rise ahead of Trump-Xi talks",
-      "link": "https://cointelegraph.com/news/bitcoin-hovers-47k-crypto-markets-fall-despite-wall-street-gains?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Zcash updates Zebra, clears key hurdle for quantum-resistant payments",
+      "link": "https://cointelegraph.com/news/zcash-zebra-hurdle-quantum-resistant-upgrade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1797254574000",
-      "timestamp": "13:22",
+      "id": "rss-CoinTelegraph-2-1797395520000",
+      "timestamp": "04:32",
       "source": "CoinTelegraph",
-      "title": "Strategy buys 500 Bitcoin, raises preferred stock buyback limit to $5B",
-      "link": "https://cointelegraph.com/news/strategy-500-bitcoin-buy-buyback-program-5-billion?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Crypto insurers could scrutinize post-quantum plans at next renewals",
+      "link": "https://cointelegraph.com/news/crypto-insurers-could-scrutinize-post-quantum-plans-at-next-renewals?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1797253203000",
-      "timestamp": "13:00",
+      "id": "rss-CoinTelegraph-3-1797391785000",
+      "timestamp": "03:29",
       "source": "CoinTelegraph",
-      "title": "UK launches inquiry into stablecoins, digital pound and tokenization",
-      "link": "https://cointelegraph.com/news/uk-inquiry-stablecoins-britcoin-tokenization?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Ava Labs CEO denies promoting prediction markets amid Turkey probe",
+      "link": "https://cointelegraph.com/news/ava-labs-ceo-denies-promoting-prediction-markets-amid-turkey-probe?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-3-1797248994000",
-      "timestamp": "11:49",
+      "id": "rss-CoinTelegraph-4-1797386133000",
+      "timestamp": "01:55",
       "source": "CoinTelegraph",
-      "title": "Vitalik Buterin floats 2-day window to cancel crypto transfers",
-      "link": "https://cointelegraph.com/news/vitalik-buterin-two-day-transfer-delay-fraud?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Rushing to quantum-safe wallets isn’t worth the risk, Ethereum dev says",
+      "link": "https://cointelegraph.com/news/rushing-to-quantum-safe-wallets-isnt-worth-the-risk-ethereum-dev-says?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-4-1797245407000",
-      "timestamp": "10:50",
+      "id": "rss-CoinTelegraph-5-1797372140000",
+      "timestamp": "22:02",
       "source": "CoinTelegraph",
-      "title": "Bitwise lines up 10 crypto ETPs for Italy’s retail market",
-      "link": "https://cointelegraph.com/news/bitwise-crypto-etps-italy-retail-market?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Bitcoin dormant for 15 years moves at record pace: Galaxy",
+      "link": "https://cointelegraph.com/news/record-23100-btc-dormant-15-years-moves-galaxy?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-5-1797243949000",
-      "timestamp": "10:25",
-      "source": "CoinTelegraph",
-      "title": "Japan’s SBI and Upbit’s banking partner eye cross-border stablecoin payments",
-      "link": "https://cointelegraph.com/news/japans-sbi-upbit-banking-partner-cross-border-stablecoin-payments?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797271200000",
-      "timestamp": "18:00",
+      "id": "rss-CoinDesk-0-1797391201000",
+      "timestamp": "03:20",
       "source": "CoinDesk",
-      "title": "U.S. application window opens for stablecoin issuers, and OCC urges rapid action",
-      "link": "https://www.coindesk.com/policy/2026/12/14/u-s-application-window-opens-for-stablecoin-issuers-and-occ-urges-rapid-action"
+      "title": "Strategy's bitcoin 'floor' falls to $16,152 after STRC buybacks",
+      "link": "https://www.coindesk.com/markets/2026/12/16/strategy-cut-its-bitcoin-floor-price-to-usd16-152-through-strc-buybacks"
     },
     {
-      "id": "rss-CoinDesk-1-1797266707000",
-      "timestamp": "16:45",
+      "id": "rss-CoinDesk-1-1797369548000",
+      "timestamp": "21:19",
       "source": "CoinDesk",
-      "title": "Massachusetts' top court re-opens door for state to halt Kalshi sports betting",
-      "link": "https://www.coindesk.com/policy/2026/12/14/massachusetts-top-court-re-opens-door-for-state-to-halt-kalshi-sports-betting"
+      "title": "U.S. CFTC weighs wider trading hours, hearing from crypto veterans in 24/7 action",
+      "link": "https://www.coindesk.com/policy/2026/12/15/u-s-cftc-weighs-wider-trading-hours-hearing-from-crypto-veterans-in-24-7-action"
     },
     {
-      "id": "rss-CoinDesk-2-1797265988000",
-      "timestamp": "16:33",
+      "id": "rss-CoinDesk-2-1797356628000",
+      "timestamp": "17:43",
       "source": "CoinDesk",
-      "title": "In the age of AI, cryptography cannot stand still",
-      "link": "https://www.coindesk.com/opinion/2026/12/14/in-the-age-of-ai-cryptography-cannot-stand-still"
+      "title": "WisdomTree gets SEC relief that could open $16 trillion ETF market for tokenization",
+      "link": "https://www.coindesk.com/tokenization/2026/12/15/wisdomtree-gets-sec-relief-that-could-open-usd16-trillion-etf-market-for-tokenization"
     },
     {
-      "id": "rss-CoinDesk-3-1797260986000",
-      "timestamp": "15:09",
+      "id": "rss-CoinDesk-3-1797356146000",
+      "timestamp": "17:35",
       "source": "CoinDesk",
-      "title": "Bitcoin has bounced from its lows, but history suggests the recovery could take months",
-      "link": "https://www.coindesk.com/markets/2026/12/10/bitcoin-has-bounced-from-its-lows-but-history-suggests-the-recovery-could-take-months"
-    },
-    {
-      "id": "egld-1797208426275",
-      "timestamp": "00:33",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.88 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1797206563000",
-      "timestamp": "00:02",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin snaps 9-week losing streak with nearly 3% gain",
-      "link": "https://cointelegraph.com/markets/bitcoin-snaps-9-week-losing-streak-with-nearly-3-gain?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1797203787000",
-      "timestamp": "23:16",
-      "source": "CoinTelegraph",
-      "title": "Vitalik ‘not selling,’ OG Bitcoin devs back urgent fork and P-521: Hodler’s Digest",
-      "link": "https://cointelegraph.com/magazine/vitalik-not-selling-og-bitcoin-devs-back-urgent-fork-and-p-521-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1797164100000",
-      "timestamp": "12:15",
-      "source": "CoinTelegraph",
-      "title": "Sports betting reportedly linked to increases in US bankruptcy, suicide",
-      "link": "https://cointelegraph.com/news/sports-betting-reportedly-linked-to-increases-in-us-bankruptcy-suicide?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1797156660000",
-      "timestamp": "10:11",
-      "source": "CoinTelegraph",
-      "title": "Australian PM to discuss wave of cyberattacks with AI chiefs at G-20",
-      "link": "https://cointelegraph.com/news/australian-pm-to-discuss-wave-of-cyberattacks-with-ai-chiefs-at-g-20?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797145620000",
-      "timestamp": "07:07",
-      "source": "CoinTelegraph",
-      "title": "Hylo offers 10% bounty to recover funds after $9.86M Solana exploit",
-      "link": "https://cointelegraph.com/news/hylo-offers-10-bounty-to-recover-funds-after-986m-solana-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "U.S. Senator Warren previews next year, grilling Trump banking chief over World Liberty",
+      "link": "https://www.coindesk.com/policy/2026/12/15/u-s-senator-warren-previews-next-year-grilling-trump-banking-chief-over-world-liberty"
     }
   ]
 }

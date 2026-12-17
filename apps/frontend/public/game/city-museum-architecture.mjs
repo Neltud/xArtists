@@ -1,7 +1,43 @@
+import {addTuduriRelief} from './city-silver-moon.mjs';
 // Original low-poly museum interiors. Rendered panels and route bounds are local.
-const stone=[.62,.55,.49],top=[.76,.66,.54],base=[.23,.18,.19];
-const jamb=[.43,.31,.23],brass=[.91,.73,.47],door=[.32,.22,.20];
+const stone=[.73,.67,.59],top=[.82,.74,.62],base=[.24,.19,.24];
+const jamb=[.43,.31,.23],brass=[.86,.68,.43],door=[.32,.22,.20];
 const doorWide=2.24,doorHigh=3.12;
+const figures={
+ '0':[1,1,1,1,1,1,0], '1':[0,1,1,0,0,0,0],
+ '2':[1,1,0,1,1,0,1], '3':[1,1,1,1,0,0,1], '4':[0,1,1,0,0,1,1],
+};
+function wayfindingPlaque(m,centerX,centerZ,side,text,originY=doorHigh+.12){
+ const box=(u,y,depth,w,h,d,c)=>side?m.box(centerX-side*depth,originY+y,centerZ-side*u,d,h,w,c):m.box(centerX+u,originY+y,centerZ-depth,w,h,d,c);
+ box(0,0,.005,.68,.32,.11,[.19,.13,.21]);
+ box(0,.29,.069,.61,.016,.018,brass);
+ const strokes=[[0,.24,.086,.022],[.045,.16,.022,.085],[.045,.061,.022,.085],
+  [0,.054,.086,.022],[-.045,.061,.022,.085],[-.045,.16,.022,.085],[0,.152,.086,.022]];
+ [...text].forEach((digit,i)=>strokes.forEach(([u,y,w,h],j)=>{
+  if(figures[digit]?.[j])box(u+(i-.5)*.167,y,.074,w,h,.018,[1,.89,.68]);
+ }));
+}
+
+const alabaster=[.86,.8,.69], warmLight=[1,.87,.61], mortar=[.47,.38,.43], bronze=[.49,.34,.23];
+function wallBay(m,x,side,a,b){
+ const width=b-a;
+ if(width<1.6)return;
+ const count=Math.floor(width/1.65),span=width/count;
+ for(let i=0;i<count;i++){
+  const z=a+(i+.5)*span, w=span-.095;
+  // Shallow limestone courses, inset from the door frames; no new collider.
+  m.box(x-side*.132,.36,z,.034,.82,w,alabaster);
+  m.box(x-side*.132,1.27,z,.034,1.65,w,[.79,.72,.63]);
+  m.box(x-side*.137,3.53,z,.041,.49,w,top);
+  m.box(x-side*.16,3.47,z,.045,.026,w,brass);
+ }
+}
+function sconce(m,x,z,side,y){
+ m.box(x,y,z,.095,.46,.24,bronze);
+ m.box(x-side*.069,y+.077,z,.075,.29,.145,warmLight);
+ for(const offset of [-.08,.08])m.box(x-side*.095,y+.050,z+offset,.061,.35,.024,brass);
+ m.box(x-side*.059,y+.01,z,.12,.038,.23,brass);
+}
 
 function buildSide(m,room,side,portals){
  const x=side*room.width/2,start=-room.depth/2,end=room.depth/2;
@@ -10,7 +46,8 @@ function buildSide(m,room,side,portals){
   const z=(a+b)/2,d=b-a;
   m.box(x,0,z,.24,room.height,d,stone);
   m.box(x-side*.15,.06,z,.14,.24,d,base);
-  m.box(x-side*.13,2.1,z,.05,.05,d,top);
+  m.box(x-side*.13,2.99,z,.05,.05,d,top);
+  wallBay(m,x,side,a+.14,b-.14);
  }};
  for(const p of portals.sort((a,b)=>a.z-b.z)){
   const a=p.z-doorWide/2,b=p.z+doorWide/2;
@@ -22,19 +59,20 @@ function buildSide(m,room,side,portals){
   for(const z of [p.z-.35,p.z+.35])m.box(x-side*.03,.25,z,.15,2.34,.075,jamb);
   m.box(x-side*.25,1.22,p.z+.53,.18,.12,.19,brass)}
   m.box((x+p.x)/2,.035,p.z,Math.abs(x-p.x)+.31,.04,doorWide,brass);
-  m.box(x-side*.19,doorHigh+.16,p.z,.13,.23,.62,brass);
+  wayfindingPlaque(m,x-side*.21,p.z,side,p.number);
   cursor=b;
  }
  strip(cursor,end);
  for(const z of [-8.35,.35,9.1]){
   m.box(x-side*.24,0,z,.48,room.height,.34,top);
   m.box(x-side*.38,room.height-.36,z,.75,.22,.62,brass);
-  m.box(x-side*.36,room.height-1.06,z,.43,.075,.48,[1,.87,.61]);
+  sconce(m,x-side*.50,z,side,room.height-1.54);
  }
 }
 export function addMuseumArchitecture(m,room){
  if(!room.architecture)return;
  if(room.architecture==='museum-gallery'){
+  if(room.number)wayfindingPlaque(m,0,room.depth/2-.16,0,room.number,3.10);
   for(const side of [-1,1]){
    const x=side*room.width/2;
    m.box(x,.55,0,.2,room.height-.55,room.depth,stone);
@@ -54,14 +92,31 @@ export function addMuseumArchitecture(m,room){
  for(const side of [-1,1]){
   m.box(side*(1.7+sideWidth/2),0,front,sideWidth,1.12,.34,stone);
   m.box(side*1.72,0,front,.35,3.45,.35,jamb);
+  m.box(side*1.74,0,front-.22,.35,.13,.53,bronze);
+  m.box(side*1.75,3.19,front-.10,.42,.13,.53,alabaster);
+  m.box(side*1.81,.16,front-.187,.11,2.96,.053,brass);
  }
  m.box(0,3.35,front,3.8,.24,.42,brass);
- m.box(0,.035,11.05,3.05,.05,2.45,brass);
+ // A small original relief belongs to the architecture, not the artwork wall.
+ addTuduriRelief(m,room.width/2-.32,1.82,8.66,.68,'x');
+ m.box(0,.035,11.05,3.05,.026,2.45,bronze);
+ m.box(0,.064,11.05,2.88,.014,2.27,[.38,.29,.39]);
+ for(const x of [-1.365,1.365])m.box(x,.081,11.05,.024,.009,2.15,brass);
+ for(const z of [10.01,12.09])m.box(0,.081,z,2.74,.009,.024,brass);
  for(const z of [-8.35,.35,9.1]){
   m.box(0,room.height-.25,z,room.width,.18,.34,top);
   m.box(0,room.height-.28,z+.13,room.width-.7,.04,.05,[.94,.76,.53]);
+  // Two slim rails leave the centre open from the elevated camera.
+  for(const x of [-3.35,3.35]){
+   m.box(x,room.height-.31,z,.78,.055,.23,mortar);
+   m.box(x,room.height-.34,z,.57,.035,.15,warmLight);
+  }
  }
  // Runner and subtle inlaid edges provide an orientation cue even without signs.
- m.box(0,.014,0,2.75,.019,room.depth-.65,[.34,.24,.26]);
+ m.box(0,.014,0,2.75,.019,room.depth-.65,[.31,.24,.33]);
  for(const x of [-1.4,1.4])m.box(x,.035,0,.03,.012,room.depth-.75,brass);
+ for(const x of [-1.51,1.51])m.box(x,.026,0,.016,.009,room.depth-.75,bronze);
+ for(let z=-room.depth/2+1.6;z<room.depth/2-2.85;z+=2.1){
+  for(const x of [-1.27,1.27])m.box(x,.036,z,.13,.009,.023,brass);
+ }
 }
