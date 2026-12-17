@@ -1,5 +1,18 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Sonde — 17 décembre 2026 (~05:35 UTC)
+
+- Lecture publique. Pages **0.141.0** sert `00e26b62` (`lia_live_trading=false`, construit `2026-12-17T03:30:40Z`). Ce SHA est le merge [#746](https://github.com/Neltud/xArtists/pull/746) ART HUNTER 2056. Ce n'est pas un GO commerce.
+- API Render HTTP **200**, SHA `792a2f31` (tick data `[skip ci]` après le build Pages). `api.xartists.art` **NXDOMAIN**.
+- Flags lus : PayBox configuré en prod, checkout **off** ; MoonPay off ; Stripe live off ; enchères off ; mint live off ; dry-run on ; upload Studio off ; pont $TRO off ; OpenSea execution off ; `lia_live_trading=0` ; SIWX requis.
+- Code de cette tranche, **pas un GO** : `services/access-api/src/sovereignReadiness.mjs`. Un health ouvert devient une anomalie. `execution_authorized`, `signing_authorized`, `commerce_go` et `rebalance_authorized` restent false même si l'appelant les force. Aucune route HTTP. Aucun APY.
+- Le planificateur du 10 décembre (`commandPlan.mjs`) n'est pas monté. Plafond 5 USD. EGLD observé n'est pas un règlement MultiversX.
+- Bloquants humains inchangés : [#428](https://github.com/Neltud/xArtists/issues/428), [#341](https://github.com/Neltud/xArtists/issues/341). [#506](https://github.com/Neltud/xArtists/issues/506) reste clos sans nouveau smoke appareil. [#711](https://github.com/Neltud/xArtists/pull/711) release 0.142.0 n'est pas mergée : le libellé public est 0.141.0.
+- Veille : MultiversX opérationnel au 16 déc. (PulsAPI 9/9). Supernova 600 ms inchangée. DefiLlama 17 déc. : TVL chaîne ~8,29 MUSD, Hatom ~6,65 MUSD (−25 % / 30 j), xExchange ~2,49 MUSD, XOXNO ~0,74 MUSD. Ces TVL ne s'additionnent pas. Volume DEX 24 h ~96 kUSD. EGLD imprimé 1,78 USD. Émission MEX abaissée le 12 décembre (160 k → 120 k / 6 s). Pas un ordre.
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-17.md`](docs/ops/PROBE_PUBLIC_2026-12-17.md). Récap : [`docs/ops/DAPP_RECAP_2026-12-17.md`](docs/ops/DAPP_RECAP_2026-12-17.md). Veille : [`docs/ops/VEILLE_2026-12-17.md`](docs/ops/VEILLE_2026-12-17.md).
+
 ## Sonde et orchestrateur papier — 13 décembre 2026 (~05:34 UTC)
 
 - Lecture publique. Pages **0.141.0** sert `1d1c2975` (143 routes, `lia_live_trading=false`, construit `2026-12-10T21:29:57Z`, workflow `48651773299`). Présentation `8a607c88`.
