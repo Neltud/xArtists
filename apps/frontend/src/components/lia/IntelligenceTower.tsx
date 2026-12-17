@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PoolHistory from './PoolHistory'
 import { parsePrivateResearch } from '../../lib/liaPrivateResearch.mjs'
 
 const sources = [
@@ -72,6 +73,7 @@ export default function IntelligenceTower(){
         </article>)}
       </div>}
     </div>}
+    {chain===0&&<PoolHistory/>}
     <div className="flex justify-between gap-2 text-xs text-zinc-400">
       <span>Live feed: —</span><span>Execution: OFF</span>
     </div>
