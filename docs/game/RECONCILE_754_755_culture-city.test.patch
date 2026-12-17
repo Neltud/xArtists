@@ -1,0 +1,32 @@
+--- a/apps/frontend/tests/culture-city.test.mjs
++++ b/apps/frontend/tests/culture-city.test.mjs
+@@ -37,7 +37,7 @@
+ import * as life from '../public/game/city-life.mjs';
+-import {modules,communityModules,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,entranceDoorPlane,entranceStyles,entranceStyle,entranceDoorOpening} from '../public/game/city-map.mjs';
++import {modules,communityModules,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,entranceDoorPlane,entranceStyles,entranceStyle,entranceDoorOpening,entranceDoorNear,entranceDoorStep,crossedEntrance} from '../public/game/city-map.mjs';
+ import * as motion from '../public/game/city-motion.mjs';
+@@ -61,7 +61,7 @@
+- const ctx={...,nearbyGardenKiosk,entranceDoorPlane,entranceStyles,entranceStyle,districtAt:()=>districts[0],...};
++ const ctx={...,nearbyGardenKiosk,entranceDoorPlane,entranceStyles,entranceStyle,entranceDoorOpening,entranceDoorNear,entranceDoorStep,crossedEntrance,districtAt:()=>districts[0],...};
+ // (apply same replacement to the second geometry ctx block)
++
++test('animated facade doors open by proximity and direct crossing enters without a portal',()=>{
++  assert.deepEqual(Object.keys(entranceStyles).sort(),['artistic','futuristic','gothic','industrial','medieval','modern','monumental','portal'].sort());
++  for(const b of buildings){
++    const kind=entranceStyle(b);
++    assert(entranceStyles[kind],b.id+' missing style');
++    assert(Number.isFinite(entranceDoorPlane(b)));
++    assert(entranceDoorNear(b,{x:b.door.x,z:b.door.z}));
++    assert(!entranceDoorNear(b,{x:b.door.x+8,z:b.door.z+8}));
++    assert.equal(entranceDoorOpening(0,entranceStyles[kind].seconds,true,false,entranceStyles[kind].seconds),1);
++    const from={x:b.door.x,z:b.door.z+0.4}, toward={x:b.door.x,z:b.door.z-1.6};
++    const blockedStep=entranceDoorStep(b,from,toward,0);
++    assert(blockedStep.z>=entranceDoorPlane(b)+.65-0.02||Math.abs(blockedStep.x-b.door.x)>.70);
++    assert.equal(entranceDoorStep(b,from,toward,1).z,toward.z);
++  }
++  const sample=buildings.find(b=>b.id==='studio')||buildings[0];
++  assert.equal(crossedEntrance({x:sample.door.x,z:sample.door.z+0.2},{x:sample.door.x,z:sample.door.z-1.4})?.id,sample.id);
++  assert.equal(crossedEntrance({x:sample.door.x+3,z:sample.door.z+0.2},{x:sample.door.x+3,z:sample.door.z-1.4}),null);
++  assert.equal(buildings.length,48);
++  assert.equal(Object.keys(life.placePrograms).length,48);
++});
