@@ -209,6 +209,19 @@ export function nearest(p, max = 4) {
   }, null);
 }
 
+// Crossing the central approach, not the broad interaction radius, enters the hall.
+// The threshold stays outside the solid facade and player collision margin.
+export function crossedEntrance(from, to) {
+  if (![from?.x,from?.z,to?.x,to?.z].every(Number.isFinite) || to.z >= from.z) return null;
+  const candidate = nearest(from, 4)?.building;
+  if (!candidate) return null;
+  const threshold = candidate.door.z - 1.25;
+  if (from.z <= threshold || to.z > threshold) return null;
+  const t = (from.z - threshold) / (from.z - to.z);
+  const x = from.x + (to.x - from.x) * t;
+  return Math.abs(x - candidate.door.x) <= .70 ? candidate : null;
+}
+
 export function districtAt(x, z = 0) {
   const community = districts.find(d => d.id === "community");
   if (community && pointInRect(x, z, community.rect)) return community;
