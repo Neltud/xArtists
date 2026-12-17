@@ -3,6 +3,7 @@ import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phra
  * DAO governance UI — pouvoir de vote uniquement proportionnel au TRO staké.
  */
 import { useState, useCallback } from 'react'
+import { ARTX_DRAFT } from '../config/artxTokenomics'
 import { Link } from 'react-router-dom'
 import { TRO_GOVERNANCE_ADDRESS } from '../config/scStatus'
 import { useTroStakedBalance } from '../hooks/useTroStakedBalance'
@@ -97,6 +98,27 @@ export default function DaoGovernance() {
         </div>
       </details>
 
+      <section aria-labelledby="artx-draft-title" className="rounded-2xl border border-purple-500/30 bg-black/85 p-4 space-y-3">
+        <p className="text-xs uppercase tracking-widest text-purple-300">DAO · Étude économique · Brouillon</p>
+        <h3 id="artx-draft-title" className="text-lg font-semibold">ARTX — xArtists Experience Token</h3>
+        <p className="text-xs text-zinc-300">Proposition non votée. Aucun token émis, aucune prévente ni mint actif. Le pouvoir de vote TRO reste inchangé.</p>
+        <dl className="grid grid-cols-2 gap-3 text-sm">
+          <div><dt>Supply maximale proposée</dt><dd>{ARTX_DRAFT.maxSupply.toLocaleString('fr-FR')} ARTX</dd></div>
+          <div><dt>Prix indicatif</dt><dd>0,000025 USDC (devise à confirmer)</dd></div>
+          <div><dt>Réseau cible</dt><dd>{ARTX_DRAFT.network}</dd></div>
+          <div><dt>FDV théorique</dt><dd>25 000 USDC</dd></div>
+        </dl>
+        <div className="space-y-2">
+          {ARTX_DRAFT.allocations.map(a => (
+            <div key={a.label}>
+              <div className="flex justify-between gap-2 text-xs"><span>{a.label}</span><span>{a.bps / 100} %</span></div>
+              <div className="h-1.5 rounded bg-zinc-800" aria-hidden="true"><div className="h-full rounded bg-purple-400" style={{width: (a.bps / 100) + '%'}} /></div>
+              <p className="text-xs text-zinc-400">{a.release}</p>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-zinc-300">Utilité culturelle et services hors jeux de hasard. Aucun lien avec les résultats ou les crédits du casino. Conditions et conformité à valider avant toute offre.</p>
+      </section>
       <p role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-4 text-sm text-amber-100">{c('daoDemoWarning')}</p>
       <div className="space-y-3">
         {xaRender(DEFAULT_PROPOSALS.map(p => {
