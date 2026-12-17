@@ -37,7 +37,7 @@ test('production navigation exposes the standalone game without SPA interception
 });
 
 import * as life from '../public/game/city-life.mjs';
-import {modules,communityModules,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk} from '../public/game/city-map.mjs';
+import {modules,communityModules,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,entranceDoorPlane,entranceStyles,entranceStyle,entranceDoorOpening} from '../public/game/city-map.mjs';
 import * as motion from '../public/game/city-motion.mjs';
 test('every canonical module has exactly one unique city building and a clear entrance',()=>{
  const source=read('../src/experience/modules.ts');
@@ -61,7 +61,7 @@ test('3D city entrypoint, scene geometry and original arcade are available',()=>
  assert.match(city,/src="\.\/city\.mjs"/);assert.match(city,/href="\.\/arcade\.html"/);assert.match(city,/href="\.\/studio\.html"/);
  const stripped=engine.replace(/^import .*?;\s*/gm,'');
  new Function(stripped);
- const ctx={silverMoon,addSilverMoon,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={silverMoon,addSilverMoon,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,entranceDoorPlane,entranceStyles,entranceStyle,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),stripped.split("window.addEventListener")[0]+"\nreturn {scenery,interiorGeometry};")(...Object.values(ctx));
  const geometry=scene.scenery();
  for(const building of buildings){for(const zone of roomZonesFor(building)){const g=scene.interiorGeometry(roomFor(building,zone),building);assert(g.p.length>0&&g.p.length===g.c.length&&g.p.length%9===0);assert(g.p.every(Number.isFinite)&&g.c.every(v=>Number.isFinite(v)&&v>=0&&v<=1));}}
@@ -200,7 +200,7 @@ test('native module routes and secondary pages share city locations, with classi
 import {screenCorners,projectScreen,screenTransform,canUseScreen} from '../public/game/spatial-screen.mjs';
 test('every room has a valid world screen, reachable activation and perspective projection',()=>{
  const engine=read('../public/game/city.mjs').replace(/^import .*?;\s*/gm,'');
- const ctx={silverMoon,addSilverMoon,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={silverMoon,addSilverMoon,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,entranceDoorPlane,entranceStyles,entranceStyle,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),engine.split("window.addEventListener")[0]+"\nreturn {camera,perspective};")(...Object.values(ctx));
  for(const b of buildings){
   const r=life.interiorFor(b),corners=screenCorners(r);
@@ -333,4 +333,16 @@ test('the three heraldic towers have one aligned repeatable silhouette',()=>{
  const crenels=geometry(109).filter(v=>v[1]===20.69);
  assert.equal(crenels.length,8);
  assert.equal(crenels.filter(v=>v[2]<124).length,3);
+});
+
+test('all 48 entrance profiles have eight distinct families and bounded automatic motion',()=>{
+ assert.equal(new Set(buildings.map(entranceStyle)).size,8);
+ for(const b of buildings){
+  const s=entranceStyles[entranceStyle(b)];
+  assert(s.seconds>0&&s.seconds<=1);
+  assert.equal(entranceDoorOpening(0,s.seconds,true,false,s.seconds),1);
+  assert.equal(entranceDoorOpening(1,s.seconds,false,false,s.seconds),0);
+ }
+ assert(!buildings.some(b=>b.id===silverMoon.id));
+ assert(silverMoon.door.z+47>bounds.maxZ);
 });
