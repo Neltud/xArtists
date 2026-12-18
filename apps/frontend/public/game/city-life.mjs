@@ -24,10 +24,12 @@ const furnitureSizes={
  podium:[1.7,1.25,1.4],vault:[2.2,2.4,1.6],stall:[2.5,1.1,1.8],globe:[1.6,.9,1.6],
  easel:[1.4,1.65,1.3],model:[2.6,.8,1.8],scanner:[2.3,1.3,1.9],rack:[1.7,2.7,1.4]
 };
+// Authored spatial proportions for major destinations; other rooms retain their existing plans.
+export const signatureRoomDimensions=Object.freeze({"market":[26,30,7],"auction":[24,28,8],"studio":[22,24,6],"venues":[30,34,10],"dao":[26,28,8],"liquidity":[22,26,6],"wallet":[14,20,5],"academy":[24,26,7],"lab":[22,24,6],"nft-factory":[28,30,8],"collective-gallery":[26,30,7],"makers-house":[24,26,6],"civic-hall":[28,30,8]});
 export function interiorFor(b){
  const p=placePrograms[b.id];
  if(!p)throw new Error('Missing place program: '+b.id);
- const n=Object.keys(placePrograms).indexOf(b.id),width=14+2*(n%3),depth=16+2*(Math.floor(n/3)%3),height=4.7+(n%5)*.25;
+ const n=Object.keys(placePrograms).indexOf(b.id),[width,depth,height]=signatureRoomDimensions[b.id]||[14+2*(n%3),16+2*(Math.floor(n/3)%3),4.7+(n%5)*.25];
  const side=width/2-2.8,back=-depth/2+2.6;
  const positions=[[-side,-1.7-(n%3)*.65],[side,-2.1-(n%2)*.8],[0,back]];
  const objects=p.furniture.map((kind,i)=>{const [w,h,d]=furnitureSizes[kind];const [x,z]=positions[i];return {kind,x,z,w,h,d}});
