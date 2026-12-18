@@ -105,8 +105,10 @@ try{
  await page.locator('.play-more > summary').click()
  await page.locator('#reset').click()
  await page.reload({waitUntil:'domcontentloaded'})
+ await page.locator('#menuToggle').click()
  await wait(page,'#waypoint','Aucune destination')
  assert.equal(await page.locator('#journeySelect').inputValue(),'')
+ await page.locator('#menuClose').click()
  console.log('PASS proximity NPC dialogue and explicit local route suggestion')
  const pilots=['studio','nft-factory','market','dao','wallet']
  for(const id of pilots){
