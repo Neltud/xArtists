@@ -25,7 +25,7 @@ import {attachJoystick} from './city-joystick.mjs';
 import {marketSymbol} from './city-market.mjs';
 import {createMarketScreens,facadeScreen,interiorScreen} from './city-market-screen.mjs';
 import {weatherAt,cameraLook,airTrafficAt,appendAirTraffic,appendRain,contactMaterial,impactAt,appendImpactEffects,trafficContact} from './city-atmosphere.mjs';
-import {createStreetProps,pushStreetProps,stepStreetProps,appendStreetProps} from './city-props.mjs';
+import {createStreetProps,pushStreetProps,stepStreetProps,appendStreetProps,streetPropContact} from './city-props.mjs';
 let selectedOutfit='future';
 const $=id=>document.getElementById(id);
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
@@ -655,17 +655,20 @@ function frame(now){
   for(let i=0;i<clock.steps;i++){
    if(!inside)stepStreetProps(streetProps,STEP,weatherState.wet);
    if(driving&&!inside){
-    const before={...car},traffic=trafficAt(elapsed);let contact=false;
-    const next=drive(car,-z,x,shifting||keys.has(' '),STEP,{wet:weatherState.wet,contact:(a,b,r)=>(contact=trafficContact(a,b,r,traffic))});
-    const event=impactAt(before,next,Math.abs(before.speed)*STEP,contact?'metal':contactMaterial(next,buildings),elapsed);
+    const before={...car},traffic=trafficAt(elapsed);let contact=false,prop=null;
+    const next=drive(car,-z,x,shifting||keys.has(' '),STEP,{wet:weatherState.wet,contact:(a,b,r)=>{
+      contact=trafficContact(a,b,r,traffic);
+      if(!contact){prop=streetPropContact(streetProps,a,b,r);if(prop)pushProps(a,b,r,1100)}
+      return contact||!!prop
+    }});
+    const event=impactAt(before,next,Math.abs(before.speed)*STEP,prop?.kind||(contact?'metal':contactMaterial(next,buildings)),elapsed);
     if(event&&Math.abs(before.speed)>2&&elapsed-lastImpact>.24){impactEvents.push(event);lastImpact=elapsed;if(impactEvents.length>8)impactEvents.shift()}
-    pushProps(before,next,CAR_RADIUS,1100);
     Object.assign(car,next);Object.assign(player,{x:car.x,z:car.z});heading=car.heading;walkX=walkZ=0
    }
    else{const l=Math.max(1,Math.hypot(x,z)),speed=inside?.stair?3.2:shifting?11:6.5,angle=inside&&wideView?Math.max(-.75,Math.min(.75,yaw)):yaw;
     const tx=(x*Math.cos(angle)+z*Math.sin(angle))/l*speed,tz=(-x*Math.sin(angle)+z*Math.cos(angle))/l*speed;
     walkX=approachVelocity(walkX,tx,x||z?16:25,STEP);walkZ=approachVelocity(walkZ,tz,x||z?16:25,STEP);
-    if(Math.hypot(walkX,walkZ)>.04){heading=approachAngle(heading,Math.atan2(walkX,-walkZ),16,STEP);if(inside?.stair)advanceStair(walkX*STEP,walkZ*STEP);else if(inside?.museum&&gl&&program)advanceMuseumRoom(walkX*STEP,walkZ*STEP);else if(inside)Object.assign(player,insideMove(inside.room,player,walkX*STEP,walkZ*STEP));else{const next=move(player,walkX*STEP,walkZ*STEP,.65);pushProps(player,next,.65,75);Object.assign(player,next)}}
+    if(Math.hypot(walkX,walkZ)>.04){heading=approachAngle(heading,Math.atan2(walkX,-walkZ),16,STEP);if(inside?.stair)advanceStair(walkX*STEP,walkZ*STEP);else if(inside?.museum&&gl&&program)advanceMuseumRoom(walkX*STEP,walkZ*STEP);else if(inside)Object.assign(player,insideMove(inside.room,player,walkX*STEP,walkZ*STEP));else{const next=move(player,walkX*STEP,walkZ*STEP,.65);if(streetPropContact(streetProps,player,next,.65))pushProps(player,next,.65,75);else Object.assign(player,next)}}
    }
   }
   refreshRoute();if(elapsed-lastSave>3){lastSave=elapsed;saveCheckpoint()}
