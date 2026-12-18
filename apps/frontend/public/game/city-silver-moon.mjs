@@ -157,6 +157,17 @@ export function addSilverMoon(m){
   plinth(x+offset,8.35);
   addLunarTower(m,x+offset,bank);
  }
+ // Guard posts outside the playable boundary: the power seats have no service routes.
+ for(const side of [-1,1]){
+  const gx=x+side*3.1,gz=bank-11.4;
+  m.box(gx,.1,gz,1.4,.15,1.4,ink);
+  m.box(gx-.15,.25,gz,.23,.83,.31,ink);m.box(gx+.15,.25,gz,.23,.83,.31,ink);
+  m.box(gx,1.02,gz,.65,.65,.37,gold);
+  m.box(gx,1.66,gz,.34,.36,.33,ink);
+  m.box(gx,1.94,gz,.40,.12,.38,gold);
+ }
+ for(let i=-5;i<=5;i++)m.box(x+i*.64,.22,bank-12.5,.12,1.45,.12,gold);
+ m.box(x,1.62,bank-12.5,6.6,.12,.15,gold);
  const cy=39,cz=bank+13,R=8.5,n=46;
  const p=(a,flatten=1)=>[x+Math.cos(a)*R,cy+Math.sin(a)*R*flatten,cz];
  const core=finish([.90,.92,1],12),edge=finish([.60,.72,.92],12);

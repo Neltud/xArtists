@@ -4,7 +4,7 @@ import {createServer} from 'node:http'
 import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {buildings,gardenSites,blocked,districtAt} from '../public/game/city-map.mjs'
+import {buildings,gardenSites,blocked,districtAt,crossedEntrance,entranceDoorPlane,entranceDoorNear,entranceDoorOpening,entranceDoorStep} from '../public/game/city-map.mjs'
 import {museumWorld} from '../public/game/city-museum-world.mjs'
 import {checkGameTerminalQuotes} from './check-game-terminal-quotes.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
@@ -109,7 +109,8 @@ try{
    await page.locator('#qualityMode').selectOption('auto');console.log('PASS graphics presets, luxury shader and bounded render size; ambient sound starts muted')
   }
   await approach(page,page)
-  await page.locator('#screenActivate').click()
+  await page.locator('#enter').click()
+  assert(await page.locator('#portal').isHidden())
   await page.locator('#screenLive').waitFor({state:'visible'})
   assert(await page.locator('.controls.play-dock').evaluate(el=>el.inert))
   const b=buildings.find(b=>b.id===id)
@@ -273,20 +274,66 @@ try{
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#leaveBuilding').click()
+ // Enter from the street directly, without opening the legacy portal.
  await page.locator('#enter').click()
+ await page.locator('#leaveBuilding').waitFor({state:'visible'})
+ assert(await page.locator('#portal').isHidden())
+ await page.locator('#leaveBuilding').click()
+ await page.locator('#paintWall').click()
  await page.locator('#artEditor').waitFor({state:'visible'})
+ assert(await page.locator('#visitInterior').isHidden())
+ assert(await page.locator('#moduleLink').isHidden())
  await page.locator('#tagText').fill('ART 2056')
  await page.locator('#tagColor').selectOption('cyan')
  await page.locator('#tagSave').click()
  await wait(page,'#tagFeedback','Fresque enregistrée')
  await page.reload({waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
- await page.locator('#enter').click()
+ await page.locator('#paintWall').click()
  assert.equal(await page.locator('#tagText').inputValue(),'ART 2056')
  await page.locator('#tagErase').click()
  await wait(page,'#tagFeedback','Mur effacé')
  await page.locator('#closePortal').click()
  console.log('PASS all 48 rooms and mural persistence')
+ // Crossing the narrow entrance on foot enters the hall without an action or dialog.
+ const entryBuilding=buildings.find(b=>b.id==='studio')
+ for(const b of buildings){
+  const z=b.door.z-1.25
+  const p={x:b.door.x,z:z+.1},q={x:b.door.x,z:z-.1}
+  assert.equal(crossedEntrance(p,q)?.id,b.id)
+  assert.equal(crossedEntrance(q,p),null)
+  assert.equal(crossedEntrance(p,p),null)
+  assert.equal(crossedEntrance({...p,x:p.x+1.2},{...q,x:q.x+1.2}),null)
+  const approach={x:b.door.x,z:entranceDoorPlane(b)+.8}
+  assert(entranceDoorNear(b,approach))
+  assert(!entranceDoorNear(b,{...approach,x:approach.x+2}))
+  const stopped=entranceDoorStep(b,approach,q,.5)
+  assert(stopped.z>=entranceDoorPlane(b)+.65)
+  assert.equal(crossedEntrance(approach,stopped),null)
+  assert.deepEqual(entranceDoorStep(b,approach,q,1),q)
+  assert.equal(crossedEntrance(approach,q)?.id,b.id)
+  assert.deepEqual(entranceDoorStep(b,q,approach,0),approach)
+ }
+ assert.equal(entranceDoorOpening(0,.24,true),.5)
+ assert.equal(entranceDoorOpening(.5,.24,true),1)
+ assert.equal(entranceDoorOpening(1,.48,false),0)
+ assert.equal(entranceDoorOpening(0,0,true,true),1)
+ const walkingContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ await walkingContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+ await walkingContext.addInitScript(door=>{if(sessionStorage.getItem('walking-fixture'))return;sessionStorage.setItem('walking-fixture','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:door,car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},entryBuilding.door)
+ const walkingPage=await walkingContext.newPage(),walkingErrors=[]
+ walkingPage.on('pageerror',e=>walkingErrors.push(e.message))
+ await walkingPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await wait(walkingPage,'#renderStatus','Ville 3D locale')
+ await walkingPage.keyboard.down('ArrowUp')
+ try{await walkingPage.locator('#leaveBuilding').waitFor({state:'visible',timeout:15000})}finally{await walkingPage.keyboard.up('ArrowUp')}
+ assert(await walkingPage.locator('#portal').isHidden())
+ await wait(walkingPage,'#district',entryBuilding.name)
+ await walkingPage.locator('#leaveBuilding').click()
+ assert(await walkingPage.locator('#portal').isHidden())
+ assert.deepEqual(walkingErrors,[])
+ await walkingContext.close()
+ console.log('PASS all 48 entrance thresholds and direct walking entry in mobile viewport')
  await page.goto(origin+'/game/studio.html?parcel=parcel-free-1',{waitUntil:'domcontentloaded'})
  await page.locator('#parcelId').waitFor()
  assert.equal(await page.locator('#parcelId').inputValue(),'parcel-free-1')
@@ -387,10 +434,13 @@ try{
  }
  await startJoystick(0,-.55)
  try{await wait(m,'#near','Guide et terminal')}finally{await endJoystick('touchEnd')}
- await m.locator('#screenActivate').click()
- await m.locator('#serviceDialog').waitFor({state:'visible'})
- await m.locator('#serviceClose').click()
- await m.locator('#serviceDialog').waitFor({state:'hidden'})
+ await m.locator('#enter').tap()
+ await m.locator('#screenLive').waitFor({state:'visible'})
+ assert(await m.locator('#worldScreen').evaluate(el=>el.classList.contains('expanded')))
+ assert(await m.locator('#serviceDialog').isHidden())
+ assert(await m.locator('#portal').isHidden())
+ await m.locator('#screenClose').tap()
+ await m.locator('#screenLive').waitFor({state:'hidden'})
 
  await m.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(m,'#renderStatus','Ville 3D locale')
