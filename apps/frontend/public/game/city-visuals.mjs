@@ -122,9 +122,26 @@ void main(){
  float contact=mix(.76,1.,smoothstep(.0,.48,worldPos.y))*mix(1.,.93,1.-horizontal);
  vec3 lit=(ambient+direct*groundShadow(worldPos))*mood*contact;
  if(kind>3.5&&kind<4.5){vec3 reflected=reflect(-viewDir,n);float horizon=smoothstep(-.28,.55,reflected.y);lit+=mix(vec3(.12,.13,.16),sky+.12,horizon)*(.16+.48*pow(1.-ndv,3.));lit+=vec3(.35,.25,.12)*(.16*(1.-daylight));}
- if(kind>7.5&&kind<8.5){float ripple=.5+.5*sin(worldPos.x*17.+worldPos.z*11.);lit+=mix(vec3(.035,.12,.17),sky*.65,ripple)*(.22+.34*pow(1.-ndv,4.));}
+ if(kind>7.5&&kind<8.5){
+  float t=weatherTime;vec2 p=worldPos.xz;
+  float wave=sin(p.x*.72+p.y*.41+t*1.4)*.06+sin(p.x*.21-p.y*1.15-t*.95)*.035;
+  vec3 waterN=normalize(vec3(wave,1.,sin(p.y*.93+p.x*.15+t*.75)*.055));
+  float grazing=pow(1.-clamp(abs(dot(waterN,viewDir)),0.,1.),4.);
+  vec3 reflected=reflect(-viewDir,waterN);
+  float glint=pow(max(0.,dot(reflected,key)),detailLevel>.5?85.:24.)*daylight*(1.-weather.x*.8);
+  lit=mix(lit,mix(base*.65,sky+.08,grazing),.62)+sunTint*glint*.65;
+ }
+ if(kind>9.5&&kind<10.5){
+  float surf=.5+.5*sin(worldPos.z*1.4+worldPos.x*.8+weatherTime*1.2);
+  lit=mix(lit,vec3(.62,.77,.81)*(.40+.60*daylight),smoothstep(.2,.8,surf)*.74);
+ }
  if(kind>5.5&&kind<6.5)lit+=color*(.40+.42*(1.-daylight));
- if(kind>10.5&&kind<11.5)lit+=base*(.20+.13*fill)*vec3(.78,.87,1.);
+ if(kind>10.5&&kind<11.5){
+  float stratum=.5+.5*sin(worldPos.y*1.8+sin(worldPos.x*.25+worldPos.z*.31));
+  float crack=1.-smoothstep(.025,.12,abs(sin(worldPos.x*.73+worldPos.z*.63+worldPos.y*.38+sin(worldPos.y*.29))));
+  lit+=base*(.18+.16*stratum+.12*fill)*vec3(.68,.89,1.);
+  lit=mix(lit,lit*.68,crack*.42*(1.-horizontal));
+ }
  lit+=F0*(.06+.04*daylight);
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
  lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));
