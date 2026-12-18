@@ -38,3 +38,10 @@ test('world geography produces bounded finite geometry',()=>{
  addWorldGeography({quad(a,b,c,d){check([a,b,c,d])},tri(a,b,c){check([a,b,c])},box(...a){check([a.slice(0,6)])},prism(...a){check([a.slice(0,5)])}})
  assert(vertices>100&&vertices<12000)
 })
+
+test('coastal detail retains distinct ocean, surf and ice material geometry',()=>{
+ const faces=new Map(),add=(color)=>{const kind=color?.material?.[0];if(kind)faces.set(kind,(faces.get(kind)||0)+1)}
+ addWorldGeography({quad(a,b,c,d,color){add(color)},tri(a,b,c,color){add(color)},box(){},prism(){}});
+ assert(faces.get(8)>50);assert(faces.get(10)>40);assert(faces.get(11)>100);
+ assert(!landAt(185,20));assert(landAt(185,0));
+})
