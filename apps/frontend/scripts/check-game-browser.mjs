@@ -66,12 +66,60 @@ try{
  await page.locator('#menuClose').click()
  const stage=await page.locator('.stage').boundingBox();assert(stage&&stage.height>450&&stage.width>=1430);assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2));
  console.log('PASS legacy link opens the guided city route and fullscreen viewport')
+ await page.locator('#skyLook').click()
+ await page.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
+ await page.locator('#skyLook').click()
+ await page.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ const skyBox=await page.locator('#world').boundingBox();assert(skyBox)
+ await page.mouse.move(skyBox.x+skyBox.width*.5,skyBox.y+skyBox.height*.75);await page.mouse.down();await page.mouse.move(skyBox.x+skyBox.width*.5,skyBox.y+skyBox.height*.12,{steps:10});await page.mouse.up()
+ await page.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
+ await page.keyboard.press('Home');await page.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ console.log('PASS direct sky button and actual vertical mouse drag')
+ const skyMobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ await skyMobile.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+ const skyMobilePage=await skyMobile.newPage();await skyMobilePage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await wait(skyMobilePage,'#renderStatus','Ville 3D locale')
+ await skyMobilePage.locator('#skyLook').tap()
+ await skyMobilePage.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
+ await skyMobilePage.locator('#skyLook').tap()
+ await skyMobilePage.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ const touchBox=await skyMobilePage.locator('#world').boundingBox();assert(touchBox)
+ const skyTouch=await skyMobile.newCDPSession(skyMobilePage),sx=Math.round(touchBox.x+touchBox.width*.5),sy=Math.round(touchBox.y+touchBox.height*.85),ey=Math.round(touchBox.y+touchBox.height*.10)
+ await skyTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1}]})
+ for(let i=1;i<=8;i++)await skyTouch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx,y:Math.round(sy+(ey-sy)*i/8),id:1}]})
+ await skyTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+ await skyMobilePage.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
+ await skyMobilePage.locator('#skyLook').tap();await skyMobilePage.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ await skyTouch.detach();console.log('PASS mobile sky button and actual vertical touch drag')
+ await skyMobile.close()
+ assert((await page.locator('#weatherStatus').textContent()).length>0)
+
+ await page.locator('#walletHudOpen').click()
+ await wait(page,'#walletHudStatus','Aucune adresse MultiversX')
+ assert.equal(await page.locator('#walletHudBalance').textContent(),'—')
+ assert.equal(await page.locator('#walletHudRefresh').isDisabled(),true)
+ await page.locator('#walletHudClose').click()
+ await page.locator('#menuToggle').click()
+ await page.locator('.world-directory > summary').click()
+ assert.equal(await page.locator('#worldDestinations button').count(),6)
+ await page.locator('#worldDestinations button').filter({hasText:'Port d’Elysia'}).click()
+ await page.locator('#waypoint').filter({hasText:'Port d’Elysia'}).waitFor({state:'attached'})
+ await page.locator('#routeClear').click()
+ await wait(page,'#navigationCue','Exploration libre')
+ await page.goto(origin+'/game/?place=elysia-port',{waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#near','Port d’Elysia')
+ await page.locator('#enter').click()
+ await wait(page,'#frontierTitle','Port d’Elysia')
+ await page.locator('#frontierClose').click()
+ console.log('PASS anonymous wallet overlay and playable island destination')
  // Test fixture starts near a deterministic local citizen, without external services.
  const resident=pedestrians(0).find(p=>!p.moving&&!blocked(p.x,p.z,.65)&&Array.from({length:33},(_,i)=>nearbyCitizen(p,i/4)?.id===p.id).every(Boolean))
  assert(resident,'A resident must remain within dialogue range during initial browser frames')
  const tip=citizenDialogue(districtAt(resident.x,resident.z).id)
  await page.addInitScript(({x,z})=>{if(sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:resident.x,z:resident.z})
- await page.reload({waitUntil:'domcontentloaded'})
+ // Drop the previous island deep link so it cannot override the NPC checkpoint.
+ await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#talk').click({timeout:3000})
  await wait(page,'#talkMessage',tip.role)
@@ -211,7 +259,10 @@ try{
    // allowing for keyboard pulses quantized by software-rendered CI frames.
    const approachTolerance=axis==='z'?.29:.18;
    if(zone?p.zone===zone:Math.abs(p[axis]-goal)<approachTolerance)return p;
-   const error=goal-p[axis],key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown');
+   // Recenter laterally on the stair lane before advancing; real keyboard input only.
+   const lateral=axis==='x'&&zone&&p.zone==='passage:upper'&&Math.abs(p.z-upperLink.vestibules[0].z)>.22;
+   const error=lateral?upperLink.vestibules[0].z-p.z:goal-p[axis],activeAxis=lateral?'z':axis;
+   const key=activeAxis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown');
    await page.keyboard.down(key)
    try{await page.waitForTimeout(Math.min(180,Math.max(35,Math.abs(error)*100)))}finally{await page.keyboard.up(key)}
    await page.waitForTimeout(200)
@@ -394,6 +445,7 @@ try{
 
  await m.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(m,'#renderStatus','Ville 3D locale')
+
  await m.locator('.play-more > summary').tap()
  await m.locator('#reset').tap()
  await m.locator('#vehicle').tap()

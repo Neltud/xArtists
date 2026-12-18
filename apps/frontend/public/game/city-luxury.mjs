@@ -108,7 +108,7 @@ export function addLuxuryLandscape(m,districts,bounds){
    for(const dz of [-3.6,3.6]){
     m.prism(x+s*5.8,.03,z+dz,.66,.39,stone,10);
     m.prism(x+s*5.8,.42,z+dz,.15,2.1,[.27,.20,.14],8);
-    m.prism(x+s*5.8,1.8,z+dz,1.25,2.25,[.19,.34,.23],12,.22);
+    // Canopy rendered dynamically by appendWindCanopies; trunk stays static.
     m.box(x+s*7.2,-.03,z+dz,.11,2.6,.11,bronze);
     m.box(x+s*7.2,2.57,z+dz,.31,.16,.31,light);
    }

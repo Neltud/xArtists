@@ -261,3 +261,8 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 .moon-crest{margin:16px 0;display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:12px}
 .moon-crest figcaption{font-size:12px;line-height:1.55}
 #moonInfoClose{min-height:44px;background:#d6bdff;color:#241834;border-color:#d6bdff}
+
+/* World navigation and compact account overlay. */
+#worldDestinations{list-style:none;padding:0;display:grid;gap:4px}#worldDestinations button{text-align:left;width:100%;font-size:13px;padding:8px;min-height:44px}.world-directory summary{cursor:pointer;font-weight:650}.wallet-hud-heading,.wallet-hud-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.wallet-hud-data{display:grid;grid-template-columns:1fr;gap:5px;margin:12px 0}.wallet-hud-data dt{font-size:12px;color:#c7bdd6}.wallet-hud-data dd{margin:0 0 8px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}#walletHudBalance{font-size:22px;font-weight:700;color:#e1ff9d}#walletHudDialog{max-height:85dvh;overflow:auto}#walletHudOpen{font-size:12px;padding:6px 9px;min-width:44px}#routeClear{min-height:32px;min-width:34px;padding:2px 6px;font-size:16px}.navigation-hud{min-width:0}#navigationCue{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* Always reachable sky control outside the 3D viewport. */
+#skyLook{min-height:44px;min-width:76px;padding:4px 10px;font-size:12px;line-height:1.2;flex:none;margin-left:auto;border-radius:8px}#skyLook[aria-pressed="true"]{background:#d8baff;color:#211531}#city-play .navigation-hud{flex-wrap:nowrap}#navigationCue{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

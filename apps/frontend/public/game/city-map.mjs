@@ -1,3 +1,4 @@
+import {worldBounds,coastBlocked,regionAt} from './city-world.mjs';
 // Culture City — extensible map (districts, parcels, roads, community buildings)
 // One building per module in src/experience/modules.ts. Coverage checked in CI.
 // P0: rect-based districts, roads, parcels, spatial collision, community buildings.
@@ -67,7 +68,7 @@ export const modules = buildingCatalog.filter(b=>!b.community);
 export const communityModules = buildingCatalog.filter(b=>b.community);
 
 // New promenades extend only beyond the original plots; all module coordinates stay fixed.
-export const bounds = { minX: -142, maxX: 142, minZ: -72, maxZ: 98 };
+export const bounds = worldBounds;
 const gardenServices=['market','studio','academy','editions','museum','collective-gallery'];
 const gardenNames=['Galerie marchande','Atelier des créateurs','Pavillon des savoirs','Librairie des éditions','Maison des collections','Galerie communautaire'];
 export const gardenSites=Object.freeze(districts.map((d,i)=>{
@@ -188,7 +189,7 @@ function candidateBuildings(x, z, r = 0) {
 export function blocked(x, z, r = 0.65) {
   if (![x, z, r].every(Number.isFinite) || r < 0) return true;
   if (x < bounds.minX + r || x > bounds.maxX - r || z < bounds.minZ + r || z > bounds.maxZ - r) return true;
-  if (gardenBlocked(x,z,r)) return true;
+  if (coastBlocked(x,z,r)||gardenBlocked(x,z,r)) return true;
   for (const b of candidateBuildings(x, z, r)) {
     if (Math.abs(x - b.x) < b.w / 2 + r && Math.abs(z - b.z) < b.depth / 2 + r) return true;
   }
@@ -197,8 +198,14 @@ export function blocked(x, z, r = 0.65) {
 
 export function move(p, dx, dz, r = 0.65) {
   let x = p.x, z = p.z;
-  if (!blocked(x + dx, z, r)) x += dx;
-  if (!blocked(x, z + dz, r)) z += dz;
+  if (![x,z,dx,dz,r].every(Number.isFinite)||r<0) return {x,z};
+  // Substeps prevent crossing thin obstacles during large frame displacements.
+  const length=Math.hypot(dx,dz),count=Math.max(1,Math.ceil(length/.25));
+  if(count>4096)return {x,z};
+  for(let i=0;i<count;i++){
+    if (!blocked(x + dx/count, z, r)) x += dx/count;
+    if (!blocked(x, z + dz/count, r)) z += dz/count;
+  }
   return { x, z };
 }
 
@@ -210,6 +217,7 @@ export function nearest(p, max = 4) {
 }
 
 export function districtAt(x, z = 0) {
+  const region=regionAt(x,z);if(region)return {id:'frontier',name:region,x,color:[.48,.68,.78]};
   const community = districts.find(d => d.id === "community");
   if (community && pointInRect(x, z, community.rect)) return community;
   for (const d of districts) {

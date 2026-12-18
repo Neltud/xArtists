@@ -48,3 +48,9 @@ test('all 48 room entries support finite follow poses and walls stop orbit rays'
   }
  }
 })
+
+import {aimElevation,cameraElevation,dragElevation} from '../public/game/city-camera.mjs';
+test('absolute sky elevation works even when camera is close to an obstacle',()=>{
+ for(const eye of [[0,4,7],[0,2.7,.08]]){const center=[0,1.35,0],up=aimElevation(center,eye,1.48);assert(Math.abs(cameraElevation(up,eye)-1.48)<1e-8);assert(up.every(Number.isFinite));assert.deepEqual(aimElevation(center,eye,null),center)}
+ assert(dragElevation(-.3,-160,320)>1.2);assert(dragElevation(.3,160,320)<-1.2);assert.equal(dragElevation(1.48,-500,320),1.48);
+});
