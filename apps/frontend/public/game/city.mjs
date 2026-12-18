@@ -339,6 +339,7 @@ function organicCommunityPlaza(m){
 function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28,.27,.36],white=[.92,.88,.99];
  // Continent mesh and walkability share the same coastline definition.
  addWorldGeography(m);
+ naturalLandscape(m,bounds);
  addLuxuryLandscape(m,districts,bounds);
  addSilverMoon(m);
  // Existing city ground stays at its original physical coordinates.
