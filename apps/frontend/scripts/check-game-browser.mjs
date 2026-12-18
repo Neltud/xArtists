@@ -100,7 +100,8 @@ try{
  assert(resident,'A resident must remain within dialogue range during initial browser frames')
  const tip=citizenDialogue(districtAt(resident.x,resident.z).id)
  await page.addInitScript(({x,z})=>{if(sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:resident.x,z:resident.z})
- await page.reload({waitUntil:'domcontentloaded'})
+ // Drop the previous island deep link so it cannot override the NPC checkpoint.
+ await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#talk').click({timeout:3000})
  await wait(page,'#talkMessage',tip.role)
