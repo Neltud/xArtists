@@ -342,7 +342,7 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
  addLuxuryLandscape(m,districts,bounds);
  addSilverMoon(m);
  // Existing city ground stays at its original physical coordinates.
- m.box(0,-.31,13,cityBounds.maxX-cityBounds.minX,.255,cityBounds.maxZ-cityBounds.minZ,dark);
+ m.box(0,-.31,13,cityBounds.maxX-cityBounds.minX,.267,cityBounds.maxZ-cityBounds.minZ,dark);
  organicCommunityPlaza(m);
  for(const p of freeParcels()){
   const [x0,z0,x1,z1]=p.rect,x=(x0+x1)/2,z=(z0+z1)/2,w=x1-x0,d=z1-z0;
