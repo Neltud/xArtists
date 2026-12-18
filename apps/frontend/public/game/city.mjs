@@ -25,6 +25,7 @@ import {attachJoystick} from './city-joystick.mjs';
 import {marketSymbol} from './city-market.mjs';
 import {createMarketScreens,facadeScreen,interiorScreen} from './city-market-screen.mjs';
 import {weatherAt,cameraLook,airTrafficAt,appendAirTraffic,appendRain,contactMaterial,impactAt,appendImpactEffects,trafficContact} from './city-atmosphere.mjs';
+import {createStreetProps,pushStreetProps,stepStreetProps,appendStreetProps} from './city-props.mjs';
 let selectedOutfit='future';
 const $=id=>document.getElementById(id);
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
@@ -32,6 +33,11 @@ const checkpointKey='culture-city-checkpoint-v1';let checkpointRaw=null;try{chec
 const keys=new Set(),brakePointers=new Set(),cameraPointers=new Map();
 let wideView=false,zoom=1,cameraZoom=1,lookPitch=0;
 let weatherSeed=Math.floor(Math.random()*4294967296),weatherState=null,impactEvents=[],lastImpact=-10;
+let streetProps=createStreetProps(),lastPropImpact=-10;
+function pushProps(from,to,radius,mass){
+ const hits=pushStreetProps(streetProps,from,to,radius,mass,STEP);
+ if(hits.length&&elapsed-lastPropImpact>.16){for(const hit of hits.slice(0,3))impactEvents.push({...hit,at:elapsed});impactEvents=impactEvents.slice(-8);lastPropImpact=elapsed;}
+}
 const ids=buildings.map(b=>b.id),storageKey='culture-city-progress-v1';let raw=null;
 try{raw=localStorage.getItem(storageKey)}catch{}
 const progress=readProgress(raw,ids);
@@ -471,6 +477,7 @@ function actorMesh(){const m=mesh();if(inside?.stair){person(m,player.x,player.z
  for(const p of pedestrians(elapsed)){const distance=Math.hypot(p.x-player.x,p.z-player.z);if(distance<65||overview)person(m,p.x,p.z,p.color,p.moving,p.phase,p.facing,distance<12&&!overview&&qualityMode!=='performance'&&renderScale>=.75,p.speed,p.skin,p.style)}
 if(!driving)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit);
  for(const b of buildings)if(wallArt[b.id]&&(overview||Math.hypot(b.x-player.x,b.z-player.z)<65))paintMesh(m,b,wallArt[b.id]);
+ appendStreetProps(m,streetProps,player,overview);
  vehicleMesh(m,car,[.49,.23,.82]);
  for(const t of trafficAt(elapsed))if(overview||Math.hypot(t.x-player.x,t.z-player.z)<65)vehicleMesh(m,t,t.color);
  if(target)m.prism(target.door.x,.25,target.door.z,.55,2.8,[.86,1,.48],5,.05); addFountainEffects(m,luxuryLandmarks,player,elapsed,reducedFX,qualityMode==='performance'||renderScale<.75); 
@@ -646,17 +653,19 @@ function frame(now){
   const keyboardMoving=keyboardX!==0||keyboardZ!==0;
   const x=keyboardMoving?keyboardX:joystick.x,z=keyboardMoving?keyboardZ:joystick.z;
   for(let i=0;i<clock.steps;i++){
+   if(!inside)stepStreetProps(streetProps,STEP,weatherState.wet);
    if(driving&&!inside){
     const before={...car},traffic=trafficAt(elapsed);let contact=false;
     const next=drive(car,-z,x,shifting||keys.has(' '),STEP,{wet:weatherState.wet,contact:(a,b,r)=>(contact=trafficContact(a,b,r,traffic))});
     const event=impactAt(before,next,Math.abs(before.speed)*STEP,contact?'metal':contactMaterial(next,buildings),elapsed);
     if(event&&Math.abs(before.speed)>2&&elapsed-lastImpact>.24){impactEvents.push(event);lastImpact=elapsed;if(impactEvents.length>8)impactEvents.shift()}
+    pushProps(before,next,CAR_RADIUS,1100);
     Object.assign(car,next);Object.assign(player,{x:car.x,z:car.z});heading=car.heading;walkX=walkZ=0
    }
    else{const l=Math.max(1,Math.hypot(x,z)),speed=inside?.stair?3.2:shifting?11:6.5,angle=inside&&wideView?Math.max(-.75,Math.min(.75,yaw)):yaw;
     const tx=(x*Math.cos(angle)+z*Math.sin(angle))/l*speed,tz=(-x*Math.sin(angle)+z*Math.cos(angle))/l*speed;
     walkX=approachVelocity(walkX,tx,x||z?16:25,STEP);walkZ=approachVelocity(walkZ,tz,x||z?16:25,STEP);
-    if(Math.hypot(walkX,walkZ)>.04){heading=approachAngle(heading,Math.atan2(walkX,-walkZ),16,STEP);if(inside?.stair)advanceStair(walkX*STEP,walkZ*STEP);else if(inside?.museum&&gl&&program)advanceMuseumRoom(walkX*STEP,walkZ*STEP);else Object.assign(player,inside?insideMove(inside.room,player,walkX*STEP,walkZ*STEP):move(player,walkX*STEP,walkZ*STEP,.65))}
+    if(Math.hypot(walkX,walkZ)>.04){heading=approachAngle(heading,Math.atan2(walkX,-walkZ),16,STEP);if(inside?.stair)advanceStair(walkX*STEP,walkZ*STEP);else if(inside?.museum&&gl&&program)advanceMuseumRoom(walkX*STEP,walkZ*STEP);else if(inside)Object.assign(player,insideMove(inside.room,player,walkX*STEP,walkZ*STEP));else{const next=move(player,walkX*STEP,walkZ*STEP,.65);pushProps(player,next,.65,75);Object.assign(player,next)}}
    }
   }
   refreshRoute();if(elapsed-lastSave>3){lastSave=elapsed;saveCheckpoint()}
@@ -784,7 +793,7 @@ function openTreasure(){const spot=nearbyTreasure(inside?.room,player);if(!spot)
  dialog.showModal();return true;
 }
 $('treasureClose').onclick=()=>$('treasureDialog').close();$('treasureDialog').addEventListener('close',()=>{clear();last=0;updateHud();$('enter').focus()});updateTreasureCount();
-$('enter').onclick=enter;$('vehicle').onclick=vehicle;$('rotateLeft').onclick=()=>yaw-=.35;$('rotateRight').onclick=()=>yaw+=.35;$('overview').onclick=()=>{overview=!overview;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls()};$('reset').onclick=()=>{if(inside)leaveInterior();Object.assign(player,{x:0,z:0});Object.assign(car,{x:5,z:0,heading:Math.PI/2,speed:0});driving=false;target=null;route=[];routeId=null;yaw=.65;lookPitch=0;overview=false;wideView=false;zoom=cameraZoom=1;$('overview').setAttribute('aria-pressed','false');updateCameraControls();clear();saveCheckpoint()};
+$('enter').onclick=enter;$('vehicle').onclick=vehicle;$('rotateLeft').onclick=()=>yaw-=.35;$('rotateRight').onclick=()=>yaw+=.35;$('overview').onclick=()=>{overview=!overview;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls()};$('reset').onclick=()=>{if(inside)leaveInterior();Object.assign(player,{x:0,z:0});Object.assign(car,{x:5,z:0,heading:Math.PI/2,speed:0});driving=false;target=null;route=[];routeId=null;yaw=.65;lookPitch=0;streetProps=createStreetProps();impactEvents=[];overview=false;wideView=false;zoom=cameraZoom=1;$('overview').setAttribute('aria-pressed','false');updateCameraControls();clear();saveCheckpoint()};
 $('visitInterior').onclick=()=>{if(opened&&!inside)enterInterior(opened)};$('leaveBuilding').onclick=leaveInterior;
 $('tagSave').onclick=()=>{if(inside||driving||!opened)return;if(!setWallArt(wallArt,buildings,opened.id,player,$('tagText').value,$('tagColor').value)){$('tagFeedback').textContent='Saisis un tag de 1 à 12 lettres ou chiffres.';return}$('tagText').value=wallArt[opened.id].text;$('tagFeedback').textContent=saveArt()?'Fresque enregistrée sur ce mur, sur cet appareil.':'Fresque temporaire : stockage indisponible.'};
 $('tagErase').onclick=()=>{if(inside||driving||!opened||!eraseWallArt(wallArt,buildings,opened.id,player))return;$('tagText').value='';$('tagFeedback').textContent=saveArt()?'Mur effacé.':'Mur effacé pour cette session.'};
