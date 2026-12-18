@@ -252,9 +252,14 @@ try{
   return {x:Number(worldX),z:Number(worldZ),y:Number(worldY),zone};
  })
  const walkMuseum=async(goal,axis,zone)=>{
-  const deadline=Date.now()+30000;let p;
+  // Software-rendered frames are intentionally simulation-time bounded.
+  // Allow slow forward progress, but fail a genuine obstruction promptly.
+  const deadline=Date.now()+90000;let p,closest=Infinity,lastProgress=Date.now();
   while(Date.now()<deadline){
    p=await readMuseum();if(!p){await page.waitForTimeout(100);continue}
+   const remaining=Math.abs(goal-p[axis]);
+   if(remaining<closest-.12){closest=remaining;lastProgress=Date.now()}
+   if(Date.now()-lastProgress>15000&&remaining>0.65)assert.fail('Museum route stalled at '+JSON.stringify(p));
    // The lane accepts .58 m either side. Stay inside half of it while
    // allowing for keyboard pulses quantized by software-rendered CI frames.
    const approachTolerance=axis==='z'?.29:.18;
