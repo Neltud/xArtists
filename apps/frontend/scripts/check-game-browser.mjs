@@ -85,7 +85,7 @@ try{
  await page.locator('.world-directory > summary').click()
  assert.equal(await page.locator('#worldDestinations button').count(),6)
  await page.locator('#worldDestinations button').filter({hasText:'Port d’Elysia'}).click()
- await wait(page,'#waypoint','Port d’Elysia')
+ await page.locator('#waypoint').filter({hasText:'Port d’Elysia'}).waitFor({state:'attached'})
  await page.locator('#routeClear').click()
  await wait(page,'#navigationCue','Exploration libre')
  await page.goto(origin+'/game/?place=elysia-port',{waitUntil:'domcontentloaded'})
