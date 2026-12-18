@@ -84,6 +84,26 @@ try{
  await page.locator('.play-more > summary').click()
  await page.locator('#reset').click()
  console.log('PASS proximity NPC dialogue and explicit local route suggestion')
+ // Casino is a local, free arcade embedded in the event pavilion, not a financial service.
+ await page.goto(origin+'/game/?place=venues&room=wing',{waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#world').click({position:{x:12,y:12}})
+ await page.keyboard.down('ArrowUp')
+ try{await wait(page,'#near','Jouer gratuitement')}finally{await page.keyboard.up('ArrowUp')}
+ await page.locator('#screenActivate').click()
+ const casino=page.frameLocator('#screenLive')
+ await casino.locator('#spin').waitFor({state:'visible'})
+ assert.equal(await casino.locator('#theme option').count(),3)
+ for(const id of ['lune','renaissance','dimension']){
+  await casino.locator('#theme').selectOption(id)
+  await casino.locator('#spin').click()
+  assert.equal(await casino.locator('.reel').count(),3)
+  await wait(casino,'#result','Combinaison')
+ }
+ assert(await page.locator('#portal').isHidden())
+ await page.locator('#screenClose').click()
+ assert.equal(await page.locator('#screenLive').getAttribute('src'),null)
+ console.log('PASS three free casino machines inside the venue spatial screen')
  const pilots=['studio','nft-factory','market','dao','wallet']
  for(const id of pilots){
   await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})

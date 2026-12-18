@@ -47,7 +47,7 @@ export const roomNames=Object.freeze({
   "Bibliothèque des éditions"
  ],
  "venues": [
-  "Foyer des spectacles",
+  "Casino · Salon des symboles",
   "Salon de programmation"
  ],
  "studio": [
