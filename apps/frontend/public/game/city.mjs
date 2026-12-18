@@ -500,6 +500,7 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
   ({center,eye}=followCamera({player,yaw,zoom:cameraZoom,room,driving,aspect:w/h,isBlocked:room?(x,z)=>roomCameraBlocked(room,x,z):(x,z)=>blocked(x,z,.18)}));
  }
  if(!inside&&!overview&&!inspection&&lookPitch)center=cameraLook(center,eye,lookPitch);
+ canvas.dataset.cameraElevation=String(Math.round(Math.atan2(center[1]-eye[1],Math.hypot(center[0]-eye[0],center[2]-eye[2]))*180/Math.PI));
  gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniform3fv(locations.uniforms.mood,inside?districtLight(inside.b.group):[1,1,1]);gl.uniform1f(locations.uniforms.interior,inside?1:0);const v=camera(eye,center),p=perspective(w/h,fov);gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,p);if(inspection&&inspectionBuffer){drawMesh(inspectionBuffer);updateMarketReadout([])}else{if(inside?.museum&&!inside.stair){const frame=inside.museum.rooms[inside.room.zone],transform=a=>{const q=toMuseum(frame,{x:a[0],y:a[1],z:a[2]});return [q.x,q.y,q.z]},we=transform(eye);gl.uniform3fv(locations.uniforms.eyePos,we);gl.uniformMatrix4fv(locations.uniforms.v,false,camera(we,transform(center)));drawMesh(interiorBuffer);drawMuseumDoors();gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniformMatrix4fv(locations.uniforms.v,false,v)}else {drawMesh(inside&&interiorBuffer?interiorBuffer:world);if(inside?.stair)drawMuseumDoors()}update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);if(inside?.stair)updateMarketReadout([]);else drawMarketScreens(v,p,eye)}lc.clearRect(0,0,w,h);updateWorldScreen(v,p);if(inside&&!inside.stair&&!screenActive&&!inspection)drawRoomMarkers(v,p,w,h);
  if(!overview&&!inside){const sorted=buildings.filter(b=>Math.hypot(b.x-player.x,b.z-player.z)<38).sort((a,b)=>Math.hypot(b.x-player.x,b.z-player.z)-Math.hypot(a.x-player.x,a.z-player.z));for(const b of sorted){const q=vec(p,vec(v,[b.x,b.height+2,b.z,1]));if(q[3]<=0)continue;const x=(q[0]/q[3]*.5+.5)*w,y=(.5-q[1]/q[3]*.5)*h;if(x<20||x>w-20||y<20||y>h-20)continue;const labelScale=w/Math.max(1,canvas.clientWidth);lc.font='600 '+Math.max(12,13*labelScale)+'px system-ui';const text=b.name,tw=lc.measureText(text).width;lc.fillStyle='rgba(12,9,23,.88)';lc.fillRect(x-tw/2-6*labelScale,y-13*labelScale,tw+12*labelScale,21*labelScale);lc.fillStyle=b===target?'#e1ff9d':'#fff';lc.textAlign='center';lc.fillText(text,x,y+2)}}
 }
@@ -646,8 +647,9 @@ function frame(now){
   const x=keyboardMoving?keyboardX:joystick.x,z=keyboardMoving?keyboardZ:joystick.z;
   for(let i=0;i<clock.steps;i++){
    if(driving&&!inside){
-    const before={...car},traffic=trafficAt(elapsed),next=drive(car,-z,x,shifting||keys.has(' '),STEP,{wet:weatherState.wet,contact:(a,b,r)=>trafficContact(a,b,r,traffic)});
-    const contact=trafficContact(before,next,CAR_RADIUS+1.0,traffic),event=impactAt(before,next,Math.abs(before.speed)*STEP,contact?'metal':contactMaterial(next,buildings),elapsed);
+    const before={...car},traffic=trafficAt(elapsed);let contact=false;
+    const next=drive(car,-z,x,shifting||keys.has(' '),STEP,{wet:weatherState.wet,contact:(a,b,r)=>(contact=trafficContact(a,b,r,traffic))});
+    const event=impactAt(before,next,Math.abs(before.speed)*STEP,contact?'metal':contactMaterial(next,buildings),elapsed);
     if(event&&Math.abs(before.speed)>2&&elapsed-lastImpact>.24){impactEvents.push(event);lastImpact=elapsed;if(impactEvents.length>8)impactEvents.shift()}
     Object.assign(car,next);Object.assign(player,{x:car.x,z:car.z});heading=car.heading;walkX=walkZ=0
    }
