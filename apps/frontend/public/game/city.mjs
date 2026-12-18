@@ -441,6 +441,8 @@ function vehicleMesh(m,v,body){
  m.box(0,.65,-1.16,1.96,.14,1.02,body);m.box(0,.68,1.32,1.95,.10,.65,body);
  m.box(0,.35,-1.79,1.42,.09,.04,rubber);m.box(0,.34,1.81,1.75,.10,.045,[.98,.25,.36]);
  for(const x of [-.76,.76])m.box(x,.57,-1.8,.47,.12,.04,[.91,.96,1]);
+ // Deform the body and lights, never the wheel geometry.
+ for(let i=start;i<m.p.length;i+=3){const q=deformCarPoint(m.p[i],m.p[i+1],m.p[i+2],v.frontDamage||0,v.rearDamage||0);m.p[i]=q[0];m.p[i+1]=q[1];m.p[i+2]=q[2]}
  for(const side of [-1,1]){
   m.box(side*.99,.69,-.27,.28,.12,.24,body);m.box(side*.94,.73,.62,.025,.06,.24,trim);
   for(const z of [-1.12,1.12]){
@@ -449,7 +451,7 @@ function vehicleMesh(m,v,body){
   }
  }
  const co=Math.cos(v.heading),si=Math.sin(v.heading);
- for(let i=start;i<m.p.length;i+=3){const [x,y,z]=deformCarPoint(m.p[i],m.p[i+1],m.p[i+2],v.frontDamage||0,v.rearDamage||0);m.p[i]=v.x+x*co-z*si;m.p[i+1]=y;m.p[i+2]=v.z+x*si+z*co}
+ for(let i=start;i<m.p.length;i+=3){const x=m.p[i],z=m.p[i+2];m.p[i]=v.x+x*co-z*si;m.p[i+2]=v.z+x*si+z*co}
 }
 function actorMesh(){const m=mesh();if(inside?.stair){person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/3.2),undefined,selectedOutfit);return m}if(inside){if(!inspection)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit);person(m,-3.35,.85,[.55,.86,.92],false,1.2,.35,qualityMode!=='performance',0,[.48,.29,.20],'curator');
  const pulse=.78+.22*Math.sin(elapsed*2.2),light=mul(inside.b.color,pulse);
