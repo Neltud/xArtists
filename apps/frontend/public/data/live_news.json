@@ -1,21 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-17T21:48:37.845Z",
+  "updatedAt": "2026-12-18T04:02:24.411Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1797566544099",
+      "timestamp": "04:02",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.30 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1797558314000",
+      "timestamp": "01:45",
+      "source": "CoinTelegraph",
+      "title": "Coinbase joins OKX in offering retail perpetual futures in Australia",
+      "link": "https://cointelegraph.com/news/coinbase-joins-okx-in-offering-retail-perpetual-futures-in-australia?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797553082000",
+      "timestamp": "00:18",
+      "source": "CoinTelegraph",
+      "title": "Block agrees to $964M penalty over Cash App anti-money laundering failures",
+      "link": "https://cointelegraph.com/news/block-agrees-to-964m-penalty-over-cash-app-anti-money-laundering-failures?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797544948000",
+      "timestamp": "22:02",
+      "source": "CoinTelegraph",
+      "title": "North Korean hackers’ record $8B haul, AI IPOs could hit crypto: Asia Express",
+      "link": "https://cointelegraph.com/magazine/north-korean-hackers-record-8b-haul-ai-ipos-could-hit-crypto-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797544761000",
+      "timestamp": "21:59",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797543848000",
+      "timestamp": "21:44",
+      "source": "CoinTelegraph",
+      "title": "Base forms quantum security group with Coinbase, Ledger and Uniswap",
+      "link": "https://cointelegraph.com/news/base-forms-quantum-security-group-with-coinbase-ledger-and-uniswap?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1797540943000",
+      "timestamp": "20:55",
+      "source": "CoinTelegraph",
+      "title": "Japan’s megabanks near stablecoin trading approval: Report",
+      "link": "https://cointelegraph.com/news/japans-megabanks-stablecoin-trading-approval-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1797544022000",
+      "timestamp": "21:47",
+      "source": "CoinDesk",
+      "title": "Cash App builder Block to pay $1 billion to settle Bank Secrecy Act violations",
+      "link": "https://www.coindesk.com/policy/2026/12/17/cash-app-builder-block-to-pay-usd1-billion-to-settle-bank-secrecy-act-violations"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797540273000",
+      "timestamp": "20:44",
+      "source": "CoinDesk",
+      "title": "UBS joins stablecoin reserve race with new fund, plans tokenized shares for 2027",
+      "link": "https://www.coindesk.com/business/2026/12/17/ubs-joins-stablecoin-reserve-race-with-new-fund-plans-tokenized-shares-for-2027"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797530400000",
+      "timestamp": "18:00",
+      "source": "CoinDesk",
+      "title": "Coinbase’s Base enlists Aave, Uniswap and 31 others to prepare for quantum threats",
+      "link": "https://www.coindesk.com/tech/2026/12/17/coinbase-s-base-enlists-aave-uniswap-and-31-others-to-prepare-for-quantum-threats"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797523898000",
+      "timestamp": "16:11",
+      "source": "CoinDesk",
+      "title": "Crypto for Advisors: Payments, trust and AI: the year in digital assets",
+      "link": "https://www.coindesk.com/coindesk-indices/2026/12/17/crypto-for-advisors-payments-trust-and-ai-the-year-in-digital-assets"
+    },
     {
       "id": "egld-1797544117562",
       "timestamp": "21:48",
       "source": "EGLD",
       "title": "Cotation publique · $2.38 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1797540943000",
-      "timestamp": "20:55",
-      "source": "CoinTelegraph",
-      "title": "Japan’s megabanks near stablecoin trading approval: Report",
-      "link": "https://cointelegraph.com/news/japans-megabanks-stablecoin-trading-approval-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-1-1797537906000",
@@ -53,46 +123,11 @@
       "link": "https://cointelegraph.com/news/crypto-theft-hits-record-10b-2026-ai-security-threats-chainalysis?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinDesk-0-1797544022000",
-      "timestamp": "21:47",
-      "source": "CoinDesk",
-      "title": "Cash App builder Block to pay $1 billion to settle Bank Secrecy Act violations",
-      "link": "https://www.coindesk.com/policy/2026/12/17/cash-app-builder-block-to-pay-usd1-billion-to-settle-bank-secrecy-act-violations"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797540273000",
-      "timestamp": "20:44",
-      "source": "CoinDesk",
-      "title": "UBS joins stablecoin reserve race with new fund, plans tokenized shares for 2027",
-      "link": "https://www.coindesk.com/business/2026/12/17/ubs-joins-stablecoin-reserve-race-with-new-fund-plans-tokenized-shares-for-2027"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797530400000",
-      "timestamp": "18:00",
-      "source": "CoinDesk",
-      "title": "Coinbase’s Base enlists Aave, Uniswap and 31 others to prepare for quantum threats",
-      "link": "https://www.coindesk.com/tech/2026/12/17/coinbase-s-base-enlists-aave-uniswap-and-31-others-to-prepare-for-quantum-threats"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797523898000",
-      "timestamp": "16:11",
-      "source": "CoinDesk",
-      "title": "Crypto for Advisors: Payments, trust and AI: the year in digital assets",
-      "link": "https://www.coindesk.com/coindesk-indices/2026/12/17/crypto-for-advisors-payments-trust-and-ai-the-year-in-digital-assets"
-    },
-    {
       "id": "egld-1797529234318",
       "timestamp": "17:40",
       "source": "EGLD",
       "title": "Cotation publique · $2.26 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1797513638000",
-      "timestamp": "13:20",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-3-1797513197000",
@@ -163,41 +198,6 @@
       "source": "CoinTelegraph",
       "title": "SEC staff says certain DeFi lending activities don’t require registration",
       "link": "https://cointelegraph.com/news/sec-staff-says-certain-defi-lending-activities-dont-require-registration?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1797465263000",
-      "timestamp": "23:54",
-      "source": "CoinTelegraph",
-      "title": "Robinhood joins crypto firms seeking US national bank charters",
-      "link": "https://cointelegraph.com/news/robinhood-joins-crypto-firms-seeking-us-national-bank-charters?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797457486000",
-      "timestamp": "21:44",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin mining could make a comeback as AI economics shift: Schwab strategist",
-      "link": "https://cointelegraph.com/interview/bitcoin-mining-comeback-ai-economics-shift-schwab-strategist?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797484796000",
-      "timestamp": "05:19",
-      "source": "CoinDesk",
-      "title": "Major privacy coin debuts quantum defenses on its mainnet",
-      "link": "https://www.coindesk.com/tech/2026/12/17/major-privacy-coin-debuts-quantum-defenses-on-its-mainnet-with-a-catch"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797455638000",
-      "timestamp": "21:13",
-      "source": "CoinDesk",
-      "title": "Next U.S. House Speaker pushing AI bill of rights that starts with power to switch it off",
-      "link": "https://www.coindesk.com/policy/2026/12/16/next-u-s-house-speaker-pushing-ai-bill-of-rights-that-starts-with-power-to-switch-it-off"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797447008000",
-      "timestamp": "18:50",
-      "source": "CoinDesk",
-      "title": "U.S. Senator Sherrod Brown wins leadership of Senate panel overseeing CFTC",
-      "link": "https://www.coindesk.com/policy/2026/12/15/u-s-senator-sherrod-brown-wins-leadership-of-senate-panel-overseeing-cftc"
     }
   ]
 }
