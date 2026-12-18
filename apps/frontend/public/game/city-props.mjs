@@ -69,3 +69,17 @@ export function appendStreetProps(m,props,player,overview=false){
   }
  }
 }
+
+// Prevent walking/driving through props; allow moving out of an existing overlap.
+export function streetPropContact(props,from,to,radius){
+ const dx=to.x-from.x,dz=to.z-from.z,sq=dx*dx+dz*dz
+ if(![from.x,from.z,to.x,to.z,radius].every(Number.isFinite)||radius<0||sq<1e-10)return null
+ for(const p of props){
+  const r=radius+propProfiles[p.kind].r,ax=p.x-from.x,az=p.z-from.z
+  const start=ax*ax+az*az,end=(p.x-to.x)**2+(p.z-to.z)**2
+  if(start<r*r&&end>start)continue
+  const t=clamp((ax*dx+az*dz)/sq,0,1)
+  if((ax-t*dx)**2+(az-t*dz)**2<r*r)return p
+ }
+ return null
+}
