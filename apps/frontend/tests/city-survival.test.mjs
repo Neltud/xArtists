@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {newSurvival,damage,vehicleDamage,respawn,recoverLives,stepSurvival} from '../public/game/city-survival.mjs';
+test('jump rises then lands',()=>{let s=stepSurvival(newSurvival(),.05,{jump:true});assert(s.y>0);for(let i=0;i<40;i++)s=stepSurvival(s,.05);assert.equal(s.y,0)});
+test('fatal collision consumes one life only',()=>{let s=damage(newSurvival(),vehicleDamage(20));assert(s.dead);assert.equal(s.lives,4);assert.equal(damage(s,100).lives,4);assert.equal(respawn(s).health,100)});
+test('free recovery and swimming breath',()=>{let s=newSurvival();for(let i=0;i<5;i++)s=damage(respawn(s),100);assert.equal(respawn(s).lives,0);assert.equal(respawn(recoverLives(s,1800)).dead,false);s=newSurvival();for(let i=0;i<250;i++)s=stepSurvival(s,.1,{water:true,submerged:true});assert(s.health<100);assert.equal(s.breath,0)});
