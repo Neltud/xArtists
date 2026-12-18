@@ -8,12 +8,12 @@ export const continents=Object.freeze([
 ]);
 export const crossing=Object.freeze({minX:150,maxX:220,minZ:-5.5,maxZ:5.5});
 export const destinations=Object.freeze([
- {id:'aurora-west',name:'Côte des artistes',region:'Aurora',door:{x:-205,z:10},description:'Promenade littorale'},
- {id:'aurora-north',name:'Observatoire des glaces',region:'Aurora',door:{x:-15,z:-138},description:'Approche du mur nord'},
- {id:'aurora-south',name:'Baie de Sfumato',region:'Aurora',door:{x:-90,z:120},description:'Baie et esplanade'},
- {id:'elysia-port',name:'Port d’Elysia',region:'Elysia',door:{x:222,z:0},description:'Arrivée par le pont'},
- {id:'elysia-cape',name:'Cap des Lumières',region:'Elysia',door:{x:258,z:-76},description:'Promenade du cap'},
- {id:'elysia-south',name:'Plage des Aurores',region:'Elysia',door:{x:254,z:70},description:'Littoral oriental'}
+ {id:'aurora-west',name:'Côte des artistes',region:'Aurora',door:{x:-205,z:10},description:'Promenade littorale',service:'tours'},
+ {id:'aurora-north',name:'Observatoire des glaces',region:'Aurora',door:{x:-15,z:-138},description:'Approche du mur nord',service:'academy'},
+ {id:'aurora-south',name:'Baie de Sfumato',region:'Aurora',door:{x:-90,z:120},description:'Baie et esplanade',service:'museum'},
+ {id:'elysia-port',name:'Port d’Elysia',region:'Elysia',door:{x:222,z:0},description:'Arrivée par le pont',service:'guide'},
+ {id:'elysia-cape',name:'Cap des Lumières',region:'Elysia',door:{x:258,z:-76},description:'Promenade du cap',service:'gallery-builder'},
+ {id:'elysia-south',name:'Plage des Aurores',region:'Elysia',door:{x:254,z:70},description:'Littoral oriental',service:'venues'}
 ]);
 function strip(rows,z){
  for(let i=1;i<rows.length;i++){
@@ -51,7 +51,16 @@ export function addWorldGeography(m){
  }
  m.box((crossing.minX+crossing.maxX)/2,-.12,0,crossing.maxX-crossing.minX,.18,11,[.25,.28,.33]);
  for(let x=162;x<=201;x+=9)m.box(x,-.37,0,1.3,.28,9.7,[.40,.43,.48]);
- for(const d of destinations){const {x,z}=d.door;m.prism(x,.015,z,2.4,.035,[.35,.42,.45],12);m.prism(x,.052,z,.15,2.7,[.72,.83,.88],8);m.prism(x,2.75,z,.34,.16,[.91,.73,.32],8)}
+ for(const [i,d] of destinations.entries()){
+  const {x,z}=d.door,stone=[.48,.46,.39],inlay=[.78,.66,.42];
+  // Flush surfaces: every authored plaza is walkable and does not obstruct its destination.
+  m.prism(x,-.045,z,4.1,.07,stone,18,4.1);
+  m.prism(x,.026,z,3.8,.008,[.23,.33,.36],18,3.8);
+  m.prism(x,.036,z,.72,.012,inlay,12,.72);
+  for(let k=0;k<8;k++){const a=k*Math.PI/4,P=(r,t)=>[x+Math.cos(t)*r,.051,z+Math.sin(t)*r];m.tri(P(.75,a),P(3.55,a-.035),P(3.55,a+.035),inlay);}
+  // Different flat landscape signatures without phantom collision objects.
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+i*.35;const P=(r,t)=>[x+Math.cos(t)*r,.049,z+Math.sin(t)*r];m.quad(P(2.4,a),P(2.95,a),P(2.95,a+.34),P(2.4,a+.34),i%2?[.44,.65,.68]:[.67,.57,.45]);}
+ }
  // Faceted glacial perimeter, outside the collision bounds, continuous at corners.
  const wall=(x0,z0,x1,z1)=>{const count=Math.ceil(Math.hypot(x1-x0,z1-z0)/10);for(let i=0;i<count;i++){
   const t=i/count,u=(i+1)/count,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,X=x0+(x1-x0)*u,Z=z0+(z1-z0)*u;
