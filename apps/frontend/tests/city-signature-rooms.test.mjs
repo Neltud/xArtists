@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {buildings} from '../public/game/city-map.mjs';import {interiorFor,insideBlocked,signatureRoomDimensions} from '../public/game/city-life.mjs';
+test('signature destinations retain clear entries and authored proportions',()=>{for(const [id,dims] of Object.entries(signatureRoomDimensions)){const b=buildings.find(b=>b.id===id);assert(b,id);const r=interiorFor(b);assert.deepEqual([r.width,r.depth,r.height],dims);assert(!insideBlocked(r,r.entry.x,r.entry.z),id)}});
