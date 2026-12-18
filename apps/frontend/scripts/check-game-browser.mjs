@@ -66,6 +66,16 @@ try{
  await page.locator('#menuClose').click()
  const stage=await page.locator('.stage').boundingBox();assert(stage&&stage.height>450&&stage.width>=1430);assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2));
  console.log('PASS legacy link opens the guided city route and fullscreen viewport')
+ await page.locator('.play-more > summary').click()
+ const oldElevation=Number(await page.locator('#world').getAttribute('data-camera-elevation'))
+ for(let i=0;i<5;i++)await page.locator('#lookUp').click()
+ await page.waitForFunction(()=>Number(document.querySelector('#world').dataset.cameraElevation)>45)
+ assert(Number(await page.locator('#world').getAttribute('data-camera-elevation'))>oldElevation)
+ await page.locator('#lookReset').click()
+ await page.waitForFunction(()=>Number(document.querySelector('#world').dataset.cameraElevation)<0)
+ assert((await page.locator('#weatherStatus').textContent()).length>0)
+ await page.locator('.play-more > summary').click()
+ console.log('PASS outdoor camera can tilt above horizon and reset; simulated weather status visible')
  // Test fixture starts near a deterministic local citizen, without external services.
  const resident=pedestrians(0).find(p=>!p.moving&&!blocked(p.x,p.z,.65)&&Array.from({length:33},(_,i)=>nearbyCitizen(p,i/4)?.id===p.id).every(Boolean))
  assert(resident,'A resident must remain within dialogue range during initial browser frames')
