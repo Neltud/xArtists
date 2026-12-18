@@ -32,7 +32,7 @@ export function airTrafficAt(seconds,seed=1,weather=states[0],low=false){
  for(let i=0;i<count;i++){
   const group=Math.floor(i/6),a=t*.10+group*2.7;
   const x=38+Math.cos(a)*62+Math.sin(i*2.3)*8,z=26+Math.sin(a)*62+Math.cos(i*2.3)*8;
-  out.push({kind:'bird',x,y:29+group*8+Math.sin(i+t*.8)*2,z,heading:Math.atan2(-Math.sin(a),-Math.cos(a)),wing:Math.sin(t*7+i)*.44,scale:.66+hash(seed+i)*.32});
+  out.push({kind:'bird',x,y:48+group*8+Math.sin(i+t*.8)*2,z,heading:Math.atan2(-Math.sin(a),-Math.cos(a)),wing:Math.sin(t*7+i)*.44,scale:.66+hash(seed+i)*.32});
  }
  for(let i=0;i<(low?1:2);i++){
   const direction=i?-1:1,x=wrap(t*12+i*207+hash(seed)*200,560)-280;
@@ -100,4 +100,18 @@ export function appendImpactEffects(m,events,seconds,low){
    m.tri([x,y,z],[x+.06,y+.02,z+.03],[x-.03,y+.11,z+.05],color.map(v=>v*(1-t*.65)));
   }
  }
+}
+
+// Swept contact against traffic envelopes. If already overlapping, allow exit,
+// rather than trapping the player in a passing vehicle's decorative path.
+export function trafficContact(from,to,radius,traffic){
+ const dx=to.x-from.x,dz=to.z-from.z,length=dx*dx+dz*dz;
+ if(![from.x,from.z,to.x,to.z,radius].every(Number.isFinite)||radius<0||length<1e-10)return false;
+ return traffic.some(v=>{
+  const r=radius+1.7,ax=from.x-v.x,az=from.z-v.z,bx=to.x-v.x,bz=to.z-v.z;
+  const start=ax*ax+az*az,end=bx*bx+bz*bz;
+  if(start<r*r&&end>start)return false;
+  const t=clamp(-(ax*dx+az*dz)/length,0,1);
+  return (ax+t*dx)**2+(az+t*dz)**2<r*r;
+ });
 }
