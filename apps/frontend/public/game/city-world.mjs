@@ -37,7 +37,7 @@ export function regionAt(x,z){
  return x>=194?'Elysia':'Aurora · littoral';
 }
 export function addWorldGeography(m){
- const ocean=Object.assign([.085,.25,.35],{material:[8,.19,.08]}),ground=[.25,.34,.28],sand=[.62,.56,.42],ice=Object.assign([.48,.72,.83],{material:[11,.46,.05]});
+ const ocean=Object.assign([.065,.23,.34],{material:[8,.19,.08]}),ground=[.25,.34,.28],sand=Object.assign([.62,.56,.42],{material:[1,.88,0]}),shallows=Object.assign([.11,.39,.42],{material:[8,.26,.03]}),foam=Object.assign([.54,.72,.72],{material:[10,.56,0]}),ice=Object.assign([.48,.72,.83],{material:[11,.46,.05]});
  const b=worldBounds,quad=(a,c,d,e,color)=>m.quad(a,c,d,e,color);
  quad([b.minX-5,-.17,b.minZ-5],[b.minX-5,-.17,b.maxZ+5],[b.maxX+5,-.17,b.maxZ+5],[b.maxX+5,-.17,b.minZ-5],ocean);
  for(const continent of continents){
@@ -47,6 +47,13 @@ export function addWorldGeography(m){
    quad([l,-.05,z],[L,-.05,Z],[R,-.05,Z],[r,-.05,z],ground);
    quad([l,-.05,z],[L,-.05,Z],[L+Math.min(3,(R-L)/4),-.048,Z],[l+Math.min(3,(r-l)/4),-.048,z],sand);
    quad([r,-.05,z],[R,-.05,Z],[R-Math.min(3,(R-L)/4),-.048,Z],[r-Math.min(3,(r-l)/4),-.048,z],sand);
+   // Bands stay outside the exact navigable shoreline. The shader animates
+   // the surface only, preserving the shared collision geometry.
+   for(const side of [-1,1]){
+    const x=side<0?l:r,X=side<0?L:R;
+    quad([x,-.15,z],[X,-.15,Z],[X+side*5,-.15,Z],[x+side*5,-.15,z],shallows);
+    quad([x+side*.12,-.137,z],[X+side*.12,-.137,Z],[X+side*.72,-.137,Z],[x+side*.72,-.137,z],foam);
+   }
   }
  }
  m.box((crossing.minX+crossing.maxX)/2,-.12,0,crossing.maxX-crossing.minX,.18,11,[.25,.28,.33]);
@@ -64,9 +71,15 @@ export function addWorldGeography(m){
  // Faceted glacial perimeter, outside the collision bounds, continuous at corners.
  const wall=(x0,z0,x1,z1)=>{const count=Math.ceil(Math.hypot(x1-x0,z1-z0)/10);for(let i=0;i<count;i++){
   const t=i/count,u=(i+1)/count,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,X=x0+(x1-x0)*u,Z=z0+(z1-z0)*u;
-  const h=12+8*Math.sin(i*1.73)**2,H=12+8*Math.sin((i+1)*1.73)**2;
-  quad([x,-.2,z],[X,-.2,Z],[X,H,Z],[x,h,z],ice);
-  const mid=[(x+X)/2,(h+H)*.42,(z+Z)/2];m.tri([x,0,z],[x,h,z],mid,[.67,.85,.92]);
+  // Height is a function of global coordinates so corner segments agree.
+  const height=(x,z)=>15+5*Math.sin(x*.073+z*.051)**2+2*Math.cos(x*.17-z*.11);
+  const h=height(x,z),H=height(X,Z),nx=-(z1-z0)/Math.hypot(x1-x0,z1-z0),nz=(x1-x0)/Math.hypot(x1-x0,z1-z0);
+  const A=[x,-.2,z],B=[X,-.2,Z],C=[X,H,Z],D=[x,h,z];
+  const P=[x-nx*3.2,h-1.6,z-nz*3.2],Q=[X-nx*3.2,H-1.6,Z-nz*3.2];
+  quad(A,B,C,D,ice);quad(D,C,Q,P,[.77,.88,.92]);
+  quad([x-nx*3.2,-.2,z-nz*3.2],P,Q,[X-nx*3.2,-.2,Z-nz*3.2],ice);
+  const mid=[(x+X)/2+nx*.035,(h+H)*.31,(z+Z)/2+nz*.035];
+  m.tri([x+nx*.035,.1,z+nz*.035],[x+nx*.035,h,z+nz*.035],mid,[.64,.82,.89]);
  }};
  wall(b.minX,b.minZ,b.maxX,b.minZ);wall(b.maxX,b.minZ,b.maxX,b.maxZ);wall(b.maxX,b.maxZ,b.minX,b.maxZ);wall(b.minX,b.maxZ,b.minX,b.minZ);
 }
