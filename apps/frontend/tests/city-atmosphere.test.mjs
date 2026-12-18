@@ -1,16 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {weatherAt,cameraLook,airTrafficAt,appendAirTraffic,appendRain,contactMaterial,impactAt,appendImpactEffects,trafficContact} from '../public/game/city-atmosphere.mjs'
-import {buildings,blocked,move} from '../public/game/city-map.mjs'
+import {weatherAt,cameraLook,airTrafficAt,appendAirTraffic,appendRain,contactMaterial,impactAt,appendImpactEffects,trafficContact,windAt,appendWindCanopies,appendSnow,appendPuddles} from '../public/game/city-atmosphere.mjs'
+import {buildings,blocked,move,roads,gardenSites} from '../public/game/city-map.mjs'
 import {drive} from '../public/game/city-motion.mjs'
 test('weather is deterministic by seed, bounded, and transitions without jumps',()=>{
  const names=new Set()
  for(let t=0;t<2400;t+=3){
   const a=weatherAt(t,19);assert.deepEqual(a,weatherAt(t,19));names.add(a.name)
-  for(const key of ['cloud','rain','fog','wind','wet','lightning'])assert(a[key]>=0&&a[key]<=1)
+  for(const key of ['cloud','rain','fog','wind','wet','snow','lightning'])assert(a[key]>=0&&a[key]<=1)
  }
  assert(names.size>=3)
- for(let t=95;t<950;t+=95)for(const key of ['cloud','rain','fog','wind','wet'])assert(Math.abs(weatherAt(t-.01,19)[key]-weatherAt(t+.01,19)[key])<.001)
+ for(let t=95;t<950;t+=95)for(const key of ['cloud','rain','fog','wind','wet','snow'])assert(Math.abs(weatherAt(t-.01,19)[key]-weatherAt(t+.01,19)[key])<.001)
 })
 test('outdoor look reaches the sky without moving the camera or creating singularities',()=>{
  const eye=[0,4,7],center=[0,1.35,0],up=cameraLook(center,eye,1.85)
@@ -49,4 +49,21 @@ test('wet braking and material-specific impacts remain simulated',()=>{
  assert.equal(impactAt({x:0,z:0},{x:1,z:0},1,'road',0),null)
  assert.equal(impactAt({x:0,z:0},{x:0,z:0},1,'metal',0).material,'metal')
  assert(['stone','metal'].includes(contactMaterial(buildings[0],buildings)))
+})
+
+test('snow appears in a deterministic weather cycle and wind canopies obey reduced motion',()=>{
+ assert(Array.from({length:400},(_,i)=>weatherAt(i*95+40,19)).some(w=>w.snow===1))
+ const weather={wind:1,snow:1,rain:0,wet:.3}
+ assert.notDeepEqual(windAt(0,weather),windAt(2,weather))
+ const draw=(t,reduced=false,low=false)=>{const points=[],m={tri(...v){points.push(...v.slice(0,3).flat())},quad(...v){points.push(...v.slice(0,4).flat())}};appendWindCanopies(m,gardenSites,t,weather,reduced,low);return points}
+ const a=draw(0),b=draw(2);assert.notDeepEqual(a,b);assert.deepEqual(draw(0,true),draw(2,true));assert(draw(0,false,true).length<a.length);assert(a.every(Number.isFinite))
+})
+test('snow and puddle geometry are finite and bounded, with no puddles in dry weather',()=>{
+ const points=[],m={tri(...v){points.push(...v.slice(0,3).flat())},quad(...v){points.push(...v.slice(0,4).flat())}}
+ appendPuddles(m,roads,{x:0,z:0},{wet:0,snow:0},19,false);assert.equal(points.length,0)
+ appendPuddles(m,roads,{x:0,z:0},{wet:1,snow:0,rain:1},19,false,3)
+ assert(points.length>0&&points.length<10000&&points.every(Number.isFinite))
+ const previous=points.length
+ appendSnow(m,{snow:1,wind:.5},{x:0,z:0},2,19,false,buildings)
+ assert(points.length>previous&&points.every(Number.isFinite))
 })
