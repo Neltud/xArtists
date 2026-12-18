@@ -26,8 +26,12 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform vec4 shadowCasters[8];
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform vec4 shadowCasters[8];uniform vec4 weather;uniform float weatherTime;
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
+float cloudNoise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(vec3(i,11.)),hash(vec3(i+vec2(1.,0.),11.)),f.x),mix(hash(vec3(i+vec2(0.,1.),11.)),hash(vec3(i+vec2(1.),11.)),f.x),f.y);
+}
 float groundShadow(vec3 pos){
  if(detailLevel<.5||pos.y>(interior>.5?.045:.19)||pos.y<-.02)return 1.;
  float shade=1.;
@@ -74,6 +78,11 @@ void main(){
    }
    air=mix(air,dusk,lunar);
   }
+  vec2 cloudUV=ray.xz/max(.13,ray.y+.15)*2.5+vec2(weatherTime*.016,weatherTime*.008);
+  float cloud=cloudNoise(cloudUV)*.65+cloudNoise(cloudUV*2.7)*.35;
+  float cover=smoothstep(1.-weather.x-.12,1.-weather.x+.18,cloud)*smoothstep(-.05,.20,ray.y)*weather.x;
+  vec3 vapor=mix(vec3(.12,.15,.23),vec3(.76,.80,.85),daylight)*(1.-weather.y*.35);
+  air=mix(air,vapor,cover*.88);air=mix(air,sky,weather.z*(1.-smoothstep(0.,.65,ray.y))*.65);
   gl_FragColor=vec4(clamp(air,0.,1.),1.);return;
  }
  vec3 n=normalize(normal);if(!gl_FrontFacing)n=-n;
@@ -92,7 +101,9 @@ void main(){
   else if(kind>4.5&&kind<5.5){finish*=.87+.16*sin(worldPos.x*17.+sin(worldPos.z*.85)*.8);}
   else if(kind>6.5&&kind<7.5){finish*=.96+.06*grain;}
  }
- vec3 base=max(vec3(.001),color*finish);
+ float wet=weather.w*(1.-interior)*horizontal;
+ roughness=mix(roughness,max(.13,roughness*.38),wet*.8);
+ vec3 base=max(vec3(.001),color*finish*(1.-wet*.28));
  // Cook-Torrance microfacet BRDF: GGX distribution, Smith-Schlick visibility,
  // Schlick Fresnel, energy-conserving diffuse. Procedural ambient, not an HDR probe.
  float alpha=max(.045,roughness*roughness),a2=alpha*alpha;
@@ -116,7 +127,7 @@ void main(){
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
  lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));
  vec3 mapped=lit/(vec3(.69)+lit*.42);
- float distanceFog=fog*fog*(1.-interior*.86);
+ float distanceFog=clamp(fog*fog*(1.-interior*.86)+fog*weather.z*(1.-interior)*.8,0.,.94);
  gl_FragColor=vec4(mix(clamp(mapped,0.,1.),sky,distanceFog),1.);
 }`;
 
