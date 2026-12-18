@@ -94,10 +94,11 @@ export function impactAt(before,after,attempted,material,seconds){
 export function appendImpactEffects(m,events,seconds,low){
  for(const e of events){
   const t=seconds-e.at;if(t<0||t>.65)continue;
-  const metal=e.material==='metal',color=metal?[1,.59,.19]:e.material==='road'?[.38,.40,.43]:[.67,.59,.47];
+  const metal=e.material==='metal',glass=e.material==='glass',wood=e.material==='wood',color=metal?[1,.59,.19]:glass?[.66,.86,.92]:wood?[.58,.35,.17]:e.material==='road'?[.38,.40,.43]:[.67,.59,.47];
   for(let i=0;i<(low?3:7);i++){
    const a=i*2.399+e.at*4,r=t*(1.4+e.strength),x=e.x+Math.cos(a)*r,z=e.z+Math.sin(a)*r,y=Math.max(.05,.25+t*(2+i*.12)-t*t*5);
-   m.tri([x,y,z],[x+.06,y+.02,z+.03],[x-.03,y+.11,z+.05],color.map(v=>v*(1-t*.65)));
+   const size=glass?.12:wood?.18:.06;
+   m.tri([x,y,z],[x+size,y+.02,z+.03],[x-.03,y+(wood?.05:.11),z+.05],color.map(v=>v*(1-t*.65)));
   }
  }
 }
