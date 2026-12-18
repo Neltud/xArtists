@@ -57,9 +57,17 @@ export function appendAirTraffic(m,actors){
    for(const side of [-1,1])tri([0,0,-.32],[side*.75,a.wing,.18],[0,0,.24],dark);
    tri([-.10,0,.30],[.10,0,.30],[0,.06,-.48],dark);
   }else if(a.kind==='plane'){
-   m.box(a.x,a.y-.22,a.z,.9*s,.45*s,.9*s,white);
+   // Oriented low-poly fuselage with tapered nose/tail and engine nacelles.
+   const ring=(z,r,i)=>[Math.cos(i*Math.PI/4)*r,Math.sin(i*Math.PI/4)*r+.05,z];
+   const sections=[[-2.8,.04],[-2.28,.34],[-1.3,.39],[1.35,.35],[2.25,.18],[2.70,.03]];
+   for(let j=1;j<sections.length;j++)for(let i=0;i<8;i++){
+    const [z,r]=sections[j-1],[Z,R]=sections[j],q=ring(z,r,i),b=ring(z,r,i+1),c=ring(Z,R,i+1),d=ring(Z,R,i);
+    tri(q,b,c,white);tri(q,c,d,white);
+   }
    for(const side of [-1,1]){
-    tri([0,0,-.8],[side*2.5,0,.8],[0,0,.5],white);
+    tri([0,0,-.8],[side*2.5,.04,.8],[0,0,.5],white);
+    tri([side*.65,-.08,-.32],[side*1.25,-.08,.12],[side*.65,-.08,.62],dark);
+    tri([side*.65,-.08,-.32],[side*.85,-.37,.20],[side*1.25,-.08,.12],white);
     tri([0,.02,1],[side*.9,.02,1.65],[0,.02,1.8],white);
    }
    tri([-.18,.20,-2.5],[.18,.20,-2.5],[0,.20,2],white);
