@@ -35,3 +35,14 @@ export function followCamera({player,yaw,zoom=1,room=null,driving=false,aspect=1
  return {center,eye:[player.x+Math.sin(yaw)*horizontal,center[1]+rise,player.z+Math.cos(yaw)*horizontal],distance,desired}
 }
 export const avatarFacing=heading=>Math.PI-heading
+
+// Absolute elevation keeps a consistent sky target even when the follow camera hits a wall.
+export function aimElevation(center,eye,elevation){
+ if(!Number.isFinite(elevation))return center;
+ const dx=center[0]-eye[0],dz=center[2]-eye[2],horizontal=Math.hypot(dx,dz);
+ if(horizontal<1e-6)return center;
+ const distance=Math.max(.08,Math.hypot(horizontal,center[1]-eye[1])),p=clamp(elevation,-1.30,1.48);
+ return [eye[0]+dx/horizontal*Math.cos(p)*distance,eye[1]+Math.sin(p)*distance,eye[2]+dz/horizontal*Math.cos(p)*distance];
+}
+export function cameraElevation(center,eye){return Math.atan2(center[1]-eye[1],Math.hypot(center[0]-eye[0],center[2]-eye[2]))}
+export function dragElevation(current,dy,height){return clamp((Number.isFinite(current)?current:0)-(Number.isFinite(dy)?dy:0)*Math.PI/Math.max(180,Number.isFinite(height)?height:180),-1.30,1.48)}
