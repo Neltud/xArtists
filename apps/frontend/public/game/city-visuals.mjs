@@ -26,7 +26,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform vec4 shadowCasters[8];uniform vec4 weather;uniform float weatherTime;
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform vec4 shadowCasters[8];uniform vec4 weather;uniform float weatherTime;uniform float snowCover;
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 float cloudNoise(vec2 p){
  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -104,6 +104,8 @@ void main(){
  float wet=weather.w*(1.-interior)*horizontal;
  roughness=mix(roughness,max(.13,roughness*.38),wet*.8);
  vec3 base=max(vec3(.001),color*finish*(1.-wet*.28));
+ float snow=snowCover*(1.-interior)*smoothstep(.72,.96,n.y)*smoothstep(.24,.62,coarse);
+ if(kind<3.5||(kind>4.5&&kind<5.5))base=mix(base,vec3(.79,.84,.91),snow*.86);
  // Cook-Torrance microfacet BRDF: GGX distribution, Smith-Schlick visibility,
  // Schlick Fresnel, energy-conserving diffuse. Procedural ambient, not an HDR probe.
  float alpha=max(.045,roughness*roughness),a2=alpha*alpha;
