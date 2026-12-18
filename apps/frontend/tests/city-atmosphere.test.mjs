@@ -67,3 +67,10 @@ test('snow and puddle geometry are finite and bounded, with no puddles in dry we
  appendSnow(m,{snow:1,wind:.5},{x:0,z:0},2,19,false,buildings)
  assert(points.length>previous&&points.every(Number.isFinite))
 })
+
+test('aircraft fuselage follows heading and remains bounded',()=>{
+ const draw=heading=>{const points=[],m={tri(a,b,c){points.push(a,b,c)}};appendAirTraffic(m,[{kind:'plane',x:10,y:100,z:20,scale:1.6,heading}]);return points};
+ const a=draw(0),b=draw(Math.PI/2);
+ assert(a.length>240&&a.length<500);assert.equal(a.length,b.length);
+ for(let i=0;i<a.length;i++){assert(a[i].every(Number.isFinite));assert(Math.abs(a[i][0]-10+(b[i][2]-20)*-1)<1e-8);assert(Math.abs(a[i][2]-20+b[i][0]-10)<1e-8)}
+})
