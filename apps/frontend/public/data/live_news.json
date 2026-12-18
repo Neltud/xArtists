@@ -1,21 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-18T04:02:24.411Z",
+  "updatedAt": "2026-12-18T12:00:32.020Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1797595231478",
+      "timestamp": "12:00",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.45 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1797591797000",
+      "timestamp": "11:03",
+      "source": "CoinTelegraph",
+      "title": "OKX credits regulated derivatives for its European volume surge",
+      "link": "https://cointelegraph.com/news/perps-okx-22x-surge-europe-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797587659000",
+      "timestamp": "09:54",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin developers unveil ‘Waystone’ to protect BTC from quantum theft",
+      "link": "https://cointelegraph.com/news/bitcoin-developers-controversial-quantum-security-plan-waystone?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797578655000",
+      "timestamp": "07:24",
+      "source": "CoinTelegraph",
+      "title": "Ether reclaims No. 2 spot from USDT as Bitcoin slips below $45K",
+      "link": "https://cointelegraph.com/markets/ether-reclaims-usdt-largest-bitcoin-below?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797573600000",
+      "timestamp": "06:00",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797569026000",
+      "timestamp": "04:43",
+      "source": "CoinTelegraph",
+      "title": "Crypto firms make case for flexibility in Ethereum’s quantum upgrade",
+      "link": "https://cointelegraph.com/news/crypto-firms-make-case-for-flexibility-in-ethereums-quantum-upgrade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1797558314000",
+      "timestamp": "01:45",
+      "source": "CoinTelegraph",
+      "title": "Coinbase joins OKX in offering retail perpetual futures in Australia",
+      "link": "https://cointelegraph.com/news/coinbase-joins-okx-in-offering-retail-perpetual-futures-in-australia?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1797590266000",
+      "timestamp": "10:37",
+      "source": "CoinDesk",
+      "title": "Live updates: Bitcoin slips to $44,000 as tech stocks hold most of Thursday’s gains",
+      "link": "https://www.coindesk.com/tech/2026/12/18/live-updates-bitcoin-slips-to-usd44-000-as-tech-stocks-hold-most-of-thursday-s-gains"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797580330000",
+      "timestamp": "07:52",
+      "source": "CoinDesk",
+      "title": "Bank of Japan lifts rates to 31-year high as global tightening picks up. Bitcoin barely budges.",
+      "link": "https://www.coindesk.com/markets/2026/12/18/bank-of-japan-lift-rates-to-31-year-high-as-global-tightening-continues-bitcoin-barely-budges"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797571856000",
+      "timestamp": "05:30",
+      "source": "CoinDesk",
+      "title": "Bitcoin developers pitch 'Waystone' to guard against quantum computers",
+      "link": "https://www.coindesk.com/tech/2026/12/18/bitcoin-developers-pitch-waystone-to-guard-against-quantum-computers"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797544022000",
+      "timestamp": "21:47",
+      "source": "CoinDesk",
+      "title": "Cash App builder Block to pay $1 billion to settle Bank Secrecy Act violations",
+      "link": "https://www.coindesk.com/policy/2026/12/17/cash-app-builder-block-to-pay-usd1-billion-to-settle-bank-secrecy-act-violations"
+    },
     {
       "id": "egld-1797566544099",
       "timestamp": "04:02",
       "source": "EGLD",
       "title": "Cotation publique · $2.30 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1797558314000",
-      "timestamp": "01:45",
-      "source": "CoinTelegraph",
-      "title": "Coinbase joins OKX in offering retail perpetual futures in Australia",
-      "link": "https://cointelegraph.com/news/coinbase-joins-okx-in-offering-retail-perpetual-futures-in-australia?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-1-1797553082000",
@@ -32,13 +102,6 @@
       "link": "https://cointelegraph.com/magazine/north-korean-hackers-record-8b-haul-ai-ipos-could-hit-crypto-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-3-1797544761000",
-      "timestamp": "21:59",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
       "id": "rss-CoinTelegraph-4-1797543848000",
       "timestamp": "21:44",
       "source": "CoinTelegraph",
@@ -51,13 +114,6 @@
       "source": "CoinTelegraph",
       "title": "Japan’s megabanks near stablecoin trading approval: Report",
       "link": "https://cointelegraph.com/news/japans-megabanks-stablecoin-trading-approval-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797544022000",
-      "timestamp": "21:47",
-      "source": "CoinDesk",
-      "title": "Cash App builder Block to pay $1 billion to settle Bank Secrecy Act violations",
-      "link": "https://www.coindesk.com/policy/2026/12/17/cash-app-builder-block-to-pay-usd1-billion-to-settle-bank-secrecy-act-violations"
     },
     {
       "id": "rss-CoinDesk-1-1797540273000",
@@ -142,62 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Tokenized stocks find an unlikely growth engine in memecoins",
       "link": "https://cointelegraph.com/news/tokenized-stocks-find-unlikely-growth-engine-memecoins?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797510646000",
-      "timestamp": "12:30",
-      "source": "CoinTelegraph",
-      "title": "Fireblocks claims its security tool prevented $500M in potential crypto theft",
-      "link": "https://cointelegraph.com/news/fireblocks-api-system-prevented-500m-crypto-theft?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797523757000",
-      "timestamp": "16:09",
-      "source": "CoinDesk",
-      "title": "EU cuts off Kyrgyzstan’s entire crypto sector in latest Russia sanctions package",
-      "link": "https://www.coindesk.com/policy/2026/12/17/eu-cuts-off-kyrgyzstan-s-entire-crypto-sector-in-latest-russia-sanctions-package"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797512400000",
-      "timestamp": "13:00",
-      "source": "CoinDesk",
-      "title": "Kraken's parent bets on tokenization to help private companies raise capital without an IPO",
-      "link": "https://www.coindesk.com/tokenization/2026/12/16/kraken-parent-wants-to-help-private-companies-raise-money-through-tokenization-without-going-public"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797510137000",
-      "timestamp": "12:22",
-      "source": "CoinDesk",
-      "title": "Bitcoin's scariest signal is here and it has a bullish history",
-      "link": "https://www.coindesk.com/daybook-us/2026/12/17/bitcoin-s-scariest-signal-is-here-and-it-has-a-bullish-history"
-    },
-    {
-      "id": "egld-1797499082825",
-      "timestamp": "09:18",
-      "source": "EGLD",
-      "title": "Cotation publique · $1.84 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1797495455000",
-      "timestamp": "08:17",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin reclaims $45K as tech stocks rally on US-China chip optimism",
-      "link": "https://cointelegraph.com/markets/bitcoin-45k-tech-stocks-rally-us-china-chips?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1797484469000",
-      "timestamp": "05:14",
-      "source": "CoinTelegraph",
-      "title": "Justin Drake urges Tornado Cash users to exit ‘over the coming days’",
-      "link": "https://cointelegraph.com/news/justin-drake-urges-tornado-cash-users-to-exit-over-the-coming-days?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1797468255000",
-      "timestamp": "00:44",
-      "source": "CoinTelegraph",
-      "title": "SEC staff says certain DeFi lending activities don’t require registration",
-      "link": "https://cointelegraph.com/news/sec-staff-says-certain-defi-lending-activities-dont-require-registration?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
