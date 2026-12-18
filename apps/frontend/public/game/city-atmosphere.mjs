@@ -10,13 +10,14 @@ const states=[
  {name:'Pluie',cloud:.88,rain:.70,fog:.36,wind:.65,wet:.82},
  {name:'Brume',cloud:.76,rain:0,fog:.72,wind:.13,wet:.26},
  {name:'Averse orageuse',cloud:.98,rain:1,fog:.54,wind:1,wet:1},
+ {name:'Neige',cloud:.83,rain:0,fog:.30,wind:.42,wet:.30,snow:1},
 ];
 export function weatherAt(seconds,seed=1){
  const t=Math.max(0,Number.isFinite(seconds)?seconds:0),period=95,index=Math.floor(t/period),phase=t%period;
- const pick=i=>i<0?states[0]:states[Math.min(4,Math.floor(hash(seed+i*997+19)*5))];
+ const pick=i=>i<0?states[0]:states[Math.min(states.length-1,Math.floor(hash(seed+i*997+19)*states.length))];
  const a=pick(index-1),b=pick(index),blend=smooth(clamp(phase/18,0,1));
  const result={name:blend<.5?a.name:b.name};
- for(const k of ['cloud','rain','fog','wind','wet'])result[k]=mix(a[k],b[k],blend);
+ for(const k of ['cloud','rain','fog','wind','wet','snow'])result[k]=mix(a[k]||0,b[k]||0,blend);
  // One slow daylight pulse during an occasional simulated storm; no strobe.
  result.lightning=b===states[4]&&phase>23?Math.max(0,1-Math.abs(phase-55)/1.8)*.16:0;
  return result;
@@ -28,7 +29,7 @@ export function cameraLook(center,eye,offset){
 }
 export function airTrafficAt(seconds,seed=1,weather=states[0],low=false){
  const t=Math.max(0,Number.isFinite(seconds)?seconds:0),out=[];
- const count=weather.rain>.7?0:low?5:12;
+ const count=weather.rain>.7||weather.snow>.7?0:low?5:12;
  for(let i=0;i<count;i++){
   const group=Math.floor(i/6),a=t*.10+group*2.7;
   const x=38+Math.cos(a)*62+Math.sin(i*2.3)*8,z=26+Math.sin(a)*62+Math.cos(i*2.3)*8;
@@ -115,4 +116,59 @@ export function trafficContact(from,to,radius,traffic){
   const t=clamp(-(ax*dx+az*dz)/length,0,1);
   return (ax+t*dx)**2+(az+t*dz)**2<r*r;
  });
+}
+
+export function windAt(seconds,weather){
+ const t=Number.isFinite(seconds)?seconds:0,w=clamp(Number.isFinite(weather.wind)?weather.wind:0,0,1);
+ return {x:w*(.45+.30*Math.sin(t*.61)+.15*Math.sin(t*1.91)),z:w*(.22+.25*Math.cos(t*.43))};
+}
+// Dynamic garden canopies share the trunk positions of the static garden mesh.
+export function appendWindCanopies(m,gardens,seconds,weather,reduced=false,low=false){
+ const wind=windAt(reduced?0:seconds,weather),n=low?8:12;
+ for(const g of gardens)for(const side of [-1,1])for(const dz of [-3.6,3.6]){
+  const x=g.x+side*5.8,z=g.z+dz,phase=Math.sin((reduced?0:seconds)*1.8+x*.7+z*.3),wx=wind.x*(.45+.18*phase),wz=wind.z*(.45+.18*phase);
+  for(let i=0;i<n;i++){
+   const a=i*Math.PI*2/n,b=(i+1)*Math.PI*2/n;
+   const P=(t,r,h,f)=>[x+Math.cos(t)*r+wx*f,h,z+Math.sin(t)*r+wz*f];
+   const shade=.88+.12*Math.sin(a+.7),green=[.19*shade,.34*shade,.23*shade];
+   m.quad(P(a,.83,1.8,0),P(b,.83,1.8,0),P(b,1.22,2.55,.3),P(a,1.22,2.55,.3),green);
+   m.quad(P(a,1.22,2.55,.3),P(b,1.22,2.55,.3),P(b,.22,4.05,1),P(a,.22,4.05,1),green);
+   m.tri(P(a,.22,4.05,1),P(b,.22,4.05,1),[x+wx,4.16,z+wz],green);
+  }
+ }
+}
+export function appendSnow(m,weather,player,seconds,seed,low,buildings){
+ if(!(weather.snow>.08))return;
+ const count=Math.floor((low?24:72)*weather.snow),wind=windAt(seconds,weather),color=[.85,.9,.98];
+ for(let i=0;i<count;i++){
+  const x=player.x+wrap(hash(seed+i*13)*24+seconds*.7,24)-12,z=player.z+wrap(hash(seed+i*13+1)*24+seconds*.3,24)-12,y=wrap(hash(seed+i*13+2)*16-seconds*2,16)+.12;
+  if(buildings.some(b=>Math.abs(x-b.x)<b.w/2&&Math.abs(z-b.z)<b.depth/2&&y<b.height))continue;
+  const r=.035+hash(seed+i)*.04;
+  m.tri([x-r,y,z],[x+r,y,z],[x+wind.x*.06,y+r*2,z+wind.z*.06],color);
+  m.tri([x,y-r,z-r],[x,y-r,z+r],[x,y+r,z],color);
+ }
+}
+export function appendPuddles(m,roads,player,weather,seed,low,seconds=0){
+ if(weather.wet<.18||weather.snow>.65)return;
+ const color=Object.assign([.10,.16,.22],{material:[8,.12,.08]});
+ let count=0;
+ for(let j=0;j<roads.length;j++){
+  const road=roads[j];
+  for(let i=1;i<road.path.length;i++){
+   const [x0,z0]=road.path[i-1],[x1,z1]=road.path[i],t=.23+hash(seed+j*37+i)*.54,x=mix(x0,x1,t),z=mix(z0,z1,t);
+   if(Math.hypot(x-player.x,z-player.z)>32||count>=(low?6:14))continue;
+   const r=Math.min(road.width*.24,1.4)*weather.wet;
+   const a=hash(seed+i+j*41)*Math.PI;
+   const P=(theta,k=1)=>[x+Math.cos(theta+a)*r*k,.083,z+Math.sin(theta+a)*r*.58*k];
+   for(let q=0;q<10;q++)m.tri([x,.083,z],P(q*Math.PI/5,.82+.18*hash(q+i*13)),P((q+1)%10*Math.PI/5,.82+.18*hash((q+1)%10+i*13)),color);
+   if(weather.rain>.2&&!low){
+    const ripple=wrap(seconds*.8+hash(seed+i+j),1)*r,ring=Object.assign([.28,.39,.48],{material:[8,.24,.08]});
+    for(let q=0;q<8;q++){
+     const A=q*Math.PI/4,B=(q+1)*Math.PI/4,point=(theta,s)=>[x+Math.cos(theta)*s,.085,z+Math.sin(theta)*s*.58];
+     m.quad(point(A,ripple),point(B,ripple),point(B,Math.max(0,ripple-.025)),point(A,Math.max(0,ripple-.025)),ring);
+    }
+   }
+   count++;
+  }
+ }
 }
