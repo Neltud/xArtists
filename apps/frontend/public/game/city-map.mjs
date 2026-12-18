@@ -197,8 +197,14 @@ export function blocked(x, z, r = 0.65) {
 
 export function move(p, dx, dz, r = 0.65) {
   let x = p.x, z = p.z;
-  if (!blocked(x + dx, z, r)) x += dx;
-  if (!blocked(x, z + dz, r)) z += dz;
+  if (![x,z,dx,dz,r].every(Number.isFinite)||r<0) return {x,z};
+  // Substeps prevent crossing thin obstacles during large frame displacements.
+  const length=Math.hypot(dx,dz),count=Math.max(1,Math.ceil(length/.25));
+  if(count>4096)return {x,z};
+  for(let i=0;i<count;i++){
+    if (!blocked(x + dx/count, z, r)) x += dx/count;
+    if (!blocked(x, z + dz/count, r)) z += dz/count;
+  }
   return { x, z };
 }
 
