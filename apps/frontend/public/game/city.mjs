@@ -25,7 +25,7 @@ import {attachJoystick} from './city-joystick.mjs';
 import {marketSymbol} from './city-market.mjs';
 import {createMarketScreens,facadeScreen,interiorScreen} from './city-market-screen.mjs';
 import {weatherAt,cameraLook,airTrafficAt,appendAirTraffic,appendRain,contactMaterial,impactAt,appendImpactEffects,trafficContact,appendWindCanopies,appendSnow,appendPuddles} from './city-atmosphere.mjs';
-import {createStreetProps,pushStreetProps,stepStreetProps,appendStreetProps,streetPropContact} from './city-props.mjs';
+import {createStreetProps,pushStreetProps,stepStreetProps,appendStreetProps,streetPropContact,carImpactDamage,deformCarPoint} from './city-props.mjs';
 let selectedOutfit='future';
 const $=id=>document.getElementById(id);
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
@@ -449,7 +449,7 @@ function vehicleMesh(m,v,body){
   }
  }
  const co=Math.cos(v.heading),si=Math.sin(v.heading);
- for(let i=start;i<m.p.length;i+=3){const x=m.p[i],z=m.p[i+2];m.p[i]=v.x+x*co-z*si;m.p[i+2]=v.z+x*si+z*co}
+ for(let i=start;i<m.p.length;i+=3){const [x,y,z]=deformCarPoint(m.p[i],m.p[i+1],m.p[i+2],v.frontDamage||0,v.rearDamage||0);m.p[i]=v.x+x*co-z*si;m.p[i+1]=y;m.p[i+2]=v.z+x*si+z*co}
 }
 function actorMesh(){const m=mesh();if(inside?.stair){person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/3.2),undefined,selectedOutfit);return m}if(inside){if(!inspection)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit);person(m,-3.35,.85,[.55,.86,.92],false,1.2,.35,qualityMode!=='performance',0,[.48,.29,.20],'curator');
  const pulse=.78+.22*Math.sin(elapsed*2.2),light=mul(inside.b.color,pulse);
@@ -664,7 +664,7 @@ function frame(now){
       return contact||!!prop
     }});
     const event=impactAt(before,next,Math.abs(before.speed)*STEP,prop?.kind||(contact?'metal':contactMaterial(next,buildings)),elapsed);
-    if(event&&Math.abs(before.speed)>2&&elapsed-lastImpact>.24){impactEvents.push(event);lastImpact=elapsed;if(impactEvents.length>8)impactEvents.shift()}
+    if(event&&Math.abs(before.speed)>2&&elapsed-lastImpact>.24){impactEvents.push(event);lastImpact=elapsed;if(impactEvents.length>8)impactEvents.shift();const end=before.speed<0?'rearDamage':'frontDamage';car[end]=carImpactDamage(car[end],before.speed,event.strength)}
     Object.assign(car,next);Object.assign(player,{x:car.x,z:car.z});heading=car.heading;walkX=walkZ=0
    }
    else{const l=Math.max(1,Math.hypot(x,z)),speed=inside?.stair?3.2:shifting?11:6.5,angle=inside&&wideView?Math.max(-.75,Math.min(.75,yaw)):yaw;
@@ -798,7 +798,7 @@ function openTreasure(){const spot=nearbyTreasure(inside?.room,player);if(!spot)
  dialog.showModal();return true;
 }
 $('treasureClose').onclick=()=>$('treasureDialog').close();$('treasureDialog').addEventListener('close',()=>{clear();last=0;updateHud();$('enter').focus()});updateTreasureCount();
-$('enter').onclick=enter;$('vehicle').onclick=vehicle;$('rotateLeft').onclick=()=>yaw-=.35;$('rotateRight').onclick=()=>yaw+=.35;$('overview').onclick=()=>{overview=!overview;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls()};$('reset').onclick=()=>{if(inside)leaveInterior();Object.assign(player,{x:0,z:0});Object.assign(car,{x:5,z:0,heading:Math.PI/2,speed:0});driving=false;target=null;route=[];routeId=null;yaw=.65;lookPitch=0;streetProps=createStreetProps();impactEvents=[];overview=false;wideView=false;zoom=cameraZoom=1;$('overview').setAttribute('aria-pressed','false');updateCameraControls();clear();saveCheckpoint()};
+$('enter').onclick=enter;$('vehicle').onclick=vehicle;$('rotateLeft').onclick=()=>yaw-=.35;$('rotateRight').onclick=()=>yaw+=.35;$('overview').onclick=()=>{overview=!overview;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls()};$('reset').onclick=()=>{if(inside)leaveInterior();Object.assign(player,{x:0,z:0});Object.assign(car,{x:5,z:0,heading:Math.PI/2,speed:0,frontDamage:0,rearDamage:0});driving=false;target=null;route=[];routeId=null;yaw=.65;lookPitch=0;streetProps=createStreetProps();impactEvents=[];overview=false;wideView=false;zoom=cameraZoom=1;$('overview').setAttribute('aria-pressed','false');updateCameraControls();clear();saveCheckpoint()};
 $('visitInterior').onclick=()=>{if(opened&&!inside)enterInterior(opened)};$('leaveBuilding').onclick=leaveInterior;
 $('tagSave').onclick=()=>{if(inside||driving||!opened)return;if(!setWallArt(wallArt,buildings,opened.id,player,$('tagText').value,$('tagColor').value)){$('tagFeedback').textContent='Saisis un tag de 1 à 12 lettres ou chiffres.';return}$('tagText').value=wallArt[opened.id].text;$('tagFeedback').textContent=saveArt()?'Fresque enregistrée sur ce mur, sur cet appareil.':'Fresque temporaire : stockage indisponible.'};
 $('tagErase').onclick=()=>{if(inside||driving||!opened||!eraseWallArt(wallArt,buildings,opened.id,player))return;$('tagText').value='';$('tagFeedback').textContent=saveArt()?'Mur effacé.':'Mur effacé pour cette session.'};
