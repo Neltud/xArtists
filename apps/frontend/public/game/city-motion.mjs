@@ -22,7 +22,7 @@ const PHYS = {
   collisionLight: 0.82
 };
 
-export function drive(car, throttle, steer, brake, dt) {
+export function drive(car, throttle, steer, brake, dt, conditions={}) {
   dt = clamp(Number.isFinite(dt) ? dt : 0, 0, 0.05);
   throttle = clamp(Number.isFinite(throttle) ? throttle : 0, -1, 1);
   steer = clamp(Number.isFinite(steer) ? steer : 0, -1, 1);
@@ -31,22 +31,24 @@ export function drive(car, throttle, steer, brake, dt) {
   let speed = Number.isFinite(car.speed) ? car.speed : 0;
   let heading = Number.isFinite(car.heading) ? car.heading : 0;
 
+  const wet=clamp(Number.isFinite(conditions.wet)?conditions.wet:0,0,1);
   const targetSpeed = brake ? 0 : throttle >= 0 ? throttle * PHYS.maxSpeed : throttle * PHYS.reverse;
-  const force = brake ? PHYS.brake : Math.abs(throttle) > 0.05 ? PHYS.accel : PHYS.coast;
+  const force = brake ? PHYS.brake*(1-.38*wet) : Math.abs(throttle) > 0.05 ? PHYS.accel*(1-.12*wet) : PHYS.coast;
 
   speed = approach(speed, targetSpeed, force * dt);
   speed *= (1 - PHYS.drag * dt);
 
   if (Math.abs(speed) > 0.18) {
     const speedFactor = 1 - PHYS.yawSpeedFactor * Math.min(1, Math.abs(speed) / PHYS.maxSpeed);
-    const yawRate = steer * Math.sign(speed) * PHYS.maxYawRate * speedFactor;
+    const yawRate = steer * Math.sign(speed) * PHYS.maxYawRate * speedFactor*(1-.27*wet);
     heading += yawRate * dt;
     heading = Math.atan2(Math.sin(heading), Math.cos(heading));
   }
 
   const dx = Math.sin(heading) * speed * dt;
   const dz = -Math.cos(heading) * speed * dt;
-  const next = move(car, dx, dz, CAR_RADIUS);
+  let next = move(car, dx, dz, CAR_RADIUS);
+  if(typeof conditions.contact==='function'&&conditions.contact(car,next,CAR_RADIUS))next={x:car.x,z:car.z};
 
   const intended = Math.hypot(dx, dz);
   const actual = Math.hypot(next.x - car.x, next.z - car.z);
