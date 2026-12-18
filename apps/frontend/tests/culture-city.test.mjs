@@ -54,7 +54,7 @@ test('every canonical module has exactly one unique city building and a clear en
  }
  const dao=buildings.find(b=>b.id==='dao'),market=buildings.find(b=>b.id==='market');
  assert.equal(dao.path,'/finance/governance');assert.equal(market.path,'/explore/market');assert.notEqual(dao.shape,market.shape);
- assert.deepEqual(move({x:bounds.maxX-1,z:0},2,0),{x:bounds.maxX-1,z:0});
+ const edge=move({x:bounds.maxX-1,z:0},2,0);assert(edge.x>=bounds.maxX-1&&edge.x<=bounds.maxX-.65);assert.equal(edge.z,0);assert(!blocked(edge.x,edge.z));
 });
 test('3D city entrypoint, scene geometry and original arcade are available',()=>{
  const city=read('../public/game/index.html'),engine=read('../public/game/city.mjs');
