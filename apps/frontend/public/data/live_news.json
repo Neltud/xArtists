@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-18T19:30:18.713Z",
+  "updatedAt": "2026-12-19T00:06:43.644Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1797638803189",
+      "timestamp": "00:06",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.51 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1797631548000",
+      "timestamp": "22:05",
+      "source": "CoinTelegraph",
+      "title": "Binance restricts KuCoin transactions following EU sanctions",
+      "link": "https://cointelegraph.com/news/binance-restricts-kucoin-transactions-following-eu-sanctions?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797631136000",
+      "timestamp": "21:58",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797629481000",
+      "timestamp": "21:31",
+      "source": "CoinTelegraph",
+      "title": "Bittensor upgrades to quantum-resistant signatures with emergency ‘kill switch’",
+      "link": "https://cointelegraph.com/news/bittensor-upgrades-to-quantum-resistant-signatures-with-emergency-kill-switch?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797628162000",
+      "timestamp": "21:09",
+      "source": "CoinTelegraph",
+      "title": "Texas adopts new power grid fees for Bitcoin miners, AI data centers",
+      "link": "https://cointelegraph.com/news/texas-adopts-new-power-grid-fees-bitcoin-miners-ai-data-centers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797626941000",
+      "timestamp": "20:49",
+      "source": "CoinTelegraph",
+      "title": "French Parliament passes 2027 budget without stablecoin swap tax",
+      "link": "https://cointelegraph.com/news/france-adopts-2027-budget-stablecoin-tax-crypto-wallet-obligations?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1797626523000",
+      "timestamp": "20:42",
+      "source": "CoinTelegraph",
+      "title": "SEC staff grants relief for Bullish, Equiniti stock tokenization",
+      "link": "https://cointelegraph.com/news/sec-staff-grants-relief-bullish-equiniti-stock-tokenization?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1797637348000",
+      "timestamp": "23:42",
+      "source": "CoinDesk",
+      "title": "Army sergeant who won $400,000 on Polymarket Maduro trade convicted of wire fraud",
+      "link": "https://www.coindesk.com/policy/2026/12/18/army-sergeant-who-won-usd400-000-on-polymarket-maduro-trade-convicted-of-wire-fraud"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797620953000",
+      "timestamp": "19:09",
+      "source": "CoinDesk",
+      "title": "Bullish, Equiniti plan to make traditional stocks convertible into digital shares around the clock",
+      "link": "https://www.coindesk.com/tokenization/2026/12/18/bullish-equiniti-get-sec-no-action-relief-to-bridge-traditional-and-digital-shares"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797620557000",
+      "timestamp": "19:02",
+      "source": "CoinDesk",
+      "title": "Coinbase taps former Deribit CEO Luuk Strijers to lead exchange business in reorganization",
+      "link": "https://www.coindesk.com/business/2026/12/18/coinbase-taps-former-deribit-ceo-luuk-strijers-to-lead-exchange-business-in-reorganization"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797596560000",
+      "timestamp": "12:22",
+      "source": "CoinDesk",
+      "title": "Bitcoin’s year in summary: More pain, less gain",
+      "link": "https://www.coindesk.com/daybook-us/2026/12/18/bitcoin-s-year-in-summary-more-pain-less-gain"
+    },
     {
       "id": "egld-1797622218222",
       "timestamp": "19:30",
@@ -16,13 +93,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin reclaims $45K as Japan raises interest rates to 31-year high",
       "link": "https://cointelegraph.com/markets/bitcoin-reclaims-45k-japan-raises-interest-rates-31-year-high?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1797605036000",
-      "timestamp": "14:43",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-2-1797604531000",
@@ -58,20 +128,6 @@
       "source": "CoinDesk",
       "title": "Bullish, Equiniti get SEC no-action relief to bridge traditional and digital shares",
       "link": "https://www.coindesk.com/tokenization/2026/12/18/bullish-equiniti-get-sec-no-action-relief-to-bridge-traditional-and-digital-shares"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797620557000",
-      "timestamp": "19:02",
-      "source": "CoinDesk",
-      "title": "Coinbase taps former Deribit CEO Luuk Strijers to lead exchange business in reorganization",
-      "link": "https://www.coindesk.com/business/2026/12/18/coinbase-taps-former-deribit-ceo-luuk-strijers-to-lead-exchange-business-in-reorganization"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797596560000",
-      "timestamp": "12:22",
-      "source": "CoinDesk",
-      "title": "Bitcoin’s year in summary: More pain, less gain",
-      "link": "https://www.coindesk.com/daybook-us/2026/12/18/bitcoin-s-year-in-summary-more-pain-less-gain"
     },
     {
       "id": "rss-CoinDesk-3-1797590266000",
@@ -142,62 +198,6 @@
       "source": "CoinDesk",
       "title": "Cash App builder Block to pay $1 billion to settle Bank Secrecy Act violations",
       "link": "https://www.coindesk.com/policy/2026/12/17/cash-app-builder-block-to-pay-usd1-billion-to-settle-bank-secrecy-act-violations"
-    },
-    {
-      "id": "egld-1797566544099",
-      "timestamp": "04:02",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.30 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1797553082000",
-      "timestamp": "00:18",
-      "source": "CoinTelegraph",
-      "title": "Block agrees to $964M penalty over Cash App anti-money laundering failures",
-      "link": "https://cointelegraph.com/news/block-agrees-to-964m-penalty-over-cash-app-anti-money-laundering-failures?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1797544948000",
-      "timestamp": "22:02",
-      "source": "CoinTelegraph",
-      "title": "North Korean hackers’ record $8B haul, AI IPOs could hit crypto: Asia Express",
-      "link": "https://cointelegraph.com/magazine/north-korean-hackers-record-8b-haul-ai-ipos-could-hit-crypto-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1797543848000",
-      "timestamp": "21:44",
-      "source": "CoinTelegraph",
-      "title": "Base forms quantum security group with Coinbase, Ledger and Uniswap",
-      "link": "https://cointelegraph.com/news/base-forms-quantum-security-group-with-coinbase-ledger-and-uniswap?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797540943000",
-      "timestamp": "20:55",
-      "source": "CoinTelegraph",
-      "title": "Japan’s megabanks near stablecoin trading approval: Report",
-      "link": "https://cointelegraph.com/news/japans-megabanks-stablecoin-trading-approval-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797540273000",
-      "timestamp": "20:44",
-      "source": "CoinDesk",
-      "title": "UBS joins stablecoin reserve race with new fund, plans tokenized shares for 2027",
-      "link": "https://www.coindesk.com/business/2026/12/17/ubs-joins-stablecoin-reserve-race-with-new-fund-plans-tokenized-shares-for-2027"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797530400000",
-      "timestamp": "18:00",
-      "source": "CoinDesk",
-      "title": "Coinbase’s Base enlists Aave, Uniswap and 31 others to prepare for quantum threats",
-      "link": "https://www.coindesk.com/tech/2026/12/17/coinbase-s-base-enlists-aave-uniswap-and-31-others-to-prepare-for-quantum-threats"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797523898000",
-      "timestamp": "16:11",
-      "source": "CoinDesk",
-      "title": "Crypto for Advisors: Payments, trust and AI: the year in digital assets",
-      "link": "https://www.coindesk.com/coindesk-indices/2026/12/17/crypto-for-advisors-payments-trust-and-ai-the-year-in-digital-assets"
     }
   ]
 }
