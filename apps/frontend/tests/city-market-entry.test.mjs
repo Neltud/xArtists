@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildings,blocked,move} from '../public/game/city-map.mjs';
-import {marketEntryAligned,marketEntryOpening,marketEntryPlane,marketEntryStep,addMarketEntry} from '../public/game/city-market-entry.mjs';
+import {marketEntryAligned,marketEntryOpening,marketEntryPlane,marketEntryReturn,marketEntryStep,addMarketEntry} from '../public/game/city-market-entry.mjs';
 const b=buildings.find(b=>b.id==='market');
 test('the market door is outside the facade collision and gates centered pedestrian entry',()=>{
  const x=b.door.x,z=marketEntryPlane(b),start={...b.door};
@@ -24,4 +24,13 @@ test('motion reduction is immediate; panels slide clear of the centered passage'
  const leaves=[];addMarketEntry({box:(...rest)=>leaves.push(rest)},b,1);
  assert(leaves.every(args=>args.slice(0,6).every(Number.isFinite)));
  assert(leaves.every(([x,y,z,w])=>Math.abs(x-b.door.x)-w/2>.74));
+});
+
+test('returning to the street puts the guest in front of the door for another crossing',()=>{
+ const outside=marketEntryReturn(b),plane=marketEntryPlane(b);
+ const inside={x:outside.x,z:plane-.1};
+ assert(marketEntryAligned(b,outside));
+ assert(outside.z>plane+.54);
+ assert.equal(marketEntryStep(b,outside,inside,0).enters,false);
+ assert.equal(marketEntryStep(b,outside,inside,1).enters,true);
 });
