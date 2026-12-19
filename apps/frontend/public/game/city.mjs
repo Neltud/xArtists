@@ -1,4 +1,5 @@
 import {entrySign} from './city-entry.mjs';
+import {marketEntryAligned,marketEntryOpening,marketEntryStep,addMarketEntry} from './city-market-entry.mjs';
 import {learningRoutes,guidanceText,districtDisplay} from './city-orientation.mjs';
 import {silverMoon,addSilverMoon} from './city-silver-moon.mjs';
 import {museumDoorFrame,museumDoorOpening,museumPortalForStep,museumDoorStep,addMuseumDoorLeaves} from './city-museum-doors.mjs';
@@ -17,7 +18,7 @@ import {faceNormals,districtLight,vertexSource,fragmentSource,roomFinish,traffic
 import {screenCorners,projectScreen,screenTransform,canUseScreen} from './spatial-screen.mjs';
 import {readWallArt,wallPanel,canPaint,setWallArt,eraseWallArt,paintMesh} from './city-art.mjs';
 import {STEP,advanceClock,approachVelocity,approachAngle,renderSize,nextScale} from './city-performance.mjs';
-import {zoomDistance,roomCameraBlocked,followCamera,avatarFacing} from './city-camera.mjs';
+import {zoomDistance,roomCameraBlocked,followCamera,avatarFacing,aimElevation,cameraElevation,dragElevation} from './city-camera.mjs';
 import {characterMesh,contactShadow,normalizeAvatarOutfit,avatarOutfitKey} from './city-character.mjs';
 import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectionPose,projectMarker,layoutMarkers} from './city-inspection.mjs';
 import {addRoomWallDesign} from './city-interior-design.mjs';
@@ -33,7 +34,10 @@ const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d')
 const daylightTime=seconds=>cityLight(seconds+35);
 const checkpointKey='culture-city-checkpoint-v1';let checkpointRaw=null;try{checkpointRaw=localStorage.getItem(checkpointKey)}catch{}const checkpoint=readCheckpoint(checkpointRaw),player=checkpoint.player,car=checkpoint.car;let driving=false,yaw=checkpoint.yaw,overview=false,target=null,opened=null,last=0,drag=null,gl=null,program=null,world=null,actor=null;
 const keys=new Set(),brakePointers=new Set(),cameraPointers=new Map();
-let wideView=false,zoom=1,cameraZoom=1;
+let wideView=false,zoom=1,cameraZoom=1,lookElevation=null;
+const SKY_ELEVATION=1.48;
+const marketEntry=buildings.find(b=>b.id==='market');
+let marketEntryOpen=0,marketEntryRequested=false;
 const ids=buildings.map(b=>b.id),storageKey='culture-city-progress-v1';let raw=null;
 try{raw=localStorage.getItem(storageKey)}catch{}
 const progress=readProgress(raw,ids);
@@ -409,6 +413,7 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
  for(const b of buildings){const c=mul(b.color,.8);m.box(b.x,.12,b.door.z+1.5,b.w*.7,.025,.22,c);}
  for(const b of buildings){const {x,z,w,depth:d}=b,palette=luxuryProfile(b.group),base=materialColor(palette.stone,'stone'),light=materialColor(palette.trim,'metal');
   appendSignatureBuilding(m,b);
+  if(b.id==='market')addMarketEntry(m,b,0,true);
   // Brass inlays sit flush with the forecourt; nothing new blocks the path.
   const pathZ=b.z+d*.5+1.35,doorGlow=materialColor([.94,.76,.53],'light');
   m.box(b.door.x,.095,pathZ,2.12,.025,2.74,base);
@@ -457,7 +462,7 @@ function vehicleMesh(m,v,body){
  const co=Math.cos(v.heading),si=Math.sin(v.heading);
  for(let i=start;i<m.p.length;i+=3){const x=m.p[i],z=m.p[i+2];m.p[i]=v.x+x*co-z*si;m.p[i+2]=v.z+x*si+z*co}
 }
-function actorMesh(){const m=mesh();if(inside?.stair){person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/3.2),undefined,selectedOutfit);return m}if(inside){if(!inspection)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit);person(m,-3.35,.85,[.55,.86,.92],false,1.2,.35,qualityMode!=='performance',0,[.48,.29,.20],'curator');
+function actorMesh(){const m=mesh();if(!inside&&marketEntry)addMarketEntry(m,marketEntry,marketEntryOpen);if(inside?.stair){person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/3.2),undefined,selectedOutfit);return m}if(inside){if(!inspection)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit);person(m,-3.35,.85,[.55,.86,.92],false,1.2,.35,qualityMode!=='performance',0,[.48,.29,.20],'curator');
  const pulse=.78+.22*Math.sin(elapsed*2.2),light=mul(inside.b.color,pulse);
  for(const s of stationPoints(inside.room)){const done=progress.inspected.includes(s.id);m.prism(s.x,.035,s.z,.46,.045,done?[.35,.8,.55]:[.86,.68,1],16,.46);if(!done)m.prism(s.x,.85+Math.sin(elapsed*2)*.08,s.z,.10,.26,light,4,.02)}
  // Small holographic treasure effects; no solid geometry or financial state.
@@ -508,6 +513,8 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
   const room=inside?.room??null;
   ({center,eye}=followCamera({player,yaw,zoom:cameraZoom,room,driving,aspect:w/h,isBlocked:room?(x,z)=>roomCameraBlocked(room,x,z):(x,z)=>blocked(x,z,.18)}));
  }
+ if(!inside&&!overview&&!inspection&&lookElevation!==null)center=aimElevation(center,eye,lookElevation);
+ canvas.dataset.cameraElevation=String(Math.round(cameraElevation(center,eye)*180/Math.PI));
  gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniform3fv(locations.uniforms.mood,inside?districtLight(inside.b.group):[1,1,1]);gl.uniform1f(locations.uniforms.interior,inside?1:0);const v=camera(eye,center),p=perspective(w/h,fov);gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,p);if(inspection&&inspectionBuffer){drawMesh(inspectionBuffer);updateMarketReadout([])}else{if(inside?.museum&&!inside.stair){const frame=inside.museum.rooms[inside.room.zone],transform=a=>{const q=toMuseum(frame,{x:a[0],y:a[1],z:a[2]});return [q.x,q.y,q.z]},we=transform(eye);gl.uniform3fv(locations.uniforms.eyePos,we);gl.uniformMatrix4fv(locations.uniforms.v,false,camera(we,transform(center)));drawMesh(interiorBuffer);drawMuseumDoors();gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniformMatrix4fv(locations.uniforms.v,false,v)}else {drawMesh(inside&&interiorBuffer?interiorBuffer:world);if(inside?.stair)drawMuseumDoors()}update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);if(inside?.stair)updateMarketReadout([]);else drawMarketScreens(v,p,eye)}lc.clearRect(0,0,w,h);updateWorldScreen(v,p);if(inside&&!inside.stair&&!screenActive&&!inspection)drawRoomMarkers(v,p,w,h);
  if(!overview&&!inside&&!driving&&!opened)drawStreetEntrance(v,p,w,h,eye);
 }
@@ -641,7 +648,7 @@ function updateHud(){
  }
  if(inside?.stair){const plan=inside.stair.plan,landing=connectorLanding(inside.museum,plan,player);$('artWallButton').hidden=true;$('galleryWorkshop').hidden=true;$('district').textContent=inside.b.name;$('mode').textContent=plan.steps?'Escalier · '+connectorHeight(plan,player.x).toFixed(2)+' m':'Passage · galerie';$('near').textContent=landing?'E · Rejoindre le palier':'Monter ou descendre à pied';$('enter').disabled=!landing;$('enter').textContent='Palier · E';$('waypoint').textContent=plan.steps?'RDC ↔ Étage 1':'Couloir ↔ Galerie';$('museumPosition').textContent=$('mode').textContent;$('navigationCue').textContent=plan.steps?'Suivre les marches':'Suivre le passage';return}
  if(inside){$('district').textContent=inside.b.name;$('mode').textContent='Intérieur · '+(inside.room.floor?'Étage 1':'RDC')+' · '+inside.room.title;const ready=nearTerminal(inside.room,player),station=nearbyStation(inside.room,player),portal=nearbyRoomPortal(inside.room,player),loot=nearbyTreasure(inside.room,player),exit=nearMuseumExit(inside.room,player);$('near').textContent=exit?'E · Sortir vers la rue':portal?((inside.museum&&gl&&program)?(museumDoorStatus(inside.room,portal)?.opening===1?'Franchir · ':museumDoorStatus(inside.room,portal)?'Ouverture · ':'E · Ouvrir · '):'E · ')+portal.label:loot?'E · '+(loot.kind==='key'?'Énigme':'Coffre'):ready?'E · Guide et terminal':station?'E · '+station.label+(progress.inspected.includes(station.id)?' · découvert':' · découvrir'):inMuseum?'Portes numérotées · plan du musée':'Repères violets · portes bleues · terminal vert';$('enter').disabled=screenActive||(!ready&&!station&&!portal&&!loot&&!exit);$('enter').textContent=exit?'Sortir · E':portal?(inside.museum&&gl&&program?(museumDoorStatus(inside.room,portal)?.opening===1?'Avancer':museumDoorStatus(inside.room,portal)?'Ouverture…':'Ouvrir · E'):'Passer · E'):loot?'Interagir · E':ready?'Guide · E':station?'Découvrir · E':'Interagir · E';$('waypoint').textContent=target&&target.id!==inside.b.id?'Après la sortie : '+target.name:inside.room.desk;return}
- const n=nearest(player),plot=!pageEmbed&&!driving?freeParcelHere():null,kiosk=!driving?nearbyGardenKiosk(player):null,d=districtAt(player.x,player.z),moon=moonNearby();$('district').textContent=moon?silverMoon.name:districtDisplay[d.id]||d.name;$('mode').textContent=driving?'Véhicule · '+Math.round(Math.abs(car.speed)*3.6)+' km/h':'À pied';$('near').textContent=n?'E · Entrer : '+n.building.name:plot?'E · Concevoir sur '+plot.id:kiosk?'E · '+kiosk.name:moon?'Belvédère · trois tours et croissant d’argent':'Entrées lumineuses · parcelles vertes';$('enter').disabled=(!n&&!plot&&!kiosk&&!moon)||(driving&&Math.abs(car.speed)>1);$('enter').textContent=!n&&plot?'Concevoir · E':!n&&kiosk?'Consulter · E':!n&&moon?'Observer · E':'Entrer · E';$('waypoint').textContent=target?target.name+' · '+(route.length>1?'trajet ~'+Math.round(routeLength(route))+' m':'repère · '+Math.round(Math.hypot(player.x-target.door.x,player.z-target.door.z))+' m à vol d’oiseau'):'Aucune destination';}
+ const n=nearest(player),marketAtDoor=n?.building.id==='market'&&!!gl,marketAligned=marketAtDoor&&!driving&&marketEntryAligned(marketEntry,player),plot=!pageEmbed&&!driving?freeParcelHere():null,kiosk=!driving?nearbyGardenKiosk(player):null,d=districtAt(player.x,player.z),moon=moonNearby();$('district').textContent=moon?silverMoon.name:districtDisplay[d.id]||d.name;$('mode').textContent=driving?'Véhicule · '+Math.round(Math.abs(car.speed)*3.6)+' km/h':'À pied';$('near').textContent=marketAtDoor?(!marketAligned?'Marché · place-toi face à la porte':marketEntryOpen===1?'Marché · avance pour entrer':marketEntryRequested?'Marché · ouverture…':'Marché · porte fermée'):n?'E · Entrer : '+n.building.name:plot?'E · Concevoir sur '+plot.id:kiosk?'E · '+kiosk.name:moon?'Belvédère · trois tours et croissant d’argent':'Entrées lumineuses · parcelles vertes';$('enter').disabled=marketAtDoor?(!marketAligned||marketEntryRequested):(!n&&!plot&&!kiosk&&!moon)||(driving&&Math.abs(car.speed)>1);$('enter').textContent=marketAtDoor?(marketEntryOpen===1?'Avancer':marketEntryRequested?'Ouverture…':'Ouvrir · E'):!n&&plot?'Concevoir · E':!n&&kiosk?'Consulter · E':!n&&moon?'Observer · E':'Entrer · E';$('waypoint').textContent=target?target.name+' · '+(route.length>1?'trajet ~'+Math.round(routeLength(route))+' m':'repère · '+Math.round(Math.hypot(player.x-target.door.x,player.z-target.door.z))+' m à vol d’oiseau'):'Aucune destination';}
 function open(b,quizOnly=false){
  accessibleQuizOpen=quizOnly;opened=b;clear();$('buildingName').textContent=b.name;$('buildingArea').textContent=inside?inside.room.role:districtDisplay[b.group]||districts.find(d=>d.id===b.group).name;$('moduleLink').href=b.path+'/?view=page';$('architectLink').hidden=b.id!=='makers-house'||!inside;$('towerJournalOpen').hidden=b.id!=='lia'||!progress.visited.includes('lia');$('towerVaultOpen').hidden=$('towerJournalOpen').hidden;
  $('artEditor').hidden=!!inside||driving||!canPaint(b,player);$('tagText').value=wallArt[b.id]?.text||'';$('tagColor').value=wallArt[b.id]?.color||'violet';$('tagFeedback').textContent='';
@@ -668,7 +675,15 @@ function openGardenKiosk(kiosk){
  $('portalText').textContent='Consulter le service xArtists. Aucun achat automatique.';
  $('artEditor').hidden=true;$('visitInterior').hidden=true;$('architectLink').hidden=true;$('serviceOpen').hidden=false;$('serviceOpen').textContent='Utiliser le commerce';return true;
 }
-function enter(){if(inspection){closeInspection();return}if($('moonInfoDialog').open||screenActive||parentPaused||moduleHost.active||$('artWallDialog').open||$('treasureDialog').open||!$('city-directory').hidden)return;if(inside){if(inside.stair)return;if(nearMuseumExit(inside.room,player)){leaveInterior();return}if(enterAdjacentRoom())return;if(openTreasure())return;if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station){const found=inspectStation(progress,inside.room,player);if(found)save();$('discoveryMessage').textContent=station.label+(found?' · +5 XP de découverte locale':' · déjà découvert');updateJournal();openInspection(station)}return}const n=nearest(player);if(n&&(!driving||Math.abs(car.speed)<=1)){enterInterior(n.building);return}const p=!pageEmbed&&!driving?freeParcelHere():null;if(p){clear();saveCheckpoint();location.assign(parcelStudio(p));return}const kiosk=!driving?nearbyGardenKiosk(player):null;if(kiosk){openGardenKiosk(kiosk);return}if(moonNearby()){clear();$('moonInfoDialog').showModal()}}
+function advanceStreet(dx,dz){
+ const to=move(player,dx,dz,.65);
+ if(gl&&marketEntry&&Math.abs(player.x-marketEntry.door.x)<3&&Math.abs(player.z-marketEntry.door.z)<4){
+  const step=marketEntryStep(marketEntry,player,to,marketEntryOpen);
+  Object.assign(player,step.point);
+  if(step.enters){marketEntryRequested=false;marketEntryOpen=0;enterInterior(marketEntry)}
+ }else Object.assign(player,to);
+}
+function enter(){if(inspection){closeInspection();return}if($('moonInfoDialog').open||screenActive||parentPaused||moduleHost.active||$('artWallDialog').open||$('treasureDialog').open||!$('city-directory').hidden)return;if(inside){if(inside.stair)return;if(nearMuseumExit(inside.room,player)){leaveInterior();return}if(enterAdjacentRoom())return;if(openTreasure())return;if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station){const found=inspectStation(progress,inside.room,player);if(found)save();$('discoveryMessage').textContent=station.label+(found?' · +5 XP de découverte locale':' · déjà découvert');updateJournal();openInspection(station)}return}const n=nearest(player);if(n?.building.id==='market'&&gl){if(!driving&&marketEntryAligned(marketEntry,player)){marketEntryRequested=true;updateHud()}return}if(n&&(!driving||Math.abs(car.speed)<=1)){enterInterior(n.building);return}const p=!pageEmbed&&!driving?freeParcelHere():null;if(p){clear();saveCheckpoint();location.assign(parcelStudio(p));return}const kiosk=!driving?nearbyGardenKiosk(player):null;if(kiosk){openGardenKiosk(kiosk);return}if(moonNearby()){clear();$('moonInfoDialog').showModal()}}
 function vehicle(){if(inside)return;if(driving){if(Math.abs(car.speed)>1)return;const p=[{x:car.x+2.6,z:car.z},{x:car.x-2.6,z:car.z},{x:car.x,z:car.z+2.6},{x:car.x,z:car.z-2.6}].find(p=>!blocked(p.x,p.z));if(!p)return;Object.assign(player,p);driving=false}else if(Math.hypot(player.x-car.x,player.z-car.z)<5.5&&!blocked(car.x,car.z,CAR_RADIUS)){Object.assign(player,car);driving=true}car.speed=0;refreshRoute(true);saveCheckpoint();updateHud()}
 function frame(now){
  const clock=advanceClock(last,now,carry);last=now;cameraDt=clock.dt;
@@ -676,6 +691,7 @@ function frame(now){
  if(ambience&&now-audioAt>200){audioAt=now;ambience.update({player,inside:!!inside,paused,landmarks:luxuryLandmarks,hour:daylightTime(elapsed).hour})}
  if(paused){carry=0}else{
   carry=clock.carry;elapsed+=clock.steps*STEP;tickMuseumDoors(clock.steps*STEP);
+  if(!inside&&gl){if(driving||!marketEntryAligned(marketEntry,player))marketEntryRequested=false;marketEntryOpen=marketEntryOpening(marketEntryOpen,clock.steps*STEP,marketEntryRequested,reducedFX)}
   const has=(...k)=>k.some(v=>keys.has(v));
   const shifting=keys.has('shift')||brakePointers.size>0;
   const keyboardX=Number(has('arrowright','d'))-Number(has('arrowleft','q','a'));
@@ -687,7 +703,7 @@ function frame(now){
    else{const l=Math.max(1,Math.hypot(x,z)),speed=inside?.stair?3.2:shifting?11:6.5,angle=inside&&wideView?Math.max(-.75,Math.min(.75,yaw)):yaw;
     const tx=(x*Math.cos(angle)+z*Math.sin(angle))/l*speed,tz=(-x*Math.sin(angle)+z*Math.cos(angle))/l*speed;
     walkX=approachVelocity(walkX,tx,x||z?16:25,STEP);walkZ=approachVelocity(walkZ,tz,x||z?16:25,STEP);
-    if(Math.hypot(walkX,walkZ)>.04){heading=approachAngle(heading,Math.atan2(walkX,-walkZ),16,STEP);if(inside?.stair)advanceStair(walkX*STEP,walkZ*STEP);else if(inside?.museum&&gl&&program)advanceMuseumRoom(walkX*STEP,walkZ*STEP);else Object.assign(player,inside?insideMove(inside.room,player,walkX*STEP,walkZ*STEP):move(player,walkX*STEP,walkZ*STEP,.65))}
+    if(Math.hypot(walkX,walkZ)>.04){heading=approachAngle(heading,Math.atan2(walkX,-walkZ),16,STEP);if(inside?.stair)advanceStair(walkX*STEP,walkZ*STEP);else if(inside?.museum&&gl&&program)advanceMuseumRoom(walkX*STEP,walkZ*STEP);else if(inside)Object.assign(player,insideMove(inside.room,player,walkX*STEP,walkZ*STEP));else advanceStreet(walkX*STEP,walkZ*STEP)}
    }
   }
   refreshRoute();if(elapsed-lastSave>3){lastSave=elapsed;saveCheckpoint()}
@@ -697,7 +713,7 @@ function frame(now){
   render();if(now-hudAt>=100){hudAt=now;minimap();updateHud()}
  }requestAnimationFrame(frame)
 }
-window.addEventListener('keydown',e=>{if(inspection){if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&['Escape','e','E'].includes(e.key)){e.preventDefault();closeInspection()}return}if(!$('city-directory').hidden){if(e.key==='Escape'){e.preventDefault();setDrawer(false)}return}if(e.key==='Escape'){const tool=document.querySelector('.play-dock > details[open]');if(tool&&!gameplayPaused()){e.preventDefault();tool.open=false;tool.querySelector('summary').focus();return}}if(e.ctrlKey||e.altKey||e.metaKey||gameplayPaused()||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}else if(k==='g'&&!e.repeat){e.preventDefault();talkToCitizen()}else if(k==='v'&&!e.repeat){e.preventDefault();toggleCameraView()}else if(k==='+'||k==='='||k==='-'){e.preventDefault();changeZoom(k==='-'?1:-1)}});
+window.addEventListener('keydown',e=>{if(inspection){if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&['Escape','e','E'].includes(e.key)){e.preventDefault();closeInspection()}return}if(!$('city-directory').hidden){if(e.key==='Escape'){e.preventDefault();setDrawer(false)}return}if(e.key==='Escape'){const tool=document.querySelector('.play-dock > details[open]');if(tool&&!gameplayPaused()){e.preventDefault();tool.open=false;tool.querySelector('summary').focus();return}}if(e.ctrlKey||e.altKey||e.metaKey||gameplayPaused()||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}else if(k==='g'&&!e.repeat){e.preventDefault();talkToCitizen()}else if(k==='pageup'||k==='pagedown'||k==='home'){if(!inside){e.preventDefault();if(k==='home')resetLook();else changeLook(k==='pageup'?.35:-.35)}}else if(k==='v'&&!e.repeat){e.preventDefault();toggleCameraView()}else if(k==='+'||k==='='||k==='-'){e.preventDefault();changeZoom(k==='-'?1:-1)}});
 const moduleHost=createModuleHost({
  dialog:$('serviceDialog'),frame:$('serviceFrame'),title:$('serviceTitle'),status:$('serviceStatus'),classic:$('serviceClassic'),close:$('serviceClose'),
  onPause:()=>{clear();saveCheckpoint()},
@@ -788,9 +804,16 @@ function adjustInspectionZoom(step){
 $('inspectionClose').onclick=()=>closeInspection();$('inspectionZoomIn').onclick=()=>adjustInspectionZoom(.15);$('inspectionZoomOut').onclick=()=>adjustInspectionZoom(-.15);
 function updateCameraControls(){
  $('cameraView').setAttribute('aria-pressed',String(wideView));
+ $('skyLook').disabled=!!inside||!!inspection||screenActive;
+ const looking=lookElevation!==null&&lookElevation>.2&&!inside&&!overview;
+ $('skyLook').setAttribute('aria-pressed',String(looking));$('skyLook').textContent=looking?'Horizon ↓':'Ciel ↑';
  $('cameraStatus').textContent=(overview?'Vue aérienne':wideView?'Vue large':'3e personne')+' · '+Math.round(100/zoom)+' %';
  $('zoomIn').disabled=zoom<=.60001;$('zoomOut').disabled=zoom>=1.79999;
 }
+function resetLook(){lookElevation=null;updateCameraControls()}
+function changeLook(delta){if(inside)return;if(overview){overview=false;$('overview').setAttribute('aria-pressed','false')}const current=lookElevation??(Number(canvas.dataset.cameraElevation)||0)*Math.PI/180;lookElevation=Math.max(-1.30,Math.min(SKY_ELEVATION,current+delta));updateCameraControls()}
+function toggleSky(){if(inside||!cameraInputAllowed())return;if(lookElevation!==null&&lookElevation>.2&&!overview){resetLook();return}overview=false;$('overview').setAttribute('aria-pressed','false');lookElevation=SKY_ELEVATION;updateCameraControls()}
+$('skyLook').onclick=toggleSky;
 function changeZoom(steps){zoom=zoomDistance(zoom,steps);updateCameraControls()}
 function toggleCameraView(){if(inside?.stair)return;wideView=!wideView;if(overview){overview=false;$('overview').setAttribute('aria-pressed','false')}updateCameraControls()}
 function cameraInputAllowed(){return !!gl&&!inspection&&!screenActive&&!opened&&!moduleHost.active&&!parentPaused}
@@ -800,7 +823,7 @@ canvas.addEventListener('pointermove',e=>{
  const prev=cameraPointers.get(e.pointerId),other=[...cameraPointers].find(([id])=>id!==e.pointerId)?.[1];
  cameraPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(other){const a=Math.hypot(prev.x-other.x,prev.y-other.y),b=Math.hypot(e.clientX-other.x,e.clientY-other.y);if(a>6&&b>6)changeZoom(Math.log(a/b)/.16)}
- else yaw-=(e.clientX-prev.x)*.008;
+ else {yaw-=(e.clientX-prev.x)*.008;if(!inside&&!overview&&e.clientY!==prev.y){const current=lookElevation??(Number(canvas.dataset.cameraElevation)||0)*Math.PI/180;lookElevation=dragElevation(current,e.clientY-prev.y,canvas.clientHeight);updateCameraControls()}}
 });
 for(const n of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(n,e=>cameraPointers.delete(e.pointerId));
 canvas.addEventListener('wheel',e=>{if(inspection&&gl&&!e.ctrlKey&&e.deltaY){e.preventDefault();adjustInspectionZoom(-Math.sign(e.deltaY)*.15);return}if(!cameraInputAllowed()||e.ctrlKey||!e.deltaY)return;e.preventDefault();changeZoom(Math.sign(e.deltaY))},{passive:false});
@@ -829,7 +852,7 @@ function openTreasure(){const spot=nearbyTreasure(inside?.room,player);if(!spot)
  dialog.showModal();return true;
 }
 $('treasureClose').onclick=()=>$('treasureDialog').close();$('treasureDialog').addEventListener('close',()=>{clear();last=0;updateHud();$('enter').focus()});updateTreasureCount();
-$('enter').onclick=enter;$('vehicle').onclick=vehicle;$('rotateLeft').onclick=()=>yaw-=.35;$('rotateRight').onclick=()=>yaw+=.35;$('overview').onclick=()=>{overview=!overview;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls()};$('reset').onclick=()=>{if(inside)leaveInterior();Object.assign(player,{x:0,z:0});Object.assign(car,{x:5,z:0,heading:Math.PI/2,speed:0});driving=false;target=null;storeGuidedJourney(null);activeJourney=null;$('journeySelect').value='';updateJournal();route=[];routeId=null;yaw=.65;overview=false;wideView=false;zoom=cameraZoom=1;$('overview').setAttribute('aria-pressed','false');updateCameraControls();clear();saveCheckpoint();const options=$('reset').closest('details');if(options?.open){options.open=false;options.querySelector('summary').focus({preventScroll:true})}updateHud()};
+$('enter').onclick=enter;$('vehicle').onclick=vehicle;$('rotateLeft').onclick=()=>yaw-=.35;$('rotateRight').onclick=()=>yaw+=.35;$('overview').onclick=()=>{overview=!overview;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls()};$('reset').onclick=()=>{if(inside)leaveInterior();Object.assign(player,{x:0,z:0});Object.assign(car,{x:5,z:0,heading:Math.PI/2,speed:0});driving=false;marketEntryRequested=false;marketEntryOpen=0;target=null;storeGuidedJourney(null);activeJourney=null;$('journeySelect').value='';updateJournal();route=[];routeId=null;yaw=.65;lookElevation=null;overview=false;wideView=false;zoom=cameraZoom=1;$('overview').setAttribute('aria-pressed','false');updateCameraControls();clear();saveCheckpoint();const options=$('reset').closest('details');if(options?.open){options.open=false;options.querySelector('summary').focus({preventScroll:true})}updateHud()};
 $('visitInterior').onclick=()=>{if(opened&&!inside)enterInterior(opened)};$('leaveBuilding').onclick=leaveInterior;
 $('tagSave').onclick=()=>{if(inside||driving||!opened)return;if(!setWallArt(wallArt,buildings,opened.id,player,$('tagText').value,$('tagColor').value)){$('tagFeedback').textContent='Saisis un tag de 1 à 12 lettres ou chiffres.';return}$('tagText').value=wallArt[opened.id].text;$('tagFeedback').textContent=saveArt()?'Fresque enregistrée sur ce mur, sur cet appareil.':'Fresque temporaire : stockage indisponible.'};
 $('tagErase').onclick=()=>{if(inside||driving||!opened||!eraseWallArt(wallArt,buildings,opened.id,player))return;$('tagText').value='';$('tagFeedback').textContent=saveArt()?'Mur effacé.':'Mur effacé pour cette session.'};

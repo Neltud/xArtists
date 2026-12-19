@@ -1,203 +1,203 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-17T09:18:03.206Z",
+  "updatedAt": "2026-12-19T08:54:34.079Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1797499082825",
-      "timestamp": "09:18",
+      "id": "egld-1797670473720",
+      "timestamp": "08:54",
       "source": "EGLD",
-      "title": "Cotation publique · $1.84 (API MultiversX economics)",
+      "title": "Cotation publique · $2.50 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1797495455000",
-      "timestamp": "08:17",
+      "id": "rss-CoinTelegraph-0-1797631548000",
+      "timestamp": "22:05",
       "source": "CoinTelegraph",
-      "title": "Bitcoin reclaims $45K as tech stocks rally on US-China chip optimism",
-      "link": "https://cointelegraph.com/markets/bitcoin-45k-tech-stocks-rally-us-china-chips?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Binance restricts KuCoin transactions following EU sanctions",
+      "link": "https://cointelegraph.com/news/binance-restricts-kucoin-transactions-following-eu-sanctions?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1797487200000",
-      "timestamp": "06:00",
+      "id": "rss-CoinTelegraph-1-1797631136000",
+      "timestamp": "21:58",
       "source": "CoinTelegraph",
       "title": "Here’s what happened in crypto today",
       "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1797484469000",
-      "timestamp": "05:14",
+      "id": "rss-CoinTelegraph-2-1797629481000",
+      "timestamp": "21:31",
       "source": "CoinTelegraph",
-      "title": "Justin Drake urges Tornado Cash users to exit ‘over the coming days’",
-      "link": "https://cointelegraph.com/news/justin-drake-urges-tornado-cash-users-to-exit-over-the-coming-days?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Bittensor upgrades to quantum-resistant signatures with emergency ‘kill switch’",
+      "link": "https://cointelegraph.com/news/bittensor-upgrades-to-quantum-resistant-signatures-with-emergency-kill-switch?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-3-1797468255000",
-      "timestamp": "00:44",
+      "id": "rss-CoinTelegraph-3-1797628162000",
+      "timestamp": "21:09",
       "source": "CoinTelegraph",
-      "title": "SEC staff says certain DeFi lending activities don’t require registration",
-      "link": "https://cointelegraph.com/news/sec-staff-says-certain-defi-lending-activities-dont-require-registration?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Texas adopts new power grid fees for Bitcoin miners, AI data centers",
+      "link": "https://cointelegraph.com/news/texas-adopts-new-power-grid-fees-bitcoin-miners-ai-data-centers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-4-1797465263000",
-      "timestamp": "23:54",
+      "id": "rss-CoinTelegraph-4-1797626941000",
+      "timestamp": "20:49",
       "source": "CoinTelegraph",
-      "title": "Robinhood joins crypto firms seeking US national bank charters",
-      "link": "https://cointelegraph.com/news/robinhood-joins-crypto-firms-seeking-us-national-bank-charters?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "French Parliament passes 2027 budget without stablecoin swap tax",
+      "link": "https://cointelegraph.com/news/france-adopts-2027-budget-stablecoin-tax-crypto-wallet-obligations?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-5-1797457486000",
-      "timestamp": "21:44",
+      "id": "rss-CoinTelegraph-5-1797626523000",
+      "timestamp": "20:42",
       "source": "CoinTelegraph",
-      "title": "Bitcoin mining could make a comeback as AI economics shift: Schwab strategist",
-      "link": "https://cointelegraph.com/interview/bitcoin-mining-comeback-ai-economics-shift-schwab-strategist?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "SEC staff grants relief for Bullish, Equiniti stock tokenization",
+      "link": "https://cointelegraph.com/news/sec-staff-grants-relief-bullish-equiniti-stock-tokenization?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinDesk-0-1797484796000",
-      "timestamp": "05:19",
+      "id": "rss-CoinDesk-0-1797637348000",
+      "timestamp": "23:42",
       "source": "CoinDesk",
-      "title": "Major privacy coin debuts quantum defenses on its mainnet",
-      "link": "https://www.coindesk.com/tech/2026/12/17/major-privacy-coin-debuts-quantum-defenses-on-its-mainnet-with-a-catch"
+      "title": "Army sergeant who won $400,000 on Polymarket Maduro trade convicted of wire fraud",
+      "link": "https://www.coindesk.com/policy/2026/12/18/army-sergeant-who-won-usd400-000-on-polymarket-maduro-trade-convicted-of-wire-fraud"
     },
     {
-      "id": "rss-CoinDesk-1-1797455638000",
-      "timestamp": "21:13",
+      "id": "rss-CoinDesk-1-1797620953000",
+      "timestamp": "19:09",
       "source": "CoinDesk",
-      "title": "Next U.S. House Speaker pushing AI bill of rights that starts with power to switch it off",
-      "link": "https://www.coindesk.com/policy/2026/12/16/next-u-s-house-speaker-pushing-ai-bill-of-rights-that-starts-with-power-to-switch-it-off"
+      "title": "Bullish, Equiniti plan to make traditional stocks convertible into digital shares around the clock",
+      "link": "https://www.coindesk.com/tokenization/2026/12/18/bullish-equiniti-get-sec-no-action-relief-to-bridge-traditional-and-digital-shares"
     },
     {
-      "id": "rss-CoinDesk-2-1797447008000",
-      "timestamp": "18:50",
+      "id": "rss-CoinDesk-2-1797620557000",
+      "timestamp": "19:02",
       "source": "CoinDesk",
-      "title": "U.S. Senator Sherrod Brown wins leadership of Senate panel overseeing CFTC",
-      "link": "https://www.coindesk.com/policy/2026/12/15/u-s-senator-sherrod-brown-wins-leadership-of-senate-panel-overseeing-cftc"
+      "title": "Coinbase taps former Deribit CEO Luuk Strijers to lead exchange business in reorganization",
+      "link": "https://www.coindesk.com/business/2026/12/18/coinbase-taps-former-deribit-ceo-luuk-strijers-to-lead-exchange-business-in-reorganization"
     },
     {
-      "id": "rss-CoinDesk-3-1797445345000",
-      "timestamp": "18:22",
+      "id": "rss-CoinDesk-3-1797596560000",
+      "timestamp": "12:22",
       "source": "CoinDesk",
-      "title": "For the first time in three years, bitcoin is falling harder than other coins",
-      "link": "https://www.coindesk.com/markets/2026/12/16/for-the-first-time-in-three-years-bitcoin-is-falling-harder-than-other-coins"
+      "title": "Bitcoin’s year in summary: More pain, less gain",
+      "link": "https://www.coindesk.com/daybook-us/2026/12/18/bitcoin-s-year-in-summary-more-pain-less-gain"
     },
     {
-      "id": "egld-1797471760948",
-      "timestamp": "01:42",
+      "id": "egld-1797638803189",
+      "timestamp": "00:06",
       "source": "EGLD",
-      "title": "Cotation publique · $1.78 (API MultiversX economics)",
+      "title": "Cotation publique · $2.51 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-4-1797455993000",
-      "timestamp": "21:19",
-      "source": "CoinTelegraph",
-      "title": "Commodity markets split on 24/7 trading as crypto platforms gain ground",
-      "link": "https://cointelegraph.com/news/commodity-markets-split-24-trading-crypto-platforms-gain-ground?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797452456000",
-      "timestamp": "20:20",
-      "source": "CoinTelegraph",
-      "title": "Drift Foundation says recovery efforts will continue despite Velocity closure",
-      "link": "https://cointelegraph.com/news/drift-frozen-crypto-assets-recovery-efforts-velocity?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797443614000",
-      "timestamp": "17:53",
-      "source": "CoinDesk",
-      "title": "Ukraine raises $7.7 million for war effort with first-ever sale of seized crypto",
-      "link": "https://www.coindesk.com/business/2026/12/16/ukraine-raises-usd7-7-million-for-war-effort-with-first-ever-sale-of-seized-crypto"
-    },
-    {
-      "id": "egld-1797448677482",
-      "timestamp": "19:17",
+      "id": "egld-1797622218222",
+      "timestamp": "19:30",
       "source": "EGLD",
-      "title": "Cotation publique · $1.79 (API MultiversX economics)",
+      "title": "Cotation publique · $2.48 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1797447251000",
-      "timestamp": "18:54",
+      "id": "rss-CoinTelegraph-0-1797615644000",
+      "timestamp": "17:40",
       "source": "CoinTelegraph",
-      "title": "Gemini seeks $50M debt raise, flags potential Bitcoin sales",
-      "link": "https://cointelegraph.com/news/gemini-50m-debt-raise-flags-potential-bitcoin-sales?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Bitcoin reclaims $45K as Japan raises interest rates to 31-year high",
+      "link": "https://cointelegraph.com/markets/bitcoin-reclaims-45k-japan-raises-interest-rates-31-year-high?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1797445045000",
-      "timestamp": "18:17",
+      "id": "rss-CoinTelegraph-2-1797604531000",
+      "timestamp": "14:35",
       "source": "CoinTelegraph",
-      "title": "Dutch Senate passes tax reform, keeps crypto subject to unrealized gains tax",
-      "link": "https://cointelegraph.com/news/dutch-senate-passes-tax-reform-keeps-crypto-subject-unrealized-gains-tax?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Bitget secures Dubai license for spot and margin crypto trading",
+      "link": "https://cointelegraph.com/news/bitget-receives-full-vasp-license-dubais-vara?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1797438255000",
-      "timestamp": "16:24",
+      "id": "rss-CoinTelegraph-3-1797601907000",
+      "timestamp": "13:51",
       "source": "CoinTelegraph",
-      "title": "Bitcoin sinks below $43K as investors pull $780M from ETFs",
-      "link": "https://cointelegraph.com/markets/bitcoin-sinks-43k-investors-pull-780m-etfs?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "World Liberty Financial agrees to pay $36.5K in Justin Sun legal costs",
+      "link": "https://cointelegraph.com/news/world-liberty-pay-365k-justin-sun-legal-fees?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-4-1797426900000",
-      "timestamp": "13:15",
+      "id": "rss-CoinTelegraph-4-1797595207000",
+      "timestamp": "12:00",
       "source": "CoinTelegraph",
-      "title": "Ethereum staking holds up despite 1.5M ETH exit queue: Figment",
-      "link": "https://cointelegraph.com/news/ethereum-staking-holds-up-exit-queue-figment?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Aave weighs $53M treasury contribution to clear Kelp debt on Ethereum",
+      "link": "https://cointelegraph.com/news/aave-weighs-treasury-contribution-clear-kelp-exploit-debt?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-5-1797426334000",
-      "timestamp": "13:05",
+      "id": "rss-CoinTelegraph-5-1797591797000",
+      "timestamp": "11:03",
       "source": "CoinTelegraph",
-      "title": "AI paper claims cryptographic advance, poses no immediate Bitcoin threat",
-      "link": "https://cointelegraph.com/news/ai-paper-cryptographic-advance-no-bitcoin-threat?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "OKX credits regulated derivatives for its European volume surge",
+      "link": "https://cointelegraph.com/news/perps-okx-22x-surge-europe-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinDesk-3-1797436907000",
-      "timestamp": "16:01",
+      "id": "rss-CoinDesk-0-1797620953000",
+      "timestamp": "19:09",
       "source": "CoinDesk",
-      "title": "2026 in review: War in Iran, AI euphoria, and crypto capitulation",
-      "link": "https://www.coindesk.com/markets/2026/12/16/2026-in-review-war-in-iran-ai-euphoria-and-crypto-capitulation"
+      "title": "Bullish, Equiniti get SEC no-action relief to bridge traditional and digital shares",
+      "link": "https://www.coindesk.com/tokenization/2026/12/18/bullish-equiniti-get-sec-no-action-relief-to-bridge-traditional-and-digital-shares"
     },
     {
-      "id": "egld-1797409355200",
-      "timestamp": "08:22",
+      "id": "rss-CoinDesk-3-1797590266000",
+      "timestamp": "10:37",
+      "source": "CoinDesk",
+      "title": "Live updates: Bitcoin pulls off worst levels as stocks edge higher",
+      "link": "https://www.coindesk.com/tech/2026/12/18/live-updates-bitcoin-slips-to-usd44-000-as-tech-stocks-hold-most-of-thursday-s-gains"
+    },
+    {
+      "id": "egld-1797595231478",
+      "timestamp": "12:00",
       "source": "EGLD",
-      "title": "Cotation publique · $1.82 (API MultiversX economics)",
+      "title": "Cotation publique · $2.45 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1797408449000",
-      "timestamp": "08:07",
+      "id": "rss-CoinTelegraph-1-1797587659000",
+      "timestamp": "09:54",
       "source": "CoinTelegraph",
-      "title": "Zcash updates Zebra, clears key hurdle for quantum-resistant payments",
-      "link": "https://cointelegraph.com/news/zcash-zebra-hurdle-quantum-resistant-upgrade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Bitcoin developers unveil ‘Waystone’ to protect BTC from quantum theft",
+      "link": "https://cointelegraph.com/news/bitcoin-developers-controversial-quantum-security-plan-waystone?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1797395520000",
-      "timestamp": "04:32",
+      "id": "rss-CoinTelegraph-2-1797578655000",
+      "timestamp": "07:24",
       "source": "CoinTelegraph",
-      "title": "Crypto insurers could scrutinize post-quantum plans at next renewals",
-      "link": "https://cointelegraph.com/news/crypto-insurers-could-scrutinize-post-quantum-plans-at-next-renewals?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Ether reclaims No. 2 spot from USDT as Bitcoin slips below $45K",
+      "link": "https://cointelegraph.com/markets/ether-reclaims-usdt-largest-bitcoin-below?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-3-1797391785000",
-      "timestamp": "03:29",
+      "id": "rss-CoinTelegraph-4-1797569026000",
+      "timestamp": "04:43",
       "source": "CoinTelegraph",
-      "title": "Ava Labs CEO denies promoting prediction markets amid Turkey probe",
-      "link": "https://cointelegraph.com/news/ava-labs-ceo-denies-promoting-prediction-markets-amid-turkey-probe?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Crypto firms make case for flexibility in Ethereum’s quantum upgrade",
+      "link": "https://cointelegraph.com/news/crypto-firms-make-case-for-flexibility-in-ethereums-quantum-upgrade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-4-1797386133000",
-      "timestamp": "01:55",
+      "id": "rss-CoinTelegraph-5-1797558314000",
+      "timestamp": "01:45",
       "source": "CoinTelegraph",
-      "title": "Rushing to quantum-safe wallets isn’t worth the risk, Ethereum dev says",
-      "link": "https://cointelegraph.com/news/rushing-to-quantum-safe-wallets-isnt-worth-the-risk-ethereum-dev-says?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Coinbase joins OKX in offering retail perpetual futures in Australia",
+      "link": "https://cointelegraph.com/news/coinbase-joins-okx-in-offering-retail-perpetual-futures-in-australia?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-5-1797372140000",
-      "timestamp": "22:02",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin dormant for 15 years moves at record pace: Galaxy",
-      "link": "https://cointelegraph.com/news/record-23100-btc-dormant-15-years-moves-galaxy?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "id": "rss-CoinDesk-0-1797590266000",
+      "timestamp": "10:37",
+      "source": "CoinDesk",
+      "title": "Live updates: Bitcoin slips to $44,000 as tech stocks hold most of Thursday’s gains",
+      "link": "https://www.coindesk.com/tech/2026/12/18/live-updates-bitcoin-slips-to-usd44-000-as-tech-stocks-hold-most-of-thursday-s-gains"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797580330000",
+      "timestamp": "07:52",
+      "source": "CoinDesk",
+      "title": "Bank of Japan lifts rates to 31-year high as global tightening picks up. Bitcoin barely budges.",
+      "link": "https://www.coindesk.com/markets/2026/12/18/bank-of-japan-lift-rates-to-31-year-high-as-global-tightening-continues-bitcoin-barely-budges"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797571856000",
+      "timestamp": "05:30",
+      "source": "CoinDesk",
+      "title": "Bitcoin developers pitch 'Waystone' to guard against quantum computers",
+      "link": "https://www.coindesk.com/tech/2026/12/18/bitcoin-developers-pitch-waystone-to-guard-against-quantum-computers"
     }
   ]
 }

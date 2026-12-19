@@ -38,9 +38,9 @@ test.describe('xArtists published Pages — no wallet or transactions', () => {
   });
 
   for (const route of [
-    { path: '/marketplace/?lang=fr', heading: /^(Découvrir|Discover)$/i },
-    { path: '/auction/', heading: /Salle des enchères|Auction room/i },
-    { path: '/finance/tro/sale/', heading: null },
+    { path: '/marketplace/?lang=fr&view=page', heading: /^(Découvrir|Discover)$/i },
+    { path: '/auction/?view=page', heading: /Salle des enchères|Auction room/i },
+    { path: '/finance/tro/sale/?view=page', heading: null },
   ]) {
     test(`direct ${route.path} returns 200 and renders its page`, async ({ page }) => {
       await visitPublished(page, route.path);
@@ -55,7 +55,7 @@ test.describe('xArtists published Pages — no wallet or transactions', () => {
   }
 
   test('published NFT Factory loads all three creator steps without lazy CSS failure', async ({ page }) => {
-    await visitPublished(page, '/create/nft-factory/?lang=fr');
+    await visitPublished(page, '/create/nft-factory/?lang=fr&view=page');
     const steps = page.getByRole('navigation', { name: 'Étapes de création NFT' });
     await expect(steps.getByRole('button', { name: /1\. Créer/ })).toBeVisible();
     await expect(page.getByRole('heading', { name: '1. Imaginez votre collection' })).toBeVisible();
@@ -67,12 +67,12 @@ test.describe('xArtists published Pages — no wallet or transactions', () => {
   });
 
   test('published Creator Studio loads the creation workflow', async ({ page }) => {
-    await visitPublished(page, '/create/studio/?lang=fr');
+    await visitPublished(page, '/create/studio/?lang=fr&view=page');
     await expect(page.locator('#xa-studio-mint')).toBeVisible();
   });
 
   test('published marketplace loads without presuming any static Drive media is an NFT', async ({ page }) => {
-    await visitPublished(page, '/marketplace/?lang=fr');
+    await visitPublished(page, '/marketplace/?lang=fr&view=page');
     await expect(page.locator('#xa-featured-title')).toBeVisible();
     await expect(page.locator('main h1')).toHaveCount(1);
     const catalogue = page.locator('.xa-market-depth');
@@ -99,6 +99,8 @@ test.describe('xArtists published Pages — no wallet or transactions', () => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await visitPublishedGameHome(page);
+    await visitPublished(page, '/?view=page');
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     // Keep listening briefly for deferred/lazy-module errors after rendering.
     await page.waitForTimeout(2000);
     expect(errors.filter(message => !/ResizeObserver loop/i.test(message))).toEqual([]);

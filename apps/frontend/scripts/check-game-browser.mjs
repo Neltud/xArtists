@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url'
 import {buildings,gardenSites,blocked,districtAt} from '../public/game/city-map.mjs'
 import {museumWorld} from '../public/game/city-museum-world.mjs'
 import {checkGameTerminalQuotes} from './check-game-terminal-quotes.mjs'
+import {checkGameMarketEntry} from './check-game-market-entry.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
@@ -87,6 +88,32 @@ try{
  console.log('PASS theme explains the crypto route and gives a named direction without opening a service')
  const stage=await page.locator('.stage').boundingBox();assert(stage&&stage.height>450&&stage.width>=1430);assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2));
  console.log('PASS legacy link opens the guided city route and fullscreen viewport')
+ await page.locator('#skyLook').click()
+ await page.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
+ await page.locator('#skyLook').click()
+ await page.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ const skyBox=await page.locator('#world').boundingBox();assert(skyBox)
+ await page.mouse.move(skyBox.x+skyBox.width*.5,skyBox.y+skyBox.height*.75);await page.mouse.down();await page.mouse.move(skyBox.x+skyBox.width*.5,skyBox.y+skyBox.height*.12,{steps:10});await page.mouse.up()
+ await page.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
+ await page.keyboard.press('Home');await page.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ console.log('PASS direct sky button and actual vertical mouse drag')
+ const skyMobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ await skyMobile.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+ const skyMobilePage=await skyMobile.newPage();await skyMobilePage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await wait(skyMobilePage,'#renderStatus','Ville 3D locale')
+ await skyMobilePage.locator('#skyLook').tap()
+ await skyMobilePage.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
+ await skyMobilePage.locator('#skyLook').tap()
+ await skyMobilePage.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ const touchBox=await skyMobilePage.locator('#world').boundingBox();assert(touchBox)
+ const skyTouch=await skyMobile.newCDPSession(skyMobilePage),sx=Math.round(touchBox.x+touchBox.width*.5),sy=Math.round(touchBox.y+touchBox.height*.85),ey=Math.round(touchBox.y+touchBox.height*.10)
+ await skyTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1}]})
+ for(let i=1;i<=8;i++)await skyTouch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx,y:Math.round(sy+(ey-sy)*i/8),id:1}]})
+ await skyTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+ await skyMobilePage.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
+ await skyMobilePage.locator('#skyLook').tap();await skyMobilePage.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ await skyTouch.detach();console.log('PASS mobile sky button and actual vertical touch drag')
+ await skyMobile.close()
  // Test fixture starts near a deterministic local citizen, without external services.
  const resident=pedestrians(0).find(p=>!p.moving&&!blocked(p.x,p.z,.65)&&Array.from({length:33},(_,i)=>nearbyCitizen(p,i/4)?.id===p.id).every(Boolean))
  assert(resident,'A resident must remain within dialogue range during initial browser frames')
@@ -237,7 +264,10 @@ try{
    // allowing for keyboard pulses quantized by software-rendered CI frames.
    const approachTolerance=axis==='z'?.29:.18;
    if(zone?p.zone===zone:Math.abs(p[axis]-goal)<approachTolerance)return p;
-   const error=goal-p[axis],key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown');
+   // Recenter laterally on the stair lane before advancing; real keyboard input only.
+   const lateral=axis==='x'&&zone&&p.zone==='passage:upper'&&Math.abs(p.z-upperLink.vestibules[0].z)>.22;
+   const error=lateral?upperLink.vestibules[0].z-p.z:goal-p[axis],activeAxis=lateral?'z':axis;
+   const key=activeAxis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown');
    await page.keyboard.down(key)
    try{await page.waitForTimeout(Math.min(180,Math.max(35,Math.abs(error)*100)))}finally{await page.keyboard.up(key)}
    await page.waitForTimeout(200)
@@ -522,6 +552,7 @@ try{
 
  await m.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(m,'#renderStatus','Ville 3D locale')
+
  await m.locator('.play-more > summary').tap()
  await m.locator('#reset').tap()
  assert.equal(await m.locator('.play-more').getAttribute('open'),null)
@@ -624,4 +655,5 @@ try{
  assert.deepEqual(errors,[])
  console.log('PASS native parent service, classic fallback and mobile terminal')
  await checkGameTerminalQuotes(browser,origin)
+ await checkGameMarketEntry(browser,origin)
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

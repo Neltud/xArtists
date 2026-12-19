@@ -3,47 +3,15 @@
   "paper": true,
   "LIA_LIVE_TRADING": 0,
   "started_at": "2026-10-04T12:16:34Z",
-  "updated_at": "2026-12-17T05:16:58Z",
+  "updated_at": "2026-12-19T04:36:13Z",
   "sprint_days_target": 7,
   "day_index": 7,
   "status": "complete",
-  "fills_total": 236,
-  "fills_24h": 3,
-  "shadow_pnl_usd": 10.6327,
-  "win_rate": 0.5975,
+  "fills_total": 244,
+  "fills_24h": 5,
+  "shadow_pnl_usd": 10.9499,
+  "win_rate": 0.5943,
   "equity_curve": [
-    {
-      "ts": "2026-11-01T16:40:30Z",
-      "equity": 1004.8556
-    },
-    {
-      "ts": "2026-11-01T21:52:26Z",
-      "equity": 1004.827
-    },
-    {
-      "ts": "2026-11-02T01:22:50Z",
-      "equity": 1004.8207
-    },
-    {
-      "ts": "2026-11-02T09:06:56Z",
-      "equity": 1004.7891
-    },
-    {
-      "ts": "2026-11-02T20:06:42Z",
-      "equity": 1004.9117
-    },
-    {
-      "ts": "2026-11-03T03:23:25Z",
-      "equity": 1004.7778
-    },
-    {
-      "ts": "2026-11-03T11:44:44Z",
-      "equity": 1004.7362
-    },
-    {
-      "ts": "2026-11-03T19:17:34Z",
-      "equity": 1004.8784
-    },
     {
       "ts": "2026-11-04T00:29:50Z",
       "equity": 1004.7514
@@ -491,9 +459,41 @@
     {
       "ts": "2026-12-17T05:16:58Z",
       "equity": 1010.6327
+    },
+    {
+      "ts": "2026-12-17T12:41:09Z",
+      "equity": 1010.6109
+    },
+    {
+      "ts": "2026-12-17T18:53:01Z",
+      "equity": 1010.4667
+    },
+    {
+      "ts": "2026-12-17T23:27:13Z",
+      "equity": 1010.4536
+    },
+    {
+      "ts": "2026-12-18T04:43:44Z",
+      "equity": 1010.5303
+    },
+    {
+      "ts": "2026-12-18T12:17:21Z",
+      "equity": 1010.7536
+    },
+    {
+      "ts": "2026-12-18T18:42:43Z",
+      "equity": 1010.7807
+    },
+    {
+      "ts": "2026-12-18T23:27:13Z",
+      "equity": 1010.7458
+    },
+    {
+      "ts": "2026-12-19T04:36:13Z",
+      "equity": 1010.9499
     }
   ],
   "equity_start_usd": 1000.0,
-  "equity_now_usd": 1010.6327,
+  "equity_now_usd": 1010.9499,
   "note": "Simulated trading only \u2014 friction applied; not financial advice"
 }

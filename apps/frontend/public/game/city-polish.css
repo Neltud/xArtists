@@ -346,3 +346,6 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 #notebookRoutes{color:#ffdcac;padding:8px;font-size:12px}
 #cityJourneys{scroll-margin-top:70px}
 @media(max-width:350px){#city-directory .drawer-head h1{font-size:21px}}
+
+/* Always reachable sky control outside the 3D viewport. */
+#skyLook{min-height:44px;min-width:76px;padding:4px 10px;font-size:12px;line-height:1.2;flex:none;margin-left:auto;border-radius:8px}#skyLook[aria-pressed="true"]{background:#d8baff;color:#211531}#city-play .navigation-hud{flex-wrap:nowrap}#navigationCue{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
