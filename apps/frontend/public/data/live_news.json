@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-19T19:00:01.085Z",
+  "updatedAt": "2026-12-19T23:44:00.702Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1797706800610",
-      "timestamp": "19:00",
+      "id": "egld-1797723840241",
+      "timestamp": "23:44",
       "source": "EGLD",
-      "title": "Cotation publique · $2.57 (API MultiversX economics)",
+      "title": "Cotation publique · $2.50 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
@@ -81,6 +81,13 @@
       "link": "https://www.coindesk.com/policy/2026/12/18/army-sergeant-who-won-usd400-000-on-polymarket-maduro-trade-convicted-of-wire-fraud"
     },
     {
+      "id": "egld-1797706800610",
+      "timestamp": "19:00",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.57 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
       "id": "egld-1797691956653",
       "timestamp": "14:52",
       "source": "EGLD",
@@ -100,13 +107,6 @@
       "source": "CoinDesk",
       "title": "Bullish, Equiniti plan to make traditional stocks convertible into digital shares around the clock",
       "link": "https://www.coindesk.com/tokenization/2026/12/18/bullish-equiniti-get-sec-no-action-relief-to-bridge-traditional-and-digital-shares"
-    },
-    {
-      "id": "egld-1797670473720",
-      "timestamp": "08:54",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.50 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinDesk-2-1797620557000",
