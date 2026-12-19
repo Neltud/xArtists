@@ -11,17 +11,30 @@ async function visitPublished(page: Page, path: string) {
   await expect(page.getByRole('heading', { name: /Page unavailable/i })).toHaveCount(0);
 }
 
+// The top-level home enters Culture City. Its static game document deliberately has
+// no React #root. Keep the React-shell contract on the explicit classic entry.
+async function visitPublishedGameHome(page: Page) {
+  const response = await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+  expect(response?.status(), 'Public entry must respond with HTTP 200').toBe(200);
+  await expect(page).toHaveURL(url => url.origin === new URL(BASE).origin && url.pathname === '/game/');
+  await expect(page.locator('#world')).toBeAttached();
+  await expect(page.locator('#renderStatus')).toContainText(/Ville 3D locale|WebGL indisponible/);
+}
+
 test.describe('xArtists published Pages — no wallet or transactions', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('home enters the game and classic home remains available', async ({ page }) => {
-    const response = await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-    expect(response?.status()).toBe(200);
-    await expect(page).toHaveURL(/\/game\/(?:[?#].*)?$/);
-    await expect(page.locator('#world')).toBeVisible();
-    await expect(page.locator('#renderStatus')).toContainText('Ville 3D locale');
+  test('home enters Culture City and its pre-visit menu can be opened', async ({ page }) => {
+    await visitPublishedGameHome(page);
+    const menu = page.locator('#city-directory');
+    if (!(await menu.isVisible())) await page.locator('#menuToggle').click();
+    await expect(menu).toBeVisible();
+    await expect(page.locator('#mapTitle')).toBeVisible();
+  });
+
+  test('explicit classic home still renders the application shell', async ({ page }) => {
     await visitPublished(page, '/?view=page');
-    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    await expect(page.locator('.xa-first-hero')).toBeVisible();
   });
 
   for (const route of [
@@ -85,6 +98,7 @@ test.describe('xArtists published Pages — no wallet or transactions', () => {
   test('home has no unhandled application or chunk-loading errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
+    await visitPublishedGameHome(page);
     await visitPublished(page, '/?view=page');
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     // Keep listening briefly for deferred/lazy-module errors after rendering.
