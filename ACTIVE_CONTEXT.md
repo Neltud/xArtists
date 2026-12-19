@@ -1,5 +1,17 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Sonde — 19 décembre 2026 (~05:40 UTC)
+
+- Lecture publique. Pages **0.141.0** sert `f8e04850` (`lia_live_trading=false`, `built_at` `2026-12-18T20:57:19.784Z`, 143 routes). Ce SHA est la caméra ciel ART HUNTER. Discovery **GO**. Ce n'est pas un GO commerce.
+- API Render HTTP **200**, SHA `7ec97990` (tick data `[skip ci]` après le build Pages). `api.xartists.art` **NXDOMAIN**.
+- Flags lus : PayBox configuré en prod, checkout **off** ; MoonPay off ; Stripe live off ; enchères off ; mint live off ; dry-run on ; upload Studio off ; pont $TRO off ; OpenSea execution off ; `lia_live_trading=0` ; SIWX requis.
+- Correctif : `readPagesRelease` lit `built_at` (le JSON public n'a pas `timestamp`). `services/access-api/src/publicGoLive.mjs` : discovery `GO` seulement si Pages et santé sont fermées. `commerce`, exécution, signature, rééquilibrage, on-ramp et mint live restent `NO`, même forcés. Aucune route HTTP. Aucun APY.
+- MultiversX : epoch **2328**, 3 shards, `roundsPassed` 77843, `roundsPerEpoch` 144000, `refreshRate` 600. PulsAPI 19 déc. ~01:58 UTC : 9/9. TVL chaîne DefiLlama ~10,43 MUSD. DEX 24 h 591 651 USD. EGLD imprimé 2,56 USD. Hatom Lending ~6,03 MUSD, xExchange ~3,07 MUSD — ne pas additionner.
+- Non mergé : [#759](https://github.com/Neltud/xArtists/pull/759) (base en retard, CI unitaire absente), [#711](https://github.com/Neltud/xArtists/pull/711) libellé 0.142.0. Bloquants humains : [#428](https://github.com/Neltud/xArtists/issues/428), [#341](https://github.com/Neltud/xArtists/issues/341).
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-19.md`](docs/ops/PROBE_PUBLIC_2026-12-19.md). Récap : [`docs/ops/DAPP_RECAP_2026-12-19.md`](docs/ops/DAPP_RECAP_2026-12-19.md). Veille : [`docs/ops/VEILLE_2026-12-19.md`](docs/ops/VEILLE_2026-12-19.md).
+
 ## Sonde — 17 décembre 2026 (~05:35 UTC)
 
 - Lecture publique. Pages **0.141.0** sert `00e26b62` (`lia_live_trading=false`, construit `2026-12-17T03:30:40Z`). Ce SHA est le merge [#746](https://github.com/Neltud/xArtists/pull/746) ART HUNTER 2056. Ce n'est pas un GO commerce.

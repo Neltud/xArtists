@@ -4,13 +4,17 @@ on:
   pull_request:
     paths:
       - services/access-api/src/sovereignReadiness.mjs
+      - services/access-api/src/publicGoLive.mjs
       - services/access-api/tests/sovereignReadiness.test.mjs
+      - services/access-api/tests/publicGoLive.test.mjs
       - .github/workflows/sovereign-readiness-ci.yml
   push:
     branches: [main]
     paths:
       - services/access-api/src/sovereignReadiness.mjs
+      - services/access-api/src/publicGoLive.mjs
       - services/access-api/tests/sovereignReadiness.test.mjs
+      - services/access-api/tests/publicGoLive.test.mjs
       - .github/workflows/sovereign-readiness-ci.yml
 
 permissions:
@@ -25,5 +29,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: A health document cannot authorize execution
-        run: node --test services/access-api/tests/sovereignReadiness.test.mjs
+      - name: Discovery may be GO; a health document cannot authorize execution
+        run: node --test services/access-api/tests/sovereignReadiness.test.mjs services/access-api/tests/publicGoLive.test.mjs

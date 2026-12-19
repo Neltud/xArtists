@@ -103,12 +103,17 @@ export function readPagesRelease(info) {
   }
   const release = typeof info.release_version === 'string' ? info.release_version : null
   const sha = typeof info.source_sha === 'string' ? info.source_sha : null
+  const built = typeof info.built_at === 'string'
+    ? info.built_at
+    : typeof info.timestamp === 'string'
+      ? info.timestamp
+      : null
   return {
     ok: Boolean(release && sha),
     error: release && sha ? null : 'incomplete',
     release_version: release,
     source_sha: sha,
-    built_at: typeof info.timestamp === 'string' ? info.timestamp : null,
+    built_at: built,
     lia_live_trading: classify(info.lia_live_trading),
     commerce_go: false,
     execution_authorized: false,
