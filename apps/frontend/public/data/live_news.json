@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-19T00:06:43.644Z",
+  "updatedAt": "2026-12-19T08:54:34.079Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1797638803189",
-      "timestamp": "00:06",
+      "id": "egld-1797670473720",
+      "timestamp": "08:54",
       "source": "EGLD",
-      "title": "Cotation publique · $2.51 (API MultiversX economics)",
+      "title": "Cotation publique · $2.50 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
@@ -79,6 +79,13 @@
       "source": "CoinDesk",
       "title": "Bitcoin’s year in summary: More pain, less gain",
       "link": "https://www.coindesk.com/daybook-us/2026/12/18/bitcoin-s-year-in-summary-more-pain-less-gain"
+    },
+    {
+      "id": "egld-1797638803189",
+      "timestamp": "00:06",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.51 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "egld-1797622218222",
@@ -191,13 +198,6 @@
       "source": "CoinDesk",
       "title": "Bitcoin developers pitch 'Waystone' to guard against quantum computers",
       "link": "https://www.coindesk.com/tech/2026/12/18/bitcoin-developers-pitch-waystone-to-guard-against-quantum-computers"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797544022000",
-      "timestamp": "21:47",
-      "source": "CoinDesk",
-      "title": "Cash App builder Block to pay $1 billion to settle Bank Secrecy Act violations",
-      "link": "https://www.coindesk.com/policy/2026/12/17/cash-app-builder-block-to-pay-usd1-billion-to-settle-bank-secrecy-act-violations"
     }
   ]
 }
