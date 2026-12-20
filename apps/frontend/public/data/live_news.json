@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-19T23:44:00.702Z",
+  "updatedAt": "2026-12-20T03:46:41.851Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1797723840241",
-      "timestamp": "23:44",
+      "id": "egld-1797738401250",
+      "timestamp": "03:46",
       "source": "EGLD",
-      "title": "Cotation publique · $2.50 (API MultiversX economics)",
+      "title": "Cotation publique · $2.68 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
@@ -79,6 +79,13 @@
       "source": "CoinDesk",
       "title": "Army sergeant who won $400,000 on Polymarket Maduro trade convicted of wire fraud",
       "link": "https://www.coindesk.com/policy/2026/12/18/army-sergeant-who-won-usd400-000-on-polymarket-maduro-trade-convicted-of-wire-fraud"
+    },
+    {
+      "id": "egld-1797723840241",
+      "timestamp": "23:44",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.50 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "egld-1797706800610",
@@ -191,13 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin developers unveil ‘Waystone’ to protect BTC from quantum theft",
       "link": "https://cointelegraph.com/news/bitcoin-developers-controversial-quantum-security-plan-waystone?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1797578655000",
-      "timestamp": "07:24",
-      "source": "CoinTelegraph",
-      "title": "Ether reclaims No. 2 spot from USDT as Bitcoin slips below $45K",
-      "link": "https://cointelegraph.com/markets/ether-reclaims-usdt-largest-bitcoin-below?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
