@@ -75,16 +75,37 @@ export const gardenSites=Object.freeze(districts.map((d,i)=>{
  const sign=d.id==='community'?-1:1,z=sign===1?d.rect[1]-10:d.rect[3]+10;
  return Object.freeze({id:d.id,x:d.x,z,w:16,depth:12,fountain:i%2===0||d.id==='community',sign,service:gardenServices[i],name:gardenNames[i],kiosk:Object.freeze({x:d.x+3.4,z:z+sign*4.25}),approach:Object.freeze({x:d.x+3.4,z:z+sign*6.15})});
 }));
+// Six additional independent storefronts, with existing canonical services.
+const retailAnnexes=[
+ ['art-bookshop','editions','Librairie des arts','BOOKS','books'],
+ ['design-shop','gallery-builder','Design & galeries','DESIGN','design'],
+ ['world-travel','tours','Agence des voyages culturels','TRAVEL','travel'],
+ ['art-exchange','auction','Salon des enchères','AUCTION','auction'],
+ ['media-shop','daily','Kiosque de presse DAILY','DAILY','press'],
+ ['community-stage','venues','Billetterie culturelle','STAGE','stage']
+];
+const originalRetail=[
+ ['ART','gallery'],['STUDIO','design'],['LEARN','academy'],['BOOKS','books'],['MUSEUM','gallery'],['ART','gallery']
+];
+export const gardenShops=Object.freeze(gardenSites.flatMap((g,i)=>{
+ const [id,service,name,signText,style]=retailAnnexes[i];
+ return [
+  Object.freeze({...g,shopId:g.id+'-original',signText:originalRetail[i][0],style:originalRetail[i][1]}),
+  Object.freeze({...g,shopId:id,service,name,signText,style,
+   kiosk:Object.freeze({x:g.x-3.4,z:g.kiosk.z}),
+   approach:Object.freeze({x:g.x-3.4,z:g.approach.z})})
+ ];
+}));
 export function nearbyGardenKiosk(p){
  if(!p||![p.x,p.z].every(Number.isFinite))return null;
- return gardenSites.find(g=>Math.hypot(p.x-g.approach.x,p.z-g.approach.z)<=1.4)||null;
+ return gardenShops.find(g=>Math.hypot(p.x-g.approach.x,p.z-g.approach.z)<=1.4)||null;
 }
 export function gardenBlocked(x,z,r){
  for(const g of gardenSites){
   if(Math.abs(x-g.x)>g.w/2+r||Math.abs(z-g.z)>g.depth/2+r)continue;
   if(r>=2.2)return true; // promenade is pedestrian-only
   if(Math.hypot(x-g.x,z-g.z)<2.4+r)return true;
-  if(Math.abs(x-g.kiosk.x)<.94+r&&Math.abs(z-g.kiosk.z)<.43+r)return true;
+  for(const shop of gardenShops)if(shop.id===g.id&&Math.abs(x-shop.kiosk.x)<.94+r&&Math.abs(z-shop.kiosk.z)<.43+r)return true;
   for(const s of [-1,1])for(const dz of [-3.6,3.6]){
    if(Math.hypot(x-(g.x+s*5.8),z-(g.z+dz))<.66+r||Math.hypot(x-(g.x+s*7.2),z-(g.z+dz))<.23+r)return true;
   }
