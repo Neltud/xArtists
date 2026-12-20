@@ -151,6 +151,29 @@ try{
  assert.equal(await page.locator('#journeySelect').inputValue(),'')
  await page.locator('#menuClose').click()
  console.log('PASS proximity NPC dialogue and explicit local route suggestion')
+
+ // New independent fixture: approach the mysterious resident, talk twice after
+ // reload, and confirm the local memory changes without a network service.
+ const mysteryContext=await browser.newContext({viewport:{width:1280,height:850}});
+ await mysteryContext.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+ const mysteryPage=await mysteryContext.newPage(),mysteryErrors=[]
+ mysteryPage.on('pageerror',error=>mysteryErrors.push(error.message))
+ await mysteryPage.addInitScript(()=>{if(sessionStorage.getItem('mystery-fixture'))return;sessionStorage.setItem('mystery-fixture','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-4,z:-7.1},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))})
+ await mysteryPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await wait(mysteryPage,'#renderStatus','Ville 3D locale')
+ await mysteryPage.locator('#talk').click({timeout:15000})
+ await wait(mysteryPage,'#talkMessage','Archiviste des Brumes')
+ await wait(mysteryPage,'#talkMessage','laboratoire')
+ await mysteryPage.locator('#talkClose').click()
+ await mysteryPage.reload({waitUntil:'domcontentloaded'})
+ await wait(mysteryPage,'#renderStatus','Ville 3D locale')
+ await mysteryPage.locator('#talk').click({timeout:15000})
+ await wait(mysteryPage,'#talkMessage','Nous nous retrouvons')
+ assert.equal(await mysteryPage.evaluate(()=>JSON.parse(localStorage.getItem('culture-city-mystery-memory-v1')).encounters),2)
+ assert.deepEqual(mysteryErrors,[])
+ await mysteryContext.close()
+ console.log('PASS contextual mysterious NPC and persistent local memory')
+
  const pilots=['studio','nft-factory','market','dao','wallet']
  for(const id of pilots){
   await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
