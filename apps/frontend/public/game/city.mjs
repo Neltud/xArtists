@@ -296,7 +296,7 @@ function interiorGeometry(room,b){
   for(const side of [-1,1])m.box(portal.x+side*.9,0,z,.16,2.8,.18,trim);
   m.box(portal.x,2.8,z,1.96,.14,.18,color);
  }
- if(inside?.retail){const z=room.depth/2-.16;for(const side of [-1,1])m.box(side*1.22,0,z,.16,3.05,.20,trim);m.box(0,3.05,z,2.60,.14,.20,light);m.box(0,.03,room.exit.z,2.3,.018,.65,light)}
+ if(room.retail){const z=room.depth/2-.16;for(const side of [-1,1])m.box(side*1.22,0,z,.16,3.05,.20,trim);m.box(0,3.05,z,2.60,.14,.20,light);m.box(0,.03,room.exit.z,2.3,.018,.65,light)}
  if(room.architecture!=='museum-corridor')addRoomWallDesign(m,room,b,finish);
  dimensionRelief(m,0,room.height-.42,-room.depth/2+.24,1.05);
  return m;
