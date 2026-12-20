@@ -9,10 +9,10 @@ import {artWallFrames,activeArtRow,selectArtRows} from './city-art-wall.mjs';
 import {appendSignatureAvatar} from './city-signature-rig.mjs';
 import {materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience} from './city-luxury.mjs';
 import {appendSignatureBuilding} from './city-signature.mjs';
-import {buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,districtAt,nearbyGardenKiosk} from './city-map.mjs';
+import {buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,blockedVehicle,move,moveVehicle,nearest,districtAt,nearbyGardenKiosk} from './city-map.mjs';
 import {interiorFor,insideMove,insideBlocked,nearTerminal,readProgress,visit,answer,xp,cityLight,pedestrians,quests,stationPoints,nearbyStation,inspectStation,journeyStatus,nearbyCitizen,citizenDialogue} from './city-life.mjs';
 import {CAR_RADIUS,drive,readCheckpoint,findRoute,routeLength,navigationCue} from './city-motion.mjs';
-import {carPersonContact,stopAt,impactLoss,damageCondition,impactSpeedFactor,impactParticles} from './city-impacts.mjs';
+import {NPC_RADIUS,carPersonContact,carTrafficContact,firstTrafficContact,trafficFeedbackReady,stopAt,impactLoss,damageCondition,impactSpeedFactor,impactParticles} from './city-impacts.mjs';
 import {roomFor,nearbyRoomPortal,roomTransition,roomZonesFor,museumLocation,museumDoors,nearMuseumExit} from './city-rooms.mjs';
 import {readTreasure,treasureSpot,nearbyTreasure,earnKey,claimChest} from './city-treasure.mjs';
 import {moduleTarget,galleryWorkshopTarget,hasGalleryWorkshop,localActivityTarget,createModuleHost} from './module-host.mjs';
@@ -92,7 +92,7 @@ function drawMarketScreens(v,p,eye){
  finally{gl.useProgram(program)}
 }
 let roadCondition={car:100,person:100},roadHit=null,carHitAt=-10,footHitAt=-10,stumbleUntil=0;
-const yieldingTraffic=Array(12).fill(0),recoilingCitizens=new Map();
+const yieldingTraffic=Array(12).fill(0),trafficYieldUntil=Array(12).fill(0),recoilingCitizens=new Map();
 let inside=null,interiorBuffer=null,museumDoorBuffer=null,elapsed=0,activeQuest=null,route=[],routeOrigin=null,routeId=null,routeVehicle=false,lastRoute=-10,lastSave=0;
 function saveCheckpoint(){try{localStorage.setItem(checkpointKey,JSON.stringify({player:inside?inside.returnPos:player,car:{...car,speed:0},yaw:inside?inside.yaw:yaw}))}catch{}}
 function refreshRoute(force=false){
@@ -641,7 +641,7 @@ function updateImpactHud(){
 }
 function resetImpacts(){
  roadCondition={car:100,person:100};roadHit=null;carHitAt=footHitAt=-10;stumbleUntil=0;
- yieldingTraffic.fill(0);recoilingCitizens.clear();
+ yieldingTraffic.fill(0);trafficYieldUntil.fill(0);recoilingCitizens.clear();
 }
 function updateHud(){
  updateImpactHud();
@@ -652,7 +652,7 @@ function updateHud(){
  if(inspection)return;
  const brakeLabel=driving?'Frein · Maj':'Course · Maj';
  if($('brake').textContent!==brakeLabel)$('brake').textContent=brakeLabel;
- const citizen=!inside&&!driving?nearbyCitizen(player,elapsed):null;$('talk').disabled=!citizen;if((inside||driving)&&suggestedPlace){suggestedPlace=null;$('talkRoute').hidden=true;$('talkMessage').textContent=''}const cue=!inside&&target&&!overview?navigationCue(player,route,yaw,driving):null;const label=guidanceText(target,{cue,routeReady:route.length>1,inside:inside?.b.id,arrived:!inside&&!!target&&Math.hypot(player.x-target.door.x,player.z-target.door.z)<3.5});if($('navigationCue').textContent!==label)$('navigationCue').textContent=label;const hour=Math.floor(daylightTime(elapsed).hour);$('clock').textContent=String(hour).padStart(2,'0')+':00 · heure du jeu';$('progress').textContent=xp(progress)+' XP · '+progress.visited.length+'/'+ids.length+' lieux · '+progress.solved.length+'/'+Object.keys(quests).length+' missions';
+ const citizen=!inside&&!driving?nearbyCitizen(player,elapsed):null;$('talk').disabled=!citizen;if((inside||driving)&&suggestedPlace){suggestedPlace=null;$('talkRoute').hidden=true;$('talkMessage').textContent=''}const cue=!inside&&target&&!overview?navigationCue(player,route,yaw,driving):null;const label=guidanceText(target,{cue,routeReady:route.length>1,inside:inside?.b.id,arrived:!inside&&!!target&&Math.hypot(player.x-target.door.x,player.z-target.door.z)<(driving?4:3.5)});if($('navigationCue').textContent!==label)$('navigationCue').textContent=label;const hour=Math.floor(daylightTime(elapsed).hour);$('clock').textContent=String(hour).padStart(2,'0')+':00 · heure du jeu';$('progress').textContent=xp(progress)+' XP · '+progress.visited.length+'/'+ids.length+' lieux · '+progress.solved.length+'/'+Object.keys(quests).length+' missions';
  const inMuseum=inside?.b.id==='museum';
  const isPlan=$('museumPlan').hidden===inMuseum;
  if(isPlan){
@@ -714,12 +714,40 @@ function roadFeedback(kind,loss,at,time){
  const label=kind==='car'?'Carrosserie':'Forme';
  roadHit={...at,at:time,label:condition===0?(kind==='car'?'Voiture immobilisée':'Personnage sonné'):'Choc · '+label+' −'+loss};
 }
+// Accumulate NPC delay one fixed step at a time; a yield never teleports a car backwards.
+function trafficStep(time){
+ const before=trafficAt(time-STEP,yieldingTraffic);
+ const held=trafficYieldUntil.map((until,i)=>{
+  if(time<until){yieldingTraffic[i]+=STEP;return true}
+  return false;
+ });
+ return {before,now:trafficAt(time,yieldingTraffic),held};
+}
 function driveStreet(throttle,steer,brake,time){
  const next=drive(car,throttle*impactSpeedFactor(roadCondition.car),steer,brake||roadCondition.car===0,STEP);
+ const {before,now,held}=trafficStep(time);
  let first=null,citizen=null;
  for(const p of streetCitizens(time)){
   const hit=carPersonContact(car,next,p,p);
   if(hit&&(!first||hit.time<first.time)){first=hit;citizen=p}
+ }
+ const traffic=firstTrafficContact(car,next,before,now,STEP);
+ if(traffic&&(!first||traffic.time<first.time)){
+  const i=traffic.index;
+  // Hold the agent at its previous position; sweep again against that solid
+  // so braking and yielding cannot leave the player inside it.
+  if(!held[i])yieldingTraffic[i]+=STEP;
+  trafficYieldUntil[i]=Math.max(trafficYieldUntil[i],time+traffic.yieldSeconds);
+  const solid=carTrafficContact(car,next,before[i],before[i],STEP);
+  const hit=solid&&solid.time<traffic.time?solid:traffic;
+  const stopped=stopAt(car,next,hit);
+  Object.assign(car,next,moveVehicle(car,stopped.x-car.x,stopped.z-car.z,CAR_RADIUS),{speed:next.speed*traffic.speedFactor});
+  const loss=impactLoss('car',traffic.relativeSpeed);
+  if(loss&&trafficFeedbackReady(time,carHitAt)){
+   carHitAt=time;
+   roadFeedback('car',loss,{x:before[i].x+traffic.normal.x*NPC_RADIUS,z:before[i].z+traffic.normal.z*NPC_RADIUS},time);
+  }
+  return;
  }
  if(!first){Object.assign(car,next);return}
  const speed=Math.abs(next.speed);
@@ -734,13 +762,13 @@ function driveStreet(throttle,steer,brake,time){
 function walkPastVehicles(from,to,time){
  const parked=carPersonContact(car,car,from,to);
  if(parked)to=stopAt(from,to,parked);
- const now=trafficAt(time,yieldingTraffic),before=trafficAt(time-STEP,yieldingTraffic);
+ const {before,now,held}=trafficStep(time);
  let first=null;
  for(let i=0;i<now.length;i++){
   const hit=carPersonContact(before[i],now[i],from,to);
   if(!hit)continue;
   const incoming=carPersonContact(before[i],now[i],from,from);
-  yieldingTraffic[i]+=STEP;
+  if(!held[i])yieldingTraffic[i]+=STEP;
   if(!first||hit.time<first.hit.time)first={hit,incoming};
  }
  if(!first)return to;
@@ -761,7 +789,7 @@ function advanceStreet(dx,dz,time){
  }else Object.assign(player,to);
 }
 function enter(){if(inspection){closeInspection();return}if($('moonInfoDialog').open||screenActive||parentPaused||moduleHost.active||$('artWallDialog').open||$('treasureDialog').open||!$('city-directory').hidden)return;if(inside){if(inside.stair)return;if(nearMuseumExit(inside.room,player)){leaveInterior();return}if(enterAdjacentRoom())return;if(openTreasure())return;if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station){const found=inspectStation(progress,inside.room,player);if(found)save();$('discoveryMessage').textContent=station.label+(found?' · +5 XP de découverte locale':' · déjà découvert');updateJournal();openInspection(station)}return}const n=nearest(player);if(n?.building.id==='market'&&gl){if(!driving&&marketEntryAligned(marketEntry,player)){marketEntryRequested=true;updateHud()}return}if(n&&(!driving||Math.abs(car.speed)<=1)){enterInterior(n.building);return}const p=!pageEmbed&&!driving?freeParcelHere():null;if(p){openLocalActivity('architecture','enter',p.id);return}const kiosk=!driving?nearbyGardenKiosk(player):null;if(kiosk){openGardenKiosk(kiosk);return}if(moonNearby()){clear();$('moonInfoDialog').showModal()}}
-function vehicle(){if(inside)return;if(driving){if(Math.abs(car.speed)>1)return;const p=[{x:car.x+3,z:car.z},{x:car.x-3,z:car.z},{x:car.x,z:car.z+3},{x:car.x,z:car.z-3}].find(p=>!blocked(p.x,p.z));if(!p)return;Object.assign(player,p);driving=false}else if(Math.hypot(player.x-car.x,player.z-car.z)<5.5&&!blocked(car.x,car.z,CAR_RADIUS)){Object.assign(player,car);driving=true}car.speed=0;refreshRoute(true);saveCheckpoint();updateHud()}
+function vehicle(){if(inside)return;if(driving){if(Math.abs(car.speed)>1)return;const p=[{x:car.x+3,z:car.z},{x:car.x-3,z:car.z},{x:car.x,z:car.z+3},{x:car.x,z:car.z-3}].find(p=>!blocked(p.x,p.z));if(!p)return;Object.assign(player,p);driving=false}else if(Math.hypot(player.x-car.x,player.z-car.z)<5.5&&!blockedVehicle(car.x,car.z,CAR_RADIUS)){Object.assign(player,car);driving=true}car.speed=0;refreshRoute(true);saveCheckpoint();updateHud()}
 function frame(now){
  const clock=advanceClock(last,now,carry);last=now;cameraDt=clock.dt;
  const paused=gameplayPaused();

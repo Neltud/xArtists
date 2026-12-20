@@ -1,7 +1,7 @@
 // Deterministic gameplay helpers. No network, wallet, payments or authoritative state.
 // P0: improved vehicle physics (arcade-realistic) + existing pathfinding.
 
-import { bounds, blocked, move } from './city-map.mjs';
+import { bounds, buildings, blocked, blockedVehicle, moveVehicle, vehicleDoorRadius } from './city-map.mjs';
 
 export const CAR_RADIUS = 2.2;
 
@@ -46,7 +46,7 @@ export function drive(car, throttle, steer, brake, dt) {
 
   const dx = Math.sin(heading) * speed * dt;
   const dz = -Math.cos(heading) * speed * dt;
-  const next = move(car, dx, dz, CAR_RADIUS);
+  const next = moveVehicle(car, dx, dz, CAR_RADIUS);
 
   const intended = Math.hypot(dx, dz);
   const actual = Math.hypot(next.x - car.x, next.z - car.z);
@@ -66,10 +66,12 @@ export function readCheckpoint(raw) {
     if (!c || !c.player || !c.car) return fallback;
     const valid = (p, r) => Number.isFinite(p.x) && Number.isFinite(p.z) && !blocked(p.x, p.z, r);
     if (!valid(c.player, 0.65) || !valid(c.car, CAR_RADIUS)) return fallback;
+    // Old checkpoints may have a car parked in a newly protected entrance.
+    const carPosition = blockedVehicle(c.car.x,c.car.z,CAR_RADIUS) ? fallback.car : c.car;
     return {
       player: { x: c.player.x, z: c.player.z },
       car: {
-        x: c.car.x, z: c.car.z,
+        x: carPosition.x, z: carPosition.z,
         heading: Number.isFinite(c.car.heading) ? Math.atan2(Math.sin(c.car.heading), Math.cos(c.car.heading)) : Math.PI / 2,
         speed: 0
       },
@@ -78,11 +80,12 @@ export function readCheckpoint(raw) {
   } catch { return fallback; }
 }
 
-export function segmentClear(a, b, r = 0.75) {
-  const n = Math.max(1, Math.ceil(Math.hypot(a.x - b.x, a.z - b.z) / 0.5));
+export function segmentClear(a, b, r = 0.75, vehicle = false) {
+  const solid = vehicle ? blockedVehicle : blocked;
+  const n = Math.max(1, Math.ceil(Math.hypot(a.x - b.x, a.z - b.z) / (vehicle ? .25 : .5)));
   for (let i = 0; i <= n; i++) {
     const t = i / n;
-    if (blocked(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, r)) return false;
+    if (solid(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, r)) return false;
   }
   return true;
 }
@@ -94,17 +97,19 @@ const NZ = Math.floor((bounds.maxZ - 2 - z0) / step) + 1;
 const pos = i => ({ x: x0 + (i % NX) * step, z: z0 + Math.floor(i / NX) * step });
 const grids = new Map();
 
-function grid(r) {
-  if (grids.has(r)) return grids.get(r);
+function grid(r, vehicle) {
+  const key = r + ":" + vehicle;
+  const solid = vehicle ? blockedVehicle : blocked;
+  if (grids.has(key)) return grids.get(key);
   const g = Uint8Array.from({ length: NX * NZ }, (_, i) => {
     const p = pos(i);
-    return blocked(p.x, p.z, r) ? 0 : 1;
+    return solid(p.x, p.z, r) ? 0 : 1;
   });
-  grids.set(r, g);
+  grids.set(key, g);
   return g;
 }
 
-function snap(p, g, r) {
+function snap(p, g, r, vehicle) {
   const x = Math.round((p.x - x0) / step), z = Math.round((p.z - z0) / step);
   let best = -1, dist = Infinity;
   for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) {
@@ -113,16 +118,31 @@ function snap(p, g, r) {
     const i = b * NX + a;
     if (!g[i]) continue;
     const q = pos(i), d = Math.hypot(p.x - q.x, p.z - q.z);
-    if (d < dist && segmentClear(p, q, r)) { best = i; dist = d; }
+    if (d < dist && segmentClear(p, q, r, vehicle)) { best = i; dist = d; }
   }
   return best;
 }
 
+// A vehicle route to a building ends at a legal parking approach, not the door.
+export function vehicleApproach(door, r = CAR_RADIUS) {
+  for (let distance = vehicleDoorRadius(r)+.1; distance <= vehicleDoorRadius(r)+3; distance+=.35) {
+    for (let i=0;i<16;i++) {
+      const angle=i*Math.PI/8;
+      const p={x:door.x+Math.sin(angle)*distance,z:door.z+Math.cos(angle)*distance};
+      if (!blockedVehicle(p.x,p.z,r)) return p;
+    }
+  }
+  return null;
+}
+
 export function findRoute(start, goal, vehicle = false) {
   const r = vehicle ? CAR_RADIUS : 0.75;
-  if (![start.x, start.z, goal.x, goal.z].every(Number.isFinite) || blocked(start.x, start.z, r) || blocked(goal.x, goal.z, r)) return [];
-  if (segmentClear(start, goal, r)) return [{ ...start }, { ...goal }];
-  const g = grid(r), s = snap(start, g, r), t = snap(goal, g, r);
+  const solid = vehicle ? blockedVehicle : blocked;
+  if (![start.x, start.z, goal.x, goal.z].every(Number.isFinite) || solid(start.x, start.z, r)) return [];
+  if (vehicle && buildings.some(b=>b.door.x===goal.x&&b.door.z===goal.z)) goal = vehicleApproach(goal,r);
+  if (!goal || solid(goal.x, goal.z, r)) return [];
+  if (segmentClear(start, goal, r, vehicle)) return [{ ...start }, { ...goal }];
+  const g = grid(r, vehicle), s = snap(start, g, r, vehicle), t = snap(goal, g, r, vehicle);
   if (s < 0 || t < 0) return [];
   const prev = new Int32Array(g.length).fill(-1), q = new Int32Array(g.length);
   let head = 0, tail = 0; q[tail++] = s; prev[s] = s;
@@ -131,7 +151,7 @@ export function findRoute(start, goal, vehicle = false) {
     for (const [a, b] of [[x-1,z],[x+1,z],[x,z-1],[x,z+1]]) {
       if (a < 0 || b < 0 || a >= NX || b >= NZ) continue;
       const v = b * NX + a;
-      if (!g[v] || prev[v] >= 0 || !segmentClear(pos(u), pos(v), r)) continue;
+      if (!g[v] || prev[v] >= 0 || !segmentClear(pos(u), pos(v), r, vehicle)) continue;
       prev[v] = u; q[tail++] = v;
     }
   }
@@ -142,7 +162,7 @@ export function findRoute(start, goal, vehicle = false) {
   const result = [path[0]]; let i = 0;
   while (i < path.length - 1) {
     let j = Math.min(i + 24, path.length - 1);
-    while (j > i + 1 && !segmentClear(path[i], path[j], r)) j--;
+    while (j > i + 1 && !segmentClear(path[i], path[j], r, vehicle)) j--;
     result.push(path[j]); i = j;
   }
   return result;
@@ -156,7 +176,7 @@ export function navigationCue(player, route, yaw, vehicle = false) {
   if (!player || ![player.x, player.z, yaw].every(Number.isFinite) || !Array.isArray(route) || route.length < 2) return null;
   const radius = vehicle ? CAR_RADIUS : 0.75;
   const next = route.slice(1).find(p => Math.hypot(p.x - player.x, p.z - player.z) > 1.3);
-  if (!next || !segmentClear(player, next, radius)) return null;
+  if (!next || !segmentClear(player, next, radius, vehicle)) return null;
   const dx = next.x - player.x, dz = next.z - player.z;
   const angle = Math.atan2(Math.sin(Math.atan2(dx, -dz) + yaw), Math.cos(Math.atan2(dx, -dz) + yaw));
   const sector = (Math.round(angle / (Math.PI / 4)) + 8) % 8;

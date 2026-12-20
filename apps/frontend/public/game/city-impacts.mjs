@@ -1,5 +1,9 @@
 // Fixed-step arcade contacts for the local city. Rendering never decides a hit.
+import {CAR_RADIUS} from './city-motion.mjs';
+
 const EPS=1e-8, PERSON=.48, BODY=1.15;
+export const NPC_RADIUS=1.6;
+export const TRAFFIC_IMPACT_COOLDOWN=.4;
 const lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t});
 const forward=(car,n)=>({x:car.x+Math.sin(car.heading)*n,z:car.z-Math.cos(car.heading)*n});
 export const impactSpeedFactor=condition=>condition<=0?0:condition<35?.44:condition<65?.72:1;
@@ -24,6 +28,26 @@ export function carPersonContact(car0,car1,person0,person1){
   if(hit&&(!first||hit.time<first.time))first=hit;
  }
  return first;
+}
+// Sweep the two moving car centres on the same simulation step.
+export function carTrafficContact(car0,car1,npc0,npc1,dt){
+ if(!Number.isFinite(dt)||dt<=0)return null;
+ const hit=sweepDiscs(car0,car1,npc0,npc1,CAR_RADIUS+NPC_RADIUS);
+ if(!hit)return null;
+ const relativeSpeed=Math.hypot((car1.x-car0.x)-(npc1.x-npc0.x),(car1.z-car0.z)-(npc1.z-npc0.z))/dt;
+ const severity=Math.min(1,relativeSpeed/22);
+ return {...hit,relativeSpeed,speedFactor:.5-.3*severity,yieldSeconds:.8+.7*severity};
+}
+export function firstTrafficContact(car0,car1,before,now,dt){
+ let first=null;
+ for(let i=0;i<Math.min(before.length,now.length);i++){
+  const hit=carTrafficContact(car0,car1,before[i],now[i],dt);
+  if(hit&&(!first||hit.time<first.time))first={...hit,index:i};
+ }
+ return first;
+}
+export function trafficFeedbackReady(time,last){
+ return time-last>=TRAFFIC_IMPACT_COOLDOWN-EPS;
 }
 export function stopAt(from,to,hit){
  return hit?lerp(from,to,Math.max(0,hit.time-.035)):to;
