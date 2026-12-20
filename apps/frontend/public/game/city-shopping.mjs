@@ -46,7 +46,10 @@ export function addShoppingBuilding(m,s,M,signPixels){
   // Glazed facade bays on both sides of the clear 2.4m central entrance.
   const bay=(w-2.4)/2,center=side*(1.2+bay/2);
   box(center,.13,d/2-.15,bay,.48,.30,shell);
-  box(center,.61,d/2-.19,bay-.12,2.6,.18,glass);
+  // Open display bays with a tinted transom: the opaque WebGL glass shader
+  // must not hide the merchandise behind it.
+  box(center,2.85,d/2-.19,bay-.12,.36,.18,glass);
+  box(center,.61,d/2-1.25,bay-.12,2.24,.12,dark);
   for(let i=0;i<4;i++)box(side*(1.24+i*(bay-.12)/3),.58,d/2-.09,.08,2.72,.16,metal);
   box(side*1.25,.13,d/2-.12,.13,3.2,.23,metal);
   box(side*1.32,.13,d/2-.04,.035,3.05,.05,glow);
@@ -59,13 +62,15 @@ export function addShoppingBuilding(m,s,M,signPixels){
  }
  box(0,3.25,d/2-.16,w,.62,.32,dark);
  box(0,3.88,d/2-.12,w,.06,.24,glow);
- box(0,h-.32,0,w,.32,d,metal);
- if(s.id==='book-hall')box(0,h-.58,0,w*.82,.26,d*.86,shell);
- if(s.id==='design-hall')for(const side of [-1,1])box(side*w*.29,h-.58,0,w*.16,.26,d*.80,glass);
- if(s.id==='travel-hall')for(let i=-2;i<=2;i++)box(i*w*.15,h-.65,0,.10,.33,d*.78,glow);
- if(s.id==='stage-hall')for(let i=-2;i<=2;i++)box(i*w*.14,h-.68,0,.24,.36,d*.76,metal);
+ box(0,h-.85,0,w,.32,d,metal);
+ if(s.id==='book-hall'){box(0,h-.53,0,w*.82,.26,d*.86,shell);box(0,h-.27,0,w*.64,.22,d*.70,metal)}
+ if(s.id==='design-hall')for(const side of [-1,1])box(side*w*.29,h-.53,0,w*.16,.43,d*.80,glass);
+ if(s.id==='travel-hall')for(let i=-2;i<=2;i++)box(i*w*.15,h-.53,0,.10,.48,d*.78,glow);
+ if(s.id==='stage-hall')for(let i=-2;i<=2;i++)box(i*w*.14,h-.53,0,.24,.48-Math.abs(i)*.08,d*.76,metal);
  const {width,pixels}=signPixels(s.signText),unit=Math.min(.09,(w-2)/width);
  for(const [col,row] of pixels){const px=x+(col-(width-1)/2)*unit,py=3.56+(2-row)*unit,pz=front+.005,r=unit*.4;m.quad([px-r,py-r,pz],[px+r,py-r,pz],[px+r,py+r,pz],[px-r,py+r,pz],glow)}
  // The walk-in threshold is flush, outside the collision body.
- m.box(x,.035,s.door.z,2.3,.018,2.2,glow);
+ m.box(x,.024,front+2.25,w,.012,4.5,shell);
+ m.box(x,.04,s.door.z,2.3,.018,2.2,glow);
+ for(const side of [-1,1]){m.box(x+side*(w/2-.22),.04,front+2.25,.045,.009,4.35,metal);m.box(x+side*1.35,.04,front+2.25,.04,.009,4.35,glow)}
 }
