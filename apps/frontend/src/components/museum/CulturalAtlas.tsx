@@ -47,7 +47,7 @@ export default function CulturalAtlas({onMuseum}:{onMuseum:(m:VirtualMuseum)=>vo
    <p className="text-sm">{t.date} <time dateTime={atlas.updated}>{atlas.updated.slice(0,10)}</time> · {atlas.locations.length} {t.count}</p>
    <div className="flex flex-wrap gap-3 items-end">
     <label className="flex flex-col gap-1 flex-1 min-w-0">{t.search}<input type="search" className="rounded-lg border border-white/20 bg-transparent p-2" value={query} onChange={e=>{setQuery(e.target.value);setLimit(12)}}/></label>
-    <label className="flex flex-col gap-1">{t.region}<select className="rounded-lg border border-white/20 bg-zinc-900 text-white p-2" value={region} onChange={e=>{setRegion(e.target.value as AtlasRegion|'all');setLimit(12)}}><option value="all">{t.all}</option>{atlasRegions.map((r,i)=><option key={r} value={r}>{t.regions[i]} ({atlas.locations.filter(x=>x.region===r).length})</option>)}</select></label>
+    <label className="flex flex-col gap-1">{t.region}<select aria-label={t.region} className="rounded-lg border border-white/20 bg-zinc-900 text-white p-2" value={region} onChange={e=>{setRegion(e.target.value as AtlasRegion|'all');setLimit(12)}}><option value="all">{t.all}</option>{atlasRegions.map((r,i)=><option key={r} value={r}>{t.regions[i]} ({atlas.locations.filter(x=>x.region===r).length})</option>)}</select></label>
    </div>
    <div className="flex flex-wrap gap-3 items-center">
     <label><input type="checkbox" checked={savedOnly} onChange={e=>{setSavedOnly(e.target.checked);setLimit(12)}}/> {t.saved} ({passport?.destinations.length??0})</label>
