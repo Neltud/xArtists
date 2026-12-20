@@ -1,56 +1,56 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-20T03:46:41.851Z",
+  "updatedAt": "2026-12-20T11:40:48.103Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1797738401250",
-      "timestamp": "03:46",
+      "id": "egld-1797766847632",
+      "timestamp": "11:40",
       "source": "EGLD",
-      "title": "Cotation publique · $2.68 (API MultiversX economics)",
+      "title": "Cotation publique · $2.82 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1797631548000",
+      "id": "rss-CoinTelegraph-0-1797757500000",
+      "timestamp": "09:05",
+      "source": "CoinTelegraph",
+      "title": "Ethereum wallets should be quantum-safe without moving funds in 2027",
+      "link": "https://cointelegraph.com/news/ethereum-wallets-should-be-quantum-safe-without-moving-funds-in-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797752580000",
+      "timestamp": "07:43",
+      "source": "CoinTelegraph",
+      "title": "Korean crypto investors feeling quantum anxiety as they near retirement: Report",
+      "link": "https://cointelegraph.com/news/korean-investors-feeling-quantum-anxiety-as-they-near-retirement-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797631548000",
       "timestamp": "22:05",
       "source": "CoinTelegraph",
       "title": "Binance restricts KuCoin transactions following EU sanctions",
       "link": "https://cointelegraph.com/news/binance-restricts-kucoin-transactions-following-eu-sanctions?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1797631136000",
+      "id": "rss-CoinTelegraph-3-1797631136000",
       "timestamp": "21:58",
       "source": "CoinTelegraph",
       "title": "Here’s what happened in crypto today",
       "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1797629481000",
+      "id": "rss-CoinTelegraph-4-1797629481000",
       "timestamp": "21:31",
       "source": "CoinTelegraph",
       "title": "Bittensor upgrades to quantum-resistant signatures with emergency ‘kill switch’",
       "link": "https://cointelegraph.com/news/bittensor-upgrades-to-quantum-resistant-signatures-with-emergency-kill-switch?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-3-1797628162000",
+      "id": "rss-CoinTelegraph-5-1797628162000",
       "timestamp": "21:09",
       "source": "CoinTelegraph",
       "title": "Texas adopts new power grid fees for Bitcoin miners, AI data centers",
       "link": "https://cointelegraph.com/news/texas-adopts-new-power-grid-fees-bitcoin-miners-ai-data-centers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1797626941000",
-      "timestamp": "20:49",
-      "source": "CoinTelegraph",
-      "title": "French Parliament passes 2027 budget without stablecoin swap tax",
-      "link": "https://cointelegraph.com/news/france-adopts-2027-budget-stablecoin-tax-crypto-wallet-obligations?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797626523000",
-      "timestamp": "20:42",
-      "source": "CoinTelegraph",
-      "title": "SEC staff grants relief for Bullish, Equiniti stock tokenization",
-      "link": "https://cointelegraph.com/news/sec-staff-grants-relief-bullish-equiniti-stock-tokenization?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinDesk-0-1797692400000",
@@ -79,6 +79,27 @@
       "source": "CoinDesk",
       "title": "Army sergeant who won $400,000 on Polymarket Maduro trade convicted of wire fraud",
       "link": "https://www.coindesk.com/policy/2026/12/18/army-sergeant-who-won-usd400-000-on-polymarket-maduro-trade-convicted-of-wire-fraud"
+    },
+    {
+      "id": "egld-1797738401250",
+      "timestamp": "03:46",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.68 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797626941000",
+      "timestamp": "20:49",
+      "source": "CoinTelegraph",
+      "title": "French Parliament passes 2027 budget without stablecoin swap tax",
+      "link": "https://cointelegraph.com/news/france-adopts-2027-budget-stablecoin-tax-crypto-wallet-obligations?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1797626523000",
+      "timestamp": "20:42",
+      "source": "CoinTelegraph",
+      "title": "SEC staff grants relief for Bullish, Equiniti stock tokenization",
+      "link": "https://cointelegraph.com/news/sec-staff-grants-relief-bullish-equiniti-stock-tokenization?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "egld-1797723840241",
@@ -177,27 +198,6 @@
       "source": "CoinDesk",
       "title": "Bullish, Equiniti get SEC no-action relief to bridge traditional and digital shares",
       "link": "https://www.coindesk.com/tokenization/2026/12/18/bullish-equiniti-get-sec-no-action-relief-to-bridge-traditional-and-digital-shares"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797590266000",
-      "timestamp": "10:37",
-      "source": "CoinDesk",
-      "title": "Live updates: Bitcoin pulls off worst levels as stocks edge higher",
-      "link": "https://www.coindesk.com/tech/2026/12/18/live-updates-bitcoin-slips-to-usd44-000-as-tech-stocks-hold-most-of-thursday-s-gains"
-    },
-    {
-      "id": "egld-1797595231478",
-      "timestamp": "12:00",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.45 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1797587659000",
-      "timestamp": "09:54",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin developers unveil ‘Waystone’ to protect BTC from quantum theft",
-      "link": "https://cointelegraph.com/news/bitcoin-developers-controversial-quantum-security-plan-waystone?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
