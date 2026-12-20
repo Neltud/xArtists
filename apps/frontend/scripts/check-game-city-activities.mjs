@@ -65,8 +65,11 @@ export async function checkCityActivities(browser,origin){
 
   const [parcel]=freeParcels()
   const [x0,z0,x1,z1]=parcel.rect
-  await page.evaluate(({x,z})=>localStorage.setItem('culture-city-checkpoint-v1',
-   JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0})),{x:(x0+x1)/2,z:(z0+z1)/2})
+  await page.addInitScript(({x,z})=>{
+   if(window.top!==window||sessionStorage.getItem('city-activities-parcel'))return
+   sessionStorage.setItem('city-activities-parcel','1')
+   localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))
+  },{x:(x0+x1)/2,z:(z0+z1)/2})
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
   await wait(page,'#enter','Concevoir')
   const cityUrl=page.url()
