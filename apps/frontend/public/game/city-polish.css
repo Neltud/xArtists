@@ -349,3 +349,13 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 
 /* Always reachable sky control outside the 3D viewport. */
 #skyLook{min-height:44px;min-width:76px;padding:4px 10px;font-size:12px;line-height:1.2;flex:none;margin-left:auto;border-radius:8px}#skyLook[aria-pressed="true"]{background:#d8baff;color:#211531}#city-play .navigation-hud{flex-wrap:nowrap}#navigationCue{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* The exhibit is docked below the view, never on top of the city. */
+#city-play>.inspection-panel:has(.observation-exhibit:not([hidden])){grid-template-columns:1fr;max-height:min(44dvh,370px);align-items:start}
+.observation-exhibit{display:grid;grid-template-columns:minmax(90px,1fr) minmax(140px,1.3fr);gap:10px;align-items:start}
+.observation-exhibit figure,.observation-exhibit p{margin:0 0 6px}
+.observation-exhibit img{width:100%;height:auto;max-height:21dvh;object-fit:contain;object-position:left top;border-radius:6px}
+.observation-exhibit figcaption{font-size:11px;line-height:1.35;color:#e4d7f0}
+#observationChoices{display:flex;flex-wrap:wrap;gap:4px}
+#observationChoices button{font-size:13px;padding:5px 8px}
+#observationFeedback{color:#e1ff9d}

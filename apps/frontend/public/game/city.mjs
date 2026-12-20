@@ -1,3 +1,4 @@
+import {answerWave,isWaveStation,waveMission} from './city-observation.mjs';
 import {entrySign} from './city-entry.mjs';
 import {marketEntryAligned,marketEntryOpening,marketEntryReturn,marketEntryStep,addMarketEntry} from './city-market-entry.mjs';
 import {learningRoutes,guidanceText,districtDisplay} from './city-orientation.mjs';
@@ -45,6 +46,7 @@ let discoveryToastTimer=0;
 function showDiscovery(message){const toast=$('discoveryToast');clearTimeout(discoveryToastTimer);toast.hidden=false;toast.textContent=message;discoveryToastTimer=setTimeout(()=>{toast.hidden=true;toast.textContent=''},4400);}
 const artKey='culture-city-wall-art-v1';let rawArt=null;try{rawArt=localStorage.getItem(artKey)}catch{}const wallArt=readWallArt(rawArt,ids);
 function saveArt(){try{localStorage.setItem(artKey,JSON.stringify(wallArt));return true}catch{return false}}
+let waveCompleted=false;try{waveCompleted=localStorage.getItem(waveMission.storageKey)==='1'}catch{}
 let suggestedPlace=null,inspection=null,inspectionZoom=1,inspectionBuffer=null,inspectionBounds=null;
 const journeyKey='culture-city-journey-v1';
 let guidedJourney=null;
@@ -642,7 +644,8 @@ function updateHud(){
  }
  if(inMuseum){
   const r=inside.room,position=(r.floor?'Étage 1':'RDC')+' · '+museumLocation(r,player);
-  const museumCue=position+(target&&target.id!=='museum'?' · après la sortie : '+target.name:'');
+  const missionCue=waveCompleted?'':r.zone==='hall'?' · Mission : porte 01':r.zone==='wing'?' · Cherche le cartel à droite':'';
+  const museumCue=position+missionCue+(target&&target.id!=='museum'?' · après la sortie : '+target.name:'');
   if($('navigationCue').textContent!==museumCue)$('navigationCue').textContent=museumCue;
   if($('museumPosition').textContent!==position)$('museumPosition').textContent=position;
  }
@@ -780,7 +783,35 @@ brakeButton.addEventListener('pointerdown',event=>{
 for(const type of ['pointerup','pointercancel','lostpointercapture']){
  brakeButton.addEventListener(type,event=>brakePointers.delete(event.pointerId));
 }
+function openWaveObservation(fromTour=false){
+ if(inside?.b.id!=='museum'||inspection||opened||screenActive||parentPaused||moduleHost.active)return;
+ if(fromTour)setDrawer(false);
+ inspection={wave:true,fromTour};clear();
+ $('inspectionTitle').textContent=waveMission.title;
+ $('inspectionText').textContent='Observe la vague, puis regarde ce qui se cache derrière elle.';
+ $('inspectionObjectNote').hidden=true;$('observationExhibit').hidden=false;
+ const img=$('observationImage');
+ if(!img.hasAttribute('src'))img.src=new URL('./art/hokusai-jp1847.webp',location.href).href;
+ $('observationQuestion').textContent=waveMission.question;
+ const choices=$('observationChoices'),feedback=$('observationFeedback');
+ choices.replaceChildren();choices.hidden=waveCompleted;
+ feedback.textContent=waveCompleted?'Mission terminée. '+waveMission.explanation:'';
+ for(const [index,label] of waveMission.choices.entries()){
+  const button=document.createElement('button');button.type='button';button.textContent=label;
+  button.onclick=()=>{
+   const result=answerWave(index,waveCompleted);
+   if(!result.earned){feedback.textContent=waveMission.hint;return}
+   waveCompleted=true;try{localStorage.setItem(waveMission.storageKey,'1')}catch{}
+   feedback.textContent='Mission réussie ! '+waveMission.explanation;
+   $('inspectionClose').focus({preventScroll:true});choices.hidden=true;directory();
+  };choices.append(button);
+ }
+ $('inspectionZoomStatus').parentElement.hidden=true;
+ $('inspectionPanel').hidden=false;document.querySelector('.controls').inert=true;document.querySelector('.panel').inert=true;
+ $('enter').disabled=true;$('worldScreen').hidden=true;$('inspectionClose').focus({preventScroll:true});
+}
 function openInspection(station){
+ if(isWaveStation(station?.id)){openWaveObservation();return}
  if(!inside||screenActive||opened||parentPaused||moduleHost.active||inspection)return;
  const subject=inspectionSubject(inside.room,station);
  if(!subject)return;
@@ -793,12 +824,14 @@ function openInspection(station){
  $('enter').disabled=true;$('worldScreen').hidden=true;$('inspectionClose').focus();
 }
 function closeInspection(focus=true){
- if(!inspection)return;if(gl&&inspectionBuffer)for(const k of ['p','c','n','mat'])gl.deleteBuffer(inspectionBuffer[k]);inspectionBuffer=null;inspectionBounds=null;inspection=null;inspectionZoom=1;$('inspectionPanel').hidden=true;
+ if(!inspection)return;const fromTour=inspection.fromTour;if(gl&&inspectionBuffer)for(const k of ['p','c','n','mat'])gl.deleteBuffer(inspectionBuffer[k]);inspectionBuffer=null;inspectionBounds=null;inspection=null;inspectionZoom=1;$('inspectionPanel').hidden=true;
  document.querySelector('.controls').inert=false;document.querySelector('.panel').inert=false;
- clear();last=0;updateHud();if(focus)$('enter').focus();
+ $('observationExhibit').hidden=true;$('inspectionObjectNote').hidden=false;$('inspectionZoomStatus').parentElement.hidden=false;
+ clear();last=0;updateHud();
+ if(focus){if(fromTour){setDrawer(true);$('accessibleObservation').focus()}else $('enter').focus()}
 }
 function adjustInspectionZoom(step){
- if(!inspection||!gl)return;inspectionZoom=Math.max(.7,Math.min(1.6,Math.round((inspectionZoom+step)*100)/100));
+ if(!inspection||inspection.wave||!gl)return;inspectionZoom=Math.max(.7,Math.min(1.6,Math.round((inspectionZoom+step)*100)/100));
  $('inspectionZoomStatus').textContent=Math.round(inspectionZoom*100)+' %';$('inspectionZoomIn').disabled=inspectionZoom>=1.6;$('inspectionZoomOut').disabled=inspectionZoom<=.7;
 }
 $('inspectionClose').onclick=()=>closeInspection();$('inspectionZoomIn').onclick=()=>adjustInspectionZoom(.15);$('inspectionZoomOut').onclick=()=>adjustInspectionZoom(-.15);
@@ -896,6 +929,8 @@ function directory(){
  $('notebookArcade').hidden=!progress.visited.includes('venues');
  $('notebookExtras').hidden=$('notebookStudio').hidden&&$('notebookArcade').hidden;
  $('accessibleQuiz').hidden=!inside?.room.quest;
+ $('accessibleObservation').hidden=!!(gl&&program)||inside?.b.id!=='museum';
+ $('accessibleObservation').textContent='Mission du musée : Sous la vague'+(waveCompleted?' · terminée':'');
  list.replaceChildren();
  for(const b of matches){
   const row=document.createElement('li'),button=document.createElement('button'),name=document.createElement('span'),action=document.createElement('span');
@@ -917,6 +952,7 @@ $('accessibleVisit').onclick=()=>{
  $('search').value='';$('filter').value='all';directory();
  $('notebook-'+b.id)?.focus();
 };
+$('accessibleObservation').onclick=()=>{if(!$('accessibleObservation').hidden&&!$('city-directory').hidden)openWaveObservation(true)};
 $('accessibleQuiz').onclick=()=>{
  if(!inside?.room.quest||$('city-directory').hidden)return;
  setDrawer(false);open(inside.b,true);

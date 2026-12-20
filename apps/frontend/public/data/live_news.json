@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-19T08:54:34.079Z",
+  "updatedAt": "2026-12-20T03:46:41.851Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1797670473720",
-      "timestamp": "08:54",
+      "id": "egld-1797738401250",
+      "timestamp": "03:46",
       "source": "EGLD",
-      "title": "Cotation publique · $2.50 (API MultiversX economics)",
+      "title": "Cotation publique · $2.68 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
@@ -53,14 +53,63 @@
       "link": "https://cointelegraph.com/news/sec-staff-grants-relief-bullish-equiniti-stock-tokenization?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinDesk-0-1797637348000",
+      "id": "rss-CoinDesk-0-1797692400000",
+      "timestamp": "15:00",
+      "source": "CoinDesk",
+      "title": "Auditor downgraded pricing flaw 5 months before it cost Hylo depositors $9.9 million",
+      "link": "https://www.coindesk.com/business/2026/12/19/auditor-downgraded-pricing-flaw-5-months-before-it-cost-hylo-depositors-usd9-9-million"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797685200000",
+      "timestamp": "13:00",
+      "source": "CoinDesk",
+      "title": "Tether says it can put more money behind USDT after risky bitcoin, gold bets revive scrutiny",
+      "link": "https://www.coindesk.com/business/2026/12/19/tether-says-it-can-put-more-money-behind-usdt-after-risky-bitcoin-gold-bets-revive-scrutiny"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797683940000",
+      "timestamp": "12:39",
+      "source": "CoinDesk",
+      "title": "Bitcoin tops $47,000 after 6% jump as crypto rally wipes out $313 millon in BTC, ETH shorts",
+      "link": "https://www.coindesk.com/markets/2026/12/19/bitcoin-tops-usd47-000-in-6-jump-as-crypto-rally-wipes-out-usd313m-in-btc-eth-shorts"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797637348000",
       "timestamp": "23:42",
       "source": "CoinDesk",
       "title": "Army sergeant who won $400,000 on Polymarket Maduro trade convicted of wire fraud",
       "link": "https://www.coindesk.com/policy/2026/12/18/army-sergeant-who-won-usd400-000-on-polymarket-maduro-trade-convicted-of-wire-fraud"
     },
     {
-      "id": "rss-CoinDesk-1-1797620953000",
+      "id": "egld-1797723840241",
+      "timestamp": "23:44",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.50 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "egld-1797706800610",
+      "timestamp": "19:00",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.57 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "egld-1797691956653",
+      "timestamp": "14:52",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.51 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797683940000",
+      "timestamp": "12:39",
+      "source": "CoinDesk",
+      "title": "Bitcoin tops $47,000 in 6% jump as crypto rally wipes out $313 millon in BTC, ETH shorts",
+      "link": "https://www.coindesk.com/markets/2026/12/19/bitcoin-tops-usd47-000-in-6-jump-as-crypto-rally-wipes-out-usd313m-in-btc-eth-shorts"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797620953000",
       "timestamp": "19:09",
       "source": "CoinDesk",
       "title": "Bullish, Equiniti plan to make traditional stocks convertible into digital shares around the clock",
@@ -79,13 +128,6 @@
       "source": "CoinDesk",
       "title": "Bitcoin’s year in summary: More pain, less gain",
       "link": "https://www.coindesk.com/daybook-us/2026/12/18/bitcoin-s-year-in-summary-more-pain-less-gain"
-    },
-    {
-      "id": "egld-1797638803189",
-      "timestamp": "00:06",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.51 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "egld-1797622218222",
@@ -156,48 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin developers unveil ‘Waystone’ to protect BTC from quantum theft",
       "link": "https://cointelegraph.com/news/bitcoin-developers-controversial-quantum-security-plan-waystone?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1797578655000",
-      "timestamp": "07:24",
-      "source": "CoinTelegraph",
-      "title": "Ether reclaims No. 2 spot from USDT as Bitcoin slips below $45K",
-      "link": "https://cointelegraph.com/markets/ether-reclaims-usdt-largest-bitcoin-below?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1797569026000",
-      "timestamp": "04:43",
-      "source": "CoinTelegraph",
-      "title": "Crypto firms make case for flexibility in Ethereum’s quantum upgrade",
-      "link": "https://cointelegraph.com/news/crypto-firms-make-case-for-flexibility-in-ethereums-quantum-upgrade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797558314000",
-      "timestamp": "01:45",
-      "source": "CoinTelegraph",
-      "title": "Coinbase joins OKX in offering retail perpetual futures in Australia",
-      "link": "https://cointelegraph.com/news/coinbase-joins-okx-in-offering-retail-perpetual-futures-in-australia?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797590266000",
-      "timestamp": "10:37",
-      "source": "CoinDesk",
-      "title": "Live updates: Bitcoin slips to $44,000 as tech stocks hold most of Thursday’s gains",
-      "link": "https://www.coindesk.com/tech/2026/12/18/live-updates-bitcoin-slips-to-usd44-000-as-tech-stocks-hold-most-of-thursday-s-gains"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797580330000",
-      "timestamp": "07:52",
-      "source": "CoinDesk",
-      "title": "Bank of Japan lifts rates to 31-year high as global tightening picks up. Bitcoin barely budges.",
-      "link": "https://www.coindesk.com/markets/2026/12/18/bank-of-japan-lift-rates-to-31-year-high-as-global-tightening-continues-bitcoin-barely-budges"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797571856000",
-      "timestamp": "05:30",
-      "source": "CoinDesk",
-      "title": "Bitcoin developers pitch 'Waystone' to guard against quantum computers",
-      "link": "https://www.coindesk.com/tech/2026/12/18/bitcoin-developers-pitch-waystone-to-guard-against-quantum-computers"
     }
   ]
 }

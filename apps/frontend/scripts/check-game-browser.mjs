@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url'
 import {buildings,gardenSites,blocked,districtAt} from '../public/game/city-map.mjs'
 import {museumWorld} from '../public/game/city-museum-world.mjs'
 import {checkGameTerminalQuotes} from './check-game-terminal-quotes.mjs'
+import {checkGameObservation} from './check-game-observation.mjs'
 import {checkGameMarketEntry} from './check-game-market-entry.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
@@ -413,6 +414,20 @@ try{
  await aw.locator('#city-directory').waitFor({state:'visible'})
  assert(await aw.locator('#dailyJournalOpen').evaluate(el=>el===document.activeElement))
  assert.equal(new URL(aw.url()).searchParams.get('place'),'lia')
+ const vaultTrigger=aw.locator('#dailyVaultOpen')
+ const towerUrl=aw.url()
+ const pagesBeforeVault=accessible.pages().length
+ await vaultTrigger.tap()
+ const vault=aw.frameLocator('#serviceFrame')
+ await vault.getByRole('heading',{name:'xVault',exact:true}).waitFor()
+ assert.match(await aw.locator('#serviceFrame').getAttribute('src'),/vault\/index\.html$/)
+ for(const symbol of ['Lune','Soleil','Étoile'])await vault.getByRole('button',{name:symbol,exact:true}).tap()
+ await vault.getByRole('status').filter({hasText:'Succès symbolique'}).waitFor()
+ await aw.locator('#serviceClose').tap()
+ await aw.locator('#city-directory').waitFor({state:'visible'})
+ assert(await vaultTrigger.evaluate(el=>el===document.activeElement))
+ assert.equal(aw.url(),towerUrl)
+ assert.equal(accessible.pages().length,pagesBeforeVault)
  await aw.reload({waitUntil:'domcontentloaded'})
  await wait(aw,'#count','1 / 48')
  assert.equal(await aw.locator('#directory button').count(),1)
@@ -430,7 +445,7 @@ try{
  assert.equal(await aw.locator('#accessiblePlace').inputValue(),'nft-factory')
  assert.equal(await aw.locator('#directory button').count(),2)
  await accessible.close()
- console.log('PASS progressive notebook, accessible visit and journal archive return with focus')
+ console.log('PASS progressive notebook, accessible visit, journal archive and xVault mission return with focus')
  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  await mobile.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const m=await mobile.newPage();await m.goto(origin+'/create/studio/',{waitUntil:'domcontentloaded'})
@@ -656,4 +671,5 @@ try{
  console.log('PASS native parent service, classic fallback and mobile terminal')
  await checkGameTerminalQuotes(browser,origin)
  await checkGameMarketEntry(browser,origin)
+ await checkGameObservation(browser,origin)
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
