@@ -67,8 +67,18 @@ try{
  await page.locator('.culture-city-link').click()
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#menuToggle').click()
+ // Observe the actual notification at emission, even if a slow software
+ // renderer hides it again before the browser driver finishes the click.
+ await page.locator('#discoveryToast').evaluate(node=>{
+  const observer=new MutationObserver(()=>{
+   if(!node.hidden&&node.textContent.includes('suis le repère')){
+    node.dataset.testJourneyToast=node.textContent;observer.disconnect();
+   }
+  });
+  observer.observe(node,{attributes:true,childList:true,characterData:true,subtree:true});
+ })
  await page.locator('[data-start-journey="artiste"]').click()
- await wait(page,'#discoveryToast','suis le repère')
+ await page.locator('#discoveryToast[data-test-journey-toast*="suis le repère"]').waitFor({state:'attached',timeout:20000})
  assert.equal(await page.locator('#journeySelect').inputValue(),'artiste')
  assert.match(await page.locator('#waypoint').textContent(), /Creator Studio/)
  await wait(page,'#navigationCue','prochain passage')
