@@ -13,6 +13,19 @@ export function galleryWorkshopTarget(buildings,placeId){
  const target=moduleTarget(buildings,'gallery-builder');
  return target?{...target,title:'Atelier d’exposition',compact:true}:null;
 }
+const cityActivities=Object.freeze({
+ architecture:{id:'city-architecture',place:'makers-house',title:'Atelier d’architecture',path:'studio.html'},
+ arcade:{id:'city-arcade',place:'venues',title:'Arcade culturelle',path:'arcade.html'},
+});
+export function localActivityTarget(kind,visited,parcel=null){
+ if(!Object.hasOwn(cityActivities,kind))return null;
+ const activity=cityActivities[kind];
+ // A parcel at the avatar’s feet substitutes for a visit to the workshop.
+ if(parcel!==null&&(kind!=='architecture'||!/^parcel-free-[1-9]\d*$/.test(parcel)))return null;
+ if(!parcel&&!visited.includes(activity.place))return null;
+ const path='/game/'+activity.path+(parcel?'?parcel='+encodeURIComponent(parcel):'');
+ return {id:activity.id,title:activity.title,classic:path,immersive:path,localReader:true,compact:true};
+}
 export function createModuleHost({dialog,frame,title,status,classic,close,onPause,onResume,eventTarget=globalThis,origin=globalThis.location?.origin}){
  let active=null,ready=false;
  const finish=()=>{const previous=active;frame.removeAttribute('src');active=null;ready=false;status.textContent='';onResume(previous)};

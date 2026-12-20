@@ -10,6 +10,7 @@ import {checkGameTerminalQuotes} from './check-game-terminal-quotes.mjs'
 import {checkGameImpacts} from './check-game-impacts.mjs'
 import {checkGameObservation} from './check-game-observation.mjs'
 import {checkGameMarketEntry} from './check-game-market-entry.mjs'
+import {checkCityActivities} from './check-game-city-activities.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
@@ -38,6 +39,7 @@ try{
  for(const a of signature.assets){const res=await fetch(origin+'/game/assets/signature/'+a.file);assert(res.ok);const data=Buffer.from(await res.arrayBuffer());assert.equal(data.length,a.bytes);assert.equal(data.readUInt32LE(0),0x46546c67);assert.equal(data.readUInt32LE(8),a.bytes);assert(a.triangles<=2500)}
  const avatarResponse=await fetch(origin+'/game/assets/signature/avatar.glb');assert(avatarResponse.ok);const avatarBytes=Buffer.from(await avatarResponse.arrayBuffer());assert.equal(avatarBytes.length,signature.avatar.bytes);const avatarJson=JSON.parse(avatarBytes.subarray(20,20+avatarBytes.readUInt32LE(12)).toString());assert.equal(avatarJson.skins[0].joints.length,17);assert.deepEqual(avatarJson.animations.map(a=>a.name),['Idle','Walk','Run']);
  console.log('PASS all 48 original Signature architecture GLB models and skinned avatar in build')
+ await checkCityActivities(browser,origin)
  const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
  await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const page=await desktop.newPage(),errors=[]
@@ -407,7 +409,7 @@ try{
  assert.equal(await aw.locator('#towerNotebook').isVisible(),false)
  await aw.locator('#accessiblePlace').selectOption('lia')
  await aw.locator('#accessibleVisit').tap()
- assert.equal(await aw.locator('#directory li button').count(),1)
+ assert.equal(await aw.locator('#directory li .notebook-place').count(),1)
  await aw.locator('#accessibleQuiz').tap()
  await wait(aw,'#questTitle','oracle')
  await aw.locator('#questAnswers button').nth(quests.lia.correct).tap()
@@ -441,7 +443,7 @@ try{
  assert.equal(accessible.pages().length,pagesBeforeVault)
  await aw.reload({waitUntil:'domcontentloaded'})
  await wait(aw,'#count','1 / 48')
- assert.equal(await aw.locator('#directory button').count(),1)
+ assert.equal(await aw.locator('#directory .notebook-place').count(),1)
  await aw.locator('#journeySelect').selectOption('crypto')
  await aw.locator('#journeyNext').tap()
  assert.equal(await aw.locator('#accessiblePlace').inputValue(),'wallet')
@@ -454,7 +456,7 @@ try{
  await wait(aw,'#renderStatus','WebGL indisponible')
  await wait(aw,'#journeyProgress','NFT Factory')
  assert.equal(await aw.locator('#accessiblePlace').inputValue(),'nft-factory')
- assert.equal(await aw.locator('#directory button').count(),2)
+ assert.equal(await aw.locator('#directory .notebook-place').count(),2)
  await accessible.close()
  console.log('PASS progressive notebook, accessible visit, journal archive and xVault mission return with focus')
  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
@@ -493,7 +495,7 @@ try{
  await m.locator('#menuToggle').tap()
  await wait(m,'#count','1 / 48')
  const museumEntry=m.locator('#notebook-museum')
- assert.equal(await m.locator('#directory li button').count(),1)
+ assert.equal(await m.locator('#directory li .notebook-place').count(),1)
  await museumEntry.tap()
  await m.frameLocator('#serviceFrame').locator('[data-immersive="true"]').waitFor({timeout:40000})
  await m.locator('#serviceClose').tap()
