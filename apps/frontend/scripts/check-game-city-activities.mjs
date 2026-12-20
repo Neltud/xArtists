@@ -75,6 +75,9 @@ export async function checkCityActivities(browser,origin){
   const cityUrl=page.url()
   await page.locator('#enter').tap()
   await activity.locator('#parcelId').waitFor()
+  // The select is present in static HTML before the module populates its options.
+  // Wait for the actual requested parcel, not just for the control to exist.
+  await waitForRead(()=>activity.locator('#parcelId').inputValue(),value=>value===parcel.id,{label:'requested architecture parcel initialized'})
   assert.equal(await activity.locator('#parcelId').inputValue(),parcel.id)
   await page.locator('#serviceClose').tap()
   await waitForRead(()=>focusIs(page,'#enter'),Boolean,{label:'focus returned to street'})
