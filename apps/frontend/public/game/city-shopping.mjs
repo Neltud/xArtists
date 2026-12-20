@@ -3,7 +3,7 @@ const rows=[
  ['book-hall','editions','Librairie Horizon','BOOKS',-115,68,14,12,5.2,[.68,.46,.26]],
  ['design-hall','gallery-builder','Design Lab 2056','DESIGN',-60,72,16,14,5.6,[.28,.72,.82]],
  ['travel-hall','tours','Horizon Voyages','TRAVEL',60,68,14,12,5.0,[.28,.66,.72]],
- ['stage-hall','venues','Forum des spectacles','STAGE',115,73,16,14,5.8,[.64,.42,.80]]
+ ['stage-hall','venues','Forum des spectacles','STAGE',128,67,16,14,5.8,[.64,.42,.80]]
 ];
 export const shoppingSites=Object.freeze(rows.map(([id,service,name,signText,x,z,w,depth,height,color])=>Object.freeze({
  id,service,name,signText,x,z,w,depth,height,color:Object.freeze(color),
@@ -29,9 +29,9 @@ export function shoppingRoom(site,base){
  const width=site.w-.36,depth=site.depth-.36,height=site.height-.35;
  // Use canonical service furniture and labels, but an independent, single-floor plan.
  const side=width/2-2.0;
- const objects=base.objects.map((o,i)=>({...o,x:i===0?-side:side,z:i===2?-depth/2+1.8:1.0,
+ const objects=base.objects.map((o,i)=>({...o,x:i===0?-side:side,z:i===2?-depth/2+.95:1.0,
   w:Math.min(o.w,2.1),d:Math.min(o.d,1.35),h:Math.min(o.h,2.2)}));
- return {...base,width,depth,height,objects,zone:'hall',floor:0,title:site.name,role:'Boutique culturelle',
+ return {...base,width,depth,height,objects,retail:true,zone:'hall',floor:0,title:site.name,role:'Boutique culturelle',
   desk:'Terminal · '+site.name,quest:null,portals:[],entry:{x:0,z:depth/2-2.1},
   exit:{x:0,z:depth/2-1.0,label:'Rue'},terminal:{x:0,z:-depth/2+3.3}};
 }
