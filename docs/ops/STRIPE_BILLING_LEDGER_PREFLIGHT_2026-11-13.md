@@ -40,3 +40,11 @@ La table `xa_stripe_billing_bindings` doit être provisionnée plus tard par un 
 - xOrus : **paper, ABSTAIN, aucun droit premium créé**.
 
 Issue de suivi : [#548](https://github.com/Neltud/xArtists/issues/548), [#465](https://github.com/Neltud/xArtists/issues/465).
+
+## Pilote Pulse (20 décembre, test uniquement)
+
+Périmètre du scénario : Pulse seul (analyse marchés), 379 centimes EUR par mois et aucun NFT. Les 3,79 € sont un paramètre de test, pas une offre ouverte. Le test PostgreSQL relie un reçu synthétique rapproché au lecteur privé via un adaptateur local au test : pas de droit sans facture payée, prix incomplet refusé, comptes et offres isolés, accès coupé après remboursement. L'adaptateur n'est pas chargé par l'API et n'écrit aucun droit de production.
+
+- Stripe : le prochain jalon est un Checkout récurrent dans un compte sandbox vérifié et un webhook de test qui alimente réellement le droit. La preuve locale ne remplace ni Checkout ni la livraison commerciale.
+- Paybox/Verifone : évaluer en tant que second prestataire d'abonnement EUR, sur un contrat récurrent et un environnement de test vérifiés. Son intégration carte existante ne doit pas servir de repli automatique pour Pulse. Les preuves attendues incluent renouvellement, annulation et remboursement.
+- MoonPay : évaluer séparément pour l'achat d'EGLD et la livraison au portefeuille. L'achat de crypto n'est pas un abonnement Pulse ; aucun droit privé ne doit en découler. Le parcours d'achat EGLD de xArtists exige sa propre preuve de règlement et de rattachement au compte.
