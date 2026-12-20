@@ -371,3 +371,10 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 #directory .notebook-route:disabled{color:#d9cbd9;border-color:transparent;background:transparent}
 .city-route-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .city-route-strip p{margin-block:6px}
+#arcadeGear{margin-top:10px;padding:10px;border:1px solid #6f5785;border-radius:12px;background:#231a30}
+#arcadeGear summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;color:#e3c9ff}
+#arcadeGearItems{margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px;list-style:none}
+#arcadeGearItems li{min-width:0;padding:10px;border:1px solid #725886;border-radius:10px;background:#30243c}
+#arcadeGearItems li:focus-visible{outline:2px solid #dfff99}
+#arcadeGearItems p{color:#d8cbde;font-size:12px}
+#arcadeGearItems button{text-align:left}

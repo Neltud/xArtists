@@ -1,3 +1,4 @@
+import {arsenal,arcadeGear,arcadeGearKey,collectArcadeGear} from './city-arcade-gear.mjs';
 import {answerWave,isWaveStation,waveMission} from './city-observation.mjs';
 import {entrySign} from './city-entry.mjs';
 import {marketEntryAligned,marketEntryOpening,marketEntryReturn,marketEntryStep,addMarketEntry} from './city-market-entry.mjs';
@@ -1014,6 +1015,37 @@ $('clearRoute').onclick=()=>{
  storeGuidedJourney(null);target=null;refreshRoute(true);updateHud();
  $('clearRoute').hidden=true;$('waypoint').focus({preventScroll:true});
 };
+let arcadeGearSave=null,arcadeGearMemoryOnly=false;
+function gearState(){
+ if(!arcadeGearMemoryOnly)try{arcadeGearSave=JSON.parse(localStorage.getItem(arcadeGearKey))}catch{}
+ return arcadeGearSave;
+}
+function renderArcadeGear(focused=null){
+ const state=arcadeGear(progress,quests,gearState()),list=$('arcadeGearItems');
+ $('arcadeGearBalance').textContent='Niveau '+state.level+' · '+state.balance+' crédits de jeu';
+ list.replaceChildren();
+ for(const item of arsenal){
+  const row=document.createElement('li'),heading=document.createElement('strong'),detail=document.createElement('p'),buy=document.createElement('button');
+  const owned=state.owned.includes(item.id);
+  heading.textContent=item.name;detail.textContent=item.detail;
+  buy.type='button';buy.dataset.item=item.id;
+  buy.disabled=owned||state.level<item.level||state.balance<item.cost;
+  buy.textContent=owned?'Dans ta collection':state.level<item.level?'Niveau '+item.level+' requis':'Acheter · '+item.cost+' crédits';
+  buy.onclick=()=>{
+   if(!progress.visited.includes('venues')||$('city-directory').hidden)return;
+   const next=collectArcadeGear(item.id,progress,quests,gearState());
+   if(!next){renderArcadeGear(item.id);return}
+   arcadeGearSave=next;
+   let suffix='';
+   try{localStorage.setItem(arcadeGearKey,JSON.stringify(next))}catch{arcadeGearMemoryOnly=true;suffix=' · enregistré pour cette session seulement'}
+   renderArcadeGear(item.id);
+   $('arcadeGearNotice').textContent=item.name+' ajouté à ta collection'+suffix+'.';
+  };
+  if(!owned&&state.level>=item.level&&state.balance<item.cost)buy.textContent+=' · crédits insuffisants';
+  row.tabIndex=-1;row.append(heading,detail,buy);list.append(row);
+  if(focused===item.id)row.focus({preventScroll:true});
+ }
+}
 function directory(){
  const group=$('filter').value,q=$('search').value.toLowerCase().trim(),list=$('directory');
  $('clearRoute').hidden=!target;
@@ -1027,6 +1059,7 @@ function directory(){
  $('towerNotebook').hidden=!progress.visited.includes('lia');
  $('notebookStudio').hidden=!progress.visited.includes('makers-house');
  $('notebookArcade').hidden=!progress.visited.includes('venues');
+ if(!$('notebookArcade').hidden)renderArcadeGear();
  $('notebookExtras').hidden=$('notebookStudio').hidden&&$('notebookArcade').hidden;
  $('accessibleQuiz').hidden=!inside?.room.quest;
  $('accessibleObservation').hidden=!!(gl&&program)||inside?.b.id!=='museum';

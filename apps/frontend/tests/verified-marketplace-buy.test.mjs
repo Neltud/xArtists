@@ -96,3 +96,21 @@ test('single-listing wallet UI rechecks quote and uses existing user signer only
  assert.doesNotMatch(ui,/markListingSold|setMarketplaceLive|mintNFT|transferValueOnly/)
  assert.match(gate,/AGENT_PACK_PUBLIC_COMMERCE_RELEASED = false/)
 })
+
+test('portable marketplace deadlines keep cancellation and reject late results',async()=>{
+ const {withMarketplaceAbort}=await import('../src/lib/verifiedMarketplaceBuy.mjs')
+ const outer=new AbortController(),inner=new AbortController()
+ const waiting=withMarketplaceAbort(signal=>new Promise((_,reject)=>{
+  signal.addEventListener('abort',()=>reject(Error('aborted')),{once:true})
+ }),{signals:[outer.signal,inner.signal],timeoutMs:1000})
+ inner.abort()
+ await assert.rejects(waiting,/aborted/)
+ await assert.rejects(withMarketplaceAbort(async()=>true,{signals:[inner.signal]}),/cancelled/)
+ let release
+ const late=withMarketplaceAbort(()=>new Promise(r=>{release=r}),{signals:[outer.signal]})
+ outer.abort();release('stale proof')
+ await assert.rejects(late,/cancelled/)
+ await assert.rejects(withMarketplaceAbort(signal=>new Promise((_,reject)=>{
+  signal.addEventListener('abort',()=>reject(Error('deadline')),{once:true})
+ }),{timeoutMs:5}),/deadline/)
+})
