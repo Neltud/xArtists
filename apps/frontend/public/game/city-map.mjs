@@ -196,6 +196,18 @@ export function blocked(x, z, r = 0.65) {
   return false;
 }
 
+// Entrances remain accessible to people, but are protected from vehicle movement.
+export const vehicleDoorRadius = r => 3.2 + r * .25;
+export function blockedVehicle(x, z, r = 2.2) {
+  if (blocked(x,z,r)) return true;
+  const radius = vehicleDoorRadius(r);
+  return buildings.some(b => Math.hypot(x-b.door.x,z-b.door.z) < radius);
+}
+
+export function moveVehicle(p, dx, dz, r = 2.2) {
+  return slideMove(p,dx,dz,(x,z)=>blockedVehicle(x,z,r));
+}
+
 export function move(p, dx, dz, r = 0.65) {
   return slideMove(p,dx,dz,(x,z)=>blocked(x,z,r));
 }
