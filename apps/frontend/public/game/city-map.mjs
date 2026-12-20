@@ -1,3 +1,4 @@
+import {slideMove} from './city-collision.mjs';
 // Culture City — extensible map (districts, parcels, roads, community buildings)
 // One building per module in src/experience/modules.ts. Coverage checked in CI.
 // P0: rect-based districts, roads, parcels, spatial collision, community buildings.
@@ -196,10 +197,7 @@ export function blocked(x, z, r = 0.65) {
 }
 
 export function move(p, dx, dz, r = 0.65) {
-  let x = p.x, z = p.z;
-  if (!blocked(x + dx, z, r)) x += dx;
-  if (!blocked(x, z + dz, r)) z += dz;
-  return { x, z };
+  return slideMove(p,dx,dz,(x,z)=>blocked(x,z,r));
 }
 
 export function nearest(p, max = 4) {

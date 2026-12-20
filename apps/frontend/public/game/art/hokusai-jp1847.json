@@ -1,0 +1,34 @@
+{
+  "id": "museum:wing:hokusai-jp1847",
+  "placement": {"building": "museum", "room": "wing", "door": "01", "label": "Aile des civilisations"},
+  "artwork": {
+    "title": "La Grande Vague de Kanagawa",
+    "artist": "Katsushika Hokusai",
+    "date": "vers 1830–1832",
+    "medium": "Estampe sur bois",
+    "metObjectId": 45434,
+    "accession": "JP1847",
+    "object": "https://www.metmuseum.org/art/collection/search/45434",
+    "api": "https://collectionapi.metmuseum.org/public/collection/v1/objects/45434",
+    "imageSource": "https://images.metmuseum.org/CRDImages/as/web-large/DP130155.jpg",
+    "sourceSha256": "b76ccf0710b8e4b32e778a45e5398a0cf4777994523116f994a0430f4ee6a841",
+    "rights": "CC0 (Met Open Access, image marquée domaine public)",
+    "rightsSource": "https://www.metmuseum.org/policies/image-resources",
+    "credit": "The Metropolitan Museum of Art, H. O. Havemeyer Collection, Bequest of Mrs. H. O. Havemeyer, 1929.",
+    "image": "hokusai-jp1847.webp",
+    "width": 600,
+    "height": 403,
+    "bytes": 85418,
+    "sha256": "f06c160caa9e14b203ed4b3b6fda5a35c7e75fafbfefd5d5bfcc36a3c7224c1d",
+    "alt": "Une grande vague à l’écume crochue domine trois barques. Au loin, un petit sommet triangulaire enneigé se découpe sous la vague."
+  },
+  "quiz": {
+    "title": "Sous la vague",
+    "question": "Quel sommet japonais apparaît, tout petit, à l’horizon ?",
+    "choices": ["Le mont Asama", "Le mont Fuji", "Le mont Aso"],
+    "correct": 1,
+    "hint": "Cette estampe appartient à une série de vues d’une même montagne : elle figure parfois très loin derrière la scène.",
+    "feedback": "Le mont Fuji. Hokusai joue avec la perspective : le sommet paraît minuscule face à la vague.",
+    "requiresWallet": false
+  }
+}
