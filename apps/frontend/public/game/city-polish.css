@@ -359,3 +359,8 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 #observationChoices{display:flex;flex-wrap:wrap;gap:4px}
 #observationChoices button{font-size:13px;padding:5px 8px}
 #observationFeedback{color:#e1ff9d}
+
+.impact-hud{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 12px;flex:none;padding:4px 10px;background:#28202d;color:#ffdfac;font-size:12px;border-bottom:1px solid #554253}
+#impactIntegrity{font-variant-numeric:tabular-nums;font-weight:700}
+#impactStatus{color:#f7d0bc}
+.impact-hud button{font-size:12px;min-height:44px;padding:4px 10px}

@@ -23,8 +23,9 @@ async function checkThumbMarket(browser,origin,viewport){
    const center={x:rect.x+rect.width/2,y:rect.y+rect.height/2};
    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[center]});
    try{
+    // Check capture before movement: crossing into the hall clears the stick by design.
+    await page.waitForFunction(()=>document.querySelector('#moveJoystick').classList.contains('joystick-active'),null,{timeout:3000});
     await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:center.x,y:center.y-rect.height*.55}]});
-    assert(await stick.evaluate(el=>el.classList.contains('joystick-active')),'thumbstick did not activate');
     await work();
    }finally{
     await touch.send('Input.dispatchTouchEvent',{type:end,touchPoints:[]});

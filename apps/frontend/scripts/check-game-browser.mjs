@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url'
 import {buildings,gardenSites,blocked,districtAt} from '../public/game/city-map.mjs'
 import {museumWorld} from '../public/game/city-museum-world.mjs'
 import {checkGameTerminalQuotes} from './check-game-terminal-quotes.mjs'
+import {checkGameImpacts} from './check-game-impacts.mjs'
 import {checkGameObservation} from './check-game-observation.mjs'
 import {checkGameMarketEntry} from './check-game-market-entry.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
@@ -670,6 +671,7 @@ try{
  assert.deepEqual(errors,[])
  console.log('PASS native parent service, classic fallback and mobile terminal')
  await checkGameTerminalQuotes(browser,origin)
- await checkGameMarketEntry(browser,origin)
+ await checkGameImpacts(browser,origin)
  await checkGameObservation(browser,origin)
+ await checkGameMarketEntry(browser,origin)
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

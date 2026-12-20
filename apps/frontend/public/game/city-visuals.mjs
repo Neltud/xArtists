@@ -132,7 +132,7 @@ export function roomFinish(group){return interiors[group]||interiors.workspace}
 // Decorative city traffic follows a closed boulevard loop. Not a real driving simulation.
 const trafficLoop=boulevardLoop(2.4);
 const trafficColors=[[.66,.47,.86],[.27,.55,.72],[.75,.72,.68],[.35,.67,.55],[.74,.34,.39],[.38,.42,.55]];
-export function trafficAt(seconds){
+export function trafficAt(seconds,delays=[]){
  const t=Number.isFinite(seconds)?seconds:0;
- return Array.from({length:12},(_,i)=>({...pointAlongPath(trafficLoop,t*5.2+i*46,true),color:trafficColors[i%trafficColors.length]}));
+ return Array.from({length:12},(_,i)=>({...pointAlongPath(trafficLoop,(t-(delays[i]||0))*5.2+i*46,true),color:trafficColors[i%trafficColors.length]}));
 }
