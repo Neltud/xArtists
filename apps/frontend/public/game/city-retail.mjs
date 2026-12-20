@@ -38,7 +38,23 @@ export function addRetailShop(m,shop,M){
   box(side*.84,.26,.39,.09,.055,.04,light);
  }
  box(0,2.16,0,1.88,.20,.86,metal);
- box(0,2.36,-.05,1.64,.075,.65,shell);
+ // Distinct silhouettes: stepped gallery cornices, travel fins, stage crown,
+ // bookshop awnings and compact design-lab skylights.
+ if(theme.display==='art'){
+  box(0,2.36,-.05,1.64,.075,.65,shell);
+  box(0,2.435,-.07,1.34,.075,.53,metal);
+ }else if(theme.display==='globe'){
+  for(const dx of [-.57,0,.57])box(dx,2.36,-.10,.09,.29,.48,light);
+ }else if(theme.display==='stage'){
+  box(0,2.36,-.10,1.38,.13,.50,black);
+  for(const dx of [-.60,-.30,0,.30,.60])box(dx,2.49,-.10,.12,.10+(dx===0?.12:.03),.36,light);
+ }else if(theme.display==='books'){
+  box(0,2.36,-.05,1.62,.075,.65,shell);
+  for(let i=0;i<7;i++)box(-.72+i*.24,2.36,.32,.19,.055,.14,i%2?metal:light);
+ }else{
+  box(0,2.36,-.05,1.55,.09,.60,glass);
+  for(const dx of [-.62,.62])box(dx,2.45,-.05,.10,.08,.56,light);
+ }
  box(0,2.12,.39,1.52,.045,.06,light);
  box(0,.18,.08,1.50,.65,.56,shell);
  box(0,.83,.08,1.58,.075,.64,metal);
