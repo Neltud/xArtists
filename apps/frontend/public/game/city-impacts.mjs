@@ -1,5 +1,6 @@
 // Fixed-step arcade contacts for the local city. Rendering never decides a hit.
 import {CAR_RADIUS} from './city-motion.mjs';
+import {slideMove} from './city-collision.mjs';
 
 const EPS=1e-8, PERSON=.48, BODY=1.15;
 export const NPC_RADIUS=1.6;
@@ -48,6 +49,50 @@ export function firstTrafficContact(car0,car1,before,now,dt){
 }
 export function trafficFeedbackReady(time,last){
  return time-last>=TRAFFIC_IMPACT_COOLDOWN-EPS;
+}
+// A parked car is a continuous oriented capsule (no gaps between body discs).
+const PARKED_HALF_LENGTH=1.05, WALK_RADIUS=.65;
+function parkedAxle(car,x,z){
+ const fx=Math.sin(car.heading),fz=-Math.cos(car.heading);
+ const n=Math.max(-PARKED_HALF_LENGTH,Math.min(PARKED_HALF_LENGTH,(x-car.x)*fx+(z-car.z)*fz));
+ return {x:x-car.x-fx*n,z:z-car.z-fz*n};
+}
+export function parkedCarDistance(car,x,z){
+ const v=parkedAxle(car,x,z);
+ return Math.hypot(v.x,v.z);
+}
+export function parkedCarBlocked(car,x,z,r=WALK_RADIUS){
+ return parkedCarDistance(car,x,z)<BODY+r;
+}
+export function walkAroundParkedCar(from,dx,dz,car,worldBlocked){
+ let p={x:from.x,z:from.z};
+ const radius=BODY+WALK_RADIUS;
+ let distance=parkedCarDistance(car,p.x,p.z);
+ // Recover a saved/returned avatar already overlapping the mesh, at most
+ // a quarter metre per simulation step, while respecting the world colliders.
+ if(distance<radius){
+  const v=parkedAxle(car,p.x,p.z);
+  const a=distance>EPS?Math.atan2(v.z,v.x):car.heading;
+  const amount=Math.min(.25,radius-distance+.001),minimum=distance;
+  let best=p;
+  const along=q=>Math.abs((q.x-car.x)*Math.sin(car.heading)-(q.z-car.z)*Math.cos(car.heading));
+  let progress=along(p);
+  for(let i=0;i<16;i++){
+   const angle=a+i*Math.PI/8;
+   const candidate=slideMove(p,Math.cos(angle)*amount,Math.sin(angle)*amount,
+    (x,z)=>worldBlocked(x,z)||parkedCarDistance(car,x,z)<minimum-EPS);
+   const d=parkedCarDistance(car,candidate.x,candidate.z);
+   // If a wall blocks the outward normal, follow the axle toward an end
+   // at equal clearance until the pedestrian can move outward again.
+   const axial=along(candidate);
+   if(d>distance+EPS||Math.abs(d-distance)<=EPS&&axial>progress+EPS){
+    distance=d;progress=axial;best=candidate;
+   }
+  }
+  p=best;
+ }
+ const minimum=Math.min(radius,distance);
+ return slideMove(p,dx,dz,(x,z)=>worldBlocked(x,z)||parkedCarDistance(car,x,z)<minimum-EPS);
 }
 export function stopAt(from,to,hit){
  return hit?lerp(from,to,Math.max(0,hit.time-.035)):to;
