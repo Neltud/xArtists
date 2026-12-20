@@ -1,0 +1,42 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {shoppingSites,nearbyShopping,shoppingEntry,shoppingRoom,addShoppingBuilding} from '../public/game/city-shopping.mjs'
+import {buildings,blocked,parcels,gardenSites,bounds,nearest} from '../public/game/city-map.mjs'
+import {roomFor,nearMuseumExit} from '../public/game/city-rooms.mjs'
+import {insideBlocked,nearTerminal,stationPoints} from '../public/game/city-life.mjs'
+import {materialColor} from '../public/game/city-luxury.mjs'
+import {signPixels} from '../public/game/city-retail.mjs'
+import {moduleTarget} from '../public/game/module-host.mjs'
+const overlaps=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]
+test('four new shops preserve canonical buildings, plots, gardens and approach collision',()=>{
+ assert.equal(shoppingSites.length,4);assert.equal(buildings.length,48)
+ for(const s of shoppingSites){
+  const rect=[s.x-s.w/2,s.z-s.depth/2,s.x+s.w/2,s.z+s.depth/2]
+  assert(rect[0]>bounds.minX&&rect[2]<bounds.maxX&&rect[1]>bounds.minZ&&s.door.z+1<bounds.maxZ)
+  assert(!parcels.some(p=>overlaps(rect,p.rect)))
+  assert(!gardenSites.some(g=>overlaps(rect,[g.x-g.w/2,g.z-g.depth/2,g.x+g.w/2,g.z+g.depth/2])))
+  assert(blocked(s.x,s.z));assert(!blocked(s.door.x,s.door.z));assert.equal(nearest(s.door),null)
+  assert.equal(nearbyShopping(s.door),s);assert(moduleTarget(buildings,s.service))
+  const z=s.z+s.depth/2
+  assert.equal(shoppingEntry({x:s.x,z:z+1},{x:s.x,z:z+.8}),s)
+  assert.equal(shoppingEntry({x:s.x,z:z+.8},{x:s.x,z:z+1}),null)
+  assert.equal(shoppingEntry({x:s.x+2,z:z+1},{x:s.x+2,z:z+.8}),null)
+ }
+})
+test('shop rooms have independent dimensions, clear central aisle, accessible exit and terminal',()=>{
+ for(const s of shoppingSites){
+  const b=buildings.find(b=>b.id===s.service),r=shoppingRoom(s,roomFor(b))
+  assert.equal(r.id,s.service);assert.equal(r.title,s.name);assert.equal(r.quest,null);assert.deepEqual(r.portals,[])
+  assert(!nearMuseumExit(r,r.entry));assert(nearMuseumExit(r,r.exit));assert(nearTerminal(r,r.terminal))
+  for(let z=r.terminal.z;z<=r.exit.z;z+=.1)assert(!insideBlocked(r,0,z),s.id+' central aisle')
+  for(const p of stationPoints(r))assert(!insideBlocked(r,p.x,p.z),s.id+' station '+p.id)
+  for(const o of r.objects)assert(insideBlocked(r,o.x,o.z))
+ }
+})
+test('shop geometry finite and within bounded mesh budget',()=>{
+ for(const s of shoppingSites){
+  let count=0;const point=(x,y,z)=>assert([x,y,z].every(Number.isFinite))
+  const m={box(x,y,z,w,h,d,c){point(x,y,z);assert(w>0&&h>0&&d>0);assert(c.material);count+=12},prism(x,y,z,r,h,c,n){point(x,y,z);assert(r>0&&h>0);count+=n*3},quad(...a){a.slice(0,4).forEach(p=>point(...p));count+=2}}
+  addShoppingBuilding(m,s,materialColor,signPixels);assert(count>300&&count<1500,s.id)
+ }
+})
