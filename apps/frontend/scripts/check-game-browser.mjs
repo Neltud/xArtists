@@ -271,20 +271,28 @@ try{
   return {x:Number(worldX),z:Number(worldZ),y:Number(worldY),zone};
  })
  const walkMuseum=async(goal,axis,zone)=>{
-  const deadline=Date.now()+30000;let p;
+  // The fixed-step clock intentionally slows on overloaded software WebGL
+  // runners. Give a long physical crossing more wall time, but fail if
+  // telemetry stops making forward progress. Do not inject positions.
+  const deadline=Date.now()+90000;let p,best=Infinity,progressAt=Date.now();
   while(Date.now()<deadline){
    p=await readMuseum();if(!p){await page.waitForTimeout(100);continue}
-   // The lane accepts .58 m either side. Stay inside half of it while
-   // allowing for keyboard pulses quantized by software-rendered CI frames.
    const approachTolerance=axis==='z'?.29:.18;
    if(zone?p.zone===zone:Math.abs(p[axis]-goal)<approachTolerance)return p;
+   const remaining=Math.abs(p[axis]-goal);
+   if(remaining<best-.05){best=remaining;progressAt=Date.now()}
+   assert(Date.now()-progressAt<18000,'Museum route stopped progressing toward '+(zone||axis+'='+goal)+' from '+JSON.stringify(p));
    // Recenter laterally on the stair lane before advancing; real keyboard input only.
    const lateral=axis==='x'&&zone&&p.zone==='passage:upper'&&Math.abs(p.z-upperLink.vestibules[0].z)>.22;
    const error=lateral?upperLink.vestibules[0].z-p.z:goal-p[axis],activeAxis=lateral?'z':axis;
    const key=activeAxis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown');
+   // Longer pulses on straight, distant segments reduce idle frames without
+   // overshooting precise door/landing approaches. Keep the final tolerances.
+   const far=!lateral&&Math.abs(error)>1.5;
+   const duration=far?Math.min(650,Math.max(230,Math.abs(error)*100)):Math.min(180,Math.max(35,Math.abs(error)*100));
    await page.keyboard.down(key)
-   try{await page.waitForTimeout(Math.min(180,Math.max(35,Math.abs(error)*100)))}finally{await page.keyboard.up(key)}
-   await page.waitForTimeout(200)
+   try{await page.waitForTimeout(duration)}finally{await page.keyboard.up(key)}
+   await page.waitForTimeout(far?100:200)
   }
   assert.fail('Museum route did not reach '+(zone||axis+'='+goal)+' from '+JSON.stringify(p))
  }
