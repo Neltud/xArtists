@@ -174,6 +174,18 @@ try{
    assert.equal(await page.locator('#ambientToggle').getAttribute('aria-pressed'),'false')
    assert.equal(await page.locator('#world').evaluate(canvas=>canvas.getContext('webgl')?.getError()??-1),0)
    await page.locator('#qualityMode').selectOption('auto');console.log('PASS graphics presets, luxury shader and bounded render size; ambient sound starts muted')
+   const traffic=page.locator('#trafficMode');
+   assert.deepEqual(await traffic.locator('option').evaluateAll(options=>options.map(o=>o.value)),['auto','calm','normal','dense']);
+   await traffic.selectOption('dense');
+   assert.equal(await traffic.inputValue(),'dense');
+   assert.equal(await page.locator('body').evaluate(()=>localStorage.getItem('culture-city-traffic-mode-v1')),'dense');
+  }
+  if(id==='nft-factory'){
+   await page.locator('.play-more > summary').click()
+   assert.equal(await page.locator('#trafficMode').inputValue(),'dense')
+   await page.locator('#trafficMode').selectOption('auto')
+   await page.locator('.play-more > summary').click()
+   console.log('PASS traffic mode selector and persistence across scene navigation')
   }
   await approach(page,page)
   await page.locator('#screenActivate').click()
@@ -548,6 +560,7 @@ try{
   await m.locator('.play-more > summary').tap()
   await separatedFromScene(m,'.play-more')
   assert(await m.locator('#qualityMode').isVisible())
+  assert(await m.locator('#trafficMode').isVisible())
   await m.locator('.play-more > summary').tap()
  }
  await m.setViewportSize({width:390,height:844})

@@ -132,7 +132,75 @@ export function roomFinish(group){return interiors[group]||interiors.workspace}
 // Decorative city traffic follows a closed boulevard loop. Not a real driving simulation.
 const trafficLoop=boulevardLoop(2.4);
 const trafficColors=[[.66,.47,.86],[.27,.55,.72],[.75,.72,.68],[.35,.67,.55],[.74,.34,.39],[.38,.42,.55]];
-export function trafficAt(seconds,delays=[]){
+const normalSlots=Array.from({length:12},(_,i)=>i);
+const calmSlots=[0,3,6,9];
+// Insert eight new agents halfway between existing agents instead of shifting their phases.
+const denseOffsets=[0,1,3,4,6,7,9,10].map(i=>i*46+23);
+const offsets=normalSlots.map(i=>i*46).concat(denseOffsets);
+export const TRAFFIC_MODES=Object.freeze({
+ calm:Object.freeze({count:4,speed:3.5,yieldFactor:1}),
+ normal:Object.freeze({count:12,speed:5.2,yieldFactor:1}),
+ dense:Object.freeze({count:20,speed:4,yieldFactor:1.35})
+});
+export function normalizeTrafficMode(mode){
+ return Object.hasOwn(TRAFFIC_MODES,mode)?mode:'auto';
+}
+export function resolveTrafficMode(mode,hour){
+ const choice=normalizeTrafficMode(mode);
+ return choice==='auto'?(hour>=6&&hour<18?'normal':'calm'):choice;
+}
+export function trafficAt(seconds,delays=[],count=12,speedScale=5.2){
  const t=Number.isFinite(seconds)?seconds:0;
- return Array.from({length:12},(_,i)=>({...pointAlongPath(trafficLoop,(t-(delays[i]||0))*5.2+i*46,true),color:trafficColors[i%trafficColors.length]}));
+ const speed=Number.isFinite(speedScale)&&speedScale>=0?speedScale:5.2;
+ const ids=count===4?calmSlots:Array.from({length:Number.isFinite(count)?Math.max(0,Math.min(20,Math.floor(count))):12},(_,i)=>i);
+ return ids.map(id=>({...pointAlongPath(trafficLoop,(t-(delays[id]||0))*speed+offsets[id],true),id,color:trafficColors[id%trafficColors.length]}));
+}
+
+// Authoritative fixed-step street positions shared by rendering and contact tests.
+// Track accumulated path distance so a mode/speed change never jumps existing agents.
+export function createStreetTraffic(){
+ let distance=0,delta=0,time=0,mode='normal',before=[],current=[];
+ const delays=Array(20).fill(0),until=Array(20).fill(0),held=Array(20).fill(false);
+ let active=new Set();
+ function advance(nextTime,dt,choice){
+  time=nextTime;mode=Object.hasOwn(TRAFFIC_MODES,choice)?choice:'normal';
+  delta=dt*TRAFFIC_MODES[mode].speed;
+  for(let id=0;id<delays.length;id++){
+   held[id]=time<until[id];
+   if(held[id])delays[id]+=delta;
+  }
+  distance+=delta;
+ }
+ return {
+  get current(){return current},
+  step(nextTime,dt,choice,occupants=[]){
+   const profile=TRAFFIC_MODES[Object.hasOwn(TRAFFIC_MODES,choice)?choice:'normal'];
+   const candidates=trafficAt(distance,delays,profile.count,1);
+   // A newly enabled NPC waits until its spawn phase is clear of the player/car.
+   before=candidates.filter(npc=>active.has(npc.id)||occupants.every(p=>Math.hypot(npc.x-p.x,npc.z-p.z)>4.5));
+   active=new Set(before.map(npc=>npc.id));
+   advance(nextTime,dt,choice);
+   current=trafficAt(distance,delays,profile.count,1).filter(npc=>active.has(npc.id));
+   return {before,now:current};
+  },
+  idle(nextTime,dt,choice){
+   advance(nextTime,dt,choice);
+   before=[];current=[];active.clear();
+  },
+  hold(index,seconds=0){
+   const npc=before[index];
+   if(!npc)return;
+   const id=npc.id;
+   if(!held[id]){
+    delays[id]+=delta;held[id]=true;
+    current[index]=npc;
+   }
+   // Dense traffic is more cautious after a contact; no extra force or damage.
+   const duration=mode==='dense'?Math.max(.35,seconds*TRAFFIC_MODES[mode].yieldFactor):seconds;
+   until[id]=Math.max(until[id],time+duration);
+  },
+  reset(){
+   delays.fill(0);until.fill(0);held.fill(false);active.clear();before=[];current=[];
+  }
+ };
 }
