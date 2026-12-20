@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {waitForRead} from './check-game-poll.mjs';
 import {buildings} from '../public/game/city-map.mjs';
 import {museumWorld,fromMuseum} from '../public/game/city-museum-world.mjs';
 import {stationPoints} from '../public/game/city-life.mjs';
@@ -51,7 +52,7 @@ export async function checkGameObservation(browser,origin){
    assert.match(await img.getAttribute('alt'),/sommet triangulaire/);
    if(!accessible){
     await img.scrollIntoViewIfNeeded();
-    await page.waitForFunction(()=>document.querySelector('#observationImage').naturalWidth===600);
+    await waitForRead(()=>img.evaluate(el=>el.naturalWidth),width=>width===600,{label:'locally hosted Hokusai artwork loaded'});
     const [stage,panel]=await Promise.all([page.locator('.stage').boundingBox(),page.locator('#inspectionPanel').boundingBox()]);
     assert(stage&&panel&&stage.height>60&&stage.y+stage.height<=panel.y+1,'the mission covers the gameplay view');
    }

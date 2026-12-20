@@ -24,7 +24,7 @@ async function checkThumbMarket(browser,origin,viewport){
    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[center]});
    try{
     // Check capture before movement: crossing into the hall clears the stick by design.
-    await page.waitForFunction(()=>document.querySelector('#moveJoystick').classList.contains('joystick-active'),null,{timeout:3000});
+    await page.locator('#moveJoystick.joystick-active').waitFor({timeout:4000});
     await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:center.x,y:center.y-rect.height*.55}]});
     await work();
    }finally{
@@ -59,7 +59,7 @@ async function checkThumbMarket(browser,origin,viewport){
   await page.frameLocator(frame).locator('[data-immersive="true"]').waitFor({timeout:30000});
   await page.locator(compact?'#serviceClose':'#screenClose').tap();
   await page.locator(surface).waitFor({state:'hidden'});
-  await page.waitForFunction(()=>document.activeElement?.id==='enter');
+  await page.locator('#enter:focus').waitFor();
   await wait('#mode','Intérieur');
   assert.equal(new URL(page.url()).searchParams.get('place'),'market');
   await page.locator('#menuToggle').tap();

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {waitForRead} from './check-game-poll.mjs';
 export async function checkGameImpacts(browser,origin,{preview=false}={}){
  const cases=[
   {name:'parked',player:{x:0,z:0},car:{x:5,z:0}},
@@ -23,7 +24,10 @@ export async function checkGameImpacts(browser,origin,{preview=false}={}){
    await wait('#renderStatus','Ville 3D locale');
    if(item.name==='parked'){
     await page.keyboard.down('ArrowRight');
-    try{await page.waitForFunction(()=>{const p=JSON.parse(localStorage.getItem('culture-city-checkpoint-v1'))?.player;return p?.x>2&&p?.x<2.6},{},{timeout:40000})}
+    try{await waitForRead(
+     ()=>page.locator('body').evaluate(()=>JSON.parse(localStorage.getItem('culture-city-checkpoint-v1'))?.player?.x),
+     x=>x>2&&x<2.6,{label:'pedestrian stopped at the parked car',timeout:40000}
+    )}
     finally{await page.keyboard.up('ArrowRight')}
     assert.equal(await page.locator('#impactHud').isVisible(),false);
    }else if(item.name==='driver'){
