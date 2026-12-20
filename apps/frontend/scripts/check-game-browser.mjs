@@ -5,6 +5,7 @@ import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {buildings,gardenSites,gardenShops,blocked,districtAt} from '../public/game/city-map.mjs'
+import {shoppingSites} from '../public/game/city-shopping.mjs'
 import {museumWorld} from '../public/game/city-museum-world.mjs'
 import {checkGameTerminalQuotes} from './check-game-terminal-quotes.mjs'
 import {checkGameImpacts} from './check-game-impacts.mjs'
@@ -702,6 +703,25 @@ try{
   }
  }finally{await retailContext.close()}
  console.log('PASS two new mobile storefronts, correct services, collision-compatible geometry and no transaction')
+ const shopContext=await browser.newContext({viewport:{width:1440,height:1000}})
+ try{
+  await shopContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+  for(const [i,shop] of shoppingSites.entries()){
+   const page=await shopContext.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message))
+   const spawn=i===0?{x:shop.x,z:shop.z+shop.depth/2+1.5}:shop.door
+   await page.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),spawn)
+   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+   await wait(page,'#renderStatus','Ville 3D locale');await wait(page,'#near',shop.name)
+   if(i===0){await page.keyboard.down('w');try{await wait(page,'#mode','Intérieur')}finally{await page.keyboard.up('w')}}
+   else await page.locator('#enter').click()
+   await wait(page,'#district',shop.name);await wait(page,'#mode','Intérieur')
+   assert(await page.locator('#leaveBuilding').isVisible())
+   assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
+   await page.locator('#leaveBuilding').click()
+   await wait(page,'#near',shop.name);assert.deepEqual(errors,[]);await page.close()
+  }
+ }finally{await shopContext.close()}
+ console.log('PASS four walk-in shops, walking threshold, return to street and WebGL')
  assert.deepEqual(errors,[])
  console.log('PASS native parent service, classic fallback and mobile terminal')
  await checkGameTerminalQuotes(browser,origin)
