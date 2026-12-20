@@ -364,3 +364,10 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 #impactIntegrity{font-variant-numeric:tabular-nums;font-weight:700}
 #impactStatus{color:#f7d0bc}
 .impact-hud button{font-size:12px;min-height:44px;padding:4px 10px}
+/* One city, two clear actions for a discovered venue. */
+#directory li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
+#directory .notebook-place{text-align:left;overflow-wrap:anywhere}
+#directory .notebook-route{min-height:44px;padding-inline:9px;color:#e5ffbd;border-color:#63774d;background:#242a24;font-size:12px}
+#directory .notebook-route:disabled{color:#d9cbd9;border-color:transparent;background:transparent}
+.city-route-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.city-route-strip p{margin-block:6px}

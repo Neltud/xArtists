@@ -41,7 +41,7 @@ async function checkThumbMarket(browser,origin,viewport){
   await walk(()=>page.waitForTimeout(1000),'touchCancel');
   assert.equal(new URL(page.url()).search,'','a closed door must block entry');
   await page.locator('#menuToggle').tap();
-  assert.equal(await page.locator('#directory button').count(),0);
+  assert.equal(await page.locator('#directory .notebook-place').count(),0);
   await page.locator('#menuClose').tap();
   await page.locator('#enter').tap();
   await wait('#near','avance pour entrer');
@@ -63,7 +63,7 @@ async function checkThumbMarket(browser,origin,viewport){
   await wait('#mode','Intérieur');
   assert.equal(new URL(page.url()).searchParams.get('place'),'market');
   await page.locator('#menuToggle').tap();
-  assert.deepEqual(await page.locator('#directory button').evaluateAll(nodes=>nodes.map(el=>el.id)),['notebook-market']);
+  assert.deepEqual(await page.locator('#directory .notebook-place').evaluateAll(nodes=>nodes.map(el=>el.id)),['notebook-market']);
   const menu=await page.locator('#city-directory').boundingBox(),stage=await page.locator('.stage').boundingBox();
   assert(menu&&stage&&stage.height>100&&
     (stage.y+stage.height<=menu.y+1||stage.x+stage.width<=menu.x+1||menu.x+menu.width<=stage.x+1),
@@ -79,7 +79,7 @@ async function checkThumbMarket(browser,origin,viewport){
   await walk(()=>wait('#mode','Intérieur'));
   assert.equal(new URL(page.url()).searchParams.get('place'),'market');
   await page.locator('#menuToggle').tap();
-  assert.deepEqual(await page.locator('#directory button').evaluateAll(nodes=>nodes.map(el=>el.id)),['notebook-market']);
+  assert.deepEqual(await page.locator('#directory .notebook-place').evaluateAll(nodes=>nodes.map(el=>el.id)),['notebook-market']);
   assert.equal(popups,0);
   assert.deepEqual(errors,[]);
   console.log(`PASS Marketplace thumb-only door, embedded terminal, carnet, street exit and reentry at ${viewport.width}×${viewport.height}`);

@@ -59,7 +59,7 @@ test('every canonical module has exactly one unique city building and a clear en
 });
 test('3D city entrypoint, scene geometry and original arcade are available',()=>{
  const city=read('../public/game/index.html'),engine=read('../public/game/city.mjs');
- assert.match(city,/src="\.\/city\.mjs"/);assert.match(city,/href="\.\/arcade\.html"/);assert.match(city,/href="\.\/studio\.html"/);
+ assert.match(city,/src="\.\/city\.mjs"/);assert.match(city,/id="notebookPlayArcade"/);assert.match(city,/id="notebookArchitecture"/);
  const stripped=engine.replace(/^import .*?;\s*/gm,'');
  new Function(stripped);
  const ctx={addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
@@ -108,12 +108,22 @@ test('each module page has a 3D entrance and discovered services open within the
  assert(engine.includes("moduleHost.open({...target,restore:{trigger:'notebook-'+b.id,place:null}})"));
 });
 
-import {moduleTarget,createModuleHost} from '../public/game/module-host.mjs';
+import {moduleTarget,localActivityTarget,createModuleHost} from '../public/game/module-host.mjs';
 import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource,roomFinish,trafficAt} from '../public/game/city-visuals.mjs';
 test('every terminal resolves only a canonical same-origin service and rejects unknown IDs',()=>{
  for(const b of buildings){const t=moduleTarget(buildings,b.id);assert.equal(t.id,b.serviceId||b.id);assert.equal(t.classic,b.path+'/?view=page');assert.equal(t.immersive,b.path+'/?view=immersive');assert.equal(new URL(t.immersive,'https://xartists.art').origin,'https://xartists.art')}
  for(const id of ['','../../wallet','https://evil.example',null])assert.equal(moduleTarget(buildings,id),null);
  assert.equal(moduleTarget([{id:'bad',path:'//evil.example'}],'bad'),null);
+});
+test('city activities use fixed local paths and require discovery or a valid parcel',()=>{
+ assert.equal(localActivityTarget('architecture',[]),null);
+ assert.equal(localActivityTarget('arcade',['makers-house']),null);
+ assert.equal(localActivityTarget('arcade',['venues']).immersive,'/game/arcade.html');
+ assert.equal(localActivityTarget('architecture',['makers-house']).immersive,'/game/studio.html');
+ assert.equal(localActivityTarget('architecture',[],'parcel-free-1').immersive,'/game/studio.html?parcel=parcel-free-1');
+ for(const id of ['constructor','__proto__','https://example.test'])assert.equal(localActivityTarget(id,['venues']),null);
+ for(const parcel of ['','../studio.html','parcel-free-1&embed=other','parcel-free-0'])assert.equal(localActivityTarget('architecture',['makers-house'],parcel),null);
+ assert.equal(localActivityTarget('arcade',['venues'],'parcel-free-1'),null);
 });
 test('immersive host opens real UI, pauses gameplay and releases frame on close',()=>{
  const node=()=>({handlers:{},addEventListener(k,f){this.handlers[k]=f},focus(){this.focused=true},removeAttribute(k){delete this[k]}});
