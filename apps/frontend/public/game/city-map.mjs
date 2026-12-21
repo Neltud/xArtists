@@ -107,7 +107,7 @@ export const roads = [
  {id:'south-promenade',type:'street',path:[[-137,31],[-112,32],[-84,30],[-54,32],[-28,30],[0,32],[28,30],[56,32],[84,30],[112,32],[137,31]],width:3.8},
  ...[-84,-28,28,84].map((x,i)=>({id:'connector-'+i,type:'street',path:[[x,-51],[x+(i%2?1:-1),-26],[x,0],[x+(i%2?-1:1),27],[x,49]],width:3.6})),
  {id:'exhibition-ring',type:'avenue',path:[[-137,0],[-149,0],[-157,-5],[-160,-23],[-158,-50],[-151,-70],[-136,-82],[-112,-88],[-74,-82],[-40,-85],[0,-81],[39,-83],[75,-88],[112,-84],[134,-76],[150,-61],[158,-37],[160,-21],[157,-7],[149,0],[137,0]],width:8.2},
- {id:'exhibition-south',type:'street',path:[[-84,49],[-81,62],[-70,70],[-54,71],[-31,73],[-20,79]],width:5.6},
+ {id:'exhibition-south',type:'street',path:[[-84,49],[-81,62],[-70,70],[-56,71],[-53,73]],width:5.6},
  {id:'community-approach',type:'street',path:[[0,32],[3,47],[0,51]],width:3.8}
 ];
 // Each tuple is local x, world z, width, depth. Different setbacks, scales and
