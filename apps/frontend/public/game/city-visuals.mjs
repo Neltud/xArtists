@@ -42,7 +42,7 @@ float groundShadow(vec3 pos){
  return shade;
 }
 void main(){
- if(surface.x>12.5){
+ if(surface.x>12.5&&surface.x<13.5){
   vec3 ray=normalize(worldPos-eyePos);
   float bands=.50+.5*sin(worldPos.z*2.7+.66*sin(worldPos.x*.62));
   float moon=exp(-abs(worldPos.x-109.+sin(worldPos.z*1.1)*.57)*.37);
@@ -51,7 +51,7 @@ void main(){
   pool+=vec3(.25,.36,.53)*moon*shore*(.14+.26*bands);
   gl_FragColor=vec4(pool,1.);return;
  }
- if(surface.x>11.5){gl_FragColor=vec4(color,1.);return;}
+ if(surface.x>11.5&&surface.x<12.5){gl_FragColor=vec4(color,1.);return;}
  if(surface.x>8.5&&surface.x<9.5){
   vec3 ray=normalize(worldPos-eyePos);float elevation=clamp(ray.y,0.,1.);
   vec3 zenith=mix(vec3(.015,.023,.064),vec3(.10,.29,.53),daylight);
@@ -86,9 +86,23 @@ void main(){
  float metallic=smoothstep(.15,.55,color.b-color.r*.4)*.32;
  float roughness=mix(.78,.32,metallic),kind=surface.x;
  if(kind>.5){roughness=surface.y;metallic=surface.z;}
+ float streetWear=0.;
  if(detailLevel>.5){
-  if(kind>1.5&&kind<2.5){float vein=abs(sin(worldPos.x*.72+worldPos.z*.46+worldPos.y*.31+1.6*sin(worldPos.z*.41+worldPos.x*.23)));finish*=mix(.72,1.04,smoothstep(.03,.25,vein));}
-  else if(kind>2.5&&kind<3.5){finish*=.94+.08*sin(worldPos.y*112.+coarse*2.);}
+  float fineFade=1.-smoothstep(16.,58.,length((eyePos-worldPos).xz));
+  if(kind>13.5&&kind<14.5){
+   vec2 p=worldPos.xz;
+   // Broad continuous patches give worn asphalt a satin sheen, not a mirror.
+   streetWear=smoothstep(.24,.78,.50+.25*sin(p.x*.68+p.y*.23)+.20*sin(p.y*.54-p.x*.17));
+   roughness=mix(.72,.31,streetWear);
+   finish*=mix(1.,.96+(.12*(grain-.5))-.18*streetWear,fineFade);
+  }else if(kind>14.5&&kind<15.5&&horizontal>.6){
+   vec2 tile=worldPos.xz*vec2(1.25,1.66);
+   tile.x+=mod(floor(tile.y),2.)*.5;
+   vec2 seam=min(fract(tile),1.-fract(tile));
+   float joint=smoothstep(.027,.064,min(seam.x,seam.y));
+   finish*=mix(1.,mix(.69,.95+hash(vec3(floor(tile),8.))*.11,joint),fineFade);
+  }else if(kind>1.5&&kind<2.5){float vein=abs(sin(worldPos.x*.72+worldPos.z*.46+worldPos.y*.31+1.6*sin(worldPos.z*.41+worldPos.x*.23)));finish*=mix(.72,1.04,smoothstep(.03,.25,vein));}
+  else if(kind>2.5&&kind<3.5){finish*=1.+fineFade*.045*sin(worldPos.y*61.+coarse*2.);}
   else if(kind>4.5&&kind<5.5){finish*=.87+.16*sin(worldPos.x*17.+sin(worldPos.z*.85)*.8);}
   else if(kind>6.5&&kind<7.5){finish*=.96+.06*grain;}
  }
@@ -108,6 +122,13 @@ void main(){
  vec3 direct=(diffuse*2.15+spec*.85)*sunTint*ndl*(.22+.78*daylight)+base*.11*fill;
  float contact=mix(.76,1.,smoothstep(.0,.48,worldPos.y))*mix(1.,.93,1.-horizontal);
  vec3 lit=(ambient+direct*groundShadow(worldPos))*mood*contact;
+ if(streetWear>0.){
+  float grazing=pow(1.-ndv,4.);
+  vec3 sheen=mix(vec3(.12,.16,.22),vec3(.30,.36,.41),daylight);
+  lit+=sheen*(.015+.25*grazing)*streetWear;
+ }
+ // Reflected dusk light lifts street silhouettes without washing out interiors.
+ lit+=base*vec3(.055,.078,.115)*(1.-daylight)*(1.-interior);
  if(kind>3.5&&kind<4.5){vec3 reflected=reflect(-viewDir,n);float horizon=smoothstep(-.28,.55,reflected.y);lit+=mix(vec3(.12,.13,.16),sky+.12,horizon)*(.16+.48*pow(1.-ndv,3.));lit+=vec3(.35,.25,.12)*(.16*(1.-daylight));}
  if(kind>7.5&&kind<8.5){float ripple=.5+.5*sin(worldPos.x*17.+worldPos.z*11.);lit+=mix(vec3(.035,.12,.17),sky*.65,ripple)*(.22+.34*pow(1.-ndv,4.));}
  if(kind>5.5&&kind<6.5)lit+=color*(.40+.42*(1.-daylight));
@@ -117,7 +138,8 @@ void main(){
  lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));
  vec3 mapped=lit/(vec3(.69)+lit*.42);
  float distanceFog=fog*fog*(1.-interior*.86);
- gl_FragColor=vec4(mix(clamp(mapped,0.,1.),sky,distanceFog),1.);
+ vec3 airlight=mix(sky,sky*.89+vec3(.048,.053,.065),1.-interior);
+ gl_FragColor=vec4(mix(clamp(mapped,0.,1.),airlight,distanceFog),1.);
 }`;
 
 const interiors={
