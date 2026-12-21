@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-21T14:19:46.435Z",
+  "updatedAt": "2026-12-21T22:23:25.473Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1797891805136",
+      "timestamp": "22:23",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.37 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1797889233000",
+      "timestamp": "21:40",
+      "source": "CoinTelegraph",
+      "title": "US Congress passes bill to ban prediction market bets on war, death",
+      "link": "https://cointelegraph.com/news/us-congress-passes-bill-to-ban-prediction-market-bets-war-death?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797886829000",
+      "timestamp": "21:00",
+      "source": "CoinTelegraph",
+      "title": "AI models cast doubt on agentic payments gaining traction in 2027",
+      "link": "https://cointelegraph.com/news/ai-models-cast-doubt-agentic-payments-traction-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797885515000",
+      "timestamp": "20:38",
+      "source": "CoinTelegraph",
+      "title": "JPMorgan extends blockchain deposit services to Japanese lenders: Report",
+      "link": "https://cointelegraph.com/news/jpmorgan-extends-blockchain-deposit-services-japanese-lenders?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797881126000",
+      "timestamp": "19:25",
+      "source": "CoinTelegraph",
+      "title": "BlackRock, VanEck funds rank highest in Solana token risk assessment",
+      "link": "https://cointelegraph.com/news/blackrock-vaneck-funds-rank-highest-solana-token-risk-assessment?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797877601000",
+      "timestamp": "18:26",
+      "source": "CoinTelegraph",
+      "title": "Bitmine reaches 5% of Ether supply despite $11B in paper losses",
+      "link": "https://cointelegraph.com/news/bitmine-reaches-5-ether-supply-despite-11b-paper-losses?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1797874976000",
+      "timestamp": "17:42",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin falls toward $45K as Iran vows to break US naval blockade",
+      "link": "https://cointelegraph.com/markets/bitcoin-falls-toward-45k-as-iran-vows-to-break-us-naval-blockade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1797886378000",
+      "timestamp": "20:52",
+      "source": "CoinDesk",
+      "title": "Prediction markets get first U.S. policy bill from Congress, and it's a death bet ban",
+      "link": "https://www.coindesk.com/policy/2026/12/21/prediction-markets-get-first-u-s-policy-bill-from-congress-and-it-s-a-death-bet-ban"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797885272000",
+      "timestamp": "20:34",
+      "source": "CoinDesk",
+      "title": "SEC scraps 20-year old Wall Street stock trading rule, opening door to blockchain markets",
+      "link": "https://www.coindesk.com/business/2026/12/21/sec-scraps-20-year-old-wall-street-stock-trading-rule-opening-door-to-blockchain-markets"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797871559000",
+      "timestamp": "16:45",
+      "source": "CoinDesk",
+      "title": "Tom Lee says Bitmine is done buying ether after amassing 5% of its supply",
+      "link": "https://www.coindesk.com/business/2026/12/21/bitmine-s-eth-buying-spree-is-done-tom-lee-says-leaving-firm-with-usd11-billion-in-paper-loss"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797861570000",
+      "timestamp": "13:59",
+      "source": "CoinDesk",
+      "title": "Bitcoin developers propose new ways to protect BTC without retiring existing security",
+      "link": "https://www.coindesk.com/tech/2026/12/21/bitcoin-developers-propose-new-ways-to-protect-btc-without-retiring-existing-security"
+    },
     {
       "id": "egld-1797862786089",
       "timestamp": "14:19",
@@ -51,13 +128,6 @@
       "source": "CoinTelegraph",
       "title": "Late Ondo founder’s mother wins key ruling in battle for control: Report",
       "link": "https://cointelegraph.com/news/ondo-founder-mother-win-battle-control?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797861570000",
-      "timestamp": "13:59",
-      "source": "CoinDesk",
-      "title": "Bitcoin developers propose new ways to protect BTC without retiring existing security",
-      "link": "https://www.coindesk.com/tech/2026/12/21/bitcoin-developers-propose-new-ways-to-protect-btc-without-retiring-existing-security"
     },
     {
       "id": "rss-CoinDesk-1-1797857368000",
@@ -128,76 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Ethereum wallets should be quantum-safe without moving funds in 2027",
       "link": "https://cointelegraph.com/news/ethereum-wallets-should-be-quantum-safe-without-moving-funds-in-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797812522000",
-      "timestamp": "00:22",
-      "source": "CoinDesk",
-      "title": "Adam Back sparks speculation with comment about Satoshi moving bitcoin",
-      "link": "https://www.coindesk.com/markets/2026/12/20/adam-back-tweet-about-satoshi-moving-his-bitcoin-sparks-sunday-speculations"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797805287000",
-      "timestamp": "22:21",
-      "source": "CoinDesk",
-      "title": "U.S. Senate confirms SEC, CFTC nominees who will have say over crypto rules",
-      "link": "https://www.coindesk.com/policy/2026/12/20/u-s-senate-confirms-sec-cftc-nominees-who-will-have-say-over-crypto-rules"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797692400000",
-      "timestamp": "15:00",
-      "source": "CoinDesk",
-      "title": "Auditor downgraded pricing flaw 5 months before it cost Hylo depositors $9.9 million",
-      "link": "https://www.coindesk.com/business/2026/12/19/auditor-downgraded-pricing-flaw-5-months-before-it-cost-hylo-depositors-usd9-9-million"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797685200000",
-      "timestamp": "13:00",
-      "source": "CoinDesk",
-      "title": "Tether says it can put more money behind USDT after risky bitcoin, gold bets revive scrutiny",
-      "link": "https://www.coindesk.com/business/2026/12/19/tether-says-it-can-put-more-money-behind-usdt-after-risky-bitcoin-gold-bets-revive-scrutiny"
-    },
-    {
-      "id": "egld-1797800866567",
-      "timestamp": "21:07",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.73 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797752580000",
-      "timestamp": "07:43",
-      "source": "CoinTelegraph",
-      "title": "Korean crypto investors feeling quantum anxiety as they near retirement: Report",
-      "link": "https://cointelegraph.com/news/korean-investors-feeling-quantum-anxiety-as-they-near-retirement-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797683940000",
-      "timestamp": "12:39",
-      "source": "CoinDesk",
-      "title": "Bitcoin tops $47,000 after 6% jump as crypto rally wipes out $313 millon in BTC, ETH shorts",
-      "link": "https://www.coindesk.com/markets/2026/12/19/bitcoin-tops-usd47-000-in-6-jump-as-crypto-rally-wipes-out-usd313m-in-btc-eth-shorts"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797637348000",
-      "timestamp": "23:42",
-      "source": "CoinDesk",
-      "title": "Army sergeant who won $400,000 on Polymarket Maduro trade convicted of wire fraud",
-      "link": "https://www.coindesk.com/policy/2026/12/18/army-sergeant-who-won-usd400-000-on-polymarket-maduro-trade-convicted-of-wire-fraud"
-    },
-    {
-      "id": "egld-1797785544530",
-      "timestamp": "16:52",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.79 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797631548000",
-      "timestamp": "22:05",
-      "source": "CoinTelegraph",
-      "title": "Binance restricts KuCoin transactions following EU sanctions",
-      "link": "https://cointelegraph.com/news/binance-restricts-kucoin-transactions-following-eu-sanctions?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
