@@ -1,5 +1,17 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Sonde et bureau Guardian — 21 décembre 2026 (~05:34 UTC)
+
+- Lecture publique. Pages **0.141.0** sert `c1f84d69` (`lia_live_trading=false`, `built_at` `2026-12-20T22:44:01.548Z`, 143 routes, workflow `50690097797`). Ce SHA est le merge [#773](https://github.com/Neltud/xArtists/pull/773) : densité du trafic et capsule du véhicule stationné. Discovery **GO**. Ce n'est pas un GO commerce.
+- API Render HTTP **200**, SHA `5bb8c972` (tick data `[skip ci]` après le build Pages). `api.xartists.art` **NXDOMAIN**.
+- Flags lus : PayBox configuré en prod, checkout **off** ; MoonPay off ; Stripe live off ; enchères off ; mint live off ; dry-run on ; upload Studio off ; pont $TRO off ; OpenSea execution off ; `lia_live_trading=0` ; SIWX requis.
+- Code de cette tranche, **pas un GO** : `services/access-api/src/guardianDesk.mjs`. Une phrase et deux impressions ne passent que si `assessGoLive` est `GO`. Sinon le plan et l'écart sont jetés (`discovery_hold`). `rebalance_authorized`, signature, commerce, on-ramp et mint restent false même forcés. **Aucune route HTTP.** EGLD-USD n'est pas un règlement MultiversX. Aucun APY.
+- MultiversX : epoch **2330**, 3 shards, `roundsPassed` 77906, `roundsPerEpoch` 144000, `refreshRate` 600, `blocks` 183516457. PulsAPI 21 déc. ~03:38 UTC : 9/9, pas d'incident. TVL chaîne DefiLlama ~10,62 MUSD. DEX 24 h 596 857 USD. EGLD imprimé 2,63 USD. Hatom Lending ~6,18 MUSD, xExchange ~3,17 MUSD — ne pas additionner.
+- Non mergé par cette tranche : [#774](https://github.com/Neltud/xArtists/pull/774), [#775](https://github.com/Neltud/xArtists/pull/775), [#759](https://github.com/Neltud/xArtists/pull/759), libellé [#711](https://github.com/Neltud/xArtists/pull/711). Brouillons de paiement [#765](https://github.com/Neltud/xArtists/pull/765), [#766](https://github.com/Neltud/xArtists/pull/766) non ouverts. Bloquants humains : [#428](https://github.com/Neltud/xArtists/issues/428), [#341](https://github.com/Neltud/xArtists/issues/341).
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert. Le GO total demandé s'arrête à la découverte.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-21.md`](docs/ops/PROBE_PUBLIC_2026-12-21.md). Récap : [`docs/ops/DAPP_RECAP_2026-12-21.md`](docs/ops/DAPP_RECAP_2026-12-21.md). Veille : [`docs/ops/VEILLE_2026-12-21.md`](docs/ops/VEILLE_2026-12-21.md).
+
 ## Sonde — 19 décembre 2026 (~05:40 UTC)
 
 - Lecture publique. Pages **0.141.0** sert `f8e04850` (`lia_live_trading=false`, `built_at` `2026-12-18T20:57:19.784Z`, 143 routes). Ce SHA est la caméra ciel ART HUNTER. Discovery **GO**. Ce n'est pas un GO commerce.
