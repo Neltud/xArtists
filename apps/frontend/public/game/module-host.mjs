@@ -15,6 +15,7 @@ export function galleryWorkshopTarget(buildings,placeId){
 }
 const cityActivities=Object.freeze({
  architecture:{id:'city-architecture',place:'makers-house',title:'Atelier d’architecture',path:'studio.html'},
+ casino:{id:'city-casino',place:'venues',title:'Salon des machines',path:'casino-room.html'},
  arcade:{id:'city-arcade',place:'venues',title:'Arcade culturelle',path:'arcade.html'},
 });
 export function localActivityTarget(kind,visited,parcel=null){
