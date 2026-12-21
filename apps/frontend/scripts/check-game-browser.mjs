@@ -151,6 +151,29 @@ try{
  assert.equal(await page.locator('#journeySelect').inputValue(),'')
  await page.locator('#menuClose').click()
  console.log('PASS proximity NPC dialogue and explicit local route suggestion')
+
+ // New independent fixture: approach the mysterious resident, talk twice after
+ // reload, and confirm the local memory changes without a network service.
+ const mysteryContext=await browser.newContext({viewport:{width:1280,height:850}});
+ await mysteryContext.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+ const mysteryPage=await mysteryContext.newPage(),mysteryErrors=[]
+ mysteryPage.on('pageerror',error=>mysteryErrors.push(error.message))
+ await mysteryPage.addInitScript(()=>{if(sessionStorage.getItem('mystery-fixture'))return;sessionStorage.setItem('mystery-fixture','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-4,z:-7.1},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))})
+ await mysteryPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await wait(mysteryPage,'#renderStatus','Ville 3D locale')
+ await mysteryPage.locator('#talk').click({timeout:15000})
+ await wait(mysteryPage,'#talkMessage','Archiviste des Brumes')
+ await wait(mysteryPage,'#talkMessage','laboratoire')
+ await mysteryPage.locator('#talkClose').click()
+ await mysteryPage.reload({waitUntil:'domcontentloaded'})
+ await wait(mysteryPage,'#renderStatus','Ville 3D locale')
+ await mysteryPage.locator('#talk').click({timeout:15000})
+ await wait(mysteryPage,'#talkMessage','Nous nous retrouvons')
+ assert.equal(await mysteryPage.evaluate(()=>JSON.parse(localStorage.getItem('culture-city-mystery-memory-v1')).encounters),2)
+ assert.deepEqual(mysteryErrors,[])
+ await mysteryContext.close()
+ console.log('PASS contextual mysterious NPC and persistent local memory')
+
  const pilots=['studio','nft-factory','market','dao','wallet']
  for(const id of pilots){
   await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
@@ -438,11 +461,21 @@ try{
  await aw.locator('#city-directory').waitFor({state:'visible'})
  assert(await aw.locator('#accessibleQuiz').evaluate(el=>el===document.activeElement))
  await aw.locator('#dailyJournalOpen').tap()
- const journalReader=aw.frameLocator('#serviceFrame')
- await journalReader.locator('a[href*="2026-12-16"]').click()
- await journalReader.getByRole('heading',{level:1}).waitFor()
- assert.match(await journalReader.locator('html').evaluate(el=>el.ownerDocument.location.pathname),/2026-12-16\.html$/)
- assert.match(await aw.locator('#serviceFrame').getAttribute('src'),/journal\/index\.html$/)
+ const journalFrame=aw.locator('#serviceFrame')
+ const journalReader=journalFrame.contentFrame()
+ const issueUrl=origin+'/game/journal/2026-12-16.html'
+ const archiveLink=journalReader.locator('a[href="./2026-12-16.html"]')
+ await archiveLink.waitFor({state:'visible'})
+ const issueFrame=await (await journalFrame.elementHandle()).contentFrame()
+ assert(issueFrame,'the journal must open inside the game frame')
+ // The archive and the issue can share a headline; wait for navigation of this frame.
+ await Promise.all([
+  issueFrame.waitForURL(issueUrl,{waitUntil:'domcontentloaded',timeout:20000}),
+  archiveLink.click(),
+ ])
+ await journalReader.getByRole('heading',{level:1,name:'Une industrie fragile, une IA en pleine expansion',exact:true}).waitFor()
+ await journalReader.locator('time[datetime="2026-12-16"]').waitFor()
+ assert.match(await journalFrame.getAttribute('src'),/journal\/index\.html$/)
  await aw.locator('#serviceClose').tap()
  await aw.locator('#city-directory').waitFor({state:'visible'})
  assert(await aw.locator('#dailyJournalOpen').evaluate(el=>el===document.activeElement))

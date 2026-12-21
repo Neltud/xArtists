@@ -1,3 +1,5 @@
+import {readMysteryMemory,residentResponse} from './city-ambient-life.mjs';
+import {addBotanicalCanopies,addEcoSkyline,addBirdFlock} from './city-biosphere.mjs';
 import {answerWave,isWaveStation,waveMission} from './city-observation.mjs';
 import {entrySign} from './city-entry.mjs';
 import {marketEntryAligned,marketEntryOpening,marketEntryReturn,marketEntryStep,addMarketEntry} from './city-market-entry.mjs';
@@ -10,7 +12,7 @@ import {appendSignatureAvatar} from './city-signature-rig.mjs';
 import {materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience} from './city-luxury.mjs';
 import {appendSignatureBuilding} from './city-signature.mjs';
 import {buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,blockedVehicle,move,moveVehicle,nearest,districtAt,nearbyGardenKiosk} from './city-map.mjs';
-import {interiorFor,insideMove,insideBlocked,nearTerminal,readProgress,visit,answer,xp,cityLight,pedestrians,quests,stationPoints,nearbyStation,inspectStation,journeyStatus,nearbyCitizen,citizenDialogue} from './city-life.mjs';
+import {interiorFor,insideMove,insideBlocked,nearTerminal,readProgress,visit,answer,xp,cityLight,streetPopulation,quests,stationPoints,nearbyStation,inspectStation,journeyStatus,nearbyCitizen,citizenDialogue} from './city-life.mjs';
 import {CAR_RADIUS,drive,readCheckpoint,findRoute,routeLength,navigationCue} from './city-motion.mjs';
 import {NPC_RADIUS,walkAroundParkedCar,parkedCarBlocked,carPersonContact,carTrafficContact,firstTrafficContact,trafficFeedbackReady,stopAt,impactLoss,damageCondition,impactSpeedFactor,impactParticles} from './city-impacts.mjs';
 import {roomFor,nearbyRoomPortal,roomTransition,roomZonesFor,museumLocation,museumDoors,nearMuseumExit} from './city-rooms.mjs';
@@ -43,6 +45,8 @@ let marketEntryOpen=0,marketEntryRequested=false;
 const ids=buildings.map(b=>b.id),storageKey='culture-city-progress-v1';let raw=null;
 try{raw=localStorage.getItem(storageKey)}catch{}
 const progress=readProgress(raw,ids);
+const mysteryMemoryKey='culture-city-mystery-memory-v1';
+let mysteryMemory=readMysteryMemory(null);try{mysteryMemory=readMysteryMemory(localStorage.getItem(mysteryMemoryKey))}catch{}
 let discoveryToastTimer=0;
 function showDiscovery(message){const toast=$('discoveryToast');clearTimeout(discoveryToastTimer);toast.hidden=false;toast.textContent=message;discoveryToastTimer=setTimeout(()=>{toast.hidden=true;toast.textContent=''},4400);}
 const artKey='culture-city-wall-art-v1';let rawArt=null;try{rawArt=localStorage.getItem(artKey)}catch{}const wallArt=readWallArt(rawArt,ids);
@@ -351,6 +355,7 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=[.19,.2,.29],pave=[.28
  const cx=(bounds.minX+bounds.maxX)/2,cz=(bounds.minZ+bounds.maxZ)/2;
  m.box(cx,-.65,cz,720,.26,720,[.16,.19,.22]);
  addLuxuryLandscape(m,districts,bounds);
+ addBotanicalCanopies(m);addEcoSkyline(m,bounds);
  naturalLandscape(m,bounds);
  addSilverMoon(m);
  // Layered, irregular skyline: separate clusters, varied setbacks and tapered crowns.
@@ -442,10 +447,10 @@ function upload(m,usage){const b={p:gl.createBuffer(),c:gl.createBuffer(),n:gl.c
 function update(b,m,usage){const n=m.p.length;b.count=n/3;if(!n)return b;const grow=n>b.capacity;if(grow){b.capacity=usage===gl.STATIC_DRAW?n:2**Math.ceil(Math.log2(n));b.arrays={p:new Float32Array(b.capacity),c:new Float32Array(b.capacity),n:new Float32Array(b.capacity),mat:new Float32Array(b.capacity)}}b.arrays.p.set(m.p);b.arrays.c.set(m.c);b.arrays.mat.fill(0,0,n);b.arrays.mat.set(m.mat);faceNormals(m.p,b.arrays.n);for(const {start,normals} of m.normalOverrides??[])b.arrays.n.set(normals,start);for(const k of ['p','c','n','mat']){gl.bindBuffer(gl.ARRAY_BUFFER,b[k]);if(grow)gl.bufferData(gl.ARRAY_BUFFER,b.capacity*4,usage);gl.bufferSubData(gl.ARRAY_BUFFER,0,b.arrays[k].subarray(0,n))}return b}
 function init(){gl=canvas.getContext('webgl',{antialias:true});if(!gl)throw Error('WebGL indisponible');program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Programme WebGL invalide');gl.useProgram(program);locations={attributes:Object.fromEntries(['p','c','n','mat'].map(k=>[k,gl.getAttribLocation(program,k)])),uniforms:Object.fromEntries(['daylight','sky','eyePos','mood','interior','sunDir','sunTint','detailLevel','shadowCasters[0]','v','proj'].map(k=>[k,gl.getUniformLocation(program,k)]))};gl.enable(gl.DEPTH_TEST);world=upload(scenery(),gl.STATIC_DRAW);actor=upload(mesh(),gl.DYNAMIC_DRAW);if(inside)interiorBuffer=upload(interiorScene(inside.room,inside.b),gl.STATIC_DRAW);try{marketScreens=createMarketScreens(gl)}catch{marketScreens=null}}
 function drawMesh(b){for(const [key,name] of [['p','p'],['c','c'],['n','n'],['mat','mat']]){gl.bindBuffer(gl.ARRAY_BUFFER,b[key]);const loc=locations.attributes[name];gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,b.count)}
-function person(m,x,z,c,moving=false,phase=0,facing=0,detail=false,speed=moving?.65:0,skin,style='explorer'){
+function person(m,x,z,c,moving=false,phase=0,facing=0,detail=false,speed=moving?.65:0,skin,style='explorer',gesture='none'){
  const ground=inside?.stair?connectorHeight(inside.stair.plan,x):inside?0:.15;
  if(detail)contactShadow(m,x,z,ground,inside?mul(luxuryFinish(inside.b.group,roomFinish(inside.b.group)).floor,.64):[.11,.105,.15]);
- const actorOptions={x,z,color:c,seconds:elapsed,speed,phase,facing,detail,skin,ground,style};
+ const actorOptions={x,z,color:c,seconds:elapsed,speed,phase,facing,detail,skin,ground,style,gesture};
  // Only the close playable avatar uses CPU skinning; all distant NPCs keep the cheap LOD.
  if(detail&&renderScale>=.85&&x===player.x&&z===player.z)appendSignatureAvatar(m,actorOptions);
  else characterMesh(m,actorOptions);
@@ -490,7 +495,8 @@ function actorMesh(){const m=mesh();if(!inside&&marketEntry)addMarketEntry(m,mar
   }
  }
  return m}
- for(const p of streetCitizens(elapsed)){const distance=Math.hypot(p.x-player.x,p.z-player.z);if(distance<65||overview)person(m,p.x,p.z,p.color,p.moving,p.phase,p.facing,distance<12&&!overview&&qualityMode!=='performance'&&renderScale>=.75,p.speed,p.skin,p.style)}
+ for(const p of streetCitizens(elapsed)){const distance=Math.hypot(p.x-player.x,p.z-player.z);if(distance<65||overview)person(m,p.x,p.z,p.color,p.moving,p.phase,p.facing,distance<12&&!overview&&qualityMode!=='performance'&&renderScale>=.75,p.speed,p.skin,p.style,p.gesture)}
+ if(!overview)addBirdFlock(m,player,elapsed,daylightTime(elapsed).hour,{reduced:reducedFX,performance:qualityMode==='performance'||renderScale<.75});
 if(!driving)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit);
  for(const b of buildings)if(wallArt[b.id]&&(overview||Math.hypot(b.x-player.x,b.z-player.z)<65))paintMesh(m,b,wallArt[b.id]);
  vehicleMesh(m,car,mul([.49,.23,.82],.54+roadCondition.car*.0046));
@@ -701,7 +707,7 @@ function openGardenKiosk(kiosk){
  $('artEditor').hidden=true;$('visitInterior').hidden=true;$('architectLink').hidden=true;$('arcadeLink').hidden=true;$('serviceOpen').hidden=false;$('serviceOpen').textContent='Utiliser le commerce';return true;
 }
 function streetCitizens(time){
- return pedestrians(time).map(c=>{
+ return streetPopulation(time).map(c=>{
   const hit=recoilingCitizens.get(c.id);
   if(!hit)return c;
   const age=time-hit.at;if(age>1.3){recoilingCitizens.delete(c.id);return c}
@@ -1019,7 +1025,9 @@ $('closePortal').onclick=()=>$('portal').close();$('portal').addEventListener('c
 function talkToCitizen(){
  if(inside||driving||gameplayPaused())return;
  const citizen=nearbyCitizen(player,elapsed);if(!citizen)return;
- const dialogue=citizenDialogue(districtAt(citizen.x,citizen.z).id);
+ const response=residentResponse(citizen,progress,mysteryMemory,daylightTime(elapsed).hour);
+ const dialogue=response||citizenDialogue(districtAt(citizen.x,citizen.z).id);
+ if(citizen.mystery&&response){mysteryMemory=response.memory;try{localStorage.setItem(mysteryMemoryKey,JSON.stringify(mysteryMemory))}catch{}}
  suggestedPlace=buildings.find(b=>b.id===dialogue.destination)||null;
  $('talkMessage').textContent=dialogue.role+' · '+citizen.activity+' : '+dialogue.text;
  $('talkRoute').hidden=!suggestedPlace;
