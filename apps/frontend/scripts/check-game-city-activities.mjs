@@ -51,7 +51,7 @@ export async function checkCityActivities(browser,origin){
   await wait(activity,'#slotCredits','30')
   await page.locator('#serviceClose').tap()
   await page.locator('#city-directory').waitFor()
-  assert(await focusIs(page,'#notebookPlayCasino'))
+  await waitForRead(()=>focusIs(page,'#notebookPlayCasino'),Boolean,{label:'focus returned to machine salon'})
   assert.equal(page.url(),arcadeUrl)
   await wait(page,'#progress','10 XP')
   console.log('PASS three free casino machines, local XP ledger and city focus without touching progress')
