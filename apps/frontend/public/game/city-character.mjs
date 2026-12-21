@@ -72,7 +72,12 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
  // back surfaces, preserving the original mobile/rig triangle budgets.
  const facePatch=(x,y,z,rx,ry,c)=>{
   const center=[x,y+bob,z+.001],top=[x,y+bob+ry,z],right=[x+rx,y+bob,z-.002],bottom=[x,y+bob-ry,z],left=[x-rx,y+bob,z-.002];
-  m.tri(center,right,top,c);m.tri(center,top,left,c);m.tri(center,left,bottom,c);m.tri(center,bottom,right,c);
+  if(mystery){
+   const rim=Array.from({length:10},(_,i)=>{const a=i*TAU/10, u=Math.cos(a),v=Math.sin(a);return [x+u*rx,y+bob+v*ry,z-.002-.003*Math.abs(u)]});
+   for(let i=0;i<rim.length;i++)m.tri(center,rim[i],rim[(i+1)%rim.length],c);
+  }else{
+   m.tri(center,right,top,c);m.tri(center,top,left,c);m.tri(center,left,bottom,c);m.tri(center,bottom,right,c);
+  }
  };
  torso([[.79,.135,.088],[.85,.187,.12],[.99,.179,.121],[1.026,.08,.063]],pants);
  torso([[profile.hemY,.16,.12],[profile.hemY+.04,profile.hem,.134],[1.08,.191,.133],
@@ -107,10 +112,10 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
   m.tri(L,hook,tip,shade(amber,.79));
   for(const s of [-1,1])m.tri([s*.051,1.78+bob,.115],[s*.128,1.788+bob,.076],[s*.092,1.743+bob,.109],[.20,.20,.27]);
  }else if(mystery){
-  torso([[1.687,.117,.086,-.043],[1.735,.139,.118,-.025],[1.789,.119,.130,-.015],[1.833,.081,.090,-.038],[1.852,.010,.018,-.054]],materialColor([.37,.38,.39],'worsted'));
+  torso([[1.675,.113,.095,-.021],[1.705,.127,.121,-.010],[1.741,.137,.129,-.018],[1.78,.118,.123,-.028],[1.816,.073,.080,-.043],[1.827,.012,.018,-.058]],materialColor([.37,.38,.39],'worsted'));
   if(detail)for(let k=0;k<11;k++){
-   const x=(k-5)*.018,y=1.800+Math.sin(k*.54)*.023;
-   m.tri([x,y+bob,.079],[x+.013,y+.022+bob,.063],[x+.038,y-.070+bob,.091],shade(hair,.60+(k%4)*.105));
+   const x=(k-5)*.018,y=1.768+Math.sin(k*.54)*.018;
+   m.tri([x,y+bob,.088],[x+.013,y+.014+bob,.079],[x+.035,y-.061+bob,.107],shade(hair,.74+(k%4)*.061));
   }
  }else torso([[h-.062,.105,.080,-.046],[h-.011,.137,.116,-.021],[h+.032,.125,.129,-.017],
   [h+.079,.086,.092,-.031],[h+.103,.009,.011,-.043]],hair);
@@ -127,8 +132,8 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
    }
    const ex=sign*.050*faceWidth;
    // Recessed orbital shapes, eyelids, iris, pupil and a small corneal catchlight.
-   facePatch(ex,1.619,.127,.030,.015,shade(skin,.80));
-   facePatch(ex,1.618,.130,.024,.0105*open,[.89,.86,.81]);
+   facePatch(ex,1.619,.127,mystery?.024:.030,mystery?.011:.015,shade(skin,.84));
+   facePatch(ex,1.618,.130,mystery?.019:.024,(mystery?.0085:.0105)*open,mystery?[.81,.78,.73]:[.89,.86,.81]);
    if(open>.45){
     const aim=ex+(face?.gaze||0);
     facePatch(aim,1.618,.134,.0084,.0084*open,mystery?[.20,.31,.32]:eyeColor);
@@ -143,11 +148,11 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
   const lip=shade(skin,.73);
   facePatch(0,1.526,.116,.028,face?.mouth||.0046,lip);
   if(mystery){
-   facePatch(0,1.519,.113,.029,.008,[.36,.34,.32]);
+   facePatch(0,1.519,.113,.023,.006,[.43,.34,.30]);
    for(const side of [-1,1]){
     facePatch(side*.055,1.591,.116,.016,.005,shade(skin,.89));
     facePatch(side*.053,1.607,.121,.024,.002,shade(skin,.76));
-    facePatch(side*.090,1.560,.099,.009,.017,[.39,.37,.35]);
+    facePatch(side*.091,1.556,.096,.008,.013,[.47,.38,.32]);
    }
   }
   facePatch(0,1.519,.116,.022,.0045,shade(skin,.91));
@@ -174,7 +179,7 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
     m.tri(X(.019,y,.142),X(.028,y+.009,.144),X(.020,y+.015,.144),seam);
    }
   }
-  m.box(-.111,1.239+bob,.157,.046,.057,.020,trim);
+  m.box(-.111,1.239+bob,.157,.029,.037,.014,trim);
   m.quad(P(-.133,1.281,.170),P(-.092,1.281,.170),P(-.098,1.293,.170),P(-.128,1.293,.170),trim);
  }else if(future){
   for(const side of [-1,1]){
@@ -248,7 +253,8 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
   const shoulder=profile.shoulder,elbow=sign*(shoulder+.056),wrist=sign*(shoulder+.033-reach),dz=-sign*arm+(raised?.21:0);
   const handY=raised?(gesture==='observe'?1.285:1.12)+.035*Math.sin(seconds*2.3+phase):.811;
   loft(m,[[wrist,handY+.043+bob,dz,.054,.054],[elbow,1.078+bob,dz*.43,.068,.071],
-   [sign*(shoulder-.011),1.252+bob,dz*.12,.087,.088],[sign*(shoulder-.01),1.338+bob,0,.078,.076]],cloth,n);
+   [sign*(shoulder-.011),1.252+bob,dz*.12,.087,.088],[sign*(shoulder-(mystery?.032:.01)),1.338+bob,0,.078,.076],
+   ...(mystery?[[sign*(shoulder-.096),1.369+bob,0,.067,.067]]:[])],cloth,n);
   if(detail||future||vintage)loft(m,[[wrist,handY+.033+bob,dz,.054,.055],[wrist,handY+.070+bob,dz*.98,.057,.058]],future?trim:shirt,detail?8:5);
   volume([wrist+sign*.003,handY+bob,dz],astral||eagle?[.065,.067,.064]:[.045,.062,.047],astral||eagle?boots:skin,detail?8:5,3);
  }
