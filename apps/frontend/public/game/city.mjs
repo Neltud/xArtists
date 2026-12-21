@@ -3,6 +3,7 @@ import {addBotanicalCanopies,addEcoSkyline,addBirdFlock} from './city-biosphere.
 import {answerWave,isWaveStation,waveMission} from './city-observation.mjs';
 import {entrySign} from './city-entry.mjs';
 import {marketEntryAligned,marketEntryOpening,marketEntryReturn,marketEntryStep,addMarketEntry} from './city-market-entry.mjs';
+import {renderPrint} from './city-xbtc.mjs';
 import {learningRoutes,guidanceText,districtDisplay} from './city-orientation.mjs';
 import {silverMoon,addSilverMoon} from './city-silver-moon.mjs';
 import {museumDoorFrame,museumDoorOpening,museumPortalForStep,museumDoorStep,addMuseumDoorLeaves} from './city-museum-doors.mjs';
@@ -630,6 +631,7 @@ function nextJourneyPlace(id){
 }
 function updateJournal(){
  const j=learningRoutes.find(j=>j.id===activeJourney),s=j&&journeyStatus(j,progress);
+ renderPrint(j,progress);
  $('journeyLesson').textContent=j?.lesson||'Chaque parcours indique un premier lieu. Tu peux aussi explorer librement.';
  $('journeyProgress').textContent=s?(s.done+'/'+s.total+' missions'+(s.next?' · prochain lieu : '+buildings.find(b=>b.id===s.next).name:' · parcours terminé')):'';
  $('journeyProgress').hidden=!s;$('journeyNext').disabled=!s?.next;

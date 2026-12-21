@@ -7,6 +7,7 @@ export const learningRoutes=Object.freeze([
  route('crypto','Crypto','Comprends ce que protège une clé, ce que représente un NFT et comment une DAO prend ses décisions. Aucun portefeuille requis.',['wallet','nft-factory','dao']),
  route('tech','Tech et IA','Découvre comment on reconstitue un objet en 3D, puis apprends à vérifier une réponse d’IA.',['twin','lab','lia']),
  route('finance','Finance','Comprends le pouvoir d’achat et compare un scénario simulé à de vraies observations. Ni cotation ni transaction.',['analytics','simulation','daily']),
+ route('xbtc','XBTC · Les trois encres','Résous les quiz de la simulation, du portefeuille et du musée. Chaque réponse juste révèle une couche de l’estampe. Reviens ici pour choisir son cartel.',['simulation','wallet','museum']),
 ]);
 export const districtDisplay=Object.freeze({explore:'Quartier des arts',create:'Quartier de la création',intelligence:'Quartier IA et tech',finance:'Quartier de la finance',workspace:'Quartier civique',community:'Quartier communautaire'});
 const words=Object.freeze({'↑':'Tout droit','↗':'Légèrement à droite','→':'À droite','↘':'Derrière à droite','↓':'Fais demi-tour','↙':'Derrière à gauche','←':'À gauche','↖':'Légèrement à gauche'});
