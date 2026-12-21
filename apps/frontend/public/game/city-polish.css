@@ -371,3 +371,6 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 #directory .notebook-route:disabled{color:#d9cbd9;border-color:transparent;background:transparent}
 .city-route-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .city-route-strip p{margin-block:6px}
+
+#cmc-credit[hidden]{display:none}
+#cmc-credit a{color:#d2ebac;text-underline-offset:.14em}
