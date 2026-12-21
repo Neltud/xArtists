@@ -59,10 +59,39 @@ export function roofStyle(shape){
  if(['market','portal','museum'].includes(shape))return 'canopy';
  return 'penthouse';
 }
+function museumPavilion(g,w,d,h){
+ const {box,chamfer}=g,front=d*.49,inner=d*.36,top=h*.81;
+ // A recessed, double-height glazed foyer and stone wings below a single continuous canopy.
+ box(0,0,.03,0,w,.27,d);
+ for(const side of [-1,1]){
+  chamfer(0,side*w*.318,.30,-d*.04,w*.34,top-.30,d*.84,w*.057);
+  box(3,side*w*.312,.42,front-.45,w*.095,4.76,.18);
+  for(let i=0;i<5;i++){
+   const Y=5.1+i*.94;
+   box(2,side*w*.323,Y,front-.21,w*.294,.044,.18);
+  }
+  box(0,side*w*.294,4.79,front-.26,w*.331,.43,.45);
+  box(2,side*w*.204,.42,front-.26,.115,3.98,.17);
+  box(5,side*w*.198,4.50,front-.14,.13,.115,.11);
+ }
+ // The interaction span remains empty from ground to head height.
+ for(const side of [-1,1])box(3,side*w*.195,3.20,inner,w*.175,top-3.63,.24);
+ box(3,0,3.20,inner,w*.205,top-3.63,.24);
+ for(let i=-3;i<=3;i++)box(2,i*w*.070,3.16,inner+.14,.053,top-3.51,.10);
+ box(2,0,5.75,inner+.17,w*.55,.11,.21);
+ box(5,0,3.08,front-.19,w*.41,.05,.058);
+ chamfer(0,0,top-.41,-d*.012,w*.982,.65,d*.965,w*.043);
+ box(2,0,top+.24,-d*.012,w*.86,.11,d*.86);
+ chamfer(3,0,top+.35,-d*.12,w*.48,h-top-.75,d*.47,w*.05);
+ box(2,0,h-.40,-d*.12,w*.51,.20,d*.49);
+ return g;
+}
 export function signatureBuilding(b){
  if(!b||typeof b.id!=='string'||![b.w,b.depth,b.height].every(v=>Number.isFinite(v)&&v>=6&&v<=35))throw Error('Invalid building');
  const p=luxuryProfile(b.group),colors=[p.stone,p.floor,p.trim,p.glass,[.38,.26,.17],[.95,.80,.52]],materials=palette.map(([name,kind,roughness,metallic],i)=>({name,kind,color:colors[i],roughness,metallic}));
+ if(b.id==='museum') materials[0]={name:'Honed limestone',kind:'limestone',color:[.78,.72,.62],roughness:.76,metallic:0};
  const g=geometryBuilder(materials),{box,frustum,arch,chamfer}=g,w=b.w,d=b.depth,h=b.height,front=d/2-.17,seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),round=['arena','globe','observatory','fountain','parliament'].includes(b.shape),tower=['spire','tower','network','exchange','command'].includes(b.shape),top=h*(tower?.78:.72),family=b.group;
+ if(b.id==='museum')return museumPavilion(g,w,d,h);
  // Preserve original walkable footprint and canonical interaction door.
  box(0,0,.12,0,w,.22,d);
  if(round){frustum(0,0,.34,0,w*.45,top-.34,w*.45,20,d*.45,d*.45)}

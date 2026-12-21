@@ -80,7 +80,7 @@ test('detailed characters have finite facial surfaces, gestures, and exported 17
 });
 test('renderer, collision population and dialogue use the enriched local world',()=>{
  const s=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');
- assert.match(s,/return streetPopulation\(time\)\.map/);
+ assert.match(s,/streetPopulation\(time\).*museumAudience/);
  assert.match(s,/addBotanicalCanopies\(m\);addEcoSkyline/);
  assert.match(s,/addBirdFlock\(m,player,elapsed/);
  assert.match(s,/residentResponse\(citizen,progress,mysteryMemory/);

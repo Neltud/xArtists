@@ -26,7 +26,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform vec4 shadowCasters[8];
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform vec4 shadowCasters[8];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 float groundShadow(vec3 pos){
  if(detailLevel<.5||pos.y>(interior>.5?.045:.19)||pos.y<-.02)return 1.;
@@ -101,6 +101,12 @@ void main(){
    vec2 seam=min(fract(tile),1.-fract(tile));
    float joint=smoothstep(.027,.064,min(seam.x,seam.y));
    finish*=mix(1.,mix(.69,.95+hash(vec3(floor(tile),8.))*.11,joint),fineFade);
+  }else if(kind>15.5&&kind<16.5){
+   vec3 axis=abs(n);
+   vec2 surfaceUv=axis.y>max(axis.x,axis.z)?worldPos.xz:(axis.x>axis.z?worldPos.zy:worldPos.xy);
+   // One base-colour sample; material value only, with no baked light.
+   float stone=limestoneReady>.5?dot(texture2D(limestoneMap,surfaceUv*.44).rgb,vec3(.2126,.7152,.0722)):.74+(coarse-.5)*.11;
+   finish*=mix(1.,.49+stone*.72,.52+.48*fineFade);
   }else if(kind>1.5&&kind<2.5){float vein=abs(sin(worldPos.x*.72+worldPos.z*.46+worldPos.y*.31+1.6*sin(worldPos.z*.41+worldPos.x*.23)));finish*=mix(.72,1.04,smoothstep(.03,.25,vein));}
   else if(kind>2.5&&kind<3.5){finish*=1.+fineFade*.045*sin(worldPos.y*61.+coarse*2.);}
   else if(kind>4.5&&kind<5.5){finish*=.87+.16*sin(worldPos.x*17.+sin(worldPos.z*.85)*.8);}
@@ -122,6 +128,13 @@ void main(){
  vec3 direct=(diffuse*2.15+spec*.85)*sunTint*ndl*(.22+.78*daylight)+base*.11*fill;
  float contact=mix(.76,1.,smoothstep(.0,.48,worldPos.y))*mix(1.,.93,1.-horizontal);
  vec3 lit=(ambient+direct*groundShadow(worldPos))*mood*contact;
+ if(kind>16.5&&kind<17.5&&detailLevel>.5){
+  float coat=.023+.17*pow(1.-ndv,4.);
+  vec3 reflected=reflect(-viewDir,n);
+  float skyline=smoothstep(-.18,.34,reflected.y);
+  lit+=coat*mix(vec3(.10,.12,.15),sky*.72+.07,skyline);
+  lit+=sunTint*.14*pow(ndh,70.)*ndl*(.25+.75*daylight);
+ }
  if(streetWear>0.){
   float grazing=pow(1.-ndv,4.);
   vec3 sheen=mix(vec3(.12,.16,.22),vec3(.30,.36,.41),daylight);
@@ -183,13 +196,17 @@ export function trafficAt(seconds,delays=[],count=12,speedScale=5.2){
 export function createStreetTraffic(){
  let distance=0,delta=0,time=0,mode='normal',before=[],current=[];
  const delays=Array(20).fill(0),until=Array(20).fill(0),held=Array(20).fill(false);
+ const brakeUntil=Array(20).fill(0),speedFactor=Array(20).fill(1),stepDelays=Array(20).fill(0);
  let active=new Set();
  function advance(nextTime,dt,choice){
   time=nextTime;mode=Object.hasOwn(TRAFFIC_MODES,choice)?choice:'normal';
   delta=dt*TRAFFIC_MODES[mode].speed;
   for(let id=0;id<delays.length;id++){
    held[id]=time<until[id];
-   if(held[id])delays[id]+=delta;
+   const stop=time<brakeUntil[id];
+   speedFactor[id]=stop?Math.max(0,speedFactor[id]-dt*10/TRAFFIC_MODES[mode].speed):Math.min(1,speedFactor[id]+dt*.65);
+   stepDelays[id]=delta*(held[id]?1:1-speedFactor[id]);
+   delays[id]+=stepDelays[id];
   }
   distance+=delta;
  }
@@ -214,15 +231,21 @@ export function createStreetTraffic(){
    if(!npc)return;
    const id=npc.id;
    if(!held[id]){
-    delays[id]+=delta;held[id]=true;
+    delays[id]+=delta-stepDelays[id];held[id]=true;
     current[index]=npc;
    }
    // Dense traffic is more cautious after a contact; no extra force or damage.
    const duration=mode==='dense'?Math.max(.35,seconds*TRAFFIC_MODES[mode].yieldFactor):seconds;
    until[id]=Math.max(until[id],time+duration);
   },
+  brake(index,seconds){
+   const npc=before[index];
+   if(!npc||!Number.isFinite(seconds)||seconds<=0)return;
+   brakeUntil[npc.id]=Math.max(brakeUntil[npc.id],time+Math.min(2,seconds));
+  },
+  braking(id){return time<brakeUntil[id];},
   reset(){
-   delays.fill(0);until.fill(0);held.fill(false);active.clear();before=[];current=[];
+   delays.fill(0);until.fill(0);held.fill(false);brakeUntil.fill(0);speedFactor.fill(1);stepDelays.fill(0);active.clear();before=[];current=[];
   }
  };
 }
