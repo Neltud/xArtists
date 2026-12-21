@@ -65,6 +65,20 @@ try{
  await page.goto(origin+'/?view=page',{waitUntil:'domcontentloaded'})
  await page.locator('.xa-first-hero').waitFor({state:'visible'})
  console.log('PASS root enters fullscreen game; classic home remains explicit')
+ await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#menuToggle').click()
+ const exhibitions=page.locator('#exhibitionRoutes')
+ await exhibitions.locator('summary').click()
+ assert.deepEqual(await exhibitions.locator('button').evaluateAll(nodes=>nodes.map(node=>node.dataset.exhibitionRoute)),['N','S','E','O'])
+ await exhibitions.locator('[data-exhibition-route="N"]').click()
+ await wait(page,'#navigationCue','Courants de lumière')
+ await page.locator('#city-directory').waitFor({state:'hidden'})
+ await page.locator('#menuToggle').click()
+ await wait(page,'#waypoint','trajet')
+ await page.locator('#clearRoute').click()
+ await wait(page,'#waypoint','Aucune destination')
+ console.log('PASS four exhibition routes are selectable and clearable without covering the city')
  await page.goto(origin+'/art-hunter/index.html',{waitUntil:'domcontentloaded'})
  await page.locator('.culture-city-link').click()
  await wait(page,'#renderStatus','Ville 3D locale')
@@ -132,7 +146,7 @@ try{
  const resident=pedestrians(0).find(p=>!p.moving&&!blocked(p.x,p.z,.65)&&Array.from({length:33},(_,i)=>nearbyCitizen(p,i/4)?.id===p.id).every(Boolean))
  assert(resident,'A resident must remain within dialogue range during initial browser frames')
  const tip=citizenDialogue(districtAt(resident.x,resident.z).id)
- await page.addInitScript(({x,z})=>{if(sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:resident.x,z:resident.z})
+ await page.addInitScript(({x,z})=>{if(location.protocol==='about:'||window.top!==window||sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:resident.x,z:resident.z})
  await page.reload({waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#talk').click({timeout:3000})
@@ -154,6 +168,9 @@ try{
 
  // New independent fixture: approach the mysterious resident, talk twice after
  // reload, and confirm the local memory changes without a network service.
+ // Release the previous WebGL scene before the independent SwiftShader run.
+ // The next pilot navigates this same page back to the game.
+ await page.goto('about:blank')
  const mysteryContext=await browser.newContext({viewport:{width:1280,height:850}});
  await mysteryContext.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
  const mysteryPage=await mysteryContext.newPage(),mysteryErrors=[]
@@ -161,13 +178,13 @@ try{
  await mysteryPage.addInitScript(()=>{if(sessionStorage.getItem('mystery-fixture'))return;sessionStorage.setItem('mystery-fixture','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-4,z:-7.1},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))})
  await mysteryPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(mysteryPage,'#renderStatus','Ville 3D locale')
- await mysteryPage.locator('#talk').click({timeout:15000})
+ await mysteryPage.locator('#talk').click({timeout:30000})
  await wait(mysteryPage,'#talkMessage','Archiviste des Brumes')
  await wait(mysteryPage,'#talkMessage','laboratoire')
  await mysteryPage.locator('#talkClose').click()
  await mysteryPage.reload({waitUntil:'domcontentloaded'})
  await wait(mysteryPage,'#renderStatus','Ville 3D locale')
- await mysteryPage.locator('#talk').click({timeout:15000})
+ await mysteryPage.locator('#talk').click({timeout:30000})
  await wait(mysteryPage,'#talkMessage','Nous nous retrouvons')
  assert.equal(await mysteryPage.evaluate(()=>JSON.parse(localStorage.getItem('culture-city-mystery-memory-v1')).encounters),2)
  assert.deepEqual(mysteryErrors,[])
@@ -448,6 +465,7 @@ try{
  await aw.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(aw,'#renderStatus','WebGL indisponible')
  assert(await aw.locator('#accessibleTour').getAttribute('open')!==null)
+ assert.equal(await aw.locator('#exhibitionRoutes').isVisible(),false)
  assert.equal(await aw.locator('#directory li').count(),0)
  assert.equal(await aw.locator('#towerNotebook').isVisible(),false)
  await aw.locator('#accessiblePlace').selectOption('lia')
