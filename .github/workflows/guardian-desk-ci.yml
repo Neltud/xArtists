@@ -1,0 +1,35 @@
+name: Guardian desk paper
+
+on:
+  pull_request:
+    paths:
+      - services/access-api/src/guardianDesk.mjs
+      - services/access-api/src/publicGoLive.mjs
+      - services/access-api/src/commandPlan.mjs
+      - services/access-api/src/liquidityPaper.mjs
+      - services/access-api/tests/guardianDesk.test.mjs
+      - .github/workflows/guardian-desk-ci.yml
+  push:
+    branches: [main]
+    paths:
+      - services/access-api/src/guardianDesk.mjs
+      - services/access-api/src/publicGoLive.mjs
+      - services/access-api/src/commandPlan.mjs
+      - services/access-api/src/liquidityPaper.mjs
+      - services/access-api/tests/guardianDesk.test.mjs
+      - .github/workflows/guardian-desk-ci.yml
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Guardian desk cannot execute
+        run: node --test services/access-api/tests/guardianDesk.test.mjs
