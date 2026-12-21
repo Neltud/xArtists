@@ -1,3 +1,4 @@
+import {emptyArchitecturalLights,packArchitecturalLights} from './city-architectural-light.mjs';
 import {anticipateCrossingBrake} from './city-crossing.mjs';
 import {addRecoveryRoom,clinicBuilding,clinicExit,clinicRoom,hospitalDue,impactRecovery} from './city-recovery.mjs';
 import {createStreetCrowd,museumAudience,nearestCrowdCitizen} from './city-crowd.mjs';
@@ -278,12 +279,26 @@ function appendRoomObject(m,o,i,c,light){
    }
   }
 function interiorGeometry(room,b){
- const m=mesh(),c=b.color,finish=roomFinish(b.group),wall=finish.wall,floor=finish.floor,light=finish.light,trim=finish.trim;
+ const m=mesh(),c=b.color,finish=roomFinish(b.group),museum=!!room.architecture;
+ const wall=materialColor(museum?[.78,.73,.65]:finish.wall.map(v=>v*1.16+.045),museum?'limestone':'plaster');
+ const floor=materialColor(museum?[.67,.62,.54]:finish.floor,museum?'limestone':finish.style==='civic'?'wood':'paving');
+ const light=materialColor(finish.light,'light'),trim=materialColor(finish.trim,'metal');
  m.box(0,-.15,0,room.width,.15,room.depth,floor);
  // Cutaway presentation: low front/side walls and full rear gallery wall.
  m.box(0,0,-room.depth/2,room.width,room.height,.18,wall);
  if(!(room.continuous&&room.zone==='hall')){m.box(-room.width/2,0,0,.18,.55,room.depth,wall);m.box(room.width/2,0,0,.18,.55,room.depth,wall)}
  addMuseumArchitecture(m,room);
+ if(!museum){
+  const back=-room.depth/2;
+  for(const side of [-1,1]){
+   const x=side*room.width*.30;
+   m.box(x,room.height-.55,back+.31,.53,.12,.33,trim);
+   m.box(x,room.height-.58,back+.40,.38,.041,.19,light);
+  }
+  // Upper wall reveals create depth without closing the existing cutaway.
+  for(let x=-room.width/2+.85;x<room.width/2-.70;x+=1.55)
+   m.box(x,room.height-.87,back+.103,.019,.62,.026,mul(wall,.60));
+ }
  const tile=finish.style==='gallery'?2.8:finish.style==='civic'?1.2:2;
  for(let x=-room.width/2+tile;x<room.width/2;x+=tile)m.box(x,.004,0,.023,.012,room.depth,mul(trim,.53));
  for(let z=-room.depth/2+tile;z<room.depth/2;z+=tile)m.box(0,.004,z,room.width,.012,.023,mul(trim,.53));
@@ -483,7 +498,7 @@ function perspective(aspect,fov=Math.PI/3){const f=1/Math.tan(fov/2),n=.1,far=85
 function shader(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o}
 function upload(m,usage){const b={p:gl.createBuffer(),c:gl.createBuffer(),n:gl.createBuffer(),mat:gl.createBuffer(),count:0,capacity:0,arrays:null};return update(b,m,usage)}
 function update(b,m,usage){const n=m.p.length;b.count=n/3;if(!n)return b;const grow=n>b.capacity;if(grow){b.capacity=usage===gl.STATIC_DRAW?n:2**Math.ceil(Math.log2(n));b.arrays={p:new Float32Array(b.capacity),c:new Float32Array(b.capacity),n:new Float32Array(b.capacity),mat:new Float32Array(b.capacity)}}b.arrays.p.set(m.p);b.arrays.c.set(m.c);b.arrays.mat.fill(0,0,n);b.arrays.mat.set(m.mat);faceNormals(m.p,b.arrays.n);for(const {start,normals} of m.normalOverrides??[])b.arrays.n.set(normals,start);for(const k of ['p','c','n','mat']){gl.bindBuffer(gl.ARRAY_BUFFER,b[k]);if(grow)gl.bufferData(gl.ARRAY_BUFFER,b.capacity*4,usage);gl.bufferSubData(gl.ARRAY_BUFFER,0,b.arrays[k].subarray(0,n))}return b}
-function init(){gl=canvas.getContext('webgl',{antialias:true});if(!gl)throw Error('WebGL indisponible');program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Programme WebGL invalide');gl.useProgram(program);locations={attributes:Object.fromEntries(['p','c','n','mat'].map(k=>[k,gl.getAttribLocation(program,k)])),uniforms:Object.fromEntries(['daylight','sky','eyePos','mood','interior','sunDir','sunTint','detailLevel','limestoneMap','limestoneReady','shadowCasters[0]','v','proj'].map(k=>[k,gl.getUniformLocation(program,k)]))};gl.enable(gl.DEPTH_TEST);museumStone=openLimestoneTexture(gl);world=upload(scenery(),gl.STATIC_DRAW);actor=upload(mesh(),gl.DYNAMIC_DRAW);if(inside)interiorBuffer=upload(interiorScene(inside.room,inside.b),gl.STATIC_DRAW);try{marketScreens=createMarketScreens(gl)}catch{marketScreens=null}}
+function init(){gl=canvas.getContext('webgl',{antialias:true});if(!gl)throw Error('WebGL indisponible');program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Programme WebGL invalide');gl.useProgram(program);locations={attributes:Object.fromEntries(['p','c','n','mat'].map(k=>[k,gl.getAttribLocation(program,k)])),uniforms:Object.fromEntries(['daylight','sky','eyePos','mood','interior','sunDir','sunTint','detailLevel','limestoneMap','limestoneReady','shadowCasters[0]','architecturalLights[0]','v','proj'].map(k=>[k,gl.getUniformLocation(program,k)]))};gl.enable(gl.DEPTH_TEST);museumStone=openLimestoneTexture(gl);world=upload(scenery(),gl.STATIC_DRAW);actor=upload(mesh(),gl.DYNAMIC_DRAW);if(inside)interiorBuffer=upload(interiorScene(inside.room,inside.b),gl.STATIC_DRAW);try{marketScreens=createMarketScreens(gl)}catch{marketScreens=null}}
 function drawMesh(b){for(const [key,name] of [['p','p'],['c','c'],['n','n'],['mat','mat']]){gl.bindBuffer(gl.ARRAY_BUFFER,b[key]);const loc=locations.attributes[name];gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,b.count)}
 function person(m,x,z,c,moving=false,phase=0,facing=0,detail=false,speed=moving?.65:0,skin,style='explorer',gesture='none'){
  const ground=inside?.stair?connectorHeight(inside.stair.plan,x):inside?0:.15;
@@ -540,6 +555,11 @@ if(!driving){
  if(target)m.prism(target.door.x,.25,target.door.z,.55,2.8,[.86,1,.48],5,.05); addFountainEffects(m,luxuryLandmarks,player,elapsed,reducedFX,qualityMode==='performance'||renderScale<.75); 
 return m}
 function resizeScene(){const {width,height}=renderSize(canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio,renderScale);if(canvas.width!==width||canvas.height!==height){canvas.width=overlay.width=width;canvas.height=overlay.height=height}}
+const roomLightBuffer=new Float32Array(16);
+function bindRoomLight(frame){
+ const lights=inside&&!inside.stair&&!inspection?packArchitecturalLights(inside.room,player,frame?p=>toMuseum(frame,p):undefined,roomLightBuffer):emptyArchitecturalLights;
+ gl.uniform4fv(locations.uniforms['architecturalLights[0]'],lights);
+}
 function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeScene();const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=daylightTime(elapsed),d=inside?1:lighting.day,sky=inside?(inside.room.architecture?[.30,.255,.235]:[.08,.06,.12]):[.06+.39*d,.075+.44*d,.14+.43*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);const sun=solarLighting(lighting.hour,!!inside);gl.uniform3fv(locations.uniforms.sunDir,sun.direction);gl.uniform3fv(locations.uniforms.sunTint,sun.tint);const detail=qualityMode!=='performance'&&renderScale>=.75&&!overview;gl.uniform1f(locations.uniforms.detailLevel,detail?1:0);museumStone?.bind(locations.uniforms.limestoneMap,locations.uniforms.limestoneReady);gl.uniform4fv(locations.uniforms['shadowCasters[0]'],detail&&!inspection&&!inside?.stair&&!inside?.museum?shadowCasters(buildings,inside?.room,player):new Float32Array(32));cameraZoom=approachVelocity(cameraZoom,zoom,12,cameraDt);let center,eye,fov=inside?.room.architecture==='museum-corridor'?Math.PI/2.75:Math.PI/3;
  const focus=inspection&&inspectionBounds?isolatedInspectionPose(inspectionBounds,inspectionZoom,w/h):null;
  if(focus){({center,eye,fov}=focus)}
@@ -562,7 +582,7 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
  }
  if(!inside&&!overview&&!inspection&&lookElevation!==null)center=aimElevation(center,eye,lookElevation);
  canvas.dataset.cameraElevation=String(Math.round(cameraElevation(center,eye)*180/Math.PI));
- gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniform3fv(locations.uniforms.mood,inside?districtLight(inside.b.group):[1,1,1]);gl.uniform1f(locations.uniforms.interior,inside?1:0);const v=camera(eye,center),p=perspective(w/h,fov);gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,p);if(inspection&&inspectionBuffer){drawMesh(inspectionBuffer);updateMarketReadout([])}else{if(inside?.museum&&!inside.stair){const frame=inside.museum.rooms[inside.room.zone],transform=a=>{const q=toMuseum(frame,{x:a[0],y:a[1],z:a[2]});return [q.x,q.y,q.z]},we=transform(eye);gl.uniform3fv(locations.uniforms.eyePos,we);gl.uniformMatrix4fv(locations.uniforms.v,false,camera(we,transform(center)));drawMesh(interiorBuffer);drawMuseumDoors();gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniformMatrix4fv(locations.uniforms.v,false,v)}else {drawMesh(inside&&interiorBuffer?interiorBuffer:world);if(inside?.stair)drawMuseumDoors()}update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);if(inside?.stair)updateMarketReadout([]);else drawMarketScreens(v,p,eye)}lc.clearRect(0,0,w,h);updateWorldScreen(v,p);if(inside&&!inside.stair&&!screenActive&&!inspection)drawRoomMarkers(v,p,w,h);
+ gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniform3fv(locations.uniforms.mood,inside?districtLight(inside.b.group):[1,1,1]);gl.uniform1f(locations.uniforms.interior,inside?1:0);bindRoomLight();const v=camera(eye,center),p=perspective(w/h,fov);gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,p);if(inspection&&inspectionBuffer){drawMesh(inspectionBuffer);updateMarketReadout([])}else{if(inside?.museum&&!inside.stair){const frame=inside.museum.rooms[inside.room.zone],transform=a=>{const q=toMuseum(frame,{x:a[0],y:a[1],z:a[2]});return [q.x,q.y,q.z]},we=transform(eye);bindRoomLight(frame);gl.uniform3fv(locations.uniforms.eyePos,we);gl.uniformMatrix4fv(locations.uniforms.v,false,camera(we,transform(center)));drawMesh(interiorBuffer);drawMuseumDoors();bindRoomLight();gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniformMatrix4fv(locations.uniforms.v,false,v)}else {drawMesh(inside&&interiorBuffer?interiorBuffer:world);if(inside?.stair)drawMuseumDoors()}update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);if(inside?.stair)updateMarketReadout([]);else drawMarketScreens(v,p,eye)}lc.clearRect(0,0,w,h);updateWorldScreen(v,p);if(inside&&!inside.stair&&!screenActive&&!inspection)drawRoomMarkers(v,p,w,h);
  if(!overview&&!inside&&!driving&&!opened)drawStreetEntrance(v,p,w,h,eye);
 }
 function drawStreetEntrance(v,p,w,h,eye){
@@ -1185,6 +1205,7 @@ function openAccessibleTour(){setDrawer(true);$('accessibleTour').open=true;$('a
 $('fallbackOpen').onclick=openAccessibleTour;
 function accessibleScene(show){
  $('exhibitionRoutes').hidden=show;
+ $('moonRoute').textContent=show?'Lire la présentation du quartier':'Indiquer le belvédère';
  $('fallbackStage').hidden=!show;$('world').hidden=show;$('labels').hidden=show;
  document.querySelector('.play-dock').hidden=show;
 }
@@ -1199,7 +1220,14 @@ for(const button of document.querySelectorAll('[data-exhibition-route]')){
   target=site;refreshRoute(true);setDrawer(false);updateHud();
  };
 }
-$('moonRoute').onclick=()=>{target=silverMoon;refreshRoute(true);setDrawer(false);updateHud()};
+$('moonRoute').onclick=()=>{
+ if(!gl||!program){
+  const story=document.querySelector('.moon-heraldry');
+  if(story){story.open=true;story.querySelector('summary')?.focus()}
+  return;
+ }
+ target=silverMoon;refreshRoute(true);setDrawer(false);updateHud();
+};
 $('moonInfoClose').onclick=()=>$('moonInfoDialog').close();
 $('moonInfoDialog').addEventListener('close',()=>{clear();last=0;$('enter').focus()});
 

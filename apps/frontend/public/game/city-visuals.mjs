@@ -26,7 +26,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform vec4 shadowCasters[8];
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 float groundShadow(vec3 pos){
  if(detailLevel<.5||pos.y>(interior>.5?.045:.19)||pos.y<-.02)return 1.;
@@ -40,6 +40,27 @@ float groundShadow(vec3 pos){
   shade=min(shade,mix(.58,1.,smoothstep(max(.02,c.z-soft),c.z+soft,dist)));
  }
  return shade;
+}
+vec3 interiorBounce(vec3 pos,vec3 n,vec3 v,vec3 base,float rough){
+ vec3 outLight=vec3(0.);
+ for(int i=0;i<4;i++){
+  vec4 source=architecturalLights[i];if(source.w<.01)continue;
+  vec3 ray=source.xyz-pos;
+  float sq=dot(ray,ray),inv=inversesqrt(max(.05,sq));
+  vec3 toward=ray*inv;
+  float fade=(1.-smoothstep(19.,69.,sq))/(1.+sq*.32);
+  float lambert=max(0.,dot(n,toward));
+  // Shielded fittings wash the wall below them and fade before the next bay.
+  float downward=.25+.75*smoothstep(-.40,.55,toward.y);
+  float skin=.11+.89*lambert;
+  float sparkle=0.;
+  if(detailLevel>.5){
+   vec3 hf=normalize(toward+v+vec3(.00001));
+   sparkle=pow(max(0.,dot(n,hf)),mix(86.,12.,rough))*(1.-rough)*lambert*.24;
+  }
+  outLight+=vec3(1.,.79,.57)*(base*skin+vec3(sparkle))*fade*downward*source.w;
+ }
+ return outLight;
 }
 void main(){
  if(surface.x>12.5&&surface.x<13.5){
@@ -106,7 +127,22 @@ void main(){
    vec2 surfaceUv=axis.y>max(axis.x,axis.z)?worldPos.xz:(axis.x>axis.z?worldPos.zy:worldPos.xy);
    // One base-colour sample; material value only, with no baked light.
    float stone=limestoneReady>.5?dot(texture2D(limestoneMap,surfaceUv*.44).rgb,vec3(.2126,.7152,.0722)):.74+(coarse-.5)*.11;
-   finish*=mix(1.,.49+stone*.72,.52+.48*fineFade);
+   // Analytic micro-relief from mortar edges plus the mip-filtered limestone grain.
+   vec2 courses=surfaceUv*vec2(.83,1.57);
+   courses.x+=.5*mod(floor(courses.y),2.);
+   vec2 joints=min(fract(courses),1.-fract(courses));
+   float edge=min(joints.x,joints.y);
+   float grout=mix(.81,1.,smoothstep(.009,.030,edge));
+   float bevel=.035*(smoothstep(.016,.038,edge)-smoothstep(.040,.058,edge));
+   finish*=mix(1.,(.62+stone*.52)*grout+bevel,.50+.50*fineFade);
+  }else if(kind>17.5&&kind<18.5){
+   float trowel=.5+.5*sin(worldPos.y*3.1+sin(worldPos.x*.72+worldPos.z*.65)*2.1);
+   finish*=mix(1.,.92+.10*trowel+.040*grain,fineFade);
+  }else if(kind>.5&&kind<1.5&&horizontal<.48){
+   vec2 uv=abs(n.x)>abs(n.z)?worldPos.zy:worldPos.xy;
+   vec2 grid=uv*vec2(.64,1.21);grid.x+=mod(floor(grid.y),2.)*.5;
+   vec2 joint=min(fract(grid),1.-fract(grid));
+   finish*=mix(1.,mix(.79,.98+.11*hash(vec3(floor(grid),3.)),smoothstep(.018,.049,min(joint.x,joint.y))),fineFade*.77);
   }else if(kind>1.5&&kind<2.5){float vein=abs(sin(worldPos.x*.72+worldPos.z*.46+worldPos.y*.31+1.6*sin(worldPos.z*.41+worldPos.x*.23)));finish*=mix(.72,1.04,smoothstep(.03,.25,vein));}
   else if(kind>2.5&&kind<3.5){finish*=1.+fineFade*.045*sin(worldPos.y*61.+coarse*2.);}
   else if(kind>4.5&&kind<5.5){finish*=.87+.16*sin(worldPos.x*17.+sin(worldPos.z*.85)*.8);}
@@ -128,6 +164,10 @@ void main(){
  vec3 direct=(diffuse*2.15+spec*.85)*sunTint*ndl*(.22+.78*daylight)+base*.11*fill;
  float contact=mix(.76,1.,smoothstep(.0,.48,worldPos.y))*mix(1.,.93,1.-horizontal);
  vec3 lit=(ambient+direct*groundShadow(worldPos))*mood*contact;
+ if(interior>.5){
+  lit+=base*vec3(.10,.105,.115)*(.69+.31*horizontal);
+  lit+=interiorBounce(worldPos,n,viewDir,base,roughness)*contact;
+ }
  if(kind>16.5&&kind<17.5&&detailLevel>.5){
   float coat=.023+.17*pow(1.-ndv,4.);
   vec3 reflected=reflect(-viewDir,n);
