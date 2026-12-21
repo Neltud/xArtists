@@ -1,7 +1,10 @@
+import {materialColor} from './city-luxury.mjs';
+import {corridorSconceRows} from './city-architectural-light.mjs';
 import {addTuduriRelief} from './city-silver-moon.mjs';
 // Original low-poly museum interiors. Rendered panels and route bounds are local.
-const stone=[.73,.67,.59],top=[.82,.74,.62],base=[.24,.19,.24];
-const jamb=[.43,.31,.23],brass=[.86,.68,.43],door=[.32,.22,.20];
+const limestone=c=>materialColor(c,'limestone'), metal=c=>materialColor(c,'metal');
+const stone=limestone([.78,.74,.66]),top=limestone([.88,.82,.71]),base=limestone([.46,.39,.33]);
+const jamb=materialColor([.50,.36,.25],'wood'),brass=metal([.86,.68,.43]),door=materialColor([.39,.27,.20],'wood');
 const doorWide=2.24,doorHigh=3.12;
 const figures={
  '0':[1,1,1,1,1,1,0], '1':[0,1,1,0,0,0,0],
@@ -18,7 +21,7 @@ function wayfindingPlaque(m,centerX,centerZ,side,text,originY=doorHigh+.12){
  }));
 }
 
-const alabaster=[.86,.8,.69], warmLight=[1,.87,.61], mortar=[.47,.38,.43], bronze=[.49,.34,.23];
+const alabaster=limestone([.88,.83,.73]), warmLight=materialColor([1,.90,.70],'light'), mortar=limestone([.51,.44,.38]), bronze=metal([.56,.40,.26]);
 function wallBay(m,x,side,a,b){
  const width=b-a;
  if(width<1.6)return;
@@ -27,7 +30,11 @@ function wallBay(m,x,side,a,b){
   const z=a+(i+.5)*span, w=span-.095;
   // Shallow limestone courses, inset from the door frames; no new collider.
   m.box(x-side*.132,.36,z,.034,.82,w,alabaster);
-  m.box(x-side*.132,1.27,z,.034,1.65,w,[.79,.72,.63]);
+  const face=limestone([.81+(i%3)*.016,.75+(i%3)*.012,.66+(i%3)*.011]);
+  m.box(x-side*.132,1.27,z,.034,1.65,w,face);
+  // Recessed mortar seams and shallow arrises stay inside the existing wall margin.
+  m.box(x-side*.153,1.27,z,.013,.024,w-.04,mortar);
+  m.box(x-side*.157,2.88,z,.019,.042,w-.04,alabaster);
   m.box(x-side*.137,3.53,z,.041,.49,w,top);
   m.box(x-side*.16,3.47,z,.045,.026,w,brass);
  }
@@ -63,7 +70,7 @@ function buildSide(m,room,side,portals){
   cursor=b;
  }
  strip(cursor,end);
- for(const z of [-8.35,.35,9.1]){
+ for(const z of corridorSconceRows){
   m.box(x-side*.24,0,z,.48,room.height,.34,top);
   m.box(x-side*.38,room.height-.36,z,.75,.22,.62,brass);
   sconce(m,x-side*.50,z,side,room.height-1.54);
@@ -80,6 +87,7 @@ export function addMuseumArchitecture(m,room){
    for(const z of [-room.depth/2+3,0,room.depth/2-3]){
     m.box(x-side*.14,0,z,.19,room.height-.2,.24,top);
     m.box(x-side*.26,room.height-.78,z,.42,.09,.55,brass);
+    m.box(x-side*.36,room.height-.79,z,.34,.044,.40,warmLight);
    }
   }
   return;
@@ -103,7 +111,7 @@ export function addMuseumArchitecture(m,room){
  m.box(0,.064,11.05,2.88,.014,2.27,[.38,.29,.39]);
  for(const x of [-1.365,1.365])m.box(x,.081,11.05,.024,.009,2.15,brass);
  for(const z of [10.01,12.09])m.box(0,.081,z,2.74,.009,.024,brass);
- for(const z of [-8.35,.35,9.1]){
+ for(const z of corridorSconceRows){
   m.box(0,room.height-.25,z,room.width,.18,.34,top);
   m.box(0,room.height-.28,z+.13,room.width-.7,.04,.05,[.94,.76,.53]);
   // Two slim rails leave the centre open from the elevated camera.
