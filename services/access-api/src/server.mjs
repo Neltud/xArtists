@@ -15,6 +15,8 @@ import { createWalletlessAccountProfileService } from './walletlessProfile.mjs'
 import { createWalletlessSchemaProbe } from './walletlessSchemaProbe.mjs'
 import { readAccountProjection } from './accountRepository.mjs'
 import { createWorldRightsHandler } from './worldRightsHttp.mjs'
+import {createWorldCoverageCache} from './worldCoverage.mjs'
+const worldCoverage=createWorldCoverageCache()
 import {publicFreeSourcePolicy} from './xorusFreeSourcePolicy.mjs'
 import {coinbasePublicManifest, coinbasePublicSnapshot, createObservationCache} from './coinbasePublicMarket.mjs'
 const coinbaseObservationCache = createObservationCache()
@@ -289,6 +291,13 @@ async function handleRequest(req, res) {
     if(req.method!=='GET'){json(res,405,{ok:false,error:'method_not_allowed'});return}
     if(u.search){json(res,400,{ok:false,error:'query_not_supported'});return}
     json(res,200,publicFreeSourcePolicy())
+    return
+  }
+  if (pth === '/v1/public/world-coverage') {
+    if(req.method!=='GET'){json(res,405,{ok:false,error:'method_not_allowed'});return}
+    if(u.search){json(res,400,{ok:false,error:'query_not_supported'});return}
+    const snapshot=await worldCoverage({enabled:process.env.WORLD_COVERAGE_DISPLAY==='1'})
+    json(res,200,snapshot)
     return
   }
   if (pth === '/v1/xorus/coinbase-public') {
