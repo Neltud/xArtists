@@ -667,9 +667,19 @@ try{
  // The public build shows unavailable panels without contacting a price provider.
  const markets=await browser.newContext({viewport:{width:1280,height:900}})
  const externalMarketRequests=[]
+ const worldCoverageUrl='https://xartists-access-api.onrender.com/v1/public/world-coverage'
+ const coverageSource={name:'GDELT',url:'https://www.gdeltproject.org/'}
+ const freshItems=[{code:'all',count:12},{code:'statement',count:2},{code:'cooperation',count:3},{code:'conflict',count:4}]
+ let worldCoverageCalls=0,staleWorldCoverage=false
  await markets.route('**/*',route=>{
   const url=route.request().url()
   if(url.startsWith(origin+'/'))return route.continue()
+  if(url===worldCoverageUrl&&route.request().method()==='GET'){
+   worldCoverageCalls++
+   const observedAt=new Date(Date.now()-(staleWorldCoverage?60:1)*60_000).toISOString()
+   return route.fulfill({json:{status:'live',source:coverageSource,observedAt,items:freshItems},
+    headers:{'Access-Control-Allow-Origin':origin,'Cache-Control':'no-store'}})
+  }
   externalMarketRequests.push(url)
   return route.abort()
  })
@@ -678,6 +688,13 @@ try{
  marketPage.on('console',m=>{if(m.type()==='error'&&m.text().includes('Content Security Policy'))marketErrors.push(m.text())})
  await marketPage.goto(origin+'/game/?place=trading',{waitUntil:'domcontentloaded'})
  await wait(marketPage,'#renderStatus','Ville 3D locale')
+ await wait(marketPage,'#worldCoverageLine','12 événements recensés dans les médias')
+ assert.equal(await marketPage.locator('#worldCoverage a').getAttribute('href'),coverageSource.url)
+ await marketPage.locator('#worldCoveragePause').click()
+ assert.equal(await marketPage.locator('#worldCoveragePause').getAttribute('aria-pressed'),'true')
+ await marketPage.locator('#worldCoverageNext').click()
+ await wait(marketPage,'#worldCoverageLine','2 déclarations recensées')
+ assert.equal(worldCoverageCalls,1)
  await marketPage.locator('#market-info summary').click()
  await wait(marketPage,'#market-readout','MEX : indisponible')
  assert.deepEqual(externalMarketRequests,[])
@@ -687,9 +704,17 @@ try{
  await marketPage.locator('#market-info summary').click()
  await wait(marketPage,'#market-readout','MEX : indisponible')
  assert.deepEqual(externalMarketRequests,[])
+ staleWorldCoverage=true
+ const staleResponse=marketPage.waitForResponse(worldCoverageUrl)
+ await marketPage.reload({waitUntil:'domcontentloaded'})
+ await staleResponse
+ await marketPage.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+ assert.equal(await marketPage.locator('#worldCoverage').isVisible(),false)
+ assert.equal(worldCoverageCalls,2)
+ assert.deepEqual(externalMarketRequests,[])
  assert.deepEqual(marketErrors,[])
  await markets.close()
- console.log('PASS market screens remain unavailable and send zero external requests')
+ console.log('PASS market screens make zero provider requests; attributed news can pause and hides stale data')
  // Exercise the real read-only contract verifier against deterministic fixtures.
  // No live provider or signed transaction is contacted by this test.
  const reader=await fetch(origin+'/game/verified-marketplace.mjs').then(r=>{assert(r.ok);return r.text()})
