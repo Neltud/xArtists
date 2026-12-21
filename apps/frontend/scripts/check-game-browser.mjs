@@ -461,11 +461,21 @@ try{
  await aw.locator('#city-directory').waitFor({state:'visible'})
  assert(await aw.locator('#accessibleQuiz').evaluate(el=>el===document.activeElement))
  await aw.locator('#dailyJournalOpen').tap()
- const journalReader=aw.frameLocator('#serviceFrame')
- await journalReader.locator('a[href*="2026-12-16"]').click()
- await journalReader.getByRole('heading',{level:1}).waitFor()
- assert.match(await journalReader.locator('html').evaluate(el=>el.ownerDocument.location.pathname),/2026-12-16\.html$/)
- assert.match(await aw.locator('#serviceFrame').getAttribute('src'),/journal\/index\.html$/)
+ const journalFrame=aw.locator('#serviceFrame')
+ const journalReader=journalFrame.contentFrame()
+ const issueUrl=origin+'/game/journal/2026-12-16.html'
+ const archiveLink=journalReader.locator('a[href="./2026-12-16.html"]')
+ await archiveLink.waitFor({state:'visible'})
+ const issueFrame=await (await journalFrame.elementHandle()).contentFrame()
+ assert(issueFrame,'the journal must open inside the game frame')
+ // The archive and the issue can share a headline; wait for navigation of this frame.
+ await Promise.all([
+  issueFrame.waitForURL(issueUrl,{waitUntil:'domcontentloaded',timeout:20000}),
+  archiveLink.click(),
+ ])
+ await journalReader.getByRole('heading',{level:1,name:'Une industrie fragile, une IA en pleine expansion',exact:true}).waitFor()
+ await journalReader.locator('time[datetime="2026-12-16"]').waitFor()
+ assert.match(await journalFrame.getAttribute('src'),/journal\/index\.html$/)
  await aw.locator('#serviceClose').tap()
  await aw.locator('#city-directory').waitFor({state:'visible'})
  assert(await aw.locator('#dailyJournalOpen').evaluate(el=>el===document.activeElement))
