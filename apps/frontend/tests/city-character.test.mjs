@@ -78,7 +78,7 @@ test('four authored silhouettes stay distinct across both graphics tiers',()=>{
 
 test('wardrobe choices stay independent, bounded and safe with malformed saved values',async()=>{
  const {avatarOutfits,normalizeAvatarOutfit}=await import('../public/game/city-character.mjs');
- assert.deepEqual(avatarOutfits,['future','vintage','astral','eagle']);
+ assert.deepEqual(avatarOutfits,['future','vintage','astral','eagle','nocturne','solar']);
  for(const val of [undefined,null,'__proto__','vintage '])assert.equal(normalizeAvatarOutfit(val),'future');
  assert.equal(normalizeAvatarOutfit('vintage'),'vintage');
  for(const detail of [true,false]){
@@ -90,6 +90,6 @@ test('wardrobe choices stay independent, bounded and safe with malformed saved v
    for(let i=0;i<m.p.length;i+=3)assert(Math.abs(m.p[i])<.52&&m.p[i+1]>=0&&m.p[i+1]<2);
    return m.p;
   });
-  assert.equal(new Set(bodies.map(p=>p.join(','))).size,4);
+  assert.equal(new Set(bodies.map(p=>p.join(','))).size,avatarOutfits.length);
  }
 });

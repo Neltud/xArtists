@@ -38,10 +38,12 @@ function loft(m,rows,color,n){
  }
  smoothSurface(m,start,buffer);
 }
-export const avatarOutfits=Object.freeze(['future','vintage','astral','eagle']);
+export const avatarOutfits=Object.freeze(['future','vintage','astral','eagle','nocturne','solar']);
 export const avatarOutfitKey='culture-city-avatar-outfit-v1';
 export const normalizeAvatarOutfit=value=>avatarOutfits.includes(value)?value:'future';
 const profiles=Object.freeze({
+ nocturne:{hair:[.08,.09,.13],hairLevel:1.72,shoulder:.285,hem:.235,hemY:.72,depth:.165,base:[.10,.13,.20],trim:[.54,.80,.96]},
+ solar:{hair:[.23,.16,.08],hairLevel:1.72,shoulder:.305,hem:.195,hemY:.88,depth:.18,base:[.77,.68,.48],trim:[.96,.79,.32]},
  eagle:{hair:[.20,.22,.29],hairLevel:1.75,shoulder:.277,hem:.198,hemY:.79,depth:.17,base:[.20,.225,.31],trim:[.78,.82,.91]},
  astral:{hair:[.065,.27,.29],hairLevel:1.75,shoulder:.277,hem:.219,hemY:.79,depth:.181,base:[.08,.41,.42],trim:[.87,.76,.98]},
  future:{hair:[.095,.079,.12],hairLevel:1.715,shoulder:.293,hem:.188,hemY:.86,depth:.17,base:[.20,.135,.35],trim:[.54,.92,.97]},
@@ -165,6 +167,24 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
    const x=side*.073;
    m.quad(P(x-.035,.866,-.14),P(x+.037,.866,-.14),P(x+.042,.66,-.226),P(x-.035,.635,-.233),side===0?silver:plume);
   }
+ }else if(style==='nocturne'){
+  // Tailored long coat, split rear panels and reflective geometric piping.
+  for(const side of [-1,1]){
+   const X=(x,y,z)=>P(x*side,y,z);
+   m.quad(X(.045,1.04,-.133),X(.204,1.04,-.115),X(.242,.65,-.148),X(.035,.68,-.168),shade(cloth,.85));
+   m.quad(X(.048,1.04,-.138),X(.068,1.04,-.139),X(.057,.69,-.172),X(.038,.69,-.171),trim);
+   m.tri(X(.09,1.40,.11),X(.21,1.29,.12),X(.065,1.15,.167),shade(cloth,1.6));
+   m.quad(X(.08,1.28,-.152),X(.17,1.30,-.128),X(.15,1.24,-.141),X(.07,1.22,-.159),trim);
+  }
+ }else if(style==='solar'){
+  // Ivory technical jacket with sculpted shoulder panels and bronze sun motif.
+  for(const side of [-1,1]){
+   const X=(x,y,z)=>P(x*side,y,z);
+   m.quad(X(.12,1.39,.10),X(.30,1.34,.075),X(.28,1.25,.12),X(.12,1.27,.174),shade(cloth,1.18));
+   m.quad(X(.10,1.32,-.15),X(.25,1.32,-.09),X(.22,1.25,-.13),X(.09,1.25,-.17),trim);
+  }
+  const center=P(0,1.19,-.173),n=detail?12:6;
+  for(let i=0;i<n;i++){const a=i*TAU/n,b=(i+1)*TAU/n;m.tri(center,P(Math.cos(a)*.075,1.19+Math.sin(a)*.075,-.174),P(Math.cos(b)*.075,1.19+Math.sin(b)*.075,-.174),trim)}
  }else{
   for(const side of [-1,1]){
    const X=(x,y,z)=>P(x*side,y,z);

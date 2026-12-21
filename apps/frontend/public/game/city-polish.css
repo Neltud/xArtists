@@ -371,3 +371,6 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 #directory .notebook-route:disabled{color:#d9cbd9;border-color:transparent;background:transparent}
 .city-route-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .city-route-strip p{margin-block:6px}
+
+.wardrobe-nocturne{background:linear-gradient(90deg,#1c2639 42%,#9dcbe9 44% 48%,#151d2b 50% 57%,#9dcbe9 59% 63%,#1c2639 65%)}
+.wardrobe-solar{background:radial-gradient(circle at 50% 58%,#d4a842 0 17%,transparent 19%),linear-gradient(135deg,#d9cda6 25%,#e7d8b5 26% 74%,#b99043 75%)}
