@@ -44,12 +44,34 @@ export function decodeMarketplaceListing(data,id) {
     return {id,token,nonce:Number(nonceBig),priceAtomic,royaltyBps,active:active===1,sellerHex}
   } catch { return null }
 }
+// Keep cancellation and deadlines on older mobile WebViews. Never fall back
+// to an unbounded fetch when the newer AbortSignal static methods are absent.
+export async function withMarketplaceAbort(task,{signals=[],timeoutMs}={}){
+  const controller=new AbortController(),abort=()=>controller.abort()
+  const upstream=signals.filter(Boolean)
+  const timer=timeoutMs===undefined?null:setTimeout(abort,timeoutMs)
+  try {
+    for(const signal of upstream){
+      if(signal.aborted)abort()
+      else signal.addEventListener('abort',abort,{once:true})
+    }
+    if(controller.signal.aborted)throw Error('marketplace_read_cancelled')
+    const result=await task(controller.signal)
+    if(controller.signal.aborted)throw Error('marketplace_read_cancelled')
+    return result
+  } finally {
+    if(timer!==null)clearTimeout(timer)
+    for(const signal of upstream)signal.removeEventListener('abort',abort)
+  }
+}
 async function readJson(request,url,opts) {
-  let r
-  try { r=await request(url,{...opts,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(9000)}) }
-  catch { fail() }
-  if (!r?.ok) fail()
-  try { return await r.json() } catch { fail() }
+  try {
+    return await withMarketplaceAbort(async signal=>{
+      const r=await request(url,{...opts,redirect:'error',cache:'no-store',signal})
+      if(!r?.ok)fail()
+      return r.json()
+    },{timeoutMs:9000})
+  } catch { fail() }
 }
 async function view(request,funcName,args=[]) {
   const opts={method:'POST',headers:{'content-type':'application/json','accept':'application/json'},

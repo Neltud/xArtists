@@ -2,7 +2,7 @@
  * Read-only receipt verifier for one explicitly approved Marketplace mainnet sale.
  * Never signs, sends, stores keys or equates a wallet prompt with settlement.
  */
-import {VERIFIED_MARKET_SALE,addressHex,listingIdHex,listingIdsFromEvents,readVerifiedListing} from './verifiedMarketplaceBuy.mjs'
+import {VERIFIED_MARKET_SALE,addressHex,listingIdHex,listingIdsFromEvents,readVerifiedListing,withMarketplaceAbort} from './verifiedMarketplaceBuy.mjs'
 
 const API='https://api.multiversx.com'
 const TX_HASH=/^[a-f0-9]{64}$/i
@@ -11,12 +11,12 @@ const ENCODED_BUY='YnV5TmZ0QDAy'
 
 async function getJson(request,url) {
   try {
-    const r=await request(url,{method:'GET',redirect:'error',cache:'no-store',
-      signal:AbortSignal.timeout(10000)})
-    if (!r?.ok) return null
-    const d=await r.json()
-    if(!d||typeof d!=='object'||Array.isArray(d))return null
-    return d
+    return await withMarketplaceAbort(async signal=>{
+      const r=await request(url,{method:'GET',redirect:'error',cache:'no-store',signal})
+      if(!r?.ok)return null
+      const d=await r.json()
+      return d&&typeof d==='object'&&!Array.isArray(d)?d:null
+    },{timeoutMs:10000})
   } catch { return null }
 }
 

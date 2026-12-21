@@ -4,7 +4,7 @@ import {useI18n} from '../../i18n/I18nContext'
 import {useSendTransaction} from '../../hooks/useSendTransaction'
 import {getXPortalSession} from '../../lib/xportalWc'
 import {requestOpenConnect} from '../../lib/walletEvents'
-import {addressHex,listingIdHex,readLiveMarketplaceListings,readVerifiedListing,type VerifiedMarketplaceQuote} from '../../lib/verifiedMarketplaceBuy.mjs'
+import {addressHex,listingIdHex,readLiveMarketplaceListings,readVerifiedListing,withMarketplaceAbort,type VerifiedMarketplaceQuote} from '../../lib/verifiedMarketplaceBuy.mjs'
 import {verifyLiveListingReceipt} from '../../lib/marketplacePurchaseReceipt.mjs'
 import {DISPLAY_QUOTE_AGE_MS} from '../../lib/marketplaceDisplayQuotes.mjs'
 
@@ -30,7 +30,7 @@ export default function MarketplaceLiveShelf({onList,onQuotes}:{onList:()=>void;
    controller.current?.abort()
    const ctl=new AbortController();controller.current=ctl
    setLoading(true);setError(false);if(from===0){setRows([]);setLimited(false);setNextFrom(null)}
-   const request:typeof fetch=(url,options)=>fetch(url,{...options,signal:options?.signal?AbortSignal.any([ctl.signal,options.signal]):ctl.signal})
+   const request:typeof fetch=(url,options)=>withMarketplaceAbort(signal=>fetch(url,{...options,signal}),{signals:[ctl.signal,options?.signal]})
    try{const result=await readLiveMarketplaceListings({request,from});if(!ctl.signal.aborted&&seq===readSequence.current){setQuoteNow(Date.now());setRows(previous=>from===0?result.listings:[...new Map([...previous,...result.listings].map(row=>[row.listingId,row])).values()]);setLimited(result.limited);setNextFrom(result.nextFrom)}}
    catch{if(!ctl.signal.aborted&&seq===readSequence.current)setError(true)}
    finally{if(!ctl.signal.aborted&&seq===readSequence.current)setLoading(false)}
