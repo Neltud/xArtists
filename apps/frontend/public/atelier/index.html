@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier des offres · Studio xArtists</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#202720;font:16px/1.5 system-ui,sans-serif}
+main,nav{width:min(1120px,92%);margin:auto}
+nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:18px 0;border-bottom:1px solid #bec5b9}
+nav b{font-size:23px;letter-spacing:-1px}
+a{color:inherit;text-underline-offset:4px}
+header{margin:26px 0;background:#103d32;color:white;border-radius:20px;padding:clamp(22px,4vw,48px);position:relative;overflow:hidden;isolation:isolate}
+header:before{content:"";position:absolute;inset:-110px -100px -100px 62%;background:repeating-radial-gradient(ellipse at center,#cbff86 0 2px,transparent 3px 14px);transform:rotate(-30deg) scaleX(.76);z-index:-1}
+header p{max-width:56%;margin-bottom:0}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.1;margin:12px 0;letter-spacing:-.035em}
+h1{font-size:clamp(34px,5vw,62px)}
+h2{font-size:30px}
+small{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:#426654}
+header small{color:#cbff86}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{padding:clamp(16px,2.4vw,28px);background:white;border:1px solid #dedfd8;border-radius:18px;min-width:0}
+section+section:last-child:nth-child(odd){grid-column:1/-1}
+input,select,textarea,button{font:inherit;color:inherit;padding:10px;border:1px solid #919d93;border-radius:9px;background:white;width:100%;min-width:0}
+button{background:#153f34;color:white;cursor:pointer;width:auto;padding:12px 18px;font-weight:600}
+button:hover{background:#286954}
+label{display:block;font-size:15px;font-weight:550;margin-top:12px}
+select,input,textarea{margin-top:5px}
+textarea{resize:vertical}
+.fields,#steps{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#steps label{display:flex;gap:12px;padding:14px;background:#f4f6ef;border-radius:10px;cursor:pointer}
+#steps input{width:20px;height:20px;flex:none;accent-color:#154335;margin:2px 0}
+#steps label:has(:checked){background:#dff5c9}
+output{display:block;background:#e4f9cf;color:#153f34;border-radius:12px;margin:18px 0 8px;padding:16px;white-space:pre-line;font-variant-numeric:tabular-nums;font-weight:650}
+.note,footer{font-size:14px;color:#526058}
+footer{padding:22px 0 40px}
+progress{accent-color:#165742;width:100%;height:12px}
+@media(max-width:850px){.grid,#steps{grid-template-columns:1fr}header:before{opacity:.13;left:40%}header p{max-width:none}}
+</style>
+<nav><b>xArtists</b><a href="/create/studio/">← Retour au Studio</a></nav>
+<main>
+<header><small>Studio / Développement artistique</small>
+<h1>Atelier des offres</h1>
+<p>Choisis une idée, évalue ce qu’elle peut rapporter et organise ton premier test. Tout reste dans ton navigateur.</p></header>
+<div class="grid">
+<section>
+<small>01 / Création</small><h2>Mon offre</h2>
+<label>Produit ou service<select id="idea"></select></label>
+<p id="brief"></p>
+<label>Ma proposition<textarea rows="4" id="pitch" maxlength="1600" placeholder="Pour qui, quel résultat, dans quel délai ?"></textarea></label>
+<p class="note">Pour préparer le texte avec une IA, exporte le plan et utilise la consigne incluse. Vérifie les droits sur les œuvres et les textes.</p>
+<a href="/create/world-rights/">Examiner les licences dans xRights ↗</a>
+</section>
+<section>
+<small>02 / Simulation mensuelle</small><h2>Mon budget</h2>
+<div class="fields">
+<label>Prix unitaire (€)<input id="price" type="number" step=".01" min="0" max="1000000"></label>
+<label>Quantité vendue<input id="qty" type="number" min="0" max="1000000"></label>
+<label>Coût par vente (€)<input id="cost" type="number" step=".01" min="0" max="1000000"></label>
+<label>Commission (%)<input id="fee" type="number" step=".01" min="0" max="100"></label>
+<label>Frais fixes (€)<input id="fixed" type="number" step=".01" min="0" max="1000000"></label>
+<label>Heures de travail<input id="hours" type="number" step=".1" min="0" max="744"></label>
+</div>
+<output id="result" aria-live="polite"></output>
+<div class="note">Hypothèses modifiables, hors impôts, cotisations et rémunération du temps. Aucun paiement ni mise en vente.</div>
+</section>
+<section>
+<div class="row"><div><small>03 / Plan sur 30 jours</small><h2>Mes prochaines étapes</h2></div><b id="count"></b></div>
+<progress id="progress" aria-label="Étapes terminées"></progress>
+<div id="steps"></div>
+<label>Retours et décision<textarea rows="2" id="notes" maxlength="2400" placeholder="Demandes reçues, prix accepté, objections, prochaine action…"></textarea></label>
+</section>
+</div>
+<footer><span id="status" role="status"></span><button id="save">Exporter mon plan (.txt)</button></footer>
+</main>
+<script src="./atelier.js"></script>
+</html>
