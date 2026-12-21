@@ -1,0 +1,19 @@
+:root{color-scheme:dark;background:#121118;color:#f5eee4;font:14px/1.35 system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}main{max-width:1180px;margin:auto;padding:10px clamp(8px,2vw,24px)}
+header,footer,.dock{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:8px}h1,p{margin:0}h1{font-size:clamp(18px,3vw,26px);font-weight:620;letter-spacing:-.04em}
+.brand{font-size:.64rem;letter-spacing:.13em;color:#e3ba85}.brand+ h1{flex:1}
+a{color:#e9c79b}button{touch-action:manipulation;cursor:pointer;border:1px solid #6a5654;border-radius:8px;background:#282127;color:#f7ecdf;padding:.39rem .7rem;min-height:44px;font:inherit}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid #f3cb8f;outline-offset:2px}
+.viewport{position:relative;overflow:hidden;border:1px solid #67554f;border-radius:12px;background:#1a141c;aspect-ratio:16/9}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.reticle{pointer-events:none;position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #f7e5cd99;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #0e0a12a0}
+.fallback{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:12px;padding:12px;text-align:center;background:#19141e}
+.dock{margin:8px 0 4px;justify-content:space-between}
+.movement{display:flex;align-items:center;gap:5px}.movement button{min-width:44px}
+#roomSpin{flex:1;background:#e1b580;color:#180f12;font-weight:720}
+#roomCredits{min-width:2.7rem;text-align:right;font:750 1.2rem ui-monospace,monospace;color:#f4cd94}
+#roomStatus{min-height:1.56em;color:#e8d8c6}footer{margin-top:5px;font-size:.73rem;color:#c9bbc1;gap:8px}
+footer button{min-height:36px;font-size:inherit}footer a{margin-left:auto}
+@media(min-width:850px) and (pointer:fine){.movement{display:none}}
+@media(max-width:600px){.viewport{aspect-ratio:5/4}h1{font-size:18px}header{gap:7px}footer{gap:6px}.dock{gap:6px}}
