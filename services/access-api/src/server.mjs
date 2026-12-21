@@ -15,6 +15,9 @@ import { createWalletlessAccountProfileService } from './walletlessProfile.mjs'
 import { createWalletlessSchemaProbe } from './walletlessSchemaProbe.mjs'
 import { readAccountProjection } from './accountRepository.mjs'
 import { createWorldRightsHandler } from './worldRightsHttp.mjs'
+import {createCmcPricePilot} from './cmcPricePilot.mjs'
+import {renderPricePanel} from './render-price-panel.mjs'
+const cmcPricePilot=createCmcPricePilot({render:renderPricePanel})
 import {publicFreeSourcePolicy} from './xorusFreeSourcePolicy.mjs'
 import {coinbasePublicManifest, coinbasePublicSnapshot, createObservationCache} from './coinbasePublicMarket.mjs'
 const coinbaseObservationCache = createObservationCache()
@@ -283,6 +286,20 @@ async function handleRequest(req, res) {
     const out=await XORUS_PRIVATE.read({offer:match[1],reportId:match[2],
       authorization:req.headers.authorization,origin:req.headers.origin})
     json(res,out.status,out.body)
+    return
+  }
+  if (pth.startsWith('/v1/public/market-display/')) {
+    if(req.method!=='GET'||u.search){json(res,404,{ok:false,error:'panel_unavailable'});return}
+    const match=/^\/v1\/public\/market-display\/(BTC|ETH|EGLD)\.png$/.exec(pth)
+    const result=await cmcPricePilot({symbol:match?.[1],origin:req.headers.origin})
+    if(result.status!==200){json(res,404,{ok:false,error:'panel_unavailable'});return}
+    res.writeHead(200,{
+      'Content-Type':'image/png','Cache-Control':'no-store','Vary':'Origin',
+      'X-Content-Type-Options':'nosniff',
+      'Access-Control-Allow-Origin':req.headers.origin,'Access-Control-Expose-Headers':'X-Panel-Expires',
+      'X-Panel-Expires':String(result.expiresAt),
+    })
+    res.end(result.body)
     return
   }
   if (pth === '/v1/xorus/free-sources') {

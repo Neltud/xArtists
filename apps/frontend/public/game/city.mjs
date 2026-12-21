@@ -30,6 +30,7 @@ import {addMuseumArchitecture} from './city-museum-architecture.mjs';
 import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs';
 import {attachJoystick} from './city-joystick.mjs';
 import {marketSymbol} from './city-market.mjs';
+import {cmcBoardAsset,createCmcBoards} from './city-cmc-panels.mjs';
 import {createMarketScreens,facadeScreen,interiorScreen} from './city-market-screen.mjs';
 let selectedOutfit='future';
 const $=id=>document.getElementById(id);
@@ -77,18 +78,26 @@ function showArtWall(){if(!inside||inside.stair||!artWallFrames(inside.room).len
 
 // Keep the city quote-free; NFT listings are a different data surface.
 const marketRows=Object.freeze({});
+let cmcBoards;
 function updateMarketReadout(panels){
  const info=$('market-info'),readout=$('market-readout');
  if(!info||!readout)return;
  info.hidden=!panels.length;
  const symbols=[...new Set(panels.map(p=>p.symbol))];
- const text=symbols.map(symbol=>symbol+' : indisponible').join(' | ');
+ const printed=panels.filter(p=>p.priceImage);$('cmc-credit').hidden=!printed.length;
+ const text=printed.length?[...new Set(printed.map(p=>p.priceSymbol))].join(' · ')+' · Cours indicatifs, heure UTC sur les panneaux':symbols.map(symbol=>symbol+' : indisponible').join(' | ');
  if(readout.textContent!==text)readout.textContent=text;
 }
 function drawMarketScreens(v,p,eye){
  if(!marketScreens||screenActive||inspection){updateMarketReadout([]);return;}
  const places=inside?[inside.b]:buildings.filter(b=>Math.hypot(b.x-player.x,b.z-player.z)<45);
- const panels=places.flatMap(b=>{const symbol=marketSymbol(b),rect=inside?interiorScreen(b,inside.room):facadeScreen(b);return symbol&&rect?[{symbol,rect}]:[]});
+ const panels=places.flatMap(b=>{const symbol=marketSymbol(b),rect=inside?interiorScreen(b,inside.room):facadeScreen(b);if(!symbol||!rect)return [];
+  const priceSymbol=cmcBoardAsset(b),onScreen=eye[2]>rect.z&&Math.hypot(eye[0]-rect.x,eye[2]-rect.z)<75;
+  if(!priceSymbol||!onScreen)return [{symbol,rect}];
+  cmcBoards??=createCmcBoards();
+  cmcBoards.warm(priceSymbol);
+  const snapshot=cmcBoards.peek(priceSymbol);
+  return [{symbol,rect,priceSymbol,priceImage:snapshot?.image,priceExpiresAt:snapshot?.expiresAt}];});
  updateMarketReadout(panels);
  const art=inside?artWallFrames(inside.room).map((rect,i)=>({symbol:'art-'+i,rect,art:true,row:artWallRows[i],image:artWallImages.get(artWallRows[i]?.listingId),state:artWallState})):[];
  if(!panels.length&&!art.length)return;

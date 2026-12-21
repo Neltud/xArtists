@@ -43,6 +43,14 @@ export function createMarketScreens(gl){
    try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface)}catch{surface.height=512;drawArtPanel(ctx,panel.row,null,panel.state,now);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface)}
    textures.set(symbol,{texture,key});return texture;
   }
+  if(panel.priceImage){
+   const key='licensed:'+panel.priceSymbol+':'+panel.priceExpiresAt;
+   const current=textures.get(symbol);if(current?.key===key)return current.texture;
+   const texture=current?.texture||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
+   for(const [name,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,name,value);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,panel.priceImage);
+   textures.set(symbol,{texture,key});return texture;
+  }
   if(surface.height!==256)surface.height=256;
   const key=(row?.observedAt||0)+':'+marketStatus(row,now)+':'+(row?.history?.at(-1)?.timestamp||0)+':'+(row?.history?.length||0)+':'+(row?.history?.at(-1)&&now-row.history.at(-1).timestamp*1000<=7200000);
   let current=textures.get(symbol);
