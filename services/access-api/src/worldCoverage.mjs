@@ -49,7 +49,10 @@ export async function readWorldCoverage({fetchImpl=fetch,now=()=>Date.now()}={})
   const index=(await bytes(fetchImpl,origin+'lastupdate.txt',4096)).toString();
   const stamp=/^\d+ [a-f\d]{32} https?:\/\/data\.gdeltproject\.org\/gdeltv2\/(\d{14})\.export\.CSV\.zip\r?$/m.exec(index)?.[1];
   const newest=timestamp(stamp||'');
-  if(!fresh(newest))return unavailable();
+  // The index can announce the next quarter-hour slightly before its timestamp.
+  // Never publish that batch early: only try its immediately preceding fresh batch.
+  const current=now();
+  if(!Number.isFinite(newest)||newest>current+batch||current-newest>=maxAge)return unavailable();
   for(const time of [newest,newest-batch]){
    if(!fresh(time))continue;
    try{

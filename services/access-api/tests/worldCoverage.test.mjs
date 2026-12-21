@@ -25,6 +25,19 @@ test('HTTPS only: fresh preceding batch falls back when index advertises a not-y
  }});
  assert.equal(requests.length,3);assert.equal(r.status,'live');assert.equal(r.observedAt,'2026-12-21T12:15:00.000Z');assert.equal(r.source.name,'GDELT');
 });
+test('an announced next quarter-hour never appears early; use only its fresh predecessor',async()=>{
+ const soon='20261221124500',requests=[];
+ const r=await readWorldCoverage({now,fetchImpl:async(url)=>{
+  requests.push(url);
+  return new Response(url.endsWith('.txt')?index(soon):zip(newest,row('10001',newest,'01','1')));
+ }});
+ assert.equal(r.status,'live');assert.equal(r.observedAt,'2026-12-21T12:30:00.000Z');
+ assert.equal(requests.length,2);assert(requests[1].includes(newest));assert(!requests.some(url=>url.includes(soon)));
+ const far=await readWorldCoverage({now,fetchImpl:async(url)=>{
+  assert(url.endsWith('.txt'));return new Response(index('20261221130000'));
+ }});
+ assert.equal(far.status,'unavailable');
+});
 test('fails closed on old, malformed or out-of-scope upstream responses',async()=>{
  for(const stale of [index('20261221114500'),index(newest).replace('data.gdeltproject.org','example.org'),index('20260231123000')]){
   let count=0;assert.equal((await readWorldCoverage({now,fetchImpl:async()=>{count++;return new Response(stale)}})).status,'unavailable');assert.equal(count,1);
