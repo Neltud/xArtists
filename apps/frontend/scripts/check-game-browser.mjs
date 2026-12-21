@@ -168,6 +168,9 @@ try{
 
  // New independent fixture: approach the mysterious resident, talk twice after
  // reload, and confirm the local memory changes without a network service.
+ // Release the previous WebGL scene before the independent SwiftShader run.
+ // The next pilot navigates this same page back to the game.
+ await page.goto('about:blank')
  const mysteryContext=await browser.newContext({viewport:{width:1280,height:850}});
  await mysteryContext.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
  const mysteryPage=await mysteryContext.newPage(),mysteryErrors=[]
@@ -175,13 +178,13 @@ try{
  await mysteryPage.addInitScript(()=>{if(sessionStorage.getItem('mystery-fixture'))return;sessionStorage.setItem('mystery-fixture','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-4,z:-7.1},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))})
  await mysteryPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(mysteryPage,'#renderStatus','Ville 3D locale')
- await mysteryPage.locator('#talk').click({timeout:15000})
+ await mysteryPage.locator('#talk').click({timeout:30000})
  await wait(mysteryPage,'#talkMessage','Archiviste des Brumes')
  await wait(mysteryPage,'#talkMessage','laboratoire')
  await mysteryPage.locator('#talkClose').click()
  await mysteryPage.reload({waitUntil:'domcontentloaded'})
  await wait(mysteryPage,'#renderStatus','Ville 3D locale')
- await mysteryPage.locator('#talk').click({timeout:15000})
+ await mysteryPage.locator('#talk').click({timeout:30000})
  await wait(mysteryPage,'#talkMessage','Nous nous retrouvons')
  assert.equal(await mysteryPage.evaluate(()=>JSON.parse(localStorage.getItem('culture-city-mystery-memory-v1')).encounters),2)
  assert.deepEqual(mysteryErrors,[])
