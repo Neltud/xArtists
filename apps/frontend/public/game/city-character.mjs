@@ -1,3 +1,5 @@
+import {materialColor} from './city-luxury.mjs';
+import {archivistExpression} from './city-archivist.mjs';
 // Original procedural character mesh, articulated in local space.
 // Low-detail NPCs and high-detail close actors share the same gait and proportions.
 const TAU=Math.PI*2
@@ -53,12 +55,15 @@ const profiles=Object.freeze({
  architect:{hair:[.14,.11,.14],hairLevel:1.708,shoulder:.258,hem:.194,hemY:.84,depth:.15,base:[.35,.27,.39],trim:[.85,.79,.69]}
 });
 export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,detail=true,skin=[.70,.47,.34],ground=0,style='explorer',gesture='none'}){
- const start=m.p.length,normalStart=m.normalOverrides?.length||0,n=detail?12:6
+ const mystery=style==='mystery';
+ const start=m.p.length,normalStart=m.normalOverrides?.length||0,n=detail?(mystery?18:12):6
+ const face=mystery?archivistExpression(seconds):null;
+ if(mystery)skin=materialColor(skin,'skin');
  const profile=Object.hasOwn(profiles,style)?profiles[style]:profiles.visitor;
- const faceWidth=.95+.05*Math.sin(phase*2.7),eyeColor=[[.23,.36,.33],[.30,.20,.12],[.19,.25,.40],[.38,.29,.15]][Math.abs(Math.floor(phase*10))%4];
+ const faceWidth=mystery?.92:.95+.05*Math.sin(phase*2.7),eyeColor=[[.23,.36,.33],[.30,.20,.12],[.19,.25,.40],[.38,.29,.15]][Math.abs(Math.floor(phase*10))%4];
  const {stride,lift,oppositeLift,arm,bob:stepBob}=gait(seconds,speed,phase);
  const bob=stepBob+(detail&&speed<.1?Math.sin(seconds*2.15+phase)*.006:0);
- const cloth=profile.base||shade(color,.74),trim=profile.trim||shade(color,1.15);
+ const cloth=mystery?materialColor([.19,.25,.30],'worsted'):profile.base||shade(color,.74),trim=mystery?materialColor([.65,.53,.32],'metal'):profile.trim||shade(color,1.15);
  const future=style==='future',vintage=style==='vintage',astral=style==='astral',eagle=style==='eagle';
  const pants=eagle?shade(cloth,.79):astral?shade(cloth,.86):vintage?[.22,.19,.175]:shade(cloth,.44),boots=eagle?[.30,.26,.23]:astral?shade(cloth,.81):vintage?[.21,.13,.09]:[.083,.076,.12],shirt=shade(cloth,.52),hair=profile.hair;
  const volume=(p,r,c,count=n,rings=detail?5:3)=>oval(m,p,r,c,count,rings);
@@ -75,7 +80,7 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
   [1.409,.141,.097],[1.427,.087,.069]],cloth);
  torso([[1.397,.081,.071],[1.51,.069,.061]],skin);
  // Chin, cheekbones, temples and forehead form a shaped anatomical head.
- torso([[1.465,.052*faceWidth,.059,.022],[1.50,.085*faceWidth,.091,.015],[1.545,.108*faceWidth,.105,.006],
+ torso([[1.465,.052*faceWidth,.059,.022],[1.50,(mystery?.074:.085)*faceWidth,.091,.015],[1.545,.108*faceWidth,.105,.006],
   [1.58,.124*faceWidth,.123],[1.622,.130*faceWidth,.126,-.002],[1.657,.132*faceWidth,.13,-.003],
   [1.725,.118*faceWidth,.113,-.007],[1.778,.073,.073,-.015],[1.791,.009,.009,-.018]],skin,n);
  const h=profile.hairLevel;
@@ -101,12 +106,18 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
   m.tri(tip,hook,R,shadow);
   m.tri(L,hook,tip,shade(amber,.79));
   for(const s of [-1,1])m.tri([s*.051,1.78+bob,.115],[s*.128,1.788+bob,.076],[s*.092,1.743+bob,.109],[.20,.20,.27]);
+ }else if(mystery){
+  torso([[1.687,.117,.086,-.043],[1.735,.139,.118,-.025],[1.789,.119,.130,-.015],[1.833,.081,.090,-.038],[1.852,.010,.018,-.054]],materialColor([.37,.38,.39],'worsted'));
+  if(detail)for(let k=0;k<11;k++){
+   const x=(k-5)*.018,y=1.800+Math.sin(k*.54)*.023;
+   m.tri([x,y+bob,.079],[x+.013,y+.022+bob,.063],[x+.038,y-.070+bob,.091],shade(hair,.60+(k%4)*.105));
+  }
  }else torso([[h-.062,.105,.080,-.046],[h-.011,.137,.116,-.021],[h+.032,.125,.129,-.017],
   [h+.079,.086,.092,-.031],[h+.103,.009,.011,-.043]],hair);
  // Collar and front seam are fitted to the jacket rather than hovering plates.
  torso([[1.357,.106,.091],[1.412,.095,.082],[1.44,.092,.076]],shirt);
  if(detail){
-  const blinking=((seconds+phase*.70)%4.8+4.8)%4.8,open=blinking>4.57?.13+Math.abs(blinking-4.68)*6:1;
+  const blinking=((seconds+phase*.70)%4.8+4.8)%4.8,open=face?face.blink:blinking>4.57?.13+Math.abs(blinking-4.68)*6:1;
   for(const sign of [-1,1]){
    if(!astral&&!eagle){
     volume([sign*.126*faceWidth,1.59+bob,-.015],[.018,.039,.022],skin,6,3);
@@ -119,19 +130,28 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
    facePatch(ex,1.619,.127,.030,.015,shade(skin,.80));
    facePatch(ex,1.618,.130,.024,.0105*open,[.89,.86,.81]);
    if(open>.45){
-    facePatch(ex,1.618,.134,.0084,.0084*open,eyeColor);
-    facePatch(ex,1.618,.137,.0042,.0042,[.025,.027,.029]);
-    facePatch(ex-.002,1.621,.140,.0019,.0019,[.99,.98,.92]);
+    const aim=ex+(face?.gaze||0);
+    facePatch(aim,1.618,.134,.0084,.0084*open,mystery?[.20,.31,.32]:eyeColor);
+    facePatch(aim,1.618,.137,.0042,.0042,[.025,.027,.029]);
+    facePatch(aim-.002,1.621,.140,.0019,.0019,[.99,.98,.92]);
    }
-   facePatch(ex,1.638,.125,.023,.0046,shade(hair,1.09));
+   facePatch(ex,1.638+(face?.brow||0),.125,.023,.0046,shade(hair,mystery?.68:1.09));
   }
   volume([0,1.592+bob,.126],[.016,.031,.023],skin,6,3);
   volume([0,1.565+bob,.145],[.021,.014,.019],shade(skin,1.045),6,3);
   for(const sign of [-1,1])facePatch(sign*.014,1.556,.154,.005,.0035,shade(skin,.52));
   const lip=shade(skin,.73);
-  facePatch(0,1.526,.116,.028,.0046,lip);
+  facePatch(0,1.526,.116,.028,face?.mouth||.0046,lip);
+  if(mystery){
+   facePatch(0,1.519,.113,.029,.008,[.36,.34,.32]);
+   for(const side of [-1,1]){
+    facePatch(side*.055,1.591,.116,.016,.005,shade(skin,.89));
+    facePatch(side*.053,1.607,.121,.024,.002,shade(skin,.76));
+    facePatch(side*.090,1.560,.099,.009,.017,[.39,.37,.35]);
+   }
+  }
   facePatch(0,1.519,.116,.022,.0045,shade(skin,.91));
-  if(!astral&&!eagle)for(let i=0;i<9;i++){
+  if(!astral&&!eagle&&!mystery)for(let i=0;i<9;i++){
    const a=(i-4)*.24,px=Math.sin(a)*.091;
    m.tri([px,profile.hairLevel+.065+bob,.027],[px+.008,profile.hairLevel+.043+bob,.074],[px+.014,profile.hairLevel+.005+bob,.086],shade(hair,.87+(i%3)*.10));
   }
@@ -141,7 +161,22 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
  // The back is the player's most common view. Silhouette and fittings
  // distinguish the two outfits even when the low-detail model is used.
  const P=(x,y,z)=>[x,y+bob,z];
- if(future){
+ if(mystery){
+  const lining=materialColor([.23,.29,.34],'worsted'), seam=materialColor([.35,.41,.42],'worsted');
+  torso([[.49,.192,.135,-.034],[.63,.233,.141,-.031],[.82,.224,.141,-.024],[1.08,.191,.132,-.010]],cloth);
+  for(const side of [-1,1]){
+   const X=(x,y,z)=>P(side*x,y,z);
+   m.quad(X(.09,1.405,.070),X(.168,1.333,.111),X(.075,1.10,.164),X(.030,1.288,.174),lining);
+   m.quad(X(.037,1.273,.176),X(.054,1.276,.176),X(.030,.65,.131),X(.019,.65,.133),seam);
+   m.quad(X(.205,.816,.061),X(.102,.846,.138),X(.098,.873,.139),X(.210,.845,.060),lining);
+   if(detail)for(let k=0;k<9;k++){
+    const y=.73+k*.039;
+    m.tri(X(.019,y,.142),X(.028,y+.009,.144),X(.020,y+.015,.144),seam);
+   }
+  }
+  m.box(-.111,1.239+bob,.157,.046,.057,.020,trim);
+  m.quad(P(-.133,1.281,.170),P(-.092,1.281,.170),P(-.098,1.293,.170),P(-.128,1.293,.170),trim);
+ }else if(future){
   for(const side of [-1,1]){
    const X=(x,y,z)=>P(x*side,y,z);
    m.quad(X(.104,1.342,-.145),X(.134,1.325,-.143),X(-.086,1.150,-.148),X(-.111,1.165,-.143),trim);

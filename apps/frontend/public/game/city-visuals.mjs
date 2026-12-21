@@ -138,6 +138,13 @@ void main(){
   }else if(kind>17.5&&kind<18.5){
    float trowel=.5+.5*sin(worldPos.y*3.1+sin(worldPos.x*.72+worldPos.z*.65)*2.1);
    finish*=mix(1.,.92+.10*trowel+.040*grain,fineFade);
+  }else if(kind>18.5&&kind<19.5){
+   float pores=hash(floor(worldPos*190.));
+   finish*=mix(1.,.97+pores*.052,.7*fineFade);
+  }else if(kind>19.5&&kind<20.5){
+   vec3 grid=abs(n.x)>abs(n.z)?worldPos.zyx:worldPos.xyz;
+   float weave=sin(grid.x*186.+.24*sin(grid.y*129.))*sin(grid.y*160.);
+   finish*=mix(1.,.97+.052*weave+.035*grain,fineFade);
   }else if(kind>.5&&kind<1.5&&horizontal<.48){
    vec2 uv=abs(n.x)>abs(n.z)?worldPos.zy:worldPos.xy;
    vec2 grid=uv*vec2(.64,1.21);grid.x+=mod(floor(grid.y),2.)*.5;
@@ -186,6 +193,7 @@ void main(){
  if(kind>7.5&&kind<8.5){float ripple=.5+.5*sin(worldPos.x*17.+worldPos.z*11.);lit+=mix(vec3(.035,.12,.17),sky*.65,ripple)*(.22+.34*pow(1.-ndv,4.));}
  if(kind>5.5&&kind<6.5)lit+=color*(.40+.42*(1.-daylight));
  if(kind>10.5&&kind<11.5)lit+=base*(.20+.13*fill)*vec3(.78,.87,1.);
+ if(kind>18.5&&kind<19.5)lit+=base*vec3(.30,.14,.08)*pow(1.-ndv,2.)*.32;
  lit+=F0*(.06+.04*daylight);
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
  lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));
