@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -9,7 +9,17 @@ import { verifyPagesArtifact } from '../scripts/verify-pages-artifact.mjs'
 
 const SHA = 'a'.repeat(40)
 const VERSION = '0.129.1'
-const ROUTES = ['/', '/auction', '/marketplace', '/tro/sale', '/finance/tro/sale', '/offres', '/offers', '/create/studio', '/create/nft-factory']
+const ROUTES = ['/workspace/wallet','/explore/daily','/explore/tours','/', '/auction', '/marketplace', '/tro/sale', '/finance/tro/sale', '/offres', '/offers', '/create/studio', '/create/nft-factory']
+
+function copyGame(f){
+  const game=new URL('../public/game/',import.meta.url)
+  const modules=readdirSync(game).filter(name=>name.endsWith('.mjs'))
+  for(const name of [...modules,'art/blason-tuduri.svg','index.html','arcade.html','studio.html','city-polish.css']){
+    f.write('game/'+name,readFileSync(new URL(name,game),'utf8'))
+  }
+  f.write('game/verified-marketplace.mjs',readFileSync(new URL('../src/lib/verifiedMarketplaceBuy.mjs',import.meta.url),'utf8'))
+  f.write('data/art_tour_locations.json',[])
+}
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'xartists-pages-integrity-'))
@@ -42,7 +52,7 @@ function fixture(t) {
 test('valid artifact checks core route aliases and lazy JS, CSS and image dependencies', t => {
   const f = fixture(t)
   assert.deepEqual(f.verify(), { source_sha: SHA, release_version: VERSION,
-    routes_checked: 9, assets_checked: 5, lazy_modules_checked: 1 })
+    routes_checked: ROUTES.length, assets_checked: 5, lazy_modules_checked: 1 })
 })
 
 test('a missing lazy stylesheet is rejected even when root HTML still works', t => {
@@ -86,7 +96,7 @@ test('stale source SHA or release version fails independently of valid assets', 
 
 test('CLI returns a failing process status for a broken upload directory', t => {
   const f = fixture(t)
-  for(const name of ['art/blason-tuduri.svg','index.html','arcade.html','studio.html','city.mjs','city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs','room.mjs','ai-architect.mjs','city-camera.mjs','city-character.mjs','city-inspection.mjs','city-interior-design.mjs','city-museum-architecture.mjs','city-museum-world.mjs','city-silver-moon.mjs','city-museum-doors.mjs','city-assets.mjs','city-polish.css','city-market.mjs','city-market-screen.mjs','city-rooms.mjs','city-treasure.mjs','city-art-wall.mjs','city-luxury.mjs','city-signature.mjs','city-signature-rig.mjs','city-signature-stairs.mjs','verified-marketplace.mjs'])f.write('game/'+name,readFileSync(new URL(name==='verified-marketplace.mjs'?'../src/lib/verifiedMarketplaceBuy.mjs':'../public/game/'+name,import.meta.url),'utf8'))
+  copyGame(f)
   f.write('release-manifest.json', { '.': VERSION })
   const script = fileURLToPath(new URL('../scripts/verify-pages-artifact.mjs', import.meta.url))
   const args = [script, '--directory', f.root, '--expected-sha', SHA,
@@ -137,10 +147,32 @@ test('Factory wizard CSS must travel with the entry, not a lazy route asset', t 
 
 test('standalone game is required by the production artifact gate',t=>{
  const f=fixture(t);
- const files=['art/blason-tuduri.svg','index.html','arcade.html','studio.html','city.mjs','city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs','room.mjs','ai-architect.mjs','city-camera.mjs','city-character.mjs','city-inspection.mjs','city-interior-design.mjs','city-museum-architecture.mjs','city-museum-world.mjs','city-silver-moon.mjs','city-museum-doors.mjs','city-assets.mjs','city-polish.css','city-market.mjs','city-market-screen.mjs','city-rooms.mjs','city-treasure.mjs','city-art-wall.mjs','city-luxury.mjs','city-signature.mjs','city-signature-rig.mjs','city-signature-stairs.mjs','verified-marketplace.mjs'];
  assert.throws(()=>f.verify({requireGame:true}),/game/);
- for(const name of files)f.write('game/'+name,readFileSync(new URL(name==='verified-marketplace.mjs'?'../src/lib/verifiedMarketplaceBuy.mjs':'../public/game/'+name,import.meta.url),'utf8'));
- assert.equal(f.verify({requireGame:true}).game_assets_checked,files.length);
+ copyGame(f)
+ const count=f.verify({requireGame:true}).game_assets_checked;
+ assert(count>0);
+ f.write('game/city-relics.mjs',"import './second.mjs'")
+ assert.throws(()=>f.verify({requireGame:true}),/second\.mjs/)
+ f.write('game/second.mjs',"import './city-relics.mjs'; import('./third.mjs')")
+ assert.throws(()=>f.verify({requireGame:true}),/third\.mjs/)
+ f.write('game/third.mjs','export default true')
+ assert.equal(f.verify({requireGame:true}).game_assets_checked,count+2)
+ rmSync(join(f.root,'game/city-world-coverage.mjs'))
+ assert.throws(()=>f.verify({requireGame:true}),/city-world-coverage/)
+ copyGame(f)
  rmSync(join(f.root,'game/module-host.mjs'));
  assert.throws(()=>f.verify({requireGame:true}),/module-host/);
 });
+
+test('the game requires the atlas dataset and wallet route',t=>{
+ const f=fixture(t)
+ copyGame(f)
+ rmSync(join(f.root,'data/art_tour_locations.json'))
+ assert.throws(()=>f.verify({requireGame:true}),/art_tour_locations/)
+ copyGame(f)
+ const routes=ROUTES.filter(path=>path!=='/workspace/wallet')
+ f.write('dapp-release.json',{base_path:'/',routes})
+ const info=JSON.parse(readFileSync(join(f.root,'build-info.json'),'utf8'))
+ f.write('build-info.json',{...info,public_route_count:routes.length})
+ assert.throws(()=>f.verify({requireGame:true}),/Missing game destination: \/workspace\/wallet/)
+})
