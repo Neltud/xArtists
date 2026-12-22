@@ -173,6 +173,22 @@ export function createLuxuryAmbience(Context){
    if(nearest){position(ctx.listener,player.x,1.6,player.z);position(panner,nearest.x,1.1,nearest.z);set(waterGain.gain,Math.hypot(nearest.x-player.x,nearest.z-player.z)<45?.32:0,t)}
    else set(waterGain.gain,0,t);
   },
+  // Short original synthesized thud; only the already enabled audio context
+  // is used. No media file, new context, autoplay, or repeating source.
+  impact(loss){
+   if(!nodes||nodes.ctx.state!=='running'||!Number.isFinite(loss)||loss<=0)return;
+   try{
+    const {ctx,master}=nodes,t=ctx.currentTime,strength=Math.min(1,loss/32);
+    const osc=ctx.createOscillator(),gain=ctx.createGain(),duration=.09+.10*strength;
+    osc.type='triangle';osc.frequency.setValueAtTime(115-35*strength,t);
+    osc.frequency.exponentialRampToValueAtTime(36,t+duration);
+    gain.gain.setValueAtTime(.025+.14*strength,t);
+    gain.gain.exponentialRampToValueAtTime(.001,t+duration);
+    osc.connect(gain);gain.connect(master);
+    osc.onended=()=>{osc.disconnect();gain.disconnect()};
+    osc.start(t);osc.stop(t+duration);
+   }catch{/* Audio unavailable: the simulation is unaffected. */}
+  },
   silence(){if(nodes)set(nodes.master.gain,0,nodes.ctx.currentTime)},
   stop
  };

@@ -39,3 +39,14 @@ test('vehicles keep four wheels, headlamps, bounded materials and a lower-triang
   assert(Math.max(...near.p.filter((_,i)=>i%3===1))>=(utility?1.38:1.2));
  }
 });
+
+test('turn indication renders only the selected side while respecting the geometry budget',()=>{
+ const at={x:0,z:0,heading:0},color=[.23,.42,.49];
+ const off=collector(),on=collector(),unlit=collector();
+ vehicleMesh(off,at,color,{signal:1,blink:false});
+ vehicleMesh(on,at,color,{signal:1,blink:true});
+ vehicleMesh(unlit,at,color,{signal:0,blink:true});
+ assert.equal(off.p.length,unlit.p.length);
+ assert.equal(on.p.length/9,off.p.length/9+4);
+ assert(on.p.length/9<800);
+});

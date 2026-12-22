@@ -2,7 +2,7 @@
 import {materialColor} from './city-luxury.mjs';
 const tire=materialColor([.064,.070,.075],'stone'),trim=materialColor([.54,.59,.63],'metal');
 const bright=materialColor([.84,.93,1],'light'),rear=materialColor([.89,.055,.092],'light');
-const brakeLight=materialColor([1,.21,.23],'light');
+const brakeLight=materialColor([1,.21,.23],'light'),indicator=materialColor([1,.54,.055],'light');
 const windshield=materialColor([.115,.20,.26],'glass'),black=materialColor([.045,.055,.064],'stone');
 // z, shoulder half-width, bonnet/crown height; the nose points toward negative z.
 const profile=[
@@ -11,7 +11,7 @@ const profile=[
  [.90,1.025,.765],[1.13,1.031,.76],[1.36,1.018,.74],[1.60,.965,.716],[1.78,.78,.665],[1.84,.68,.59]
 ];
 const compact=[0,1,3,4,5,6,8,9,10,11,12,14,15];
-export function vehicleMesh(mesh,vehicle,body,{detail=true,utility=false,braking=false}={}){
+export function vehicleMesh(mesh,vehicle,body,{detail=true,utility=false,braking=false,signal=0,blink=false}={}){
  const start=mesh.p.length,paint=materialColor(body,'carPaint');
  const stations=detail?profile:compact.map(i=>profile[i]);
  const axle=[-1.13,1.13],wheelRadius=.34;
@@ -34,6 +34,10 @@ export function vehicleMesh(mesh,vehicle,body,{detail=true,utility=false,braking
   for(let i=0;i<s.length-1;i++)quads(sidePt(s[i],-1),sidePt(s[i],1),sidePt(s[i+1],1),sidePt(s[i+1],-1),paint,!nose);
   mesh.box(0,.27,z+(nose?-.013:.013),1.08,.105,.032,black);
   for(const sign of [-1,1])mesh.box(sign*.48,h+.19,z+(nose?-.026:.026),.27,!nose&&braking?.079:.052,.025,nose?bright:braking?brakeLight:rear);
+  if(blink&&(signal===-1||signal===1)){
+   const x=signal*.59,Y=h+.255,Z=z+(nose?-.035:.035);
+   quads([x-.06,Y,Z],[x+.06,Y,Z],[x+.06,Y+.045,Z],[x-.06,Y+.045,Z],indicator,nose);
+  }
  }
  // Slanted screen and rear glass, narrower roof and continuous window belt.
  const canopy=[[-.78,.76,.71],[-.48,.67,utility?1.13:1.04],[.06,.64,utility?1.38:1.20],[.59,.63,utility?1.36:1.17],[.97,.72,utility?1.15:.89],[1.18,.79,.77]];

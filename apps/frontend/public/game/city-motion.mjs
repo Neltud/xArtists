@@ -29,6 +29,7 @@ export function drive(car, throttle, steer, brake, dt) {
   brake = !!brake;
 
   let speed = Number.isFinite(car.speed) ? car.speed : 0;
+  const priorSpeed = Math.abs(speed);
   let heading = Number.isFinite(car.heading) ? car.heading : 0;
 
   const targetSpeed = brake ? 0 : throttle >= 0 ? throttle * PHYS.maxSpeed : throttle * PHYS.reverse;
@@ -56,7 +57,10 @@ export function drive(car, throttle, steer, brake, dt) {
     else if (actual < intended * 0.92) speed *= PHYS.collisionLight;
   }
 
-  return { x: next.x, z: next.z, speed, heading };
+  return { x: next.x, z: next.z, speed, heading,
+    braking: brake || priorSpeed-Math.abs(speed)>Math.max(.001,3*dt),
+    signal: Math.abs(steer)>.28&&Math.abs(speed)>.18?Math.sign(steer):0 };
+
 }
 
 export function readCheckpoint(raw) {

@@ -132,3 +132,78 @@ test('parked correction coexists with architecture and never blocks pedestrians 
  assert.match(html,/<label for="trafficMode">Trafic<\/label><select id="trafficMode">/);
  assert.match(source,/localStorage.setItem\(trafficModeKey,trafficMode\)/);
 });
+
+
+test('dense queues preserve clearance, propagate late holds and resume without teleporting',()=>{
+ const sim=createStreetTraffic(),dt=.05;
+ let previous=new Map(),stopped=false,resumed=false;
+ for(let i=1;i<=360;i++){
+  const t=i*dt,frame=sim.step(t,dt,'dense');
+  const lead=frame.before.findIndex(n=>n.id===1);
+  if(i===1)sim.hold(lead,10);
+  if(i===180)sim.hold(lead,.5); // late hold mutates authoritative now
+  assert.equal(frame.now.length,20);
+  assert.equal(frame.now,sim.current);
+  for(const [j,n] of frame.now.entries()){
+   if(previous.has(n.id))close(frame.before[j],previous.get(n.id));
+   assert(distance(n,frame.before[j])<=dt*4+1e-8);
+   for(const other of frame.now.slice(j+1))assert(distance(n,other)>3.2,'NPC overlap');
+   if(n.id!==1&&distance(n,frame.before[j])<.001&&t<12)stopped=true;
+   if(n.id!==1&&stopped&&t>15&&distance(n,frame.before[j])>.05)resumed=true;
+  }
+  previous=new Map(frame.now.map(n=>[n.id,n]));
+ }
+ assert(stopped&&resumed);
+});
+
+test('world guard freezes a vehicle before a forbidden path interval and releases when it clears',()=>{
+ const first=trafficAt(0,[],12,1)[0],later=trafficAt(.6,[],12,1)[0];
+ let obstruction=true;
+ const blocker=(x,z,r)=>blockedVehicle(x,z,r)||(obstruction&&Math.hypot(x-later.x,z-later.z)<.25);
+ const sim=createStreetTraffic({vehicleBlocked:blocker});
+ let previous=first,stopped=false,frame;
+ for(let i=1;i<=20;i++){
+  frame=sim.step(i*.1,.1,'normal');
+  const n=frame.now.find(n=>n.id===0);
+  assert(n&&!blocker(n.x,n.z,2.2));
+  if(distance(n,previous)<.001)stopped=true;
+  assert(distance(n,first)<.6);
+  previous=n;
+ }
+ assert(stopped);
+ obstruction=false;
+ frame=sim.step(2.1,.1,'normal');
+ assert(distance(frame.now.find(n=>n.id===0),previous)>.2);
+});
+
+test('re-enabled slots wait for congestion to clear rather than spawning inside a queue',()=>{
+ const sim=createStreetTraffic(),dt=.05;
+ let checked=false,refilled=false;
+ for(let i=1;i<=800;i++){
+  const mode=i<250?'calm':'dense';
+  const frame=sim.step(i*dt,dt,mode);
+  // Shift one surviving resident's phase near a dormant dense slot.
+  if(i===1)sim.hold(frame.before.findIndex(n=>n.id===3),12.8);
+  if(i>=250){
+   assert(frame.now.every((a,j)=>frame.now.slice(j+1).every(b=>distance(a,b)>3.2)));
+   if(frame.now.length<20)checked=true;
+   if(checked&&frame.now.length===20)refilled=true;
+  }
+ }
+ assert(refilled);
+});
+test('progressive crossing brake and rear queue share authoritative positions and lamps',()=>{
+ const sim=createStreetTraffic(),dt=.05,frame=sim.step(dt,dt,'normal');
+ const index=frame.before.findIndex(n=>n.id===1);
+ sim.brake(index,1);
+ let last=Infinity,t=dt,slower=false;
+ for(let i=0;i<16;i++){
+  t+=dt;
+  const {before,now}=sim.step(t,dt,'normal');
+  const j=before.findIndex(n=>n.id===1),travel=distance(before[j],now[j]);
+  assert(sim.braking(1));assert(travel<=last+1e-8);
+  if(travel<.1)slower=true;last=travel;
+ }
+ assert(slower);
+ assert.equal(sim.current.length,12);
+});
