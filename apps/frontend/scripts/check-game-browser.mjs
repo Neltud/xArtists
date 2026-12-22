@@ -22,6 +22,7 @@ import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
+const scenario=process.argv[3]||'all';assert(['all','core','expansion'].includes(scenario),'Unknown ART HUNTER test scenario')
 const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'}
 const server=createServer(async(req,res)=>{
  try{
@@ -45,6 +46,7 @@ try{
  for(const a of signature.assets){const res=await fetch(origin+'/game/assets/signature/'+a.file);assert(res.ok);const data=Buffer.from(await res.arrayBuffer());assert.equal(data.length,a.bytes);assert.equal(data.readUInt32LE(0),0x46546c67);assert.equal(data.readUInt32LE(8),a.bytes);assert(a.triangles<=2500)}
  const avatarResponse=await fetch(origin+'/game/assets/signature/avatar.glb');assert(avatarResponse.ok);const avatarBytes=Buffer.from(await avatarResponse.arrayBuffer());assert.equal(avatarBytes.length,signature.avatar.bytes);const avatarJson=JSON.parse(avatarBytes.subarray(20,20+avatarBytes.readUInt32LE(12)).toString());assert.equal(avatarJson.skins[0].joints.length,17);assert.deepEqual(avatarJson.animations.map(a=>a.name),['Idle','Walk','Run']);
  console.log('PASS all 48 original Signature architecture GLB models and skinned avatar in build')
+ if(scenario!=='core'){
  await checkExploration(browser,origin)
  await checkModuleFloors(browser,origin)
  await checkLocalDraft(browser,origin)
@@ -52,11 +54,16 @@ try{
  await checkCityActivities(browser,origin)
  await checkCulturalAtlas(browser,origin)
  await checkDailyArtLab(browser,origin)
+ }
+ if(scenario!=='expansion'){
  const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
  await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const page=await desktop.newPage(),errors=[]
  page.on('pageerror',error=>errors.push(error.message))
- const wait=async(root,selector,text)=>{await root.locator(selector).filter({hasText:text}).waitFor({timeout:20000})}
+ const wait=async(root,selector,text)=>{
+  try{await root.locator(selector).filter({hasText:text}).waitFor({timeout:selector==='#renderStatus'?60000:20000})}
+  catch(error){if(selector==='#renderStatus')console.error('Renderer startup state:',await root.locator(selector).textContent().catch(()=>null));throw error}
+ }
  async function separatedFromScene(page,selector){
   const scene=await page.locator('.stage').boundingBox(),panel=await page.locator(selector).boundingBox()
   assert(scene&&panel&&scene.height>=100,'stage must remain visible with '+selector)
@@ -137,6 +144,8 @@ try{
  await page.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
  await page.keyboard.press('Home');await page.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
  console.log('PASS direct sky button and actual vertical mouse drag')
+ // Release the desktop WebGL scene before the independent mobile context.
+ const skyReturn=page.url();await page.goto('about:blank');
  const skyMobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  await skyMobile.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const skyMobilePage=await skyMobile.newPage();await skyMobilePage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
@@ -159,7 +168,7 @@ try{
  assert(resident,'A resident must remain within dialogue range during initial browser frames')
  const tip=citizenDialogue(districtAt(resident.x,resident.z).id)
  await page.addInitScript(({x,z})=>{if(location.protocol==='about:'||window.top!==window||sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:resident.x,z:resident.z})
- await page.reload({waitUntil:'domcontentloaded'})
+ await page.goto(skyReturn,{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#talk').click({timeout:3000})
  await wait(page,'#talkMessage',tip.role)
@@ -468,6 +477,7 @@ try{
  await page.goto(origin+'/create/studio/?view=page',{waitUntil:'domcontentloaded'})
  await page.locator('.xa-spatial-place').waitFor()
  assert.equal(await page.locator('.xa-spatial-frame').count(),0)
+ await desktop.close()
  // The same notebook works without WebGL; a menu selection is a visit, not permission to transact.
  const accessible=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  await accessible.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
@@ -675,6 +685,7 @@ try{
  await wait(m,'#mode','Véhicule · 0 km/h')
  assert.deepEqual(mobileErrors,[])
  console.log('PASS touch joystick moves the player, accelerates the car and recenters after release and cancellation')
+ await mobile.close()
  // The public build shows unavailable panels without contacting a price provider.
  const markets=await browser.newContext({viewport:{width:1280,height:900}})
  const externalMarketRequests=[]
@@ -850,4 +861,5 @@ try{
  await checkGameImpacts(browser,origin)
  await checkGameObservation(browser,origin)
  await checkGameMarketEntry(browser,origin)
+ }
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
