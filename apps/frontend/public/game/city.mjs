@@ -1,3 +1,4 @@
+import {mountShopRoutes,atShop} from './city-shop-routes.mjs';
 import {shoppingSites,nearbyShopping,shoppingEntry,shoppingRoom,addShoppingBuilding} from './city-shopping.mjs';
 import {signPixels} from './city-retail.mjs';
 import {mountRelics} from './city-relics.mjs';
@@ -224,6 +225,7 @@ function enterInterior(b,zone='hall',returnPos={...player},retail=null){
 function enterShopping(site){
  if(!site||inside||driving)return false;
  const service=buildings.find(b=>b.id===site.service);if(!service)return false;
+ if(target?.shop&&target.id===site.id){target=null;refreshRoute(true)}
  enterInterior({...service,name:site.name,color:site.color},'hall',{...site.door},site);return true;
 }
 function wakeAtHospital(){
@@ -777,7 +779,7 @@ function updateHud(){
  $('talk').disabled=!citizen&&!archivistNearby;
  const talkLabel=archivistNearby?'Parler à l’Archiviste · G':'Parler · G';
  if($('talk').textContent!==talkLabel)$('talk').textContent=talkLabel;
- $('talk').setAttribute('aria-label',archivistNearby?'Parler à '+archivistName:'Parler à un habitant');if((inside||driving)&&suggestedPlace){suggestedPlace=null;$('talkRoute').hidden=true;$('talkMessage').textContent=''}const cue=!inside&&target&&!overview?navigationCue(player,route,yaw,driving):null;const label=guidanceText(target,{cue,routeReady:route.length>1,inside:inside?.b.id,arrived:!inside&&!!target&&Math.hypot(player.x-target.door.x,player.z-target.door.z)<(driving?4:3.5)});if($('navigationCue').textContent!==label)$('navigationCue').textContent=label;const hour=Math.floor(daylightTime(elapsed).hour);$('clock').textContent=String(hour).padStart(2,'0')+':00 · heure du jeu';$('progress').textContent=xp(progress)+' XP · '+progress.visited.length+'/'+ids.length+' lieux · '+progress.solved.length+'/'+Object.keys(quests).length+' missions';
+ $('talk').setAttribute('aria-label',archivistNearby?'Parler à '+archivistName:'Parler à un habitant');if((inside||driving)&&suggestedPlace){suggestedPlace=null;$('talkRoute').hidden=true;$('talkMessage').textContent=''}const cue=!inside&&target&&!overview?navigationCue(player,route,yaw,driving):null;const label=guidanceText(target,{cue,routeReady:route.length>1,inside:inside?.b.id,arrived:!inside&&!!target&&(target.shop?!driving&&atShop(target,player):Math.hypot(player.x-target.door.x,player.z-target.door.z)<(driving?4:3.5))});if($('navigationCue').textContent!==label)$('navigationCue').textContent=label;const hour=Math.floor(daylightTime(elapsed).hour);$('clock').textContent=String(hour).padStart(2,'0')+':00 · heure du jeu';$('progress').textContent=xp(progress)+' XP · '+progress.visited.length+'/'+ids.length+' lieux · '+progress.solved.length+'/'+Object.keys(quests).length+' missions';
  if(recovery){
   $('mode').textContent='Chute';$('near').textContent='Secours · transfert vers l’hôpital';
   $('enter').disabled=true;$('vehicle').disabled=true;$('talk').disabled=true;return;
@@ -830,6 +832,7 @@ function openCommercialService(){
 }
 function openGardenKiosk(kiosk){
  const b=buildings.find(b=>b.id===kiosk.service);if(!b)return false;
+ if(target?.shop&&target.id===kiosk.shopId){target=null;refreshRoute(true);updateHud()}
  open(b);$('buildingName').textContent=kiosk.name;$('buildingArea').textContent='Commerce culturel';
  $('portalText').textContent='Vitrine culturelle · service xArtists. Aucun achat automatique.';
  $('artEditor').hidden=true;$('visitInterior').hidden=true;$('architectLink').hidden=true;$('arcadeLink').hidden=true;$('casinoLink').hidden=true;$('serviceOpen').hidden=false;$('serviceOpen').textContent='Utiliser le commerce';return true;
@@ -1210,9 +1213,9 @@ $('clearRoute').onclick=()=>{
  storeGuidedJourney(null);target=null;refreshRoute(true);updateHud();
  $('clearRoute').hidden=true;$('waypoint').focus({preventScroll:true});
 };
-let refreshRelics;
+let refreshRelics,refreshShops;
 function directory(){
- refreshRelics?.();
+ refreshRelics?.();refreshShops?.();
  refreshArtxLedger();
  const group=$('filter').value,q=$('search').value.toLowerCase().trim(),list=$('directory');
  $('clearRoute').hidden=!target;
@@ -1341,9 +1344,21 @@ refreshRelics=mountRelics(buildings,()=>progress.visited,b=>{
  showDiscovery((inside?'Sors puis suis la route vers ':'Suis la route vers ')+b.name);
 });
 
-if(!pageEmbed&&location.hash==='#cityRelics'&&$('cityRelics')){
- setDrawer(true);
- $('cityRelics').open=true;
- $('cityRelics').scrollIntoView({block:'start'});
- $('cityRelics').querySelector('summary').focus({preventScroll:true});
+refreshShops=mountShopRoutes({
+ position:()=>inside?.returnPos||player,
+ mode:()=>!gl||!program?'accessible':driving?'car':'foot',
+ guide:shop=>{
+  if(!gl||!program){
+   $('accessiblePlace').value=shop.service;$('accessibleTour').open=true;$('accessibleVisit').focus();return;
+  }
+  storeGuidedJourney(null);target=shop;refreshRoute(true);setDrawer(false);updateHud();
+  showDiscovery(inside?'Sors puis rejoins '+shop.name:shop.name+(route.length>1?' · suis la ligne verte':' · suis le repère'));
+ }
+});
+if(!pageEmbed&&['#cityRelics','#cityShops'].includes(location.hash)){
+ const section=$(location.hash.slice(1));
+ if(section){
+  setDrawer(true);section.open=true;section.scrollIntoView({block:'start'});
+  section.querySelector('summary').focus({preventScroll:true});
+ }
 }

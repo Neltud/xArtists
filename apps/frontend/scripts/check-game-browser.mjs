@@ -796,6 +796,15 @@ try{
    await page.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),spawn)
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
    await wait(page,'#renderStatus','Ville 3D locale');await wait(page,'#near',shop.name)
+   if(i===0){
+    await page.locator('#menuToggle').click()
+    await page.locator('#cityShops summary').click()
+    assert.equal(await page.locator('#shopChoice option').count(),16)
+    await page.locator('#shopChoice').selectOption(shop.id)
+    await page.locator('#shopGuide').click()
+    assert((await page.locator('#waypoint').textContent()).includes(shop.name))
+    assert(await page.locator('#city-directory').isHidden())
+   }
    if(i===0){await page.keyboard.down('w');try{await wait(page,'#mode','Intérieur')}finally{await page.keyboard.up('w')}}
    else await page.locator('#enter').click()
    await wait(page,'#district',shop.name);await wait(page,'#mode','Intérieur')
