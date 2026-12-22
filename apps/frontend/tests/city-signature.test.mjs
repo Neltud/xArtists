@@ -50,3 +50,19 @@ test('museum staircase is physically traversable both ways, rebasing preserves w
  const src={p:[0,0,0,1,0,0,0,1,0],c:Array(9).fill(.5),mat:[2,.2,0],normalOverrides:[{start:0,normals:new Float32Array(9)}]},dst={p:[],c:[],mat:[]};
  appendTranslatedMesh(dst,src,roomOffset(p,'upper'));assert.equal(dst.p.length,dst.mat.length);assert.deepEqual(dst.p.slice(0,3),roomOffset(p,'upper'));assert.equal(dst.normalOverrides[0].start,0);
 });
+
+test('facade languages differ by use; geometry stays deterministic and within the old mobile budget',async()=>{
+ const {facadeIdentity,appendSignatureBuilding}=await import('../public/game/city-signature.mjs');
+ const langs=new Set(buildings.map(b=>facadeIdentity(b).id));assert.equal(langs.size,12);
+ const ids=['museum','studio','lia','hatom','maison','nft-factory','analytics','daily'];
+ const palettes=ids.map(id=>facadeIdentity(buildings.find(b=>b.id===id)));
+ assert.equal(new Set(palettes.map(p=>JSON.stringify(p.stone))).size,ids.length);
+ let total=0;
+ for(const b of buildings){
+  const aa=exportSignatureBuilding(b),bb=exportSignatureBuilding(b);
+  assert.deepEqual(aa,bb);
+  const g=signatureBuilding(b),m={p:[],tri(a,b,c){this.p.push(...a,...b,...c)}};
+  assert.equal(appendSignatureBuilding(m,b),g.parts.reduce((n,p)=>n+p.i.length/3,0));
+  total+=m.p.length/9;
+ }assert(total<65000);
+});

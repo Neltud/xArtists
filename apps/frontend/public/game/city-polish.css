@@ -382,3 +382,11 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 .wardrobe-solar{background:radial-gradient(circle at 50% 58%,#d4a842 0 17%,transparent 19%),linear-gradient(135deg,#d9cda6 25%,#e7d8b5 26% 74%,#b99043 75%)}
 
 .genesis-portrait-card{margin:12px 0;display:grid;grid-template-columns: minmax(0,115px) minmax(0,1fr);gap:12px;align-items:center;padding:9px;border:1px solid #6b547e;border-radius:12px;background:#1a1526}.genesis-portrait-card[hidden]{display:none}.genesis-portrait-card canvas{width:100%;height:auto;max-height:150px;object-fit:contain;border-radius:6px;background:#e8e1de}.genesis-portrait-card canvas[hidden]{display:none}.genesis-portrait-card:has(canvas[hidden]){grid-template-columns:1fr}.genesis-portrait-card figcaption strong{font-size:.87rem}.genesis-portrait-card figcaption p{margin:5px 0;font-size:.74rem;line-height:1.35}
+
+/* North-up local map: small passive overlay, never intercepts camera/joystick gestures. */
+#miniMapPanel{position:absolute;top:10px;right:10px;z-index:3;pointer-events:none;width:clamp(98px,15vw,180px);overflow:hidden;border:1px solid #82739b;border-radius:10px;background:#191728e8;box-shadow:0 2px 9px #08051170}
+#miniMapPanel[hidden]{display:none}
+.stage #miniMap{position:relative;display:block;inset:auto;width:100%;height:auto;aspect-ratio:180/124}
+#miniMapLabel{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 6px;font-size:10px;color:#e5d9f4;text-align:center}
+@media(max-width:600px){#miniMapPanel{top:5px;right:5px;width:clamp(86px,26vw,118px)}#miniMapLabel{font-size:8px;padding:2px 4px}}
+#jumpAction:disabled{opacity:.55}

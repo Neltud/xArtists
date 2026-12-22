@@ -78,6 +78,7 @@ function buildSide(m,room,side,portals){
 }
 export function addMuseumArchitecture(m,room){
  if(!room.architecture)return;
+ if(room.architecture.startsWith('module-')){addModuleArchitecture(m,room);return;}
  if(room.architecture==='museum-gallery'){
   if(room.number)wayfindingPlaque(m,0,room.depth/2-.16,0,room.number,3.10);
   for(const side of [-1,1]){
@@ -127,4 +128,65 @@ export function addMuseumArchitecture(m,room){
  for(let z=-room.depth/2+1.6;z<room.depth/2-2.85;z+=2.1){
   for(const x of [-1.27,1.27])m.box(x,.036,z,.13,.009,.023,brass);
  }
+}
+
+// Four material/lighting families on the existing wall margin only; circulation is unchanged.
+function addModuleArchitecture(m,room){
+ const {style,palette}=room.design,accent=metal(palette),lit=materialColor([.86,.94,.98],'light');
+ const wall=materialColor(palette.map(v=>.45+v*.49),style==='laboratory'?'metal':'plaster');
+ const dark=materialColor(palette.map(v=>v*.45),style==='library'?'wood':'metal');
+ const h=room.height;
+ for(const side of [-1,1]){
+  const x=side*room.width/2;
+  const doors=room.portals.filter(p=>p.side===side);
+  let cursor=-room.depth/2;
+  const segment=(a,b)=>{
+   if(b-a<.02)return;
+   m.box(x,0,(a+b)/2,.22,h,b-a,wall);
+   const count=Math.max(1,Math.floor((b-a)/2.2));
+   for(let i=0;i<count;i++){
+    const z=a+(i+.5)*(b-a)/count,span=(b-a)/count-.16;
+    if(span<.3)continue;
+    if(style==='library'){
+     for(let j=0;j<4;j++)m.box(x-side*.15,.7+j*.66,z,.16,.045,span,dark);
+     m.box(x-side*.18,.52,z,.18,.13,span,accent);
+    }else if(style==='laboratory'){
+     m.box(x-side*.13,1.05,z,.032,2.25,span,dark);
+     for(let j=0;j<3;j++)m.box(x-side*.16,1.25+j*.68,z,.04,.028,span*.7,lit);
+    }else if(style==='civic'){
+     m.box(x-side*.16,0,z,.20,h-.24,.26,accent);
+     m.box(x-side*.20,h-.4,z,.36,.19,.52,dark);
+    }else{
+     m.box(x-side*.15,.85,z,.06,2.5,span,dark);
+     m.box(x-side*.19,1.03,z,.06,2.14,span*.86,accent);
+    }
+    m.box(x-side*.16,h-.34,z,.11,.08,span*.65,lit);
+   }
+  };
+  if(room.zone==='hall'){
+   for(const p of doors.sort((a,b)=>a.z-b.z)){
+    const a=p.z-doorWide/2,b=p.z+doorWide/2;
+    segment(cursor,a);m.box(x,doorHigh,p.z,.22,h-doorHigh,doorWide,wall);
+    for(const z of [a,b])m.box(x-side*.13,0,z,.31,doorHigh,.14,accent);
+    m.box(x-side*.15,doorHigh-.12,p.z,.31,.12,doorWide,lit);
+    m.box((x+p.x)/2,.035,p.z,Math.abs(x-p.x)+.31,.04,doorWide,accent);
+    wayfindingPlaque(m,x-side*.21,p.z,side,p.number);
+    cursor=b;
+   }
+   segment(cursor,room.depth/2);
+  }else{
+   // Higher-level rooms have open cutaway facade and a portal on their front wall.
+   segment(cursor,room.depth/2);
+  }
+ }
+ if(room.zone==='hall'){
+  const front=room.depth/2-.14,fw=(room.width-3.1)/2;
+  for(const s of [-1,1])m.box(s*(1.55+fw/2),0,front,fw,1.05,.22,dark);
+  m.box(0,3.35,front,3.3,.19,.28,accent);
+  m.box(0,.034,room.exit.z,2.5,.024,1.1,lit);
+ }
+ // Floor inlays distinguish each purpose while keeping the hall navigable.
+ const k=room.zone==='upper'?1.5:room.zone==='wing'?.9:1;
+ m.box(0,.016,0,style==='civic'?3.4:2.1*k,.018,room.depth-1,dark);
+ for(const s of [-1,1])m.box(s*(style==='civic'?1.73:1.07*k),.038,0,.033,.014,room.depth-1,accent);
 }
