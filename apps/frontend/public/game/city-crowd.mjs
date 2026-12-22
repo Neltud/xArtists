@@ -84,13 +84,18 @@ const guests=[
 export function museumAudience(door,time,blocked){
  if(!door||!Number.isFinite(time))return [];
  return guests.flatMap(([id,dx,dz,color],i)=>{
-  const phase=time*.34+i*1.12,x=door.x+dx+.10*Math.sin(phase),z=door.z+dz+.10*Math.cos(phase);
+  const phase=time*.34+i*1.12;
+  // Three authored Genesis residents stroll along the threshold, keeping the central aisle free.
+  const genesis=[0,2,4].includes(i),patrol=genesis?time*.8+i*1.7:0;
+  let x=door.x+dx+.10*Math.sin(phase),z=door.z+dz+.10*Math.cos(phase);
+  let speed=0,facing=null;
+  if(genesis){const offset=.48*Math.sin(patrol),nextZ=z+offset;if(!blocked(x,nextZ,.44)){z=nextZ;const velocity=.384*Math.cos(patrol);if(Math.abs(velocity)>.075){speed=Math.min(.48,Math.abs(velocity));facing=velocity>0?0:Math.PI}}}
   if(blocked(x,z,.44))return [];
   const partner=i<4?guests[i^1]:null,chatting=partner&&Math.cos(time*.4+Math.floor(i/2))>.12;
   const skin=[[.54,.35,.27],[.73,.54,.42],[.43,.30,.23],[.69,.49,.35],[.62,.42,.31],[.82,.64,.50]][i];
   return [{id:'museum-guest-'+id,x,z,color,skin,style:i===1?'vintage':i===4?'curator':'visitor',
-   phase:i*1.1,facing:chatting?Math.atan2(door.x+partner[1]-x,z-door.z-partner[2]):Math.atan2(door.x-x,z-door.z),
-   moving:false,speed:0,museumGuest:true,partner:partner?'museum-guest-'+partner[0]:null,
+   phase:i*1.1,facing:facing??(chatting?Math.atan2(door.x+partner[1]-x,z-door.z-partner[2]):Math.atan2(door.x-x,z-door.z)),
+   moving:speed>0,speed,museumGuest:true,partner:partner?'museum-guest-'+partner[0]:null,
    gesture:chatting?(i%2?'listen':'talk'):'observe',
    activity:chatting?'discute de l’exposition':i%2?'regarde le programme':'attend une visite'}];
  });

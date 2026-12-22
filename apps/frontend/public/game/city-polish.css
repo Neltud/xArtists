@@ -390,3 +390,4 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 #artWallItems a{grid-column:2;display:block}
 #artWallItems a:last-child{color:#e1ff9d;border:0}
 .art-services a{color:#e6d9fc;display:inline-flex;align-items:center;min-height:44px}
+.genesis-portrait-card{margin:12px 0;display:grid;grid-template-columns: minmax(0,115px) minmax(0,1fr);gap:12px;align-items:center;padding:9px;border:1px solid #6b547e;border-radius:12px;background:#1a1526}.genesis-portrait-card[hidden]{display:none}.genesis-portrait-card canvas{width:100%;height:auto;max-height:150px;object-fit:contain;border-radius:6px;background:#e8e1de}.genesis-portrait-card canvas[hidden]{display:none}.genesis-portrait-card:has(canvas[hidden]){grid-template-columns:1fr}.genesis-portrait-card figcaption strong{font-size:.87rem}.genesis-portrait-card figcaption p{margin:5px 0;font-size:.74rem;line-height:1.35}
