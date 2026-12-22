@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {artWallFrames,activeArtRow,selectArtRows,trustedArtImage,ART_WALL_PLACES} from '../public/game/city-art-wall.mjs';
+import {budgetRows,artWallFrames,activeArtRow,selectArtRows,trustedArtImage,ART_WALL_PLACES} from '../public/game/city-art-wall.mjs';
 import {buildings} from '../public/game/city-map.mjs';
 import {roomFor,roomZones} from '../public/game/city-rooms.mjs';
 const now=12345678,good={listingId:1,identifier:'ART-abcdef-01',title:'Art',priceEgld:'0.25',priceAtomic:'250000000000000000',checkedAt:now,image:'https://media.multiversx.com/nfts/asset/test'};
@@ -13,3 +13,14 @@ test('60 verified-marketplace frames fit the five cultural hubs and no unrelated
  for(const b of buildings)for(const zone of roomZones){const room=roomFor(b,zone),frames=artWallFrames(room);assert.equal(frames.length,ART_WALL_PLACES.includes(b.id)?4:0);for(const f of frames){assert(Math.abs(f.x)+f.w/2<room.width/2);assert(f.y+f.h<room.height);assert(f.z>-room.depth/2);count++}}
  assert.equal(count,60);
 });
+
+test('city shop budget respects atomic EGLD precision, expiry and French decimals',()=>{
+ const next={...good,listingId:2,priceEgld:'0.250000000000000001'}
+ const rows=[next,good,{...good,checkedAt:now-60001}]
+ assert.deepEqual(budgetRows(rows,'0,25',now),[good])
+ assert.deepEqual(budgetRows(rows,'0.250000000000000001',now),[good,next])
+ assert.deepEqual(budgetRows(rows,'',now),[good,next])
+ assert.deepEqual(budgetRows(rows,'0',now),[])
+ for(const bad of ['-1','1e3','1.2,3','NaN','0.1234567890123456789'])assert.equal(budgetRows(rows,bad,now),null)
+ assert.equal(rows[0],next)
+})

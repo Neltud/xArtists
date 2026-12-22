@@ -39,3 +39,21 @@ export function drawArtPanel(ctx,row,image,state,now=Date.now()){
  ctx.fillStyle='#e7e0d5';ctx.font='600 25px system-ui';ctx.fillText(active?row.title:'xArtists · Galerie marchande',256,420,460);
  ctx.fillStyle='#c9ad84';ctx.font='22px system-ui';ctx.fillText(active?row.priceEgld+' EGLD · annonce vérifiée':'MultiversX · consultation',256,462,460);
 }
+
+// Compare decimal prices without rounding EGLD to a JS Number.
+function atomicPrice(raw){
+ if(typeof raw!=='string'||!/^\d{1,78}(?:[.,]\d{1,18})?$/.test(raw))return null
+ const [whole,fraction='']=raw.split(/[.,]/)
+ return BigInt(whole)*10n**18n+BigInt(fraction.padEnd(18,'0'))
+}
+export function budgetRows(rows,input,now=Date.now()){
+ const raw=input.trim(),cap=raw?atomicPrice(raw):null
+ if(raw&&cap===null)return null
+ return rows.filter(row=>{
+  const price=atomicPrice(row?.priceEgld)
+  return activeArtRow(row,now)&&price!==null&&price>0n&&(cap===null||price<=cap)
+ }).sort((a,b)=>{
+  const left=atomicPrice(a.priceEgld),right=atomicPrice(b.priceEgld)
+  return left<right?-1:left>right?1:0
+ })
+}
