@@ -378,3 +378,5 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 .world-coverage a{color:#d2ebac;flex:none}
 .world-coverage span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .world-coverage button{flex:none;padding:.13rem .38rem;font:inherit;min-height:1.55rem}
+.wardrobe-nocturne{background:linear-gradient(90deg,#1c2639 42%,#9dcbe9 44% 48%,#151d2b 50% 57%,#9dcbe9 59% 63%,#1c2639 65%)}
+.wardrobe-solar{background:radial-gradient(circle at 50% 58%,#d4a842 0 17%,transparent 19%),linear-gradient(135deg,#d9cda6 25%,#e7d8b5 26% 74%,#b99043 75%)}
