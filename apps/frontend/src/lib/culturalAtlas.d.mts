@@ -1,0 +1,11 @@
+export type AtlasRegion = 'europe'|'americas'|'asia'|'africa'|'oceania';
+export type AtlasLocation = {id:string;city:string;country:string;region:AtlasRegion;focus:string;lat:number;lng:number;venues:string[]};
+export type Atlas = {updated:string;locations:AtlasLocation[]};
+export const atlasRegions: readonly AtlasRegion[];
+export function normalizeAtlasText(value:unknown):string;
+export function readAtlas(data:unknown):Atlas;
+export function readPassport(raw:string|null):string[];
+export function togglePassport(ids:string[],id:string):string[];
+export function filterAtlas(locations:AtlasLocation[],options?:{region?:AtlasRegion|'all';query?:string;savedOnly?:boolean;saved?:string[]}):AtlasLocation[];
+export function atlasMuseums<T extends {id:string;city:string}>(location:AtlasLocation,museums:readonly T[]):T[];
+export function exportPassport(atlas:Atlas,ids:string[]):{schema:string;catalogueUpdated:string;kind:string;destinations:AtlasLocation[]};

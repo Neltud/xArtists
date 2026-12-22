@@ -975,6 +975,7 @@ function openLocalActivity(kind,trigger,parcel=null){
  return moduleHost.open({...activity,restore:{trigger,place,drawer}});
 }
 $('notebookArchitecture').onclick=()=>openLocalActivity('architecture','notebookArchitecture');
+$('notebookOfferPlanner').onclick=()=>openLocalActivity('offerPlanner','notebookOfferPlanner');
 $('notebookPlayCasino').onclick=()=>openLocalActivity('casino','notebookPlayCasino');
 $('casinoLink').onclick=()=>openLocalActivity('casino','casinoLink');
 $('notebookPlayArcade').onclick=()=>openLocalActivity('arcade','notebookPlayArcade');
@@ -1145,27 +1146,33 @@ $('muralOpen').onclick=()=>{
  open(b);$('visitInterior').hidden=true;$('portalText').textContent='Ajoute une signature à la fresque. Elle reste sur cet appareil.';
 };
 $('closePortal').onclick=()=>$('portal').close();$('portal').addEventListener('close',()=>{const returnToTour=accessibleQuizOpen;accessibleQuizOpen=false;opened=null;activeQuest=null;clear();if(returnToTour){setDrawer(true);$('accessibleQuiz').focus()}});
+let talkLauncher='talk';
+function openMuseumArchivist(launcher='talk'){
+ if(inside?.b.id!=='museum'||inside.stair||$('talkDialog').open)return false;
+ const response=archivistMuseumResponse(progress,mysteryMemory);
+ mysteryMemory=response.memory;try{localStorage.setItem(mysteryMemoryKey,JSON.stringify(mysteryMemory))}catch{}
+ talkLauncher=launcher;suggestedPlace=null;$('talkRoute').hidden=true;$('talkMessage').textContent=response.role+' : '+response.text;
+ if(launcher==='accessibleArchivist')setDrawer(false);
+ clear();$('talkDialog').showModal();$('talkClose').focus();return true;
+}
 function talkToCitizen(){
  if(driving||gameplayPaused())return;
  if(inside){
   if(!gl||!program||inside.b.id!=='museum'||inside.stair||screenActive||!museumArchivist(inside.room,player,elapsed,reducedFX)?.close)return;
-  const response=archivistMuseumResponse(progress,mysteryMemory);
-  mysteryMemory=response.memory;try{localStorage.setItem(mysteryMemoryKey,JSON.stringify(mysteryMemory))}catch{}
-  suggestedPlace=null;$('talkRoute').hidden=true;$('talkMessage').textContent=response.role+' : '+response.text;
-  clear();$('talkDialog').showModal();$('talkClose').focus();return;
+  openMuseumArchivist();return;
  }
  const citizen=nearestCrowdCitizen(player,streetCitizens(elapsed));if(!citizen)return;
  const response=residentResponse(citizen,progress,mysteryMemory,daylightTime(elapsed).hour);
  const dialogue=response||(citizen.museumGuest?{role:'Visiteur du musée',text:'Pour les expositions, passe sous la marquise et retrouve le guide dans le hall.',destination:'museum'}:citizenDialogue(districtAt(citizen.x,citizen.z).id));
  if(citizen.mystery&&response){mysteryMemory=response.memory;try{localStorage.setItem(mysteryMemoryKey,JSON.stringify(mysteryMemory))}catch{}}
- suggestedPlace=buildings.find(b=>b.id===dialogue.destination)||null;
+ talkLauncher='talk';suggestedPlace=buildings.find(b=>b.id===dialogue.destination)||null;
  $('talkMessage').textContent=dialogue.role+' · '+citizen.activity+' : '+dialogue.text;
  $('talkRoute').hidden=!suggestedPlace;
  clear();$('talkDialog').showModal();(suggestedPlace?$('talkRoute'):$('talkClose')).focus();
 }
 $('talk').onclick=talkToCitizen;
 $('talkClose').onclick=()=>$('talkDialog').close();
-$('talkDialog').addEventListener('close',()=>{suggestedPlace=null;clear();last=0;updateHud();if(!$('talk').disabled)$('talk').focus({preventScroll:true})});
+$('talkDialog').addEventListener('close',()=>{const fromAccessible=talkLauncher==='accessibleArchivist',launcher=$(talkLauncher);talkLauncher='talk';suggestedPlace=null;clear();last=0;updateHud();if(fromAccessible)setDrawer(true);if(launcher&&!launcher.disabled&&!launcher.hidden)launcher.focus({preventScroll:true})});
 $('talkRoute').onclick=()=>{if(!suggestedPlace||inside||driving)return;target=suggestedPlace;refreshRoute(true);$('talkDialog').close();updateHud()};
 function openDiscoveredService(b){
  if(!progress.visited.includes(b.id)||screenActive||inspection||moduleHost.active)return false;
@@ -1202,6 +1209,7 @@ function directory(){
  $('notebookExtras').hidden=$('notebookStudio').hidden&&$('notebookArcade').hidden;
  $('accessibleQuiz').hidden=!inside?.room.quest;
  $('accessibleObservation').hidden=!!(gl&&program)||inside?.b.id!=='museum';
+ $('accessibleArchivist').hidden=!!(gl&&program)||inside?.b.id!=='museum';
  $('accessibleObservation').textContent='Mission du musée : Sous la vague'+(waveCompleted?' · terminée':'');
  list.replaceChildren();
  for(const b of matches){
@@ -1232,6 +1240,7 @@ $('accessibleVisit').onclick=()=>{
  $('notebook-'+b.id)?.focus();
 };
 $('accessibleObservation').onclick=()=>{if(!$('accessibleObservation').hidden&&!$('city-directory').hidden)openWaveObservation(true)};
+$('accessibleArchivist').onclick=()=>{if(!$('accessibleArchivist').hidden&&!$('city-directory').hidden&&!moduleHost.active&&!inspection&&!opened&&!parentPaused)openMuseumArchivist('accessibleArchivist')};
 $('accessibleQuiz').onclick=()=>{
  if(!inside?.room.quest||$('city-directory').hidden)return;
  setDrawer(false);open(inside.b,true);

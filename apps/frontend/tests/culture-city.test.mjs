@@ -122,6 +122,9 @@ test('city activities use fixed local paths and require discovery or a valid par
  assert.equal(localActivityTarget('arcade',['makers-house']),null);
  assert.equal(localActivityTarget('arcade',['venues']).immersive,'/game/arcade.html');
  assert.equal(localActivityTarget('architecture',['makers-house']).immersive,'/game/studio.html');
+ assert.equal(localActivityTarget('offerPlanner',[]),null);
+ assert.equal(localActivityTarget('offerPlanner',['makers-house']).immersive,'/atelier/');
+ assert.equal(localActivityTarget('offerPlanner',['makers-house'],'parcel-free-1'),null);
  assert.equal(localActivityTarget('architecture',[],'parcel-free-1').immersive,'/game/studio.html?parcel=parcel-free-1');
  for(const id of ['constructor','__proto__','https://example.test'])assert.equal(localActivityTarget(id,['venues']),null);
  for(const parcel of ['','../studio.html','parcel-free-1&embed=other','parcel-free-0'])assert.equal(localActivityTarget('architecture',['makers-house'],parcel),null);
