@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
+import {useSearchParams} from 'react-router-dom'
 import {useWallet} from '../../context/WalletContext'
 import {useI18n} from '../../i18n/I18nContext'
 import {useSendTransaction} from '../../hooks/useSendTransaction'
@@ -14,7 +15,15 @@ export default function MarketplaceLiveShelf({onList,onQuotes}:{onList:()=>void;
  const {address,connected,method,canAttemptSign,isLiaAddress}=useWallet(),{send}=useSendTransaction()
  const [rows,setRows]=useState<VerifiedMarketplaceQuote[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[limited,setLimited]=useState(false)
  const [quoteNow,setQuoteNow]=useState(Date.now)
- const freshRows=rows.filter(row=>row.checkedAt<=quoteNow&&quoteNow-row.checkedAt<=DISPLAY_QUOTE_AGE_MS)
+ const [params,setParams]=useSearchParams()
+ const selection=params.get('cityListing')
+ const allFreshRows=rows.filter(row=>row.checkedAt<=quoteNow&&quoteNow-row.checkedAt<=DISPLAY_QUOTE_AGE_MS)
+ const freshRows=selection===null?allFreshRows:allFreshRows.filter(row=>selection===row.listingId+'.'+row.identifier)
+ function clearSelection(){
+   const next=new URLSearchParams(params)
+   next.delete('cityListing')
+   setParams(next,{replace:true,preventScrollReset:true})
+ }
  useEffect(()=>{const timer=window.setInterval(()=>setQuoteNow(Date.now()),5000);return()=>window.clearInterval(timer)},[])
  const [nextFrom,setNextFrom]=useState<number|null>(null)
  const [pending,setPending]=useState<number|null>(null),[status,setStatus]=useState(''),[receipt,setReceipt]=useState<{quote:VerifiedMarketplaceQuote;address:string;hash:string}|null>(null)
@@ -77,7 +86,13 @@ export default function MarketplaceLiveShelf({onList,onQuotes}:{onList:()=>void;
  return <section className="xa-market-live-shelf" aria-label={fr?'Annonces vérifiées sur la blockchain':'On-chain verified listings'} id="xa-market-live-shelf" data-testid="market-live-shelf">
    <div className="xa-market-live-heading"><div><p>MultiversX · Mainnet</p><h2>{fr?'Annonces vérifiées':'Verified listings'}</h2></div><button type="button" className="xa-button secondary" disabled={loading||pending!==null} onClick={()=>void refresh()}>{fr?'Actualiser':'Refresh'}</button></div>
    <p role="note">{fr?'Ce rayon vérifie les annonces du contrat. Le catalogue général ci-dessous utilise un inventaire distinct ; le prix et la disponibilité sont revérifiés avant toute signature.':'This shelf checks contract listings. The general catalogue below uses a separate inventory; price and availability are checked again before signing.'}</p>
-   {loading?<p role="status">{fr?'Vérification des dépôts et annonces…':'Checking escrow and listings…'}</p>:error?<p role="status">{fr?'Marché momentanément non vérifiable. Aucun achat autorisé.':'Market unavailable. No purchase authorized.'}</p>:freshRows.length===0?<p role="status">{rows.length>0?(fr?'Vérification expirée. Actualisez les annonces.':'Listing verification expired. Refresh listings.'):(fr?'Aucune annonce vérifiée disponible pour le moment.':'No verified listing is currently available.')}</p>:
+   {selection!==null&&<div>
+     <p role="status">{!loading&&!error&&!freshRows.length
+       ?(fr?'Cette annonce de Culture City n’est plus vérifiable dans ce rayon.':'This Culture City listing could not be verified here.')
+       :(fr?'Sélection de Culture City · vérifie le prix actuel en EGLD.':'Culture City selection · check the current EGLD price.')}</p>
+     <button type="button" className="xa-button secondary" disabled={pending!==null} onClick={clearSelection}>{fr?'Toutes les annonces':'All listings'}</button>
+   </div>}
+   {loading?<p role="status">{fr?'Vérification des dépôts et annonces…':'Checking escrow and listings…'}</p>:error?<p role="status">{fr?'Marché momentanément non vérifiable. Aucun achat autorisé.':'Market unavailable. No purchase authorized.'}</p>:selection!==null&&!freshRows.length?null:freshRows.length===0?<p role="status">{rows.length>0?(fr?'Vérification expirée. Actualisez les annonces.':'Listing verification expired. Refresh listings.'):(fr?'Aucune annonce vérifiée disponible pour le moment.':'No verified listing is currently available.')}</p>:
    <div className="xa-market-live-items">{freshRows.map(row=><article key={row.listingId}>{row.image&&<img src={row.image} alt={row.title||row.identifier} loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}<h3>{row.title||row.identifier}</h3><a target="_blank" rel="noopener noreferrer" href={'https://explorer.multiversx.com/nfts/'+row.identifier}>{row.identifier} ↗</a><strong>{row.priceEgld} EGLD</strong><small>#{row.listingId} · {fr?'Frais réseau en sus':'Network fees extra'}</small>
    {!connected?<button type="button" className="xa-button primary" onClick={requestOpenConnect}>{fr?'Connecter pour acheter':'Connect to buy'}</button>:<button type="button" className="xa-button primary" disabled={pending!==null||!canAttemptSign||isLiaAddress||!walletHex||row.sellerHex===walletHex} onClick={()=>void buy(row)}>{pending===row.listingId?(fr?'Vérification…':'Checking…'):row.sellerHex===walletHex?(fr?'Ton annonce':'Your listing'):(fr?'Acheter ':'Buy ')+row.priceEgld+' EGLD'}</button>}</article>)}</div>}
    {limited&&<small>{fr?'Inventaire partiel : certaines annonces peuvent nécessiter une nouvelle lecture.':'Partial inventory: some listings may require another read.'}</small>}
