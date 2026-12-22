@@ -390,3 +390,7 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 #miniMapLabel{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 6px;font-size:10px;color:#e5d9f4;text-align:center}
 @media(max-width:600px){#miniMapPanel{top:5px;right:5px;width:clamp(86px,26vw,118px)}#miniMapLabel{font-size:8px;padding:2px 4px}}
 #jumpAction:disabled{opacity:.55}
+
+/* The inspection temporarily owns the controls; keep the inert movement dock
+   out of layout so the exhibit and the playable 3D view both remain visible. */
+#city-play:has(>.inspection-panel:not([hidden]))>.controls.play-dock{display:none}
