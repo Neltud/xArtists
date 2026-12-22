@@ -92,16 +92,33 @@ export function verifyPagesArtifact({ directory, expectedSha, releaseVersion, re
     }
   }
   const gameFiles=['art/blason-tuduri.svg','index.html','arcade.html','studio.html','city.mjs','city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs','room.mjs','ai-architect.mjs','city-camera.mjs','city-character.mjs','city-inspection.mjs','city-interior-design.mjs','city-museum-architecture.mjs','city-museum-world.mjs','city-silver-moon.mjs','city-museum-doors.mjs','city-assets.mjs','city-polish.css','city-market.mjs','city-market-screen.mjs','city-rooms.mjs','city-treasure.mjs','city-art-wall.mjs','city-luxury.mjs','city-signature.mjs','city-signature-rig.mjs','city-signature-stairs.mjs','verified-marketplace.mjs'];
+  const checkedGameFiles=new Set(gameFiles)
   if(requireGame){
     for(const name of gameFiles)file('game/'+name);
     const game=readFileSync(file('game/index.html'),'utf8');
     assert(game.includes('src="./city.mjs"'),'Standalone game entrypoint is missing');
     assert(game.includes('id="serviceFrame"'),'Immersive terminal is missing');
+    for(const route of ['/workspace/wallet','/explore/daily','/explore/tours']){
+      assert(release.routes.includes(route), 'Missing game destination: '+route)
+    }
+    file('data/art_tour_locations.json')
+    for(const match of game.matchAll(/<script\b[^>]*\bsrc=["']\.\/([\w./-]+\.mjs)["']/g)){
+      checkedGameFiles.add(match[1])
+    }
+    // Set iteration visits newly discovered modules once, even with circular imports.
+    for(const name of checkedGameFiles){
+      if(!name.endsWith('.mjs'))continue
+      const source=readFileSync(file('game/'+name),'utf8')
+      const folder=name.slice(0,name.lastIndexOf('/')+1)
+      for(const match of source.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]\.\/([\w./-]+\.mjs)['"]/g)){
+        checkedGameFiles.add(folder+match[1])
+      }
+    }
     const engine=readFileSync(file('game/city.mjs'),'utf8');
     for(const dependency of ['city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs'])assert(engine.includes('./'+dependency),'Missing game engine import: '+dependency);
   }
   return {
-    ...(requireGame?{game_assets_checked:gameFiles.length}:{}),
+    ...(requireGame?{game_assets_checked:checkedGameFiles.size}:{}),
     source_sha: info.source_sha, release_version: info.release_version,
     routes_checked: release.routes.length, assets_checked: assets.size, lazy_modules_checked: lazyModules,
   }
