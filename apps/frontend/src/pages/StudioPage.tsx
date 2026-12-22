@@ -211,6 +211,9 @@ export default function StudioPage() {
             {c('studioOpenArtwork')}
           </button>
         )}
+        <a className="btn-secondary w-full" href="/atelier/" target="_blank" rel="noopener noreferrer">
+          {xaRender('Atelier des offres · Budget et plan sur 30 jours (FR) ↗')}
+        </a>
       </header>
       <section id="xa-studio-mint" className="card xa-studio-workflow xa-studio-mint">
         <div hidden={Boolean(receipt)}>

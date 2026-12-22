@@ -1,20 +1,20 @@
 // Original procedural luxury design. Material descriptors are render-only.
-import {gardenSites,gardenShops} from './city-map.mjs';
 import {addRetailShop} from './city-retail.mjs';
-export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8,sky:9});
+import {gardenSites,gardenShops} from './city-map.mjs';
+export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8,sky:9,asphalt:14,paving:15,limestone:16,carPaint:17,plaster:18,skin:19,worsted:20});
 const profiles={
- explore:{stone:[.72,.69,.63],trim:[.70,.57,.36],glass:[.19,.28,.37],floor:[.71,.69,.65],wall:[.43,.40,.36],style:'palazzo'},
- create:{stone:[.42,.45,.48],trim:[.62,.65,.68],glass:[.17,.29,.34],floor:[.47,.45,.42],wall:[.29,.31,.34],style:'atelier'},
- intelligence:{stone:[.23,.27,.35],trim:[.48,.61,.72],glass:[.11,.22,.35],floor:[.29,.33,.41],wall:[.22,.25,.32],style:'observatory'},
- finance:{stone:[.59,.55,.49],trim:[.72,.57,.32],glass:[.14,.23,.29],floor:[.52,.51,.49],wall:[.31,.30,.29],style:'grand-hall'},
- workspace:{stone:[.62,.63,.57],trim:[.49,.53,.45],glass:[.20,.31,.29],floor:[.59,.51,.41],wall:[.39,.38,.34],style:'civic'},
+ explore:{stone:[.78,.65,.53],trim:[.70,.57,.36],glass:[.19,.28,.37],floor:[.71,.69,.65],wall:[.43,.40,.36],style:'palazzo'},
+ create:{stone:[.49,.38,.34],trim:[.62,.65,.68],glass:[.17,.29,.34],floor:[.47,.45,.42],wall:[.29,.31,.34],style:'atelier'},
+ intelligence:{stone:[.32,.48,.56],trim:[.48,.61,.72],glass:[.11,.22,.35],floor:[.29,.33,.41],wall:[.22,.25,.32],style:'observatory'},
+ finance:{stone:[.64,.52,.36],trim:[.72,.57,.32],glass:[.14,.23,.29],floor:[.52,.51,.49],wall:[.31,.30,.29],style:'grand-hall'},
+ workspace:{stone:[.51,.64,.59],trim:[.49,.53,.45],glass:[.20,.31,.29],floor:[.59,.51,.41],wall:[.39,.38,.34],style:'civic'},
  community:{stone:[.66,.61,.52],trim:[.55,.47,.29],glass:[.22,.34,.29],floor:[.59,.47,.34],wall:[.43,.39,.33],style:'garden'}
 };
 export function luxuryProfile(group){return profiles[group]||profiles.workspace}
 export function materialColor(rgb,kind='stone'){
  const c=rgb.slice(0,3).map(v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:0)));
  const id=MATERIAL[kind]||0;
- const props={1:[.77,0],2:[.27,.05],3:[.30,.82],4:[.12,.12],5:[.62,0],6:[.55,0],7:[.89,0],8:[.19,.08],9:[1,0]}[id]||[.78,0];
+ const props={1:[.77,0],2:[.27,.05],3:[.30,.82],4:[.12,.12],5:[.62,0],6:[.55,0],7:[.89,0],8:[.19,.08],9:[1,0],14:[.53,0],15:[.72,0],16:[.76,0],17:[.38,.11],18:[.88,0],19:[.66,0],20:[.92,0]}[id]||[.78,0];
  return Object.assign(c,{material:[id,...props]});
 }
 export function scaleMaterial(rgb,k){const c=rgb.map(v=>Math.max(0,Math.min(1,v*k)));return rgb.material?Object.assign(c,{material:rgb.material}):c}
@@ -167,6 +167,22 @@ export function createLuxuryAmbience(Context){
    const nearest=landmarks.filter(p=>p.fountain).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];
    if(nearest){position(ctx.listener,player.x,1.6,player.z);position(panner,nearest.x,1.1,nearest.z);set(waterGain.gain,Math.hypot(nearest.x-player.x,nearest.z-player.z)<45?.32:0,t)}
    else set(waterGain.gain,0,t);
+  },
+  // Short original synthesized thud; only the already enabled audio context
+  // is used. No media file, new context, autoplay, or repeating source.
+  impact(loss){
+   if(!nodes||nodes.ctx.state!=='running'||!Number.isFinite(loss)||loss<=0)return;
+   try{
+    const {ctx,master}=nodes,t=ctx.currentTime,strength=Math.min(1,loss/32);
+    const osc=ctx.createOscillator(),gain=ctx.createGain(),duration=.09+.10*strength;
+    osc.type='triangle';osc.frequency.setValueAtTime(115-35*strength,t);
+    osc.frequency.exponentialRampToValueAtTime(36,t+duration);
+    gain.gain.setValueAtTime(.025+.14*strength,t);
+    gain.gain.exponentialRampToValueAtTime(.001,t+duration);
+    osc.connect(gain);gain.connect(master);
+    osc.onended=()=>{osc.disconnect();gain.disconnect()};
+    osc.start(t);osc.stop(t+duration);
+   }catch{/* Audio unavailable: the simulation is unaffected. */}
   },
   silence(){if(nodes)set(nodes.master.gain,0,nodes.ctx.currentTime)},
   stop

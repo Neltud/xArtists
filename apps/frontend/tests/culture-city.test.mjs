@@ -1,5 +1,7 @@
 import {shoppingSites,addShoppingBuilding} from '../public/game/city-shopping.mjs';
 import {signPixels} from '../public/game/city-retail.mjs';
+import {readMysteryMemory} from '../public/game/city-ambient-life.mjs';
+import {addBotanicalCanopies,addEcoSkyline} from '../public/game/city-biosphere.mjs';
 import {addMarketEntry} from '../public/game/city-market-entry.mjs';
 import {silverMoon,addSilverMoon,addLunarTower,lunarTowerOffsets} from '../public/game/city-silver-moon.mjs';
 import test from 'node:test';
@@ -40,7 +42,7 @@ test('production navigation exposes the standalone game without SPA interception
 });
 
 import * as life from '../public/game/city-life.mjs';
-import {modules,communityModules,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk} from '../public/game/city-map.mjs';
+import {modules,communityModules,buildings,districts,bounds,roads,exhibitionSites,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk} from '../public/game/city-map.mjs';
 import * as motion from '../public/game/city-motion.mjs';
 test('every canonical module has exactly one unique city building and a clear entrance',()=>{
  const source=read('../src/experience/modules.ts');
@@ -64,7 +66,7 @@ test('3D city entrypoint, scene geometry and original arcade are available',()=>
  assert.match(city,/src="\.\/city\.mjs"/);assert.match(city,/id="notebookPlayArcade"/);assert.match(city,/id="notebookArchitecture"/);
  const stripped=engine.replace(/^import .*?;\s*/gm,'');
  new Function(stripped);
- const ctx={shoppingSites,addShoppingBuilding,signPixels,addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={shoppingSites,addShoppingBuilding,signPixels,readMysteryMemory,addBotanicalCanopies,addEcoSkyline,addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,exhibitionSites,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),stripped.split("window.addEventListener")[0]+"\nreturn {scenery,interiorGeometry};")(...Object.values(ctx));
  const geometry=scene.scenery();
  for(const building of buildings){for(const zone of roomZonesFor(building)){const g=scene.interiorGeometry(roomFor(building,zone),building);assert(g.p.length>0&&g.p.length===g.c.length&&g.p.length%9===0);assert(g.p.every(Number.isFinite)&&g.c.every(v=>Number.isFinite(v)&&v>=0&&v<=1));}}
@@ -122,6 +124,9 @@ test('city activities use fixed local paths and require discovery or a valid par
  assert.equal(localActivityTarget('arcade',['makers-house']),null);
  assert.equal(localActivityTarget('arcade',['venues']).immersive,'/game/arcade.html');
  assert.equal(localActivityTarget('architecture',['makers-house']).immersive,'/game/studio.html');
+ assert.equal(localActivityTarget('offerPlanner',[]),null);
+ assert.equal(localActivityTarget('offerPlanner',['makers-house']).immersive,'/atelier/');
+ assert.equal(localActivityTarget('offerPlanner',['makers-house'],'parcel-free-1'),null);
  assert.equal(localActivityTarget('architecture',[],'parcel-free-1').immersive,'/game/studio.html?parcel=parcel-free-1');
  for(const id of ['constructor','__proto__','https://example.test'])assert.equal(localActivityTarget(id,['venues']),null);
  for(const parcel of ['','../studio.html','parcel-free-1&embed=other','parcel-free-0'])assert.equal(localActivityTarget('architecture',['makers-house'],parcel),null);
@@ -214,7 +219,7 @@ test('native module routes and secondary pages share city locations, with classi
 import {screenCorners,projectScreen,screenTransform,canUseScreen} from '../public/game/spatial-screen.mjs';
 test('every room has a valid world screen, reachable activation and perspective projection',()=>{
  const engine=read('../public/game/city.mjs').replace(/^import .*?;\s*/gm,'');
- const ctx={addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={shoppingSites,addShoppingBuilding,signPixels,readMysteryMemory,addBotanicalCanopies,addEcoSkyline,addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,exhibitionSites,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),engine.split("window.addEventListener")[0]+"\nreturn {camera,perspective};")(...Object.values(ctx));
  for(const b of buildings){
   const r=life.interiorFor(b),corners=screenCorners(r);
@@ -347,4 +352,22 @@ test('the three heraldic towers have one aligned repeatable silhouette',()=>{
  const crenels=geometry(109).filter(v=>v[1]===20.69);
  assert.equal(crenels.length,8);
  assert.equal(crenels.filter(v=>v[2]<124).length,3);
+});
+
+test('cardinal exhibitions extend the playable city without moving old destinations',()=>{
+ assert.deepEqual(exhibitionSites.map(({dir})=>dir),['N','S','E','O']);
+ assert(bounds.minZ < -90 && bounds.minX < -154 && bounds.maxX > 154);
+ for(const site of exhibitionSites){
+  assert(blocked(site.x,site.z),'protect the plinth');
+  assert(!blocked(site.door.x,site.door.z),'leave the viewing point walkable');
+  const route=motion.findRoute({x:0,z:0},site.door);
+  assert(route.length>1,site.name+' must be routable');
+  assert.deepEqual(route.at(-1),site.door);
+ }
+ const ring=roads.find(road=>road.id==='exhibition-ring');
+ assert.deepEqual(ring.path[0],roads[0].path[0]);
+ assert.deepEqual(ring.path.at(-1),roads[0].path.at(-1));
+ assert(ring.path.every(([x,z])=>!blocked(x,z,2.2)));
+ assert.deepEqual(materialColor([.25,.27,.30],'asphalt').material,[14,.53,0]);
+ assert.deepEqual(materialColor([.41,.41,.38],'paving').material,[15,.72,0]);
 });

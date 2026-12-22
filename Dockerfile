@@ -20,7 +20,7 @@ COPY deploy/neon/xorus-hub/shared/paper-ledger.mjs ./deploy/neon/xorus-hub/share
 COPY deploy/neon/xorus-hub/risk-policy.mjs ./deploy/neon/xorus-hub/risk-policy.mjs
 WORKDIR /app/apps/frontend
 # Render still serves the SPA below /xArtists/. Pages uses the origin root.
-RUN npm install --legacy-peer-deps && VITE_ACCESS_API_BASE="$VITE_ACCESS_API_BASE" npm run build -- --base=/xArtists/
+RUN npm install --legacy-peer-deps && VITE_ACCESS_API_BASE="$VITE_ACCESS_API_BASE" ./node_modules/.bin/vite build --base=/xArtists/ && node scripts/export-city-assets.mjs
 
 # Production API dependencies in a separate stage. No tokens, PATs or
 # production database credentials enter the image at build time.

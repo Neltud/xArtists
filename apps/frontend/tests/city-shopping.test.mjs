@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {shoppingSites,nearbyShopping,shoppingEntry,shoppingRoom,addShoppingBuilding} from '../public/game/city-shopping.mjs'
-import {buildings,blocked,parcels,gardenSites,bounds,nearest} from '../public/game/city-map.mjs'
+import {buildings,exhibitionSites,roads,blocked,parcels,gardenSites,bounds,nearest} from '../public/game/city-map.mjs'
 import {roomFor,nearMuseumExit} from '../public/game/city-rooms.mjs'
 import {insideBlocked,nearTerminal,stationPoints} from '../public/game/city-life.mjs'
 import {materialColor} from '../public/game/city-luxury.mjs'
@@ -38,5 +38,19 @@ test('shop geometry finite and within bounded mesh budget',()=>{
   let count=0;const point=(x,y,z)=>assert([x,y,z].every(Number.isFinite))
   const m={box(x,y,z,w,h,d,c){point(x,y,z);assert(w>0&&h>0&&d>0);assert(c.material);count+=12},prism(x,y,z,r,h,c,n){point(x,y,z);assert(r>0&&h>0);count+=n*3},quad(...a){a.slice(0,4).forEach(p=>point(...p));count+=2}}
   addShoppingBuilding(m,s,materialColor,signPixels);assert(count>300&&count<1500,s.id)
+ }
+})
+test('shops leave exhibitions, their entrances and access roads clear',()=>{
+ for(const site of shoppingSites){
+  const clear=(x,z,r)=>Math.abs(site.x-x)>site.w/2+r||Math.abs(site.z-z)>site.depth/2+r
+  for(const e of exhibitionSites){
+   assert(clear(e.x,e.z,3),site.id)
+   assert(clear(e.door.x,e.door.z,2),site.id)
+  }
+  for(const road of roads)for(let i=1;i<road.path.length;i++){
+   const [x,z]=road.path[i-1],[u,v]=road.path[i]
+   const steps=Math.max(1,Math.ceil(Math.hypot(u-x,v-z)*4))
+   for(let j=0;j<=steps;j++)assert(clear(x+(u-x)*j/steps,z+(v-z)*j/steps,road.width/2+.25),site.id+' '+road.id)
+  }
  }
 })

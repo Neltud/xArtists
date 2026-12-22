@@ -24,6 +24,14 @@ export function geometryBuilder(materials){
   const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2],top=p=>[p[0],p[1]+h,p[2]],A=top(a),B=top(b),C=top(c),E=top(e);
   for(const v of [[b,a,A,B],[c,b,B,C],[e,c,C,E],[a,e,E,A],[E,C,B,A],[a,b,c,e]])face(id,v);
  }
+ function chamfer(id,x,y,z,w,h,d,bevel=Math.min(w,d)*.13,taper=1){
+  const a=w/2,b=d/2,r=Math.min(bevel,a*.8,b*.8);
+  const corners=[[-a+r,-b],[a-r,-b],[a,-b+r],[a,b-r],[a-r,b],[-a+r,b],[-a,b-r],[-a,-b+r]];
+  const path=(scale,Y)=>corners.map(([u,v])=>[x+u*scale,Y,z+v*scale]);
+  const low=path(1,y),high=path(taper,y+h);
+  for(let i=0;i<8;i++){const j=(i+1)%8;face(id,[low[j],low[i],high[i],high[j]])}
+  face(id,[...high].reverse());face(id,low);
+ }
  function frustum(id,x,y,z,r,h,topR=r,n=16,rz=r,topZ=topR){
   for(let i=0;i<n;i++){
    const a=TAU*i/n,b=TAU*(i+1)/n,P=(t,R,Z,Y)=>[x+R*Math.cos(t),Y,z+Z*Math.sin(t)];
@@ -39,7 +47,7 @@ export function geometryBuilder(materials){
    face(id,q);face(id,[...v].reverse());face(id,[q[0],v[0],v[1],q[1]]);face(id,[q[3],q[2],v[2],v[3]]);
   }
  }
- return {parts,materials,face,box,frustum,arch};
+ return {parts,materials,face,box,frustum,arch,chamfer};
 }
 export function roofStyle(shape){
  if(['arena','globe','observatory','fountain','parliament'].includes(shape))return 'dome';
@@ -51,29 +59,58 @@ export function roofStyle(shape){
  if(['market','portal','museum'].includes(shape))return 'canopy';
  return 'penthouse';
 }
+function museumPavilion(g,w,d,h){
+ const {box,chamfer}=g,front=d*.49,inner=d*.36,top=h*.81;
+ // A recessed, double-height glazed foyer and stone wings below a single continuous canopy.
+ box(0,0,.03,0,w,.27,d);
+ for(const side of [-1,1]){
+  chamfer(0,side*w*.318,.30,-d*.04,w*.34,top-.30,d*.84,w*.057);
+  box(3,side*w*.312,.42,front-.45,w*.095,4.76,.18);
+  for(let i=0;i<5;i++){
+   const Y=5.1+i*.94;
+   box(2,side*w*.323,Y,front-.21,w*.294,.044,.18);
+  }
+  box(0,side*w*.294,4.79,front-.26,w*.331,.43,.45);
+  box(2,side*w*.204,.42,front-.26,.115,3.98,.17);
+  box(5,side*w*.198,4.50,front-.14,.13,.115,.11);
+ }
+ // The interaction span remains empty from ground to head height.
+ for(const side of [-1,1])box(3,side*w*.195,3.20,inner,w*.175,top-3.63,.24);
+ box(3,0,3.20,inner,w*.205,top-3.63,.24);
+ for(let i=-3;i<=3;i++)box(2,i*w*.070,3.16,inner+.14,.053,top-3.51,.10);
+ box(2,0,5.75,inner+.17,w*.55,.11,.21);
+ box(5,0,3.08,front-.19,w*.41,.05,.058);
+ chamfer(0,0,top-.41,-d*.012,w*.982,.65,d*.965,w*.043);
+ box(2,0,top+.24,-d*.012,w*.86,.11,d*.86);
+ chamfer(3,0,top+.35,-d*.12,w*.48,h-top-.75,d*.47,w*.05);
+ box(2,0,h-.40,-d*.12,w*.51,.20,d*.49);
+ return g;
+}
 export function signatureBuilding(b){
  if(!b||typeof b.id!=='string'||![b.w,b.depth,b.height].every(v=>Number.isFinite(v)&&v>=6&&v<=35))throw Error('Invalid building');
  const p=luxuryProfile(b.group),colors=[p.stone,p.floor,p.trim,p.glass,[.38,.26,.17],[.95,.80,.52]],materials=palette.map(([name,kind,roughness,metallic],i)=>({name,kind,color:colors[i],roughness,metallic}));
- const g=geometryBuilder(materials),{box,frustum,arch}=g,w=b.w,d=b.depth,h=b.height,front=d/2-.17,seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),round=['arena','globe','observatory','fountain','parliament'].includes(b.shape),tower=['spire','tower','network','exchange','command'].includes(b.shape),top=h*(tower?.78:.72),family=b.group;
+ if(b.id==='museum') materials[0]={name:'Honed limestone',kind:'limestone',color:[.78,.72,.62],roughness:.76,metallic:0};
+ const g=geometryBuilder(materials),{box,frustum,arch,chamfer}=g,w=b.w,d=b.depth,h=b.height,front=d/2-.17,seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),round=['arena','globe','observatory','fountain','parliament'].includes(b.shape),tower=['spire','tower','network','exchange','command'].includes(b.shape),top=h*(tower?.78:.72),family=b.group;
+ if(b.id==='museum')return museumPavilion(g,w,d,h);
  // Preserve original walkable footprint and canonical interaction door.
  box(0,0,.12,0,w,.22,d);
  if(round){frustum(0,0,.34,0,w*.45,top-.34,w*.45,20,d*.45,d*.45)}
- else if(b.shape==='twin'){for(const side of [-1,1])box(0,side*w*.24,.34,0,w*.43,top*(side===1?1:.86)-.34,d*.90);box(2,0,top*.57,0,w*.60,.45,d*.58)}
+ else if(b.shape==='twin'){for(const side of [-1,1])chamfer(0,side*w*.24,.34,0,w*.43,top*(side===1?1:.86)-.34,d*.90);box(2,0,top*.57,0,w*.60,.45,d*.58)}
  else {
   // Articulated footprints: deep setbacks, side wings, stepped towers and
   // offset volumes. The conservative collision envelope and front door stay stable.
   const side=seed%2?1:-1;
   box(0,0,.34,0,w*.92,Math.min(top-.34,3.05),d*.92);
   if(tower){
-   box(3,-side*w*.11,3.39,-d*.04,w*.58,top-3.39,d*.80);
+   chamfer(3,-side*w*.11,3.39,-d*.04,w*.58,top-3.39,d*.80,w*.072);
    box(0,side*w*.27,3.39,-d*.16,w*.33,(top-3.39)*.55,d*.60);
    box(2,-side*w*.38,3.39,0,w*.055,top-3.39,d*.76);
   }else if(['villa','atelier','factory','press','billboard'].includes(b.shape)){
-   box(0,-side*w*.18,3.39,0,w*.55,top-3.39,d*.90);
+   chamfer(0,-side*w*.18,3.39,0,w*.55,top-3.39,d*.90,w*.075);
    box(0,side*w*.25,3.39,-d*.22,w*.38,(top-3.39)*.70,d*.47);
    box(3,side*w*.23,3.39,d*.19,w*.35,(top-3.39)*.40,d*.32);
   }else{
-   box(0,0,3.39,-d*.09,w*.72,top-3.39,d*.74);
+   chamfer(0,0,3.39,-d*.09,w*.72,top-3.39,d*.74,w*.055);
    for(const s of [-1,1])box(0,s*w*.35,3.39,-d*.18,w*.22,(top-3.39)*.66,d*.56);
    box(1,0,3.39,d*.33,w*.56,(top-3.39)*.44,d*.24);
   }
@@ -122,14 +159,44 @@ export function signatureBuilding(b){
   frustum(family==='intelligence'?2:1,x,.61,front-.04,.135,Math.min(top-1.0,5.3),.105,10,.135,.105);
   box(2,x,Math.min(top-.39,5.91),front,.39,.14,.26);
  }
- for(let y=4.8;y<top-.8;y+=2.15){
-  const bays=4+(seed%2);
-  for(let j=0;j<bays;j++){
-   const x=(j-(bays-1)/2)*w*.76/(bays-1);
-   box(3,x,y,front-.055,w*.085,.95,.07);box(2,x,y-.08,front-.025,w*.11,.07,.15);
+ // The decorative glazing is located on the real front plane of each mass.
+ if(round){
+  for(let y=4.15;y+.72<top;y+=2.22)for(let j=0;j<20;j+=2){
+   const a=(j+.16)*TAU/20,b=(j+.84)*TAU/20;
+   const q=(t,Y)=>[w*.453*Math.cos(t),Y,d*.453*Math.sin(t)];
+   g.face(3,[q(b,y),q(a,y),q(a,y+.68),q(b,y+.68)]);
   }
-  for(const side of [-1,1])for(const z of [-d*.25,0,d*.25]){
-   box(3,side*w*.469,y,z,.055,.92,d*.11);box(2,side*w*.469,y-.08,z,.11,.07,d*.15);
+ }else{
+  const side=seed%2?1:-1;
+  const villa=['villa','atelier','factory','press','billboard'].includes(b.shape);
+  const wings=b.shape==='twin'?[[-w*.24,w*.33,d*.451,top*.86],[w*.24,w*.33,d*.451,top]]:
+   tower?[[-side*w*.11,w*.43,d*.361,top]]:
+   villa?[[-side*w*.18,w*.39,d*.451,top]]:[[0,w*.61,d*.281,top]];
+  for(const [x,span,z,ceiling] of wings){
+   for(let y=4.03;y+1.12<ceiling;y+=2.12){
+    const cladding= !tower&&!villa&&b.shape!=='twin'&&y<3.39+(top-3.39)*.44 ? d*.451 : z;
+    const activeSpan=cladding>z?span*.84:span,bays=span>5?5:3,step=activeSpan/bays;
+    box(1,x,y-.12,cladding,activeSpan+.13,.12,.17);
+    for(let i=0;i<bays;i++){
+     const px=x+(i-(bays-1)/2)*step;
+     box(2,px,y,cladding,step*.91,1.10,.07);
+     box(3,px,y+.08,cladding+.04,step*.77,.92,.026);
+     box(2,px,y+.08,cladding+.06,.048,.92,.025);
+    }
+    if(tower)box(2,x,y+1.10,cladding+.012,activeSpan+.19,.075,.09);
+    // The street sees adjacent elevations too: two recessed bays on each exposed flank.
+    const twin=b.shape==='twin',coreW=w*(twin?.215:tower?.29:villa?.275:.36);
+    for(const flank of [-1,1]){
+     if(twin&&Math.sign(x)!==flank)continue;
+     const secondary=!twin&&!tower&&!villa&&y+1<3.39+(top-3.39)*.66;
+     const edge=secondary?flank*w*.46:x+flank*coreW;
+     const z0=secondary?-d*.18:z-d*(twin||villa?.43:tower?.39:.35);
+     for(const offset of [-.11,.12]){
+      box(2,edge+flank*.012,y,z0+d*offset,.046,.99,d*.14);
+      box(3,edge+flank*.038,y+.07,z0+d*offset,.018,.82,d*.11);
+     }
+    }
+   }
   }
  }
  for(const side of [-1,1]){

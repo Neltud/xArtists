@@ -1,7 +1,7 @@
 // Four original walk-in cultural stores. Canonical services are not duplicated.
 const rows=[
  ['book-hall','editions','Librairie Horizon','BOOKS',-115,68,14,12,5.2,[.68,.46,.26]],
- ['design-hall','gallery-builder','Design Lab 2056','DESIGN',-60,72,16,14,5.6,[.28,.72,.82]],
+ ['design-hall','gallery-builder','Design Lab 2056','DESIGN',-96,72,16,14,5.6,[.28,.72,.82]],
  ['travel-hall','tours','Horizon Voyages','TRAVEL',60,68,14,12,5.0,[.28,.66,.72]],
  ['stage-hall','venues','Forum des spectacles','STAGE',128,67,16,14,5.8,[.64,.42,.80]]
 ];
