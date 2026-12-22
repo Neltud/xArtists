@@ -1,3 +1,4 @@
+import {shoppingBlocked} from './city-shopping.mjs';
 import {slideMove} from './city-collision.mjs';
 // Culture City — extensible map (districts, parcels, roads, community buildings)
 // One building per module in src/experience/modules.ts. Coverage checked in CI.
@@ -220,6 +221,7 @@ export function blocked(x, z, r = 0.65) {
   if (![x, z, r].every(Number.isFinite) || r < 0) return true;
   if (x < bounds.minX + r || x > bounds.maxX - r || z < bounds.minZ + r || z > bounds.maxZ - r) return true;
   if (gardenBlocked(x,z,r)) return true;
+  if (shoppingBlocked(x,z,r)) return true;
  if (exhibitionSites.some(site=>Math.hypot(x-site.x,z-site.z)<1.50+r)) return true;
   for (const b of candidateBuildings(x, z, r)) {
     if (Math.abs(x - b.x) < b.w / 2 + r && Math.abs(z - b.z) < b.depth / 2 + r) return true;

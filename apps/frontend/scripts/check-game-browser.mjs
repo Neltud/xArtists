@@ -1,3 +1,4 @@
+import {shoppingSites} from '../public/game/city-shopping.mjs'
 // Real browser smoke against the exact built artifact; no wallet, no external API, no transactions.
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
@@ -786,6 +787,25 @@ try{
  await gardenPage.locator('#closePortal').click()
  assert.deepEqual(gardenErrors,[]);await gardenContext.close()
  console.log('PASS accessible garden kiosk links to the existing service without a transaction')
+ const shopContext=await browser.newContext({viewport:{width:1440,height:1000}})
+ try{
+  await shopContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+  for(const [i,shop] of shoppingSites.entries()){
+   const page=await shopContext.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message))
+   const spawn=i===0?{x:shop.x,z:shop.z+shop.depth/2+1.5}:shop.door
+   await page.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),spawn)
+   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+   await wait(page,'#renderStatus','Ville 3D locale');await wait(page,'#near',shop.name)
+   if(i===0){await page.keyboard.down('w');try{await wait(page,'#mode','Intérieur')}finally{await page.keyboard.up('w')}}
+   else await page.locator('#enter').click()
+   await wait(page,'#district',shop.name);await wait(page,'#mode','Intérieur')
+   assert(await page.locator('#leaveBuilding').isVisible())
+   assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
+   await page.locator('#leaveBuilding').click()
+   await wait(page,'#near',shop.name);assert.deepEqual(errors,[]);await page.close()
+  }
+ }finally{await shopContext.close()}
+ console.log('PASS four walk-in shops, walking threshold, return to street and WebGL')
  const retailContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  try{
   await retailContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
