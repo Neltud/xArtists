@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {gunzipSync} from 'node:zlib';
+import {decodeGenesisPack,genesisCharacter,genesisIds,genesisLod,genesisPose,genesisRoster} from '../public/game/city-genesis-npc.mjs';
+import {museumAudience} from '../public/game/city-crowd.mjs';
+import {blocked,buildings} from '../public/game/city-map.mjs';
+for(const id of genesisIds)test('Genesis actual mesh pack '+id,async()=>{
+ const character=genesisCharacter(id);const enc=(await import('../public/game/art/genesis-npc/xa-'+String(character.index).padStart(4,'0')+'.mjs')).default;
+ const data=gunzipSync(Buffer.from(enc,'base64'));const raw=data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength);
+ const pack=decodeGenesisPack(raw,character.index);
+ assert(pack.lods.near.count>pack.lods.far.count);
+ assert(pack.lods.near.count<=105000&&pack.lods.far.count<=36000);
+ assert.equal(pack.texture[0],137);
+ assert.equal(String.fromCharCode(...pack.original.slice(0,4)),'RIFF');
+ assert.match(pack.sourceHash,/^[a-f0-9]{64}$/);
+ const p1=genesisPose(pack.clips.Walk_Loop,0),p2=genesisPose(pack.clips.Walk_Loop,.25);
+ assert.equal(p1.length,320);assert.notDeepEqual(p1,p2);
+ const corrupted=raw.slice(0,100);assert.throws(()=>decodeGenesisPack(corrupted,character.index));
+ assert.throws(()=>decodeGenesisPack(raw,999));
+});
+test('Genesis pilot keeps stable identity, 3D LOD and real walkable patrols',()=>{
+ assert.equal(genesisIds.length,3);assert.equal(genesisCharacter('citizen-0'),null);assert.equal(genesisLod(8,true),'near');assert.equal(genesisLod(8,false),'far');assert.equal(genesisLod(15,true),'far');
+ const door=buildings.find(b=>b.id==='museum').door;
+ for(let t=0;t<120;t+=.25){const residents=museumAudience(door,t,blocked);assert.equal(residents.length,6);for(const p of residents){assert(!blocked(p.x,p.z,.44));assert(Math.abs(p.x-door.x)>2.7);assert(p.speed>=0&&p.speed<=.48)}}
+ assert(museumAudience(door,0,blocked).some(p=>genesisIds.includes(p.id)&&p.moving));
+});
+
+test('all 291 source portraits participate without duplicate daily assigned identities',()=>{
+ const ids=['mystery-archivist',...Array.from({length:14},(_,i)=>'social-'+i),...['a','b','c','d','e','f'].map(k=>'museum-guest-'+k),...Array.from({length:15},(_,i)=>'citizen-'+i)],seen=new Set();
+ for(let day=0;day<20;day++){const portraits=ids.map(id=>genesisRoster(id,day));assert(portraits.every(Boolean));assert.equal(new Set(portraits.map(p=>p.index)).size,ids.length);assert.equal(portraits.filter(p=>p.sculpted).length,3);portraits.forEach(p=>seen.add(p.index))}
+ assert.equal(seen.size,291);assert.equal(genesisRoster('strong-guide',0),null);
+});

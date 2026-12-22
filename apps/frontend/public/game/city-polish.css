@@ -380,3 +380,5 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 .world-coverage button{flex:none;padding:.13rem .38rem;font:inherit;min-height:1.55rem}
 .wardrobe-nocturne{background:linear-gradient(90deg,#1c2639 42%,#9dcbe9 44% 48%,#151d2b 50% 57%,#9dcbe9 59% 63%,#1c2639 65%)}
 .wardrobe-solar{background:radial-gradient(circle at 50% 58%,#d4a842 0 17%,transparent 19%),linear-gradient(135deg,#d9cda6 25%,#e7d8b5 26% 74%,#b99043 75%)}
+
+.genesis-portrait-card{margin:12px 0;display:grid;grid-template-columns: minmax(0,115px) minmax(0,1fr);gap:12px;align-items:center;padding:9px;border:1px solid #6b547e;border-radius:12px;background:#1a1526}.genesis-portrait-card[hidden]{display:none}.genesis-portrait-card canvas{width:100%;height:auto;max-height:150px;object-fit:contain;border-radius:6px;background:#e8e1de}.genesis-portrait-card canvas[hidden]{display:none}.genesis-portrait-card:has(canvas[hidden]){grid-template-columns:1fr}.genesis-portrait-card figcaption strong{font-size:.87rem}.genesis-portrait-card figcaption p{margin:5px 0;font-size:.74rem;line-height:1.35}
