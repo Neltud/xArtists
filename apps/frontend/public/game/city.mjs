@@ -568,12 +568,12 @@ if(!driving){
 
  for(const b of buildings)if(wallArt[b.id]&&(overview||Math.hypot(b.x-player.x,b.z-player.z)<65))paintMesh(m,b,wallArt[b.id]);
  const vehicleDetail=qualityMode!=='performance'&&renderScale>=.78&&!overview;
- vehicleMesh(m,car,mul([.34,.27,.54],.54+roadCondition.car*.0046),{detail:vehicleDetail});
+ vehicleMesh(m,car,mul([.34,.27,.54],.54+roadCondition.car*.0046),{detail:vehicleDetail,braking:driving&&car.braking,signal:driving?car.signal:0,blink:Math.floor(elapsed*2.5)%2===0});
  if(roadHit){const age=elapsed-roadHit.at;
-  if(age<.4){const radius=.32+age*.9;m.prism(roadHit.x,.045,roadHit.z,radius,.022,[.89,.50,.23],12,radius)}
-  if(!reducedFX)for(const p of impactParticles(age,qualityMode==='performance'?4:9))m.prism(roadHit.x+p.x,p.y,roadHit.z+p.z,p.size,.08,[.96,.68,.34],4,.025);
+  if(age<.4){const radius=.32+age*.9*(roadHit.severity??1);m.prism(roadHit.x,.045,roadHit.z,radius,.022,[.89,.50,.23],12,radius)}
+  if(!reducedFX)for(const p of impactParticles(age,qualityMode==='performance'?4:9,roadHit.severity??1))m.prism(roadHit.x+p.x,p.y,roadHit.z+p.z,p.size,.08,[.96,.68,.34],4,.025);
  }
- for(const t of streetTraffic.current){const distance=Math.hypot(t.x-player.x,t.z-player.z);if(overview||distance<65)vehicleMesh(m,t,t.color,{detail:vehicleDetail&&distance<22,utility:t.id%3===1,braking:streetTraffic.braking(t.id)});}
+ for(const t of streetTraffic.current){const distance=Math.hypot(t.x-player.x,t.z-player.z);if(overview||distance<65)vehicleMesh(m,t,t.color,{detail:vehicleDetail&&distance<22,utility:t.id%3===1,braking:streetTraffic.braking(t.id),signal:streetTraffic.signal(t.id),blink:Math.floor(elapsed*2.5)%2===0});}
  if(target)m.prism(target.door.x,.25,target.door.z,.55,2.8,[.86,1,.48],5,.05); addFountainEffects(m,luxuryLandmarks,player,elapsed,reducedFX,qualityMode==='performance'||renderScale<.75); 
 return m}
 function resizeScene(){const {width,height}=renderSize(canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio,renderScale);if(canvas.width!==width||canvas.height!==height){canvas.width=overlay.width=width;canvas.height=overlay.height=height}}
@@ -582,7 +582,7 @@ function bindRoomLight(frame){
  const lights=inside&&!inside.stair&&!inspection?packArchitecturalLights(inside.room,player,frame?p=>toMuseum(frame,p):undefined,roomLightBuffer):emptyArchitecturalLights;
  gl.uniform4fv(locations.uniforms['architecturalLights[0]'],lights);
 }
-function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeScene();const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=daylightTime(elapsed),d=inside?1:lighting.day,sky=inside?(inside.room.architecture?[.30,.255,.235]:[.08,.06,.12]):[.06+.39*d,.075+.44*d,.14+.43*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);const sun=solarLighting(lighting.hour,!!inside);gl.uniform3fv(locations.uniforms.sunDir,sun.direction);gl.uniform3fv(locations.uniforms.sunTint,sun.tint);const detail=qualityMode!=='performance'&&renderScale>=.75&&!overview;gl.uniform1f(locations.uniforms.detailLevel,detail?1:0);museumStone?.bind(locations.uniforms.limestoneMap,locations.uniforms.limestoneReady);gl.uniform4fv(locations.uniforms['shadowCasters[0]'],detail&&!inspection&&!inside?.stair&&!inside?.museum?shadowCasters(buildings,inside?.room,player):new Float32Array(32));cameraZoom=approachVelocity(cameraZoom,zoom,12,cameraDt);let center,eye,fov=inside?.room.architecture==='museum-corridor'?Math.PI/2.75:Math.PI/3;
+function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeScene();const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=daylightTime(elapsed),d=inside?1:lighting.day,sky=inside?(inside.room.architecture?[.30,.255,.235]:[.08,.06,.12]):[.06+.39*d,.075+.44*d,.14+.43*d];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);const sun=solarLighting(lighting.hour,!!inside);gl.uniform3fv(locations.uniforms.sunDir,sun.direction);gl.uniform3fv(locations.uniforms.sunTint,sun.tint);const detail=qualityMode!=='performance'&&renderScale>=.75&&!overview;gl.uniform1f(locations.uniforms.detailLevel,detail?1:0);museumStone?.bind(locations.uniforms.limestoneMap,locations.uniforms.limestoneReady);gl.uniform4fv(locations.uniforms['shadowCasters[0]'],detail&&!inspection&&!inside?.stair&&!inside?.museum?shadowCasters(buildings,inside?.room,player):new Float32Array(32));cameraZoom=approachVelocity(cameraZoom,zoom*(driving&&!inside&&!reducedFX&&car.braking?.95:1),12,cameraDt);let center,eye,fov=inside?.room.architecture==='museum-corridor'?Math.PI/2.75:Math.PI/3;
  const focus=inspection&&inspectionBounds?isolatedInspectionPose(inspectionBounds,inspectionZoom,w/h):null;
  if(focus){({center,eye,fov}=focus)}
  else if(screenActive&&inside){center=[0,2.42,inside.room.terminal.z-1.6];eye=[0,2.42,inside.room.terminal.z+4.4]}
@@ -833,7 +833,8 @@ function roadFeedback(kind,loss,at,time){
  const condition=damageCondition(roadCondition[kind],loss);
  roadCondition={...roadCondition,[kind]:condition};
  const label=kind==='car'?'Carrosserie':'Forme';
- roadHit={...at,at:time,label:condition===0?(kind==='car'?'Voiture immobilisée':'Personnage sonné'):'Choc · '+label+' −'+loss};
+ roadHit={...at,at:time,severity:Math.max(.15,Math.min(1,loss/32)),label:condition===0?(kind==='car'?'Voiture immobilisée':'Personnage sonné'):'Choc · '+label+' −'+loss};
+ if(loss>0&&!document.hidden)ambience?.impact(loss);
 }
 // One authoritative traffic step; collision and mesh consume the same positions.
 function trafficStep(time){
@@ -858,7 +859,7 @@ function driveStreet(throttle,steer,brake,time){
   const solid=carTrafficContact(car,next,before[i],before[i],STEP);
   const hit=solid&&solid.time<traffic.time?solid:traffic;
   const stopped=stopAt(car,next,hit);
-  Object.assign(car,next,moveVehicle(car,stopped.x-car.x,stopped.z-car.z,CAR_RADIUS),{speed:next.speed*traffic.speedFactor});
+  Object.assign(car,next,moveVehicle(car,stopped.x-car.x,stopped.z-car.z,CAR_RADIUS),{speed:next.speed*traffic.speedFactor,braking:true});
   const loss=impactLoss('car',traffic.relativeSpeed);
   if(loss&&trafficFeedbackReady(time,carHitAt)){
    carHitAt=time;
@@ -868,7 +869,7 @@ function driveStreet(throttle,steer,brake,time){
  }
  if(!first){Object.assign(car,next);return}
  const speed=Math.abs(next.speed);
- Object.assign(car,next,stopAt(car,next,first),{speed:0});
+ Object.assign(car,next,stopAt(car,next,first),{speed:0,braking:true});
  if(speed>=2.1&&time-carHitAt>.8){
   carHitAt=time;
   const away=move(citizen,first.normal.x*1.35,first.normal.z*1.35,.55);

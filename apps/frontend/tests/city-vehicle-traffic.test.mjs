@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {buildings,blocked,blockedVehicle,moveVehicle,vehicleDoorRadius} from '../public/game/city-map.mjs';
 import {CAR_RADIUS,drive,findRoute,readCheckpoint,segmentClear} from '../public/game/city-motion.mjs';
-import {NPC_RADIUS,carPersonContact,carTrafficContact,firstTrafficContact,trafficFeedbackReady,stopAt,impactLoss,damageCondition,impactSpeedFactor} from '../public/game/city-impacts.mjs';
+import {NPC_RADIUS,carPersonContact,carTrafficContact,firstTrafficContact,trafficFeedbackReady,stopAt,impactLoss,damageCondition,impactSpeedFactor,impactParticles} from '../public/game/city-impacts.mjs';
 import {trafficAt} from '../public/game/city-visuals.mjs';
 import {STEP} from '../public/game/city-performance.mjs';
 
@@ -121,4 +121,22 @@ test('frame routes vehicle collisions to the street only, never to an interior',
   'let last=0,carry=0,cameraDt=0,ambience=null,inside=null,recovery=null,elapsed=0,gl=null,driving=true,heading=0,walkX=0,walkZ=0,lastSave=0,yaw=0,wideView=false;\n'+body+'\nreturn room=>{inside=room;frame(16)}')(...Object.values(helpers));
  engine({room:{}});assert.equal(drives,0);assert.equal(streets,0);assert.equal(phases,1);
  engine(null);assert.equal(drives,1);assert.equal(streets,0);
+});
+
+test('car signals and brake lights are driven by simulation, not rendering',()=>{
+ const start=car(5,0,Math.PI/2,10);
+ const turn=drive(start,1,.7,false,STEP);
+ assert.equal(turn.signal,1);
+ assert.equal(turn.braking,false);
+ const brake=drive(start,0,0,true,STEP);
+ assert.equal(brake.braking,true);
+ assert.equal(brake.signal,0);
+ assert.equal(drive(start,1,-1,false,STEP).signal,-1);
+});
+test('impact effect budget is bounded and proportional without modifying damage',()=>{
+ const light=impactParticles(.2,9,.2),strong=impactParticles(.2,9,1);
+ assert(light.length<strong.length);
+ assert(Math.hypot(light[0].x,light[0].z)<Math.hypot(strong[0].x,strong[0].z));
+ assert(impactParticles(.2,10000,1).length<=12);
+ assert.deepEqual(impactParticles(1,9,1),[]);
 });

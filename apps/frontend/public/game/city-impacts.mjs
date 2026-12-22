@@ -104,10 +104,12 @@ export function impactLoss(kind,speed){
 export function damageCondition(condition,amount){
  return Math.max(0,Math.min(100,condition-Math.max(0,amount)));
 }
-export function impactParticles(age,limit=9){
- if(age<0||age>.58)return [];
- return Array.from({length:limit},(_,i)=>{
-  const a=i*2.399963,reach=age*(1.9+(i%3)*.65),y=.2+age*(1.6+i%4*.4)-2.5*age*age;
+export function impactParticles(age,limit=9,severity=1){
+ if(!Number.isFinite(age)||age<0||age>.58)return [];
+ const strength=Math.max(.15,Math.min(1,Number.isFinite(severity)?severity:0));
+ const count=Math.max(0,Math.min(12,Math.ceil(Math.min(12,Number.isFinite(limit)?Math.max(0,limit):0)*strength)));
+ return Array.from({length:count},(_,i)=>{
+  const a=i*2.399963,reach=age*(1.9+(i%3)*.65)*strength,y=.2+age*(1.6+i%4*.4)*strength-2.5*age*age;
   return {x:Math.cos(a)*reach,z:Math.sin(a)*reach,y:Math.max(.06,y),size:.035+(1-age/.58)*.07};
  });
 }

@@ -1,4 +1,4 @@
-import {boulevardLoop,pointAlongPath} from './city-map.mjs';
+import {boulevardLoop,pointAlongPath,blockedVehicle} from './city-map.mjs';
 // Deterministic procedural visual layer: flat normals, surface grain and district lighting.
 export function faceNormals(positions,normals=new Float32Array(positions.length)){
  for(let i=0;i<positions.length;i+=9){
@@ -214,6 +214,12 @@ export function roomFinish(group){return interiors[group]||interiors.workspace}
 
 // Decorative city traffic follows a closed boulevard loop. Not a real driving simulation.
 const trafficLoop=boulevardLoop(2.4);
+const loopLength=trafficLoop.reduce((sum,[x,z],i)=>{
+ const [nx,nz]=trafficLoop[(i+1)%trafficLoop.length];
+ return sum+Math.hypot(nx-x,nz-z);
+},0);
+const wrapPhase=d=>((d%loopLength)+loopLength)%loopLength;
+export const TRAFFIC_HEADWAY=6.5;
 const trafficColors=[[.66,.47,.86],[.27,.55,.72],[.75,.72,.68],[.35,.67,.55],[.74,.34,.39],[.38,.42,.55]];
 const normalSlots=Array.from({length:12},(_,i)=>i);
 const calmSlots=[0,3,6,9];
@@ -241,48 +247,85 @@ export function trafficAt(seconds,delays=[],count=12,speedScale=5.2){
 
 // Authoritative fixed-step street positions shared by rendering and contact tests.
 // Track accumulated path distance so a mode/speed change never jumps existing agents.
-export function createStreetTraffic(){
- let distance=0,delta=0,time=0,mode='normal',before=[],current=[];
- const delays=Array(20).fill(0),until=Array(20).fill(0),held=Array(20).fill(false);
- const brakeUntil=Array(20).fill(0),speedFactor=Array(20).fill(1),stepDelays=Array(20).fill(0);
+export function createStreetTraffic({vehicleBlocked=blockedVehicle}={}){
+ let distance=0,delta=0,time=0,mode='normal',before=[],current=[],order=[];
+ const delays=Array(20).fill(0),until=Array(20).fill(0),travel=Array(20).fill(0);
+ const brakeUntil=Array(20).fill(0),speedFactor=Array(20).fill(1);
  let active=new Set();
+ const phase=id=>wrapPhase(distance-delays[id]+offsets[id]);
+ const sample=(id,along)=>({...pointAlongPath(trafficLoop,along,true),id,color:trafficColors[id%trafficColors.length]});
  function advance(nextTime,dt,choice){
   time=nextTime;mode=Object.hasOwn(TRAFFIC_MODES,choice)?choice:'normal';
   delta=dt*TRAFFIC_MODES[mode].speed;
   for(let id=0;id<delays.length;id++){
-   held[id]=time<until[id];
    const stop=time<brakeUntil[id];
    speedFactor[id]=stop?Math.max(0,speedFactor[id]-dt*10/TRAFFIC_MODES[mode].speed):Math.min(1,speedFactor[id]+dt*.65);
-   stepDelays[id]=delta*(held[id]?1:1-speedFactor[id]);
-   delays[id]+=stepDelays[id];
+   travel[id]=time<until[id]?0:delta*speedFactor[id];
+   delays[id]+=delta-travel[id];
   }
   distance+=delta;
+ }
+ function restrict(id,limit){
+  if(limit>=travel[id])return false;
+  delays[id]+=travel[id]-limit;travel[id]=limit;return true;
+ }
+ function resolveQueue(){
+  // Monotonic relaxation propagates a hold backward, including the loop seam.
+  // Never push a vehicle backward or advance it farther than its own step.
+  for(let pass=0;pass<order.length;pass++){
+   let changed=false;
+   for(let i=order.length-1;i>=0;i--){
+    const a=order[i],b=order[(i+1)%order.length];
+    const gap=i===order.length-1?b.phase+loopLength-a.phase:b.phase-a.phase;
+    changed=restrict(a.id,Math.max(0,gap-TRAFFIC_HEADWAY+travel[b.id]))||changed;
+   }
+   if(!changed)break;
+  }
+  // An immediate late hold also updates the authoritative array consumed by contacts.
+  for(let i=0;i<before.length;i++){
+   const npc=before[i],id=npc.id;
+   current[i]=travel[id]===0?npc:sample(id,distance-delays[id]+offsets[id]);
+  }
  }
  return {
   get current(){return current},
   step(nextTime,dt,choice,occupants=[]){
    const profile=TRAFFIC_MODES[Object.hasOwn(TRAFFIC_MODES,choice)?choice:'normal'];
-   const candidates=trafficAt(distance,delays,profile.count,1);
-   // A newly enabled NPC waits until its spawn phase is clear of the player/car.
-   before=candidates.filter(npc=>active.has(npc.id)||occupants.every(p=>Math.hypot(npc.x-p.x,npc.z-p.z)>4.5));
-   active=new Set(before.map(npc=>npc.id));
+   const candidates=trafficAt(distance,delays,profile.count,1).filter(npc=>!vehicleBlocked(npc.x,npc.z,2.2));
+   const selected=candidates.filter(npc=>active.has(npc.id)),waiting=[];
+   for(const npc of candidates)if(!active.has(npc.id)){
+    if(!occupants.every(p=>Math.hypot(npc.x-p.x,npc.z-p.z)>4.5))continue;
+    if(selected.every(other=>{
+     const gap=wrapPhase(phase(npc.id)-phase(other.id));
+     return Math.min(gap,loopLength-gap)>=TRAFFIC_HEADWAY;
+    }))selected.push(npc);else waiting.push(npc.id);
+   }
+   active=new Set(selected.map(npc=>npc.id));
+   before=candidates.filter(npc=>active.has(npc.id));
+   order=before.map(npc=>({id:npc.id,phase:phase(npc.id)})).sort((a,b)=>a.phase-b.phase||a.id-b.id);
    advance(nextTime,dt,choice);
-   current=trafficAt(distance,delays,profile.count,1).filter(npc=>active.has(npc.id));
+   for(const id of waiting)restrict(id,0);
+   // Guard the actual path arc at <=0.2m, using the same vehicle world collider.
+   for(const {id,phase:from} of order){
+    const wanted=travel[id],steps=Math.ceil(wanted/.20);
+    for(let i=1;i<=steps;i++){
+     const along=wanted*i/steps,p=pointAlongPath(trafficLoop,from+along,true);
+     if(vehicleBlocked(p.x,p.z,2.2)){restrict(id,wanted*(i-1)/steps);break}
+    }
+   }
+   current=[];
+   resolveQueue();
    return {before,now:current};
   },
   idle(nextTime,dt,choice){
    advance(nextTime,dt,choice);
-   before=[];current=[];active.clear();
+   before=[];current=[];order=[];active.clear();
   },
   hold(index,seconds=0){
    const npc=before[index];
    if(!npc)return;
    const id=npc.id;
-   if(!held[id]){
-    delays[id]+=delta-stepDelays[id];held[id]=true;
-    current[index]=npc;
-   }
-   // Dense traffic is more cautious after a contact; no extra force or damage.
+   if(restrict(id,0))resolveQueue();
    const duration=mode==='dense'?Math.max(.35,seconds*TRAFFIC_MODES[mode].yieldFactor):seconds;
    until[id]=Math.max(until[id],time+duration);
   },
@@ -291,9 +334,18 @@ export function createStreetTraffic(){
    if(!npc||!Number.isFinite(seconds)||seconds<=0)return;
    brakeUntil[npc.id]=Math.max(brakeUntil[npc.id],time+Math.min(2,seconds));
   },
-  braking(id){return time<brakeUntil[id];},
+  braking(id){return time<brakeUntil[id]||active.has(id)&&travel[id]<delta-1e-8;},
+  // Anticipate a turn ahead on the authored path rather than changing sim state.
+  signal(id){
+   if(!active.has(id))return 0;
+   const along=distance-delays[id]+offsets[id];
+   const a=pointAlongPath(trafficLoop,along,true),b=pointAlongPath(trafficLoop,along+3.5,true);
+   const angle=Math.atan2(Math.sin(b.heading-a.heading),Math.cos(b.heading-a.heading));
+   return Math.abs(angle)>.23?Math.sign(angle):0;
+  },
   reset(){
-   delays.fill(0);until.fill(0);held.fill(false);brakeUntil.fill(0);speedFactor.fill(1);stepDelays.fill(0);active.clear();before=[];current=[];
+   delays.fill(0);until.fill(0);travel.fill(0);brakeUntil.fill(0);speedFactor.fill(1);
+   active.clear();before=[];current=[];order=[];
   }
  };
 }
