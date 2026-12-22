@@ -73,7 +73,13 @@ let artWallRows=[],artWallImages=new Map(),artWallState='idle',lastArtRead=0,art
 function updateArtDialog(){
  const fresh=artWallRows.filter(row=>activeArtRow(row));artDialogSignature=fresh.map(row=>row.listingId).join(',');const items=$('artWallItems');items.replaceChildren();
  $('artWallStatus').textContent=artWallState==='loading'?'Vérification…':artWallState==='error'?'Catalogue momentanément indisponible.':fresh.length?fresh.length+' annonces vérifiées · prix à revérifier'+(artWallState==='partial'?' · inventaire partiel':''):artWallRows.length?'Vérification expirée. Actualise.':artWallState==='partial'?'Inventaire partiel · aucune annonce vérifiée dans ce rayon.':'Aucune annonce vérifiée dans ce rayon.';
- for(const row of fresh){const item=document.createElement('a');item.href='https://explorer.multiversx.com/nfts/'+encodeURIComponent(row.identifier);item.target='_blank';item.rel='noopener noreferrer';item.textContent=row.title+' · '+row.priceEgld+' EGLD ↗';items.append(item)}
+ for(const row of fresh){const item=document.createElement('a');item.href='https://explorer.multiversx.com/nfts/'+encodeURIComponent(row.identifier);item.target='_blank';item.rel='noopener noreferrer';item.textContent=row.title+' · '+row.priceEgld+' EGLD ↗';const offer=document.createElement('a');
+  offer.href='/marketplace/?view=page&cityListing='+encodeURIComponent(row.listingId+'.'+row.identifier)+'#xa-market-live-shelf';
+  offer.target='_blank';offer.rel='noopener noreferrer';
+  offer.textContent='Vérifier et acheter · '+row.identifier+' ↗';
+  offer.onclick=event=>{if(!activeArtRow(row)){event.preventDefault();updateArtDialog()}};
+  items.append(item,offer)
+ }
 }
 async function refreshArtWall(){
  if(artWallState==='loading'||Date.now()-lastArtRead<30000)return;
