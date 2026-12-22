@@ -267,19 +267,18 @@ try{
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#world').click({position:{x:12,y:12}})
  const studio=buildings.find(b=>b.id==='studio')
- const readPosition=()=>page.locator('#map').evaluate((map,room)=>{
-  const ctx=map.getContext('2d'),{width:w,height:h}=map,rgba=ctx.getImageData(0,0,w,h).data
-  let x=0,z=0,count=0
-  for(let i=0;i<rgba.length;i+=4)if(rgba[i]===255&&rgba[i+1]===255&&rgba[i+2]===255&&rgba[i+3]===255){const at=i/4;x+=at%w;z+=Math.floor(at/w);count++}
-  if(!count)return null
-  const k=Math.min((w-16)/room.width,(h-12)/room.depth)
-  return {x:(x/count+.5-w/2)/k,z:(z/count+.5-h/2)/k}
- },roomFor(studio,new URL(page.url()).searchParams.get('room')))
+ const readPosition=()=>page.locator('#map').evaluate(map=>{
+  const {localX,localZ,localZone}=map.dataset;
+  if(!localZone||localX===undefined||localZ===undefined)return null;
+  const x=Number(localX),z=Number(localZ);return Number.isFinite(x)&&Number.isFinite(z)?{x,z}:null;
+ })
  const moveAxis=async(axis,goal,read=readPosition)=>{
-  const deadline=Date.now()+25000;let position
+  const deadline=Date.now()+90000;let position,best=Infinity,progressAt=Date.now()
   while(Date.now()<deadline){
-   position=await read();if(!position){await page.waitForTimeout(100);continue}
-   const error=goal-position[axis];if(Math.abs(error)<.33)return
+   position=await read();if(!position){assert(Date.now()-progressAt<18000,'Room navigation telemetry unavailable');await page.waitForTimeout(100);continue}
+   const error=goal-position[axis],distance=Math.abs(error);if(distance<.27)return
+   if(distance<best-.05){best=distance;progressAt=Date.now()}
+   assert(Date.now()-progressAt<18000,'Room movement stalled toward '+axis+'='+goal+' from '+JSON.stringify(position))
    const key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown')
    await page.keyboard.down(key)
    try{await page.waitForTimeout(Math.min(250,Math.max(45,Math.abs(error)*95)))}finally{await page.keyboard.up(key)}

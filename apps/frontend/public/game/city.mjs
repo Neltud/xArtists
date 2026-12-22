@@ -745,6 +745,8 @@ function sharedMuseumMap(world,p){
 function drawNotebookMap(){
  // Local navigation telemetry also exposes the shared coordinate frame to
  // accessibility and browser checks; no movement or test-only controls.
+ // A consistent read-only local position also supports the shaped room map.
+ if(inside&&!inside.stair){Object.assign(map.dataset,{localX:String(player.x),localZ:String(player.z),localZone:inside.room.zone})}else for(const key of ['localX','localZ','localZone'])delete map.dataset[key];
  if(inside?.museum){const p=inside.stair?{x:player.x,z:player.z,y:connectorHeight(inside.stair.plan,player.x)}:toMuseum(inside.museum.rooms[inside.room.zone],player);
   Object.assign(map.dataset,{worldX:String(p.x),worldZ:String(p.z),worldY:String(p.y),zone:inside.stair?'passage:'+inside.stair.plan.zone:inside.room.zone});sharedMuseumMap(inside.museum,p);return;
  }else for(const key of ['worldX','worldZ','worldY','zone'])delete map.dataset[key];
