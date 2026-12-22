@@ -4,7 +4,7 @@ import {createServer} from 'node:http'
 import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {buildings,gardenSites,blocked,districtAt} from '../public/game/city-map.mjs'
+import {buildings,gardenSites,gardenShops,blocked,districtAt} from '../public/game/city-map.mjs'
 import {museumWorld} from '../public/game/city-museum-world.mjs'
 import {checkGameTerminalQuotes} from './check-game-terminal-quotes.mjs'
 import {checkGameImpacts} from './check-game-impacts.mjs'
@@ -786,6 +786,28 @@ try{
  await gardenPage.locator('#closePortal').click()
  assert.deepEqual(gardenErrors,[]);await gardenContext.close()
  console.log('PASS accessible garden kiosk links to the existing service without a transaction')
+ const retailContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ try{
+  await retailContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+  for(const id of ['art-bookshop','community-stage']){
+   const shop=gardenShops.find(s=>s.shopId===id),retailPage=await retailContext.newPage(),retailErrors=[]
+   retailPage.on('pageerror',e=>retailErrors.push(e.message))
+   await retailPage.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),shop.approach)
+   await retailPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+   await wait(retailPage,'#renderStatus','Ville 3D locale')
+   await wait(retailPage,'#near',shop.name)
+   await retailPage.locator('#enter').tap()
+   await wait(retailPage,'#buildingName',shop.name)
+   assert.equal(await retailPage.locator('#moduleLink').getAttribute('href'),buildings.find(b=>b.id===shop.service).path+'/?view=page')
+   assert(await retailPage.locator('#serviceOpen').isVisible())
+   assert(await retailPage.locator('#visitInterior').isHidden())
+   await retailPage.locator('#closePortal').tap()
+   assert.equal(await retailPage.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
+   assert.deepEqual(retailErrors,[])
+   await retailPage.close()
+  }
+ }finally{await retailContext.close()}
+ console.log('PASS two new mobile storefronts, correct services, collision-compatible geometry and no transaction')
  assert.deepEqual(errors,[])
  console.log('PASS native parent service, classic fallback and mobile terminal')
  await checkGameTerminalQuotes(browser,origin)

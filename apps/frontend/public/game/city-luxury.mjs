@@ -1,5 +1,6 @@
 // Original procedural luxury design. Material descriptors are render-only.
-import {gardenSites} from './city-map.mjs';
+import {addRetailShop} from './city-retail.mjs';
+import {gardenSites,gardenShops} from './city-map.mjs';
 export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8,sky:9,asphalt:14,paving:15,limestone:16,carPaint:17,plaster:18,skin:19,worsted:20});
 const profiles={
  explore:{stone:[.78,.65,.53],trim:[.70,.57,.36],glass:[.19,.28,.37],floor:[.71,.69,.65],wall:[.43,.40,.36],style:'palazzo'},
@@ -95,13 +96,7 @@ export function addLuxuryLandscape(m,districts,bounds){
   // Raised by only 2 cm above the walkable road surface.
   m.box(x,-.14,z,w,.17,depth,stone);
   m.box(x,-.045,z+p.sign*8,3.1,.08,4.1,stone);
-  const k=p.kiosk;
-  m.box(k.x,.03,k.z,1.88,.97,.86,stone);
-  m.box(k.x,1.00,k.z,1.92,.08,.91,bronze);
-  for(const side of [-1,1])m.box(k.x+side*.85,1.08,k.z,.11,1.18,.11,bronze);
-  m.box(k.x,2.26,k.z,1.91,.17,.90,bronze);
-  m.box(k.x,2.10,k.z+p.sign*.38,1.25,.085,.12,light);
-  m.box(p.approach.x,.04,p.approach.z,1.42,.012,.67,light);
+  for(const shop of gardenShops)if(shop.id===p.id)addRetailShop(m,shop,M);
   for(const s of [-1,1]){
    m.box(x+s*5.2,.03,z,4.4,.015,9.3,green);
    m.box(x+s*5.2,.046,z,4.3,.012,.07,bronze);

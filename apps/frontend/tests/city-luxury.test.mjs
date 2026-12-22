@@ -31,7 +31,7 @@ test('six walkable gardens avoid plots, have real collisions and accessible serv
   assert(buildings.some(b=>b.id===p.service));assert(findRoute({x:0,z:0},p.approach).length>1);
  }
  assert.equal(gardenSites.length,6);for(const b of buildings)assert(!blocked(b.door.x,b.door.z));
- let staticCount=0;addLuxuryLandscape({box(){staticCount++},prism(){staticCount++}},districts,bounds);assert(staticCount>120&&staticCount<450);
+ let staticCount=0,signQuads=0;addLuxuryLandscape({box(){staticCount++},prism(){staticCount++},quad(){signQuads++}},districts,bounds);assert(staticCount>120&&staticCount<850);assert(signQuads>0&&signQuads<1500);
  const collect=(seconds,reduced,performance)=>{const a=[];addFountainEffects({prism(...args){a.push(args)}},points,points[0],seconds,reduced,performance);return a};
  assert.equal(collect(0,false,true).length,0);assert.equal(collect(0,false,false).length,9);assert.deepEqual(collect(0,true,false),collect(10,true,false));
 });
