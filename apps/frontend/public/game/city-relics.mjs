@@ -31,6 +31,24 @@ export function mountRelics(buildings,visits,route){
  const el=id=>document.getElementById(id)
  const panel=el('cityRelics'),list=el('relicList')
  if(!panel||!list)return
+ // Presentation only. Never use session storage to grant ownership or bonuses.
+ const badgeKey='xa.city.badge.v1'
+ function showBadge(){
+  let id
+  try{id=sessionStorage.getItem(badgeKey)}catch{}
+  const visible=typeof id==='string'&&/^[A-Za-z0-9]{3,20}-[a-f0-9]{6}-(?:[a-f0-9]{2}){1,8}$/.test(id)
+  el('cityBadge').hidden=!visible
+  el('cityBadgeName').textContent=visible?'✦ '+id:''
+ }
+ if(el('cityBadge')){
+  showBadge()
+  window.addEventListener('pageshow',showBadge)
+  el('removeCityBadge').onclick=()=>{
+   try{sessionStorage.removeItem(badgeKey)}catch{}
+   el('cityBadge').hidden=true
+   el('cityBadgeName').textContent=''
+  }
+ }
  const key='xartists.city.relics.v1'
  let gear=[null,null,null],state=startDuel()
  try{

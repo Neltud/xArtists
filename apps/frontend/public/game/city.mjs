@@ -1320,3 +1320,10 @@ refreshRelics=mountRelics(buildings,()=>progress.visited,b=>{
  storeGuidedJourney(null);target=b;refreshRoute(true);setDrawer(false);updateHud();
  showDiscovery((inside?'Sors puis suis la route vers ':'Suis la route vers ')+b.name);
 });
+
+if(!pageEmbed&&location.hash==='#cityRelics'&&$('cityRelics')){
+ setDrawer(true);
+ $('cityRelics').open=true;
+ $('cityRelics').scrollIntoView({block:'start'});
+ $('cityRelics').querySelector('summary').focus({preventScroll:true});
+}

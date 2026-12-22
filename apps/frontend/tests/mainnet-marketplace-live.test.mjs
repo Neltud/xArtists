@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {VERIFIED_MARKET_SALE as market,readVerifiedListing,readLiveMarketplaceListings,listingIdHex,listingIdsFromEvents} from '../src/lib/verifiedMarketplaceBuy.mjs'
-import {verifyLiveListingReceipt,verifySellerListingReceipt} from '../src/lib/marketplacePurchaseReceipt.mjs'
+import {recoverCityPurchase,verifyLiveListingReceipt,verifySellerListingReceipt} from '../src/lib/marketplacePurchaseReceipt.mjs'
 const token='ART-abcdef',identifier=token+'-01',price='250000000000000001'
 const uint=(n,size)=>{const b=Buffer.alloc(size);let v=BigInt(n);for(let i=size-1;i>=0;i--){b[i]=Number(v&255n);v>>=8n}return b}
 function fixture(active=true,sellerBytes=Buffer.alloc(32,1)){const t=Buffer.from(token),p=uint(price,8);return Buffer.concat([sellerBytes,uint(t.length,4),t,uint(1,8),uint(p.length,4),p,uint(200,2),Buffer.alloc(32),uint(active?1:0,1)]).toString('base64')}
@@ -72,4 +72,26 @@ test('seller receipt requires the exact successful deposit event and matching ac
  assert.equal((await verify({logs:{events:[]}})).status,'delivery_unverified')
  assert.equal((await verify({},{active:false})).status,'delivery_unverified')
  assert.equal((await verify({},{escrow:false})).status,'delivery_unverified')
+})
+
+test('recover an old City purchase only for a matching mainnet transfer and current holder',async()=>{
+ const hash='c'.repeat(64),address=seller
+ const op={type:'nft',action:'transfer',sender:market.marketplace,receiver:address,identifier,value:'1'}
+ const tx={txHash:hash,status:'success',sender:address,receiver:market.marketplace,chainID:'1',
+  value:price,data:btoa('buyNft@fa'),operations:[op]}
+ const check=(patch={},balance='1')=>recoverCityPurchase({hash,address,request:async url=>
+  response(url.includes('/transactions/')?{...tx,...patch}:{identifier,balance})})
+ assert.deepEqual(await check(),{status:'verified',identifier,listingId:250,hash})
+ assert.equal((await check({data:'buyNft@fa'})).status,'verified')
+ for(const patch of [{chainID:'D'},{value:'0'},{sender:'other'},{receiver:'other'},{txHash:'wrong'},
+  {data:'buyNft@00fa'},{data:'buyNft@fa@01'},{data:'listNft@fa'},{data:'!'}]){
+  assert.equal((await check(patch)).status,'mismatch')
+ }
+ for(const operations of [[],[op,op],[{...op,receiver:'other'}],[{...op,value:'2'}],[{...op,identifier:'../'}]]){
+  assert.equal((await check({operations})).status,'delivery_unverified')
+ }
+ assert.equal((await check({},'0')).status,'delivery_unverified')
+ assert.equal((await check({status:'pending'})).status,'pending')
+ assert.equal((await check({status:'fail'})).status,'failed')
+ assert.equal((await recoverCityPurchase({hash,address,request:async()=>{throw Error()}})).status,'unavailable')
 })

@@ -1,3 +1,4 @@
+import CityPurchase from './CityPurchase'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {useSearchParams} from 'react-router-dom'
 import {useWallet} from '../../context/WalletContext'
@@ -99,6 +100,10 @@ export default function MarketplaceLiveShelf({onList,onQuotes}:{onList:()=>void;
    {nextFrom!==null&&<button type="button" className="xa-button secondary" disabled={loading||pending!==null} onClick={()=>void refresh(nextFrom)}>{fr?'Voir les annonces précédentes':'Load earlier listings'}</button>}
    {status&&<p role="status">{status}</p>}
    {receipt&&receipt.address===address&&<div className="xa-market-live-receipt"><label htmlFor="xa-live-sale-hash">{fr?'Hash de la transaction':'Transaction hash'}</label><input id="xa-live-sale-hash" value={hash} maxLength={64} onChange={e=>{receiptSequence.current++;setChecking(false);setHash(e.target.value.trim())}}/><button type="button" className="xa-button secondary" disabled={!hash||checking} onClick={()=>void check()}>{fr?'Vérifier la réception NFT':'Verify NFT receipt'}</button></div>}
+   <div id="city-purchase">
+    {connected&&address&&walletHex&&!isLiaAddress?<CityPurchase key={address} address={address} fr={fr}/>:
+      !connected&&<button type="button" className="xa-button secondary" onClick={requestOpenConnect}>{fr?'Connecter pour retrouver un achat':'Connect to recover a purchase'}</button>}
+   </div>
    <button type="button" onClick={onList} className="xa-button primary">{fr?'Mettre un NFT en vente':'List an NFT'} →</button>
  </section>
 }
