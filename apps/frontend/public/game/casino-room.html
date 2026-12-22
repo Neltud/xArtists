@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salon des machines en 3D · ART HUNTER</title><meta name="theme-color" content="#141218">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="stylesheet" href="./casino-room.css"></head><body>
+<main><header><span class="brand">ART HUNTER</span><h1>Salon des machines</h1><a href="./" data-standalone-return>Retour</a></header>
+<section class="viewport" aria-label="Salle du casino en vue subjective">
+ <canvas id="roomCanvas" tabindex="0" aria-label="À la première personne. Avance avec les flèches et tourne en glissant sur l’image. E lance la machine que tu vises."></canvas>
+ <span class="reticle" aria-hidden="true"></span>
+ <div class="fallback" id="roomFallback" hidden><p>Le rendu 3D est indisponible sur cet appareil.</p><a href="./casino.html">Jouer sans la 3D</a></div>
+</section>
+<div class="dock" id="roomDock"><div class="movement" aria-label="Se déplacer">
+ <button type="button" data-move="left" aria-label="Aller à gauche">←</button><button type="button" data-move="forward" aria-label="Avancer">↑</button><button type="button" data-move="back" aria-label="Reculer">↓</button><button type="button" data-move="right" aria-label="Aller à droite">→</button>
+ </div><button id="roomSpin" type="button" disabled>Lancer</button><output id="roomCredits" aria-label="Crédits fictifs">30</output>
+</div>
+<p id="roomStatus" role="status">Approche une machine.</p>
+<footer><span id="roomHint">Gratuit · crédits fictifs</span><button type="button" id="roomSound" aria-pressed="false">Son coupé</button><button type="button" id="roomReset">Réinitialiser</button><a href="./casino.html">Sans la 3D</a></footer>
+</main><script src="./feature-return.js" defer></script><script type="module" src="./casino-room.mjs"></script>
+</body></html>

@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {vehicleMesh} from '../public/game/city-vehicles.mjs';
+import {CAR_RADIUS} from '../public/game/city-motion.mjs';
+
+function collector(){
+ return {p:[],mat:[],tri(a,b,c,col){this.p.push(...a,...b,...c);this.mat.push(col.material[0]);},
+  quad(a,b,c,d,col){this.tri(a,b,c,col);this.tri(a,c,d,col);},
+  box(x,y,z,w,h,d,col){
+   const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2];
+   const top=p=>[p[0],p[1]+h,p[2]],A=top(a),B=top(b),C=top(c),E=top(e);
+   for(const q of [[a,b,B,A],[b,c,C,B],[c,e,E,C],[e,a,A,E],[A,B,C,E],[e,c,b,a]])this.quad(...q,col);
+  },
+  prism(x,y,z,r,h,col,n,t=r){
+   for(let i=0;i<n;i++){
+    const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n, P=(angle,r,Y)=>[x+r*Math.cos(angle),Y,z+r*Math.sin(angle)];
+    this.quad(P(a,r,y),P(b,r,y),P(b,t,y+h),P(a,t,y+h),col);
+    this.tri([x,y+h,z],P(a,t,y+h),P(b,t,y+h),col);
+   }
+  }};
+}
+test('vehicles keep four wheels, headlamps, bounded materials and a lower-triangle distance tier',()=>{
+ const center={x:0,z:0,heading:0},color=[.23,.42,.49];
+ for(const utility of [false,true]){
+  const near=collector(),far=collector();
+  assert.equal(vehicleMesh(near,center,color,{detail:true,utility}),near.p.length/9);
+  vehicleMesh(far,center,color,{detail:false,utility});
+  assert(near.p.length/9<800 && far.p.length<near.p.length*.76, [near.p.length/9,far.p.length/9].join('/'));
+  for(const a of [near,far]){
+   assert(a.p.every(Number.isFinite));
+   assert(a.mat.includes(1)&&a.mat.includes(3)&&a.mat.includes(4)&&a.mat.includes(6));
+   for(let i=0;i<a.p.length;i+=3)assert(Math.hypot(a.p[i],a.p[i+2])<=CAR_RADIUS&&a.p[i+1]>=-1e-8);
+   for(const x of [-1,1])for(const z of [-1,1]){
+    assert(a.p.some((p,i)=>i%3===0&&p*x>.85&&a.p[i+1]<.04&&a.p[i+2]*z>.98),'a tire reaches the road in each quadrant');
+   }
+  }
+  const rotated=collector();vehicleMesh(rotated,{x:10,z:-7,heading:Math.PI/2},color,{detail:true,utility});
+  for(let i=0;i<rotated.p.length;i+=3)assert(Math.abs(rotated.p[i]-(10-near.p[i+2]))<1e-8&&Math.abs(rotated.p[i+2]-(-7+near.p[i]))<1e-8);
+  assert(Math.max(...near.p.filter((_,i)=>i%3===1))>=(utility?1.38:1.2));
+ }
+});

@@ -4,15 +4,24 @@ export async function checkGameImpacts(browser,origin,{preview=false}={}){
  const cases=[
   {name:'parked',player:{x:0,z:0},car:{x:5,z:0}},
   {name:'driver',player:{x:51,z:0},car:{x:52,z:0}},
-  {name:'street',player:{x:6,z:2.4},car:{x:0,z:0}}
+  {name:'street',player:{x:-96,z:-4},car:{x:0,z:0}},
+  {name:'late',player:{x:-96,z:-4},car:{x:0,z:0}}
  ];
  for(const item of cases){
   const ctx=await browser.newContext({viewport:{width:390,height:780},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce'});
   try{
-   await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+   await ctx.route('**/*',r=>{
+    const url=r.request().url();
+    if(!url.startsWith(origin+'/'))return r.abort();
+    // Isolate the unavoidable-contact path: only this test removes advance
+    // warning. The swept contact, falling mesh, clinic and exit stay real.
+    if(item.name==='late'&&url.endsWith('/game/city-crossing.mjs'))
+     return r.fulfill({contentType:'text/javascript',body:'export function anticipateCrossingBrake(){return null}'});
+    return r.continue();
+   });
    const page=await ctx.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
-   const useShortcut=preview&&item.name!=='parked';
+   const useShortcut=preview&&item.name==='driver';
    await page.addInitScript(seed=>{
     if(window!==window.top)return;
     if(!seed.useShortcut)localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:seed.player,car:{...seed.car,heading:Math.PI/2},yaw:0}));
@@ -50,9 +59,16 @@ export async function checkGameImpacts(browser,origin,{preview=false}={}){
     assert.equal(health,before,'driving collision must not apply the pedestrian penalty');
     assert.match(body,/^Carrosserie (?:6[0-9]|7[0-9]|8[0-9]|9[0-9]) %$/);
     await wait('#mode','0 km/h');
+   }else if(item.name==='street'){
+    await wait('#near','un véhicule te laisse passer');
+    assert.equal(await page.locator('#impactHud').isVisible(),false);
    }else{
-    await wait('#impactStatus','Forme −');
-    assert.match(await page.locator('#impactIntegrity').textContent(),/Forme 82 % · Carrosserie 100 %/);
+    const progress=await page.locator('#progress').textContent();
+    await wait('#mode','Salle de réveil');
+    await wait('#district','Hôpital de quartier');
+    assert.equal(await page.locator('#progress').textContent(),progress);
+    await page.locator('#enter').tap();
+    await wait('#mode','À pied');
    }
    assert.deepEqual(errors,[]);
    console.log('PASS City vehicle contact: '+item.name);

@@ -1,203 +1,203 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-21T04:06:35.970Z",
+  "updatedAt": "2026-12-22T05:40:23.191Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1797825995652",
-      "timestamp": "04:06",
+      "id": "egld-1797918022828",
+      "timestamp": "05:40",
       "source": "EGLD",
-      "title": "Cotation publique · $2.64 (API MultiversX economics)",
+      "title": "Cotation publique · $2.33 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1797816723000",
-      "timestamp": "01:32",
+      "id": "rss-CoinTelegraph-0-1797910581000",
+      "timestamp": "03:36",
       "source": "CoinTelegraph",
-      "title": "Microsoft CEO warns AI risks tipping the scales in favor of hackers",
-      "link": "https://cointelegraph.com/news/microsoft-ceo-warns-ai-risks-tipping-the-scales-in-favor-of-hackers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "BitGo wins $100M ruling against Galaxy Digital over failed merger",
+      "link": "https://cointelegraph.com/news/bitgo-wins-100m-ruling-against-galaxy-digital-over-failed-merger?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1797793200000",
-      "timestamp": "19:00",
+      "id": "rss-CoinTelegraph-1-1797899154000",
+      "timestamp": "00:25",
       "source": "CoinTelegraph",
-      "title": "Hodler’s Digest 2026: AI apocalypse, Bitcoin cycle vindicated, Trump trumps everything",
-      "link": "https://cointelegraph.com/magazine/hodlers-digest-2026-ai-apocalypse-bitcoin-cycle-vindicated-trump-trumps-everything?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Bitcoin wallet provider Casa warns of phishing after customer data breach",
+      "link": "https://cointelegraph.com/news/bitcoin-wallet-provider-casa-warns-of-phishing-after-customer-data-breach?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1797775200000",
-      "timestamp": "14:00",
+      "id": "rss-CoinTelegraph-2-1797897396000",
+      "timestamp": "23:56",
       "source": "CoinTelegraph",
-      "title": "How the fight against financial crime is helping criminals",
-      "link": "https://cointelegraph.com/opinion/how-the-fight-against-financial-crime-is-helping-criminals?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Bangladesh banks begin restoring online services after cyberattack fears",
+      "link": "https://cointelegraph.com/news/bangladesh-banks-begin-restoring-online-services-after-cyberattack-fears?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-3-1797768900000",
-      "timestamp": "12:15",
+      "id": "rss-CoinTelegraph-3-1797894495000",
+      "timestamp": "23:08",
+      "source": "CoinTelegraph",
+      "title": "Bank cyber incidents double in Europe as ECB flags AI, crypto risks",
+      "link": "https://cointelegraph.com/news/bank-cyber-incidents-double-europe-ecb-flags-ai-crypto-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797891625000",
+      "timestamp": "22:20",
       "source": "CoinTelegraph",
       "title": "Here’s what happened in crypto today",
       "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-4-1797767580000",
-      "timestamp": "11:53",
+      "id": "rss-CoinTelegraph-5-1797889233000",
+      "timestamp": "21:40",
       "source": "CoinTelegraph",
-      "title": "Microsoft accelerates post-quantum encryption development: Reuters",
-      "link": "https://cointelegraph.com/news/microsoft-speeds-up-post-quantum-encryption-overhaul-reuters?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "US Congress passes bill to ban prediction market bets on war, death",
+      "link": "https://cointelegraph.com/news/us-congress-passes-bill-to-ban-prediction-market-bets-war-death?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-5-1797757500000",
-      "timestamp": "09:05",
-      "source": "CoinTelegraph",
-      "title": "Ethereum wallets should be quantum-safe without moving funds in 2027",
-      "link": "https://cointelegraph.com/news/ethereum-wallets-should-be-quantum-safe-without-moving-funds-in-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797812522000",
-      "timestamp": "00:22",
+      "id": "rss-CoinDesk-0-1797917285000",
+      "timestamp": "05:28",
       "source": "CoinDesk",
-      "title": "Adam Back sparks speculation with comment about Satoshi moving bitcoin",
-      "link": "https://www.coindesk.com/markets/2026/12/20/adam-back-tweet-about-satoshi-moving-his-bitcoin-sparks-sunday-speculations"
+      "title": "Early Ethereum buyer turns $31,600 into $155 million, moves ETH after six years",
+      "link": "https://www.coindesk.com/markets/2026/12/22/early-ethereum-buyer-turns-usd31-600-into-usd155-million-moves-eth-after-six-years"
     },
     {
-      "id": "rss-CoinDesk-1-1797805287000",
-      "timestamp": "22:21",
+      "id": "rss-CoinDesk-1-1797916913000",
+      "timestamp": "05:21",
       "source": "CoinDesk",
-      "title": "U.S. Senate confirms SEC, CFTC nominees who will have say over crypto rules",
-      "link": "https://www.coindesk.com/policy/2026/12/20/u-s-senate-confirms-sec-cftc-nominees-who-will-have-say-over-crypto-rules"
+      "title": "Bitcoin stalls near $45,500 as Asian chip stocks slide on new China curbs",
+      "link": "https://www.coindesk.com/markets/2026/12/22/bitcoin-stalls-near-usd45-500-as-asian-chip-stocks-slide-on-new-china-curbs"
     },
     {
-      "id": "rss-CoinDesk-2-1797692400000",
-      "timestamp": "15:00",
+      "id": "rss-CoinDesk-2-1797886378000",
+      "timestamp": "20:52",
       "source": "CoinDesk",
-      "title": "Auditor downgraded pricing flaw 5 months before it cost Hylo depositors $9.9 million",
-      "link": "https://www.coindesk.com/business/2026/12/19/auditor-downgraded-pricing-flaw-5-months-before-it-cost-hylo-depositors-usd9-9-million"
+      "title": "Prediction markets get first U.S. policy bill from Congress, and it's a death bet ban",
+      "link": "https://www.coindesk.com/policy/2026/12/21/prediction-markets-get-first-u-s-policy-bill-from-congress-and-it-s-a-death-bet-ban"
     },
     {
-      "id": "rss-CoinDesk-3-1797685200000",
-      "timestamp": "13:00",
+      "id": "rss-CoinDesk-3-1797885272000",
+      "timestamp": "20:34",
       "source": "CoinDesk",
-      "title": "Tether says it can put more money behind USDT after risky bitcoin, gold bets revive scrutiny",
-      "link": "https://www.coindesk.com/business/2026/12/19/tether-says-it-can-put-more-money-behind-usdt-after-risky-bitcoin-gold-bets-revive-scrutiny"
+      "title": "SEC scraps 20-year old Wall Street stock trading rule, opening door to blockchain markets",
+      "link": "https://www.coindesk.com/business/2026/12/21/sec-scraps-20-year-old-wall-street-stock-trading-rule-opening-door-to-blockchain-markets"
     },
     {
-      "id": "egld-1797800866567",
-      "timestamp": "21:07",
+      "id": "egld-1797891805136",
+      "timestamp": "22:23",
       "source": "EGLD",
-      "title": "Cotation publique · $2.73 (API MultiversX economics)",
+      "title": "Cotation publique · $2.37 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-5-1797752580000",
-      "timestamp": "07:43",
+      "id": "rss-CoinTelegraph-1-1797886829000",
+      "timestamp": "21:00",
       "source": "CoinTelegraph",
-      "title": "Korean crypto investors feeling quantum anxiety as they near retirement: Report",
-      "link": "https://cointelegraph.com/news/korean-investors-feeling-quantum-anxiety-as-they-near-retirement-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "AI models cast doubt on agentic payments gaining traction in 2027",
+      "link": "https://cointelegraph.com/news/ai-models-cast-doubt-agentic-payments-traction-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinDesk-2-1797683940000",
-      "timestamp": "12:39",
+      "id": "rss-CoinTelegraph-2-1797885515000",
+      "timestamp": "20:38",
+      "source": "CoinTelegraph",
+      "title": "JPMorgan extends blockchain deposit services to Japanese lenders: Report",
+      "link": "https://cointelegraph.com/news/jpmorgan-extends-blockchain-deposit-services-japanese-lenders?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797881126000",
+      "timestamp": "19:25",
+      "source": "CoinTelegraph",
+      "title": "BlackRock, VanEck funds rank highest in Solana token risk assessment",
+      "link": "https://cointelegraph.com/news/blackrock-vaneck-funds-rank-highest-solana-token-risk-assessment?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797877601000",
+      "timestamp": "18:26",
+      "source": "CoinTelegraph",
+      "title": "Bitmine reaches 5% of Ether supply despite $11B in paper losses",
+      "link": "https://cointelegraph.com/news/bitmine-reaches-5-ether-supply-despite-11b-paper-losses?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1797874976000",
+      "timestamp": "17:42",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin falls toward $45K as Iran vows to break US naval blockade",
+      "link": "https://cointelegraph.com/markets/bitcoin-falls-toward-45k-as-iran-vows-to-break-us-naval-blockade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797871559000",
+      "timestamp": "16:45",
       "source": "CoinDesk",
-      "title": "Bitcoin tops $47,000 after 6% jump as crypto rally wipes out $313 millon in BTC, ETH shorts",
-      "link": "https://www.coindesk.com/markets/2026/12/19/bitcoin-tops-usd47-000-in-6-jump-as-crypto-rally-wipes-out-usd313m-in-btc-eth-shorts"
+      "title": "Tom Lee says Bitmine is done buying ether after amassing 5% of its supply",
+      "link": "https://www.coindesk.com/business/2026/12/21/bitmine-s-eth-buying-spree-is-done-tom-lee-says-leaving-firm-with-usd11-billion-in-paper-loss"
     },
     {
-      "id": "rss-CoinDesk-3-1797637348000",
-      "timestamp": "23:42",
+      "id": "rss-CoinDesk-3-1797861570000",
+      "timestamp": "13:59",
       "source": "CoinDesk",
-      "title": "Army sergeant who won $400,000 on Polymarket Maduro trade convicted of wire fraud",
-      "link": "https://www.coindesk.com/policy/2026/12/18/army-sergeant-who-won-usd400-000-on-polymarket-maduro-trade-convicted-of-wire-fraud"
+      "title": "Bitcoin developers propose new ways to protect BTC without retiring existing security",
+      "link": "https://www.coindesk.com/tech/2026/12/21/bitcoin-developers-propose-new-ways-to-protect-btc-without-retiring-existing-security"
     },
     {
-      "id": "egld-1797785544530",
-      "timestamp": "16:52",
+      "id": "egld-1797862786089",
+      "timestamp": "14:19",
       "source": "EGLD",
-      "title": "Cotation publique · $2.79 (API MultiversX economics)",
+      "title": "Cotation publique · $2.42 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-5-1797631548000",
-      "timestamp": "22:05",
+      "id": "rss-CoinTelegraph-0-1797861060000",
+      "timestamp": "13:51",
       "source": "CoinTelegraph",
-      "title": "Binance restricts KuCoin transactions following EU sanctions",
-      "link": "https://cointelegraph.com/news/binance-restricts-kucoin-transactions-following-eu-sanctions?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Aptos community approves post-quantum signatures with 100% support",
+      "link": "https://cointelegraph.com/news/aptos-approves-post-quantum-signatures-100-support?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "egld-1797766847632",
-      "timestamp": "11:40",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.82 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1797629481000",
-      "timestamp": "21:31",
+      "id": "rss-CoinTelegraph-1-1797859687000",
+      "timestamp": "13:28",
       "source": "CoinTelegraph",
-      "title": "Bittensor upgrades to quantum-resistant signatures with emergency ‘kill switch’",
-      "link": "https://cointelegraph.com/news/bittensor-upgrades-to-quantum-resistant-signatures-with-emergency-kill-switch?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Strategy triples Bitcoin buying to 1,500 BTC as stock sales raise $630M",
+      "link": "https://cointelegraph.com/news/strategy-500-btc-buy-stock-sales-raise-630-million?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-5-1797628162000",
-      "timestamp": "21:09",
+      "id": "rss-CoinTelegraph-2-1797857635000",
+      "timestamp": "12:53",
       "source": "CoinTelegraph",
-      "title": "Texas adopts new power grid fees for Bitcoin miners, AI data centers",
-      "link": "https://cointelegraph.com/news/texas-adopts-new-power-grid-fees-bitcoin-miners-ai-data-centers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Hong Kong tells crypto brokers to halt withdrawals unless they meet safeguards",
+      "link": "https://cointelegraph.com/news/hong-kong-crypto-brokers-halt-withdrawals-safeguards?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "egld-1797738401250",
-      "timestamp": "03:46",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.68 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1797626941000",
-      "timestamp": "20:49",
+      "id": "rss-CoinTelegraph-3-1797855292000",
+      "timestamp": "12:14",
       "source": "CoinTelegraph",
-      "title": "French Parliament passes 2027 budget without stablecoin swap tax",
-      "link": "https://cointelegraph.com/news/france-adopts-2027-budget-stablecoin-tax-crypto-wallet-obligations?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "Coinbase, Kakao Pay partner on Korean won stablecoin business",
+      "link": "https://cointelegraph.com/news/coinbase-kakao-pay-korean-won-stablecoin?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-5-1797626523000",
-      "timestamp": "20:42",
+      "id": "rss-CoinTelegraph-4-1797849131000",
+      "timestamp": "10:32",
       "source": "CoinTelegraph",
-      "title": "SEC staff grants relief for Bullish, Equiniti stock tokenization",
-      "link": "https://cointelegraph.com/news/sec-staff-grants-relief-bullish-equiniti-stock-tokenization?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "title": "US Senate confirms four new SEC, CFTC commissioners",
+      "link": "https://cointelegraph.com/news/us-senate-confirms-sec-cftc-commissioners-crypto-regulations?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "egld-1797723840241",
-      "timestamp": "23:44",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.50 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
+      "id": "rss-CoinTelegraph-5-1797848550000",
+      "timestamp": "10:22",
+      "source": "CoinTelegraph",
+      "title": "Late Ondo founder’s mother wins key ruling in battle for control: Report",
+      "link": "https://cointelegraph.com/news/ondo-founder-mother-win-battle-control?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "egld-1797706800610",
-      "timestamp": "19:00",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.57 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "egld-1797691956653",
-      "timestamp": "14:52",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.51 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797683940000",
-      "timestamp": "12:39",
+      "id": "rss-CoinDesk-1-1797857368000",
+      "timestamp": "12:49",
       "source": "CoinDesk",
-      "title": "Bitcoin tops $47,000 in 6% jump as crypto rally wipes out $313 millon in BTC, ETH shorts",
-      "link": "https://www.coindesk.com/markets/2026/12/19/bitcoin-tops-usd47-000-in-6-jump-as-crypto-rally-wipes-out-usd313m-in-btc-eth-shorts"
+      "title": "Ethereum plans to suspend security penalty over quantum attack concerns",
+      "link": "https://www.coindesk.com/tech/2026/12/21/ethereum-plans-to-suspend-security-penalty-over-quantum-attack-concerns"
     },
     {
-      "id": "rss-CoinDesk-3-1797620953000",
-      "timestamp": "19:09",
+      "id": "rss-CoinDesk-2-1797854528000",
+      "timestamp": "12:02",
       "source": "CoinDesk",
-      "title": "Bullish, Equiniti plan to make traditional stocks convertible into digital shares around the clock",
-      "link": "https://www.coindesk.com/tokenization/2026/12/18/bullish-equiniti-get-sec-no-action-relief-to-bridge-traditional-and-digital-shares"
+      "title": "Coinbase CEO says crypto’s speculative token era is over. Industry leaders largely agree.",
+      "link": "https://www.coindesk.com/markets/2026/12/21/coinbase-ceo-says-crypto-s-speculative-token-era-is-over-industry-leaders-largely-agree"
     }
   ]
 }

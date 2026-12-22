@@ -1,24 +1,12 @@
 {
   "schema": "lia_shadow_export/v1",
-  "ts": "2026-12-21T04:50:54Z",
+  "ts": "2026-12-22T06:05:11Z",
   "paper": true,
-  "fills": 253,
-  "shadow_pnl_usd": 11.1997,
-  "win_rate": 0.5929,
-  "equity_now_usd": 1011.1997,
+  "fills": 256,
+  "shadow_pnl_usd": 11.3177,
+  "win_rate": 0.5898,
+  "equity_now_usd": 1011.3177,
   "equity_curve": [
-    {
-      "ts": "2026-11-06T19:14:03Z",
-      "equity": 1005.2966
-    },
-    {
-      "ts": "2026-11-07T00:00:07Z",
-      "equity": 1005.2041
-    },
-    {
-      "ts": "2026-11-07T05:49:10Z",
-      "equity": 1005.2905
-    },
     {
       "ts": "2026-11-07T12:43:17Z",
       "equity": 1005.3552
@@ -486,35 +474,23 @@
     {
       "ts": "2026-12-21T04:50:54Z",
       "equity": 1011.1997
+    },
+    {
+      "ts": "2026-12-21T14:41:09Z",
+      "equity": 1011.1597
+    },
+    {
+      "ts": "2026-12-21T22:53:10Z",
+      "equity": 1011.3791
+    },
+    {
+      "ts": "2026-12-22T06:05:11Z",
+      "equity": 1011.3177
     }
   ],
   "day_index": 7,
   "sprint_status": "complete",
   "last_shadow": [
-    {
-      "id": "5ae2206a-178",
-      "side": "BUY",
-      "asset": "USDC",
-      "strategy": "STRAT_YIELD_OPTIMIZER",
-      "pnl_usd": -0.057817,
-      "ts": "2026-12-19T16:47:35Z"
-    },
-    {
-      "id": "fa354bae-91d",
-      "side": "BUY",
-      "asset": "USDC",
-      "strategy": "STRAT_YIELD_OPTIMIZER",
-      "pnl_usd": 0.118538,
-      "ts": "2026-12-19T21:01:14Z"
-    },
-    {
-      "id": "eaf4147d-53e",
-      "side": "BUY",
-      "asset": "EGLD",
-      "strategy": "STRAT_YIELD_OPTIMIZER",
-      "pnl_usd": 0.00345,
-      "ts": "2026-12-20T00:35:51Z"
-    },
     {
       "id": "8e0a9f05-692",
       "side": "BUY",
@@ -554,6 +530,30 @@
       "strategy": "STRAT_YIELD_OPTIMIZER",
       "pnl_usd": 0.135625,
       "ts": "2026-12-21T04:50:54Z"
+    },
+    {
+      "id": "3762e180-ceb",
+      "side": "BUY",
+      "asset": "EGLD",
+      "strategy": "STRAT_YIELD_OPTIMIZER",
+      "pnl_usd": -0.054051,
+      "ts": "2026-12-21T14:41:09Z"
+    },
+    {
+      "id": "8e441976-6a9",
+      "side": "BUY",
+      "asset": "EGLD",
+      "strategy": "STRAT_YIELD_OPTIMIZER",
+      "pnl_usd": 0.205328,
+      "ts": "2026-12-21T22:53:10Z"
+    },
+    {
+      "id": "fb93a9f1-6f9",
+      "side": "BUY",
+      "asset": "TRO",
+      "strategy": "STRAT_YIELD_OPTIMIZER",
+      "pnl_usd": -0.075602,
+      "ts": "2026-12-22T06:05:11Z"
     }
   ],
   "friction_model": {
