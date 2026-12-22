@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-22T05:40:23.191Z",
+  "updatedAt": "2026-12-22T13:32:06.893Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1797946326429",
+      "timestamp": "13:32",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.32 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1797944400000",
+      "timestamp": "13:00",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin’s quantum dilemma could split the network in two, Shaulov says",
+      "link": "https://cointelegraph.com/magazine/bitcoin-split-freezing-coins-risk-quantum-theft-shaulov?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797942110000",
+      "timestamp": "12:21",
+      "source": "CoinTelegraph",
+      "title": "Russia passes bill with up to 5 years in prison for illegal crypto mining",
+      "link": "https://cointelegraph.com/news/russia-pass-bill-prison-illegal-crypto-mining?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797940917000",
+      "timestamp": "12:01",
+      "source": "CoinTelegraph",
+      "title": "Banks vs crypto: Who is more resilient to AI and quantum threats?",
+      "link": "https://cointelegraph.com/news/banks-vs-crypto-ai-quantum-threats?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797939644000",
+      "timestamp": "11:40",
+      "source": "CoinTelegraph",
+      "title": "South Korea’s top Bitcoin treasury firm plans to sell all its Bitcoin",
+      "link": "https://cointelegraph.com/news/south-korea-bitmax-sell-551-5-btc?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797936792000",
+      "timestamp": "10:53",
+      "source": "CoinTelegraph",
+      "title": "Eclipse announces wind-down 2 years after mainnet launch",
+      "link": "https://cointelegraph.com/news/eclipse-wind-down-two-years-mainnet-launch?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1797934455000",
+      "timestamp": "10:14",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin rebounds above $45K as Asian stocks slide on US chip bill",
+      "link": "https://cointelegraph.com/markets/bitcoin-falls-45k-us-passes-ai-chip-export-curbs?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1797944316000",
+      "timestamp": "12:58",
+      "source": "CoinDesk",
+      "title": "Live updates: Bitcoin steady near $45,000 as tech sector stumbles",
+      "link": "https://www.coindesk.com/tech/2026/12/22/live-updates-bitcoin-steady-near-usd45-000-as-tech-sector-stumbles"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797942201000",
+      "timestamp": "12:23",
+      "source": "CoinDesk",
+      "title": "VanEck targets fintechs, stablecoin firms with new tokenized money market fund",
+      "link": "https://www.coindesk.com/tokenization/2026/12/22/vaneck-targets-fintechs-stablecoin-firms-with-new-tokenized-money-market-fund"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797940512000",
+      "timestamp": "11:55",
+      "source": "CoinDesk",
+      "title": "BitGo wins $100 million in lawsuit against Galaxy Digital",
+      "link": "https://www.coindesk.com/policy/2026/12/22/bitgo-wins-usd100-million-in-lawsuit-against-galaxy-digital"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797931929000",
+      "timestamp": "09:32",
+      "source": "CoinDesk",
+      "title": "Binance responds to Coinbase's Armstrong: What looked like noise was actually progress in technology",
+      "link": "https://www.coindesk.com/markets/2026/12/22/binance-responds-to-coinbase-s-armstrong-what-looked-like-noise-was-actually-progress-in-technology"
+    },
     {
       "id": "egld-1797918022828",
       "timestamp": "05:40",
@@ -121,83 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin falls toward $45K as Iran vows to break US naval blockade",
       "link": "https://cointelegraph.com/markets/bitcoin-falls-toward-45k-as-iran-vows-to-break-us-naval-blockade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797871559000",
-      "timestamp": "16:45",
-      "source": "CoinDesk",
-      "title": "Tom Lee says Bitmine is done buying ether after amassing 5% of its supply",
-      "link": "https://www.coindesk.com/business/2026/12/21/bitmine-s-eth-buying-spree-is-done-tom-lee-says-leaving-firm-with-usd11-billion-in-paper-loss"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797861570000",
-      "timestamp": "13:59",
-      "source": "CoinDesk",
-      "title": "Bitcoin developers propose new ways to protect BTC without retiring existing security",
-      "link": "https://www.coindesk.com/tech/2026/12/21/bitcoin-developers-propose-new-ways-to-protect-btc-without-retiring-existing-security"
-    },
-    {
-      "id": "egld-1797862786089",
-      "timestamp": "14:19",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.42 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1797861060000",
-      "timestamp": "13:51",
-      "source": "CoinTelegraph",
-      "title": "Aptos community approves post-quantum signatures with 100% support",
-      "link": "https://cointelegraph.com/news/aptos-approves-post-quantum-signatures-100-support?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1797859687000",
-      "timestamp": "13:28",
-      "source": "CoinTelegraph",
-      "title": "Strategy triples Bitcoin buying to 1,500 BTC as stock sales raise $630M",
-      "link": "https://cointelegraph.com/news/strategy-500-btc-buy-stock-sales-raise-630-million?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1797857635000",
-      "timestamp": "12:53",
-      "source": "CoinTelegraph",
-      "title": "Hong Kong tells crypto brokers to halt withdrawals unless they meet safeguards",
-      "link": "https://cointelegraph.com/news/hong-kong-crypto-brokers-halt-withdrawals-safeguards?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1797855292000",
-      "timestamp": "12:14",
-      "source": "CoinTelegraph",
-      "title": "Coinbase, Kakao Pay partner on Korean won stablecoin business",
-      "link": "https://cointelegraph.com/news/coinbase-kakao-pay-korean-won-stablecoin?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1797849131000",
-      "timestamp": "10:32",
-      "source": "CoinTelegraph",
-      "title": "US Senate confirms four new SEC, CFTC commissioners",
-      "link": "https://cointelegraph.com/news/us-senate-confirms-sec-cftc-commissioners-crypto-regulations?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797848550000",
-      "timestamp": "10:22",
-      "source": "CoinTelegraph",
-      "title": "Late Ondo founder’s mother wins key ruling in battle for control: Report",
-      "link": "https://cointelegraph.com/news/ondo-founder-mother-win-battle-control?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797857368000",
-      "timestamp": "12:49",
-      "source": "CoinDesk",
-      "title": "Ethereum plans to suspend security penalty over quantum attack concerns",
-      "link": "https://www.coindesk.com/tech/2026/12/21/ethereum-plans-to-suspend-security-penalty-over-quantum-attack-concerns"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797854528000",
-      "timestamp": "12:02",
-      "source": "CoinDesk",
-      "title": "Coinbase CEO says crypto’s speculative token era is over. Industry leaders largely agree.",
-      "link": "https://www.coindesk.com/markets/2026/12/21/coinbase-ceo-says-crypto-s-speculative-token-era-is-over-industry-leaders-largely-agree"
     }
   ]
 }
