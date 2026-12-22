@@ -1,3 +1,4 @@
+import {mountRelics} from './city-relics.mjs';
 import {archivistMuseumResponse,archivistName,museumArchivist} from './city-archivist.mjs';
 import {emptyArchitecturalLights,packArchitecturalLights} from './city-architectural-light.mjs';
 import {anticipateCrossingBrake} from './city-crossing.mjs';
@@ -73,7 +74,13 @@ let artWallRows=[],artWallImages=new Map(),artWallState='idle',lastArtRead=0,art
 function updateArtDialog(){
  const fresh=artWallRows.filter(row=>activeArtRow(row));artDialogSignature=fresh.map(row=>row.listingId).join(',');const items=$('artWallItems');items.replaceChildren();
  $('artWallStatus').textContent=artWallState==='loading'?'Vérification…':artWallState==='error'?'Catalogue momentanément indisponible.':fresh.length?fresh.length+' annonces vérifiées · prix à revérifier'+(artWallState==='partial'?' · inventaire partiel':''):artWallRows.length?'Vérification expirée. Actualise.':artWallState==='partial'?'Inventaire partiel · aucune annonce vérifiée dans ce rayon.':'Aucune annonce vérifiée dans ce rayon.';
- for(const row of fresh){const item=document.createElement('a');item.href='https://explorer.multiversx.com/nfts/'+encodeURIComponent(row.identifier);item.target='_blank';item.rel='noopener noreferrer';item.textContent=row.title+' · '+row.priceEgld+' EGLD ↗';items.append(item)}
+ for(const row of fresh){const item=document.createElement('a');item.href='https://explorer.multiversx.com/nfts/'+encodeURIComponent(row.identifier);item.target='_blank';item.rel='noopener noreferrer';item.textContent=row.title+' · '+row.priceEgld+' EGLD ↗';const offer=document.createElement('a');
+  offer.href='/marketplace/?view=page&cityListing='+encodeURIComponent(row.listingId+'.'+row.identifier)+'#xa-market-live-shelf';
+  offer.target='_blank';offer.rel='noopener noreferrer';
+  offer.textContent='Vérifier et acheter · '+row.identifier+' ↗';
+  offer.onclick=event=>{if(!activeArtRow(row)){event.preventDefault();updateArtDialog()}};
+  items.append(item,offer)
+ }
 }
 async function refreshArtWall(){
  if(artWallState==='loading'||Date.now()-lastArtRead<30000)return;
@@ -1185,7 +1192,9 @@ $('clearRoute').onclick=()=>{
  storeGuidedJourney(null);target=null;refreshRoute(true);updateHud();
  $('clearRoute').hidden=true;$('waypoint').focus({preventScroll:true});
 };
+let refreshRelics;
 function directory(){
+ refreshRelics?.();
  refreshArtxLedger();
  const group=$('filter').value,q=$('search').value.toLowerCase().trim(),list=$('directory');
  $('clearRoute').hidden=!target;
@@ -1305,3 +1314,9 @@ window.addEventListener('pagehide',()=>{clear();saveCheckpoint()});$('moduleLink
 $('ambientToggle').onclick=async()=>{const btn=$('ambientToggle');btn.disabled=true;try{ambience??=createLuxuryAmbience(window.AudioContext||window.webkitAudioContext);const on=await ambience.toggle();btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Ambiance sonore · activée':'Ambiance sonore · désactivée'}finally{btn.disabled=false}};
 
 $('artWallButton').onclick=showArtWall;$('artWallRefresh').onclick=refreshArtWall;$('artWallClose').onclick=()=>$('artWallDialog').close();$('artWallDialog').addEventListener('close',()=>{clear();last=0;$('artWallButton').focus()});
+
+refreshRelics=mountRelics(buildings,()=>progress.visited,b=>{
+ if(!gl||!program){$('accessiblePlace').value=b.id;$('accessibleTour').open=true;$('accessibleVisit').focus();return}
+ storeGuidedJourney(null);target=b;refreshRoute(true);setDrawer(false);updateHud();
+ showDiscovery((inside?'Sors puis suis la route vers ':'Suis la route vers ')+b.name);
+});
