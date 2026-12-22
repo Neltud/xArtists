@@ -1,3 +1,4 @@
+import {mountRelics} from './city-relics.mjs';
 import {archivistMuseumResponse,archivistName,museumArchivist} from './city-archivist.mjs';
 import {emptyArchitecturalLights,packArchitecturalLights} from './city-architectural-light.mjs';
 import {anticipateCrossingBrake} from './city-crossing.mjs';
@@ -1191,7 +1192,9 @@ $('clearRoute').onclick=()=>{
  storeGuidedJourney(null);target=null;refreshRoute(true);updateHud();
  $('clearRoute').hidden=true;$('waypoint').focus({preventScroll:true});
 };
+let refreshRelics;
 function directory(){
+ refreshRelics?.();
  refreshArtxLedger();
  const group=$('filter').value,q=$('search').value.toLowerCase().trim(),list=$('directory');
  $('clearRoute').hidden=!target;
@@ -1311,3 +1314,9 @@ window.addEventListener('pagehide',()=>{clear();saveCheckpoint()});$('moduleLink
 $('ambientToggle').onclick=async()=>{const btn=$('ambientToggle');btn.disabled=true;try{ambience??=createLuxuryAmbience(window.AudioContext||window.webkitAudioContext);const on=await ambience.toggle();btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Ambiance sonore · activée':'Ambiance sonore · désactivée'}finally{btn.disabled=false}};
 
 $('artWallButton').onclick=showArtWall;$('artWallRefresh').onclick=refreshArtWall;$('artWallClose').onclick=()=>$('artWallDialog').close();$('artWallDialog').addEventListener('close',()=>{clear();last=0;$('artWallButton').focus()});
+
+refreshRelics=mountRelics(buildings,()=>progress.visited,b=>{
+ if(!gl||!program){$('accessiblePlace').value=b.id;$('accessibleTour').open=true;$('accessibleVisit').focus();return}
+ storeGuidedJourney(null);target=b;refreshRoute(true);setDrawer(false);updateHud();
+ showDiscovery((inside?'Sors puis suis la route vers ':'Suis la route vers ')+b.name);
+});
