@@ -1,3 +1,4 @@
+import {waitForRead} from './check-game-poll.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
@@ -17,13 +18,13 @@ export async function checkExploration(browser,origin){
    const panel=await page.locator('#miniMapPanel').boundingBox(),stage=await page.locator('.stage').boundingBox();
    assert(panel.width<=stage.width*.36&&panel.height<=stage.height*.42);
    assert(panel.x>=stage.x&&panel.y>=stage.y&&panel.x+panel.width<=stage.x+stage.width+1&&panel.y+panel.height<=stage.y+stage.height+1);
-   await page.waitForFunction(()=>!document.querySelector('#jumpAction').disabled);
+   await waitForRead(()=>page.locator('#jumpAction').isEnabled(),v=>v,{label:'jump enabled'});
    await page.locator('#world').evaluate(c=>{window.jumpPeak=0;new MutationObserver(()=>{window.jumpPeak=Math.max(window.jumpPeak,+c.dataset.jumpHeight||0)}).observe(c,{attributes:true,attributeFilter:['data-jump-height']})});
    if(mobile)await page.locator('#jumpAction').tap();else{await page.locator('#world').click({position:{x:20,y:20}});await page.keyboard.press('Space')}
-   await page.waitForFunction(()=>window.jumpPeak>.3,{},{timeout:30000});
-   await page.waitForFunction(()=>+document.querySelector('#world').dataset.jumpHeight===0&&!document.querySelector('#jumpAction').disabled,{},{timeout:30000});
+   await waitForRead(()=>page.evaluate(()=>window.jumpPeak),v=>v>.3,{label:'jump height'});
+   await waitForRead(()=>page.evaluate(()=>+document.querySelector('#world').dataset.jumpHeight===0&&!document.querySelector('#jumpAction').disabled),v=>v,{label:'grounded'});
    assert((await page.evaluate(()=>window.jumpPeak))<=.91);
-   await page.locator('#vehicle').click();await page.waitForFunction(()=>document.querySelector('#jumpAction').disabled);
+   await page.locator('#vehicle').click();await waitForRead(()=>page.locator('#jumpAction').isDisabled(),v=>v,{label:'car jump disabled'});
    await page.locator('#world').click({position:{x:15,y:15}});await page.keyboard.press('Space');
    assert.equal(await page.locator('#world').getAttribute('data-jump-height'),'0.000');
    assert.deepEqual(errors,[]);

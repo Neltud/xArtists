@@ -15,6 +15,7 @@ import {checkCityActivities} from './check-game-city-activities.mjs'
 import {checkGenesis} from './check-game-genesis.mjs'
 import {checkExploration} from './check-game-exploration.mjs'
 import {checkModuleFloors} from './check-game-module-floors.mjs'
+import {checkLocalDraft} from './check-game-local-draft.mjs'
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
@@ -46,6 +47,7 @@ try{
  console.log('PASS all 48 original Signature architecture GLB models and skinned avatar in build')
  await checkExploration(browser,origin)
  await checkModuleFloors(browser,origin)
+ await checkLocalDraft(browser,origin)
  await checkGenesis(browser,origin)
  await checkCityActivities(browser,origin)
  await checkCulturalAtlas(browser,origin)

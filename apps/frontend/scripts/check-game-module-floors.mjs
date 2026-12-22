@@ -1,3 +1,4 @@
+import {waitForRead} from './check-game-poll.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
@@ -18,7 +19,7 @@ export async function checkModuleFloors(browser,origin){
    const b=buildings.find(b=>b.id===id),plan=moduleWorld(b);
    await page.goto(origin+'/game/?place='+id+'&room=upper',{waitUntil:'domcontentloaded'});
    await wait('#renderStatus','Ville 3D locale');
-   await page.waitForFunction(()=>document.querySelector('#map').dataset.zone==='upper',{},{timeout:30000});
+   await waitForRead(()=>page.locator('#map').getAttribute('data-zone'),v=>v==='upper',{label:'upper floor'});
    const info=await read();assert.equal(info.zone,'upper');assert(Math.abs(info.y-plan.rooms.upper.y)<1e-8);
    assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl').getError()),0);
   }

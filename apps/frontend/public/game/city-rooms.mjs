@@ -1,6 +1,7 @@
 // Original local room plans. The hall retains legacy station keys and quests.
 // Museum and selected civic modules use a shared continuous floor plan.
 import {interiorFor,insideBlocked} from './city-life.mjs';
+import {roomForm} from './city-room-forms.mjs';
 export const roomNames=Object.freeze({
  "world-rights": [
   "Cabinet de provenance",
@@ -233,7 +234,7 @@ function museumHall(base){
   terminal:{x:0,z:-7.9},exit:{x:0,z:11.2,label:'Rue'},
   portals:galleryDoors.map(door=>({...door,x:door.side*(width/2-1.6)}))};
 }
-export function roomFor(b,requested='hall'){
+function rawRoomFor(b,requested='hall'){
  const base=interiorFor(b),zone=roomZonesFor(b).includes(requested)?requested:'hall',labels=roomNames[b.id];
  if(!labels)throw new Error('Missing room plan: '+b.id);
  if(zone==='hall'&&b.id==='museum')return museumHall(base);
@@ -256,6 +257,9 @@ export function roomFor(b,requested='hall'){
  const title=extra?door.label:labels[n-1],entry={x:0,z:depth/2-2.3};
  return {...base,zone,floor:n===2?1:0,title,
   ...(door?{architecture:'museum-gallery',number:door.number}:design?{architecture:'module-floor',design,number:zone==='upper'?'02':'01'}:{}),width,depth,height:base.height+(n===2?.35:0),desk:title,objects,entry,quest:null,stationOrder:order,portals:[{to:'hall',label:door?'Retour au couloir':'Retour à l’accueil',...entry}]};
+}
+export function roomFor(b,requested='hall'){
+ const result=rawRoomFor(b,requested),form=roomForm(result);return form?{...result,form}:result;
 }
 export function nearbyRoomPortal(room,p){
  if(!p||![p.x,p.z].every(Number.isFinite))return null;

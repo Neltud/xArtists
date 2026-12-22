@@ -26,7 +26,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 float groundShadow(vec3 pos){
  if(detailLevel<.5||pos.y>(interior>.5?.045:.19)||pos.y<-.02)return 1.;
@@ -40,6 +40,77 @@ float groundShadow(vec3 pos){
   shade=min(shade,mix(.58,1.,smoothstep(max(.02,c.z-soft),c.z+soft,dist)));
  }
  return shade;
+}
+// Finite ray-box intersection. These are authored architectural envelope
+// proxies, not recursive screen-space reflections or a framebuffer copy.
+float facadeHit(vec3 pos,vec3 ray,vec4 rect,float height){
+ vec3 center=vec3(rect.x,height*.5,rect.y);
+ vec3 halfSize=vec3(rect.z,height*.5,rect.w);
+ vec3 inv=1./(mix(vec3(-1.),vec3(1.),step(vec3(0.),ray))*max(abs(ray),vec3(.0001)));
+ vec3 a=(center-halfSize-pos)*inv,b=(center+halfSize-pos)*inv;
+ vec3 lo=min(a,b),hi=max(a,b);
+ float enter=max(lo.x,max(lo.y,lo.z)),leave=min(hi.x,min(hi.y,hi.z));
+ return enter>.015&&leave>=enter?enter:1000.;
+}
+vec3 urbanReflection(vec3 pos,vec3 reflected){
+ float horizon=smoothstep(-.18,.34,reflected.y);
+ vec3 env=mix(vec3(.09,.105,.12),sky*.85+vec3(.10,.12,.15),horizon);
+ float closest=75.;vec3 facadeImage=env;
+ for(int i=0;i<6;i++){
+  vec4 facade=reflectorFacades[i];if(facade.x<.01)continue;
+  vec4 rect=reflectorBounds[i];float t=facadeHit(pos,reflected,rect,facade.x);
+  if(t>=closest)continue;
+  closest=t;vec3 hit=pos+reflected*t;
+  vec2 rel=abs(hit.xz-rect.xy)/max(rect.zw,vec2(.01));
+  float axis=rel.x>rel.y?hit.z:hit.x;
+  vec2 bay=fract(vec2(axis*.63,hit.y*.49));
+  float window=smoothstep(.12,.22,bay.x)*(1.-smoothstep(.76,.88,bay.x))*smoothstep(.16,.27,bay.y)*(1.-smoothstep(.70,.83,bay.y));
+  vec3 wall=facade.yzw*(.25+.62*daylight);
+  vec3 glass=mix(vec3(.12,.23,.33),sky*.76,daylight)+vec3(.13,.085,.03)*(1.-daylight)*window;
+  vec3 image=mix(wall,glass,window*.88);
+  facadeImage=image;
+ }
+ return mix(env,facadeImage,(1.-smoothstep(42.,75.,closest))*.93);
+}
+float urbanSun(vec3 pos,vec3 ray){
+ float shade=1.;
+ for(int i=0;i<6;i++){
+  vec4 facade=reflectorFacades[i];if(facade.x<.01)continue;
+  float t=facadeHit(pos,ray,reflectorBounds[i],facade.x);
+  shade=min(shade,mix(.32,1.,smoothstep(35.,65.,t)));
+ }
+ return shade;
+}
+float vehicleGround(vec3 pos){
+ if(interior>.5||detailLevel<.5||pos.y<-.02||pos.y>.19)return 1.;
+ float shade=1.;
+ for(int i=0;i<4;i++){
+  vec4 v=trafficLights[i];if(dot(v.zw,v.zw)<.5)continue;
+  vec2 offset=pos.xz-v.xy;
+  vec2 axis=v.zw,forward=vec2(-axis.y,axis.x);
+  vec2 local=vec2(dot(offset,axis),dot(offset,forward));
+  float contact=length(max(abs(local)-vec2(.89,1.53),0.));
+  float tight=mix(.42,1.,smoothstep(.0,.36,contact));
+  vec2 sun=-sunDir.xz*min(1.35/max(.24,sunDir.y),4.);
+  vec2 delta=vec2(dot(sun,axis),dot(sun,forward));
+  float t=clamp(dot(local,delta)/max(.001,dot(delta,delta)),0.,1.);
+  float castDistance=length(max(abs(local-delta*t)-vec2(.89,1.53),0.));
+  float projected=mix(.68,1.,smoothstep(.03,.38+t*.34,castDistance));
+  shade=min(shade,min(tight,mix(1.,projected,daylight)));
+ }
+ return shade;
+}
+vec3 trafficPool(vec3 pos){
+ if(interior>.5||detailLevel<.5||pos.y<-.02||pos.y>.19||daylight>.71)return vec3(0.);
+ vec3 lamps=vec3(0.);
+ for(int i=0;i<4;i++){
+  vec4 v=trafficLights[i];if(dot(v.zw,v.zw)<.5)continue;
+  vec2 offset=pos.xz-v.xy;vec2 axis=v.zw;
+  float ahead=dot(offset,vec2(axis.y,-axis.x))-1.55,side=abs(dot(offset,axis));
+  float beam=smoothstep(.02,.85,ahead)*(1.-smoothstep(3.,7.5,ahead))*(1.-smoothstep(.30+ahead*.10,.80+ahead*.30,side));
+  lamps+=vec3(.24,.27,.32)*beam*(1.-daylight);
+ }
+ return min(lamps,vec3(.36));
 }
 vec3 interiorBounce(vec3 pos,vec3 n,vec3 v,vec3 base,float rough){
  vec3 outLight=vec3(0.);
@@ -170,17 +241,21 @@ void main(){
  vec3 ambient=base*hemi*mix(vec3(.66,.73,1.),vec3(1.,.98,.93),daylight);
  vec3 direct=(diffuse*2.15+spec*.85)*sunTint*ndl*(.22+.78*daylight)+base*.11*fill;
  float contact=mix(.76,1.,smoothstep(.0,.48,worldPos.y))*mix(1.,.93,1.-horizontal);
- vec3 lit=(ambient+direct*groundShadow(worldPos))*mood*contact;
+ float carPaint=step(16.5,kind)*(1.-step(17.5,kind));
+ float buildingOcclusion=1.;
+ if(carPaint>.5&&interior<.5&&detailLevel>.5)buildingOcclusion=urbanSun(worldPos,key);
+ vec3 lit=(ambient*mix(1.,buildingOcclusion,.29)+direct*groundShadow(worldPos)*buildingOcclusion)*mood*contact*vehicleGround(worldPos);
+ lit+=trafficPool(worldPos);
  if(interior>.5){
   lit+=base*vec3(.10,.105,.115)*(.69+.31*horizontal);
   lit+=interiorBounce(worldPos,n,viewDir,base,roughness)*contact;
  }
  if(kind>16.5&&kind<17.5&&detailLevel>.5){
-  float coat=.023+.17*pow(1.-ndv,4.);
+  float coat=.10+.58*pow(1.-ndv,4.);
   vec3 reflected=reflect(-viewDir,n);
-  float skyline=smoothstep(-.18,.34,reflected.y);
-  lit+=coat*mix(vec3(.10,.12,.15),sky*.72+.07,skyline);
-  lit+=sunTint*.14*pow(ndh,70.)*ndl*(.25+.75*daylight);
+  vec3 reflection=urbanReflection(worldPos,reflected);
+  lit+=coat*reflection;
+  lit+=sunTint*.18*pow(ndh,74.)*ndl*(.25+.75*daylight)*buildingOcclusion;
  }
  if(streetWear>0.){
   float grazing=pow(1.-ndv,4.);

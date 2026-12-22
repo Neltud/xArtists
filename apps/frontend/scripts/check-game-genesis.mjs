@@ -1,3 +1,4 @@
+import {waitForRead} from './check-game-poll.mjs';
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {readFile,stat} from 'node:fs/promises'
@@ -18,7 +19,7 @@ export async function checkGenesis(browser,origin){
   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
   if(device==='mobile')await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
   else await page.locator('#qualityMode').evaluate(e=>{e.value='quality';e.dispatchEvent(new Event('change'))});
-  try{await page.waitForFunction(()=>Number(document.querySelector('#world').dataset.genesisRendered)===3,{},{timeout:45000})}catch(e){console.log(device,'state',await page.locator('#world').evaluate(c=>({...c.dataset})));throw e}
+  try{await waitForRead(()=>page.locator('#world').getAttribute('data-genesis-rendered'),v=>Number(v)===3,{timeout:45000,label:'Genesis render'})}catch(e){console.log(device,'state',await page.locator('#world').evaluate(c=>({...c.dataset})));throw e}
   const lods=await page.locator('#world').getAttribute('data-genesis-lods');assert(lods.split(',').length===3);if(device==='mobile')assert(lods.split(',').every(x=>x==='far'));
   const error=await page.locator('#world').evaluate(c=>c.getContext('webgl').getError());assert.equal(error,0,'WebGL renderer error');
   if(device==='desktop'){
