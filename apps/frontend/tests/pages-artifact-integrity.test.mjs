@@ -14,7 +14,7 @@ const ROUTES = ['/workspace/wallet','/explore/daily','/explore/tours','/', '/auc
 function copyGame(f){
   const game=new URL('../public/game/',import.meta.url)
   const modules=readdirSync(game).filter(name=>name.endsWith('.mjs'))
-  for(const name of [...modules,'art/blason-tuduri.svg','index.html','arcade.html','studio.html','city-polish.css']){
+  for(const name of [...modules,'art/blason-tuduri.svg','art/genesis-npc/xa-0032.mjs','art/genesis-npc/xa-0136.mjs','art/genesis-npc/xa-0176.mjs',...Array.from({length:6},(_,i)=>'art/genesis-npc/roster-'+(i+1)+'.mjs'),'index.html','arcade.html','studio.html','city-polish.css']){
     f.write('game/'+name,readFileSync(new URL(name,game),'utf8'))
   }
   f.write('game/verified-marketplace.mjs',readFileSync(new URL('../src/lib/verifiedMarketplaceBuy.mjs',import.meta.url),'utf8'))
@@ -176,3 +176,5 @@ test('the game requires the atlas dataset and wallet route',t=>{
  f.write('build-info.json',{...info,public_route_count:routes.length})
  assert.throws(()=>f.verify({requireGame:true}),/Missing game destination: \/workspace\/wallet/)
 })
+
+test('standalone game refuses a missing Genesis character pack',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/art/genesis-npc/xa-0032.mjs'));assert.throws(()=>f.verify({requireGame:true}),/xa-0032/);});
