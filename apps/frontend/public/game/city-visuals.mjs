@@ -1,4 +1,4 @@
-import {boulevardLoop,pointAlongPath} from './city-map.mjs';
+import {boulevardLoop,pointAlongPath,blockedVehicle} from './city-map.mjs';
 // Deterministic procedural visual layer: flat normals, surface grain and district lighting.
 export function faceNormals(positions,normals=new Float32Array(positions.length)){
  for(let i=0;i<positions.length;i+=9){
@@ -26,7 +26,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform vec4 shadowCasters[8];
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 float groundShadow(vec3 pos){
  if(detailLevel<.5||pos.y>(interior>.5?.045:.19)||pos.y<-.02)return 1.;
@@ -41,8 +41,29 @@ float groundShadow(vec3 pos){
  }
  return shade;
 }
+vec3 interiorBounce(vec3 pos,vec3 n,vec3 v,vec3 base,float rough){
+ vec3 outLight=vec3(0.);
+ for(int i=0;i<4;i++){
+  vec4 source=architecturalLights[i];if(source.w<.01)continue;
+  vec3 ray=source.xyz-pos;
+  float sq=dot(ray,ray),inv=inversesqrt(max(.05,sq));
+  vec3 toward=ray*inv;
+  float fade=(1.-smoothstep(19.,69.,sq))/(1.+sq*.32);
+  float lambert=max(0.,dot(n,toward));
+  // Shielded fittings wash the wall below them and fade before the next bay.
+  float downward=.25+.75*smoothstep(-.40,.55,toward.y);
+  float skin=.11+.89*lambert;
+  float sparkle=0.;
+  if(detailLevel>.5){
+   vec3 hf=normalize(toward+v+vec3(.00001));
+   sparkle=pow(max(0.,dot(n,hf)),mix(86.,12.,rough))*(1.-rough)*lambert*.24;
+  }
+  outLight+=vec3(1.,.79,.57)*(base*skin+vec3(sparkle))*fade*downward*source.w;
+ }
+ return outLight;
+}
 void main(){
- if(surface.x>12.5){
+ if(surface.x>12.5&&surface.x<13.5){
   vec3 ray=normalize(worldPos-eyePos);
   float bands=.50+.5*sin(worldPos.z*2.7+.66*sin(worldPos.x*.62));
   float moon=exp(-abs(worldPos.x-109.+sin(worldPos.z*1.1)*.57)*.37);
@@ -51,7 +72,7 @@ void main(){
   pool+=vec3(.25,.36,.53)*moon*shore*(.14+.26*bands);
   gl_FragColor=vec4(pool,1.);return;
  }
- if(surface.x>11.5){gl_FragColor=vec4(color,1.);return;}
+ if(surface.x>11.5&&surface.x<12.5){gl_FragColor=vec4(color,1.);return;}
  if(surface.x>8.5&&surface.x<9.5){
   vec3 ray=normalize(worldPos-eyePos);float elevation=clamp(ray.y,0.,1.);
   vec3 zenith=mix(vec3(.015,.023,.064),vec3(.10,.29,.53),daylight);
@@ -86,9 +107,51 @@ void main(){
  float metallic=smoothstep(.15,.55,color.b-color.r*.4)*.32;
  float roughness=mix(.78,.32,metallic),kind=surface.x;
  if(kind>.5){roughness=surface.y;metallic=surface.z;}
+ float streetWear=0.;
  if(detailLevel>.5){
-  if(kind>1.5&&kind<2.5){float vein=abs(sin(worldPos.x*.72+worldPos.z*.46+worldPos.y*.31+1.6*sin(worldPos.z*.41+worldPos.x*.23)));finish*=mix(.72,1.04,smoothstep(.03,.25,vein));}
-  else if(kind>2.5&&kind<3.5){finish*=.94+.08*sin(worldPos.y*112.+coarse*2.);}
+  float fineFade=1.-smoothstep(16.,58.,length((eyePos-worldPos).xz));
+  if(kind>13.5&&kind<14.5){
+   vec2 p=worldPos.xz;
+   // Broad continuous patches give worn asphalt a satin sheen, not a mirror.
+   streetWear=smoothstep(.24,.78,.50+.25*sin(p.x*.68+p.y*.23)+.20*sin(p.y*.54-p.x*.17));
+   roughness=mix(.72,.31,streetWear);
+   finish*=mix(1.,.96+(.12*(grain-.5))-.18*streetWear,fineFade);
+  }else if(kind>14.5&&kind<15.5&&horizontal>.6){
+   vec2 tile=worldPos.xz*vec2(1.25,1.66);
+   tile.x+=mod(floor(tile.y),2.)*.5;
+   vec2 seam=min(fract(tile),1.-fract(tile));
+   float joint=smoothstep(.027,.064,min(seam.x,seam.y));
+   finish*=mix(1.,mix(.69,.95+hash(vec3(floor(tile),8.))*.11,joint),fineFade);
+  }else if(kind>15.5&&kind<16.5){
+   vec3 axis=abs(n);
+   vec2 surfaceUv=axis.y>max(axis.x,axis.z)?worldPos.xz:(axis.x>axis.z?worldPos.zy:worldPos.xy);
+   // One base-colour sample; material value only, with no baked light.
+   float stone=limestoneReady>.5?dot(texture2D(limestoneMap,surfaceUv*.44).rgb,vec3(.2126,.7152,.0722)):.74+(coarse-.5)*.11;
+   // Analytic micro-relief from mortar edges plus the mip-filtered limestone grain.
+   vec2 courses=surfaceUv*vec2(.83,1.57);
+   courses.x+=.5*mod(floor(courses.y),2.);
+   vec2 joints=min(fract(courses),1.-fract(courses));
+   float edge=min(joints.x,joints.y);
+   float grout=mix(.81,1.,smoothstep(.009,.030,edge));
+   float bevel=.035*(smoothstep(.016,.038,edge)-smoothstep(.040,.058,edge));
+   finish*=mix(1.,(.62+stone*.52)*grout+bevel,.50+.50*fineFade);
+  }else if(kind>17.5&&kind<18.5){
+   float trowel=.5+.5*sin(worldPos.y*3.1+sin(worldPos.x*.72+worldPos.z*.65)*2.1);
+   finish*=mix(1.,.92+.10*trowel+.040*grain,fineFade);
+  }else if(kind>18.5&&kind<19.5){
+   float pores=hash(floor(worldPos*190.));
+   finish*=mix(1.,.97+pores*.052,.7*fineFade);
+  }else if(kind>19.5&&kind<20.5){
+   vec3 grid=abs(n.x)>abs(n.z)?worldPos.zyx:worldPos.xyz;
+   float weave=sin(grid.x*186.+.24*sin(grid.y*129.))*sin(grid.y*160.);
+   finish*=mix(1.,.97+.052*weave+.035*grain,fineFade);
+  }else if(kind>.5&&kind<1.5&&horizontal<.48){
+   vec2 uv=abs(n.x)>abs(n.z)?worldPos.zy:worldPos.xy;
+   vec2 grid=uv*vec2(.64,1.21);grid.x+=mod(floor(grid.y),2.)*.5;
+   vec2 joint=min(fract(grid),1.-fract(grid));
+   finish*=mix(1.,mix(.79,.98+.11*hash(vec3(floor(grid),3.)),smoothstep(.018,.049,min(joint.x,joint.y))),fineFade*.77);
+  }else if(kind>1.5&&kind<2.5){float vein=abs(sin(worldPos.x*.72+worldPos.z*.46+worldPos.y*.31+1.6*sin(worldPos.z*.41+worldPos.x*.23)));finish*=mix(.72,1.04,smoothstep(.03,.25,vein));}
+  else if(kind>2.5&&kind<3.5){finish*=1.+fineFade*.045*sin(worldPos.y*61.+coarse*2.);}
   else if(kind>4.5&&kind<5.5){finish*=.87+.16*sin(worldPos.x*17.+sin(worldPos.z*.85)*.8);}
   else if(kind>6.5&&kind<7.5){finish*=.96+.06*grain;}
  }
@@ -108,16 +171,36 @@ void main(){
  vec3 direct=(diffuse*2.15+spec*.85)*sunTint*ndl*(.22+.78*daylight)+base*.11*fill;
  float contact=mix(.76,1.,smoothstep(.0,.48,worldPos.y))*mix(1.,.93,1.-horizontal);
  vec3 lit=(ambient+direct*groundShadow(worldPos))*mood*contact;
+ if(interior>.5){
+  lit+=base*vec3(.10,.105,.115)*(.69+.31*horizontal);
+  lit+=interiorBounce(worldPos,n,viewDir,base,roughness)*contact;
+ }
+ if(kind>16.5&&kind<17.5&&detailLevel>.5){
+  float coat=.023+.17*pow(1.-ndv,4.);
+  vec3 reflected=reflect(-viewDir,n);
+  float skyline=smoothstep(-.18,.34,reflected.y);
+  lit+=coat*mix(vec3(.10,.12,.15),sky*.72+.07,skyline);
+  lit+=sunTint*.14*pow(ndh,70.)*ndl*(.25+.75*daylight);
+ }
+ if(streetWear>0.){
+  float grazing=pow(1.-ndv,4.);
+  vec3 sheen=mix(vec3(.12,.16,.22),vec3(.30,.36,.41),daylight);
+  lit+=sheen*(.015+.25*grazing)*streetWear;
+ }
+ // Reflected dusk light lifts street silhouettes without washing out interiors.
+ lit+=base*vec3(.055,.078,.115)*(1.-daylight)*(1.-interior);
  if(kind>3.5&&kind<4.5){vec3 reflected=reflect(-viewDir,n);float horizon=smoothstep(-.28,.55,reflected.y);lit+=mix(vec3(.12,.13,.16),sky+.12,horizon)*(.16+.48*pow(1.-ndv,3.));lit+=vec3(.35,.25,.12)*(.16*(1.-daylight));}
  if(kind>7.5&&kind<8.5){float ripple=.5+.5*sin(worldPos.x*17.+worldPos.z*11.);lit+=mix(vec3(.035,.12,.17),sky*.65,ripple)*(.22+.34*pow(1.-ndv,4.));}
  if(kind>5.5&&kind<6.5)lit+=color*(.40+.42*(1.-daylight));
  if(kind>10.5&&kind<11.5)lit+=base*(.20+.13*fill)*vec3(.78,.87,1.);
+ if(kind>18.5&&kind<19.5)lit+=base*vec3(.30,.14,.08)*pow(1.-ndv,2.)*.32;
  lit+=F0*(.06+.04*daylight);
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
  lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));
  vec3 mapped=lit/(vec3(.69)+lit*.42);
  float distanceFog=fog*fog*(1.-interior*.86);
- gl_FragColor=vec4(mix(clamp(mapped,0.,1.),sky,distanceFog),1.);
+ vec3 airlight=mix(sky,sky*.89+vec3(.048,.053,.065),1.-interior);
+ gl_FragColor=vec4(mix(clamp(mapped,0.,1.),airlight,distanceFog),1.);
 }`;
 
 const interiors={
@@ -131,8 +214,138 @@ export function roomFinish(group){return interiors[group]||interiors.workspace}
 
 // Decorative city traffic follows a closed boulevard loop. Not a real driving simulation.
 const trafficLoop=boulevardLoop(2.4);
+const loopLength=trafficLoop.reduce((sum,[x,z],i)=>{
+ const [nx,nz]=trafficLoop[(i+1)%trafficLoop.length];
+ return sum+Math.hypot(nx-x,nz-z);
+},0);
+const wrapPhase=d=>((d%loopLength)+loopLength)%loopLength;
+export const TRAFFIC_HEADWAY=6.5;
 const trafficColors=[[.66,.47,.86],[.27,.55,.72],[.75,.72,.68],[.35,.67,.55],[.74,.34,.39],[.38,.42,.55]];
-export function trafficAt(seconds,delays=[]){
+const normalSlots=Array.from({length:12},(_,i)=>i);
+const calmSlots=[0,3,6,9];
+// Insert eight new agents halfway between existing agents instead of shifting their phases.
+const denseOffsets=[0,1,3,4,6,7,9,10].map(i=>i*46+23);
+const offsets=normalSlots.map(i=>i*46).concat(denseOffsets);
+export const TRAFFIC_MODES=Object.freeze({
+ calm:Object.freeze({count:4,speed:3.5,yieldFactor:1}),
+ normal:Object.freeze({count:12,speed:5.2,yieldFactor:1}),
+ dense:Object.freeze({count:20,speed:4,yieldFactor:1.35})
+});
+export function normalizeTrafficMode(mode){
+ return Object.hasOwn(TRAFFIC_MODES,mode)?mode:'auto';
+}
+export function resolveTrafficMode(mode,hour){
+ const choice=normalizeTrafficMode(mode);
+ return choice==='auto'?(hour>=6&&hour<18?'normal':'calm'):choice;
+}
+export function trafficAt(seconds,delays=[],count=12,speedScale=5.2){
  const t=Number.isFinite(seconds)?seconds:0;
- return Array.from({length:12},(_,i)=>({...pointAlongPath(trafficLoop,(t-(delays[i]||0))*5.2+i*46,true),color:trafficColors[i%trafficColors.length]}));
+ const speed=Number.isFinite(speedScale)&&speedScale>=0?speedScale:5.2;
+ const ids=count===4?calmSlots:Array.from({length:Number.isFinite(count)?Math.max(0,Math.min(20,Math.floor(count))):12},(_,i)=>i);
+ return ids.map(id=>({...pointAlongPath(trafficLoop,(t-(delays[id]||0))*speed+offsets[id],true),id,color:trafficColors[id%trafficColors.length]}));
+}
+
+// Authoritative fixed-step street positions shared by rendering and contact tests.
+// Track accumulated path distance so a mode/speed change never jumps existing agents.
+export function createStreetTraffic({vehicleBlocked=blockedVehicle}={}){
+ let distance=0,delta=0,time=0,mode='normal',before=[],current=[],order=[];
+ const delays=Array(20).fill(0),until=Array(20).fill(0),travel=Array(20).fill(0);
+ const brakeUntil=Array(20).fill(0),speedFactor=Array(20).fill(1);
+ let active=new Set();
+ const phase=id=>wrapPhase(distance-delays[id]+offsets[id]);
+ const sample=(id,along)=>({...pointAlongPath(trafficLoop,along,true),id,color:trafficColors[id%trafficColors.length]});
+ function advance(nextTime,dt,choice){
+  time=nextTime;mode=Object.hasOwn(TRAFFIC_MODES,choice)?choice:'normal';
+  delta=dt*TRAFFIC_MODES[mode].speed;
+  for(let id=0;id<delays.length;id++){
+   const stop=time<brakeUntil[id];
+   speedFactor[id]=stop?Math.max(0,speedFactor[id]-dt*10/TRAFFIC_MODES[mode].speed):Math.min(1,speedFactor[id]+dt*.65);
+   travel[id]=time<until[id]?0:delta*speedFactor[id];
+   delays[id]+=delta-travel[id];
+  }
+  distance+=delta;
+ }
+ function restrict(id,limit){
+  if(limit>=travel[id])return false;
+  delays[id]+=travel[id]-limit;travel[id]=limit;return true;
+ }
+ function resolveQueue(){
+  // Monotonic relaxation propagates a hold backward, including the loop seam.
+  // Never push a vehicle backward or advance it farther than its own step.
+  for(let pass=0;pass<order.length;pass++){
+   let changed=false;
+   for(let i=order.length-1;i>=0;i--){
+    const a=order[i],b=order[(i+1)%order.length];
+    const gap=i===order.length-1?b.phase+loopLength-a.phase:b.phase-a.phase;
+    changed=restrict(a.id,Math.max(0,gap-TRAFFIC_HEADWAY+travel[b.id]))||changed;
+   }
+   if(!changed)break;
+  }
+  // An immediate late hold also updates the authoritative array consumed by contacts.
+  for(let i=0;i<before.length;i++){
+   const npc=before[i],id=npc.id;
+   current[i]=travel[id]===0?npc:sample(id,distance-delays[id]+offsets[id]);
+  }
+ }
+ return {
+  get current(){return current},
+  step(nextTime,dt,choice,occupants=[]){
+   const profile=TRAFFIC_MODES[Object.hasOwn(TRAFFIC_MODES,choice)?choice:'normal'];
+   const candidates=trafficAt(distance,delays,profile.count,1).filter(npc=>!vehicleBlocked(npc.x,npc.z,2.2));
+   const selected=candidates.filter(npc=>active.has(npc.id)),waiting=[];
+   for(const npc of candidates)if(!active.has(npc.id)){
+    if(!occupants.every(p=>Math.hypot(npc.x-p.x,npc.z-p.z)>4.5))continue;
+    if(selected.every(other=>{
+     const gap=wrapPhase(phase(npc.id)-phase(other.id));
+     return Math.min(gap,loopLength-gap)>=TRAFFIC_HEADWAY;
+    }))selected.push(npc);else waiting.push(npc.id);
+   }
+   active=new Set(selected.map(npc=>npc.id));
+   before=candidates.filter(npc=>active.has(npc.id));
+   order=before.map(npc=>({id:npc.id,phase:phase(npc.id)})).sort((a,b)=>a.phase-b.phase||a.id-b.id);
+   advance(nextTime,dt,choice);
+   for(const id of waiting)restrict(id,0);
+   // Guard the actual path arc at <=0.2m, using the same vehicle world collider.
+   for(const {id,phase:from} of order){
+    const wanted=travel[id],steps=Math.ceil(wanted/.20);
+    for(let i=1;i<=steps;i++){
+     const along=wanted*i/steps,p=pointAlongPath(trafficLoop,from+along,true);
+     if(vehicleBlocked(p.x,p.z,2.2)){restrict(id,wanted*(i-1)/steps);break}
+    }
+   }
+   current=[];
+   resolveQueue();
+   return {before,now:current};
+  },
+  idle(nextTime,dt,choice){
+   advance(nextTime,dt,choice);
+   before=[];current=[];order=[];active.clear();
+  },
+  hold(index,seconds=0){
+   const npc=before[index];
+   if(!npc)return;
+   const id=npc.id;
+   if(restrict(id,0))resolveQueue();
+   const duration=mode==='dense'?Math.max(.35,seconds*TRAFFIC_MODES[mode].yieldFactor):seconds;
+   until[id]=Math.max(until[id],time+duration);
+  },
+  brake(index,seconds){
+   const npc=before[index];
+   if(!npc||!Number.isFinite(seconds)||seconds<=0)return;
+   brakeUntil[npc.id]=Math.max(brakeUntil[npc.id],time+Math.min(2,seconds));
+  },
+  braking(id){return time<brakeUntil[id]||active.has(id)&&travel[id]<delta-1e-8;},
+  // Anticipate a turn ahead on the authored path rather than changing sim state.
+  signal(id){
+   if(!active.has(id))return 0;
+   const along=distance-delays[id]+offsets[id];
+   const a=pointAlongPath(trafficLoop,along,true),b=pointAlongPath(trafficLoop,along+3.5,true);
+   const angle=Math.atan2(Math.sin(b.heading-a.heading),Math.cos(b.heading-a.heading));
+   return Math.abs(angle)>.23?Math.sign(angle):0;
+  },
+  reset(){
+   delays.fill(0);until.fill(0);travel.fill(0);brakeUntil.fill(0);speedFactor.fill(1);
+   active.clear();before=[];current=[];order=[];
+  }
+ };
 }

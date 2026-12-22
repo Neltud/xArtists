@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salon des machines · ART HUNTER</title><meta name="theme-color" content="#141218">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="stylesheet" href="./casino.css"></head><body>
+<main data-machine="primordial">
+<header class="top"><div><p class="eyebrow">Pavillon des événements · ART HUNTER</p><h1>Salon des machines</h1></div><a href="./" data-standalone-return>Retour à la ville</a></header>
+<p class="notice"><strong>Jeu gratuit.</strong> Crédits fictifs, sans valeur et non transférables. Aucun dépôt, retrait, lot ou portefeuille.</p>
+<div class="layout"><aside class="selector" aria-label="Choisir une machine">
+ <p class="eyebrow label">Trois machines</p>
+ <button type="button" class="machine" data-id="primordial" aria-pressed="true"><span>01</span><strong>Primordial</strong><small>Fossiles et matières minérales</small></button>
+ <button type="button" class="machine" data-id="lune-argent" aria-pressed="false"><span>02</span><strong>Lune d’argent</strong><small>Les trois tours sous le ciel nocturne</small></button>
+ <button type="button" class="machine" data-id="atelier-neon" aria-pressed="false"><span>03</span><strong>Atelier néon</strong><small>Chromes, pigments et lumière</small></button>
+</aside>
+<section class="cabinet" aria-labelledby="slotName">
+ <div class="cabinet-head"><div><p class="eyebrow">Machine de démonstration</p><h2 id="slotName">Primordial</h2></div><div class="balance"><output id="slotCredits">30</output><span>crédits fictifs</span></div></div>
+ <ol id="slotGrid" class="reels" aria-label="Grille des neuf symboles"></ol>
+ <p class="result" id="slotResult" role="status">Prêt.</p>
+ <div class="controls"><button type="button" class="spin" id="slotSpin">Lancer les rouleaux <span>−1 crédit</span></button><button type="button" id="slotSound" aria-pressed="false">Son coupé</button></div>
+ <details class="rules"><summary>Quelles lignes comptent ?</summary><p id="slotRules"></p><p>Trois symboles identiques sur une ligne active donnent 4 crédits. Les crédits ne sortent jamais du jeu.</p></details>
+ <button type="button" id="slotReset" class="reset">Réinitialiser la démo</button>
+</section>
+</div></main><script src="./feature-return.js" defer></script><script type="module" src="./casino.mjs"></script>
+</body></html>

@@ -70,3 +70,26 @@ test('all museum gates block until fully open and lead to their own traversable 
  }
  assert.equal(museumDoorOpening(0,0,true,true),1);
 });
+
+test('upper staircase remains walkable from offset positions short of the receiving vestibule',()=>{
+ const link=world.links.upper,landing=link.vestibules[1];
+ // Both browser failures had already reached the upper floor height but
+ // were still short of the receiving vestibule, not blocked in geometry.
+ for(const start of [
+  {x:17.109768302956503,z:-4.198889234587745},
+  {x:20.560805835458222,z:-4.523292895595634}
+ ]){
+  assert(connectorWalkable(link,start.x,start.z));
+  assert.equal(connectorHeight(link,start.x),4.8);
+  assert.equal(connectorLanding(world,link,start),null);
+  let p=start;
+  for(let i=0;i<600&&!connectorLanding(world,link,p);i++){
+   const recenter=Math.abs(p.z-landing.z)>.22;
+   p=connectorMove(link,p,recenter?0:3.2/120,recenter?Math.sign(landing.z-p.z)*3.2/120:0);
+  }
+  assert.equal(connectorLanding(world,link,p),'upper');
+  assert.equal(connectorHeight(link,p.x),4.8);
+  const local=fromMuseum(world.rooms.upper,p);
+  assert(!insideBlocked(world.rooms.upper.room,local.x,local.z));
+ }
+});

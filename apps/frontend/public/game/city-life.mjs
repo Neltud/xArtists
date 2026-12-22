@@ -1,3 +1,4 @@
+import {ambientResidents} from './city-ambient-life.mjs';
 import {isWaveStation,waveMission} from './city-observation.mjs';
 import {slideMove} from './city-collision.mjs';
 import {buildings} from './city-map.mjs';
@@ -132,10 +133,11 @@ const citizenTips=Object.freeze({
  finance:{role:'Guide civique',text:'Découvre le DAO et ses règles. Une visite ne déclenche aucune transaction.',destination:'dao'},
  workspace:{role:'Habitant',text:'Besoin de repères ? L’office d’accueil présente les services de la ville.',destination:'guide'}
 })
+export function streetPopulation(seconds){return [...pedestrians(seconds),...ambientResidents(seconds)]}
 export function nearbyCitizen(player,seconds,radius=2.8){
  if(!player||![player.x,player.z,seconds,radius].every(Number.isFinite)||radius<=0)return null
  let nearest=null,distance=radius
- for(const citizen of pedestrians(seconds)){
+ for(const citizen of streetPopulation(seconds)){
   const d=Math.hypot(citizen.x-player.x,citizen.z-player.z)
   if(d<=distance){nearest=citizen;distance=d}
  }

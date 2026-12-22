@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildings,bounds,roads,parcels,blocked,gardenSites,districtAt,freeParcels,communityBuildings} from '../public/game/city-map.mjs';
+import {buildings,bounds,roads,parcels,blocked,gardenSites,exhibitionSites,districtAt,freeParcels,communityBuildings} from '../public/game/city-map.mjs';
 import {findRoute,segmentClear,CAR_RADIUS} from '../public/game/city-motion.mjs';
 import {buildArchitectPreview,validateArchitectPlacement,estimateGenerationCost} from '../public/game/ai-architect.mjs';
 
@@ -33,7 +33,7 @@ function capOverlap(p,h,rect){
 test('Community expansion collision grid agrees with direct bounds and footprints',()=>{
  let count=0;
  for(let x=-144;x<=144;x+=2.5)for(let z=-54;z<=80;z+=2.5)for(const r of [0,.65,2.2,9,17]){
-  const expected=x<bounds.minX+r||x>bounds.maxX-r||z<bounds.minZ+r||z>bounds.maxZ-r||gardenReference(x,z,r)||buildings.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.depth/2+r);
+  const expected=x<bounds.minX+r||x>bounds.maxX-r||z<bounds.minZ+r||z>bounds.maxZ-r||gardenReference(x,z,r)||exhibitionSites.some(p=>(x-p.x)**2+(z-p.z)**2<(1.5+r)**2)||buildings.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.depth/2+r);
   assert.equal(blocked(x,z,r),expected);count++;
  }
  assert.equal(count,31320);

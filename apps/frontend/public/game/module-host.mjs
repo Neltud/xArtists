@@ -14,8 +14,10 @@ export function galleryWorkshopTarget(buildings,placeId){
  return target?{...target,title:'Atelier d’exposition',compact:true}:null;
 }
 const cityActivities=Object.freeze({
- architecture:{id:'city-architecture',place:'makers-house',title:'Atelier d’architecture',path:'studio.html'},
- arcade:{id:'city-arcade',place:'venues',title:'Arcade culturelle',path:'arcade.html'},
+ architecture:{id:'city-architecture',place:'makers-house',title:'Atelier d’architecture',path:'/game/studio.html'},
+ offerPlanner:{id:'city-offer-planner',place:'makers-house',title:'Atelier des offres',path:'/atelier/'},
+ casino:{id:'city-casino',place:'venues',title:'Salon des machines',path:'/game/casino-room.html'},
+ arcade:{id:'city-arcade',place:'venues',title:'Arcade culturelle',path:'/game/arcade.html'},
 });
 export function localActivityTarget(kind,visited,parcel=null){
  if(!Object.hasOwn(cityActivities,kind))return null;
@@ -23,7 +25,7 @@ export function localActivityTarget(kind,visited,parcel=null){
  // A parcel at the avatar’s feet substitutes for a visit to the workshop.
  if(parcel!==null&&(kind!=='architecture'||!/^parcel-free-[1-9]\d*$/.test(parcel)))return null;
  if(!parcel&&!visited.includes(activity.place))return null;
- const path='/game/'+activity.path+(parcel?'?parcel='+encodeURIComponent(parcel):'');
+ const path=activity.path+(parcel?'?parcel='+encodeURIComponent(parcel):'');
  return {id:activity.id,title:activity.title,classic:path,immersive:path,localReader:true,compact:true};
 }
 export function createModuleHost({dialog,frame,title,status,classic,close,onPause,onResume,eventTarget=globalThis,origin=globalThis.location?.origin}){

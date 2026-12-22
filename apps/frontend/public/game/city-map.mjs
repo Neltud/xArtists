@@ -68,7 +68,14 @@ export const modules = buildingCatalog.filter(b=>!b.community);
 export const communityModules = buildingCatalog.filter(b=>b.community);
 
 // New promenades extend only beyond the original plots; all module coordinates stay fixed.
-export const bounds = { minX: -142, maxX: 142, minZ: -72, maxZ: 98 };
+export const bounds = { minX: -168, maxX: 168, minZ: -106, maxZ: 98 };
+// Four original open-air works, independent of wallet, modules and discovery XP.
+export const exhibitionSites=Object.freeze([
+ {dir:'N',name:'Nord · Courants de lumière',x:0,z:-90,door:{x:0,z:-86},color:[.35,.72,.95]},
+ {dir:'S',name:'Sud · Sillage d’or',x:-56,z:78,door:{x:-56,z:74},color:[.83,.56,.24]},
+ {dir:'E',name:'Est · Jardin de verre',x:153,z:-14,door:{x:157,z:-14},color:[.28,.72,.56]},
+ {dir:'O',name:'Ouest · Mémoire minérale',x:-154,z:-15,door:{x:-158,z:-15},color:[.72,.47,.44]}
+].map(site=>Object.freeze({...site,id:"exhibition-"+site.dir,openAir:true,door:Object.freeze(site.door),color:Object.freeze(site.color)})));
 const gardenServices=['market','studio','academy','editions','museum','collective-gallery'];
 const gardenNames=['Galerie marchande','Atelier des créateurs','Pavillon des savoirs','Librairie des éditions','Maison des collections','Galerie communautaire'];
 export const gardenSites=Object.freeze(districts.map((d,i)=>{
@@ -120,6 +127,8 @@ export const roads = [
  {id:'art-north',type:'street',path:[[-137,-31],[-110,-33],[-84,-30],[-55,-32],[-28,-30],[0,-32],[28,-30],[56,-32],[84,-30],[112,-32],[137,-31]],width:3.8},
  {id:'south-promenade',type:'street',path:[[-137,31],[-112,32],[-84,30],[-54,32],[-28,30],[0,32],[28,30],[56,32],[84,30],[112,32],[137,31]],width:3.8},
  ...[-84,-28,28,84].map((x,i)=>({id:'connector-'+i,type:'street',path:[[x,-51],[x+(i%2?1:-1),-26],[x,0],[x+(i%2?-1:1),27],[x,49]],width:3.6})),
+ {id:'exhibition-ring',type:'avenue',path:[[-137,0],[-149,0],[-157,-5],[-160,-23],[-158,-50],[-151,-70],[-136,-82],[-112,-88],[-74,-82],[-40,-85],[0,-81],[39,-83],[75,-88],[112,-84],[134,-76],[150,-61],[158,-37],[160,-21],[157,-7],[149,0],[137,0]],width:8.2},
+ {id:'exhibition-south',type:'street',path:[[-84,49],[-81,62],[-70,70],[-56,71],[-53,73]],width:5.6},
  {id:'community-approach',type:'street',path:[[0,32],[3,47],[0,51]],width:3.8}
 ];
 // Each tuple is local x, world z, width, depth. Different setbacks, scales and
@@ -211,10 +220,23 @@ export function blocked(x, z, r = 0.65) {
   if (![x, z, r].every(Number.isFinite) || r < 0) return true;
   if (x < bounds.minX + r || x > bounds.maxX - r || z < bounds.minZ + r || z > bounds.maxZ - r) return true;
   if (gardenBlocked(x,z,r)) return true;
+ if (exhibitionSites.some(site=>Math.hypot(x-site.x,z-site.z)<1.50+r)) return true;
   for (const b of candidateBuildings(x, z, r)) {
     if (Math.abs(x - b.x) < b.w / 2 + r && Math.abs(z - b.z) < b.depth / 2 + r) return true;
   }
   return false;
+}
+
+// Entrances remain accessible to people, but are protected from vehicle movement.
+export const vehicleDoorRadius = r => 3.2 + r * .25;
+export function blockedVehicle(x, z, r = 2.2) {
+  if (blocked(x,z,r)) return true;
+  const radius = vehicleDoorRadius(r);
+  return buildings.some(b => Math.hypot(x-b.door.x,z-b.door.z) < radius);
+}
+
+export function moveVehicle(p, dx, dz, r = 2.2) {
+  return slideMove(p,dx,dz,(x,z)=>blockedVehicle(x,z,r));
 }
 
 export function move(p, dx, dz, r = 0.65) {
