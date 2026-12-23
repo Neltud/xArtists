@@ -18,5 +18,5 @@ export function entrySign(buildings,target,player,eye,blocked){
   const t=i/steps;
   if(blocked(eye[0]+dx*t,eye[2]+dz*t,0))return null;
  }
- return {anchor:[b.door.x,3.04,z],name:b.name,near:!!near,distance:Math.round(distance)};
+ return {id:b.id,anchor:[b.door.x,3.04,z],name:b.name,near:!!near,distance:Math.round(distance)};
 }
