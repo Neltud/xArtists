@@ -2,6 +2,7 @@
 // Museum and selected civic modules use a shared continuous floor plan.
 import {interiorFor,insideBlocked} from './city-life.mjs';
 import {roomForm} from './city-room-forms.mjs';
+import {archiveRoom} from './city-archives-plan.mjs';
 export const roomNames=Object.freeze({
  "world-rights": [
   "Cabinet de provenance",
@@ -261,7 +262,7 @@ function rawRoomFor(b,requested='hall'){
   ...(door?{architecture:'museum-gallery',number:door.number}:design?{architecture:'module-floor',design,number:zone==='upper'?'02':'01'}:{}),width,depth,height:b.id==='dao'?(zone==='wing'?9.6:6.5):base.height+(n===2?.35:0),desk:title,objects,entry,quest:null,stationOrder:order,portals:[{to:'hall',label:door?'Retour au couloir':'Retour à l’accueil',...entry}]};
 }
 export function roomFor(b,requested='hall'){
- const result=rawRoomFor(b,requested),form=roomForm(result);return form?{...result,form}:result;
+ let result=rawRoomFor(b,requested);if(b.id==='academy'&&result.zone==='upper')result=archiveRoom(result);const form=roomForm(result);return form?{...result,form}:result;
 }
 export function nearbyRoomPortal(room,p){
  if(!p||![p.x,p.z].every(Number.isFinite))return null;

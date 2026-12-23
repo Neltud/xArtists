@@ -22,6 +22,18 @@ export async function checkModuleFloors(browser,origin){
    await waitForRead(()=>page.locator('#map').getAttribute('data-zone'),v=>v==='upper',{label:'upper floor'});
    const info=await read();assert.equal(info.zone,'upper');assert(Math.abs(info.y-plan.rooms.upper.y)<1e-8);
    assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl').getError()),0);
+   if(id==='academy'){
+    assert.match(await page.locator('#mode').textContent(),/Archives des civilisations/);
+    assert(await page.locator('body').evaluate(el=>el.hasAttribute('data-archive-room')));
+    // Real keyboard approach and isolated educational object, not injected coordinates.
+    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
+    await page.locator('#world').click({position:{x:12,y:12}});
+    await page.keyboard.down('ArrowUp');try{await page.locator('#near').filter({hasText:'Manuscrit enluminé'}).waitFor({timeout:90000})}finally{await page.keyboard.up('ArrowUp')}
+    await page.keyboard.press('e');await page.locator('#inspectionPanel').waitFor({timeout:60000});
+    assert.match(await page.locator('#inspectionTitle').textContent(),/Manuscrit enluminé/);
+    await page.locator('#inspectionClose').click();await page.locator('#leaveBuilding').waitFor({state:'visible',timeout:60000});
+    console.log('PASS original Archives room and actual manuscript examination');
+   }
   }
   // Academy: traverse the actual animated door and staircase in both directions via keyboard, no injected coordinates.
   const id='academy',b=buildings.find(b=>b.id===id),plan=moduleWorld(b),link=plan.links.upper,[lower,upper]=link.vestibules;
