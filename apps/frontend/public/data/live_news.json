@@ -1,35 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-22T20:41:24.244Z",
+  "updatedAt": "2026-12-23T01:03:09.176Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1797972083916",
-      "timestamp": "20:41",
+      "id": "egld-1797987788669",
+      "timestamp": "01:03",
       "source": "EGLD",
-      "title": "Cotation publique · $2.32 (API MultiversX economics)",
+      "title": "Cotation publique · $2.39 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1797968713000",
+      "id": "rss-CoinTelegraph-0-1797980548000",
+      "timestamp": "23:02",
+      "source": "CoinTelegraph",
+      "title": "Crypto exchange Paribu halts withdrawals after hot wallet incident",
+      "link": "https://cointelegraph.com/news/crypto-exchange-paribu-halts-withdrawals-after-hot-wallet-incident?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1797979282000",
+      "timestamp": "22:41",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797971360000",
+      "timestamp": "20:29",
+      "source": "CoinTelegraph",
+      "title": "Gemini expands prediction market business as crypto trading slows",
+      "link": "https://cointelegraph.com/news/gemini-expands-prediction-market-business-crypto-trading-slows?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797968713000",
       "timestamp": "19:45",
       "source": "CoinTelegraph",
       "title": "Nomura’s crypto trading freeze sends staff to padel courts: Report",
       "link": "https://cointelegraph.com/news/nomuras-crypto-trading-freeze-sends-staff-padel-courts-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1797967344000",
+      "id": "rss-CoinTelegraph-4-1797967344000",
       "timestamp": "19:22",
       "source": "CoinTelegraph",
       "title": "CoinDesk sale talk surfaces 3 years after Bullish takeover",
       "link": "https://cointelegraph.com/news/coindesk-sale-talk-surfaces-3-years-after-bullish-takeover?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1797966584000",
+      "id": "rss-CoinTelegraph-5-1797966584000",
       "timestamp": "19:09",
       "source": "CoinTelegraph",
       "title": "VanEck joins race for stablecoin reserves ahead of GENIUS Act rollout",
       "link": "https://cointelegraph.com/news/vaneck-tokenized-money-market-fund-stablecoin-genius-act?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1797977069000",
+      "timestamp": "22:04",
+      "source": "CoinDesk",
+      "title": "Bitcoin jumps to $48,000 as Anthropic's Claude has good things to say on cryptography upgrades",
+      "link": "https://www.coindesk.com/markets/2026/12/22/bitcoin-jumps-to-usd48-000-as-anthropic-s-claude-has-good-things-to-say-on-cryptography-upgrades"
+    },
+    {
+      "id": "rss-CoinDesk-1-1797957560000",
+      "timestamp": "16:39",
+      "source": "CoinDesk",
+      "title": "CFTC sues California over Kalshi legal action, adding to slate of states it's fighting",
+      "link": "https://www.coindesk.com/policy/2026/12/22/cftc-sues-california-over-kalshi-legal-action-adding-to-slate-of-states-it-s-fighting"
+    },
+    {
+      "id": "rss-CoinDesk-2-1797956919000",
+      "timestamp": "16:28",
+      "source": "CoinDesk",
+      "title": "Circle bets on booming crypto-style trading of stocks, oil with $300 million Variational deal",
+      "link": "https://www.coindesk.com/business/2026/12/22/circle-bets-on-booming-crypto-style-trading-of-stocks-oil-with-usd300-million-variational-deal"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797946969000",
+      "timestamp": "13:42",
+      "source": "CoinDesk",
+      "title": "Kraken parent names Abra, Virgo as first firms to raise capital through tokenization platform",
+      "link": "https://www.coindesk.com/tokenization/2026/12/22/kraken-parent-names-abra-virgo-as-first-firms-to-raise-capital-through-tokenization-platform"
+    },
+    {
+      "id": "egld-1797972083916",
+      "timestamp": "20:41",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.32 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-3-1797959735000",
@@ -44,34 +100,6 @@
       "source": "CoinTelegraph",
       "title": "USDC issuer Circle commits $300M to Arc derivatives deal with Variational",
       "link": "https://cointelegraph.com/news/circle-300-million-variational-arc-derivatives-deal?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797946629000",
-      "timestamp": "13:37",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797957560000",
-      "timestamp": "16:39",
-      "source": "CoinDesk",
-      "title": "CFTC sues California over Kalshi legal action, adding to slate of states it's fighting",
-      "link": "https://www.coindesk.com/policy/2026/12/22/cftc-sues-california-over-kalshi-legal-action-adding-to-slate-of-states-it-s-fighting"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797956919000",
-      "timestamp": "16:28",
-      "source": "CoinDesk",
-      "title": "Circle bets on booming crypto-style trading of stocks, oil with $300 million Variational deal",
-      "link": "https://www.coindesk.com/business/2026/12/22/circle-bets-on-booming-crypto-style-trading-of-stocks-oil-with-usd300-million-variational-deal"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797946969000",
-      "timestamp": "13:42",
-      "source": "CoinDesk",
-      "title": "Kraken parent names Abra, Virgo as first firms to raise capital through tokenization platform",
-      "link": "https://www.coindesk.com/tokenization/2026/12/22/kraken-parent-names-abra-virgo-as-first-firms-to-raise-capital-through-tokenization-platform"
     },
     {
       "id": "rss-CoinDesk-3-1797944316000",
@@ -170,34 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Bangladesh banks begin restoring online services after cyberattack fears",
       "link": "https://cointelegraph.com/news/bangladesh-banks-begin-restoring-online-services-after-cyberattack-fears?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1797894495000",
-      "timestamp": "23:08",
-      "source": "CoinTelegraph",
-      "title": "Bank cyber incidents double in Europe as ECB flags AI, crypto risks",
-      "link": "https://cointelegraph.com/news/bank-cyber-incidents-double-europe-ecb-flags-ai-crypto-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797889233000",
-      "timestamp": "21:40",
-      "source": "CoinTelegraph",
-      "title": "US Congress passes bill to ban prediction market bets on war, death",
-      "link": "https://cointelegraph.com/news/us-congress-passes-bill-to-ban-prediction-market-bets-war-death?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797917285000",
-      "timestamp": "05:28",
-      "source": "CoinDesk",
-      "title": "Early Ethereum buyer turns $31,600 into $155 million, moves ETH after six years",
-      "link": "https://www.coindesk.com/markets/2026/12/22/early-ethereum-buyer-turns-usd31-600-into-usd155-million-moves-eth-after-six-years"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797916913000",
-      "timestamp": "05:21",
-      "source": "CoinDesk",
-      "title": "Bitcoin stalls near $45,500 as Asian chip stocks slide on new China curbs",
-      "link": "https://www.coindesk.com/markets/2026/12/22/bitcoin-stalls-near-usd45-500-as-asian-chip-stocks-slide-on-new-china-curbs"
     }
   ]
 }
