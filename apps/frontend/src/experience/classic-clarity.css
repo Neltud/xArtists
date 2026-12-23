@@ -18,7 +18,7 @@
 .xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-header-inner>.xa-logo{display:inline-flex;gap:8px;flex-shrink:0}
 .xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-logo>span{font-family:var(--xa-classic-heading);font-size:25px;font-weight:700;letter-spacing:-.055em}
 .xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-header-actions{margin-inline-start:auto;gap:6px;min-width:0}
-.xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-header-actions :is(.xa-lang,.xa-theme-toggle,.xa-preferences){display:none}
+.xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-header-actions :is(.xa-lang,.xa-preferences){display:none}
 .xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-header-actions :is(.xa-search-trigger,.xa-mobile-trigger){display:inline-flex;min-width:44px;width:44px;height:44px;padding:0;justify-content:center;gap:6px;border:1px solid var(--xa-border);border-radius:8px;color:inherit;background:transparent}
 .xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-search-trigger :is(kbd,.xa-search-prompt){display:none}
 .xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-header .xa-connect{min-height:44px;font-size:13px;border-radius:8px;padding-inline:14px;box-shadow:none}
@@ -27,8 +27,13 @@
 .xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-desktop-nav a{min-height:44px;padding-block:12px;font-size:14px;font-weight:700;white-space:nowrap;align-items:center}
 .xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-desktop-nav a.active::after{bottom:2px}
 @media(min-width:1120px){.xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-desktop-nav{display:flex}}
-/* Use the complete menu on smaller screens and leave the viewport to the content. */
+/* The five classic shortcut destinations remain available; the standalone game has its own HUD. */
 .xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-mobile-dock{display:none}
+@media(min-width:1120px){.xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-header-actions .xa-theme-toggle{display:inline-flex;width:44px;min-width:44px;height:44px;border-radius:8px}}
+@media(max-width:720px){
+ .xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)):not([data-immersive="true"]) .xa-mobile-dock{display:grid;box-shadow:none;border-radius:10px;height:60px}
+ .xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)):not([data-immersive="true"]){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
 .xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-mobile-menu .xa-mobile-utilities-top{display:block}
 .xa-app.xa-ref-v2.xa-brand-v3:is([data-classic="true"],:has(.xa-spatial-classic)) :is(.xa-mobile-start a,.xa-mobile-menu-group>a,.xa-mobile-preferences button){font-size:14px}
 @media(max-width:620px){
@@ -92,7 +97,7 @@ html[data-theme] .xa-app:is([data-classic="true"],:has(.xa-spatial-classic)) .xa
 .xa-app:is([data-classic="true"],:has(.xa-spatial-classic)) .xa-edition-provenance a{color:var(--xa-accent);text-decoration:underline;text-underline-offset:3px}
 /* Condense homepage composition, foreground original work and give one path to the world. */
 html[data-theme] .xa-app[data-classic="true"] .xa-editorial-v3{gap:24px;padding-block:24px 40px}
-html[data-theme] .xa-app[data-classic="true"] .xa-editorial-v3 .xa-home-editorial{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,5vw,70px);padding:clamp(20px,4vw,48px);background:#191420;border:1px solid #5b4b68;border-radius:12px;box-shadow:none;align-items:center}
+html[data-theme] .xa-app[data-classic="true"] .xa-editorial-v3 .xa-home-editorial{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,5vw,70px);padding:clamp(20px,4vw,48px);background:radial-gradient(ellipse at 87% 14%,#362344 0%,#191420 70%);border:1px solid #5b4b68;border-radius:12px;box-shadow:none;align-items:center}
 html[data-theme] .xa-app[data-classic="true"] .xa-editorial-v3 .xa-home-editorial-copy h1{font-family:var(--xa-classic-heading);font-weight:700;font-size:clamp(40px,6vw,68px);line-height:1.03;letter-spacing:-.05em;max-width:13ch;margin:12px 0}
 html[data-theme] .xa-app[data-classic="true"] .xa-editorial-v3 .xa-home-editorial-copy .xa-first-lead{font-size:17px;color:#e5dced;line-height:1.65;max-width:46ch}
 html[data-theme] .xa-app[data-classic="true"] .xa-editorial-v3 .xa-home-editorial-art.xa-classic-home-art{display:grid;grid-template-columns:minmax(0,1fr);margin:0;max-width:390px;justify-self:center;gap:10px}
