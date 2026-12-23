@@ -5,7 +5,7 @@ import {genesisCharacter} from '../public/game/city-genesis-npc.mjs';
 import {waitForRead} from './check-game-poll.mjs';
 export async function checkGenesisNeighborhoods(browser,origin){
  const residents=ambientResidents(0);
- for(const id of ['social-0','social-2','social-4']){
+ for(const id of ['social-0','social-2','social-4','social-6']){
   const resident=residents.find(p=>p.id===id),character=genesisCharacter(id);assert(resident&&character);
   const spawn=[{x:resident.x-1.6,z:resident.z},{x:resident.x,z:resident.z-1.6},{x:resident.x,z:resident.z+1.6}].find(p=>!blocked(p.x,p.z,.65));assert(spawn);
   const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
