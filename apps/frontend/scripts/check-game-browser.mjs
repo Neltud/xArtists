@@ -71,10 +71,10 @@ try{
   assert(scene.x+scene.width<=panel.x+1||panel.x+panel.width<=scene.x+1||
    scene.y+scene.height<=panel.y+1||panel.y+panel.height<=scene.y+1,selector+' overlaps the stage')
  }
- async function approach(root,page){
+ async function approach(root,page,timeout=20000){
   await root.locator('#world').click({position:{x:12,y:12}})
   await page.keyboard.down('ArrowUp')
-  try{await wait(root,'#near','Guide et terminal')}finally{await page.keyboard.up('ArrowUp')}
+  try{await root.locator('#near').filter({hasText:'Guide et terminal'}).waitFor({timeout})}finally{await page.keyboard.up('ArrowUp')}
  }
  if(['all','core','core-desktop'].includes(scenario)){
  const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
@@ -254,7 +254,9 @@ try{
    await page.locator('.play-more > summary').click()
    console.log('PASS traffic mode selector and persistence across scene navigation')
   }
-  await approach(page,page)
+  // The parliament now has an 11.1 m ceremonial entrance-to-terminal route.
+  // Allow the longer real walk on software-rendered Chromium, without skipping proximity.
+  await approach(page,page,id==='dao'?60000:20000)
   await page.locator('#screenActivate').click()
   await page.locator('#screenLive').waitFor({state:'visible'})
   assert(await page.locator('.controls.play-dock').evaluate(el=>el.inert))

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildings,blocked,nearest,roads} from '../public/game/city-map.mjs';
 import {findRoute} from '../public/game/city-motion.mjs';
-import {insideBlocked,stationPoints} from '../public/game/city-life.mjs';
+import {insideBlocked,stationPoints,nearTerminal} from '../public/game/city-life.mjs';
 import {moduleWorld} from '../public/game/city-museum-world.mjs';
 import {signatureBuilding} from '../public/game/city-signature.mjs';
 import {marketSymbol} from '../public/game/city-market.mjs';
@@ -20,4 +20,10 @@ test('large assembly chamber, clear aisles, actual seating collision and physica
  for(const z of [-8,-6,-4,4,6,8,10])assert(!insideBlocked(wing.room,0,z));
  for(const f of [hall,wing,upper])assert(stationPoints(f.room).every(s=>!insideBlocked(f.room,s.x,s.z)));
  assert(p.links.upper.rise>=6&&p.links.upper.steps>=37);
+});
+
+import {roomCameraBlocked,followCamera} from '../public/game/city-camera.mjs';
+test('ceremonial approach is continuously clear and the camera stays inside closed floor portals',()=>{
+ const {rooms}=moduleWorld(b),r=rooms.hall.room;for(let z=r.entry.z;z>=r.terminal.z;z-=.25)assert(!insideBlocked(r,0,z));assert(nearTerminal(r,{x:0,z:r.terminal.z+1.5}));
+ for(const frame of [rooms.wing,rooms.upper]){const room=frame.room;assert(roomCameraBlocked(room,0,room.depth/2));const pose=followCamera({player:room.entry,yaw:0,room,aspect:.75,isBlocked:(x,z)=>roomCameraBlocked(room,x,z)});assert(pose.eye[2]<room.depth/2-.17);assert(pose.distance>0);}
 });

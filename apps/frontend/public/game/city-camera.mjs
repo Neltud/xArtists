@@ -21,7 +21,7 @@ export function clearCameraDistance(x,z,yaw,desired,isBlocked){
 // screen, side and rear walls still obstruct the third-person camera.
 export function roomCameraBlocked(room,x,z){
  const r=.18
- return Math.abs(x)>room.width/2-r||z< -room.depth/2+r||(room.architecture==='museum-corridor'&&z>room.depth/2-r)||
+ return Math.abs(x)>room.width/2-r||z< -room.depth/2+r||(['museum-corridor','museum-gallery','module-floor'].includes(room.architecture)&&z>room.depth/2-r)||
   (Math.abs(x)<2.82+r&&Math.abs(z-(room.terminal.z-1.6))<.12+r)||
   [...room.objects,...(room.fixtures||[])].some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r)
 }
