@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-23T09:36:17.433Z",
+  "updatedAt": "2026-12-23T18:41:30.242Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1798051289895",
+      "timestamp": "18:41",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.39 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1798049308000",
+      "timestamp": "18:08",
+      "source": "CoinTelegraph",
+      "title": "Zelenskyy signs law regulating Ukraine’s crypto market, taxing profits",
+      "link": "https://cointelegraph.com/news/zelenskyy-signs-ukraines-crypto-regulation-taxation-bill-law?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798047618000",
+      "timestamp": "17:40",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin trades near $47K as US inflation fuels rate hike expectations",
+      "link": "https://cointelegraph.com/markets/bitcoin-holds-gains-us-core-us-inflation-rises?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798046091000",
+      "timestamp": "17:14",
+      "source": "CoinTelegraph",
+      "title": "OCC weighs easing stablecoin rules ahead of GENIUS Act rollout",
+      "link": "https://cointelegraph.com/news/occ-weighs-easing-stablecoin-requirements-genius-act-rollout?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1798030494000",
+      "timestamp": "12:54",
+      "source": "CoinTelegraph",
+      "title": "UAE investor exits 49% WLFI stake ahead of US probes: Report",
+      "link": "https://cointelegraph.com/news/uae-investor-exit-world-liberty-stake-us-probes?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1798029044000",
+      "timestamp": "12:30",
+      "source": "CoinTelegraph",
+      "title": "Ethereum devs back PQ Orbit for post-quantum consensus upgrade",
+      "link": "https://cointelegraph.com/news/ethereum-devs-pq-orbit-post-quantum-consensus-upgrade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1798026368000",
+      "timestamp": "11:46",
+      "source": "CoinTelegraph",
+      "title": "Paribu puts hot wallet theft at $13.6M as withdrawals resume",
+      "link": "https://cointelegraph.com/news/paribu-13-6-million-hot-wallet-theft-withdrawals?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1798030581000",
+      "timestamp": "12:56",
+      "source": "CoinDesk",
+      "title": "Live updates: Bitcoin slips below $47,000 as inflation data points to more rate hikes",
+      "link": "https://www.coindesk.com/tech/2026/12/23/live-updates-bitcoin-trading-near-usd47-000-ahead-of-key-inflation-data"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798027741000",
+      "timestamp": "12:09",
+      "source": "CoinDesk",
+      "title": "XRP falls 19% in a month as sellers keep the upper hand on Binance",
+      "link": "https://www.coindesk.com/markets/2026/12/23/xrp-falls-19-in-a-month-as-sellers-keep-the-upper-hand-on-binance"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798023930000",
+      "timestamp": "11:05",
+      "source": "CoinDesk",
+      "title": "Bitcoin traders cling to hedges down to $35,000 as $10.6 billion expiry nears",
+      "link": "https://www.coindesk.com/markets/2026/12/23/bitcoin-traders-cling-to-hedges-down-to-usd35-000-as-usd10-6-billion-expiry-nears"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798008182000",
+      "timestamp": "06:43",
+      "source": "CoinDesk",
+      "title": "Inside Claude's review of bitcoin's quantum defenses and the gaps it found",
+      "link": "https://www.coindesk.com/tech/2026/12/23/anthropic-s-claude-flags-gaps-in-bitcoin-s-plan-to-guard-against-quantum-computers"
+    },
     {
       "id": "egld-1798018576936",
       "timestamp": "09:36",
@@ -53,13 +130,6 @@
       "link": "https://cointelegraph.com/news/gemini-expands-prediction-market-business-crypto-trading-slows?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinDesk-0-1798008182000",
-      "timestamp": "06:43",
-      "source": "CoinDesk",
-      "title": "Inside Claude's review of bitcoin's quantum defenses and the gaps it found",
-      "link": "https://www.coindesk.com/tech/2026/12/23/anthropic-s-claude-flags-gaps-in-bitcoin-s-plan-to-guard-against-quantum-computers"
-    },
-    {
       "id": "rss-CoinDesk-1-1798005751000",
       "timestamp": "06:02",
       "source": "CoinDesk",
@@ -79,13 +149,6 @@
       "source": "CoinDesk",
       "title": "Bitcoin jumps to $48,000 as Anthropic's Claude has good things to say on cryptography upgrades",
       "link": "https://www.coindesk.com/markets/2026/12/22/bitcoin-jumps-to-usd48-000-as-anthropic-s-claude-has-good-things-to-say-on-cryptography-upgrades"
-    },
-    {
-      "id": "egld-1797987788669",
-      "timestamp": "01:03",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.39 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-0-1797980548000",
@@ -135,69 +198,6 @@
       "source": "CoinDesk",
       "title": "Kraken parent names Abra, Virgo as first firms to raise capital through tokenization platform",
       "link": "https://www.coindesk.com/tokenization/2026/12/22/kraken-parent-names-abra-virgo-as-first-firms-to-raise-capital-through-tokenization-platform"
-    },
-    {
-      "id": "egld-1797972083916",
-      "timestamp": "20:41",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.32 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1797959735000",
-      "timestamp": "17:15",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin holds near $45K as chip stocks fall, investors await US inflation data",
-      "link": "https://cointelegraph.com/markets/bitcoin-holds-45k-chip-stocks-fall-investors-us-inflation-data?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1797948298000",
-      "timestamp": "14:04",
-      "source": "CoinTelegraph",
-      "title": "USDC issuer Circle commits $300M to Arc derivatives deal with Variational",
-      "link": "https://cointelegraph.com/news/circle-300-million-variational-arc-derivatives-deal?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797944316000",
-      "timestamp": "12:58",
-      "source": "CoinDesk",
-      "title": "Live updates: Bitcoin steady near $45,000 as tech sector stumbles",
-      "link": "https://www.coindesk.com/tech/2026/12/22/live-updates-bitcoin-steady-near-usd45-000-as-tech-sector-stumbles"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1797944400000",
-      "timestamp": "13:00",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin’s quantum dilemma could split the network in two, Shaulov says",
-      "link": "https://cointelegraph.com/magazine/bitcoin-split-freezing-coins-risk-quantum-theft-shaulov?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1797942110000",
-      "timestamp": "12:21",
-      "source": "CoinTelegraph",
-      "title": "Russia passes bill with up to 5 years in prison for illegal crypto mining",
-      "link": "https://cointelegraph.com/news/russia-pass-bill-prison-illegal-crypto-mining?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1797940917000",
-      "timestamp": "12:01",
-      "source": "CoinTelegraph",
-      "title": "Banks vs crypto: Who is more resilient to AI and quantum threats?",
-      "link": "https://cointelegraph.com/news/banks-vs-crypto-ai-quantum-threats?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1797939644000",
-      "timestamp": "11:40",
-      "source": "CoinTelegraph",
-      "title": "South Korea’s top Bitcoin treasury firm plans to sell all its Bitcoin",
-      "link": "https://cointelegraph.com/news/south-korea-bitmax-sell-551-5-btc?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1797936792000",
-      "timestamp": "10:53",
-      "source": "CoinTelegraph",
-      "title": "Eclipse announces wind-down 2 years after mainnet launch",
-      "link": "https://cointelegraph.com/news/eclipse-wind-down-two-years-mainnet-launch?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
