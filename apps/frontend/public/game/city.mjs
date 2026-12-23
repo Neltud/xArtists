@@ -1,6 +1,7 @@
 import {mountShopRoutes,atShop} from './city-shop-routes.mjs';
 import {shoppingSites,nearbyShopping,shoppingEntry,shoppingRoom,addShoppingBuilding} from './city-shopping.mjs';
 import {signPixels} from './city-retail.mjs';
+import {loadPlaceCatalog,placeInformation,setPlaceInfoCard,addPlacePlaque} from './city-place-info.mjs';
 import {mountRelics} from './city-relics.mjs';
 import {archivistMuseumResponse,archivistName,museumArchivist} from './city-archivist.mjs';
 import {emptyArchitecturalLights,packArchitecturalLights} from './city-architectural-light.mjs';
@@ -56,6 +57,7 @@ let wideView=false,zoom=1,cameraZoom=1,lookElevation=null;
 const SKY_ELEVATION=1.48;
 const marketEntry=buildings.find(b=>b.id==='market');
 let marketEntryOpen=0,marketEntryRequested=false;
+let placeCatalog=null;
 const ids=buildings.map(b=>b.id),storageKey='culture-city-progress-v1';let raw=null;
 try{raw=localStorage.getItem(storageKey)}catch{}
 const progress=readProgress(raw,ids);
@@ -413,7 +415,7 @@ function organicCommunityPlaza(m){
  }
 }
 function scenery(){const m=mesh(),dark=[.13,.14,.21],road=materialColor([.25,.27,.30],"asphalt"),pave=materialColor([.41,.41,.38],"paving"),white=[.92,.88,.99];
- for(const shop of shoppingSites)addShoppingBuilding(m,shop,materialColor,signPixels);
+ for(const shop of shoppingSites){addShoppingBuilding(m,shop,materialColor,signPixels);addPlacePlaque(m,shop,materialColor,signPixels);}
  // Non-playable landscape extension avoids the abrupt void at map edges.
  const cx=(bounds.minX+bounds.maxX)/2,cz=(bounds.minZ+bounds.maxZ)/2;
  m.box(cx,-.65,cz,720,.26,720,[.16,.19,.22]);
@@ -503,6 +505,7 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=materialColor([.25,.27
  for(const b of buildings){const c=mul(b.color,.8);m.box(b.x,.12,b.door.z+1.5,b.w*.7,.025,.22,c);}
  for(const b of buildings){const {x,z,w,depth:d}=b,palette=luxuryProfile(b.group),base=materialColor(palette.stone,'stone'),light=materialColor(palette.trim,'metal');
   appendSignatureBuilding(m,b);
+  addPlacePlaque(m,b,materialColor,signPixels);
   if(b.id==='market')addMarketEntry(m,b,0,true);
   // Brass inlays sit flush with the forecourt; nothing new blocks the path.
   if(b.id==='museum')m.box(b.door.x,.084,b.door.z+.38,b.w*.69,.017,4.2,materialColor([.61,.60,.56],'limestone'));
@@ -641,17 +644,18 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
 }
 function drawStreetEntrance(v,p,w,h,eye){
  const store=!driving?nearbyShopping(player):null,shop=!driving?nearbyGardenKiosk(player):null;
- const sign=store?{name:store.name,near:true,anchor:[store.x,3.95,store.z+store.depth/2]}:shop?{name:shop.name,near:true,anchor:[shop.kiosk.x,2.7,shop.kiosk.z]}:entrySign(buildings,target,player,eye,blocked);
+ const sign=store?{id:store.service,name:store.name,near:true,anchor:[store.x,3.95,store.z+store.depth/2]}:shop?{id:shop.service,name:shop.name,near:true,anchor:[shop.kiosk.x,2.7,shop.kiosk.z]}:entrySign(buildings,target,player,eye,blocked);
  const point=sign&&projectMarker(sign.anchor,v,p,w,h);
  if(!point)return;
- const scale=w/Math.max(1,canvas.clientWidth),font=Math.max(9,12*scale),height=font*1.65;
- const caption=sign.near?sign.name:sign.name+' · '+sign.distance+' m';
+ const scale=w/Math.max(1,canvas.clientWidth),font=Math.max(9,12*scale);
+ const info=placeInformation(placeCatalog,sign.id),caption=sign.near?sign.name:sign.name+' · '+sign.distance+' m';
+ const rows=info?[caption,info.titleFr,'Source : '+info.source.name]:[caption],height=font*(rows.length*1.38+.35);
  lc.font='650 '+font+'px system-ui';lc.textAlign='center';lc.textBaseline='middle';
- const label=layoutMarkers([{...point,width:Math.min(236*scale,lc.measureText(caption).width+18*scale),height,active:sign.near}],w,h)[0];
+ const label=layoutMarkers([{...point,width:Math.min(265*scale,Math.max(...rows.map(t=>lc.measureText(t).width))+20*scale),height,active:sign.near}],w,h)[0];
  if(label){
-  lc.fillStyle='rgba(28,21,30,.91)';lc.fillRect(label.x,label.y,label.width,label.height);
-  lc.fillStyle=sign.near?'#f7d8ac':'#e1ff9d';lc.fillRect(label.x,label.y+label.height-1,label.width,1.5*scale);
-  lc.fillText(caption,label.x+label.width/2,label.y+label.height/2,Math.max(1,label.width-12*scale));
+  lc.fillStyle='rgba(12,21,27,.95)';lc.fillRect(label.x,label.y,label.width,label.height);
+  lc.strokeStyle='#87fff0';lc.lineWidth=Math.max(1,scale);lc.strokeRect(label.x,label.y,label.width,label.height);
+  rows.forEach((text,i)=>{lc.fillStyle=i===0?'#f7e9ca':i===1?'#8cfff0':'#e0e9ef';lc.fillText(text,label.x+label.width/2,label.y+font*(.87+i*1.38),Math.max(1,label.width-12*scale))});
  }
  lc.textBaseline='alphabetic';
 }
@@ -779,7 +783,22 @@ function resetImpacts(){
  roadCondition={car:100,person:100};roadHit=null;carHitAt=footHitAt=-10;stumbleUntil=0;
  streetTraffic.reset();recoilingCitizens.clear();
 }
+function updatePlaceInformation(){
+ const plaque=$('placeInfo'),portal=$('portalPlaceInfo');
+ // The nearest real doorway wins; retail uses its canonical service's facts.
+ let p=null;
+ if(!driving&&!recovery&&!overview&&!inspection&&!screenActive&&!inside?.stair){
+  if(inside)p=inside.b;
+  else if(!opened){
+   const store=nearbyShopping(player),kiosk=nearbyGardenKiosk(player),near=nearest(player)?.building;
+   p=store?{id:store.service,name:store.name}:kiosk?{id:kiosk.service,name:kiosk.name}:near;
+  }
+ }
+ setPlaceInfoCard(plaque,placeCatalog,p?.id,p?.name);
+ setPlaceInfoCard(portal,placeCatalog,opened?.id,opened?$('buildingName').textContent:'');
+}
 function updateHud(){
+ updatePlaceInformation();
  updateImpactHud();
  $('muralOpen').hidden=!!inside||!!inspection||screenActive||driving||!nearest(player);
  $('artWallButton').hidden=!artWallFrames(inside?.room).length||!!inspection||screenActive;
@@ -825,7 +844,7 @@ function updateHud(){
  if(inside){$('district').textContent=inside.b.name;$('mode').textContent='Intérieur · '+(inside.room.floor?'Étage 1':'RDC')+' · '+inside.room.title;const ready=nearTerminal(inside.room,player),station=nearbyStation(inside.room,player),portal=nearbyRoomPortal(inside.room,player),loot=nearbyTreasure(inside.room,player),exit=nearMuseumExit(inside.room,player);$('near').textContent=exit?'E · Sortir vers la rue':portal?((inside.museum&&gl&&program)?(museumDoorStatus(inside.room,portal)?.opening===1?'Franchir · ':museumDoorStatus(inside.room,portal)?'Ouverture · ':'E · Ouvrir · '):'E · ')+portal.label:loot?'E · '+(loot.kind==='key'?'Énigme':'Coffre'):ready?'E · Guide et terminal':station?'E · '+station.label+(progress.inspected.includes(station.id)?' · découvert':' · découvrir'):inMuseum?'Portes numérotées · plan du musée':'Repères violets · portes bleues · terminal vert';$('enter').disabled=screenActive||(!ready&&!station&&!portal&&!loot&&!exit);$('enter').textContent=exit?'Sortir · E':portal?(inside.museum&&gl&&program?(museumDoorStatus(inside.room,portal)?.opening===1?'Avancer':museumDoorStatus(inside.room,portal)?'Ouverture…':'Ouvrir · E'):'Passer · E'):loot?'Interagir · E':ready?'Guide · E':station?'Découvrir · E':'Interagir · E';$('waypoint').textContent=target&&target.id!==inside.b.id?'Après la sortie : '+target.name:inside.room.desk;return}
  const store=!driving?nearbyShopping(player):null,n=nearest(player),marketAtDoor=n?.building.id==='market'&&!!gl,marketAligned=marketAtDoor&&!driving&&marketEntryAligned(marketEntry,player),plot=!pageEmbed&&!driving?freeParcelHere():null,kiosk=!driving?nearbyGardenKiosk(player):null,d=districtAt(player.x,player.z),moon=moonNearby(),art=exhibitionSites.find(site=>Math.hypot(site.x-player.x,site.z-player.z)<8);$('district').textContent=moon?silverMoon.name:districtDisplay[d.id]||d.name;$('mode').textContent=driving?'Véhicule · '+Math.round(Math.abs(car.speed)*3.6)+' km/h':'À pied';$('near').textContent=store?'E · Entrer : '+store.name:marketAtDoor?(!marketAligned?'Marché · place-toi face à la porte':marketEntryOpen===1?'Marché · avance pour entrer':marketEntryRequested?'Marché · ouverture…':'Marché · porte fermée'):n?'E · Entrer : '+n.building.name:plot?'E · Concevoir sur '+plot.id:kiosk?'E · '+kiosk.name:moon?'Belvédère · trois tours et croissant d’argent':elapsed<brakeNoticeUntil?'Freinage · un véhicule te laisse passer':art?'Exposition · '+art.name:'Entrées lumineuses · parcelles vertes';$('enter').disabled=store?false:marketAtDoor?(!marketAligned||marketEntryRequested):(!n&&!plot&&!kiosk&&!moon)||(driving&&Math.abs(car.speed)>1);$('enter').textContent=store?'Entrer · E':marketAtDoor?(marketEntryOpen===1?'Avancer':marketEntryRequested?'Ouverture…':'Ouvrir · E'):!n&&plot?'Concevoir · E':!n&&kiosk?'Consulter · E':!n&&moon?'Observer · E':'Entrer · E';$('waypoint').textContent=target?target.name+' · '+(route.length>1?'trajet ~'+Math.round(routeLength(route))+' m':'repère · '+Math.round(Math.hypot(player.x-target.door.x,player.z-target.door.z))+' m à vol d’oiseau'):'Aucune destination';}
 function open(b,quizOnly=false){
- accessibleQuizOpen=quizOnly;opened=b;clear();$('buildingName').textContent=b.name;$('buildingArea').textContent=inside?inside.room.role:districtDisplay[b.group]||districts.find(d=>d.id===b.group).name;$('moduleLink').href=b.path+'/?view=page';$('architectLink').hidden=b.id!=='makers-house'||inside?.b.id!==b.id;$('arcadeLink').hidden=b.id!=='venues'||inside?.b.id!==b.id;$('casinoLink').hidden=$('arcadeLink').hidden;$('towerJournalOpen').hidden=b.id!=='lia'||!progress.visited.includes('lia');$('towerVaultOpen').hidden=$('towerJournalOpen').hidden;
+ accessibleQuizOpen=quizOnly;opened=b;clear();$('buildingName').textContent=b.name;$('buildingArea').textContent=inside?inside.room.role:districtDisplay[b.group]||districts.find(d=>d.id===b.group).name;updatePlaceInformation();$('moduleLink').href=b.path+'/?view=page';$('architectLink').hidden=b.id!=='makers-house'||inside?.b.id!==b.id;$('arcadeLink').hidden=b.id!=='venues'||inside?.b.id!==b.id;$('casinoLink').hidden=$('arcadeLink').hidden;$('towerJournalOpen').hidden=b.id!=='lia'||!progress.visited.includes('lia');$('towerVaultOpen').hidden=$('towerJournalOpen').hidden;
  $('artEditor').hidden=!!inside||driving||!canPaint(b,player);$('tagText').value=wallArt[b.id]?.text||'';$('tagColor').value=wallArt[b.id]?.color||'violet';$('tagFeedback').textContent='';
  $('visitInterior').hidden=!!inside;$('serviceOpen').hidden=!inside;$('serviceOpen').textContent=pageEmbed?'Utiliser le service de cette page':'Utiliser le terminal dans le lieu';$('portalText').textContent=inside?inside.room.desk+' · '+inside.room.role+'. Accède au service réel sans transaction automatique.':'Entre dans le bâtiment en 3D ou ouvre directement le module xArtists.';
  const q=inside?inside.room.quest:null;activeQuest=q?b.id:null;$('quest').hidden=!q;$('questAnswers').replaceChildren();$('questFeedback').textContent='';
@@ -849,6 +868,7 @@ function openGardenKiosk(kiosk){
  if(target?.shop&&target.id===kiosk.shopId){target=null;refreshRoute(true);updateHud()}
  open(b);$('buildingName').textContent=kiosk.name;$('buildingArea').textContent='Commerce culturel';
  $('portalText').textContent='Vitrine culturelle · service xArtists. Aucun achat automatique.';
+ updatePlaceInformation();
  $('artEditor').hidden=true;$('visitInterior').hidden=true;$('architectLink').hidden=true;$('arcadeLink').hidden=true;$('casinoLink').hidden=true;$('serviceOpen').hidden=false;$('serviceOpen').textContent='Utiliser le commerce';return true;
 }
 function streetCitizens(time){
@@ -1363,6 +1383,7 @@ if(guidedJourney){
  if(target&&(!gl||!program))$('accessiblePlace').value=target.id;
 }
 window.addEventListener('pagehide',()=>{clear();saveCheckpoint()});$('moduleLink').addEventListener('click',saveCheckpoint);updateHud();requestAnimationFrame(frame);
+void loadPlaceCatalog().then(data=>{placeCatalog=data;updatePlaceInformation()});
 
 $('ambientToggle').onclick=async()=>{const btn=$('ambientToggle');btn.disabled=true;try{ambience??=createLuxuryAmbience(window.AudioContext||window.webkitAudioContext);const on=await ambience.toggle();btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Ambiance sonore · activée':'Ambiance sonore · désactivée'}finally{btn.disabled=false}};
 
