@@ -13,6 +13,7 @@ import {checkGameObservation} from './check-game-observation.mjs'
 import {checkGameMarketEntry} from './check-game-market-entry.mjs'
 import {checkCityActivities} from './check-game-city-activities.mjs'
 import {checkGenesis} from './check-game-genesis.mjs'
+import {checkGenesisNeighborhoods} from './check-game-genesis-neighborhoods.mjs'
 import {checkExploration} from './check-game-exploration.mjs'
 import {checkModuleFloors} from './check-game-module-floors.mjs'
 import {checkLocalDraft} from './check-game-local-draft.mjs'
@@ -55,6 +56,7 @@ try{
  await checkEagleFlight(browser,origin)
  await checkGameInterface(browser,origin)
  await checkGenesis(browser,origin)
+ await checkGenesisNeighborhoods(browser,origin)
  await checkCityActivities(browser,origin)
  await checkCulturalAtlas(browser,origin)
  await checkDailyArtLab(browser,origin)
