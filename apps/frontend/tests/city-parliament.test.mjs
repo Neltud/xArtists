@@ -5,9 +5,11 @@ import {findRoute} from '../public/game/city-motion.mjs';
 import {insideBlocked,stationPoints} from '../public/game/city-life.mjs';
 import {moduleWorld} from '../public/game/city-museum-world.mjs';
 import {signatureBuilding} from '../public/game/city-signature.mjs';
+import {marketSymbol} from '../public/game/city-market.mjs';
+import {wallPanel} from '../public/game/city-art.mjs';
 const b=buildings.find(b=>b.id==='dao');
 test('the parliament is a detached monumental stone palace with a reachable approach',()=>{
- assert.equal(b.shape,'palace');assert(b.w>=32&&b.depth>=28&&b.height>=24);assert.equal(nearest(b.door).building.id,b.id);assert(!blocked(b.door.x,b.door.z));assert(roads.some(r=>r.id==='parliament-approach'));
+ assert.equal(b.shape,'palace');assert.equal(marketSymbol(b),null);assert(wallPanel(b).w<3.1);assert(b.w>=32&&b.depth>=28&&b.height>=24);assert.equal(nearest(b.door).building.id,b.id);assert(!blocked(b.door.x,b.door.z));assert(roads.some(r=>r.id==='parliament-approach'));
  const route=findRoute({x:0,z:0},b.door);assert(route.length>1);assert(Math.hypot(route.at(-1).x-b.door.x,route.at(-1).z-b.door.z)<3);
  const g=signatureBuilding(b);assert(g.materials.some(m=>m.name==='Ardoise bleue'));assert(g.parts.reduce((n,p)=>n+p.i.length/3,0)<2500);
 });

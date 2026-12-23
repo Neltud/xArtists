@@ -206,13 +206,7 @@ function parliamentPalace(g,w,d,h){
    mansard(side*w*.378,z,w*.23,d*.37,h*.72+.34,h*.19);
   }
   for(const level of [2.4,6.7,11.0]){
-   for(const dx of [-.082,.082]){
-    const x=X+dx*w;
-    box(trim,x,level-.12,front-.65,1.98,2.88,.12);
-    box(glass,x,level,front-.56,1.74,2.60,.07);
-    box(trim,x,level,front-.49,.07,2.6,.06);
-    box(1,x,level-.22,front-.53,2.12,.13,.21);
-   }
+   // The front bays are authored on the visible pavilion faces below.
    for(const z of [-d*.22,0,d*.22]){
     const x=side*w*.489;
     box(trim,x,level-.12,z,.10,2.88,1.95);
@@ -234,23 +228,29 @@ function parliamentPalace(g,w,d,h){
   box(1,x,y-.20,z+.035,ww+.36,.10,.19);
  };
  // Central projection and classical portico. Door lane remains clear.
- box(stone,0,3.8,front-.25,w*.43,h*.44,.65);
- box(1,0,3.60,front-.27,w*.43,.24,.68);
+ box(stone,0,3.8,front-.82,w*.43,h*.44,.65);
+ box(1,0,3.60,front-.70,w*.43,.24,.70);
  for(const side of [-1,1]){
   const cx=side*w*.378;
   for(const y of [2.4,6.7,11.0])for(const dx of [-1.57,1.57])casement(cx+dx,y,front+.10);
   for(const y of [5.45,9.85,14.45])box(1,cx,y,front+.065,w*.23,.17,.22);
  }
  for(const x of [-4.3,0,4.3])casement(x,11.7,front+.13,1.82,2.4);
+ for(const x of [-4.4,4.4])casement(x,4.15,front-.37,1.48,2.42);
+ for(const y of [5.45,9.85,14.45])box(1,0,y,front-.39,w*.43,.12,.17);
 
  for(const x of [-5.5,-3.3,3.3,5.5]){
-  box(1,x,.3,front-.55,.85,.28,.85);
-  frustum(stone,x,.58,front-.55,.31,7.05,.25,10);
-  box(trim,x,7.63,front-.55,.77,.31,.78);
+  box(1,x,.3,front-.08,.85,.28,.85);
+  frustum(stone,x,.58,front-.08,.31,7.05,.25,10);
+  box(trim,x,7.63,front-.08,.77,.31,.78);
  }
- box(1,0,7.94,front-.52,13,.44,1.02);
- face(stone,[[-6.5,8.38,front-.14],[6.5,8.38,front-.14],[0,11.35,front-.14]]);
- box(trim,0,8.37,front-.10,13,.16,.13);
+ box(1,0,7.94,front+.03,13,.44,.82);
+ face(stone,[[-6.5,8.38,front+.40],[6.5,8.38,front+.40],[0,11.35,front+.40]]);
+ for(const side of [-1,1])face(trim,[[side*6.5,8.38,front+.425],[0,11.35,front+.425],[0,11.21,front+.425],[side*6.28,8.38,front+.425]]);
+ box(trim,0,8.37,front+.39,13,.16,.15);
+ // A restrained dentil course and paired stone mouldings, not a digital billboard.
+ for(let i=0;i<11;i++)box(trim,(i-5)*1.12,8.03,front+.427,.21,.16,.073);
+ for(const x of [-5.5,-3.3,3.3,5.5])box(1,x,.52,front-.06,.75,.10,.76);
  box(roof,0,.32,front-.19,2.82,2.12,.15);
  for(const side of [-1,1]){
   box(trim,side*.72,.43,front-.09,1.19,1.89,.09);

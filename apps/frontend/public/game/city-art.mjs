@@ -9,7 +9,7 @@ export function cleanTag(value){return typeof value==='string'?value.normalize('
 export function readWallArt(raw,ids){
  const out=Object.create(null);try{const data=JSON.parse(raw);if(!data||typeof data!=='object'||Array.isArray(data))return out;for(const id of ids){const v=data[id],text=cleanTag(v?.text);if(text&&Object.hasOwn(artColors,v?.color))out[id]={text,color:v.color}}}catch{}return out
 }
-export function wallPanel(b){return {x:b.x+b.w*.28,y:1.04,z:b.z+b.depth/2-.055,w:b.w*.39,h:1.65}}
+export function wallPanel(b){if(b.id==='dao')return {x:b.x+b.w*.24,y:1.04,z:b.z+b.depth/2-.055,w:2.9,h:1.2};return {x:b.x+b.w*.28,y:1.04,z:b.z+b.depth/2-.055,w:b.w*.39,h:1.65}}
 export function canPaint(b,p){return !!b&&!!p&&Math.hypot(p.x-b.door.x,p.z-b.door.z)<=4}
 export function setWallArt(art,buildings,id,p,text,color){
  const b=buildings.find(b=>b.id===id),tag=cleanTag(text);if(!canPaint(b,p)||!tag||!Object.hasOwn(artColors,color))return false;
