@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-23T01:03:09.176Z",
+  "updatedAt": "2026-12-23T09:36:17.433Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1798018576936",
+      "timestamp": "09:36",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.43 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1798016417000",
+      "timestamp": "09:00",
+      "source": "CoinTelegraph",
+      "title": "China takes another swing at Bitcoin mining, this time targets rig production",
+      "link": "https://cointelegraph.com/news/china-hardware-sales-crypto-mining-ban?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798005442000",
+      "timestamp": "05:57",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1797998843000",
+      "timestamp": "04:07",
+      "source": "CoinTelegraph",
+      "title": "Governments take services offline as AI hackers threaten Christmas",
+      "link": "https://cointelegraph.com/news/governments-take-services-offline-as-ai-hackers-threaten-christmas?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1797987318000",
+      "timestamp": "00:55",
+      "source": "CoinTelegraph",
+      "title": "US lawmakers urge crypto, banks to go post-quantum in ‘no-fail mission’",
+      "link": "https://cointelegraph.com/news/us-lawmakers-urge-crypto-banks-to-go-post-quantum-in-no-fail-mission?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1797980548000",
+      "timestamp": "23:02",
+      "source": "CoinTelegraph",
+      "title": "Crypto exchange Paribu to cover losses after hot wallet theft",
+      "link": "https://cointelegraph.com/news/crypto-exchange-paribu-halts-withdrawals-after-hot-wallet-incident?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1797971360000",
+      "timestamp": "20:29",
+      "source": "CoinTelegraph",
+      "title": "Gemini expands prediction market business as crypto trading slows",
+      "link": "https://cointelegraph.com/news/gemini-expands-prediction-market-business-crypto-trading-slows?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1798008182000",
+      "timestamp": "06:43",
+      "source": "CoinDesk",
+      "title": "Inside Claude's review of bitcoin's quantum defenses and the gaps it found",
+      "link": "https://www.coindesk.com/tech/2026/12/23/anthropic-s-claude-flags-gaps-in-bitcoin-s-plan-to-guard-against-quantum-computers"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798005751000",
+      "timestamp": "06:02",
+      "source": "CoinDesk",
+      "title": "Ethereum's plan to survive quantum computers favors its biggest ETH stakers",
+      "link": "https://www.coindesk.com/tech/2026/12/23/ethereum-s-plan-to-survive-quantum-computers-favors-its-biggest-eth-stakers"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798003299000",
+      "timestamp": "05:21",
+      "source": "CoinDesk",
+      "title": "Zcash outperformed bitcoin in crypto's latest bounce. That's only half the story.",
+      "link": "https://www.coindesk.com/markets/2026/12/23/zcash-outperformed-bitcoin-in-crypto-s-latest-bounce-that-s-only-half-the-story"
+    },
+    {
+      "id": "rss-CoinDesk-3-1797977069000",
+      "timestamp": "22:04",
+      "source": "CoinDesk",
+      "title": "Bitcoin jumps to $48,000 as Anthropic's Claude has good things to say on cryptography upgrades",
+      "link": "https://www.coindesk.com/markets/2026/12/22/bitcoin-jumps-to-usd48-000-as-anthropic-s-claude-has-good-things-to-say-on-cryptography-upgrades"
+    },
     {
       "id": "egld-1797987788669",
       "timestamp": "01:03",
@@ -16,20 +93,6 @@
       "source": "CoinTelegraph",
       "title": "Crypto exchange Paribu halts withdrawals after hot wallet incident",
       "link": "https://cointelegraph.com/news/crypto-exchange-paribu-halts-withdrawals-after-hot-wallet-incident?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1797979282000",
-      "timestamp": "22:41",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1797971360000",
-      "timestamp": "20:29",
-      "source": "CoinTelegraph",
-      "title": "Gemini expands prediction market business as crypto trading slows",
-      "link": "https://cointelegraph.com/news/gemini-expands-prediction-market-business-crypto-trading-slows?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-3-1797968713000",
@@ -51,13 +114,6 @@
       "source": "CoinTelegraph",
       "title": "VanEck joins race for stablecoin reserves ahead of GENIUS Act rollout",
       "link": "https://cointelegraph.com/news/vaneck-tokenized-money-market-fund-stablecoin-genius-act?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1797977069000",
-      "timestamp": "22:04",
-      "source": "CoinDesk",
-      "title": "Bitcoin jumps to $48,000 as Anthropic's Claude has good things to say on cryptography upgrades",
-      "link": "https://www.coindesk.com/markets/2026/12/22/bitcoin-jumps-to-usd48-000-as-anthropic-s-claude-has-good-things-to-say-on-cryptography-upgrades"
     },
     {
       "id": "rss-CoinDesk-1-1797957560000",
@@ -142,62 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Eclipse announces wind-down 2 years after mainnet launch",
       "link": "https://cointelegraph.com/news/eclipse-wind-down-two-years-mainnet-launch?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797934455000",
-      "timestamp": "10:14",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin rebounds above $45K as Asian stocks slide on US chip bill",
-      "link": "https://cointelegraph.com/markets/bitcoin-falls-45k-us-passes-ai-chip-export-curbs?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797942201000",
-      "timestamp": "12:23",
-      "source": "CoinDesk",
-      "title": "VanEck targets fintechs, stablecoin firms with new tokenized money market fund",
-      "link": "https://www.coindesk.com/tokenization/2026/12/22/vaneck-targets-fintechs-stablecoin-firms-with-new-tokenized-money-market-fund"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797940512000",
-      "timestamp": "11:55",
-      "source": "CoinDesk",
-      "title": "BitGo wins $100 million in lawsuit against Galaxy Digital",
-      "link": "https://www.coindesk.com/policy/2026/12/22/bitgo-wins-usd100-million-in-lawsuit-against-galaxy-digital"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797931929000",
-      "timestamp": "09:32",
-      "source": "CoinDesk",
-      "title": "Binance responds to Coinbase's Armstrong: What looked like noise was actually progress in technology",
-      "link": "https://www.coindesk.com/markets/2026/12/22/binance-responds-to-coinbase-s-armstrong-what-looked-like-noise-was-actually-progress-in-technology"
-    },
-    {
-      "id": "egld-1797918022828",
-      "timestamp": "05:40",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.33 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1797910581000",
-      "timestamp": "03:36",
-      "source": "CoinTelegraph",
-      "title": "BitGo wins $100M ruling against Galaxy Digital over failed merger",
-      "link": "https://cointelegraph.com/news/bitgo-wins-100m-ruling-against-galaxy-digital-over-failed-merger?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1797899154000",
-      "timestamp": "00:25",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin wallet provider Casa warns of phishing after customer data breach",
-      "link": "https://cointelegraph.com/news/bitcoin-wallet-provider-casa-warns-of-phishing-after-customer-data-breach?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1797897396000",
-      "timestamp": "23:56",
-      "source": "CoinTelegraph",
-      "title": "Bangladesh banks begin restoring online services after cyberattack fears",
-      "link": "https://cointelegraph.com/news/bangladesh-banks-begin-restoring-online-services-after-cyberattack-fears?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
