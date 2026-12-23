@@ -219,7 +219,10 @@ test('native module routes and secondary pages share city locations, with classi
  assert(engine.includes("if(openNativeService(inside.b))return true"));assert(engine.includes("window.parent.postMessage({type:'xa:open-spatial-service',id:b.serviceId||b.id},window.location.origin)"));
 });
 
-import {screenCorners,projectScreen,screenTransform,canUseScreen} from '../public/game/spatial-screen.mjs';
+import {screenCorners,projectScreen,screenTransform,canUseScreen,canProjectTerminal} from '../public/game/spatial-screen.mjs';
+test('terminal projection requires readable canvas and viewport dimensions',()=>{
+ assert(canProjectTerminal(960,600,900));assert(!canProjectTerminal(390,600,844));assert(!canProjectTerminal(760,240,400));assert(!canProjectTerminal(760,400,400));assert(!canProjectTerminal(800,200,900));assert(!canProjectTerminal(NaN,600,900));
+});
 test('every room has a valid world screen, reachable activation and perspective projection',()=>{
  const engine=read('../public/game/city.mjs').replace(/^import .*?;\s*/gm,'');
  const ctx={addStreetGatherings,shoppingSites,addShoppingBuilding,signPixels,readMysteryMemory,addBotanicalCanopies,addEcoSkyline,addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,exhibitionSites,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,...exploration,roomFinish,addRoomForm,formActive,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
@@ -245,7 +248,7 @@ test('every room has a valid world screen, reachable activation and perspective 
 test('world screen and native workspace preserve safe explicit service routes',()=>{
  const html=read('../public/game/index.html'),engine=read('../public/game/city.mjs'),spatial=read('../src/experience/SpatialModule.tsx');
  assert.match(html,/id="worldScreen"/);assert.match(html,/id="screenLive"/);assert.match(html,/id="screenExpand"/);
- assert(engine.includes("if(!gl||canvas.clientWidth<480)return moduleHost.open(t)"));
+ assert(engine.includes("if(!gl||!canProjectTerminal(canvas.clientWidth,canvas.clientHeight,window.innerHeight))return moduleHost.open(t)"));
  assert(engine.includes("if(openNativeService(inside.b))return true"));assert(engine.includes("screenLive').src=t.immersive"));
  assert(engine.includes("event.source!==window.parent"));assert(engine.includes("event.origin!==window.location.origin"));
  assert(spatial.includes("xa-spatial-service-open"));assert(spatial.includes("xa:spatial-pause"));

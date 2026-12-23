@@ -51,13 +51,13 @@ async function checkThumbMarket(browser,origin,viewport){
   await walk(()=>wait('#near','Guide et terminal'));
   await page.locator('#enter').tap();
   await page.locator('#serviceOpen').tap();
-  const compact=await page.locator('#world').evaluate(canvas=>canvas.clientWidth<480);
-  const frame=compact?'#serviceFrame':'#screenLive';
-  const surface=compact?'#serviceDialog[open]':'#screenToolbar';
+  // Both portrait and short landscape need the readable in-game service host.
+  const frame='#serviceFrame';
+  const surface='#serviceDialog[open]';
   await page.locator(surface).waitFor();
   assert.equal(await page.locator(frame).getAttribute('src'),b.path+'/?view=immersive');
   await page.frameLocator(frame).locator('[data-immersive="true"]').waitFor({timeout:30000});
-  await page.locator(compact?'#serviceClose':'#screenClose').tap();
+  await page.locator('#serviceClose').tap();
   await page.locator(surface).waitFor({state:'hidden'});
   await page.locator('#enter:focus').waitFor();
   await wait('#mode','Intérieur');

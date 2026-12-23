@@ -25,3 +25,9 @@ export function screenTransform(points,width,height){
 export function canUseScreen(room,player){
  return !!room&&Math.hypot(player.x-room.terminal.x,player.z-room.terminal.z)<=2.1;
 }
+
+// The projection must stay readable. Short landscape viewports use the same
+// in-game module host as portrait, without changing the player's location.
+export function canProjectTerminal(width,height,viewportHeight){
+ return Number.isFinite(width)&&Number.isFinite(height)&&Number.isFinite(viewportHeight)&&width>=480&&height>=280&&viewportHeight>=500;
+}
