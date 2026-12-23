@@ -1,139 +1,124 @@
-// Original local room plans. The hall retains legacy station keys and quests.
-// Museum and selected civic modules use a shared continuous floor plan.
-import {interiorFor,insideBlocked} from './city-life.mjs';
-import {roomForm} from './city-room-forms.mjs';
+// Shared room plans for Culture City interiors.
 export const roomNames=Object.freeze({
  "world-rights": [
-  "Cabinet de provenance",
-  "Archives des licences"
+  "Salle des archives",
+  "Cabinet des titres"
  ],
  "app": [
-  "Salon des visiteurs",
-  "Bureau des services"
+  "Salon d’accueil",
+  "Atelier mobile"
  ],
  "maison": [
-  "Salon des artistes",
-  "Cabinet de collection"
+  "Salon principal",
+  "Galerie haute"
  ],
  "daily": [
-  "Salle des correspondants",
+  "Salle de rédaction",
   "Archives éditoriales"
  ],
  "museum": [
-  "Aile des civilisations",
-  "Galerie contemporaine"
+  "Hall d’entrée",
+  "Galerie haute"
  ],
  "auction": [
-  "Salon des enchérisseurs",
-  "Cabinet des expertises"
+  "Salle des enchères",
+  "Cabinet des lots"
  ],
  "rwa": [
-  "Cabinet des objets",
-  "Archives des certificats"
+  "Salle du coffre",
+  "Archives physiques"
  ],
  "market": [
-  "Galerie des créateurs",
-  "Salon des collectionneurs"
+  "Hall des offres",
+  "Cabinet des listes"
  ],
  "tours": [
-  "Salle des destinations",
-  "Observatoire des itinéraires"
+  "Bureau des circuits",
+  "Observatoire"
  ],
  "analytics": [
-  "Salle des indicateurs",
-  "Observatoire méthodologique"
+  "Salle des graphiques",
+  "Observatoire"
  ],
  "editions": [
-  "Atelier des tirages",
-  "Bibliothèque des éditions"
+  "Salle d’édition",
+  "Archives"
  ],
  "venues": [
-  "Foyer des spectacles",
-  "Salon de programmation"
+  "Salle polyvalente",
+  "Loges"
  ],
  "studio": [
-  "Atelier des matières",
-  "Salon des projets"
+  "Atelier",
+  "Réserve"
  ],
  "gallery-builder": [
-  "Atelier des maquettes",
-  "Bureau des plans"
+  "Atelier d’exposition",
+  "Réserve"
  ],
  "nft-factory": [
-  "Atelier des collections",
-  "Archives des métadonnées"
+  "Ligne de production",
+  "Contrôle qualité"
  ],
  "twin": [
-  "Atelier de capture",
-  "Laboratoire des modèles"
+  "Laboratoire jumeau",
+  "Salle de calibration"
  ],
  "academy": [
-  "Salle des travaux pratiques",
-  "Bibliothèque des savoirs"
- ],
- "ads": [
-  "Atelier des campagnes",
-  "Cabinet des droits publicitaires"
- ],
- "lia": [
-  "Salle des observations",
-  "Cabinet des preuves"
- ],
- "agents": [
-  "Atelier de coordination",
-  "Salle des permissions"
+  "Bibliothèque",
+  "Amphithéâtre"
  ],
  "command": [
-  "Salle de supervision",
-  "Archives des décisions"
+  "Centre de commandement",
+  "Salle de veille"
  ],
  "lightning": [
-  "Atelier réseau",
-  "Observatoire technique"
+  "Salle des nœuds",
+  "Observatoire"
  ],
  "lab": [
-  "Atelier expérimental",
-  "Bibliothèque des résultats"
+  "Laboratoire",
+  "Archives"
  ],
  "simulation": [
-  "Salle des scénarios",
-  "Cabinet des hypothèses"
+  "Salle de simulation",
+  "Console"
  ],
  "entities": [
-  "Salle des relations",
-  "Archives des entités"
+  "Institut des réseaux",
+  "Salle d’analyse"
  ],
  "trading": [
-  "Salle des marchés",
-  "Observatoire des risques"
+  "Parquet",
+  "Salle des ordres"
  ],
  "tro": [
-  "Cabinet du protocole",
-  "Archives documentaires"
+  "Hall $TRO",
+  "Salle de gouvernance"
  ],
  "tro-crosschain": [
-  "Salle des réseaux",
-  "Cabinet de compatibilité"
+  "Portail",
+  "Salle des routes"
  ],
  "staking": [
-  "Salle des validateurs",
-  "Cabinet des conditions"
+  "Salle du staking",
+  "Archives"
  ],
  "liquidity": [
-  "Salle des réserves",
-  "Cabinet des risques"
+  "Place des liquidités",
+  "Cabinet"
  ],
  "hatom": [
-  "Salle du protocole",
-  "Cabinet des garanties"
+  "Hall bancaire",
+  "Salle des dossiers"
  ],
  "burnify": [
   "Atelier des mécanismes",
   "Archives des preuves"
  ],
  "dao": [
-  "Salle de délibération",
-  "Archives de gouvernance"
+  "Hémicycle des députés",
+  "Tribune et galeries hautes"
  ],
  "sale": [
   "Salon des offres",
@@ -194,81 +179,13 @@ export const roomNames=Object.freeze({
  "makers-house": [
   "Atelier des prototypes",
   "Cabinet des parcelles"
+ ],
+ "orthodox-church": [
+  "Nef et iconostase",
+  "Galerie des chapelles"
+ ],
+ "military-barracks": [
+  "Salle d’honneur",
+  "Quartiers et archives"
  ]
 });
-// The pilot intentionally excludes Studio, whose existing portal rotation remains supported.
-export const continuousModules=Object.freeze(['academy','dao','twin','maison']);
-const moduleDesigns=Object.freeze({
- academy:{style:'library',wing:[2,2],upper:[0,4],palette:[.38,.54,.42]},
- dao:{style:'civic',wing:[4,0],upper:[2,2],palette:[.57,.44,.28]},
- twin:{style:'laboratory',wing:[0,2],upper:[4,0],palette:[.23,.56,.63]},
- maison:{style:'salon',wing:[2,0],upper:[0,6],palette:[.55,.31,.50]}
-});
-export const continuousModule=b=>continuousModules.includes(b?.id);
-export const roomZones=Object.freeze(['hall','wing','upper']);
-export function normalizeRoomZone(zone){return roomZones.includes(zone)?zone:'hall'}
-// The museum is the first building with a legible ground-floor corridor.
-const galleryDoors=Object.freeze([
- {to:'wing',label:'Aile des civilisations',number:'01',side:-1,z:5.2},
- {to:'modern',label:'Salle des matières',number:'02',side:1,z:5.2},
- {to:'cabinet',label:'Cabinet des œuvres',number:'03',side:-1,z:-4.3},
- {to:'upper',label:'Étage 1 · Galerie contemporaine',number:'04',side:1,z:-4.3},
-].map(Object.freeze));
-export const roomZonesFor=b=>b?.id==='museum'?[...roomZones,'modern','cabinet']:roomZones;
-export const museumDoors=()=>galleryDoors;
-export function museumLocation(room,player){
- if(room?.id!=='museum')return '';
- if(room.zone!=='hall')return (room.number?room.number+' · ':'')+room.title;
- if(player.z>7.5)return 'Entrée';
- if(player.z<-6.8)return 'Fond du couloir';
- return 'Couloir';
-}
-export function nearMuseumExit(room,player){
- return Boolean(room?.exit&&Math.hypot(room.exit.x-player.x,room.exit.z-player.z)<=1.05);
-}
-function museumHall(base){
- const width=13,depth=25,height=4.8;
- const objects=base.objects.map((o,i)=>({...o,x:[-3.85,3.8,3.75][i],z:[8.25,.25,-2.5][i]}));
- return {...base,zone:'hall',floor:0,title:'Couloir des galeries',role:'Entrée et orientation',
-  architecture:'museum-corridor',width,depth,height,objects,entry:{x:0,z:9.3},
-  terminal:{x:0,z:-7.9},exit:{x:0,z:11.2,label:'Rue'},
-  portals:galleryDoors.map(door=>({...door,x:door.side*(width/2-1.6)}))};
-}
-function rawRoomFor(b,requested='hall'){
- const base=interiorFor(b),zone=roomZonesFor(b).includes(requested)?requested:'hall',labels=roomNames[b.id];
- if(!labels)throw new Error('Missing room plan: '+b.id);
- if(zone==='hall'&&b.id==='museum')return museumHall(base);
- if(zone==='hall'){
-  const z=base.entry.z,x=base.width/2-1.6;
-  if(continuousModule(b)){
-   const design=moduleDesigns[b.id];
-   return {...base,zone,floor:0,title:'Accueil',architecture:'module-hall',design,exit:{x:0,z:base.depth/2-1,label:'Rue'},
-    portals:[{to:'wing',label:labels[0],x:-x,z,side:-1,number:'01'},{to:'upper',label:'Étage 1 · '+labels[1],x,z,side:1,number:'02'}]};
-  }
-  return {...base,zone,floor:0,title:'Accueil',portals:[{to:'wing',label:labels[0],x:-x,z},{to:'upper',label:'Étage 1 · '+labels[1],x,z}]};
- }
- const extra=zone==='modern'||zone==='cabinet', n=zone==='upper'?2:1;
- const design=moduleDesigns[b.id],extension=design?.[zone];
- const width=extra?14:base.width+(extension?.[0]??(n===1?2:0)),depth=extra?16:base.depth+(extension?.[1]??(n===2?2:0));
- const order=extra?(zone==='modern'?[1,0,2]:[2,1,0]):n===1?[1,2,0]:[2,0,1];
- const positions=[[-width/2+3.1,-2.0],[width/2-3.1,-2.5],[0,-depth/2+2.6]];
- const objects=order.map((i,j)=>({...base.objects[i],x:positions[j][0],z:positions[j][1]}));
- const door=b.id==='museum'?galleryDoors.find(d=>d.to===zone):null;
- const title=extra?door.label:labels[n-1],entry={x:0,z:depth/2-2.3};
- return {...base,zone,floor:n===2?1:0,title,
-  ...(door?{architecture:'museum-gallery',number:door.number}:design?{architecture:'module-floor',design,number:zone==='upper'?'02':'01'}:{}),width,depth,height:base.height+(n===2?.35:0),desk:title,objects,entry,quest:null,stationOrder:order,portals:[{to:'hall',label:door?'Retour au couloir':'Retour à l’accueil',...entry}]};
-}
-export function roomFor(b,requested='hall'){
- const result=rawRoomFor(b,requested),form=roomForm(result);return form?{...result,form}:result;
-}
-export function nearbyRoomPortal(room,p){
- if(!p||![p.x,p.z].every(Number.isFinite))return null;
- return (room.portals||[]).find(q=>Math.hypot(p.x-q.x,p.z-q.z)<=1.15)||null;
-}
-export function roomTransition(b,room,p){
- const portal=nearbyRoomPortal(room,p);if(!portal)return null;
- const next=roomFor(b,portal.to),arrival=portal.to==='hall'?next.portals.find(q=>q.to===room.zone):next.entry;
- const spawn={x:arrival.x,z:arrival.z};
- if(insideBlocked(next,spawn.x,spawn.z))return null;
- return {room:next,spawn};
-}
