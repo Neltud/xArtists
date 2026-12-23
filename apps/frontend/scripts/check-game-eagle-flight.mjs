@@ -1,0 +1,38 @@
+import {waitForRead} from './check-game-poll.mjs';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,stat} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import {pathToFileURL,fileURLToPath} from 'node:url';
+export async function checkEagleFlight(browser,origin){
+ for(const mobile of [false,true]){
+  const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1200,height:900}});
+  await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  await context.addInitScript(()=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:0,z:0},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0})));
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
+   await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
+   await waitForRead(()=>page.locator('#eagleAction').isEnabled(),v=>v,{label:'flight enabled'});
+   if(mobile)await page.locator('#eagleAction').tap();else{await page.locator('#world').click({position:{x:20,y:20}});await page.keyboard.press('h')}
+   const altitude=()=>page.evaluate(()=>+document.querySelector('#world').dataset.flightHeight);
+   await waitForRead(altitude,v=>v>2,{label:'flight ascent',timeout:30000});
+   assert(await page.locator('#vehicle').isDisabled());
+   await waitForRead(altitude,v=>v>=4.49,{label:'flight cap',timeout:30000});
+   if(process.env.FLIGHT_SCREENSHOTS)await page.screenshot({path:process.env.FLIGHT_SCREENSHOTS+(mobile?'-mobile.png':'-desktop.png')});
+   if(mobile)await page.locator('#eagleAction').tap();else await page.keyboard.press('h');
+   await waitForRead(altitude,v=>v===0,{label:'landing',timeout:30000});
+   await waitForRead(()=>page.locator('#vehicle').isEnabled(),v=>v,{label:'vehicle restored'});
+   assert.deepEqual(errors,[]);
+   console.log('PASS eagle flight',mobile?'mobile':'desktop','takeoff, cap, landing and vehicle lock');
+  }finally{await context.close()}
+ }
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href),root=resolve(process.argv[2]||'dist');
+ const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
+ const server=createServer(async(req,res)=>{try{let f=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(f!==root&&!f.startsWith(root+sep)){res.writeHead(403).end();return}if((await stat(f)).isDirectory())f=resolve(f,'index.html');res.writeHead(200,{'Content-Type':mime[extname(f)]||'application/octet-stream'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;
+ try{browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});await checkEagleFlight(browser,origin)}finally{await browser?.close();await new Promise(r=>server.close(r))}
+}

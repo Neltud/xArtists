@@ -28,6 +28,7 @@ import './experience/clarity-first.css'
 import './experience/action-workspaces.css'
 import './experience/finishing-motion.css'
 import './experience/editorial-v3.css'
+import './experience/classic-clarity.css'
 
 const PackLandingPage = lazy(() => import('./pages/PackLandingPage'))
 const HousePage = lazy(() => import('./pages/HousePage'))
