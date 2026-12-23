@@ -1,3 +1,4 @@
+import {restingFlight,flying,eagleReserve,forceRestFlight} from '../public/game/city-eagle-flight.mjs';
 import {groundJump,stepJump} from '../public/game/city-exploration.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -114,12 +115,12 @@ test('driveStreet resolves repeat contacts, with one damage event in 0.2s',()=>{
 test('frame routes vehicle collisions to the street only, never to an interior',()=>{
  const body=source.slice(source.indexOf('function frame(now)'),source.indexOf("window.addEventListener('keydown'"));
  let drives=0,streets=0,phases=0;
- const helpers={STEP,groundJump,stepJump,jumpCeiling:()=>0,advanceClock:()=>({dt:STEP,carry:0,steps:1}),gameplayPaused:()=>false,tickMuseumDoors:()=>{},
+ const helpers={STEP,groundJump,stepJump,restingFlight,flying,eagleReserve,forceRestFlight,jumpCeiling:()=>0,advanceClock:()=>({dt:STEP,carry:0,steps:1}),gameplayPaused:()=>false,tickMuseumDoors:()=>{},
   keys:new Set(),brakePointers:new Set(),joystick:{x:0,z:0},driveStreet:()=>drives++,advanceStreet:()=>streets++,trafficStep:()=>phases++,
   car:p(0),player:p(0),approachVelocity:()=>0,refreshRoute:()=>{},saveCheckpoint:()=>{},
   document:{hidden:true},requestAnimationFrame:()=>{}};
  const engine=new Function(...Object.keys(helpers),
-  'let jump=groundJump(),last=0,carry=0,cameraDt=0,ambience=null,inside=null,recovery=null,elapsed=0,gl=null,driving=true,heading=0,walkX=0,walkZ=0,lastSave=0,yaw=0,wideView=false;\n'+body+'\nreturn room=>{inside=room;frame(16)}')(...Object.values(helpers));
+  'let jump=groundJump(),flight=restingFlight(),eagleEnergy=100,last=0,carry=0,cameraDt=0,ambience=null,inside=null,recovery=null,elapsed=0,gl=null,driving=true,heading=0,walkX=0,walkZ=0,lastSave=0,yaw=0,wideView=false;\n'+body+'\nreturn room=>{inside=room;frame(16)}')(...Object.values(helpers));
  engine({room:{}});assert.equal(drives,0);assert.equal(streets,0);assert.equal(phases,1);
  engine(null);assert.equal(drives,1);assert.equal(streets,0);
 });

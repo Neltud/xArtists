@@ -91,7 +91,7 @@ export function verifyPagesArtifact({ directory, expectedSha, releaseVersion, re
       if (match[2].startsWith(BASE + 'assets/')) asset(match[2].slice(BASE.length))
     }
   }
-  const gameFiles=['art/blason-tuduri.svg','index.html','arcade.html','studio.html','city.mjs','city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs','room.mjs','ai-architect.mjs','city-camera.mjs','city-character.mjs','city-inspection.mjs','city-interior-design.mjs','city-museum-architecture.mjs','city-museum-world.mjs','city-place-info.mjs','place-information.json','city-silver-moon.mjs','city-museum-doors.mjs','city-assets.mjs','city-polish.css','city-market.mjs','city-market-screen.mjs','city-rooms.mjs','city-treasure.mjs','city-art-wall.mjs','city-luxury.mjs','city-signature.mjs','city-signature-rig.mjs','city-signature-stairs.mjs','verified-marketplace.mjs'];
+  const gameFiles=['art/blason-tuduri.svg','index.html','arcade.html','studio.html','city.mjs','city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs','room.mjs','ai-architect.mjs','city-camera.mjs','city-character.mjs','city-inspection.mjs','city-interior-design.mjs','city-museum-architecture.mjs','city-museum-world.mjs','city-place-info.mjs','place-information.json','city-silver-moon.mjs','city-museum-doors.mjs','city-assets.mjs','city-polish.css','city-interface.css','city-market.mjs','city-market-screen.mjs','city-rooms.mjs','city-treasure.mjs','city-art-wall.mjs','city-luxury.mjs','city-signature.mjs','city-signature-rig.mjs','city-signature-stairs.mjs','verified-marketplace.mjs'];
   const checkedGameFiles=new Set(gameFiles)
   if(requireGame){
     for(const name of gameFiles)file('game/'+name);
@@ -102,6 +102,7 @@ export function verifyPagesArtifact({ directory, expectedSha, releaseVersion, re
       assert(release.routes.includes(route), 'Missing game destination: '+route)
     }
     file('data/art_tour_locations.json')
+    for(const name of ['xartists-fonts.css','manrope-regular.ttf','manrope-bold.ttf','space-grotesk-bold.ttf','manrope-OFL.txt','space-grotesk-OFL.txt'])file('fonts/'+name)
     for(const match of game.matchAll(/<script\b[^>]*\bsrc=["']\.\/([\w./-]+\.mjs)["']/g)){
       checkedGameFiles.add(match[1])
     }

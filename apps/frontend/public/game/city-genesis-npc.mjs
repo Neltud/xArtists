@@ -1,20 +1,24 @@
-// Three original artist-authorized Genesis characters. Same collision anchors and
+// Six original artist-authorized Genesis characters. Same collision anchors and
 // gameplay residents as before; only the visual renderer and art dialogue change.
 // Static, bounded GPU asset format generated from the actual rigged GLBs.
+import {streetGatherings} from "./city-street-gatherings.mjs";
 const DEFINITIONS=Object.freeze({
  'museum-guest-a':{index:32,id:'XA-0032',name:'Astre',story:"Dans Culture City, je suis une guide des lumières. Mon disque solaire et mes mèches bleues viennent du dessin d’origine.",motifs:'Halo bleu, disque solaire, traits d’encre.'},
+ 'museum-guest-b':{index:37,id:'XA-0037',name:'Braise',story:"Dans Culture City, j’assemble les signes et les couleurs du ciel dans mes carnets. Ma couronne de rameaux s’inspire du dessin d’origine.",motifs:'Rameaux noirs, accents or et rouge, silhouette porcelaine.'},
  'museum-guest-c':{index:136,id:'XA-0136',name:'Sylve',story:"Dans Culture City, je recueille les histoires du jardin. Ma coiffe verte et mes boucles sont inspirées du dessin d’origine.",motifs:'Boucles noires, coiffe verte, rose et turquoise.'},
- 'museum-guest-e':{index:176,id:'XA-0176',name:'Nacre',story:"Dans Culture City, je veille sur les œuvres et les souvenirs. Ma parure dorée reprend les motifs du dessin d’origine.",motifs:'Couronne angulaire, parure dorée, signes graphiques.'}
+ 'museum-guest-d':{index:54,id:'XA-0054',name:'Filigrane',story:"Dans Culture City, je dessine des objets pour les ateliers et collectionne les motifs de la ville. Mes ornements prolongent ceux du dessin d’origine.",motifs:'Anses noires et ivoire, mèches d’or, filigranes et émail rose.'},
+ 'museum-guest-e':{index:176,id:'XA-0176',name:'Nacre',story:"Dans Culture City, je veille sur les œuvres et les souvenirs. Ma parure dorée reprend les motifs du dessin d’origine.",motifs:'Couronne angulaire, parure dorée, signes graphiques.'},
+ 'museum-guest-f':{index:95,id:'XA-0095',name:'Sillage',story:"Dans Culture City, je cherche l’harmonie des couleurs dans les architectures. Ma coiffe asymétrique et mes paupières colorées viennent du dessin d’origine.",motifs:'Or, cyan, paupières magenta et zigzag du front.'}
 });
 export const genesisCharacter=id=>DEFINITIONS[id]??null;
 export const genesisIds=Object.freeze(Object.keys(DEFINITIONS));
-const imports={32:()=>import('./art/genesis-npc/xa-0032.mjs'),136:()=>import('./art/genesis-npc/xa-0136.mjs'),176:()=>import('./art/genesis-npc/xa-0176.mjs')};
+const imports={32:()=>import('./art/genesis-npc/xa-0032.mjs'),37:()=>import('./art/genesis-npc/xa-0037.mjs'),54:()=>import('./art/genesis-npc/xa-0054.mjs'),95:()=>import('./art/genesis-npc/xa-0095.mjs'),136:()=>import('./art/genesis-npc/xa-0136.mjs'),176:()=>import('./art/genesis-npc/xa-0176.mjs')};
 // Assign artwork to every ordinary street resident, without pretending that
-// the other 288 have the three finished anatomical meshes. Visitors rotate daily.
+// the other 285 have the six finished anatomical meshes. Visitors rotate daily.
 const fixedRoster=Object.freeze({
  'mystery-archivist':1,
  ...Object.fromEntries(Array.from({length:14},(_,i)=>['social-'+i,i+2])),
- 'museum-guest-b':16,'museum-guest-d':17,'museum-guest-f':18,
+ ...Object.fromEntries(streetGatherings.flatMap((site,i)=>site.names.map((_,j)=>['gather-'+site.id+'-'+j,16+i*3+j]))),
  ...Object.fromEntries(Object.entries(DEFINITIONS).map(([id,a])=>[id,a.index]))
 });
 const rotating=Array.from({length:291},(_,i)=>i+1).filter(i=>!Object.values(fixedRoster).includes(i));
@@ -88,6 +92,14 @@ export function genesisPose(clip,time,out=new Float32Array(320)){
  return out;
 }
 export function genesisLod(distance,detail){return distance<9&&detail?'near':'far'}
+// Bound detailed full-body geometry and GPU memory as new source-specific
+// characters join the archive. Sort nearest first, with stable tie-breaking.
+export const GENESIS_NEAR_MAX=3,GENESIS_CACHE_MAX=12;
+export function genesisNearSet(people,player,detail){
+ if(!detail)return new Set();
+ return new Set(people.filter(p=>genesisCharacter(p.id)).map(p=>({id:p.id,d:Math.hypot(p.x-player.x,p.z-player.z)}))
+  .filter(p=>p.d<9).sort((a,b)=>a.d-b.d||a.id.localeCompare(b.id)).slice(0,GENESIS_NEAR_MAX).map(p=>p.id));
+}
 const VS=`attribute vec3 aPos;attribute vec3 aNormal;attribute vec2 aUV;attribute vec4 aColor;attribute vec4 aJoint;attribute vec4 aWeight;attribute vec2 aSurface;
 uniform mat4 v;uniform mat4 proj;uniform mat4 bones[20];uniform vec4 model;
 varying vec3 worldPos;varying vec3 normal;varying vec2 uv;varying vec4 color;varying vec2 surface;varying float fog;
@@ -127,14 +139,17 @@ export function createGenesisRenderer(gl){
   return lods;
  };
  const prepare=id=>{
-  if(cache.has(id)||pending.has(id)||failed.has(id)||!imports[id])return;
+  if(cache.has(id)){const a=cache.get(id);cache.delete(id);cache.set(id,a);return;}
+  if(pending.has(id)||failed.has(id)||!imports[id])return;
   const promise=imports[id]().then(m=>unpack(m.default,id)).then(async pack=>{
    const [img,original]=await Promise.all([image(pack.texture,'image/png'),image(pack.original,'image/webp')]);
    if(img.width>2048||img.height>2048)throw Error('Genesis texture dimensions');
    const prev=gl.getParameter(gl.ACTIVE_TEXTURE);gl.activeTexture(gl.TEXTURE0);const bound=gl.getParameter(gl.TEXTURE_BINDING_2D),flip=gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);
    const texture=gl.createTexture();try{gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}finally{gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flip);gl.bindTexture(gl.TEXTURE_2D,bound);gl.activeTexture(prev)}
    const lods=upload(pack);cache.set(id,{lods,clips:pack.clips,texture});
-   img.close();originals.get(id)?.close();originals.set(id,original);
+   img.close();originals.get(id)?.close();originals.delete(id);originals.set(id,original);
+   while(cache.size>GENESIS_CACHE_MAX){const key=cache.keys().next().value,a=cache.get(key);if(!a)break;for(const l of Object.values(a.lods)){gl.deleteBuffer(l.vb);gl.deleteBuffer(l.ib)}gl.deleteTexture(a.texture);cache.delete(key);}
+   while(originals.size>GENESIS_CACHE_MAX){const key=originals.keys().next().value;originals.get(key)?.close();originals.delete(key);}
   }).catch(error=>{failed.add(id);console.warn('Genesis character unavailable:',id,error?.message??'asset decode failed')}).finally(()=>pending.delete(id));
   pending.set(id,promise);
  };

@@ -23,7 +23,7 @@ export async function checkGenesis(browser,origin){
   // Read count and LODs atomically and wait for an actual frame in the requested tier.
   const snapshot=()=>page.locator('#world').evaluate(c=>({count:Number(c.dataset.genesisRendered),lods:(c.dataset.genesisLods||'').split(',').filter(Boolean)}));
   let rendered;
-  try{rendered=await waitForRead(snapshot,v=>v.count===3&&v.lods.length===3&&(device!=='mobile'||v.lods.every(x=>x==='far')),{timeout:45000,label:'Genesis render and LOD tier'})}catch(e){console.log(device,'state',await page.locator('#world').evaluate(c=>({...c.dataset})));throw e}
+  try{rendered=await waitForRead(snapshot,v=>v.count===6&&v.lods.length===6&&(device!=='mobile'||v.lods.every(x=>x==='far')),{timeout:75000,label:'Genesis render and LOD tier'})}catch(e){console.log(device,'state',await page.locator('#world').evaluate(c=>({...c.dataset})));throw e}
   const lods=rendered.lods.join(',');assert(rendered.lods.filter(x=>x==='near').length<=3);
   const error=await page.locator('#world').evaluate(c=>c.getContext('webgl').getError());assert.equal(error,0,'WebGL renderer error');
   if(device==='desktop'){
@@ -34,13 +34,13 @@ export async function checkGenesis(browser,origin){
   // Existing resident interaction remains authoritative, now shows the portrait card.
   await page.locator('#talk').click({timeout:30000});
   await page.locator('#talkDialog').waitFor({state:'visible'});
-  assert.match(await page.locator('#talkMessage').textContent(),/XA-0136|XA-0032|XA-0176/);
+  assert.match(await page.locator('#talkMessage').textContent(),/XA-0032|XA-0037|XA-0054|XA-0095|XA-0136|XA-0176/);
   assert(await page.locator('#genesisPortraitCard').isVisible());
   await page.locator('#genesisPortrait').waitFor({state:'visible',timeout:15000});assert(await page.locator('#genesisPortrait').evaluate(c=>c.width>1&&c.height>1&&c.getContext('2d').getImageData(0,0,1,1).data[3]>0));
   assert.match(await page.locator('#genesisPortraitMotifs').textContent(),/fiction/);
   if(process.env.GENESIS_SCREEN_DIR)await page.screenshot({path:process.env.GENESIS_SCREEN_DIR+'/genesis-dialog-'+device+'.png',timeout:60000}).catch(e=>console.log('optional dialogue capture:',e.message));
   await page.locator('#talkClose').click();assert.equal(await page.locator('#talkDialog').isVisible(),false);
-  assert.deepEqual(errors,[]);console.log('PASS Genesis '+device+': three real skinned meshes, '+lods+', artwork conversation, no WebGL/page errors');await ctx.close()
+  assert.deepEqual(errors,[]);console.log('PASS Genesis '+device+': six real skinned meshes, '+lods+', artwork conversation, no WebGL/page errors');await ctx.close()
  }
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

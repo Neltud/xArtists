@@ -14,8 +14,12 @@ const ROUTES = ['/workspace/wallet','/explore/daily','/explore/tours','/', '/auc
 function copyGame(f){
   const game=new URL('../public/game/',import.meta.url)
   const modules=readdirSync(game).filter(name=>name.endsWith('.mjs'))
-  for(const name of [...modules,'art/blason-tuduri.svg','art/genesis-npc/xa-0032.mjs','art/genesis-npc/xa-0136.mjs','art/genesis-npc/xa-0176.mjs',...Array.from({length:6},(_,i)=>'art/genesis-npc/roster-'+(i+1)+'.mjs'),'index.html','arcade.html','studio.html','city-polish.css','place-information.json']){
+  const portraits=readdirSync(new URL('art/genesis-npc/',game)).filter(n=>/^(?:xa-\d{4}|roster-\d+)\.mjs$/.test(n)).map(n=>'art/genesis-npc/'+n)
+  for(const name of [...modules,'art/blason-tuduri.svg',...portraits,'index.html','arcade.html','studio.html','city-polish.css','city-interface.css','place-information.json']){
     f.write('game/'+name,readFileSync(new URL(name,game),'utf8'))
+  }
+  for(const name of ['xartists-fonts.css','manrope-regular.ttf','manrope-bold.ttf','space-grotesk-bold.ttf','manrope-OFL.txt','space-grotesk-OFL.txt']){
+    f.write('fonts/'+name,readFileSync(new URL('../public/fonts/'+name,import.meta.url)))
   }
   f.write('game/verified-marketplace.mjs',readFileSync(new URL('../src/lib/verifiedMarketplaceBuy.mjs',import.meta.url),'utf8'))
   f.write('data/art_tour_locations.json',[])
@@ -27,7 +31,7 @@ function fixture(t) {
   const write = (name, content) => {
     const target = join(root, name)
     mkdirSync(dirname(target), { recursive: true })
-    writeFileSync(target, typeof content === 'string' ? content : JSON.stringify(content))
+    writeFileSync(target, typeof content === 'string' || Buffer.isBuffer(content) ? content : JSON.stringify(content))
   }
   write('build-info.json', {
     renderer: 'sites-v3', source_sha: SHA, release_version: VERSION,
@@ -181,3 +185,5 @@ test('the game requires the atlas dataset and wallet route',t=>{
 })
 
 test('standalone game refuses a missing Genesis character pack',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/art/genesis-npc/xa-0032.mjs'));assert.throws(()=>f.verify({requireGame:true}),/xa-0032/);});
+
+test('standalone game refuses missing new Genesis pack, interface CSS or licensed font',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/art/genesis-npc/xa-0054.mjs'));assert.throws(()=>f.verify({requireGame:true}),/xa-0054/);copyGame(f);rmSync(join(f.root,'game/city-interface.css'));assert.throws(()=>f.verify({requireGame:true}),/city-interface/);copyGame(f);rmSync(join(f.root,'fonts/manrope-regular.ttf'));assert.throws(()=>f.verify({requireGame:true}),/manrope-regular/);});

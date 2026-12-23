@@ -16,6 +16,8 @@ import {checkGenesis} from './check-game-genesis.mjs'
 import {checkExploration} from './check-game-exploration.mjs'
 import {checkModuleFloors} from './check-game-module-floors.mjs'
 import {checkLocalDraft} from './check-game-local-draft.mjs'
+import {checkEagleFlight} from './check-game-eagle-flight.mjs'
+import {checkGameInterface} from './check-game-interface.mjs'
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
@@ -23,7 +25,7 @@ import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/c
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
 const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-mobile','core-services','expansion'].includes(scenario),'Unknown ART HUNTER test scenario')
-const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'}
+const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf'}
 const server=createServer(async(req,res)=>{
  try{
   const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
@@ -50,6 +52,8 @@ try{
  await checkExploration(browser,origin)
  await checkModuleFloors(browser,origin)
  await checkLocalDraft(browser,origin)
+ await checkEagleFlight(browser,origin)
+ await checkGameInterface(browser,origin)
  await checkGenesis(browser,origin)
  await checkCityActivities(browser,origin)
  await checkCulturalAtlas(browser,origin)
@@ -617,7 +621,7 @@ try{
   await m.setViewportSize({width,height:844})
   assert.equal(await m.locator('.play-more').getAttribute('open'),null)
   assert.equal(await m.locator('.play-help').getAttribute('open'),null)
-  assert.deepEqual(await m.locator('.play-core button').evaluateAll(nodes=>nodes.map(node=>node.id)),['vehicle','brake','jumpAction','leaveBuilding','talk'])
+  assert.deepEqual(await m.locator('.play-core button').evaluateAll(nodes=>nodes.map(node=>node.id)),['vehicle','brake','jumpAction','eagleAction','leaveBuilding','talk'])
   assert.equal(await m.locator('.play-primary .pad').count(),0)
   const stickBox=await joystick.boundingBox()
   assert(stickBox&&stickBox.width>=100&&Math.abs(stickBox.width-stickBox.height)<=1,'joystick must be a comfortable circular touch target')
