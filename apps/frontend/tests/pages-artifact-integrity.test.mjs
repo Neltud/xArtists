@@ -187,3 +187,5 @@ test('the game requires the atlas dataset and wallet route',t=>{
 test('standalone game refuses a missing Genesis character pack',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/art/genesis-npc/xa-0032.mjs'));assert.throws(()=>f.verify({requireGame:true}),/xa-0032/);});
 
 test('standalone game refuses missing new Genesis pack, interface CSS or licensed font',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/art/genesis-npc/xa-0054.mjs'));assert.throws(()=>f.verify({requireGame:true}),/xa-0054/);copyGame(f);rmSync(join(f.root,'game/city-interface.css'));assert.throws(()=>f.verify({requireGame:true}),/city-interface/);copyGame(f);rmSync(join(f.root,'fonts/manrope-regular.ttf'));assert.throws(()=>f.verify({requireGame:true}),/manrope-regular/);});
+
+test('standalone game refuses the missing original Archives mesh',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/city-archives-pack.mjs'));assert.throws(()=>f.verify({requireGame:true}),/city-archives-pack/);});

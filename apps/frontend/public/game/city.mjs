@@ -48,6 +48,7 @@ import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectio
 import {addRoomForm,formActive} from './city-room-forms.mjs';
 import {addRoomWallDesign} from './city-interior-design.mjs';
 import {addMuseumArchitecture} from './city-museum-architecture.mjs';
+import {archiveArchitecture,archiveObject} from './city-archives.mjs';
 import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs';
 import {attachJoystick} from './city-joystick.mjs';
 import {marketSymbol} from './city-market.mjs';
@@ -288,6 +289,7 @@ function dimensionRelief(m,x,y,z,width){
  face([[80,37],[98,55],[80,73],[62,55]],[.063,.043,.098],.008);
 }
 function appendRoomObject(m,o,i,c,light){
+   if(archiveObject(m,o))return;
    const {x,z,w,h,d,kind}=o,base=mul(c,.7+i*.1),dark=[.13,.14,.19],glass=[.28,.75,.83],ivory=[.86,.82,.73];
    const box=(y,W,H,D,col,dx=0,dz=0)=>m.box(x+dx,y,z+dz,W,H,D,col);
    if(['archive','rack','vault'].includes(kind)){
@@ -317,7 +319,8 @@ function interiorGeometry(room,b){
  const floor=materialColor(museum?[.67,.62,.54]:finish.floor,museum?'limestone':finish.style==='civic'?'wood':'paving');
  const light=materialColor(finish.light,'light'),trim=materialColor(finish.trim,'metal');
  const shaped=formActive(room);
- if(shaped)addRoomForm(m,room,wall,floor,trim,light,materialColor);
+ if(room.archiveScene)archiveArchitecture(m,room);
+ else if(shaped)addRoomForm(m,room,wall,floor,trim,light,materialColor);
  else {
  m.box(0,-.15,0,room.width,.15,room.depth,floor);
  // Cutaway presentation: low front/side walls and full rear gallery wall.
@@ -363,9 +366,10 @@ function interiorGeometry(room,b){
   }
  }
  const sz=room.terminal.z-1.6;
+ if(room.archiveScene){const brass=materialColor([.75,.52,.25],'metal'),walnut=materialColor([.37,.22,.12],'wood');m.box(0,1.00,sz-.12,5.6,2.85,.22,walnut);m.box(0,1.05,sz+.002,5.4,2.75,.012,materialColor([.64,.52,.36],'limestone'));for(const x of [-2.82,2.82])m.box(x,1,sz,.09,2.85,.1,brass);for(const y of [1,3.8])m.box(0,y,sz,5.65,.07,.12,brass);}else{
  m.box(0,1.00,sz-.12,5.6,2.85,.22,[.16,.13,.24]);m.box(0,1.05,sz+.002,5.4,2.75,.012,[.12,.16,.25]);
  for(const x of [-2.82,2.82])m.box(x,1,sz,.08,2.85,.1,light);
- for(const y of [1,3.8])m.box(0,y,sz,5.65,.055,.12,light);
+ for(const y of [1,3.8])m.box(0,y,sz,5.65,.055,.12,light);}
  m.box(0,.02,room.terminal.z,2.4,.05,2.4,light);
  m.box(0,.02,room.entry.z,2.6,.05,1.4,[.85,.9,.98]);
  for(const portal of room.portals||[]){
@@ -375,8 +379,8 @@ function interiorGeometry(room,b){
   for(const side of [-1,1])m.box(portal.x+side*.9,0,z,.16,2.8,.18,trim);
   m.box(portal.x,2.8,z,1.96,.14,.18,color);
  }
- if(!shaped&&room.architecture!=='museum-corridor')addRoomWallDesign(m,room,b,finish);
- if(!shaped)dimensionRelief(m,0,room.height-.42,-room.depth/2+.24,1.05);
+ if(!room.archiveScene&&!shaped&&room.architecture!=='museum-corridor')addRoomWallDesign(m,room,b,finish);
+ if(!room.archiveScene&&!shaped)dimensionRelief(m,0,room.height-.42,-room.depth/2+.24,1.05);
  return m;
 }
 // A saved draft appears only on this device. Keep it outside canonical service/ownership registries.
@@ -680,13 +684,14 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
  }else{
   const room=inside?.room??null;
   ({center,eye}=followCamera({player,yaw,zoom:cameraZoom,room,driving,aspect:w/h,isBlocked:room?(x,z)=>roomCameraBlocked(room,x,z):(x,z)=>blocked(x,z,.18)}));
+  if(room?.archiveScene){center=[player.x-Math.sin(yaw)*3.4,3.25,player.z-Math.cos(yaw)*3.4];eye[1]=Math.max(2.5,eye[1]);fov=Math.PI/2.5;}
  }
  if(flying(flight)&&!inside&&!overview){center[1]+=flight.height;eye[1]+=flight.height; if(!wideView){eye[0]+=(eye[0]-center[0])*.25;eye[2]+=(eye[2]-center[2])*.25}}
  if(!inside&&!overview&&!inspection&&lookElevation!==null)center=aimElevation(center,eye,lookElevation);
  canvas.dataset.jumpHeight=jump.height.toFixed(3);
  canvas.dataset.flightHeight=flight.height.toFixed(3);canvas.dataset.flightMode=flight.mode;canvas.dataset.eagleEnergy=eagleEnergy.toFixed(1);
  canvas.dataset.cameraElevation=String(Math.round(cameraElevation(center,eye)*180/Math.PI));
- gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniform3fv(locations.uniforms.mood,inside?districtLight(inside.b.group):[1,1,1]);gl.uniform1f(locations.uniforms.interior,inside?1:0);bindRoomLight();const v=camera(eye,center),p=perspective(w/h,fov);gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,p);if(inspection&&inspectionBuffer){drawMesh(inspectionBuffer);updateMarketReadout([])}else{if(inside?.museum&&!inside.stair){const frame=inside.museum.rooms[inside.room.zone],transform=a=>{const q=toMuseum(frame,{x:a[0],y:a[1],z:a[2]});return [q.x,q.y,q.z]},we=transform(eye);bindRoomLight(frame);gl.uniform3fv(locations.uniforms.eyePos,we);gl.uniformMatrix4fv(locations.uniforms.v,false,camera(we,transform(center)));drawMesh(interiorBuffer);drawMuseumDoors();bindRoomLight();gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniformMatrix4fv(locations.uniforms.v,false,v)}else {drawMesh(inside&&interiorBuffer?interiorBuffer:world);if(!inside&&draftBuffer)drawMesh(draftBuffer);if(inside?.stair)drawMuseumDoors()}update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);let genesisCount=0;if(genesisRenderer&&genesisQueue.length)try{genesisCount=genesisRenderer.draw(genesisQueue,{v,p,sun,eye,sky,daylight:d})}catch(error){genesisRenderer=null;console.warn('Genesis draw unavailable:',error?.message)}canvas.dataset.genesisState=genesisRenderer?JSON.stringify(genesisRenderer.status()):'fallback';canvas.dataset.genesisRendered=String(genesisCount);canvas.dataset.genesisLods=genesisQueue.map(x=>x.lod).join(',');canvas.dataset.genesisIds=genesisQueue.map(x=>x.index).join(',');if(inside?.stair)updateMarketReadout([]);else drawMarketScreens(v,p,eye)}lc.clearRect(0,0,w,h);updateWorldScreen(v,p);if(inside&&!inside.stair&&!screenActive&&!inspection)drawRoomMarkers(v,p,w,h);
+ gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniform3fv(locations.uniforms.mood,inside?(inside.room.archiveScene?[1.16,1.10,1.04]:districtLight(inside.b.group)):[1,1,1]);gl.uniform1f(locations.uniforms.interior,inside?1:0);bindRoomLight();const v=camera(eye,center),p=perspective(w/h,fov);gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,p);if(inspection&&inspectionBuffer){drawMesh(inspectionBuffer);updateMarketReadout([])}else{if(inside?.museum&&!inside.stair){const frame=inside.museum.rooms[inside.room.zone],transform=a=>{const q=toMuseum(frame,{x:a[0],y:a[1],z:a[2]});return [q.x,q.y,q.z]},we=transform(eye);bindRoomLight(frame);gl.uniform3fv(locations.uniforms.eyePos,we);gl.uniformMatrix4fv(locations.uniforms.v,false,camera(we,transform(center)));drawMesh(interiorBuffer);drawMuseumDoors();bindRoomLight();gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniformMatrix4fv(locations.uniforms.v,false,v)}else {drawMesh(inside&&interiorBuffer?interiorBuffer:world);if(!inside&&draftBuffer)drawMesh(draftBuffer);if(inside?.stair)drawMuseumDoors()}update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);let genesisCount=0;if(genesisRenderer&&genesisQueue.length)try{genesisCount=genesisRenderer.draw(genesisQueue,{v,p,sun,eye,sky,daylight:d})}catch(error){genesisRenderer=null;console.warn('Genesis draw unavailable:',error?.message)}canvas.dataset.genesisState=genesisRenderer?JSON.stringify(genesisRenderer.status()):'fallback';canvas.dataset.genesisRendered=String(genesisCount);canvas.dataset.genesisLods=genesisQueue.map(x=>x.lod).join(',');canvas.dataset.genesisIds=genesisQueue.map(x=>x.index).join(',');if(inside?.stair)updateMarketReadout([]);else drawMarketScreens(v,p,eye)}lc.clearRect(0,0,w,h);updateWorldScreen(v,p);if(inside&&!inside.stair&&!screenActive&&!inspection)drawRoomMarkers(v,p,w,h);
  if(!overview&&!inside&&!driving&&!opened)drawStreetEntrance(v,p,w,h,eye);
 }
 function drawStreetEntrance(v,p,w,h,eye){
@@ -709,7 +714,7 @@ function drawStreetEntrance(v,p,w,h,eye){
 function drawRoomMarkers(v,p,w,h){
  // Museum directions belong on the lintels and in the plan: no floating cards
  // over frames, visitors or architecture. Contextual actions remain in #near.
- if(inside.room.architecture?.startsWith('museum-'))return;
+ if(inside.room.archiveScene||inside.room.architecture?.startsWith('museum-'))return;
  const scale=w/Math.max(1,canvas.clientWidth),font=Math.max(11,12*scale),height=font*1.65;
  const active=nearbyStation(inside.room,player),ready=nearTerminal(inside.room,player);
  lc.font='600 '+font+'px system-ui';lc.textAlign='center';lc.textBaseline='middle';
@@ -804,7 +809,7 @@ function requestJump(){
  jump=startJump(jump,jumpCeiling());
 }
 function gameplayPaused(){return $('talkDialog').open||$('moonInfoDialog').open||$('wardrobeDialog').open||$('artWallDialog').open||!$('city-directory').hidden||$('treasureDialog').open||opened||moduleHost.active||screenActive||inspection||parentPaused||document.hidden}
-function updateWorldScreen(v,p){const el=$('worldScreen');if(!inside||inside.stair||inspection){el.hidden=true;return}$('screenName').textContent=inside.b.name;$('screenDesk').textContent=inside.room.desk;if(screenActive&&screenExpanded){el.hidden=false;return}const rect=canvas.getBoundingClientRect(),points=projectScreen(screenCorners(inside.room),v,p,rect.width,rect.height),transform=screenTransform(points,960,480);if(!transform){el.hidden=true;return}el.style.transform=transform;el.hidden=false;const ready=canUseScreen(inside.room,player);$('screenActivate').disabled=!ready;$('screenActivate').textContent=ready?'Utiliser le terminal':'Approche du terminal vert';$('screenName').textContent=inside.b.name;$('screenDesk').textContent=inside.room.desk;}
+function updateWorldScreen(v,p){const el=$('worldScreen');if(!inside||inside.stair||inspection||(inside.room.archiveScene&&!screenActive&&Math.hypot(player.x-inside.room.terminal.x,player.z-inside.room.terminal.z)>5.5)){el.hidden=true;return}$('screenName').textContent=inside.b.name;$('screenDesk').textContent=inside.room.desk;if(screenActive&&screenExpanded){el.hidden=false;return}const rect=canvas.getBoundingClientRect(),points=projectScreen(screenCorners(inside.room),v,p,rect.width,rect.height),transform=screenTransform(points,960,480);if(!transform){el.hidden=true;return}el.style.transform=transform;el.hidden=false;const ready=canUseScreen(inside.room,player);$('screenActivate').disabled=!ready;$('screenActivate').textContent=ready?'Utiliser le terminal':'Approche du terminal vert';$('screenName').textContent=inside.b.name;$('screenDesk').textContent=inside.room.desk;}
 function closeWorldScreen(){if(!screenActive)return;screenActive=false;screenExpanded=false;document.querySelector('.controls').inert=false;document.querySelector('.panel').inert=false;$('worldScreen').classList.remove('expanded');$('screenExpand').textContent='Agrandir le service';$('screenLive').removeAttribute('src');$('screenLive').hidden=true;$('screenWelcome').hidden=false;$('screenToolbar').hidden=true;clear();last=0;updateHud();$('enter').focus()}
 function launchWorldScreen(){if(!inside||inside.stair||inspection||!canUseScreen(inside.room,player)||screenActive||moduleHost.active)return false;const t=moduleTarget(buildings,inside.b.id);if(!t)return false;if($('portal').open)$('portal').close();if(openNativeService(inside.b))return true;if(!gl||!canProjectTerminal(canvas.clientWidth,canvas.clientHeight,window.innerHeight))return moduleHost.open(t);screenActive=true;document.querySelector('.controls').inert=true;document.querySelector('.panel').inert=true;clear();saveCheckpoint();$('screenWelcome').hidden=true;$('screenLive').hidden=false;$('screenLive').src=t.immersive;$('screenClassic').href=t.classic;$('screenToolbar').hidden=false;$('screenClose').focus();return true}
 function storeGuidedJourney(id){
@@ -874,6 +879,7 @@ function updatePlaceInformation(){
  setPlaceInfoCard(portal,placeCatalog,opened?.id,opened?$('buildingName').textContent:'');
 }
 function updateHud(){
+ document.body.toggleAttribute('data-archive-room',Boolean(inside?.room.archiveScene&&!inside?.stair));
  updatePlaceInformation();
  updateImpactHud();
  $('eagleAction').hidden=!!inside||driving||!gl; $('eagleAction').disabled=!flying(flight)&&!flightCanStart(); $('eagleAction').textContent=flying(flight)?(flight.mode==='landing'?'Atterrissage…':'Atterrir · H'):'Aigle · H'; $('eagleAction').setAttribute('aria-pressed',String(flying(flight)));

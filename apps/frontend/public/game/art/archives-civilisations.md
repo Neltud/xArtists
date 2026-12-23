@@ -1,0 +1,5 @@
+# Les Archives des civilisations — original xArtists DAILY, 23 December 2026
+
+This playable adaptation occupies the existing Academy upper floor, preserving the physical door, staircase, service terminal and three exploration stations. Meshes derive from the original xArtists artwork scene, not a photograph or a third-party model. Source Blender file SHA-256: `b12838894470b5f41e7e87178ae491edf436f6f5ea0d6a67ccdffb6ba1a70f24` (original scene retained by xArtists). Graded artwork SHA-256: `1aab790d5510243c7d51eee9849522cdb3dfb16ce6dbb8d7d8dcf00d415bae9c`.
+
+The export script `scripts/export-playable-archives.py` triangulates original objects and lowers mesh detail without remote assets: `blender -b <source.blend> -t 2 --python scripts/export-playable-archives.py -- public/game/city-archives-pack.mjs`. The 32,117 source triangles are quantized to millimetres, with indexed geometry, material colours and normal data. The game applies its own lighting and collision plan. The manuscript, armillary and ceramic are original educational study objects; no historic artifact, documentary authenticity, NFT, ownership, or reward in money is claimed.

@@ -13,6 +13,9 @@ export function inspectionSubject(room,station){
  return {id:station.id,label:station.label,kind:object.kind,center:[object.x,asset?object.h+.08+scale*.48:Math.max(.5,object.h*.72),object.z],size:asset?scale:Math.max(object.w,object.h,object.d)}
 }
 const descriptions=Object.freeze({
+ 'archive-manuscript':'Manuscrit d’étude original : les supports écrits transmettent et préservent les connaissances entre générations. Aucun manuscrit historique authentique n’est revendiqué.',
+ 'archive-armillary':'Instrument d’étude original inspiré des sphères armillaires : les anneaux représentent les grands cercles célestes. Ce décor ne fournit pas de mesure astronomique réelle.',
+ 'archive-ceramic':'Céramique originale de médiation : la conservation documente les matériaux, les gestes et les usages. Ce modèle n’est pas un objet archéologique authentifié.',
  archive:'Consulte les documents et leurs références. Une archive de jeu ne constitue pas une preuve de provenance.',
  rack:'Observe la structure du système. Les voyants sont décoratifs et ne représentent pas des données réseau.',
  vault:'Ce coffre est symbolique. Aucun actif, secret ou fonds ne se trouve dans ce décor.',
