@@ -382,3 +382,15 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 .wardrobe-solar{background:radial-gradient(circle at 50% 58%,#d4a842 0 17%,transparent 19%),linear-gradient(135deg,#d9cda6 25%,#e7d8b5 26% 74%,#b99043 75%)}
 
 .genesis-portrait-card{margin:12px 0;display:grid;grid-template-columns: minmax(0,115px) minmax(0,1fr);gap:12px;align-items:center;padding:9px;border:1px solid #6b547e;border-radius:12px;background:#1a1526}.genesis-portrait-card[hidden]{display:none}.genesis-portrait-card canvas{width:100%;height:auto;max-height:150px;object-fit:contain;border-radius:6px;background:#e8e1de}.genesis-portrait-card canvas[hidden]{display:none}.genesis-portrait-card:has(canvas[hidden]){grid-template-columns:1fr}.genesis-portrait-card figcaption strong{font-size:.87rem}.genesis-portrait-card figcaption p{margin:5px 0;font-size:.74rem;line-height:1.35}
+
+/* Context lives in the city, without intercepting movement or changing the stage size. */
+.city-place-info{max-width:100%;padding:8px 11px;background:#0d2028f5;color:#eafcfb;border:1px solid #61dfcb;border-left:3px solid #9af9e6;border-radius:10px;box-shadow:0 0 12px #61dfcb24;font-size:12px;line-height:1.35}
+.city-place-info strong{display:block;color:#a6fff0;font-size:13px;overflow-wrap:anywhere}
+.city-place-info p{margin:4px 0;line-height:1.35}
+.city-place-info a{color:#b4faeb;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:3px 0}
+.city-place-info small{display:block;color:#c2d5d9;font-size:10px}
+.stage #placeInfo{position:absolute;z-index:2;top:8px;left:8px;width:min(290px,calc(100% - 16px));pointer-events:none}
+.stage #placeInfo a{pointer-events:auto}
+#portalPlaceInfo{margin:8px 0}
+@media(max-width:600px){.stage #placeInfo{top:5px;left:5px;width:min(260px,calc(100% - 10px));padding:5px 8px;font-size:11px}.city-place-info strong{font-size:12px}.city-place-info small{font-size:9px}}
+@media(max-height:460px){.stage #placeInfo{max-width:230px;font-size:10px}.stage #placeInfo small{display:none}}
