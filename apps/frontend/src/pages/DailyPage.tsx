@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react'
 import DailyArtLab from './DailyArtLab'
+import DailyConceptGallery from './DailyConceptGallery'
 import {useI18n} from '../i18n/I18nContext'
 import {validateArchive,type DailyEdition} from '../lib/dailyArchive.mjs'
 export default function DailyPage(){
@@ -14,7 +15,7 @@ export default function DailyPage(){
   const filtered=editions.filter(e=>[e.date,e.title,e.titleFr,e.analysis].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   return <section className="xa-v3-journal" style={{maxWidth:1100,margin:'auto',padding:'clamp(16px,4vw,48px)'}}>
     <header className="xa-v3-journal-masthead"><p className="xa-eyebrow">XARTISTS / DAILY</p><h1>{t('Le monde, autrement.','The world, reframed.')}</h1><p>{t('Actualité internationale · Art numérique · Regard critique','World news · Digital art · Critical perspective')}</p></header>
-    <DailyArtLab fr={fr}/>
+    <DailyConceptGallery fr={fr}/>
     <h2>{t('Archive éditoriale vérifiée','Verified editorial archive')}</h2>
     <label>{t('Rechercher une édition','Search editions')} <input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label>
     {state==='loading'&&<p role="status">{t('Chargement…','Loading…')}</p>}
@@ -29,5 +30,6 @@ export default function DailyPage(){
       <details><summary>{t('Sources et provenance','Sources and provenance')}</summary><ul>{e.sources.map(s=><li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.publisher}</a> · {s.publishedAt} · <a href={s.rightsEvidence} target="_blank" rel="noreferrer">{s.license}</a></li>)}</ul><p>{e.provenance}</p></details>
       <button type="button" onClick={()=>{const blob=new Blob([JSON.stringify({name:e.title,title_fr:e.titleFr,description:e.manifestoEn,description_fr:e.manifestoFr,edition:e.edition,image:e.image??null,provenance:e.provenance,date:e.date,attributes:[{trait_type:'Edition',value:'1/1'}]},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='xartists-daily-'+e.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>{t('Exporter les métadonnées NFT (sans mint)','Export NFT metadata (no mint)')}</button>
     </article>)}
+    <DailyArtLab fr={fr}/>
   </section>
 }
