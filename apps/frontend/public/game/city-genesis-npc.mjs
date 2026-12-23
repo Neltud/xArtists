@@ -1,8 +1,13 @@
-// Six original artist-authorized Genesis characters. Same collision anchors and
+// Eleven original artist-authorized Genesis characters. Same collision anchors and
 // gameplay residents as before; only the visual renderer and art dialogue change.
 // Static, bounded GPU asset format generated from the actual rigged GLBs.
 import {streetGatherings} from "./city-street-gatherings.mjs";
 const DEFINITIONS=Object.freeze({
+ 'social-0':{index:2,id:'XA-0002',name:'Ivoire',story:"Dans Culture City, je dessine des tenues et compose des lignes de cuivre et d’ivoire.",motifs:'Coiffure balayée cuivre, ivoire et noir ; chevrons.',destination:'studio'},
+ 'social-1':{index:3,id:'XA-0003',name:'Solstice',story:"Dans Culture City, j’observe les cycles de lumière et leurs reflets dans les galeries.",motifs:'Rayons solaires, ivoire, noir et rouge ; anneau du cou.',destination:'museum'},
+ 'social-2':{index:4,id:'XA-0004',name:'Sillon',story:"Dans Culture City, je parcours les rues en notant les lignes et les rythmes des façades.",motifs:'Cheveux noirs et cuivrés, lignes verticales et manteau long.',destination:'gallery-builder'},
+ 'social-3':{index:5,id:'XA-0005',name:'Éclat',story:"Dans Culture City, je consacre mes carnets aux matières et aux nuances de cuivre.",motifs:'Rayons cuivre, arche ivoire, marques noires.',destination:'studio'},
+ 'social-4':{index:6,id:'XA-0006',name:'Fréquence',story:"Dans Culture City, j’écoute les sons du quartier et j’imagine la musique qui accompagne les œuvres.",motifs:'Ornements circulaires, taches de cuivre et lignes graphiques rouges et noires.',destination:'venues'},
  'museum-guest-a':{index:32,id:'XA-0032',name:'Astre',story:"Dans Culture City, je suis une guide des lumières. Mon disque solaire et mes mèches bleues viennent du dessin d’origine.",motifs:'Halo bleu, disque solaire, traits d’encre.'},
  'museum-guest-b':{index:37,id:'XA-0037',name:'Braise',story:"Dans Culture City, j’assemble les signes et les couleurs du ciel dans mes carnets. Ma couronne de rameaux s’inspire du dessin d’origine.",motifs:'Rameaux noirs, accents or et rouge, silhouette porcelaine.'},
  'museum-guest-c':{index:136,id:'XA-0136',name:'Sylve',story:"Dans Culture City, je recueille les histoires du jardin. Ma coiffe verte et mes boucles sont inspirées du dessin d’origine.",motifs:'Boucles noires, coiffe verte, rose et turquoise.'},
@@ -12,9 +17,9 @@ const DEFINITIONS=Object.freeze({
 });
 export const genesisCharacter=id=>DEFINITIONS[id]??null;
 export const genesisIds=Object.freeze(Object.keys(DEFINITIONS));
-const imports={32:()=>import('./art/genesis-npc/xa-0032.mjs'),37:()=>import('./art/genesis-npc/xa-0037.mjs'),54:()=>import('./art/genesis-npc/xa-0054.mjs'),95:()=>import('./art/genesis-npc/xa-0095.mjs'),136:()=>import('./art/genesis-npc/xa-0136.mjs'),176:()=>import('./art/genesis-npc/xa-0176.mjs')};
+const imports={2:()=>import('./art/genesis-npc/xa-0002.mjs'),3:()=>import('./art/genesis-npc/xa-0003.mjs'),4:()=>import('./art/genesis-npc/xa-0004.mjs'),5:()=>import('./art/genesis-npc/xa-0005.mjs'),6:()=>import('./art/genesis-npc/xa-0006.mjs'),32:()=>import('./art/genesis-npc/xa-0032.mjs'),37:()=>import('./art/genesis-npc/xa-0037.mjs'),54:()=>import('./art/genesis-npc/xa-0054.mjs'),95:()=>import('./art/genesis-npc/xa-0095.mjs'),136:()=>import('./art/genesis-npc/xa-0136.mjs'),176:()=>import('./art/genesis-npc/xa-0176.mjs')};
 // Assign artwork to every ordinary street resident, without pretending that
-// the other 285 have the six finished anatomical meshes. Visitors rotate daily.
+// the other 280 have the eleven finished anatomical meshes. Visitors rotate daily.
 const fixedRoster=Object.freeze({
  'mystery-archivist':1,
  ...Object.fromEntries(Array.from({length:14},(_,i)=>['social-'+i,i+2])),
@@ -95,6 +100,10 @@ export function genesisLod(distance,detail){return distance<9&&detail?'near':'fa
 // Bound detailed full-body geometry and GPU memory as new source-specific
 // characters join the archive. Sort nearest first, with stable tie-breaking.
 export const GENESIS_NEAR_MAX=3,GENESIS_CACHE_MAX=12;
+export function genesisActiveSet(people,player){
+ return new Set(people.filter(p=>genesisCharacter(p.id)).map(p=>({id:p.id,d:Math.hypot(p.x-player.x,p.z-player.z)}))
+  .filter(p=>p.d<35).sort((a,b)=>a.d-b.d||a.id.localeCompare(b.id)).slice(0,GENESIS_CACHE_MAX).map(p=>p.id));
+}
 export function genesisNearSet(people,player,detail){
  if(!detail)return new Set();
  return new Set(people.filter(p=>genesisCharacter(p.id)).map(p=>({id:p.id,d:Math.hypot(p.x-player.x,p.z-player.z)}))
@@ -140,7 +149,7 @@ export function createGenesisRenderer(gl){
  };
  const prepare=id=>{
   if(cache.has(id)){const a=cache.get(id);cache.delete(id);cache.set(id,a);return;}
-  if(pending.has(id)||failed.has(id)||!imports[id])return;
+  if(pending.has(id)||failed.has(id)||!imports[id]||pending.size>=4)return;
   const promise=imports[id]().then(m=>unpack(m.default,id)).then(async pack=>{
    const [img,original]=await Promise.all([image(pack.texture,'image/png'),image(pack.original,'image/webp')]);
    if(img.width>2048||img.height>2048)throw Error('Genesis texture dimensions');

@@ -12,7 +12,7 @@ import {emptyArchitecturalLights,packArchitecturalLights} from './city-architect
 import {anticipateCrossingBrake} from './city-crossing.mjs';
 import {addRecoveryRoom,clinicBuilding,clinicExit,clinicRoom,hospitalDue,impactRecovery} from './city-recovery.mjs';
 import {createStreetCrowd,museumAudience,nearestCrowdCitizen} from './city-crowd.mjs';
-import {createGenesisRenderer,genesisCharacter,genesisLod,genesisNearSet,genesisRoster,genesisArtwork} from './city-genesis-npc.mjs';
+import {createGenesisRenderer,genesisCharacter,genesisLod,genesisNearSet,genesisActiveSet,genesisRoster,genesisArtwork} from './city-genesis-npc.mjs';
 import {openLimestoneTexture} from './city-material-texture.mjs';
 import {vehicleMesh} from './city-vehicles.mjs';
 import {packVehicleLighting} from './city-vehicle-lighting.mjs';
@@ -604,12 +604,12 @@ function actorMesh(){genesisQueue=[];const m=mesh();if(!inside&&marketEntry)addM
   }
  }
  return m}
- const residents=streetCitizens(elapsed),nearGenesis=genesisNearSet(residents,player,!overview&&qualityMode!=='performance'&&renderScale>=.75);
+ const residents=streetCitizens(elapsed),activeGenesis=genesisActiveSet(residents,player),nearGenesis=genesisNearSet(residents,player,!overview&&qualityMode!=='performance'&&renderScale>=.75);
  for(const p of residents){
   const distance=Math.hypot(p.x-player.x,p.z-player.z),detail=distance<12&&!overview&&qualityMode!=='performance'&&renderScale>=.75;
   if(distance>=65&&!overview)continue;
   const genesis=genesisCharacter(p.id);
-  if(genesis&&genesisRenderer&&!overview&&distance<35){
+  if(genesis&&genesisRenderer&&!overview&&activeGenesis.has(p.id)){
    genesisRenderer.prepare(genesis.index);
    if(genesisRenderer.ready(genesis.index)){
     if(detail)contactShadow(m,p.x,p.z,.15,[.11,.105,.15],.37);
@@ -674,7 +674,7 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
  canvas.dataset.jumpHeight=jump.height.toFixed(3);
  canvas.dataset.flightHeight=flight.height.toFixed(3);canvas.dataset.flightMode=flight.mode;canvas.dataset.eagleEnergy=eagleEnergy.toFixed(1);
  canvas.dataset.cameraElevation=String(Math.round(cameraElevation(center,eye)*180/Math.PI));
- gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniform3fv(locations.uniforms.mood,inside?districtLight(inside.b.group):[1,1,1]);gl.uniform1f(locations.uniforms.interior,inside?1:0);bindRoomLight();const v=camera(eye,center),p=perspective(w/h,fov);gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,p);if(inspection&&inspectionBuffer){drawMesh(inspectionBuffer);updateMarketReadout([])}else{if(inside?.museum&&!inside.stair){const frame=inside.museum.rooms[inside.room.zone],transform=a=>{const q=toMuseum(frame,{x:a[0],y:a[1],z:a[2]});return [q.x,q.y,q.z]},we=transform(eye);bindRoomLight(frame);gl.uniform3fv(locations.uniforms.eyePos,we);gl.uniformMatrix4fv(locations.uniforms.v,false,camera(we,transform(center)));drawMesh(interiorBuffer);drawMuseumDoors();bindRoomLight();gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniformMatrix4fv(locations.uniforms.v,false,v)}else {drawMesh(inside&&interiorBuffer?interiorBuffer:world);if(!inside&&draftBuffer)drawMesh(draftBuffer);if(inside?.stair)drawMuseumDoors()}update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);let genesisCount=0;if(genesisRenderer&&genesisQueue.length)try{genesisCount=genesisRenderer.draw(genesisQueue,{v,p,sun,eye,sky,daylight:d})}catch(error){genesisRenderer=null;console.warn('Genesis draw unavailable:',error?.message)}canvas.dataset.genesisState=genesisRenderer?JSON.stringify(genesisRenderer.status()):'fallback';canvas.dataset.genesisRendered=String(genesisCount);canvas.dataset.genesisLods=genesisQueue.map(x=>x.lod).join(',');if(inside?.stair)updateMarketReadout([]);else drawMarketScreens(v,p,eye)}lc.clearRect(0,0,w,h);updateWorldScreen(v,p);if(inside&&!inside.stair&&!screenActive&&!inspection)drawRoomMarkers(v,p,w,h);
+ gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniform3fv(locations.uniforms.mood,inside?districtLight(inside.b.group):[1,1,1]);gl.uniform1f(locations.uniforms.interior,inside?1:0);bindRoomLight();const v=camera(eye,center),p=perspective(w/h,fov);gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,p);if(inspection&&inspectionBuffer){drawMesh(inspectionBuffer);updateMarketReadout([])}else{if(inside?.museum&&!inside.stair){const frame=inside.museum.rooms[inside.room.zone],transform=a=>{const q=toMuseum(frame,{x:a[0],y:a[1],z:a[2]});return [q.x,q.y,q.z]},we=transform(eye);bindRoomLight(frame);gl.uniform3fv(locations.uniforms.eyePos,we);gl.uniformMatrix4fv(locations.uniforms.v,false,camera(we,transform(center)));drawMesh(interiorBuffer);drawMuseumDoors();bindRoomLight();gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniformMatrix4fv(locations.uniforms.v,false,v)}else {drawMesh(inside&&interiorBuffer?interiorBuffer:world);if(!inside&&draftBuffer)drawMesh(draftBuffer);if(inside?.stair)drawMuseumDoors()}update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);let genesisCount=0;if(genesisRenderer&&genesisQueue.length)try{genesisCount=genesisRenderer.draw(genesisQueue,{v,p,sun,eye,sky,daylight:d})}catch(error){genesisRenderer=null;console.warn('Genesis draw unavailable:',error?.message)}canvas.dataset.genesisState=genesisRenderer?JSON.stringify(genesisRenderer.status()):'fallback';canvas.dataset.genesisRendered=String(genesisCount);canvas.dataset.genesisLods=genesisQueue.map(x=>x.lod).join(',');canvas.dataset.genesisIds=genesisQueue.map(x=>x.index).join(',');if(inside?.stair)updateMarketReadout([]);else drawMarketScreens(v,p,eye)}lc.clearRect(0,0,w,h);updateWorldScreen(v,p);if(inside&&!inside.stair&&!screenActive&&!inspection)drawRoomMarkers(v,p,w,h);
  if(!overview&&!inside&&!driving&&!opened)drawStreetEntrance(v,p,w,h,eye);
 }
 function drawStreetEntrance(v,p,w,h,eye){
@@ -1317,7 +1317,7 @@ function talkToCitizen(){
  }
  const citizen=nearestCrowdCitizen(player,streetCitizens(elapsed));if(!citizen)return;
  const response=residentResponse(citizen,progress,mysteryMemory,daylightTime(elapsed).hour);
- const genesis=genesisCharacter(citizen.id);const dialogue=genesis?{role:genesis.name+' · '+genesis.id,text:genesis.story,destination:'museum'}:response||streetGatheringDialogue(citizen)||(citizen.museumGuest?{role:'Visiteur du musée',text:'Pour les expositions, passe sous la marquise et retrouve le guide dans le hall.',destination:'museum'}:citizenDialogue(districtAt(citizen.x,citizen.z).id));
+ const genesis=genesisCharacter(citizen.id);const dialogue=genesis?{role:genesis.name+' · '+genesis.id,text:genesis.story,destination:genesis.destination||'museum'}:response||streetGatheringDialogue(citizen)||(citizen.museumGuest?{role:'Visiteur du musée',text:'Pour les expositions, passe sous la marquise et retrouve le guide dans le hall.',destination:'museum'}:citizenDialogue(districtAt(citizen.x,citizen.z).id));
  if(citizen.mystery&&response){mysteryMemory=response.memory;try{localStorage.setItem(mysteryMemoryKey,JSON.stringify(mysteryMemory))}catch{}}
  talkLauncher='talk';suggestedPlace=buildings.find(b=>b.id===dialogue.destination)||null;
  $('talkMessage').textContent=dialogue.role+' · '+citizen.activity+' : '+dialogue.text;showGenesisDialogue(genesisRoster(citizen.id));
