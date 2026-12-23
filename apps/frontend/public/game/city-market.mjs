@@ -46,7 +46,7 @@ export async function collectMarkets(request=fetch,symbols=PAIRS.map(p=>p[2])){
  return Object.fromEntries(entries);
 }
 export function marketSymbol(building){
- return ({trading:'MEX',tro:'TRO',liquidity:'WEGLD',hatom:'HTM',lia:'MEX',analytics:'WBTC',command:'WEGLD','tro-crosschain':'WETH',staking:'WEGLD',dao:'MEX',portfolio:'WBTC'})[building.id]||null;
+ return ({trading:'MEX',tro:'TRO',liquidity:'WEGLD',hatom:'HTM',lia:'MEX',analytics:'WBTC',command:'WEGLD','tro-crosschain':'WETH',staking:'WEGLD',portfolio:'WBTC'})[building.id]||null;
 }
 export function displayPrice(n){return positive(n)?'$'+(n<.001?n.toPrecision(4):n.toFixed(4)):'—'}
 export function drawMarketPanel(ctx,row,symbol,x,y,width,height,now=Date.now()){

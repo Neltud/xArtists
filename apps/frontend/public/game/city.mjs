@@ -538,6 +538,18 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=materialColor([.25,.27
   if(b.id==='market')addMarketEntry(m,b,0,true);
   // Brass inlays sit flush with the forecourt; nothing new blocks the path.
   if(b.id==='museum')m.box(b.door.x,.084,b.door.z+.38,b.w*.69,.017,4.2,materialColor([.61,.60,.56],'limestone'));
+  if(b.id==='dao'){
+   // An open ceremonial forecourt gives the palace a real viewing distance.
+   const paving=materialColor([.71,.66,.55],'limestone'),gold=materialColor([.58,.44,.28],'metal');
+   m.box(b.x,.018,b.z+d/2+4.25,w,.035,8.5,paving);
+   for(const side of [-1,1])m.box(b.x+side*2.7,.062,b.z+d/2+4.25,.055,.012,8.3,gold);
+   const glyph=signPixels('PARLEMENT DAO'),unit=Math.min(.11,7.8/glyph.width),zName=b.z+d*.48+.44;
+   const nameColor=materialColor([.30,.20,.10],'metal');
+   for(const [col,row] of glyph.pixels){
+    const px=b.x+(col-(glyph.width-1)/2)*unit,py=8.67+(6-row)*unit,r=unit*.40;
+    m.quad([px-r,py-r,zName],[px+r,py-r,zName],[px+r,py+r,zName],[px-r,py+r,zName],nameColor);
+   }
+  }
   const pathZ=b.z+d*.5+1.35,doorGlow=materialColor(palette.trim.map((v,i)=>.54*v+[.43,.41,.34][i]),'light');
   m.box(b.door.x,.095,pathZ,2.12,.025,2.74,base);
   for(const s of [-1,1])m.box(b.door.x+s*.99,.121,pathZ,.065,.016,2.82,light);
@@ -549,7 +561,7 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],road=materialColor([.25,.27
   for(const s of [-1,1]){m.box(x+s*.95,.35,z+d*.49,.10,2.7,.11,light);m.box(x+s*.34,1.35,z+d*.50,.055,.32,.045,white)}
   if(b.id!=='market')for(const side of [-1,1])m.box(x+side*1.12,.67,z+d*.5+.065,.072,1.94,.055,doorGlow);
   m.box(x,3.10,z+d*.46,2.8,.12,.26,base);m.box(x,3.04,z+d*.48,2.4,.045,.12,light);
-  const panel=wallPanel(b);m.box(panel.x,panel.y-.08,panel.z-.065,panel.w+.09,panel.h+.16,.17,light);m.box(panel.x,panel.y,panel.z,panel.w,panel.h,.11,b.id==='museum'?[.38,.35,.30]:[.12,.10,.17]);
+  const panel=wallPanel(b);m.box(panel.x,panel.y-.08,panel.z-.065,panel.w+.09,panel.h+.16,.17,light);m.box(panel.x,panel.y,panel.z,panel.w,panel.h,.11,b.id==='museum'||b.id==='dao'?[.38,.35,.30]:[.12,.10,.17]);
  }
  return m;
 }

@@ -132,8 +132,8 @@ export const roomNames=Object.freeze({
   "Archives des preuves"
  ],
  "dao": [
-  "Salle de délibération",
-  "Archives de gouvernance"
+  "Grand amphithéâtre des délibérations",
+  "Galerie des archives et salons d’apparat"
  ],
  "sale": [
   "Salon des offres",
@@ -200,7 +200,7 @@ export const roomNames=Object.freeze({
 export const continuousModules=Object.freeze(['academy','dao','twin','maison']);
 const moduleDesigns=Object.freeze({
  academy:{style:'library',wing:[2,2],upper:[0,4],palette:[.38,.54,.42]},
- dao:{style:'civic',wing:[4,0],upper:[2,2],palette:[.57,.44,.28]},
+ dao:{style:'civic',wing:[8,4],upper:[2,0],palette:[.72,.51,.27]},
  twin:{style:'laboratory',wing:[0,2],upper:[4,0],palette:[.23,.56,.63]},
  maison:{style:'salon',wing:[2,0],upper:[0,6],palette:[.55,.31,.50]}
 });
@@ -235,14 +235,15 @@ function museumHall(base){
   portals:galleryDoors.map(door=>({...door,x:door.side*(width/2-1.6)}))};
 }
 function rawRoomFor(b,requested='hall'){
- const base=interiorFor(b),zone=roomZonesFor(b).includes(requested)?requested:'hall',labels=roomNames[b.id];
+ let base=interiorFor(b);const zone=roomZonesFor(b).includes(requested)?requested:'hall',labels=roomNames[b.id];
+ if(b.id==='dao'){const width=24,depth=30,height=6.8;const objects=base.objects.map((o,i)=>({...o,x:[-9,9,0][i],z:[-6,-6,-12][i]}));base={...base,width,depth,height,objects,entry:{x:0,z:12.7},terminal:{x:0,z:1.6}}}
  if(!labels)throw new Error('Missing room plan: '+b.id);
  if(zone==='hall'&&b.id==='museum')return museumHall(base);
  if(zone==='hall'){
   const z=base.entry.z,x=base.width/2-1.6;
   if(continuousModule(b)){
    const design=moduleDesigns[b.id];
-   return {...base,zone,floor:0,title:'Accueil',architecture:'module-hall',design,exit:{x:0,z:base.depth/2-1,label:'Rue'},
+   return {...base,zone,floor:0,title:b.id==='dao'?'Galerie d’honneur du Parlement':'Accueil',architecture:'module-hall',design,exit:{x:0,z:base.depth/2-1,label:'Rue'},
     portals:[{to:'wing',label:labels[0],x:-x,z,side:-1,number:'01'},{to:'upper',label:'Étage 1 · '+labels[1],x,z,side:1,number:'02'}]};
   }
   return {...base,zone,floor:0,title:'Accueil',portals:[{to:'wing',label:labels[0],x:-x,z},{to:'upper',label:'Étage 1 · '+labels[1],x,z}]};
@@ -251,12 +252,13 @@ function rawRoomFor(b,requested='hall'){
  const design=moduleDesigns[b.id],extension=design?.[zone];
  const width=extra?14:base.width+(extension?.[0]??(n===1?2:0)),depth=extra?16:base.depth+(extension?.[1]??(n===2?2:0));
  const order=extra?(zone==='modern'?[1,0,2]:[2,1,0]):n===1?[1,2,0]:[2,0,1];
- const positions=[[-width/2+3.1,-2.0],[width/2-3.1,-2.5],[0,-depth/2+2.6]];
+ const positions=b.id==='dao'&&zone==='wing'?[[-width/2+3.1,-10],[width/2-3.1,-10],[0,-depth/2+2.6]]:[[-width/2+3.1,-2.0],[width/2-3.1,-2.5],[0,-depth/2+2.6]];
  const objects=order.map((i,j)=>({...base.objects[i],x:positions[j][0],z:positions[j][1]}));
  const door=b.id==='museum'?galleryDoors.find(d=>d.to===zone):null;
  const title=extra?door.label:labels[n-1],entry={x:0,z:depth/2-2.3};
- return {...base,zone,floor:n===2?1:0,title,
-  ...(door?{architecture:'museum-gallery',number:door.number}:design?{architecture:'module-floor',design,number:zone==='upper'?'02':'01'}:{}),width,depth,height:base.height+(n===2?.35:0),desk:title,objects,entry,quest:null,stationOrder:order,portals:[{to:'hall',label:door?'Retour au couloir':'Retour à l’accueil',...entry}]};
+ const fixtures=b.id==='dao'&&zone==='wing'?Array.from({length:6},(_,row)=>[-1,1].flatMap(side=>[0,1,2].map(col=>({x:side*(3.25+col*2.75+row*.12),z:-5.5+row*2.55+col*.54,w:2.35,d:1.12,h:.65+row*.17,tier:row})))).flat():[];
+ return {...base,zone,floor:n===2?1:0,title,fixtures,
+  ...(door?{architecture:'museum-gallery',number:door.number}:design?{architecture:'module-floor',design,number:zone==='upper'?'02':'01'}:{}),width,depth,height:b.id==='dao'?(zone==='wing'?9.6:6.5):base.height+(n===2?.35:0),desk:title,objects,entry,quest:null,stationOrder:order,portals:[{to:'hall',label:door?'Retour au couloir':'Retour à l’accueil',...entry}]};
 }
 export function roomFor(b,requested='hall'){
  const result=rawRoomFor(b,requested),form=roomForm(result);return form?{...result,form}:result;

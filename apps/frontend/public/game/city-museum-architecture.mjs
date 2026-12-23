@@ -156,6 +156,16 @@ function addModuleArchitecture(m,room){
     }else if(style==='civic'){
      m.box(x-side*.16,0,z,.20,h-.24,.26,accent);
      m.box(x-side*.20,h-.4,z,.36,.19,.52,dark);
+     if(room.id==='dao'){
+      const stone=limestone([.89,.83,.72]),gold=metal([.84,.64,.31]),blue=materialColor([.25,.44,.61],'glass');
+      const ww=Math.min(span*.63,1.35),sill=1.65,wh=h*.52,px=x-side*.215;
+      m.box(px,sill-.14,z,.10,wh+.28,ww+.22,stone);
+      m.box(px-side*.062,sill,z,.045,wh,ww,blue);
+      m.box(px-side*.092,sill,z,.028,wh,.06,gold);
+      m.box(px-side*.091,sill+wh*.48,z,.03,.075,ww,gold);
+      m.box(px-side*.14,sill-.19,z,.22,.11,ww+.34,gold);
+      m.box(px-side*.13,sill+wh+.09,z,.19,.18,ww+.35,stone);
+     }
     }else{
      m.box(x-side*.15,.85,z,.06,2.5,span,dark);
      m.box(x-side*.19,1.03,z,.06,2.14,span*.86,accent);
@@ -184,6 +194,44 @@ function addModuleArchitecture(m,room){
   for(const s of [-1,1])m.box(s*(1.55+fw/2),0,front,fw,1.05,.22,dark);
   m.box(0,3.35,front,3.3,.19,.28,accent);
   m.box(0,.034,room.exit.z,2.5,.024,1.1,lit);
+ }
+ if(room.id==='dao'){
+  const gold=metal([.87,.67,.29]),cream=limestone([.86,.80,.69]),red=materialColor([.43,.10,.14],'wood'),walnut=materialColor([.28,.15,.09],'wood');
+  const back=-room.depth/2+.24;
+  for(const x of [-room.width*.34,-room.width*.18,room.width*.18,room.width*.34]){
+   m.box(x,.12,back,.65,.3,.55,walnut);
+   m.box(x,.42,back,.36,h-.96,.32,cream);
+   m.box(x,h-.63,back,.75,.22,.61,gold);
+  }
+  for(const x of [-room.width*.26,0,room.width*.26]){
+   m.box(x,1.12,back+.19,room.width*.17,h*.60,.09,walnut);
+   m.box(x,1.30,back+.26,room.width*.15,h*.55,.05,red);
+   m.box(x,h*.67,back+.28,room.width*.16,.09,.07,gold);
+  }
+  // Seats follow shallow fan-shaped rows; each raised block is a real solid
+  // fixture in the shared collision layout, with open central and side aisles.
+  if(room.zone==='wing'){
+   for(const f of room.fixtures){
+    m.box(f.x,0,f.z,f.w,f.h-.22,f.d,walnut);
+    m.box(f.x,f.h-.22,f.z,f.w-.10,.22,f.d-.09,red);
+    m.box(f.x,f.h,f.z-.39,f.w-.09,.52,.15,red);
+    m.box(f.x,f.h+.43,f.z-.42,f.w,.07,.17,gold);
+   }
+   m.box(0,.045,-room.depth/2+4,room.width*.38,.025,4.0,red);
+   m.box(0,.075,-room.depth/2+4,room.width*.36,.02,3.8,gold);
+  }
+  for(const z of [-room.depth*.30,0,room.depth*.28]){
+   m.box(0,h-.3,z,room.width*.72,.14,.30,cream);
+   m.box(0,h-.35,z,room.width*.55,.04,.16,gold);
+   m.box(0,h-1.10,z,.10,.76,.10,gold);
+   m.box(0,h-1.20,z,.48,.16,.48,gold);
+   for(let j=0;j<8;j++){
+    const a=j*Math.PI/4,x=Math.cos(a)*.78,zz=z+Math.sin(a)*.78;
+    m.box(x*.5,h-1.39,z+(zz-z)*.5,.19,.12,.19,gold);
+    m.box(x,h-1.48,zz,.24,.14,.24,gold);
+    m.box(x,h-1.34,zz,.12,.24,.12,lit);
+   }
+  }
  }
  // Floor inlays distinguish each purpose while keeping the hall navigable.
  const k=room.zone==='upper'?1.5:room.zone==='wing'?.9:1;

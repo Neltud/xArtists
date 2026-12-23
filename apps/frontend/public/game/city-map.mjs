@@ -49,7 +49,7 @@ const buildingCatalog = [
   {"id": "liquidity", "path": "/finance/liquidity", "group": "finance", "name": "Place des liquidités", "shape": "fountain", "height": 11},
   {"id": "hatom", "path": "/finance/hatom", "group": "finance", "name": "Banque Hatom", "shape": "bank", "height": 15},
   {"id": "burnify", "path": "/finance/burnify", "group": "finance", "name": "Centrale Burnify", "shape": "factory", "height": 12},
-  {"id": "dao", "path": "/finance/governance", "group": "finance", "name": "Parlement DAO", "shape": "parliament", "height": 16},
+  {"id": "dao", "path": "/finance/governance", "group": "finance", "name": "Parlement DAO", "shape": "palace", "height": 25},
   {"id": "sale", "path": "/finance/sale", "group": "finance", "name": "Pavillon des ventes", "shape": "market", "height": 9},
   {"id": "tip", "path": "/finance/support", "group": "finance", "name": "Maison du mécénat", "shape": "villa", "height": 8},
   {"id": "wallet", "path": "/workspace/wallet", "group": "workspace", "name": "Maison xPortal", "shape": "vault", "height": 12},
@@ -131,8 +131,9 @@ export const roads = [
  {id:'south-promenade',type:'street',path:[[-137,31],[-112,32],[-84,30],[-54,32],[-28,30],[0,32],[28,30],[56,32],[84,30],[112,32],[137,31]],width:3.8},
  ...[-84,-28,28,84].map((x,i)=>({id:'connector-'+i,type:'street',path:[[x,-51],[x+(i%2?1:-1),-26],[x,0],[x+(i%2?-1:1),27],[x,49]],width:3.6})),
  {id:'exhibition-ring',type:'avenue',path:[[-137,0],[-149,0],[-157,-5],[-160,-23],[-158,-50],[-151,-70],[-136,-82],[-112,-88],[-74,-82],[-40,-85],[0,-81],[39,-83],[75,-88],[112,-84],[134,-76],[150,-61],[158,-37],[160,-21],[157,-7],[149,0],[137,0]],width:8.2},
- {id:'exhibition-south',type:'street',path:[[-84,49],[-81,62],[-70,70],[-56,71],[-53,73]],width:5.6},
- {id:'community-approach',type:'street',path:[[0,32],[3,47],[0,51]],width:3.8}
+ {id:'exhibition-south',type:'street',path:[[-84.5,49],[-84.75,60],[-84.75,66.5],[-70,70],[-56,71],[-53,73]],width:5.6},
+ {id:'community-approach',type:'street',path:[[0,32],[3,47],[0,51]],width:3.8},
+ {id:'parliament-approach',type:'street',path:[[-70,70],[-64.5,70],[-64.5,67.5]],width:4.2}
 ];
 // Each tuple is local x, world z, width, depth. Different setbacks, scales and
 // staggered rows preserve navigation while avoiding identical blocks.
@@ -140,7 +141,7 @@ const layouts={
  explore:[[-13,-43,10,9],[1,-46,9,10],[16,-42,15,12],[-14,-19,12,12],[0,-16,9,8],[15,-21,12,11],[-12,19,9,10],[2,17,11,12],[16,21,10,9],[-14,42,10,10],[4,43,13,9]],
  create:[[-15,-42,10,9],[0,-46,13,12],[16,-42,12,11],[-14,-18,12,10],[2,-20,10,13],[15,-17,10,8],[-4,20,14,12]],
  intelligence:[[-15,-43,9,11],[0,-46,12,10],[15,-41,10,12],[-15,-18,9,9],[0,-20,11,12],[15,-17,10,9],[-7,20,13,11]],
- finance:[[-15,-42,11,10],[0,-45,10,11],[15,-41,12,12],[-16,-19,11,9],[0,-17,10,12],[15,-21,12,10],[-15,18,12,12],[1,21,13,10],[16,18,10,9],[0,42,11,10]],
+ finance:[[-15,-42,11,10],[0,-45,10,11],[15,-41,12,12],[-16,-19,11,9],[0,-17,10,12],[15,-21,12,10],[-15,18,12,12],[-120.5,49,33.6,28],[16,18,10,9],[0,42,11,10]],
  workspace:[[-13,-43,10,12],[1,-45,11,9],[14,-41,10,11],[-15,-18,12,10],[0,-21,9,11],[14,-17,11,9],[-13,19,11,12],[2,17,12,10],[15,21,9,9],[0,42,13,10]],
  community:[[-22,59,13,10],[0,64,14,12],[23,58,11,9]]
 };
