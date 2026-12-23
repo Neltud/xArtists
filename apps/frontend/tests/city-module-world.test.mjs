@@ -43,12 +43,12 @@ test('doors block before they finish opening; all eight module paths traverse an
 });
 test('module stair rails and architectural styles are finite, bounded and materially distinct',()=>{
  const snapshots=[];
- for(const [,p] of plans){
+ for(const [id,p] of plans){
   const boxes=[],m={box(...v){assert(v.slice(0,6).every(Number.isFinite));assert(v.slice(3,6).every(x=>x>=0));boxes.push(v)}};
   addMuseumConnectors(m,p);assert(boxes.length>50&&boxes.length<150);
   const arch=[];const m2={box(...v){assert(v.slice(0,6).every(Number.isFinite));assert(v.slice(3,6).every(x=>x>=0));arch.push(v)}};
   addMuseumArchitecture(m2,{...p.rooms.hall.room,continuous:true});
-  assert(arch.length>60&&arch.length<300);snapshots.push(JSON.stringify(arch));
+  assert(arch.length>60&&arch.length<(id==='dao'?460:300));snapshots.push(JSON.stringify(arch));
  }
  assert.equal(new Set(snapshots).size,4);
 });

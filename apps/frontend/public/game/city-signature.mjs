@@ -64,7 +64,7 @@ export function roofStyle(shape){
 const facadeLanguages=Object.freeze({
  villa:'residential',press:'editorial',atelier:'workshop',factory:'industrial',
  billboard:'editorial',campus:'civic',archives:'archive',vault:'archive',bank:'monumental',
- exchange:'monumental',parliament:'monumental',market:'arcade',portal:'arcade',museum:'gallery',
+ exchange:'monumental',palace:'monumental',parliament:'monumental',market:'arcade',portal:'arcade',museum:'gallery',
  arena:'rotunda',globe:'rotunda',observatory:'observatory',fountain:'rotunda',
  spire:'research',network:'research',tower:'research',command:'research',lab:'workshop',twin:'research'
 });
@@ -185,12 +185,90 @@ function museumPavilion(g,w,d,h){
  box(2,0,h-.40,-d*.12,w*.51,.20,d*.49);
  return g;
 }
+// A distinct stone palace, not a drum: axial portico, symmetrical wings,
+ // tall sash windows, four corner pavilions, mansard roofs and a central lantern.
+function parliamentPalace(g,w,d,h){
+ const {box,frustum,face,arch}=g,front=d*.48,stone=0,trim=2,glass=3,roof=4;
+ const mansard=(x,z,W,D,y,rise)=>{
+  const base=[[-W/2,-D/2],[W/2,-D/2],[W/2,D/2],[-W/2,D/2]],ring=(k,Y)=>base.map(([a,b])=>[x+a*k,Y,z+b*k]);
+  const a=ring(1,y),b=ring(.69,y+rise*.68),c=ring(.54,y+rise);
+  for(let i=0;i<4;i++){const j=(i+1)%4;face(roof,[a[j],a[i],b[i],b[j]]);face(roof,[b[j],b[i],c[i],c[j]])}face(trim,[...c].reverse());
+ };
+ box(stone,0,.03,0,w,.27,d);
+ for(const side of [-1,1]){
+  const X=side*w*.32;
+  box(stone,X,.3,-d*.025,w*.32,h*.55,d*.89);
+  box(1,X,h*.55,0,w*.33,.38,d*.91);
+  mansard(X,0,w*.32,d*.89,h*.55+.38,h*.17);
+  for(const z of [-d*.295,d*.295]){
+   box(stone,side*w*.378,.3,z,w*.23,h*.72,d*.37);
+   box(trim,side*w*.378,h*.72,z,w*.24,.34,d*.38);
+   mansard(side*w*.378,z,w*.23,d*.37,h*.72+.34,h*.19);
+  }
+  for(const level of [2.4,6.7,11.0]){
+   for(const dx of [-.082,.082]){
+    const x=X+dx*w;
+    box(trim,x,level-.12,front-.65,1.98,2.88,.12);
+    box(glass,x,level,front-.56,1.74,2.60,.07);
+    box(trim,x,level,front-.49,.07,2.6,.06);
+    box(1,x,level-.22,front-.53,2.12,.13,.21);
+   }
+   for(const z of [-d*.22,0,d*.22]){
+    const x=side*w*.489;
+    box(trim,x,level-.12,z,.10,2.88,1.95);
+    box(glass,x+side*.035,level,z,.075,2.60,1.72);
+   }
+  }
+ }
+ box(stone,0,.3,-d*.07,w*.45,h*.68,d*.78);
+ box(1,0,h*.68,-d*.07,w*.47,.45,d*.80);
+ mansard(0,-d*.07,w*.45,d*.78,h*.68+.45,h*.16);
+ box(stone,0,h*.84,-d*.08,w*.13,h*.065,d*.15);
+ mansard(0,-d*.08,w*.15,d*.17,h*.905,h*.078);
+ // Shallow casements stand on the forward faces of the corner pavilions,
+ // rather than being hidden behind their stone volumes. Three explicit
+ // storeys and continuous stringcourses make this read as a classical palace.
+ const casement=(x,y,z,ww=1.65,hh=2.35)=>{
+  box(trim,x,y-.10,z,ww+.27,hh+.20,.10);
+  box(glass,x,y,z+.065,ww,hh,.045);
+  box(1,x,y-.20,z+.035,ww+.36,.10,.19);
+ };
+ // Central projection and classical portico. Door lane remains clear.
+ box(stone,0,3.8,front-.25,w*.43,h*.44,.65);
+ box(1,0,3.60,front-.27,w*.43,.24,.68);
+ for(const side of [-1,1]){
+  const cx=side*w*.378;
+  for(const y of [2.4,6.7,11.0])for(const dx of [-1.57,1.57])casement(cx+dx,y,front+.10);
+  for(const y of [5.45,9.85,14.45])box(1,cx,y,front+.065,w*.23,.17,.22);
+ }
+ for(const x of [-4.3,0,4.3])casement(x,11.7,front+.13,1.82,2.4);
+
+ for(const x of [-5.5,-3.3,3.3,5.5]){
+  box(1,x,.3,front-.55,.85,.28,.85);
+  frustum(stone,x,.58,front-.55,.31,7.05,.25,10);
+  box(trim,x,7.63,front-.55,.77,.31,.78);
+ }
+ box(1,0,7.94,front-.52,13,.44,1.02);
+ face(stone,[[-6.5,8.38,front-.14],[6.5,8.38,front-.14],[0,11.35,front-.14]]);
+ box(trim,0,8.37,front-.10,13,.16,.13);
+ box(roof,0,.32,front-.19,2.82,2.12,.15);
+ for(const side of [-1,1]){
+  box(trim,side*.72,.43,front-.09,1.19,1.89,.09);
+  box(roof,side*.72,.55,front-.03,.96,1.57,.055);
+  box(trim,side*.19,1.20,front+.02,.08,.23,.09);
+ }
+ arch(trim,0,2.45,front-.12,1.66,.25,.19,14);
+ for(const x of [-1.53,1.53])box(trim,x,.3,front-.12,.25,2.15,.22);
+ return g;
+}
 export function signatureBuilding(b){
  if(!b||typeof b.id!=='string'||![b.w,b.depth,b.height].every(v=>Number.isFinite(v)&&v>=6&&v<=35))throw Error('Invalid building');
  const p=luxuryProfile(b.group),identity=facadeIdentity(b),colors=[identity.stone,p.floor,identity.trim,identity.glass,identity.wood,[.95,.80,.52]],materials=palette.map(([name,kind,roughness,metallic],i)=>({name,kind,color:colors[i],roughness,metallic}));
+ if(b.id==='dao'){materials[0]={name:'Pierre blonde du palais',kind:'limestone',color:[.83,.77,.64],roughness:.76,metallic:0};materials[4]={name:'Ardoise bleue',kind:'stone',color:[.15,.22,.29],roughness:.77,metallic:0};materials[2]={name:'Bronze doré',kind:'metal',color:[.68,.49,.25],roughness:.30,metallic:.82};}
  if(b.id==='museum') materials[0]={name:'Honed limestone',kind:'limestone',color:[.78,.72,.62],roughness:.76,metallic:0};
  const g=geometryBuilder(materials),{box,frustum,arch,chamfer}=g,w=b.w,d=b.depth,h=b.height,front=d/2-.17,seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),round=['arena','globe','observatory','fountain','parliament'].includes(b.shape),tower=['spire','tower','network','exchange','command'].includes(b.shape),top=h*(tower?.78:.72),family=b.group;
  if(b.id==='museum')return museumPavilion(g,w,d,h);
+ if(b.id==='dao')return parliamentPalace(g,w,d,h);
  // Preserve original walkable footprint and canonical interaction door.
  box(0,0,.12,0,w,.22,d);
  if(round){frustum(0,0,.34,0,w*.45,top-.34,w*.45,20,d*.45,d*.45)}

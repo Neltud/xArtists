@@ -23,7 +23,7 @@ export function roomCameraBlocked(room,x,z){
  const r=.18
  return Math.abs(x)>room.width/2-r||z< -room.depth/2+r||(room.architecture==='museum-corridor'&&z>room.depth/2-r)||
   (Math.abs(x)<2.82+r&&Math.abs(z-(room.terminal.z-1.6))<.12+r)||
-  room.objects.some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r)
+  [...room.objects,...(room.fixtures||[])].some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r)
 }
 export function followCamera({player,yaw,zoom=1,room=null,driving=false,aspect=1.6,isBlocked}){
  const center=[player.x,driving?1.05:1.35,player.z]
