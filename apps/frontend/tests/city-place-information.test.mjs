@@ -55,3 +55,9 @@ test('module pages, accessible panel and world sign consume the same source cata
  assert.equal((pages.match(/<ContextInformation id=\{m.id\}/g)||[]).length,2);
  assert.match(read('src/experience/ContextInformation.tsx'),/\/game\/city-place-info\.mjs/);
 });
+
+test('Native MultiversX modules use official network sources and distinguish protocol staking from farming',()=>{
+ const data=validatePlaceCatalog(JSON.parse(read('public/game/place-information.json')));assert(data);
+ for(const id of ['auction','nft-factory','staking','hatom','burnify','dao','wallet']){const p=placeInformation(data,id);assert(p.source.url.startsWith('https://docs.multiversx.com/'));assert(!/ethereum|erc-721/i.test([p.titleFr,p.titleEn,p.fr,p.en,p.source.name].join(' ')))}
+ const stake=data.places.staking;assert.match(stake.fr,/EGLD.*farming TRO\/EGLD/);assert.match(stake.en,/EGLD.*farming is separate/);
+});

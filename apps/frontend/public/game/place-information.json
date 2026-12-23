@@ -52,24 +52,24 @@
       "url": "https://www.amf-france.org/fr/espace-epargnants/proteger-son-epargne/crypto-actifs-bitcoin-etc/investir-dans-le-bitoin-prudence"
     },
     "nft": {
-      "name": "Ethereum – ERC-721",
-      "url": "https://ethereum.org/fr/developers/docs/standards/tokens/erc-721/"
+      "name": "MultiversX – NFT et SFT",
+      "url": "https://docs.multiversx.com/tokens/nft-tokens/"
     },
     "stake": {
-      "name": "Ethereum",
-      "url": "https://ethereum.org/staking/"
+      "name": "MultiversX – délégation EGLD",
+      "url": "https://docs.multiversx.com/validators/delegation-manager/"
     },
     "dao": {
-      "name": "Ethereum – glossaire",
-      "url": "https://glossary.ethereum.org/translations/fr/dao"
+      "name": "MultiversX – gouvernance",
+      "url": "https://docs.multiversx.com/governance/overview/"
     },
     "burn": {
-      "name": "Ethereum – glossaire",
-      "url": "https://glossary.ethereum.org/style-guide/burn"
+      "name": "MultiversX – jetons ESDT",
+      "url": "https://docs.multiversx.com/tokens/fungible-tokens/"
     },
     "wallet": {
-      "name": "Ethereum – glossaire",
-      "url": "https://glossary.ethereum.org/translations/fr/recovery-phrase"
+      "name": "MultiversX – Wallet",
+      "url": "https://docs.multiversx.com/wallet/wallet-extension/"
     },
     "security": {
       "name": "Cybermalveillance.gouv.fr",
@@ -86,6 +86,10 @@
     "who": {
       "name": "OMS",
       "url": "https://www.who.int/news-room/fact-sheets/detail/rehabilitation"
+    },
+    "liquid": {
+      "name": "MultiversX – terminologie",
+      "url": "https://docs.multiversx.com/welcome/terminology/"
     }
   },
   "places": {
@@ -125,11 +129,11 @@
       "en": "Museums document, preserve and exhibit heritage to share it with the public."
     },
     "auction": {
-      "titleFr": "Jeton et valeur",
-      "titleEn": "Token and value",
+      "titleFr": "NFT ESDT et valeur",
+      "titleEn": "ESDT NFT and value",
       "source": "nft",
-      "fr": "Le standard ERC-721 distingue les jetons individuellement ; leur valeur peut différer. Un prix affiché n’est pas une estimation garantie.",
-      "en": "ERC-721 distinguishes individual tokens; their values can differ. A displayed price is not a guaranteed valuation."
+      "fr": "Sur MultiversX, chaque NFT ESDT est distinct. Un prix affiché est une offre, pas une estimation garantie.",
+      "en": "On MultiversX, each ESDT NFT is distinct. A displayed price is an offer, not a guaranteed valuation."
     },
     "rwa": {
       "titleFr": "Objet et droits",
@@ -188,11 +192,11 @@
       "en": "Descriptive text and keyboard-operable controls broaden access to digital exhibitions."
     },
     "nft-factory": {
-      "titleFr": "Identité du NFT",
-      "titleEn": "NFT identity",
+      "titleFr": "Identité du NFT MultiversX",
+      "titleEn": "MultiversX NFT identity",
       "source": "nft",
-      "fr": "Dans ERC-721, l’adresse du contrat et l’identifiant du jeton permettent de distinguer celui-ci des autres.",
-      "en": "In ERC-721, a token is distinguished by its contract address and token identifier."
+      "fr": "Un NFT natif MultiversX est identifié par la collection ESDT et le nonce. Ses métadonnées décrivent l’œuvre sans prouver à elles seules des droits physiques.",
+      "en": "A native MultiversX NFT is identified by its ESDT collection and nonce. Metadata alone does not establish physical artwork rights."
     },
     "twin": {
       "titleFr": "Représentation virtuelle",
@@ -286,11 +290,11 @@
       "en": "Crypto-assets rely on computer protocols. Identify the network and asset before inspecting an operation."
     },
     "staking": {
-      "titleFr": "Staking et pénalités",
-      "titleEn": "Staking and penalties",
+      "titleFr": "Délégation EGLD sur MultiversX",
+      "titleEn": "EGLD delegation on MultiversX",
       "source": "stake",
-      "fr": "Sur Ethereum, la validation par staking comporte des risques, dont des pénalités pour indisponibilité ou faute de validation.",
-      "en": "On Ethereum, staking carries risks, including penalties for downtime or improper validation."
+      "fr": "Déléguer des EGLD à un prestataire de staking contribue à la sécurité du réseau. Les frais, récompenses et conditions de retrait dépendent du protocole et du prestataire. Le farming TRO/EGLD est distinct.",
+      "en": "Delegating EGLD through a staking provider supports network security. Fees, rewards and withdrawal terms depend on the protocol and provider. TRO/EGLD farming is separate."
     },
     "liquidity": {
       "titleFr": "Disponibilité à la revente",
@@ -300,25 +304,25 @@
       "en": "A visible price does not ensure immediate sale: the AMF highlights uncertainty in bitcoin sale conditions."
     },
     "hatom": {
-      "titleFr": "Risque du staking liquide",
-      "titleEn": "Liquid staking risk",
-      "source": "stake",
-      "fr": "Le staking liquide peut ajouter un risque lié aux contrats intelligents. Ce repère général ne confirme aucun service précis.",
-      "en": "Liquid staking may add smart-contract risk. This general note does not verify a specific service."
+      "titleFr": "Staking liquide sur MultiversX",
+      "titleEn": "Liquid staking on MultiversX",
+      "source": "liquid",
+      "fr": "Le staking liquide représente une position via un jeton. Il ajoute des risques de contrat et de liquidité ; ce repère ne confirme ni rendement ni disponibilité d’un service.",
+      "en": "Liquid staking represents a position through a token. Contract and liquidity risks remain; this note verifies neither yield nor service availability."
     },
     "burnify": {
-      "titleFr": "Retirer des jetons",
-      "titleEn": "Remove tokens",
+      "titleFr": "Retirer des jetons ESDT",
+      "titleEn": "Remove ESDT tokens",
       "source": "burn",
-      "fr": "Le burn désigne le retrait permanent de jetons en circulation. Cela ne garantit aucune hausse du prix.",
-      "en": "Burning means permanently removing tokens from circulation. It does not guarantee a price increase."
+      "fr": "Sur MultiversX, le burn local d’ESDT nécessite le rôle approprié. Il retire des unités de la circulation sans garantir une hausse du prix.",
+      "en": "On MultiversX, a local ESDT burn requires the appropriate role. It removes units from circulation without guaranteeing a price increase."
     },
     "dao": {
-      "titleFr": "Gouvernance collective",
-      "titleEn": "Collective governance",
+      "titleFr": "Gouvernance sur MultiversX",
+      "titleEn": "Governance on MultiversX",
       "source": "dao",
-      "fr": "Une DAO organise des décisions collectives par des règles et des votes ; leurs modalités dépendent du protocole.",
-      "en": "A DAO coordinates group decisions through rules and votes; details depend on the protocol."
+      "fr": "La gouvernance du réseau MultiversX permet des propositions et votes sur le protocole. Les règles propres à une DAO de projet peuvent être différentes.",
+      "en": "MultiversX network governance supports protocol proposals and votes. A project DAO may have different rules."
     },
     "sale": {
       "titleFr": "Ventes et vérification",
@@ -335,11 +339,11 @@
       "en": "Supporting a creator is distinct from acquiring copyright; usage terms remain separate."
     },
     "wallet": {
-      "titleFr": "Protéger la récupération",
-      "titleEn": "Protect recovery",
+      "titleFr": "Protéger son wallet MultiversX",
+      "titleEn": "Protect your MultiversX wallet",
       "source": "wallet",
-      "fr": "Une phrase de récupération permet de reconstituer des clés privées. Ne la communique jamais à un tiers ou à un panneau.",
-      "en": "A recovery phrase can restore private keys. Never share it with another party or an information panel."
+      "fr": "La phrase de récupération donne accès au wallet MultiversX. Ne la communique jamais à un tiers ou à un panneau d’information.",
+      "en": "A recovery phrase grants access to the MultiversX wallet. Never share it with another party or information panel."
     },
     "portfolio": {
       "titleFr": "Valeur et incertitude",
