@@ -58,7 +58,6 @@ const SKY_ELEVATION=1.48;
 const marketEntry=buildings.find(b=>b.id==='market');
 let marketEntryOpen=0,marketEntryRequested=false;
 let placeCatalog=null;
-void loadPlaceCatalog().then(data=>{placeCatalog=data;updatePlaceInformation()});
 const ids=buildings.map(b=>b.id),storageKey='culture-city-progress-v1';let raw=null;
 try{raw=localStorage.getItem(storageKey)}catch{}
 const progress=readProgress(raw,ids);
@@ -1384,6 +1383,7 @@ if(guidedJourney){
  if(target&&(!gl||!program))$('accessiblePlace').value=target.id;
 }
 window.addEventListener('pagehide',()=>{clear();saveCheckpoint()});$('moduleLink').addEventListener('click',saveCheckpoint);updateHud();requestAnimationFrame(frame);
+void loadPlaceCatalog().then(data=>{placeCatalog=data;updatePlaceInformation()});
 
 $('ambientToggle').onclick=async()=>{const btn=$('ambientToggle');btn.disabled=true;try{ambience??=createLuxuryAmbience(window.AudioContext||window.webkitAudioContext);const on=await ambience.toggle();btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Ambiance sonore · activée':'Ambiance sonore · désactivée'}finally{btn.disabled=false}};
 
