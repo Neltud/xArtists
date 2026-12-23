@@ -18,7 +18,11 @@ export async function checkGenesis(browser,origin){
   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
   if(device==='mobile')await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
   else await page.locator('#qualityMode').evaluate(e=>{e.value='quality';e.dispatchEvent(new Event('change'))});
-  try{await page.waitForFunction(()=>Number(document.querySelector('#world').dataset.genesisRendered)===3,{},{timeout:45000})}catch(e){console.log(device,'state',await page.locator('#world').evaluate(c=>({...c.dataset})));throw e}
+  try{await page.waitForFunction(mobile=>{
+   // The previous frame can already have three meshes when the quality setting changes.
+   const {genesisRendered,genesisLods}=document.querySelector('#world').dataset
+   return Number(genesisRendered)===3&&(!mobile||genesisLods==='far,far,far')
+  },device==='mobile',{timeout:45000})}catch(e){console.log(device,'state',await page.locator('#world').evaluate(c=>({...c.dataset})));throw e}
   const lods=await page.locator('#world').getAttribute('data-genesis-lods');assert(lods.split(',').length===3);if(device==='mobile')assert(lods.split(',').every(x=>x==='far'));
   const error=await page.locator('#world').evaluate(c=>c.getContext('webgl').getError());assert.equal(error,0,'WebGL renderer error');
   if(device==='desktop'){
