@@ -50,3 +50,19 @@ test('turn indication renders only the selected side while respecting the geomet
  assert.equal(on.p.length/9,off.p.length/9+4);
  assert(on.p.length/9<800);
 });
+
+test('hood and side normals are unit length, upward at the bonnet, rotate with vehicle',()=>{
+ const full=collector(),rotated=collector(),far=collector(),color=[.23,.42,.49];
+ vehicleMesh(full,{x:0,z:0,heading:0},color);
+ vehicleMesh(rotated,{x:1,z:2,heading:Math.PI/2},color);
+ vehicleMesh(far,{x:0,z:0,heading:0},color,{detail:false});
+ assert.equal(far.normalOverrides,undefined);
+ const a=full.normalOverrides[0],b=rotated.normalOverrides[0];
+ assert.equal(a.start,0);assert(a.normals.length>1000&&a.normals.length<full.p.length);
+ assert(a.normals.some((v,i)=>i%3===1&&v>.98));
+ for(let i=0;i<a.normals.length;i+=3){
+  const [x,y,z]=a.normals.slice(i,i+3);
+  assert(Math.abs(Math.hypot(x,y,z)-1)<1e-6);
+  assert(Math.abs(b.normals[i]+z)<1e-6 && Math.abs(b.normals[i+1]-y)<1e-6 && Math.abs(b.normals[i+2]-x)<1e-6);
+ }
+});

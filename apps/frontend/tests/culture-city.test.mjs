@@ -1,3 +1,4 @@
+import {addStreetGatherings} from "../public/game/city-street-gatherings.mjs";
 import {addPlacePlaque} from '../public/game/city-place-info.mjs';
 import {shoppingSites,addShoppingBuilding} from '../public/game/city-shopping.mjs';
 import {signPixels} from '../public/game/city-retail.mjs';
@@ -11,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import {buildRoom,roomSpec,toGltf} from '../public/game/room.mjs';
 import {addMuseumArchitecture} from '../public/game/city-museum-architecture.mjs';
 import {roomFor,roomZonesFor} from '../public/game/city-rooms.mjs';
+import {addRoomForm,formActive} from '../public/game/city-room-forms.mjs';
 import {addRoomWallDesign} from '../public/game/city-interior-design.mjs';
 import {artWallFrames} from '../public/game/city-art-wall.mjs';
 import {appendSignatureBuilding} from '../public/game/city-signature.mjs';
@@ -45,6 +47,7 @@ test('production navigation exposes the standalone game without SPA interception
 import * as life from '../public/game/city-life.mjs';
 import {modules,communityModules,buildings,districts,bounds,roads,exhibitionSites,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk} from '../public/game/city-map.mjs';
 import * as motion from '../public/game/city-motion.mjs';
+import * as exploration from '../public/game/city-exploration.mjs';
 test('every canonical module has exactly one unique city building and a clear entrance',()=>{
  const source=read('../src/experience/modules.ts');
  const registry=[...source.matchAll(/^\s*module\('([^']+)','([^']+)',\[[^\n]*?\],'([^']+)','([^']+)','([^']+)',/gm)].map(m=>[m[1],m[2],m[4]]);
@@ -67,7 +70,7 @@ test('3D city entrypoint, scene geometry and original arcade are available',()=>
  assert.match(city,/src="\.\/city\.mjs"/);assert.match(city,/id="notebookPlayArcade"/);assert.match(city,/id="notebookArchitecture"/);
  const stripped=engine.replace(/^import .*?;\s*/gm,'');
  new Function(stripped);
- const ctx={shoppingSites,addShoppingBuilding,signPixels,addPlacePlaque,readMysteryMemory,addBotanicalCanopies,addEcoSkyline,addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,exhibitionSites,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={addStreetGatherings,shoppingSites,addShoppingBuilding,signPixels,addPlacePlaque,readMysteryMemory,addBotanicalCanopies,addEcoSkyline,addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,exhibitionSites,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,...exploration,roomFinish,addRoomForm,formActive,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),stripped.split("window.addEventListener")[0]+"\nreturn {scenery,interiorGeometry};")(...Object.values(ctx));
  const geometry=scene.scenery();
  for(const building of buildings){for(const zone of roomZonesFor(building)){const g=scene.interiorGeometry(roomFor(building,zone),building);assert(g.p.length>0&&g.p.length===g.c.length&&g.p.length%9===0);assert(g.p.every(Number.isFinite)&&g.c.every(v=>Number.isFinite(v)&&v>=0&&v<=1));}}
@@ -217,10 +220,13 @@ test('native module routes and secondary pages share city locations, with classi
  assert(engine.includes("if(openNativeService(inside.b))return true"));assert(engine.includes("window.parent.postMessage({type:'xa:open-spatial-service',id:b.serviceId||b.id},window.location.origin)"));
 });
 
-import {screenCorners,projectScreen,screenTransform,canUseScreen} from '../public/game/spatial-screen.mjs';
+import {screenCorners,projectScreen,screenTransform,canUseScreen,canProjectTerminal} from '../public/game/spatial-screen.mjs';
+test('terminal projection requires readable canvas and viewport dimensions',()=>{
+ assert(canProjectTerminal(960,600,900));assert(!canProjectTerminal(390,600,844));assert(!canProjectTerminal(760,240,400));assert(!canProjectTerminal(760,400,400));assert(!canProjectTerminal(800,200,900));assert(!canProjectTerminal(NaN,600,900));
+});
 test('every room has a valid world screen, reachable activation and perspective projection',()=>{
  const engine=read('../public/game/city.mjs').replace(/^import .*?;\s*/gm,'');
- const ctx={shoppingSites,addShoppingBuilding,signPixels,addPlacePlaque,readMysteryMemory,addBotanicalCanopies,addEcoSkyline,addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,exhibitionSites,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,roomFinish,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={addStreetGatherings,shoppingSites,addShoppingBuilding,signPixels,addPlacePlaque,readMysteryMemory,addBotanicalCanopies,addEcoSkyline,addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,exhibitionSites,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,...exploration,roomFinish,addRoomForm,formActive,addRoomWallDesign,addMuseumArchitecture,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),engine.split("window.addEventListener")[0]+"\nreturn {camera,perspective};")(...Object.values(ctx));
  for(const b of buildings){
   const r=life.interiorFor(b),corners=screenCorners(r);
@@ -243,7 +249,7 @@ test('every room has a valid world screen, reachable activation and perspective 
 test('world screen and native workspace preserve safe explicit service routes',()=>{
  const html=read('../public/game/index.html'),engine=read('../public/game/city.mjs'),spatial=read('../src/experience/SpatialModule.tsx');
  assert.match(html,/id="worldScreen"/);assert.match(html,/id="screenLive"/);assert.match(html,/id="screenExpand"/);
- assert(engine.includes("if(!gl||canvas.clientWidth<480)return moduleHost.open(t)"));
+ assert(engine.includes("if(!gl||!canProjectTerminal(canvas.clientWidth,canvas.clientHeight,window.innerHeight))return moduleHost.open(t)"));
  assert(engine.includes("if(openNativeService(inside.b))return true"));assert(engine.includes("screenLive').src=t.immersive"));
  assert(engine.includes("event.source!==window.parent"));assert(engine.includes("event.origin!==window.location.origin"));
  assert(spatial.includes("xa-spatial-service-open"));assert(spatial.includes("xa:spatial-pause"));

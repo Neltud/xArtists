@@ -1,6 +1,7 @@
 // Original local room plans. The hall retains legacy station keys and quests.
-// Portals switch bounded scenes; upper rooms are not continuous staircase geometry.
+// Museum and selected civic modules use a shared continuous floor plan.
 import {interiorFor,insideBlocked} from './city-life.mjs';
+import {roomForm} from './city-room-forms.mjs';
 export const roomNames=Object.freeze({
  "world-rights": [
   "Cabinet de provenance",
@@ -195,6 +196,15 @@ export const roomNames=Object.freeze({
   "Cabinet des parcelles"
  ]
 });
+// The pilot intentionally excludes Studio, whose existing portal rotation remains supported.
+export const continuousModules=Object.freeze(['academy','dao','twin','maison']);
+const moduleDesigns=Object.freeze({
+ academy:{style:'library',wing:[2,2],upper:[0,4],palette:[.38,.54,.42]},
+ dao:{style:'civic',wing:[4,0],upper:[2,2],palette:[.57,.44,.28]},
+ twin:{style:'laboratory',wing:[0,2],upper:[4,0],palette:[.23,.56,.63]},
+ maison:{style:'salon',wing:[2,0],upper:[0,6],palette:[.55,.31,.50]}
+});
+export const continuousModule=b=>continuousModules.includes(b?.id);
 export const roomZones=Object.freeze(['hall','wing','upper']);
 export function normalizeRoomZone(zone){return roomZones.includes(zone)?zone:'hall'}
 // The museum is the first building with a legible ground-floor corridor.
@@ -224,23 +234,32 @@ function museumHall(base){
   terminal:{x:0,z:-7.9},exit:{x:0,z:11.2,label:'Rue'},
   portals:galleryDoors.map(door=>({...door,x:door.side*(width/2-1.6)}))};
 }
-export function roomFor(b,requested='hall'){
+function rawRoomFor(b,requested='hall'){
  const base=interiorFor(b),zone=roomZonesFor(b).includes(requested)?requested:'hall',labels=roomNames[b.id];
  if(!labels)throw new Error('Missing room plan: '+b.id);
  if(zone==='hall'&&b.id==='museum')return museumHall(base);
  if(zone==='hall'){
   const z=base.entry.z,x=base.width/2-1.6;
+  if(continuousModule(b)){
+   const design=moduleDesigns[b.id];
+   return {...base,zone,floor:0,title:'Accueil',architecture:'module-hall',design,exit:{x:0,z:base.depth/2-1,label:'Rue'},
+    portals:[{to:'wing',label:labels[0],x:-x,z,side:-1,number:'01'},{to:'upper',label:'Étage 1 · '+labels[1],x,z,side:1,number:'02'}]};
+  }
   return {...base,zone,floor:0,title:'Accueil',portals:[{to:'wing',label:labels[0],x:-x,z},{to:'upper',label:'Étage 1 · '+labels[1],x,z}]};
  }
  const extra=zone==='modern'||zone==='cabinet', n=zone==='upper'?2:1;
- const width=extra?14:base.width+(n===1?2:0),depth=extra?16:base.depth+(n===2?2:0);
+ const design=moduleDesigns[b.id],extension=design?.[zone];
+ const width=extra?14:base.width+(extension?.[0]??(n===1?2:0)),depth=extra?16:base.depth+(extension?.[1]??(n===2?2:0));
  const order=extra?(zone==='modern'?[1,0,2]:[2,1,0]):n===1?[1,2,0]:[2,0,1];
  const positions=[[-width/2+3.1,-2.0],[width/2-3.1,-2.5],[0,-depth/2+2.6]];
  const objects=order.map((i,j)=>({...base.objects[i],x:positions[j][0],z:positions[j][1]}));
  const door=b.id==='museum'?galleryDoors.find(d=>d.to===zone):null;
  const title=extra?door.label:labels[n-1],entry={x:0,z:depth/2-2.3};
  return {...base,zone,floor:n===2?1:0,title,
-  ...(door?{architecture:'museum-gallery',number:door.number}:{}),width,depth,height:base.height+(n===2?.35:0),desk:title,objects,entry,quest:null,stationOrder:order,portals:[{to:'hall',label:door?'Retour au couloir':'Retour à l’accueil',...entry}]};
+  ...(door?{architecture:'museum-gallery',number:door.number}:design?{architecture:'module-floor',design,number:zone==='upper'?'02':'01'}:{}),width,depth,height:base.height+(n===2?.35:0),desk:title,objects,entry,quest:null,stationOrder:order,portals:[{to:'hall',label:door?'Retour au couloir':'Retour à l’accueil',...entry}]};
+}
+export function roomFor(b,requested='hall'){
+ const result=rawRoomFor(b,requested),form=roomForm(result);return form?{...result,form}:result;
 }
 export function nearbyRoomPortal(room,p){
  if(!p||![p.x,p.z].every(Number.isFinite))return null;

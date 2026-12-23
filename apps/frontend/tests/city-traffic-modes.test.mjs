@@ -127,7 +127,7 @@ test('parked correction coexists with architecture and never blocks pedestrians 
  assert(end.x<-2.5);
  const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');
  const html=readFileSync(new URL('../public/game/index.html',import.meta.url),'utf8');
- assert.match(source,/walkAroundParkedCar\(player,dx,dz,car,\(x,z\)=>blocked\(x,z,.65\)\)/);
+ assert.match(source,/walkAroundParkedCar\(player,dx,dz,car,\(x,z\)=>blocked\(x,z,airborne\?2.1:.65\)\)/);
  assert.match(source,/for\(const t of streetTraffic.current\)/);
  assert.match(html,/<label for="trafficMode">Trafic<\/label><select id="trafficMode">/);
  assert.match(source,/localStorage.setItem\(trafficModeKey,trafficMode\)/);

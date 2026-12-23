@@ -1,9 +1,9 @@
 // Shared museum world coordinates. Room-local service coordinates remain intact.
-import {roomFor,roomZonesFor} from './city-rooms.mjs';
+import {roomFor,roomZonesFor,continuousModule} from './city-rooms.mjs';
 import {insideBlocked} from './city-life.mjs';
 const R=.48, W=1.12;
 export function museumWorld(building){
- if(building?.id!=='museum')return null;
+ if(building?.id!=='museum')return continuousModule(building)?moduleWorld(building):null;
  const rooms=Object.fromEntries(roomZonesFor(building).map(z=>[z,{room:roomFor(building,z)}]));
  Object.assign(rooms.hall,{x:0,y:0,z:0,turn:0});
  const hall=rooms.hall.room,doors=hall.portals;
@@ -25,6 +25,25 @@ export function museumWorld(building){
    rects.push([Math.min(p.x,q.x)-W,Math.min(p.z,q.z)-W,Math.max(p.x,q.x)+W,Math.max(p.z,q.z)+W]);
   }
   links[d.to]={zone:d.to,points,rects,vestibules:[{...a,zone:'hall'},{x:b.x,z:b.z,zone:d.to}],rise:r.y,steps:upper?28:0,tread:.32,start:8,end:16.96};
+ }
+ return {rooms,links};
+}
+// Generic straight corridor and east staircase, sized to the actual room dimensions.
+// No teleport: the same shared coordinate frame drives doors, collision and rendering.
+export function moduleWorld(building){
+ if(!continuousModule(building))return null;
+ const rooms=Object.fromEntries(roomZonesFor(building).map(z=>[z,{room:roomFor(building,z)}]));
+ Object.assign(rooms.hall,{x:0,y:0,z:0,turn:0});
+ const hall=rooms.hall.room,links={};
+ for(const d of hall.portals){
+  const r=rooms[d.to],side=d.side,upper=d.to==='upper',rise=upper?hall.height:0;
+  const steps=upper?Math.ceil(rise/.18):0,tread=.32,start=hall.width/2+1.6,end=start+tread*steps;
+  // Front walls have a generous landing before and after the steps.
+  const front=upper?end+2.8:-(hall.width/2+4.4);
+  Object.assign(r,{x:front+side*r.room.depth/2,y:rise,z:d.z,turn:side*Math.PI/2});
+  const a={x:d.x,z:d.z},b=toMuseum(r,r.room.entry),points=[a,{x:b.x,z:b.z}];
+  const rects=[[Math.min(a.x,b.x)-W,a.z-W,Math.max(a.x,b.x)+W,a.z+W]];
+  links[d.to]={zone:d.to,points,rects,vestibules:[{...a,zone:'hall'},{x:b.x,z:b.z,zone:d.to}],rise,steps,tread,start,end};
  }
  return {rooms,links};
 }

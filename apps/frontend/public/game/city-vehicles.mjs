@@ -14,6 +14,7 @@ const compact=[0,1,3,4,5,6,8,9,10,11,12,14,15];
 export function vehicleMesh(mesh,vehicle,body,{detail=true,utility=false,braking=false,signal=0,blink=false}={}){
  const start=mesh.p.length,paint=materialColor(body,'carPaint');
  const stations=detail?profile:compact.map(i=>profile[i]);
+ const shoulderNormals=[];
  const axle=[-1.13,1.13],wheelRadius=.34;
  function section([z,w,y]){
   const d=Math.min(...axle.map(a=>Math.abs(a-z))),lift=d<.385?Math.sqrt(.385**2-d*d):0;
@@ -23,10 +24,25 @@ export function vehicleMesh(mesh,vehicle,body,{detail=true,utility=false,braking
  }
  const quads=(a,b,c,d,col,flip)=>flip?mesh.quad(d,c,b,a,col):mesh.quad(a,b,c,d,col);
  const sidePt=([x,y,z],sign)=>[sign*x,y,z];
+ // Smooth the actual bonnet and side panels across longitudinal stations. The
+ // original silhouette and wheel wells are unchanged; only shading is interpolated.
+ const sections=stations.map(section);
+ function panelNormal(i,j,sign){
+  const before=sections[Math.max(0,i-1)][j],after=sections[Math.min(i+1,sections.length-1)][j];
+  const a=sections[i][Math.max(0,j-1)],b=sections[i][Math.min(j+1,sections[i].length-1)];
+  const u=[sign*(after[0]-before[0]),after[1]-before[1],after[2]-before[2]];
+  const v=j===0?[sign,0,0]:[sign*(b[0]-a[0]),b[1]-a[1],0];
+  const n=[sign*(u[1]*v[2]-u[2]*v[1]),sign*(u[2]*v[0]-u[0]*v[2]),sign*(u[0]*v[1]-u[1]*v[0])];
+  const len=Math.hypot(...n)||1;return n.map(x=>x/len);
+ }
  for(let i=1;i<stations.length;i++){
-  const a=section(stations[i-1]),b=section(stations[i]);
+  const a=sections[i-1],b=sections[i];
   for(const sign of [-1,1])for(let j=0;j<a.length-1;j++){
    quads(sidePt(a[j],sign),sidePt(b[j],sign),sidePt(b[j+1],sign),sidePt(a[j+1],sign),paint,sign<0);
+   if(detail){
+    let n=[panelNormal(i-1,j,sign),panelNormal(i,j,sign),panelNormal(i,j+1,sign),panelNormal(i-1,j+1,sign)];
+    if(sign<0)n=n.reverse();shoulderNormals.push(...n[0],...n[1],...n[2],...n[0],...n[2],...n[3]);
+   }
   }
  }
  for(const nose of [true,false]){
@@ -64,6 +80,10 @@ export function vehicleMesh(mesh,vehicle,body,{detail=true,utility=false,braking
   for(let i=at;i<mesh.p.length;i+=3){const x=mesh.p[i],y=mesh.p[i+1],q=mesh.p[i+2];mesh.p[i]=sign*(.88+y);mesh.p[i+1]=wheelRadius+x;mesh.p[i+2]=z+q}
  }
  const co=Math.cos(vehicle.heading),si=Math.sin(vehicle.heading);
+ if(shoulderNormals.length){
+  for(let i=0;i<shoulderNormals.length;i+=3){const x=shoulderNormals[i],z=shoulderNormals[i+2];shoulderNormals[i]=x*co-z*si;shoulderNormals[i+2]=x*si+z*co;}
+  (mesh.normalOverrides??=[]).push({start,normals:new Float32Array(shoulderNormals)});
+ }
  for(let i=start;i<mesh.p.length;i+=3){const x=mesh.p[i],z=mesh.p[i+2];mesh.p[i]=vehicle.x+x*co-z*si;mesh.p[i+2]=vehicle.z+x*si+z*co}
  return (mesh.p.length-start)/9;
 }

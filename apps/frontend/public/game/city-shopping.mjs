@@ -1,3 +1,4 @@
+import {retailFixtures} from './city-retail-interiors.mjs';
 // Four original walk-in cultural stores. Canonical services are not duplicated.
 const rows=[
  ['book-hall','editions','Librairie Horizon','BOOKS',-115,68,14,12,5.2,[.68,.46,.26]],
@@ -31,7 +32,7 @@ export function shoppingRoom(site,base){
  const side=width/2-2.0;
  const objects=base.objects.map((o,i)=>({...o,x:i===0?-side:side,z:i===2?-depth/2+.95:1.0,
   w:Math.min(o.w,2.1),d:Math.min(o.d,1.35),h:Math.min(o.h,2.2)}));
- return {...base,width,depth,height,objects,retail:true,zone:'hall',floor:0,title:site.name,role:'Boutique culturelle',
+ return {...base,width,depth,height,objects,fixtures:retailFixtures(site,width,depth),retail:true,zone:'hall',floor:0,title:site.name,role:'Boutique culturelle',
   desk:'Terminal · '+site.name,quest:null,portals:[],entry:{x:0,z:depth/2-2.1},
   exit:{x:0,z:depth/2-1.0,label:'Rue'},terminal:{x:0,z:-depth/2+3.3}};
 }

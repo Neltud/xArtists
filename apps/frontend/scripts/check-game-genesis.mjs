@@ -1,3 +1,4 @@
+import {waitForRead} from './check-game-poll.mjs';
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {readFile,stat} from 'node:fs/promises'
@@ -18,8 +19,12 @@ export async function checkGenesis(browser,origin){
   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
   if(device==='mobile')await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
   else await page.locator('#qualityMode').evaluate(e=>{e.value='quality';e.dispatchEvent(new Event('change'))});
-  try{await page.waitForFunction(()=>Number(document.querySelector('#world').dataset.genesisRendered)===3,{},{timeout:45000})}catch(e){console.log(device,'state',await page.locator('#world').evaluate(c=>({...c.dataset})));throw e}
-  const lods=await page.locator('#world').getAttribute('data-genesis-lods');assert(lods.split(',').length===3);if(device==='mobile')assert(lods.split(',').every(x=>x==='far'));
+  // The earlier state may still be a quality-tier frame from before the mode switch.
+  // Read count and LODs atomically and wait for an actual frame in the requested tier.
+  const snapshot=()=>page.locator('#world').evaluate(c=>({count:Number(c.dataset.genesisRendered),lods:(c.dataset.genesisLods||'').split(',').filter(Boolean)}));
+  let rendered;
+  try{rendered=await waitForRead(snapshot,v=>v.count===3&&v.lods.length===3&&(device!=='mobile'||v.lods.every(x=>x==='far')),{timeout:45000,label:'Genesis render and LOD tier'})}catch(e){console.log(device,'state',await page.locator('#world').evaluate(c=>({...c.dataset})));throw e}
+  const lods=rendered.lods.join(',');assert(rendered.lods.filter(x=>x==='near').length<=3);
   const error=await page.locator('#world').evaluate(c=>c.getContext('webgl').getError());assert.equal(error,0,'WebGL renderer error');
   if(device==='desktop'){
    const roster=await page.evaluate(async()=>{const {genesisArtwork}=await import('./city-genesis-npc.mjs');const rows=[];for(const id of [1,50,99,148,197,291]){const art=await genesisArtwork(id);rows.push(!!art&&art.bitmap.width===1008&&art.crop?.length===4)}return rows});

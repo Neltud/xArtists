@@ -7,9 +7,13 @@ on:
 permissions:
   contents: read
 jobs:
-  spatial-browser:
+  browser-shards:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [core-desktop, core-mobile, core-services, expansion]
     env:
       VITE_LIA_LIVE_TRADING: '0'
       VITE_PAYBOX_ENABLED: 'false'
@@ -33,4 +37,16 @@ jobs:
         working-directory: apps/frontend
         run: |
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
-          node scripts/check-game-browser.mjs dist
+          node scripts/check-game-browser.mjs dist "${{ matrix.scenario }}"
+
+  # Preserve the required check name and fail unless all complete successfully.
+  spatial-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    if: always()
+    needs: [browser-shards]
+    steps:
+      - name: Require all browser shards
+        env:
+          BROWSER_RESULT: ${{ needs.browser-shards.result }}
+        run: test "$BROWSER_RESULT" = success
