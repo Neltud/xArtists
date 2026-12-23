@@ -1,5 +1,27 @@
 # Changelog — xArtists
 
+## [0.143.0](https://github.com/Neltud/xArtists/compare/v0.142.0...v0.143.0) (2026-12-23)
+
+
+### Features
+
+* **city:** public sourced information for every building and module ([#800](https://github.com/Neltud/xArtists/issues/800)) ([139275a](https://github.com/Neltud/xArtists/commit/139275a2986216fa28a48c32080e7cebb0e6d31d))
+* **game:** accès wallet et offres depuis le Carnet ([#782](https://github.com/Neltud/xArtists/issues/782)) ([d2c38c4](https://github.com/Neltud/xArtists/commit/d2c38c4b3f85fbc2cf880478a61f3353bdebb113))
+* **game:** collect and equip 48 cultural relics for a tactical guardian duel ([843026d](https://github.com/Neltud/xArtists/commit/843026d673d70c9476ea14a2ca878c432baec518))
+* **game:** Genesis anatomical NPC pilot and 291 original artwork roster ([067f819](https://github.com/Neltud/xArtists/commit/067f8196856df205bd01859dac44dc5c64d7c703))
+* **game:** Genesis full-body NPC pilot + 291 original portraits ([c827754](https://github.com/Neltud/xArtists/commit/c827754ad1a4f56e502e6651696fd8b74664eb33))
+* **game:** guide visitors to 16 shop entrances from the city notebook ([#796](https://github.com/Neltud/xArtists/issues/796)) ([e457699](https://github.com/Neltud/xArtists/commit/e45769924fae0961a5e75290f88d35f1bea0f7cc))
+* **game:** integrate culture atlas, daily art workshop and accessible city modules ([#793](https://github.com/Neltud/xArtists/issues/793)) ([93608af](https://github.com/Neltud/xArtists/commit/93608af441c62d321e383c6e9f0b723f2da36719))
+* **game:** open the exact verified MultiversX offer from Culture City ([112edbc](https://github.com/Neltud/xArtists/commit/112edbc0b61baa045e6e4c31dfa908c9e3cfe082))
+* **game:** package D+ — traffic queues, vehicle signals and impact feedback ([53cc47e](https://github.com/Neltud/xArtists/commit/53cc47e333f01ec544f26463c4470e31d67222bc))
+* **game:** publier xOrus DAILY 003 du 22 décembre avec le défi de la Tour ([834abe6](https://github.com/Neltud/xArtists/commit/834abe6822822b289d388f604c21769b1d27fd9f))
+* **market:** recover a mainnet NFT purchase and show a session badge in Culture City ([#794](https://github.com/Neltud/xArtists/issues/794)) ([de6015c](https://github.com/Neltud/xArtists/commit/de6015cec6eb2c791f5af3db73a0adb1f85aff9c))
+
+
+### Bug Fixes
+
+* **pages:** verify Culture City imports, destination routes and Atlas data before upload ([#795](https://github.com/Neltud/xArtists/issues/795)) ([6c8e8cd](https://github.com/Neltud/xArtists/commit/6c8e8cd10c06ee94c07d0c2474df0bd0614ee7ff))
+
 ## [0.142.0](https://github.com/Neltud/xArtists/compare/v0.141.0...v0.142.0) (2026-12-22)
 
 
