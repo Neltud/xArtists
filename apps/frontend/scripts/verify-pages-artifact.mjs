@@ -91,7 +91,7 @@ export function verifyPagesArtifact({ directory, expectedSha, releaseVersion, re
       if (match[2].startsWith(BASE + 'assets/')) asset(match[2].slice(BASE.length))
     }
   }
-  const gameFiles=['art/blason-tuduri.svg','index.html','arcade.html','studio.html','city.mjs','city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs','room.mjs','ai-architect.mjs','city-camera.mjs','city-character.mjs','city-inspection.mjs','city-interior-design.mjs','city-museum-architecture.mjs','city-museum-world.mjs','city-silver-moon.mjs','city-museum-doors.mjs','city-assets.mjs','city-polish.css','city-market.mjs','city-market-screen.mjs','city-rooms.mjs','city-treasure.mjs','city-art-wall.mjs','city-luxury.mjs','city-signature.mjs','city-signature-rig.mjs','city-signature-stairs.mjs','verified-marketplace.mjs'];
+  const gameFiles=['art/blason-tuduri.svg','index.html','arcade.html','studio.html','city.mjs','city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs','room.mjs','ai-architect.mjs','city-camera.mjs','city-character.mjs','city-inspection.mjs','city-interior-design.mjs','city-museum-architecture.mjs','city-museum-world.mjs','city-place-info.mjs','place-information.json','city-silver-moon.mjs','city-museum-doors.mjs','city-assets.mjs','city-polish.css','city-market.mjs','city-market-screen.mjs','city-rooms.mjs','city-treasure.mjs','city-art-wall.mjs','city-luxury.mjs','city-signature.mjs','city-signature-rig.mjs','city-signature-stairs.mjs','verified-marketplace.mjs'];
   const checkedGameFiles=new Set(gameFiles)
   if(requireGame){
     for(const name of gameFiles)file('game/'+name);
@@ -115,7 +115,7 @@ export function verifyPagesArtifact({ directory, expectedSha, releaseVersion, re
       }
     }
     const engine=readFileSync(file('game/city.mjs'),'utf8');
-    for(const dependency of ['city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs'])assert(engine.includes('./'+dependency),'Missing game engine import: '+dependency);
+    for(const dependency of ['city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs','city-place-info.mjs'])assert(engine.includes('./'+dependency),'Missing game engine import: '+dependency);
   }
   return {
     ...(requireGame?{game_assets_checked:checkedGameFiles.size}:{}),

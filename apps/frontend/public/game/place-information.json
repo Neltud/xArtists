@@ -1,0 +1,436 @@
+{
+  "version": 1,
+  "reviewedOn": "2026-12-23",
+  "basis": "original-factual-paraphrase",
+  "sources": {
+    "inpi": {
+      "name": "INPI",
+      "url": "https://www.inpi.fr/ressources/propriete-intellectuelle/droit-dauteur"
+    },
+    "cc": {
+      "name": "Creative Commons",
+      "url": "https://creativecommons.org/share-your-work/use-remix/cc-licenses/"
+    },
+    "unesco": {
+      "name": "UNESCO",
+      "url": "https://www.unesco.org/en/museums"
+    },
+    "heritage": {
+      "name": "UNESCO",
+      "url": "https://www.unesco.org/fr/world-heritage"
+    },
+    "gdelt": {
+      "name": "GDELT",
+      "url": "https://gdeltproject.org/about.html"
+    },
+    "wai": {
+      "name": "W3C / WAI",
+      "url": "https://www.w3.org/WAI/fundamentals/accessibility-intro/fr"
+    },
+    "nist": {
+      "name": "NIST AI RMF",
+      "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+    },
+    "twin": {
+      "name": "NIST",
+      "url": "https://csrc.nist.gov/glossary/term/digital_twin"
+    },
+    "cnil": {
+      "name": "CNIL",
+      "url": "https://www.cnil.fr/fr/definition/minimisation"
+    },
+    "ads": {
+      "name": "CNIL",
+      "url": "https://www.cnil.fr/fr/definition/publicite-ciblee"
+    },
+    "amf": {
+      "name": "AMF",
+      "url": "https://www.amf-france.org/fr/quest-ce-quune-crypto-monnaie"
+    },
+    "risk": {
+      "name": "AMF",
+      "url": "https://www.amf-france.org/fr/espace-epargnants/proteger-son-epargne/crypto-actifs-bitcoin-etc/investir-dans-le-bitoin-prudence"
+    },
+    "nft": {
+      "name": "Ethereum – ERC-721",
+      "url": "https://ethereum.org/fr/developers/docs/standards/tokens/erc-721/"
+    },
+    "stake": {
+      "name": "Ethereum",
+      "url": "https://ethereum.org/staking/"
+    },
+    "dao": {
+      "name": "Ethereum – glossaire",
+      "url": "https://glossary.ethereum.org/translations/fr/dao"
+    },
+    "burn": {
+      "name": "Ethereum – glossaire",
+      "url": "https://glossary.ethereum.org/style-guide/burn"
+    },
+    "wallet": {
+      "name": "Ethereum – glossaire",
+      "url": "https://glossary.ethereum.org/translations/fr/recovery-phrase"
+    },
+    "security": {
+      "name": "Cybermalveillance.gouv.fr",
+      "url": "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/actualites/double-authentification"
+    },
+    "payment": {
+      "name": "Banque de France",
+      "url": "https://www.banque-france.fr/index.php/fr/strategie-monetaire/moyens-de-paiement/cnmp/paiements-en-questions"
+    },
+    "database": {
+      "name": "Légifrance",
+      "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006279247"
+    },
+    "who": {
+      "name": "OMS",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/rehabilitation"
+    }
+  },
+  "places": {
+    "world-rights": {
+      "titleFr": "Droits de création",
+      "titleEn": "Creative rights",
+      "source": "cc",
+      "fr": "Une licence précise les réutilisations permises : vérifie notamment l’attribution et la compatibilité commerciale.",
+      "en": "A licence defines allowed uses: check credit and commercial-use conditions."
+    },
+    "app": {
+      "titleFr": "Accès pour tous",
+      "titleEn": "Accessible access",
+      "source": "wai",
+      "fr": "Une interface accessible permet de consulter et d'utiliser le Web malgré des limitations sensorielles ou motrices.",
+      "en": "Accessible design enables web use across sensory and motor abilities."
+    },
+    "maison": {
+      "titleFr": "Œuvre et auteur",
+      "titleEn": "Work and creator",
+      "source": "inpi",
+      "fr": "Une création originale peut être protégée dès sa réalisation : identifie toujours l’auteur et les droits associés.",
+      "en": "Original work may be protected from creation: check its creator and applicable rights."
+    },
+    "daily": {
+      "titleFr": "Veille et vérification",
+      "titleEn": "Media monitoring",
+      "source": "gdelt",
+      "fr": "GDELT observe les médias à grande échelle. Un événement recensé dans la presse n’est pas à lui seul un fait confirmé.",
+      "en": "GDELT monitors media at scale. A reported event is not, by itself, a verified fact."
+    },
+    "museum": {
+      "titleFr": "Conserver et transmettre",
+      "titleEn": "Preserve and share",
+      "source": "unesco",
+      "fr": "Un musée documente, préserve et expose le patrimoine pour le transmettre aux publics.",
+      "en": "Museums document, preserve and exhibit heritage to share it with the public."
+    },
+    "auction": {
+      "titleFr": "Jeton et valeur",
+      "titleEn": "Token and value",
+      "source": "nft",
+      "fr": "Le standard ERC-721 distingue les jetons individuellement ; leur valeur peut différer. Un prix affiché n’est pas une estimation garantie.",
+      "en": "ERC-721 distinguishes individual tokens; their values can differ. A displayed price is not a guaranteed valuation."
+    },
+    "rwa": {
+      "titleFr": "Objet et droits",
+      "titleEn": "Object and rights",
+      "source": "inpi",
+      "fr": "Distingue l’objet physique des droits sur la création. Vérifie les conditions de droits avant toute reproduction.",
+      "en": "Distinguish a physical object from rights in its creative work. Check permission before reproduction."
+    },
+    "market": {
+      "titleFr": "Jeton et licence",
+      "titleEn": "Token and licence",
+      "source": "inpi",
+      "fr": "L’achat d’un objet numérique ne doit pas être confondu avec une autorisation de réutiliser l’œuvre protégée.",
+      "en": "Buying a digital item must not be confused with permission to reuse a protected work."
+    },
+    "tours": {
+      "titleFr": "Patrimoine mondial",
+      "titleEn": "World heritage",
+      "source": "heritage",
+      "fr": "La convention de 1972 vise à préserver des sites culturels et naturels reconnus pour leur valeur exceptionnelle.",
+      "en": "The 1972 convention aims to preserve cultural and natural sites with exceptional value."
+    },
+    "analytics": {
+      "titleFr": "Lire la volatilité",
+      "titleEn": "Read volatility",
+      "source": "risk",
+      "fr": "L’AMF rappelle que le cours du bitcoin peut fluctuer fortement. Une observation historique ne prédit pas le prochain prix.",
+      "en": "The AMF notes that bitcoin can fluctuate sharply. Past observations do not predict the next price."
+    },
+    "editions": {
+      "titleFr": "Partager sous licence",
+      "titleEn": "Share under licence",
+      "source": "cc",
+      "fr": "Les licences Creative Commons définissent les conditions de partage, d’adaptation et d’usage commercial selon leurs variantes.",
+      "en": "Creative Commons licences set different terms for sharing, adaptation and commercial use."
+    },
+    "venues": {
+      "titleFr": "Culture accessible",
+      "titleEn": "Accessible culture",
+      "source": "wai",
+      "fr": "Prévois des informations d’accès consultables par des publics aux capacités visuelles, auditives ou motrices diverses.",
+      "en": "Make access information usable for visitors with diverse visual, hearing and motor abilities."
+    },
+    "studio": {
+      "titleFr": "Créer sans copier",
+      "titleEn": "Create, don't copy",
+      "source": "inpi",
+      "fr": "Le droit d’auteur concerne la forme originale d’une création, plutôt que son idée abstraite.",
+      "en": "Copyright covers a work’s original expression rather than its abstract idea."
+    },
+    "gallery-builder": {
+      "titleFr": "Exposer avec accessibilité",
+      "titleEn": "Accessible exhibition",
+      "source": "wai",
+      "fr": "Des textes descriptifs et des commandes utilisables au clavier élargissent l’accès à une exposition numérique.",
+      "en": "Descriptive text and keyboard-operable controls broaden access to digital exhibitions."
+    },
+    "nft-factory": {
+      "titleFr": "Identité du NFT",
+      "titleEn": "NFT identity",
+      "source": "nft",
+      "fr": "Dans ERC-721, l’adresse du contrat et l’identifiant du jeton permettent de distinguer celui-ci des autres.",
+      "en": "In ERC-721, a token is distinguished by its contract address and token identifier."
+    },
+    "twin": {
+      "titleFr": "Représentation virtuelle",
+      "titleEn": "Virtual representation",
+      "source": "twin",
+      "fr": "Un jumeau numérique représente virtuellement une entité réelle ou conceptualisée ; ce modèle n’est pas l’objet lui-même.",
+      "en": "A digital twin virtually represents a real or conceptual entity; the model is not the entity itself."
+    },
+    "academy": {
+      "titleFr": "Apprendre par les collections",
+      "titleEn": "Learn from collections",
+      "source": "unesco",
+      "fr": "Les collections et leurs documentations soutiennent la recherche, la médiation et la transmission culturelle.",
+      "en": "Collections and their documentation support research, interpretation and cultural learning."
+    },
+    "ads": {
+      "titleFr": "Publicité et profils",
+      "titleEn": "Ads and profiles",
+      "source": "ads",
+      "fr": "Une publicité ciblée peut exploiter des informations sur les centres d’intérêt : la CNIL explique le rôle des profils.",
+      "en": "Targeted ads can use information about interests: the CNIL explains how profiles are involved."
+    },
+    "lia": {
+      "titleFr": "Évaluer les risques IA",
+      "titleEn": "Assess AI risks",
+      "source": "nist",
+      "fr": "Le cadre NIST propose une démarche pour identifier, mesurer et gérer les risques des systèmes d’intelligence artificielle.",
+      "en": "NIST provides a framework for identifying, measuring and managing AI system risks."
+    },
+    "agents": {
+      "titleFr": "Contrôles des agents",
+      "titleEn": "Agent oversight",
+      "source": "nist",
+      "fr": "Avant de déléguer une décision à un système IA, définis son contexte, ses risques et ses contrôles.",
+      "en": "Before delegating a decision to AI, define its context, risks and controls."
+    },
+    "command": {
+      "titleFr": "Gouverner les usages",
+      "titleEn": "Govern AI use",
+      "source": "nist",
+      "fr": "Une gouvernance IA associe les responsabilités à des procédures d’évaluation et de traitement des risques.",
+      "en": "AI governance connects responsibilities with risk assessment and management processes."
+    },
+    "lightning": {
+      "titleFr": "Mesurer avant d’agir",
+      "titleEn": "Measure before acting",
+      "source": "nist",
+      "fr": "L’évaluation des risques d’IA peut utiliser des mesures quantitatives et qualitatives ; documente les limites.",
+      "en": "AI risk evaluation can use quantitative and qualitative measures; document limitations."
+    },
+    "lab": {
+      "titleFr": "Tester les modèles",
+      "titleEn": "Test models",
+      "source": "nist",
+      "fr": "Les essais font partie de l’évaluation des risques IA. Un test doit rendre visibles le contexte et les limites observées.",
+      "en": "Testing is part of AI risk evaluation. Record the context and observed limitations."
+    },
+    "simulation": {
+      "titleFr": "Scénarios et limites",
+      "titleEn": "Scenarios and limits",
+      "source": "nist",
+      "fr": "Une simulation aide à examiner des risques et hypothèses ; ne confonds pas ses résultats avec des observations réelles.",
+      "en": "Simulation helps examine risks and assumptions; do not confuse outputs with real observations."
+    },
+    "entities": {
+      "titleFr": "Données pertinentes",
+      "titleEn": "Relevant data",
+      "source": "cnil",
+      "fr": "Pour les données personnelles, ne conserve que ce qui est utile et nécessaire à la finalité annoncée.",
+      "en": "Keep personal data relevant and limited to the stated purpose."
+    },
+    "trading": {
+      "titleFr": "Risque de marché",
+      "titleEn": "Market risk",
+      "source": "risk",
+      "fr": "Le bitcoin peut évoluer rapidement dans les deux sens ; il peut être difficile de revendre aux conditions souhaitées.",
+      "en": "Bitcoin can move quickly in either direction; selling on desired terms may be difficult."
+    },
+    "tro": {
+      "titleFr": "Comprendre les jetons",
+      "titleEn": "Understand tokens",
+      "source": "amf",
+      "fr": "Les crypto-actifs reposent sur des registres distribués et des protocoles ; leur présence sur une blockchain ne garantit pas leur valeur.",
+      "en": "Crypto-assets rely on distributed ledgers and protocols; blockchain presence does not guarantee value."
+    },
+    "tro-crosschain": {
+      "titleFr": "Registres numériques",
+      "titleEn": "Digital ledgers",
+      "source": "amf",
+      "fr": "Les crypto-actifs reposent sur des protocoles informatiques. Identifie le réseau et l’actif avant de consulter toute opération.",
+      "en": "Crypto-assets rely on computer protocols. Identify the network and asset before inspecting an operation."
+    },
+    "staking": {
+      "titleFr": "Staking et pénalités",
+      "titleEn": "Staking and penalties",
+      "source": "stake",
+      "fr": "Sur Ethereum, la validation par staking comporte des risques, dont des pénalités pour indisponibilité ou faute de validation.",
+      "en": "On Ethereum, staking carries risks, including penalties for downtime or improper validation."
+    },
+    "liquidity": {
+      "titleFr": "Disponibilité à la revente",
+      "titleEn": "Ability to sell",
+      "source": "risk",
+      "fr": "Un prix visible n’assure pas une revente immédiate : l’AMF souligne l’incertitude des conditions de revente du bitcoin.",
+      "en": "A visible price does not ensure immediate sale: the AMF highlights uncertainty in bitcoin sale conditions."
+    },
+    "hatom": {
+      "titleFr": "Risque du staking liquide",
+      "titleEn": "Liquid staking risk",
+      "source": "stake",
+      "fr": "Le staking liquide peut ajouter un risque lié aux contrats intelligents. Ce repère général ne confirme aucun service précis.",
+      "en": "Liquid staking may add smart-contract risk. This general note does not verify a specific service."
+    },
+    "burnify": {
+      "titleFr": "Retirer des jetons",
+      "titleEn": "Remove tokens",
+      "source": "burn",
+      "fr": "Le burn désigne le retrait permanent de jetons en circulation. Cela ne garantit aucune hausse du prix.",
+      "en": "Burning means permanently removing tokens from circulation. It does not guarantee a price increase."
+    },
+    "dao": {
+      "titleFr": "Gouvernance collective",
+      "titleEn": "Collective governance",
+      "source": "dao",
+      "fr": "Une DAO organise des décisions collectives par des règles et des votes ; leurs modalités dépendent du protocole.",
+      "en": "A DAO coordinates group decisions through rules and votes; details depend on the protocol."
+    },
+    "sale": {
+      "titleFr": "Ventes et vérification",
+      "titleEn": "Sales and verification",
+      "source": "inpi",
+      "fr": "Avant une acquisition artistique, distingue le bien vendu des permissions d’exploitation de l’œuvre.",
+      "en": "Before acquiring art, distinguish the item sold from permission to exploit the work."
+    },
+    "tip": {
+      "titleFr": "Soutenir la création",
+      "titleEn": "Support creativity",
+      "source": "inpi",
+      "fr": "Le soutien à un auteur ne revient pas à acquérir ses droits d’auteur : les conditions d'exploitation restent distinctes.",
+      "en": "Supporting a creator is distinct from acquiring copyright; usage terms remain separate."
+    },
+    "wallet": {
+      "titleFr": "Protéger la récupération",
+      "titleEn": "Protect recovery",
+      "source": "wallet",
+      "fr": "Une phrase de récupération permet de reconstituer des clés privées. Ne la communique jamais à un tiers ou à un panneau.",
+      "en": "A recovery phrase can restore private keys. Never share it with another party or an information panel."
+    },
+    "portfolio": {
+      "titleFr": "Valeur et incertitude",
+      "titleEn": "Value and uncertainty",
+      "source": "risk",
+      "fr": "La volatilité des crypto-actifs peut modifier la valeur d’un portefeuille ; les variations passées ne sont pas des garanties.",
+      "en": "Crypto-asset volatility can change portfolio value; past movements are not guarantees."
+    },
+    "packs": {
+      "titleFr": "Responsabilité des agents",
+      "titleEn": "Agent accountability",
+      "source": "nist",
+      "fr": "Le NIST recommande de documenter les responsabilités et les risques des systèmes IA, y compris ceux utilisés comme assistants.",
+      "en": "NIST recommends documenting AI system responsibilities and risks, including assistant uses."
+    },
+    "account": {
+      "titleFr": "Sécuriser son compte",
+      "titleEn": "Secure your account",
+      "source": "security",
+      "fr": "La vérification en deux étapes renforce la protection d’un compte en cas de vol du mot de passe.",
+      "en": "Two-step verification strengthens account protection if a password is stolen."
+    },
+    "identity": {
+      "titleFr": "Données d'identité",
+      "titleEn": "Identity data",
+      "source": "cnil",
+      "fr": "La minimisation limite les données personnelles à ce qu’exige le service ; évite d’exposer des informations inutiles.",
+      "en": "Data minimisation restricts personal information to what the service needs; avoid unnecessary disclosure."
+    },
+    "payments": {
+      "titleFr": "Confirmer un paiement",
+      "titleEn": "Confirm payment",
+      "source": "payment",
+      "fr": "L’authentification forte renforce la sécurité des paiements en ligne. Vérifie toujours les détails avant confirmation.",
+      "en": "Strong authentication improves online payment security. Always inspect the details before confirmation."
+    },
+    "history": {
+      "titleFr": "Archives et extraction",
+      "titleEn": "Archives and extraction",
+      "source": "database",
+      "fr": "Les producteurs de certaines bases disposent d’un droit contre l’extraction ou la réutilisation d’une partie substantielle.",
+      "en": "Producers of certain databases can prohibit extraction or reuse of a substantial part."
+    },
+    "status": {
+      "titleFr": "Traçabilité des mesures",
+      "titleEn": "Traceable measurements",
+      "source": "nist",
+      "fr": "Le cadre NIST encourage la documentation des mesures de risque et des limites, pour faciliter leur suivi dans le temps.",
+      "en": "NIST encourages documenting risk measurements and limitations to support ongoing monitoring."
+    },
+    "legal": {
+      "titleFr": "Information et droits",
+      "titleEn": "Information and rights",
+      "source": "inpi",
+      "fr": "Un contenu accessible au public n’est pas nécessairement libre de droits. Distingue faits, idées et formes protégées.",
+      "en": "Publicly accessible content is not necessarily rights-free. Distinguish facts, ideas and protected expression."
+    },
+    "guide": {
+      "titleFr": "Explorer sans obstacles",
+      "titleEn": "Explore without barriers",
+      "source": "wai",
+      "fr": "L’accessibilité numérique vise à permettre à chacun de percevoir, comprendre et parcourir une interface.",
+      "en": "Digital accessibility aims to let everyone perceive, understand and navigate an interface."
+    },
+    "civic-hall": {
+      "titleFr": "Participer ensemble",
+      "titleEn": "Participate together",
+      "source": "wai",
+      "fr": "Une interface communautaire accessible permet à des personnes aux capacités différentes de contribuer.",
+      "en": "Accessible community interfaces allow people with differing abilities to contribute."
+    },
+    "collective-gallery": {
+      "titleFr": "Collections participatives",
+      "titleEn": "Participatory collections",
+      "source": "unesco",
+      "fr": "Les musées peuvent associer les communautés à la transmission et à l’interprétation du patrimoine.",
+      "en": "Museums can involve communities in sharing and interpreting heritage."
+    },
+    "makers-house": {
+      "titleFr": "Partager sa création",
+      "titleEn": "Share your creation",
+      "source": "cc",
+      "fr": "Un auteur peut choisir une licence ouverte et indiquer les conditions dans lesquelles son œuvre pourra être réemployée.",
+      "en": "A creator can choose an open licence and specify the conditions for reusing their work."
+    },
+    "recovery-clinic": {
+      "titleFr": "Retrouver son autonomie",
+      "titleEn": "Regain independence",
+      "source": "who",
+      "fr": "Selon l’OMS, la réadaptation favorise l’autonomie dans la vie quotidienne. Ici, le rétablissement est une simulation de jeu.",
+      "en": "WHO describes rehabilitation as supporting everyday independence. Recovery here is a game simulation."
+    }
+  }
+}
