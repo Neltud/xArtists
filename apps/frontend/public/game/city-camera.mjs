@@ -43,7 +43,7 @@ export function roomDoorCameraBlocked(room,x,z,aspect=1.6){
 // side/rear walls and the physical portal envelope obstruct the follow orbit.
 export function roomCameraBlocked(room,x,z,aspect=1.6){
  const r=.18
- return Math.abs(x)>room.width/2-r||z< -room.depth/2+r||(['museum-corridor','museum-gallery','module-floor'].includes(room.architecture)&&z>room.depth/2-r)||
+ return Math.abs(x)>room.width/2-r||z< -room.depth/2+r||(['museum-corridor','museum-gallery','module-floor','library-nave'].includes(room.architecture)&&z>room.depth/2-r)||
   roomDoorCameraBlocked(room,x,z,aspect)||
   (Math.abs(x)<2.82+r&&Math.abs(z-(room.terminal.z-1.6))<.12+r)||
   [...room.objects,...(room.fixtures||[])].some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r)

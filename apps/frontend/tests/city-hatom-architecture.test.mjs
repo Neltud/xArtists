@@ -27,7 +27,7 @@ test('existing Hatom door, map, hall and information plane remain in their exact
  assert.equal(roomFor(b,'hall').id,'hatom');assert.equal(facadeScreen(b).z,b.z+b.depth*.5+.035);
  assert.equal(wallPanel(b).z,b.z+b.depth/2-.055);
  const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');
- assert(source.includes('if(!addHatomArchitecture(m,b))appendSignatureBuilding(m,b)'));
+ assert(source.includes('if(!addLibraryExterior(m,b)&&!addHatomArchitecture(m,b))appendSignatureBuilding(m,b)'));
  assert(source.includes('addPlacePlaque(m,b,materialColor,signPixels)'));
  assert(source.includes('addStreetInformationMounts(m,b,materialColor)'));
  assert(source.includes('const panel=wallPanel(b);m.box'));

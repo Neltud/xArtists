@@ -11,7 +11,7 @@ test('146 original room plans retain distinct, bounded finish profiles and exist
   const r=roomFor(b,z),p=interiorFinishProfile(r,b);
   assert(!seen.has(p.seed),'duplicate profile '+r.id+z);seen.add(p.seed);
   const a=m(),c=m();const floor=addInteriorFloorFinish(a,r,b),roof=addInteriorCeiling(c,r,b);
-  if(r.archiveScene){assert.equal(floor,0);assert.equal(roof,0);authored++;continue}
+  if(r.archiveScene||r.libraryScene){assert.equal(floor,0);assert.equal(roof,0);authored++;continue}
   if(r.materialScene){assert.equal(floor,0);assert(roof>0);authored++;continue}
   assert(floor>0&&floor<=154, b.id+z+' floor');assert(r.assemblyDome?roof===160:roof>0&&roof<=30,b.id+z+' roof');assert(a.geometry.length<=162);assert(c.geometry.length<=(r.assemblyDome?432:260));
   for(const [kind,g] of [['floor',a.geometry],['roof',c.geometry]])for(const quad of g){
@@ -20,7 +20,7 @@ test('146 original room plans retain distinct, bounded finish profiles and exist
   }
   const again=m();addInteriorFloorFinish(again,r,b);assert.deepEqual(a.geometry,again.geometry);enhanced++;
  }
- assert.equal(seen.size,146);assert(enhanced>=144);assert.equal(enhanced+authored,146);
+ assert.equal(seen.size,146);assert.equal(enhanced,143);assert.equal(authored,3);assert.equal(enhanced+authored,146);
 });
 test('ceilings never obstruct a wide view, exterior camera, stair, inspection or authored vault',()=>{
  for(const b of buildings){const r=roomFor(b,'hall');const eye=[0,1.72,0];assert(ceilingVisible(r,eye));

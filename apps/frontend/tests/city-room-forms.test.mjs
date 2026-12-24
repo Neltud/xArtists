@@ -4,7 +4,7 @@ import {buildings} from '../public/game/city-map.mjs';
 import {roomFor,roomZonesFor} from '../public/game/city-rooms.mjs';
 import {insideBlocked,stationPoints} from '../public/game/city-life.mjs';
 import {formContains,roomForm} from '../public/game/city-room-forms.mjs';
-test('all 129 new room plans have unique convex physical footprints, safe entry, portal, terminal and stations',()=>{
+test('all 128 generic convex room plans (library uses bespoke rectangular geometry) have unique convex physical footprints, safe entry, portal, terminal and stations',()=>{
  const seen=new Set(),types=new Set();
  for(const b of buildings)for(const z of roomZonesFor(b)){
   const r=roomFor(b,z),f=r.form;if(!f)continue;
@@ -22,7 +22,7 @@ test('all 129 new room plans have unique convex physical footprints, safe entry,
   }
   for(const p of [r.terminal,...r.portals,...stationPoints(r)])assert(queue.some(([x,z])=>Math.hypot(x*h-p.x,z*h-p.z)<.6),key+' no path '+JSON.stringify(p));
  }
- assert.equal(seen.size,129);assert.equal(types.size,7);
+ assert.equal(seen.size,128);assert.equal(types.size,7);
 });
 test('retail and continuous floor plans are not silently reshaped',()=>{
  for(const b of buildings)for(const z of roomZonesFor(b)){
