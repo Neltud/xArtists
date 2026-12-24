@@ -1,5 +1,31 @@
 # Changelog — xArtists
 
+## [0.144.0](https://github.com/Neltud/xArtists/compare/v0.143.0...v0.144.0) (2026-12-24)
+
+
+### Features
+
+* **dapp:** parcours explicites et marketplace NFT indépendante ([#812](https://github.com/Neltud/xArtists/issues/812)) ([c57a164](https://github.com/Neltud/xArtists/commit/c57a16478c5ce3edbc7395fbd4680a7371f05654))
+* **game:** architecture patrimoniale et HUD compact ([922b2f1](https://github.com/Neltud/xArtists/commit/922b2f1da24436085bd4d5a0e93e42ec68100bd0))
+* **game:** Arène des Trois Lunes, compétitions PNJ simulées ([ecdf469](https://github.com/Neltud/xArtists/commit/ecdf4694d80c806527717c7cdb37c312a228efae))
+* **game:** closed NFT vending dossier at the 2.50 EGLD catalogue reference ([e166333](https://github.com/Neltud/xArtists/commit/e1663330dc97ec9729b55998318f62aeffdfb669))
+* **game:** connect cadastral lots and contextual MultiversX commerce without enabling payments ([#815](https://github.com/Neltud/xArtists/issues/815)) ([cfc202e](https://github.com/Neltud/xArtists/commit/cfc202ef85ac5e8fac4ac55004eaf90ac66d8b58))
+* **game:** Culture City — routes, entrées automatiques et 48 parcours ([#813](https://github.com/Neltud/xArtists/issues/813)) ([15ffae1](https://github.com/Neltud/xArtists/commit/15ffae1a86ee614e66cc991e8cc5cbb1afa40f18))
+* **game:** finish architectural materials, enclosed rooms and contextual maps ([#817](https://github.com/Neltud/xArtists/issues/817)) ([579a1a8](https://github.com/Neltud/xArtists/commit/579a1a8881b7d5994ad1c513b8875fab7e3dbe37))
+* **game:** finish interior floors and ceilings and unify discoverable routes ([#816](https://github.com/Neltud/xArtists/issues/816)) ([50add25](https://github.com/Neltud/xArtists/commit/50add256def8ad19b2844bdb1f93d37171fa66e4))
+* **game:** metropolitan stadium, differentiated interior doors and compact markers ([#814](https://github.com/Neltud/xArtists/issues/814)) ([3233aef](https://github.com/Neltud/xArtists/commit/3233aefc6e51d567c971c7612839f6a0d33c248a))
+* **studio:** sauvegarder et restaurer ses créations localement ([671b67b](https://github.com/Neltud/xArtists/commit/671b67b80b61b9facb61fa93213b3b67eee7e5a1))
+
+* **game:** quatre accès cardinaux indépendants au stade, GPS et retour au parvis d’arrivée ([#824](https://github.com/Neltud/xArtists/pull/824)) ([12ef1c6](https://github.com/Neltud/xArtists/commit/12ef1c65bea89c4c175969dbbc32963850a72e49))
+* **game:** population de 288 résidents permanents ([#818](https://github.com/Neltud/xArtists/pull/818)) ([9ae13bb](https://github.com/Neltud/xArtists/commit/9ae13bb2b3b469968880fb28095e98a0396bc5f8))
+* **game:** passage continu vers la salle des Archives des civilisations ([c9ef372](https://github.com/Neltud/xArtists/commit/c9ef37226bb03dd3ab60f70a3707bcf98c812239))
+* **game:** dégagement de la route au nord du stade, relief repoussé hors circulation ([#823](https://github.com/Neltud/xArtists/pull/823)) ([da00be0d](https://github.com/Neltud/xArtists/commit/da00be0d3b6567a3a0473ad2ad3d45940d394236))
+
+
+### Documentation
+
+* **ops:** record the published 24 Dec SHA after Pages deploy ([2cba06d](https://github.com/Neltud/xArtists/commit/2cba06d26cb5b1cc07cbb14d82f642dbf69af3e0))
+
 ## [0.143.0](https://github.com/Neltud/xArtists/compare/v0.142.0...v0.143.0) (2026-12-23)
 
 
