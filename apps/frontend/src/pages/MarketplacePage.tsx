@@ -15,7 +15,7 @@ import MarketplaceVerifiedBuy from '../components/market/MarketplaceVerifiedBuy'
 import MarketplaceLiveShelf from '../components/market/MarketplaceLiveShelf'
 import FeaturedArtGallery from '../components/market/FeaturedArtGallery'
 import NetworkSelector from '../components/NetworkSelector'
-import SolanaMarketplace from '../components/market/SolanaMarketplace'
+import NetworkClosed from '../components/NetworkClosed'
 import {useWalletNetwork} from '../context/NetworkContext'
 import MainnetJourney from '../components/MainnetJourney'
 import MyOwnedNftsPanel from '../components/MyOwnedNftsPanel'
@@ -47,11 +47,10 @@ function isPackListing(l:Listing):boolean{
 }
 export default function MarketplacePage(){
  const {network}=useWalletNetwork()
- return network==='solana'?<SolanaMarketplace/>:<MultiversxMarketplace/>
+ return network==='solana'?<NetworkClosed back="/explore/market"/>:<MultiversxMarketplace/>
 }
 function MultiversxMarketplace(){
   const c=useCopy()
-  const {network,setNetwork}=useWalletNetwork()
   const marketDepthRef=useRef<HTMLDetailsElement>(null)
   const live=useMarketplaceReadiness()
   const [params,setParams]=useSearchParams()
@@ -96,7 +95,7 @@ function MultiversxMarketplace(){
 
   const navigate=(next:Shelf)=>{
     const v=new URLSearchParams(params)
-    if(next==='opensea'){setNetwork('solana');v.set('network','solana');v.delete('tab')}
+    if(next==='opensea'){v.set('network','multiversx');v.set('tab','opensea')}
     else if(next==='art')v.delete('tab')
     else v.set('tab',next)
     setParams(v)

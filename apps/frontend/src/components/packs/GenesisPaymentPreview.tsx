@@ -43,10 +43,10 @@ export default function GenesisPaymentPreview({pack}:{pack:PackId}){
  },[result])
  return <section className="card space-y-4 xa-genesis-payment-preview" aria-label="Universal Checkout preview">
   <p className="xa-eyebrow">xArtists Pay · Genesis</p>
-  <h2 className="text-xl font-semibold">{fr?'Préparer un paiement multichaîne':'Explore a multichain payment'}</h2>
+  <h2 className="text-xl font-semibold">{fr?'Référence MultiversX · autres réseaux fermés':'MultiversX reference · other networks closed'}</h2>
   <p>{fr?'Prévisualisation uniquement : aucun paiement, aucune réservation. Les tokens proposés sont des candidats, pas des moyens de paiement certifiés.':'Preview only: no payment or reservation. Listed tokens are candidates, not verified payment routes.'}</p>
   <div className="grid gap-3 sm:grid-cols-2">
-   <label className="grid gap-2">{fr?'Réseau':'Network'}<select className="min-h-[44px]" value={network} onChange={e=>{const n=e.target.value as Network;setResult(null);setStatus('loading');setNetwork(n);setAsset(networks[n][0])}}>{(Object.keys(networks) as Network[]).map(n=><option key={n} value={n}>{names[n]}</option>)}</select></label>
+   <label className="grid gap-2">{fr?'Réseau':'Network'}<select className="min-h-[44px]" value={network} onChange={e=>{const n=e.target.value as Network;setResult(null);setStatus('loading');if(n!=='multiversx')return;setNetwork(n);setAsset(networks[n][0])}}>{(Object.keys(networks) as Network[]).map(n=><option key={n} value={n} disabled={n!=='multiversx'}>{names[n]}{n==='multiversx'?' mainnet':fr?' · fermé':' · closed'}</option>)}</select></label>
    <label className="grid gap-2">Token<select className="min-h-[44px]" value={asset} onChange={e=>{setResult(null);setStatus('loading');setAsset(e.target.value)}}>{networks[network].map(a=><option key={a} value={a}>{a}</option>)}</select></label>
   </div>
   <p className="tabular-nums">{fr?'Objectif':'Target'} : {GENESIS_TARGETS_BY_ID[pack].targetEur} EUR</p>

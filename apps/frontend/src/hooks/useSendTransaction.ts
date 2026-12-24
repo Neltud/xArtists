@@ -1,3 +1,4 @@
+import {mainnetLocationAllowed,mainnetBatchAllowed,MAINNET_ONLY} from '../lib/liveNetwork.mjs'
 import {useWalletNetwork} from '../context/NetworkContext'
 import { useWallet, LIA_WALLET } from '../context/WalletContext'
 import { signBlockReason, hasSendTxInjected } from '../lib/txCapability'
@@ -37,7 +38,7 @@ export const useSendTransaction = () => {
     displayInfo?: TransactionDisplayInfo,
   ): Promise<SendTransactionResult> => {
     const action = displayInfo?.processingMessage || 'tx'
-    if(network!=='multiversx')return {sessionId:null,error:'Sélectionne MultiversX pour cette transaction.'}
+    if(network!=='multiversx'||!mainnetLocationAllowed()||!mainnetBatchAllowed(transactions))return {sessionId:null,error:MAINNET_ONLY}
 
     if (!connected) {
       return handleFail(action, 'Wallet non connecté')

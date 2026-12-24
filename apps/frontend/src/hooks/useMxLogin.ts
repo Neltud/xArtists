@@ -1,6 +1,7 @@
 /**
  * Live connect — Web Wallet (recommandé), xPortal WC mainnet, extension.
  */
+import {mainnetLocationAllowed,MAINNET_ONLY} from '../lib/liveNetwork.mjs'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useWallet, LIA_WALLET, isValidErd } from '../context/WalletContext'
 import { DAPP_CALLBACK_BASE, sdkDappConfig } from '../config/sdkDapp'
@@ -29,10 +30,12 @@ export function useMxLogin() {
   }, [])
 
   const openWebWallet = useCallback(() => {
+    if(!mainnetLocationAllowed())return
     window.location.href = buildWebWalletLoginUrl()
   }, [])
 
   const connectXPortal = useCallback(async () => {
+    if(!mainnetLocationAllowed())return {ok:false as const,error:MAINNET_ONLY}
     const id = ++attempt.current
     activeAttempt.current = id
     setWcProgress({ phase: 'init', message: 'Connexion xPortal mainnet…' })
@@ -68,6 +71,7 @@ export function useMxLogin() {
   }, [connectXPortal])
 
   const tryExtension = useCallback(async () => {
+    if(!mainnetLocationAllowed())return {ok:false as const,error:MAINNET_ONLY}
     const w = window as unknown as {
       elrondWallet?: { getAddress?: () => Promise<string> }
       multiversxWallet?: { getAddress?: () => Promise<string> }

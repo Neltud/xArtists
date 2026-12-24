@@ -11,6 +11,7 @@ import { interpretXorusAnalysisReport } from '../../lib/xorusAnalysisReadout.mjs
 import { referenceQuoteManifest } from '../../lib/xorusReferenceAdmission.mjs'
 import XorusAnalysisReport from './XorusAnalysisReport'
 import XorusSignalCatalog from './XorusSignalCatalog'
+import {PaperBoardEvidence} from './XorusPaperBoard'
 import {useNetworkCopy} from '../../experience/networkCopy'
 
 const MVX_ECONOMICS='https://api.multiversx.com/economics?fields=price,marketCap,volume24h'
@@ -54,6 +55,7 @@ export default function XorusDecisionDesk({onRefresh}:{onRefresh?:()=>void}={}){
   const fr=lang==='fr'
   const [board,setBoard]=useState<unknown>(null)
   const [economics,setEconomics]=useState<unknown>(null)
+  const [economicsCheckedAt,setEconomicsCheckedAt]=useState<number|null>(null)
   const [analysis,setAnalysis]=useState<unknown>(null)
   const [checkedAt,setCheckedAt]=useState<number>(Date.now())
   const [clockNow,setClockNow]=useState<number>(Date.now)
@@ -69,12 +71,13 @@ export default function XorusDecisionDesk({onRefresh}:{onRefresh?:()=>void}={}){
     setBusy(true)
     setBoard(null)
     setEconomics(null)
+    setEconomicsCheckedAt(null)
     setAnalysis(null)
     const timer=window.setTimeout(()=>{ctl.abort();setCheckedAt(Date.now());setBusy(false)},apiBase?20000:10000)
     // An optional quote provider must not hold back an available analysis.
     void Promise.allSettled([
       readJson(source,ctl.signal).then(value=>{if(!ctl.signal.aborted)setBoard(value)}),
-      readJson(MVX_ECONOMICS,ctl.signal).then(value=>{if(!ctl.signal.aborted)setEconomics(value)}),
+      readJson(MVX_ECONOMICS,ctl.signal).then(value=>{if(!ctl.signal.aborted){setEconomics(value);setEconomicsCheckedAt(Date.now())}}),
       (apiBase?readServerAnalysis(analysisSource,ctl.signal):readJson(analysisSource,ctl.signal)).then(value=>{
         if(ctl.signal.aborted)return
         if(apiBase){
@@ -94,7 +97,7 @@ export default function XorusDecisionDesk({onRefresh}:{onRefresh?:()=>void}={}){
   },[])
 
   const status=useMemo(()=>interpretXorusSnapshot(board,clockNow),[board,clockNow])
-  const market=useMemo(()=>parseMultiversxEconomics(economics),[economics])
+  const market=useMemo(()=>economicsCheckedAt!==null&&clockNow>=economicsCheckedAt-60000&&clockNow-economicsCheckedAt<5*60000?parseMultiversxEconomics(economics):null,[economics,economicsCheckedAt,clockNow])
   const report=useMemo(()=>interpretXorusAnalysisReport(analysis,clockNow),[analysis,clockNow])
   const admission=useMemo(()=>referenceQuoteManifest(checkedAt),[checkedAt])
   const sourceTs=apiBase?report?.sourceTs:status.sourceTs
@@ -170,6 +173,7 @@ export default function XorusDecisionDesk({onRefresh}:{onRefresh?:()=>void}={}){
       </ul>
     </article></details>
 
+    <PaperBoardEvidence status={status}/>
     <XorusAnalysisReport report={report} />
     <details className="xa-task-details xa-intelligence-evidence"><summary>{n('data')}</summary><div>
     <div className="xa-intelligence-cards" aria-label={fr?'Couverture et preuves':'Coverage and evidence'}>
@@ -180,10 +184,10 @@ export default function XorusDecisionDesk({onRefresh}:{onRefresh?:()=>void}={}){
       </article>
       <article className="xa-intelligence-card">
         <h3>{apiBase?(fr?'Indicateurs analysés':'Analyzed indicators'):(fr?'Historique déclaré':'Reported historical feed')}</h3>
-        <p className="text-2xl font-bold tabular-nums">{(apiBase?report?.signalsAnalyzed:status.signalsReported)??'—'} / 12</p>
+        <p className="text-2xl font-bold tabular-nums">{(apiBase?report?.signalsAnalyzed:status.signalsReported)??'—'} / {apiBase?12:status.signalsDefined}</p>
         <p>{apiBase
           ? (fr?'Indicateurs calculés ; ils ne constituent pas des preuves indépendantes.':'Calculated indicators; these are not independent evidence.')
-          : (fr?'Seuil minimal de signaux. Instantané non temps réel.':'Minimum scored-signal threshold. Historical, not real-time.')}</p>
+          : (fr?'Catalogue de 120 ; seuil de 12 signaux. Instantané non temps réel.':'Catalogue of 120; threshold is 12 signals. Historical, not real-time.')}</p>
       </article>
       <article className="xa-intelligence-card">
         <h3>{fr?'Preuves vérifiées':'Independently verified'}</h3>
@@ -204,7 +208,7 @@ export default function XorusDecisionDesk({onRefresh}:{onRefresh?:()=>void}={}){
               : 'Value read from the public MultiversX API. This is the check time, not a verified price-source timestamp. Excluded from xOrus decisions.'}</p>
           </>
           : <p>{fr?'Prix indisponible : aucune valeur de remplacement inventée.':'Price unavailable: no invented fallback quote.'}</p>}
-        <p className="xa-intelligence-note mt-2" data-testid="xorus-quote-checked-at">{fr?'Consulté':'Checked'} · {new Date(checkedAt).toLocaleString(fr?'fr-FR':'en-GB')}</p>
+        <p className="xa-intelligence-note mt-2" data-testid="xorus-quote-checked-at">{fr?'Consulté':'Checked'} · {economicsCheckedAt===null?(fr?'indisponible':'unavailable'):new Date(economicsCheckedAt).toLocaleString(fr?'fr-FR':'en-GB')}</p>
         <a href="https://api.multiversx.com/economics" rel="noopener noreferrer" target="_blank">{fr?'Source : API MultiversX':'Source: MultiversX API'}</a>
       </article>
       <article className="xa-intelligence-card">

@@ -40,8 +40,7 @@ export default function MarketplaceLiveShelf({onList,onQuotes}:{onList:()=>void;
    controller.current?.abort()
    const ctl=new AbortController();controller.current=ctl
    setLoading(true);setError(false);if(from===0){setRows([]);setLimited(false);setNextFrom(null)}
-   const request:typeof fetch=(url,options)=>fetch(url,{...options,signal:options?.signal?AbortSignal.any([ctl.signal,options.signal]):ctl.signal})
-   try{const result=await readLiveMarketplaceListings({request,from});if(!ctl.signal.aborted&&seq===readSequence.current){setQuoteNow(Date.now());setRows(previous=>from===0?result.listings:[...new Map([...previous,...result.listings].map(row=>[row.listingId,row])).values()]);setLimited(result.limited);setNextFrom(result.nextFrom)}}
+   try{const result=await readLiveMarketplaceListings({signal:ctl.signal,from});if(!ctl.signal.aborted&&seq===readSequence.current){setQuoteNow(Date.now());setRows(previous=>from===0?result.listings:[...new Map([...previous,...result.listings].map(row=>[row.listingId,row])).values()]);setLimited(result.limited);setNextFrom(result.nextFrom)}}
    catch{if(!ctl.signal.aborted&&seq===readSequence.current)setError(true)}
    finally{if(!ctl.signal.aborted&&seq===readSequence.current)setLoading(false)}
  },[])
