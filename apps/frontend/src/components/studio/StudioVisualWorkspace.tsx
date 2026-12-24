@@ -5,12 +5,13 @@
 import {useEffect,useRef,useState,type ChangeEvent} from 'react'
 import {Link} from 'react-router-dom'
 import {STUDIO_PILOT_MAX_BYTES} from '../../lib/studioApi'
+import {STUDIO_PRIVATE_DRAFT_MAX_BYTES,exportStudioPrivateDraft,importStudioPrivateDraft} from '../../lib/studioPrivateDraft.mjs'
 import Icon from '../../experience/Icon'
 import {useCopy} from '../../experience/state'
 
 const DRAFT_KEY='xa-studio-v2-draft'
 const MAX_FILES=12
-const MAX_BYTES=30*1024*1024
+const MAX_BYTES=STUDIO_PRIVATE_DRAFT_MAX_BYTES
 const SAMPLE='https://media.multiversx.com/nfts/asset/bafybeibimkykepq73n3wqajjjlc4yzhflkzyaxqhxw4qn364htfbxuf6te/item.jpg'
 type Kind='image'|'video'|'audio'
 type LocalMedia={id:string;url:string;name:string;kind:Kind;file:File;generated?:true}
@@ -41,6 +42,12 @@ function mediaKind(file:File):Kind|null{
 export default function StudioVisualWorkspace({title,onTitle,onAdvanced,onPrepare}:{title:string;onTitle:(value:string)=>void;onAdvanced:()=>void;onPrepare:(file:File,description:string)=>void}){
  const c=useCopy()
  const fileInput=useRef<HTMLInputElement>(null)
+ const draftInput=useRef<HTMLInputElement>(null)
+ const draftBusy=useRef(false)
+ const draftAlive=useRef(true)
+ const [draftPending,setDraftPending]=useState(false)
+ const [draftExport,setDraftExport]=useState<string|null>(null)
+ const draftRevision=useRef(0)
  const sequence=useRef(0)
  const ownedUrls=useRef<Set<string>>(new Set())
  const initial=useRef(readStudioDraft())
@@ -57,10 +64,12 @@ export default function StudioVisualWorkspace({title,onTitle,onAdvanced,onPrepar
    setSaved(true)
   }catch{setSaved(false)}
  },[title,description,rights])
- useEffect(()=>()=>{for(const url of ownedUrls.current)URL.revokeObjectURL(url);ownedUrls.current.clear()},[])
+ useEffect(()=>{draftAlive.current=true;return()=>{draftAlive.current=false;for(const url of ownedUrls.current)URL.revokeObjectURL(url);ownedUrls.current.clear()}},[])
+ useEffect(()=>()=>{if(draftExport)URL.revokeObjectURL(draftExport)},[draftExport])
  const loadFiles=(event:ChangeEvent<HTMLInputElement>)=>{
   const uploaded=Array.from(event.target.files??[])
   event.target.value=''
+  if(draftBusy.current)return
   const next:LocalMedia[]=[]
   let rejected=0
   for(const file of uploaded){
@@ -79,7 +88,7 @@ export default function StudioVisualWorkspace({title,onTitle,onAdvanced,onPrepar
  }
  // A browser-native procedural artwork, not an external AI service.
  const generateArtwork=()=>{
-  if(items.length>=MAX_FILES)return
+  if(items.length>=MAX_FILES||draftBusy.current)return
   try{
    const seed=crypto.getRandomValues(new Uint32Array(1))[0]
    let state=seed
@@ -119,6 +128,40 @@ export default function StudioVisualWorkspace({title,onTitle,onAdvanced,onPrepar
   setItems(next);if(selected===id)setSelected(next[0]?.id??null);setZoom(100)
  }
  const active=items.find(x=>x.id===selected)??items[0]
+ useEffect(()=>{draftRevision.current+=1;setDraftExport(null)},[active?.id,title,description,rights])
+ const exportDraft=async()=>{
+  if(!active||draftBusy.current)return
+  draftBusy.current=true;setDraftPending(true);setDraftExport(null)
+  const revision=draftRevision.current
+  try{
+   const blob=await exportStudioPrivateDraft(active.file,{title,description,rights})
+   if(draftAlive.current&&revision===draftRevision.current){
+    setDraftExport(URL.createObjectURL(blob))
+    setMessage(c('studioPrivateDraftReady'))
+   }
+  }catch{if(draftAlive.current)setMessage(c('studioPrivateDraftInvalid'))}
+  finally{draftBusy.current=false;if(draftAlive.current)setDraftPending(false)}
+ }
+ const restoreDraft=async(event:ChangeEvent<HTMLInputElement>)=>{
+  const file=event.target.files?.[0]
+  event.target.value=''
+  if(!file||items.length>=MAX_FILES||draftBusy.current)return
+  draftBusy.current=true;setDraftPending(true)
+  try{
+   const restored=await importStudioPrivateDraft(file)
+   if(!draftAlive.current)return
+   const kind=mediaKind(restored.file)
+   if(!kind)throw new Error('invalid media')
+   const url=URL.createObjectURL(restored.file)
+   ownedUrls.current.add(url)
+   const item:LocalMedia={id:'media-'+(++sequence.current),url,name:restored.file.name,kind,file:restored.file}
+   setItems(previous=>previous.length<MAX_FILES?[...previous,item]:previous)
+   setSelected(item.id);setZoom(100)
+   onTitle(restored.title);setDescription(restored.description);setRights(restored.rights)
+   setMessage(c('studioPrivateDraftRestored'))
+  }catch{if(draftAlive.current)setMessage(c('studioPrivateDraftInvalid'))}
+  finally{draftBusy.current=false;if(draftAlive.current)setDraftPending(false)}
+ }
  return <section className="xa-visual-studio" aria-label={c('navStudio')}>
   <header className="xa-visual-studio-top">
    <h2 className="text-xl font-semibold">{c('navStudio')}</h2>
@@ -134,6 +177,7 @@ export default function StudioVisualWorkspace({title,onTitle,onAdvanced,onPrepar
   </header>
   <input className="sr-only" ref={fileInput} type="file" multiple
     accept="image/*,video/*,audio/*" aria-label={c('studioImportMedia')} onChange={loadFiles}/>
+  <input className="sr-only" ref={draftInput} type="file" accept=".xartdraft" aria-label={c('studioPrivateDraftRestore')} onChange={restoreDraft}/>
   <div className="xa-visual-studio-columns">
    <aside className="xa-visual-studio-media" aria-label={c('studioMediaLabel')}>
     <h2>{c('studioMediaLabel')}</h2>
@@ -197,7 +241,11 @@ export default function StudioVisualWorkspace({title,onTitle,onAdvanced,onPrepar
     </details>
     <div className="xa-visual-studio-publication">
      <button type="button" className="xa-button primary" disabled={!active} onClick={()=>{if(active)onPrepare(active.file,description)}}>{c('studioPrepareSelectedNft')}</button>
-     {active?.generated&&<a href={active.url} download={active.file.name} className="xa-button secondary">{c('studioDownloadArtwork')}</a>}
+     {active&&<a href={active.url} download={active.file.name} className="xa-button secondary">{active.generated?c('studioDownloadArtwork'):c('studioPrivateDraftDownloadMedia')}</a>}
+     <button type="button" className="xa-button secondary" disabled={!active||draftPending} onClick={exportDraft}>{c('studioPrivateDraftExport')}</button>
+     {draftExport&&<a href={draftExport} download="xartists-private.xartdraft" className="xa-button secondary">{c('studioPrivateDraftDownload')}</a>}
+     <button type="button" className="xa-button secondary" disabled={draftPending||items.length>=MAX_FILES} onClick={()=>draftInput.current?.click()}>{c('studioPrivateDraftRestore')}</button>
+     <small role="note">{c('studioPrivateDraftNote')}</small>
      <small role="note">{c('studioPreviewLocal')}</small>
      <Link to="/create/gallery" className="xa-button secondary">{c('studioPrepareExhibition')}</Link>
      <a href="#xa-studio-mint" onClick={onAdvanced} className="xa-visual-studio-advanced-link">{c('simpleStudioAdvancedLink')}</a>
