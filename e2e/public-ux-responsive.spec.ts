@@ -1191,101 +1191,123 @@ test('focused support, DAO and token pages keep the initial mobile view concise'
 })
 
 for(const width of [390,1440]){
- test('network switch separates Solana and MultiversX wallets at '+width+'px',async({page})=>{
+ test('MultiversX mainnet is the only selectable wallet network at '+width+'px',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('xa-network','solana'))
   await page.setViewportSize({width,height:900})
+  await page.emulateMedia({reducedMotion:'reduce'})
   let solanaReads=0,mutations=0
   page.on('request',request=>{
    if(request.url().includes('api.mainnet-beta.solana.com'))solanaReads++
    if(request.method()==='POST'&&/\/transactions(?:\?|$)|\/v1\/xorus\/(execute|orders|sign)/.test(request.url()))mutations++
   })
-  await visit(page,'/wallet/?lang=fr&network=multiversx')
+  await page.route('https://api.mainnet-beta.solana.com/**',route=>route.abort())
+  // A stale local choice cannot activate Solana or require a wallet.
+  await visit(page,'/wallet/?lang=fr&world=page')
   const chooser=page.getByRole('group',{name:'Réseau',exact:true})
-  await expect(chooser.getByRole('button',{name:'MultiversX',exact:true})).toHaveAttribute('aria-pressed','true')
+  await expect(chooser.getByRole('button',{name:'MultiversX mainnet',exact:true})).toHaveAttribute('aria-pressed','true')
   await expect(chooser.locator('img[src$="/brands/multiversx.svg"]')).toBeVisible()
-  await chooser.getByRole('button',{name:'Solana',exact:true}).click()
-  await expect(page.locator('.xa-solana-wallet')).toBeVisible()
-  await expect(page).toHaveURL(/network=solana/)
-  await expect(page.locator('.xa-cockpit-metrics strong')).toHaveText(['—','—','—'])
-  await expect(page.getByRole('link',{name:'Phantom',exact:true})).toBeVisible()
-  await expect(page.locator('.xa-solana-wallet')).not.toContainText('erd1')
-  expect(solanaReads).toBe(0);expect(mutations).toBe(0)
-  await page.screenshot({animations:'disabled',path:'artifacts/ux-mobile/solana-wallet-'+width+'.png'})
-  await chooser.getByRole('button',{name:'MultiversX',exact:true}).click()
-  await expect(page.locator('.xa-solana-wallet')).toHaveCount(0)
+  await expect(chooser.getByRole('button',{name:'Autres réseaux · fermés',exact:true})).toBeDisabled()
+  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('xa-network'))).toBe('multiversx')
   await expect(page.getByRole('button',{name:'Connecter un wallet',exact:true})).toBeVisible()
-  expect(mutations).toBe(0)
+  await expect(page.locator('.xa-solana-wallet')).toHaveCount(0)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(12)
+  // An explicit foreign-chain URL must fail closed, not silently convert to MX.
+  await visit(page,'/wallet/?lang=fr&world=page&network=solana')
+  const closed=page.getByRole('region',{name:'Réseau fermé'})
+  await expect(closed.getByRole('heading',{name:'Réseau non activé'})).toBeVisible()
+  await expect(closed.getByRole('status')).toContainText('aucune connexion, signature, transaction ni conversion automatique')
+  await expect(page).toHaveURL(/network=solana/)
+  await expect(page.locator('.xa-solana-wallet,.xa-wallet-cockpit')).toHaveCount(0)
+  await expect(page.getByRole('link',{name:'Phantom',exact:true})).toHaveCount(0)
+  await expect(page.getByRole('button',{name:'Connecter un wallet',exact:true})).toHaveCount(0)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(12)
+  await page.screenshot({animations:'disabled',path:'artifacts/ux-mobile/closed-wallet-'+width+'.png'})
+  // Returning to MX is an explicit user choice, never a fallback conversion.
+  await closed.getByRole('link',{name:'Ouvrir MultiversX mainnet'}).click()
+  await expect(page).toHaveURL(/network=multiversx/)
+  await expect(chooser.getByRole('button',{name:'MultiversX mainnet',exact:true})).toHaveAttribute('aria-pressed','true')
+  await expect(page.getByRole('button',{name:'Connecter un wallet',exact:true})).toBeVisible()
+  expect(solanaReads).toBe(0);expect(mutations).toBe(0)
  })
 }
 
-test('Wallet Standard consent reads only Solana assets and revocation clears every balance',async({page})=>{
- const address='11111111111111111111111111111111',mint='2xqre66jAqcSZFh1seMkgvQNVgG6uL1gwBtKVWuwePYC'
+test('closed network never requests Wallet Standard consent, signature or RPC even with an injected provider',async({page})=>{
+ const address='11111111111111111111111111111111'
  await page.addInitScript(({address})=>{
   const state=window as any
-  state.__solanaConnects=0;state.__solanaSigns=0
-  let accounts:any[]=[{address,publicKey:new Uint8Array(32),chains:['solana:mainnet'],features:['solana:signTransaction','solana:signMessage']}]
-  const listeners=new Set<(event:any)=>void>()
-  let unregister:(()=>void)|undefined
-  const wallet={version:'1.0.0',name:'Wallet test local',icon:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/B9sAAAAASUVORK5CYII=',chains:['solana:mainnet'],get accounts(){return accounts},features:{
-   'standard:connect':{version:'1.0.0',connect:async()=>{state.__solanaConnects++;return {accounts}}},
-   'standard:events':{version:'1.0.0',on:(_event:string,listener:(event:any)=>void)=>{listeners.add(listener);return()=>listeners.delete(listener)}},
-   'standard:disconnect':{version:'1.0.0',disconnect:async()=>{accounts=[];for(const cb of listeners)cb({accounts})}},
+  state.__solanaConnects=0;state.__solanaSigns=0;state.__solanaRegisters=0
+  const accounts=[{address,publicKey:new Uint8Array(32),chains:['solana:mainnet'],features:['solana:signTransaction','solana:signMessage']}]
+  const wallet={version:'1.0.0',name:'Wallet test local',icon:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/B9sAAAAASUVORK5CYII=',chains:['solana:mainnet'],accounts,features:{
+   'standard:connect':{version:'1.0.0',connect:async()=>{state.__solanaConnects++;throw Error('connection forbidden in this test')}},
+   'standard:events':{version:'1.0.0',on:()=>()=>{}},
+   'standard:disconnect':{version:'1.0.0',disconnect:async()=>{}},
    'solana:signTransaction':{version:'1.0.0',supportedTransactionVersions:['legacy',0],signTransaction:async()=>{state.__solanaSigns++;throw Error('signing forbidden in this test')}},
    'solana:signMessage':{version:'1.0.0',signMessage:async()=>{state.__solanaSigns++;throw Error('signing forbidden in this test')}},
+   'solana:signAndSendTransaction':{version:'1.0.0',supportedTransactionVersions:['legacy',0],signAndSendTransaction:async()=>{state.__solanaSigns++;throw Error('signing forbidden in this test')}},
   }}
-  const register=(api:any)=>{unregister=api.register(wallet)}
+  const register=(api:any)=>{state.__solanaRegisters++;api.register(wallet)}
   window.addEventListener('wallet-standard:app-ready',(event:any)=>register(event.detail))
   window.dispatchEvent(new CustomEvent('wallet-standard:register-wallet',{detail:register}))
-  state.__solanaRevoke=()=>{accounts=[];for(const cb of listeners)cb({accounts})}
-  state.__solanaUnregister=()=>unregister?.()
  },{address})
- const methods:string[]=[]
- await page.route('https://api.mainnet-beta.solana.com/**',async route=>{
-  const r=route.request().postDataJSON();methods.push(r.method)
-  const result=r.method==='getBalance'?{value:1234567890}
-   :r.method==='getTokenAccountsByOwner'?{value:[{pubkey:mint,account:{owner:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',data:{parsed:{info:{owner:address,mint,tokenAmount:{amount:'1',decimals:0}}}}}}]}
-   :r.method==='getMultipleAccounts'?{value:[{owner:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',data:{parsed:{type:'mint',info:{isInitialized:true,supply:'1',decimals:0}}}}]}
-   :null
-  expect(result,'only read-only RPC methods are allowed').not.toBeNull()
-  await route.fulfill({json:{jsonrpc:'2.0',id:r.id,result}})
- })
+ const rpc:string[]=[],mutations:string[]=[]
+ await page.route('https://api.mainnet-beta.solana.com/**',route=>{rpc.push(route.request().url());return route.abort()})
+ page.on('request',request=>{if(request.method()==='POST'&&/\/transactions(?:\?|$)|\/v1\/xorus\/(execute|orders|sign)/.test(request.url()))mutations.push(request.url())})
  await page.setViewportSize({width:390,height:900})
- await visit(page,'/wallet/?lang=fr&network=solana')
- await expect(page.getByRole('button',{name:'Wallet test local',exact:true})).toBeVisible()
- expect(await page.evaluate(()=>(window as any).__solanaConnects)).toBe(0)
- await page.getByRole('button',{name:'Wallet test local',exact:true}).click()
- await expect(page.locator('.xa-cockpit-metrics strong').first()).toHaveText('1.23456789')
- await expect(page.locator('.xa-wallet-address')).toHaveText(address)
- await page.locator('.xa-wallet-views').getByRole('button',{name:'NFT',exact:true}).click()
- await expect(page.locator('.xa-solana-asset')).toHaveCount(1)
- await expect(page.locator('.xa-solana-asset strong')).toHaveText('SPL 1/1')
- const search=page.locator('.xa-solana-filter input')
- await search.fill('not-found')
- await expect(page.locator('.xa-solana-asset')).toHaveCount(0)
- await search.fill(mint)
- await expect(page.locator('.xa-solana-asset')).toHaveCount(1)
- expect(methods.sort()).toEqual(['getBalance','getMultipleAccounts','getTokenAccountsByOwner'].sort())
- expect(await page.evaluate(()=>(window as any).__solanaSigns)).toBe(0)
- await page.evaluate(()=>(window as any).__solanaRevoke())
- await expect(page.locator('.xa-cockpit-metrics strong')).toHaveText(['—','—','—'])
- await expect(page.locator('.xa-wallet-address')).toHaveCount(0)
- await expect(page.locator('.xa-solana-asset')).toHaveCount(0)
- expect(await page.evaluate(()=>(window as any).__solanaSigns)).toBe(0)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ for(const query of ['network=solana','network=ethereum','network=multiversx&network=solana']){
+  await visit(page,'/wallet/?lang=fr&world=page&'+query)
+  const closed=page.getByRole('region',{name:'Réseau fermé'})
+  await expect(closed).toBeVisible()
+  await expect(closed.getByRole('heading',{name:'Réseau non activé'})).toBeVisible()
+  await expect(page.getByRole('button',{name:'Wallet test local',exact:true})).toHaveCount(0)
+  await expect(page.locator('.xa-wallet-cockpit,.xa-solana-assets,.xa-wallet-address')).toHaveCount(0)
+  expect(await page.evaluate(()=>(window as any).__solanaConnects)).toBe(0)
+  expect(await page.evaluate(()=>(window as any).__solanaSigns)).toBe(0)
+  expect(await page.evaluate(()=>(window as any).__solanaRegisters)).toBe(0)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(12)
+ }
+ expect(rpc).toEqual([]);expect(mutations).toEqual([])
 })
 
-test('Solana marketplace and governance show their own network with no live purchase or official vote',async({page})=>{
+test('foreign-chain marketplace and governance are closed; OpenSea remains documentary only',async({page})=>{
  await page.setViewportSize({width:390,height:900})
- await visit(page,'/marketplace/?network=solana&lang=fr')
- await expect(page.locator('.xa-solana-market')).toBeVisible()
- await expect(page.getByRole('group',{name:'Réseau'}).getByRole('button',{name:'Solana',exact:true})).toHaveAttribute('aria-pressed','true')
- await expect(page.locator('.xa-task-status')).toContainText('Ventes xArtists non ouvertes')
- await expect(page.getByRole('button',{name:/acheter|buy|mint/i})).toHaveCount(0)
- await expect(page.locator('.xa-task-page')).not.toContainText('Polygon')
- await page.screenshot({animations:'disabled',path:'artifacts/ux-mobile/solana-market-390.png'})
- await visit(page,'/dao/?network=solana&lang=fr')
- await expect(page.getByRole('group',{name:'Réseau'}).getByRole('button',{name:'Solana',exact:true})).toHaveAttribute('aria-pressed','true')
- await expect(page.locator('.xa-task-status')).toContainText('Vote officiel non ouvert')
- await expect(page.getByRole('button',{name:/essayer|voter|vote for/i})).toHaveCount(0)
- await page.screenshot({animations:'disabled',path:'artifacts/ux-mobile/solana-dao-390.png'})
+ await page.emulateMedia({reducedMotion:'reduce'})
+ let solanaReads=0,mutations=0,documentaryReads=0
+ await page.route('https://api.mainnet-beta.solana.com/**',route=>{solanaReads++;return route.abort()})
+ page.on('request',request=>{if(request.method()==='POST'&&/\/transactions(?:\?|$)|\/v1\/xorus\/(execute|orders|sign)/.test(request.url()))mutations++})
+ await page.route('**/v1/marketplace/opensea/collection?*',route=>{
+  const request=route.request(),url=new URL(request.url())
+  expect(request.method()).toBe('GET')
+  expect(url.searchParams.get('chain')).toBe('solana')
+  expect(url.searchParams.get('slug')).toBe('archive-test')
+  documentaryReads++
+  return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{ok:true,chain:'solana',collection:'archive-test',collection_name:'Collection archive test',collection_url:'https://opensea.io/collection/archive-test',mode:'read_only',on_site_order_enabled:false,items:[{identifier:'archive-1',name:'Œuvre archive test',image_url:null,opensea_url:'https://opensea.io/assets/solana/archive-1',collection:'archive-test'}]}})
+ })
+ for(const [path,name] of [['/marketplace/?network=solana&buy=2&list=ART-abcdef-01','market'],['/dao/?network=solana','dao']] as const){
+  await visit(page,path+'&lang=fr&world=page')
+  const closed=page.getByRole('region',{name:'Réseau fermé'})
+  await expect(closed).toBeVisible()
+  await expect(closed.getByRole('status')).toContainText('aucune connexion, signature, transaction ni conversion automatique')
+  await expect(closed.getByRole('link',{name:'Ouvrir MultiversX mainnet'})).not.toHaveAttribute('href',/buy=|list=/)
+  await expect(page.getByRole('button',{name:/acheter|buy|mint|essayer|voter|vote for/i})).toHaveCount(0)
+  await expect(page.locator('.xa-solana-market,.xa-marketplace,.xa-dao-practice,[role="dialog"]')).toHaveCount(0)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(12)
+  await page.screenshot({animations:'disabled',path:'artifacts/ux-mobile/closed-'+name+'-390.png'})
+ }
+ expect(solanaReads).toBe(0);expect(documentaryReads).toBe(0);expect(mutations).toBe(0)
+ await visit(page,'/marketplace/?network=multiversx&tab=opensea&lang=fr&world=page')
+ const archive=page.getByRole('region',{name:'OpenSea · Solana'})
+ await expect(archive).toBeVisible()
+ await expect(archive).toContainText('Lecture seule')
+ await expect(page.getByRole('group',{name:'Réseau',exact:true}).getByRole('button',{name:'MultiversX mainnet',exact:true})).toHaveAttribute('aria-pressed','true')
+ await archive.locator('#xa-solana-collection').fill('archive-test')
+ await archive.locator('button[type="submit"]').click()
+ await expect(archive.getByRole('heading',{name:'Collection archive test'})).toBeVisible()
+ await expect(archive.getByRole('link',{name:/Œuvre archive test/})).toHaveAttribute('href','https://opensea.io/assets/solana/archive-1')
+ await expect(archive.getByRole('button',{name:/acheter|buy|mint|connecter|signer/i})).toHaveCount(0)
+ await expect(page).toHaveURL(/network=multiversx/)
+ expect(documentaryReads).toBe(1);expect(solanaReads).toBe(0);expect(mutations).toBe(0)
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(12)
 })
 
 for (const width of [390,1440]) {
