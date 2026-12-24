@@ -14,7 +14,7 @@ export function guidanceText(target,{cue,arrived=false,inside=null,routeReady=tr
  if(!target)return 'Exploration libre · choisis un parcours dans le carnet';
  if(inside===target.id)return target.name+' · rejoins le guide du lieu';
  if(inside)return 'Rejoins la rue · destination suivante : '+target.name;
- if(arrived)return target.name+(target.openAir?' · œuvre à proximité':' · entrée à proximité');
+ if(arrived)return target.name+(target.parcel?' · parcelle à proximité':target.openAir?' · œuvre à proximité':' · entrée à proximité');
  if(cue&&words[cue.direction])return target.name+' · '+cue.direction+' '+words[cue.direction]+' · '+cue.distance+' m jusqu’au prochain passage';
  return target.name+(routeReady?' · suis le tracé sur le plan':' · repère la destination sur le plan');
 }

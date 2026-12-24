@@ -7,6 +7,20 @@ export function moduleTarget(buildings,id){
  const place=b.community?'&place='+encodeURIComponent(b.id):'';
  return {id:service.id,title:b.name,classic:service.path+'/?view=page'+place,immersive:service.path+'/?view=immersive'+place};
 }
+// Navigation only. The canonical MultiversX module re-verifies offers and owns signing.
+export function cityCommerceTarget(buildings,action,row=null,now=Date.now()){
+ if(!['wallet','buy','sell'].includes(action)||action!=='buy'&&row!==null)return null;
+ const target=moduleTarget(buildings,action==='wallet'?'wallet':'market');
+ if(!target)return null;
+ let selection='';
+ if(row!==null){
+  if(!Number.isSafeInteger(row?.listingId)||row.listingId<=0||typeof row.identifier!=='string'||!/^[A-Za-z0-9]{3,20}-[a-f0-9]{6}-[a-f0-9]+$/.test(row.identifier)||!Number.isFinite(now)||!Number.isFinite(row.checkedAt)||row.checkedAt>now||now-row.checkedAt>60000)return null;
+  selection='&cityListing='+encodeURIComponent(row.listingId+'.'+row.identifier);
+ }
+ const anchor=action==='buy'?'#xa-market-live-shelf':action==='sell'?'#xa-market-sell':'';
+ const suffix='&network=multiversx'+selection+anchor;
+ return {...target,title:action==='wallet'?'Mon wallet · MultiversX':action==='buy'?'Acheter une œuvre NFT':'Mettre une œuvre NFT en vente',classic:target.classic+suffix,immersive:target.immersive+suffix};
+}
 const galleryPlaces=new Set(['gallery-builder','makers-house','collective-gallery','museum']);
 export const hasGalleryWorkshop=placeId=>galleryPlaces.has(placeId);
 export function galleryWorkshopTarget(buildings,placeId){
