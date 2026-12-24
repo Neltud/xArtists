@@ -26,11 +26,11 @@ export default function PublicRoadmap(){
  const counts=readinessCounts(modules.map(m=>m.id))
  return <div className="xa-container xa-roadmap-page">
    <div className="xa-breadcrumb"><Link to="/">xArtists</Link><Icon name="chevron" size={12}/><span>{c('roadmapLabel')}</span></div>
-   <div className="xa-eyebrow">xArtists · 40 {c('modules')}</div>
+   <div className="xa-eyebrow">xArtists · {modules.length} {c('modules')}</div>
    <h1>{c('roadmapTitle')}</h1>
    <p className="xa-roadmap-lead">{c('roadmapIntro')}</p>
    <div className="xa-page-readiness">
-    {(['browse','preview','roadmap'] as const).map(stage=><Link to={`/directory?stage=${stage}`} key={stage} className="xa-module-status" data-stage={stage}><span className="xa-module-status-dot"/>{c(stage==='browse'?'stageBrowse':stage==='preview'?'stagePreview':'stageRoadmap')} · {counts[stage]}</Link>)}
+    {(['browse','preview','roadmap'] as const).map(stage=><Link to={`/directory?stage=${stage}&inventory=1`} key={stage} className="xa-module-status" data-stage={stage}><span className="xa-module-status-dot"/>{c(stage==='browse'?'stageBrowse':stage==='preview'?'stagePreview':'stageRoadmap')} · {counts[stage]}</Link>)}
    </div>
    <section className="xa-roadmap-stage" aria-labelledby="xa-roadmap-browse">
     <div className="xa-roadmap-stage-heading"><span className="xa-module-status" data-stage="browse">{c('stageBrowse')}</span><h2 id="xa-roadmap-browse">01</h2></div>

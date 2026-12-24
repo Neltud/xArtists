@@ -26,3 +26,14 @@ test('CSP allows the verified HTTPS Akash catalog without unsupported meta frame
   assert.match(html, /connect-src[^"]+https:\/\/kc7hfr7tb9aqreaqtst0834c2c\.ingress\.hurricane\.akash\.pub/)
   assert.doesNotMatch(html, /frame-ancestors/)
 })
+
+test('closed commercial pack offers do not imply that the independent art marketplace is closed', () => {
+ const s=source('../src/pages/CommercialLaunchPage.tsx')
+ assert.match(s,/Aucun abonnement ni achat des packs Genesis n’est ouvert sur cette page/)
+ assert.match(s,/No subscriptions or Genesis pack purchases are open on this page/)
+ assert.match(s,/marché des œuvres déjà listées est distinct des packs Genesis/)
+ assert.match(s,/to="\/explore\/market\?view=page#xa-market-live-shelf"/)
+ assert.doesNotMatch(s,/No subscriptions or NFTs are for sale|Aucun abonnement ni achat NFT n’est ouvert/)
+ const market=source('../src/pages/MarketplacePage.tsx')
+ assert.match(market,/window.location.hash==='#xa-market-live-shelf'&&selected==='art'/)
+})

@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react'
+import {MODULE_PURPOSE} from './modulePurpose'
 
 type PlaceInfo={titleFr:string;titleEn:string;fr:string;en:string;reviewedOn:string;source:{name:string;url:string}}
 type InfoReader={loadPlaceCatalog:()=>Promise<unknown>;placeInformation:(catalog:unknown,id:string)=>PlaceInfo|null}
@@ -14,12 +15,13 @@ export default function ContextInformation({id,fr}:{id:string;fr:boolean}){
   }).catch(()=>{if(active)setEntry(null)})
   return()=>{active=false}
  },[id])
- if(!entry||entry.id!==id)return null
- const {info}=entry
- return <aside aria-label={fr?'Information publique sourcée':'Sourced public information'} style={{margin:'0 0 12px',padding:'12px 16px',border:'1px solid #61dfcb',borderLeft:'4px solid #8ffbe6',borderRadius:10,background:'#102630',color:'#f0fffc',lineHeight:1.45}}>
-  <strong style={{color:'#a6fff0'}}>{fr?info.titleFr:info.titleEn}</strong>
+ const purpose=MODULE_PURPOSE[id],info=entry?.id===id?entry.info:null
+ if(!purpose&&!info)return null
+ return <aside aria-label={fr?'Utilité et repère du service':'Service purpose and context'} style={{margin:'0 0 12px',padding:'12px 16px',border:'1px solid #61dfcb',borderLeft:'4px solid #8ffbe6',borderRadius:10,background:'#102630',color:'#f0fffc',lineHeight:1.45}}>
+  {purpose&&<div><strong style={{color:'#a6fff0'}}>{purpose[fr?0:2]}</strong><p style={{margin:'4px 0'}}>{purpose[fr?1:3]}</p></div>}
+  {info&&<details style={{marginTop:purpose?8:0}}><summary style={{cursor:'pointer',color:'#b4faeb',minHeight:32}}>{fr?'Repère pédagogique':'Educational context'} · {fr?info.titleFr:info.titleEn}</summary>
   <p style={{margin:'4px 0'}}>{fr?info.fr:info.en}</p>
   <a style={{color:'#b4faeb',textDecoration:'underline'}} href={info.source.url} target="_blank" rel="noopener noreferrer">{fr?'Source : ':'Source: '}{info.source.name}</a>
-  <small style={{display:'block',marginTop:4,color:'#c2d5d9'}}>{fr?'Repère pédagogique · reformulation originale, droits des sources réservés':'Educational note · original paraphrase, source rights retained'} · {info.reviewedOn}</small>
+  <small style={{display:'block',marginTop:4,color:'#c2d5d9'}}>{fr?'Repère pédagogique · reformulation originale, droits des sources réservés':'Educational note · original paraphrase, source rights retained'} · {info.reviewedOn}</small></details>}
  </aside>
 }
