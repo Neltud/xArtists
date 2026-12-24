@@ -9,7 +9,9 @@ permissions:
 jobs:
   browser-shards:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Desktop's complete spatial suite has more scenes than the other shards.
+    # Keep every assertion; give this shard enough time on software WebGL.
+    timeout-minutes: ${{ matrix.scenario == 'core-desktop' && 35 || 20 }}
     strategy:
       fail-fast: false
       matrix:

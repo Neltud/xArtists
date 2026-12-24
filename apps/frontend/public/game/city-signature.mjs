@@ -355,6 +355,12 @@ export function signatureBuilding(b){
  if(b.id==='dao'){materials[0]={name:'Pierre blonde du palais',kind:'limestone',color:[.83,.77,.64],roughness:.76,metallic:0};materials[4]={name:'Ardoise bleue',kind:'stone',color:[.15,.22,.29],roughness:.77,metallic:0};materials[2]={name:'Bronze doré',kind:'metal',color:[.68,.49,.25],roughness:.30,metallic:.82};}
  if(b.id==='venues'){materials[0]={name:'Travertin ivoire',kind:'limestone',color:[.88,.84,.74],roughness:.78,metallic:0};materials[1]={name:'Céramique argentée',kind:'marble',color:[.75,.80,.83],roughness:.65,metallic:0};materials[2]={name:'Bronze champagne',kind:'metal',color:[.62,.45,.26],roughness:.30,metallic:.82};materials[3]={name:'Pelouse',kind:'stone',color:[.17,.40,.22],roughness:.81,metallic:0};materials[4]={name:'Émail indigo et vitrage',kind:'glass',color:[.12,.24,.39],roughness:.24,metallic:.12};materials[5]={name:'Marquages et projecteurs',kind:'light',color:[.96,.94,.77],roughness:.14,metallic:0};}
  if(b.id==='museum') materials[0]={name:'Honed limestone',kind:'limestone',color:[.78,.72,.62],roughness:.76,metallic:0};
+ // The outdoor engine uses the original packed ashlar relief on selected
+ // dressed-stone facades. Dedicated palace, museum and stadium surfaces retain
+ // their established stone; glass/industry/research cores stay unchanged.
+ if(!['dao','venues','museum','hatom'].includes(b.id)&&['residential','editorial','civic','archive','monumental','arcade','gallery','rotunda'].includes(identity.id)){
+  materials[0]={...materials[0],name:'Pierre de taille · ashlar original',kind:'ashlar',roughness:.83,metallic:0};
+ }
  const g=geometryBuilder(materials),{box,frustum,arch,chamfer}=g,w=b.w,d=b.depth,h=b.height,front=d/2-.17,seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),round=['arena','globe','observatory','fountain','parliament'].includes(b.shape),tower=['spire','tower','network','exchange','command'].includes(b.shape),top=h*(tower?.78:.72),family=b.group;
  if(b.id==='museum'){museumPavilion(g,w,d,h);addHeritageFacade(g,b);return g;}
  // The palace has its own full bespoke Baroque order, windows and portico.
