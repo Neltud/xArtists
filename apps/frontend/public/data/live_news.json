@@ -1,28 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-24T09:52:25.557Z",
+  "updatedAt": "2026-12-24T18:20:14.768Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798105945237",
-      "timestamp": "09:52",
+      "id": "egld-1798136414127",
+      "timestamp": "18:20",
       "source": "EGLD",
-      "title": "Cotation publique · $2.41 (API MultiversX economics)",
+      "title": "Cotation publique · $2.47 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1798103288000",
+      "id": "rss-CoinTelegraph-0-1798133514000",
+      "timestamp": "17:31",
+      "source": "CoinTelegraph",
+      "title": "Butter Network urges users to revoke token approvals as exploit losses top $3 million",
+      "link": "https://cointelegraph.com/news/butter-network-urges-users-to-revoke-token-approvals-as-exploit-losses-top-3-million?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798129560000",
+      "timestamp": "16:26",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin nears $50K as global tensions ease, but Christmas rally faces risks",
+      "link": "https://cointelegraph.com/markets/bitcoin-nears-50k-as-global-tensions-ease-but-christmas-rally-faces-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798118701000",
+      "timestamp": "13:25",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1798115056000",
+      "timestamp": "12:24",
+      "source": "CoinTelegraph",
+      "title": "Russia’s largest bank Sberbank rolls out crypto trading",
+      "link": "https://cointelegraph.com/news/russia-sberbank-bitcoin-trading-live?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1798109782000",
+      "timestamp": "10:56",
+      "source": "CoinTelegraph",
+      "title": "US Treasury finalizes rules for state oversight of stablecoins",
+      "link": "https://cointelegraph.com/news/treasurys-genius-act-rule-stablecoin-issuers-10b-state-oversight?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1798103288000",
       "timestamp": "09:08",
       "source": "CoinTelegraph",
       "title": "Bitcoin, Asian stocks find Christmas cheer in US-China trade truce",
       "link": "https://cointelegraph.com/markets/bitcoin-asian-stocks-christmas-cheer-us-china-trade-truce?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1798092000000",
-      "timestamp": "06:00",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "id": "rss-CoinDesk-0-1798098072000",
+      "timestamp": "07:41",
+      "source": "CoinDesk",
+      "title": "Bitcoin coils in a 'tight triangle' after its plunge from $60,000. Here's what happens next",
+      "link": "https://www.coindesk.com/markets/2026/12/24/bitcoin-coils-in-a-tight-triangle-after-its-plunge-from-usd60-000-here-s-what-happens-next"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798092738000",
+      "timestamp": "06:12",
+      "source": "CoinDesk",
+      "title": "Experimental crypto projects are ditching decimals to let miners train AI",
+      "link": "https://www.coindesk.com/markets/2026/12/24/experimental-crypto-projects-are-ditching-decimals-to-let-miners-train-ai"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798091983000",
+      "timestamp": "05:59",
+      "source": "CoinDesk",
+      "title": "A proposed bitcoin quantum fix could take more than 1% of small balances in fees",
+      "link": "https://www.coindesk.com/tech/2026/12/24/a-proposed-bitcoin-quantum-fix-could-take-more-than-1-of-small-balances-in-fees"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798090095000",
+      "timestamp": "05:28",
+      "source": "CoinDesk",
+      "title": "SOL Strategies has sold 35% of its Solana tokens since September to keep its lenders paid",
+      "link": "https://www.coindesk.com/markets/2026/12/24/sol-strategies-has-sold-35-of-its-solana-tokens-since-september-to-keep-its-lenders-paid"
+    },
+    {
+      "id": "egld-1798105945237",
+      "timestamp": "09:52",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.41 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-2-1798086425000",
@@ -51,27 +114,6 @@
       "source": "CoinTelegraph",
       "title": "5 unsettling ways AI could change privacy forever",
       "link": "https://cointelegraph.com/magazine/5-unsettling-ai-privacy-never-be-the-same?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1798092738000",
-      "timestamp": "06:12",
-      "source": "CoinDesk",
-      "title": "Experimental crypto projects are ditching decimals to let miners train AI",
-      "link": "https://www.coindesk.com/markets/2026/12/24/experimental-crypto-projects-are-ditching-decimals-to-let-miners-train-ai"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798091983000",
-      "timestamp": "05:59",
-      "source": "CoinDesk",
-      "title": "A proposed bitcoin quantum fix could take more than 1% of small balances in fees",
-      "link": "https://www.coindesk.com/tech/2026/12/24/a-proposed-bitcoin-quantum-fix-could-take-more-than-1-of-small-balances-in-fees"
-    },
-    {
-      "id": "rss-CoinDesk-2-1798090095000",
-      "timestamp": "05:28",
-      "source": "CoinDesk",
-      "title": "SOL Strategies has sold 35% of its Solana tokens since September to keep its lenders paid",
-      "link": "https://www.coindesk.com/markets/2026/12/24/sol-strategies-has-sold-35-of-its-solana-tokens-since-september-to-keep-its-lenders-paid"
     },
     {
       "id": "rss-CoinDesk-3-1798030581000",
@@ -156,48 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Ethereum devs back PQ Orbit for post-quantum consensus upgrade",
       "link": "https://cointelegraph.com/news/ethereum-devs-pq-orbit-post-quantum-consensus-upgrade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1798026368000",
-      "timestamp": "11:46",
-      "source": "CoinTelegraph",
-      "title": "Paribu puts hot wallet theft at $13.6M as withdrawals resume",
-      "link": "https://cointelegraph.com/news/paribu-13-6-million-hot-wallet-theft-withdrawals?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1798030581000",
-      "timestamp": "12:56",
-      "source": "CoinDesk",
-      "title": "Live updates: Bitcoin slips below $47,000 as inflation data points to more rate hikes",
-      "link": "https://www.coindesk.com/tech/2026/12/23/live-updates-bitcoin-trading-near-usd47-000-ahead-of-key-inflation-data"
-    },
-    {
-      "id": "egld-1798018576936",
-      "timestamp": "09:36",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.43 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1798016417000",
-      "timestamp": "09:00",
-      "source": "CoinTelegraph",
-      "title": "China takes another swing at Bitcoin mining, this time targets rig production",
-      "link": "https://cointelegraph.com/news/china-hardware-sales-crypto-mining-ban?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1797998843000",
-      "timestamp": "04:07",
-      "source": "CoinTelegraph",
-      "title": "Governments take services offline as AI hackers threaten Christmas",
-      "link": "https://cointelegraph.com/news/governments-take-services-offline-as-ai-hackers-threaten-christmas?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1797987318000",
-      "timestamp": "00:55",
-      "source": "CoinTelegraph",
-      "title": "US lawmakers urge crypto, banks to go post-quantum in ‘no-fail mission’",
-      "link": "https://cointelegraph.com/news/us-lawmakers-urge-crypto-banks-to-go-post-quantum-in-no-fail-mission?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
