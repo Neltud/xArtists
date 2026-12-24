@@ -48,7 +48,7 @@ test('shared mesh rotates positions and normals; stair geometry is finite',()=>{
 });
 test('engine retains a single shared museum buffer across room boundaries',()=>{
  const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');
- const passage=source.slice(source.indexOf('function beginStair('),source.indexOf('const museumDoorColors='));
+ const passage=source.slice(source.indexOf('function beginStair('),source.indexOf('function doorKey('));
  assert(!/upload\(|deleteBuffer\(|rebuildInterior\(/.test(passage));
  assert(source.includes('Object.values(inside.museum.rooms)'));assert(source.includes('advanceMuseumRoom(walkX*STEP,walkZ*STEP)'));
 });

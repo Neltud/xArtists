@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {roads,blocked,blockedVehicle,pointAlongPath} from '../public/game/city-map.mjs';
 import {roadDetailPlan,roadOffsetPath,addRealRoads} from '../public/game/city-road-detail.mjs';
 
-test('continuous authored road ribbons follow all eleven original splines, with bounded miter joins and no topology changes',()=>{
+test('continuous authored road ribbons follow all twelve authored splines, with bounded miter joins and no topology changes',()=>{
  const snapshot=JSON.stringify(roads),plan=roadDetailPlan(roads);
- assert.equal(plan.roads.length,11);assert.equal(JSON.stringify(roads),snapshot);
+ assert.equal(plan.roads.length,12);assert.equal(JSON.stringify(roads),snapshot);
  for(const r of roads){
   const half=r.width/2,outer=roadOffsetPath(r.path,half),inner=roadOffsetPath(r.path,-half);
   assert.equal(outer.length,r.path.length);assert.equal(inner.length,r.path.length);

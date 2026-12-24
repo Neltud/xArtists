@@ -90,8 +90,10 @@ export function addRealRoads(m,roads,mat){
   for(const side of [-1,1]){
    // Continuous stone gutter stays below the existing walkable surface.
    const atOther=p=>plan.roads.some(q=>q.id!==r.id&&q.s.some(s=>nearSegment(p,s)<q.width*.5+1.1));
-   for(const s of r.s)for(let t=0;t<s.l-.1;t+=2.5){
-    const stop=Math.min(s.l,t+2.5),p=[s.a[0]+s.d[0]*t,s.a[1]+s.d[1]*t],q=[s.a[0]+s.d[0]*stop,s.a[1]+s.d[1]*stop];
+   // Long straight stadium boulevard uses larger continuous granite curb runs.
+   const curbStep=r.id==='stadium-approach'?3.5:2.5;
+   for(const s of r.s)for(let t=0;t<s.l-.1;t+=curbStep){
+    const stop=Math.min(s.l,t+curbStep),p=[s.a[0]+s.d[0]*t,s.a[1]+s.d[1]*t],q=[s.a[0]+s.d[0]*stop,s.a[1]+s.d[1]*stop];
     const off=(a,d)=>[a[0]+s.n[0]*d*side,a[1]+s.n[1]*d*side],a=off(p,half+.12),b=off(q,half+.12);
     if([a,b,[(a[0]+b[0])/2,(a[1]+b[1])/2]].some(atOther))continue;
     // Gutter and kerb stop before crossings, without impeding vehicles.

@@ -262,16 +262,105 @@ function parliamentPalace(g,w,d,h){
  for(const x of [-1.53,1.53])box(trim,x,.3,front-.12,.25,2.15,.22);
  return g;
 }
+// A dedicated, open-air football stadium with a continuous elliptical bowl.
+// This authored exterior is an actual city landmark; the full-size local match
+// scene is opened from its foyer, not claimed to occupy the reduced city scale.
+// The stadium's own language: a rounded rectangular bowl, two-storey
+// open colonnade, suspended wave canopy, and a three-moon civic portico.
+// Each structural section meets its neighbours; no freestanding façade boards.
+// Original metropolitan stadium, real city metres: 128 × 96 × 27.
+// Rounded rectangular terraced bowl around a 105 × 68 m pitch. The model
+// is the outdoor landmark; the local match is a separate simplified arena.
+function threeMoonsStadium(g,w,d,h){
+ const {box,face}=g,TAU=Math.PI*2,X=w/2-.45,Z=d/2-.45;
+ // Even perimeter bays along straight façades plus rounded corners.
+ const pt=(i,rx,rz,y,N=48)=>{
+  i=((i%N)+N)%N;const n=N/4,s=Math.floor(i/n),j=i%n,k=n-2,r=Math.min(rx,rz)*.105;
+  if(j<k){const t=j/k;
+   if(s===0)return [rx,y,-rz+r+2*(rz-r)*t];
+   if(s===1)return [rx-r-2*(rx-r)*t,y,rz];
+   if(s===2)return [-rx,y,rz-r-2*(rz-r)*t];
+   return [-rx+r+2*(rx-r)*t,y,-rz];
+  }
+  const theta=s*Math.PI/2+(j-k)*Math.PI/4,cx=s===0||s===3?rx-r:-rx+r,cz=s<2?rz-r:-rz+r;
+  return [cx+r*Math.cos(theta),y,cz+r*Math.sin(theta)];
+ };
+ const ring=(mat,rx0,rz0,y0,rx1,rz1,y1,N=48)=>{
+  for(let i=0;i<N;i++)face(mat,[pt(i+1,rx0,rz0,y0,N),pt(i,rx0,rz0,y0,N),pt(i,rx1,rz1,y1,N),pt(i+1,rx1,rz1,y1,N)]);
+ };
+ const fx=52.5,fz=34;
+ box(0,0,.03,0,w,.23,d);box(3,0,.27,0,fx*2,.11,fz*2);
+ const line=(x,z,L,D)=>face(5,[[x-L/2,.397,z-D/2],[x+L/2,.397,z-D/2],[x+L/2,.397,z+D/2],[x-L/2,.397,z+D/2]]);
+ for(const side of [-1,1]){
+  line(side*(fx-.4),0,.12,2*fz-.8);line(0,side*(fz-.4),2*fx-.8,.12);
+  line(side*(fx-16.5),0,.12,40.3);line(side*(fx-8.25),20.15,16.5,.12);line(side*(fx-8.25),-20.15,16.5,.12);
+ }
+ line(0,0,.12,2*fz-.8);
+ for(let i=0;i<16;i++){const a=i*TAU/16,b=(i+1)*TAU/16;face(5,[[Math.cos(a)*9.15,.403,Math.sin(a)*9.15],[Math.cos(b)*9.15,.403,Math.sin(b)*9.15],[Math.cos(b)*9.03,.403,Math.sin(b)*9.03],[Math.cos(a)*9.03,.403,Math.sin(a)*9.03]])}
+ for(const side of [-1,1]){const x=side*(fx-.42);for(const z of [-3.66,3.66])face(5,[[x,.40,z-.06],[x,.40,z+.06],[x,2.44,z+.06],[x,2.44,z-.06]]);face(5,[[x,2.37,-3.72],[x,2.37,3.72],[x,2.44,3.72],[x,2.44,-3.72]])}
+ // Three open seating decks with silver concourses and indigo treads.
+ const decks=[[53.5,35,.46],[56.9,38.8,3.2],[57.5,39.4,3.2],[60.1,43.0,7.15],[60.7,43.6,7.15],[X-.35,Z-.35,12.0]];
+ for(let i=1;i<decks.length;i++)ring(i%2?4:1,...decks[i-1],...decks[i],24);
+ // Continuous plinth and set-back indigo glazing, behind real stone piers
+ // and arcade spandrels. The upper concourse runs round the full building.
+ ring(0,X,Z,.25,X,Z,.85);ring(4,X-.50,Z-.50,.85,X-.50,Z-.50,20.7);
+ for(let i=0;i<48;i++){
+  const A=pt(i,X,Z,0),B=pt(i+1,X,Z,0),q=(t,y,outer=1)=>[(A[0]+(B[0]-A[0])*t)*outer,y,(A[2]+(B[2]-A[2])*t)*outer];
+  // The wide central south entrance has its own connected monumental arch.
+  if(i<15||i>18){
+   face(0,[q(0,.85),q(.15,.85),q(.15,12.2),q(0,12.2)]);
+   face(0,[q(.85,.85),q(1,.85),q(1,12.2),q(.85,12.2)]);
+   for(let j=0;j<5;j++){const a=j*Math.PI/5,b=(j+1)*Math.PI/5,P=t=>.5+.35*Math.cos(t),Y=t=>7.8+3.35*Math.sin(t);face(0,[q(P(b),Y(b)),q(P(a),Y(a)),q(P(a),12.2),q(P(b),12.2)])}
+  }
+  face(0,[q(.455,12.2),q(.545,12.2),q(.545,20.4),q(.455,20.4)]);
+ }
+ ring(1,X,Z,12.2,X,Z,12.65);ring(5,X,Z,20.4,X,Z,20.56);
+ // Sweeping roof shell: elevated silver ribs, a deep continuous canopy,
+ // and a thin illuminated inner edge, leaving the full pitch open.
+ const roofY=i=>22.65+1.23*Math.sin(i*TAU/48)**2;
+ for(let i=0;i<48;i++){
+  const j=i+1,O=k=>pt(k,X+.12,Z+.12,roofY(k)),I=k=>pt(k,X-5.8,Z-5.0,roofY(k)-.54),G=k=>pt(k,X-.30,Z-.30,20.56);
+  face(1,[O(i),O(j),I(j),I(i)]);
+  face(1,[G(i),O(i),O(j)]);
+  face(2,[I(i),I(j),pt(j,X-5.8,Z-5.0,roofY(j)-.70),pt(i,X-5.8,Z-5.0,roofY(i)-.70)]);
+ }
+ // Grand south gate spans 46m: three masonry arches and a readable name
+ // architrave. The actual human-sized powered doors are outside the mesh.
+ const front=d/2-.09;
+ for(const side of [-1,1]){
+  box(0,side*20.8,.24,front-.61,4.1,14.4,1.15);
+  box(0,side*10.9,.24,front-.61,1.76,13.4,1.15);
+ }
+ const arch=(x,r,base,thick,mat,z=front)=>{for(let j=0;j<9;j++){const a=j*Math.PI/9,b=(j+1)*Math.PI/9,P=(t,R)=>[x+R*Math.cos(t),base+R*Math.sin(t),z];face(mat,[P(a,r),P(b,r),P(b,r-thick),P(a,r-thick)])}};
+ for(const side of [-1,1]){
+  arch(side*15.65,4.95,9.12,.70,0);
+  arch(side*15.65,4.24,9.12,.17,2,front+.025);
+ }
+ arch(0,10.05,8.5,1.12,0);arch(0,8.91,8.5,.22,2,front+.025);
+ box(0,0,18.75,front-.64,46,2.18,1.2);
+ box(2,0,20.92,front-.64,46.6,.24,1.22);
+ // Raised three-moon emblem, anchored to the front parapet and visible
+ // above the immense stadium roof (all within the 27 m height envelope).
+ for(const x of [-6.4,0,6.4]){
+  const cy=25.05+(x===0?.37:0),r=x===0?1.38:1.04,z=front-.05;
+  face(0,[[x-.35,23.12,z-.04],[x+.35,23.12,z-.04],[x+.35,cy-.46,z-.04],[x-.35,cy-.46,z-.04]]);
+  for(let i=0;i<12;i++){const a=i*TAU/12,b=(i+1)*TAU/12,P=(t,R)=>[x+R*Math.cos(t),cy+R*Math.sin(t),z];face(5,[P(a,r),P(b,r),P(b,r-.33),P(a,r-.33)])}
+ }
+ return g;
+}
+
 export function signatureBuilding(b){
- if(!b||typeof b.id!=='string'||![b.w,b.depth,b.height].every(v=>Number.isFinite(v)&&v>=6&&v<=35))throw Error('Invalid building');
+ if(!b||typeof b.id!=='string'||![b.w,b.depth,b.height].every(v=>Number.isFinite(v)&&v>=6)||b.height>35||(b.id==='venues'?b.w>150||b.depth>120:b.w>35||b.depth>35))throw Error('Invalid building');
  const p=luxuryProfile(b.group),identity=facadeIdentity(b),heritage=heritageProfile(b.id),blend=(a,c,k)=>a.map((v,i)=>v*(1-k)+c[i]*k),colors=[blend(identity.stone,heritage.stone,.30),p.floor,blend(identity.trim,heritage.accent,.35),identity.glass,identity.wood,[.95,.80,.52]],materials=palette.map(([name,kind,roughness,metallic],i)=>({name,kind,color:colors[i],roughness,metallic}));
  if(b.id==='dao'){materials[0]={name:'Pierre blonde du palais',kind:'limestone',color:[.83,.77,.64],roughness:.76,metallic:0};materials[4]={name:'Ardoise bleue',kind:'stone',color:[.15,.22,.29],roughness:.77,metallic:0};materials[2]={name:'Bronze doré',kind:'metal',color:[.68,.49,.25],roughness:.30,metallic:.82};}
+ if(b.id==='venues'){materials[0]={name:'Travertin ivoire',kind:'limestone',color:[.88,.84,.74],roughness:.78,metallic:0};materials[1]={name:'Céramique argentée',kind:'marble',color:[.75,.80,.83],roughness:.65,metallic:0};materials[2]={name:'Bronze champagne',kind:'metal',color:[.62,.45,.26],roughness:.30,metallic:.82};materials[3]={name:'Pelouse',kind:'stone',color:[.17,.40,.22],roughness:.81,metallic:0};materials[4]={name:'Émail indigo et vitrage',kind:'glass',color:[.12,.24,.39],roughness:.24,metallic:.12};materials[5]={name:'Marquages et projecteurs',kind:'light',color:[.96,.94,.77],roughness:.14,metallic:0};}
  if(b.id==='museum') materials[0]={name:'Honed limestone',kind:'limestone',color:[.78,.72,.62],roughness:.76,metallic:0};
  const g=geometryBuilder(materials),{box,frustum,arch,chamfer}=g,w=b.w,d=b.depth,h=b.height,front=d/2-.17,seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),round=['arena','globe','observatory','fountain','parliament'].includes(b.shape),tower=['spire','tower','network','exchange','command'].includes(b.shape),top=h*(tower?.78:.72),family=b.group;
  if(b.id==='museum'){museumPavilion(g,w,d,h);addHeritageFacade(g,b);return g;}
  // The palace has its own full bespoke Baroque order, windows and portico.
  // Do not overlay a generic pediment on its hand-authored facade.
  if(b.id==='dao')return parliamentPalace(g,w,d,h);
+ if(b.id==='venues')return threeMoonsStadium(g,w,d,h);
 
  // Preserve original walkable footprint and canonical interaction door.
  box(0,0,.12,0,w,.22,d);

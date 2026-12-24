@@ -7,7 +7,7 @@ const directions=Object.freeze({
  daily:['Agora éditoriale','apse','plaster'],auction:['Hémicycle des enchères','rotunda','wood'],
  rwa:['Chambre forte des œuvres','chamfer','stone'],market:['Halle des créateurs','splayed','metal'],
  tours:['Belvédère des voyages','rotunda','glass'],analytics:['Observatoire orbital','ellipse','glass'],
- editions:['Manufacture du papier','asymmetric','wood'],venues:['Théâtre de nuit','apse','wood'],
+ editions:['Manufacture du papier','asymmetric','wood'],venues:['Grand foyer des tribunes','apse','glass'],
  studio:['Atelier verrière','asymmetric','glass'],'gallery-builder':['Galerie polygonale','facets','plaster'],
  'nft-factory':['Fabrique cristalline','chamfer','metal'],ads:['Forum des images','ellipse','metal'],
  lia:['Sanctuaire des données','ellipse','glass'],agents:['Nef des agents','facets','metal'],

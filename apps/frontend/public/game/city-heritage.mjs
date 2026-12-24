@@ -65,7 +65,8 @@ export function addHeritageWallBay(m,room,a,b,material=materialColor){
  // Molded frieze, recessed horizontal courses and a fine gilded reveal.
  const cornice=H-.26;panel(0,1,cornice-.14,cornice-.055,pale,.103);panel(0,1,cornice-.052,cornice,gold,.12);panel(0,1,.25,.31,pale,.12);
  if(L<1.10)return;
- const N=Math.max(1,Math.floor(L/2.5));
+ // Larger stadium foyer uses ten wider architectural bays rather than repetitive small reliefs.
+ const N=Math.max(1,Math.min(room.id==='venues'&&room.zone==='hall'?10:Infinity,Math.floor(L/2.5)));
  for(let j=0;j<N;j++){
   const u=(j+.5)/N,half=.35/N,y1=Math.min(H-.70,3.0),y0=Math.min(y1-.55,1.22),du=Math.min(.09,.11/L);
   // Framed recessed panel with stylized stone-carved arch/medallion.
