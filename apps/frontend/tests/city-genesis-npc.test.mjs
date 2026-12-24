@@ -27,7 +27,7 @@ test('Genesis pilot keeps stable identity, 3D LOD and real walkable patrols',()=
 });
 
 test('all 291 source portraits participate without duplicate daily assigned identities',()=>{
- const ids=['mystery-archivist',...Array.from({length:14},(_,i)=>'social-'+i),...['a','b','c','d','e','f'].map(k=>'museum-guest-'+k),...streetGatherings.flatMap(site=>site.names.map((_,i)=>'gather-'+site.id+'-'+i)),...Array.from({length:15},(_,i)=>'citizen-'+i)],seen=new Set();
+ const ids=['mystery-archivist',...Array.from({length:14},(_,i)=>'social-'+i),...['a','b','c','d','e','f'].map(k=>'museum-guest-'+k),...streetGatherings.flatMap(site=>site.names.map((_,i)=>'gather-'+site.id+'-'+i)),...Array.from({length:15},(_,i)=>'citizen-'+i),...Array.from({length:240},(_,i)=>'local-'+i)],seen=new Set();assert.equal(ids.length,288);
  for(let day=0;day<20;day++){const portraits=ids.map(id=>genesisRoster(id,day));assert(portraits.every(Boolean));assert.equal(new Set(portraits.map(p=>p.index)).size,ids.length);assert.equal(portraits.filter(p=>p.sculpted).length,14);portraits.forEach(p=>seen.add(p.index))}
  assert.equal(seen.size,291);assert.equal(genesisRoster('strong-guide',0),null);
 });

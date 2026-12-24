@@ -2,6 +2,7 @@
 // gameplay residents as before; only the visual renderer and art dialogue change.
 // Static, bounded GPU asset format generated from the actual rigged GLBs.
 import {streetGatherings} from "./city-street-gatherings.mjs";
+import {NEIGHBORHOOD_COUNT} from "./city-neighborhood-sites.mjs";
 const DEFINITIONS=Object.freeze({
  'social-0':{index:2,id:'XA-0002',name:'Ivoire',story:"Dans Culture City, je dessine des tenues et compose des lignes de cuivre et d’ivoire.",motifs:'Coiffure balayée cuivre, ivoire et noir ; chevrons.',destination:'studio'},
  'social-1':{index:3,id:'XA-0003',name:'Solstice',story:"Dans Culture City, j’observe les cycles de lumière et leurs reflets dans les galeries.",motifs:'Rayons solaires, ivoire, noir et rouge ; anneau du cou.',destination:'museum'},
@@ -29,11 +30,16 @@ const fixedRoster=Object.freeze({
  ...Object.fromEntries(streetGatherings.flatMap((site,i)=>site.names.map((_,j)=>['gather-'+site.id+'-'+j,16+i*3+j]))),
  ...Object.fromEntries(Object.entries(DEFINITIONS).map(([id,a])=>[id,a.index]))
 });
-const rotating=Array.from({length:291},(_,i)=>i+1).filter(i=>!Object.values(fixedRoster).includes(i));
+const remaining=Array.from({length:291},(_,i)=>i+1).filter(i=>!Object.values(fixedRoster).includes(i));
+// Stable local residents use 240 of the unassigned portraits. The remaining
+// eighteen rotate among the original fifteen itinerant citizens: every
+// calendar day 288 permanent residents have distinct artwork identities.
+const neighborhoodPortraits=remaining.slice(0,NEIGHBORHOOD_COUNT);
+const rotating=remaining.slice(NEIGHBORHOOD_COUNT);
 const sessionDay=Math.floor(Date.now()/86400000);
 export function genesisRoster(id,day=sessionDay){
  if(DEFINITIONS[id])return {...DEFINITIONS[id],sculpted:true};
- let index=fixedRoster[id];const match=/^citizen-(\d+)$/.exec(id??'');
+ let index=fixedRoster[id];const local=/^local-(\d+)$/.exec(id??'');if(!index&&local)index=neighborhoodPortraits[Number(local[1])];const match=/^citizen-(\d+)$/.exec(id??'');
  if(!index&&match&&Number(match[1])<15){const d=Number.isFinite(day)?Math.trunc(day):0;index=rotating[((d*15+Number(match[1]))%rotating.length+rotating.length)%rotating.length]}
  if(!index)return null;
  return {index,id:'XA-'+String(index).padStart(4,'0'),sculpted:false,motifs:'Dessin original associé à ce résident. Sa sculpture 3D individuelle reste à réaliser.'};

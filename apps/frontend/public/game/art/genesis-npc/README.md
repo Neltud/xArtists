@@ -7,3 +7,5 @@ The six WEBP roster atlases cover all 291 original digital artworks. Named resid
 
 The museum has six individually sculpted, rigged residents. Full-detail draws are capped at three nearest characters; GPU mesh and source preview caching is bounded. The new gathering residents receive stable portrait assignments without claiming individual sculpture.
 Eight additional residents inhabit the social meeting sites. Loading is staggered, with 4 concurrent loads and 12 active GPU character slots.
+
+Culture City has 288 permanent resident identities, including the 14 individually sculpted pilot residents. Of the 291 original portraits, 288 are assigned without duplicates on a given day and the remaining three circulate among the original fifteen visitors. The 240 new neighborhood residents use procedural clothed anatomy with palette accents sampled from their assigned original portraits; they are not claimed to be individually sculpted models. Twelve stadium supporters are additional temporary actors.
