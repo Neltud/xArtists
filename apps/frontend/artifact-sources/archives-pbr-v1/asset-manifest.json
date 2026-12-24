@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "sourceSha256": "b12838894470b5f41e7e87178ae491edf436f6f5ea0d6a67ccdffb6ba1a70f24",
+  "sha256": "99d2e041406dc67e6fd08e550d41b8607af64ee3a64196ecba95035f6f26a8fe",
+  "bytes": 14962592,
+  "triangles": 97780,
+  "estimatedGpuTextureBytes": 55225036,
+  "groups": [
+    {
+      "part": "architecture",
+      "material": "Archive leather 0",
+      "triangles": 1116,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "Archive leather 1",
+      "triangles": 828,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "Archive leather 2",
+      "triangles": 1080,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "Archive leather 3",
+      "triangles": 972,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "Archive leather 4",
+      "triangles": 1032,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "Archive leather 5",
+      "triangles": 936,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "Archive leather 6",
+      "triangles": 948,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "Blackened walnut",
+      "triangles": 96,
+      "textureSize": 256,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "Deep blue storm outside",
+      "triangles": 476,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "French polished carved wood",
+      "triangles": 696,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "Gilt brass",
+      "triangles": 15680,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "Glazed cobalt pottery",
+      "triangles": 5376,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "Honed warm marble",
+      "triangles": 8692,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "Patinated brass",
+      "triangles": 27996,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "architecture",
+      "material": "Warm opal",
+      "triangles": 12800,
+      "textureSize": 512,
+      "albedo": false,
+      "normal": false
+    },
+    {
+      "part": "architecture",
+      "material": "Weathered ivory limestone",
+      "triangles": 3808,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "armillary",
+      "material": "Glazed cobalt pottery",
+      "triangles": 1024,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "armillary",
+      "material": "Patinated brass",
+      "triangles": 4216,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "armillary",
+      "material": "Weathered ivory limestone",
+      "triangles": 12,
+      "textureSize": 256,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "ceramic",
+      "material": "Glazed ceramic amber",
+      "triangles": 2688,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "ceramic",
+      "material": "Honed warm marble",
+      "triangles": 12,
+      "textureSize": 256,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "manuscript",
+      "material": "Archive leather 0",
+      "triangles": 12,
+      "textureSize": 256,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "manuscript",
+      "material": "Blackened walnut",
+      "triangles": 12,
+      "textureSize": 256,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "manuscript",
+      "material": "Gilt brass",
+      "triangles": 112,
+      "textureSize": 256,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "manuscript",
+      "material": "Honed warm marble",
+      "triangles": 12,
+      "textureSize": 256,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "manuscript",
+      "material": "Old vellum",
+      "triangles": 1428,
+      "textureSize": 512,
+      "albedo": true,
+      "normal": true
+    },
+    {
+      "part": "manuscript",
+      "material": "Sepia ink",
+      "triangles": 5720,
+      "textureSize": 512,
+      "albedo": false,
+      "normal": false
+    }
+  ],
+  "qa": "pending"
+}

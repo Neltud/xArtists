@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/export-city-assets.mjs",
+    "build": "vite build && node scripts/export-city-assets.mjs && node scripts/build-archives-renderer.mjs && node scripts/materialize-archives-pbr.mjs",
     "preview": "vite preview",
     "test:release": "node --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
