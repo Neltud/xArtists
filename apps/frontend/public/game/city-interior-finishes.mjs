@@ -13,6 +13,7 @@ const palette={
 };
 const valid=r=>r&&[r.width,r.depth,r.height].every(Number.isFinite)&&r.width>3&&r.depth>3&&r.height>2.65;
 const authoredFloor=r=>!!(r.archiveScene||r.materialScene||r.id==='recovery-clinic');
+export const usesNewFloorFinish=r=>valid(r)&&!authoredFloor(r);
 const authoredCeiling=r=>!!(r.archiveScene||r.id==='recovery-clinic');
 const shade=(v,k)=>v.map(n=>Math.max(0,Math.min(1,n*k)));
 const M=materialColor;
@@ -22,7 +23,7 @@ function ceilingQuad(m,x0,x1,z0,z1,y,c){m.quad(at(x0,z0,y),at(x1,z0,y),at(x1,z1,
 function inside(room,x,z,r=.02){
  return Math.abs(x)<=room.width/2-r&&Math.abs(z)<=room.depth/2-r&&(!room.form||room.retail||room.architecture||formContains(room.form,x,z,r));
 }
-const fits=(r,x0,x1,z0,z1)=>[[x0,z0],[x0,z1],[x1,z0],[x1,z1]].every(([x,z])=>inside(r,x,z));
+const fits=(r,x0,x1,z0,z1,clearance=.02)=>[[x0,z0],[x0,z1],[x1,z0],[x1,z1]].every(([x,z])=>inside(r,x,z,clearance));
 export function interiorFinishProfile(room,building){
  const s=seedOf((room.id||building.id)+':'+(room.zone||'hall'));
  const p=palette[building.group]||palette.workspace;
@@ -33,16 +34,18 @@ export function interiorFinishProfile(room,building){
 // Bounded individually toned slabs/planks. The thin grout is real negative
 // spacing; no raised mesh or collision, and existing guide inlays stay above.
 export function addInteriorFloorFinish(m,room,b){
- if(!valid(room)||authoredFloor(room))return 0;
+ if(!usesNewFloorFinish(room))return 0;
  const p=interiorFinishProfile(room,b),w=room.width,d=room.depth,wood=p.floorKind==='wood';
- const nx=Math.min(14,Math.max(3,Math.round(w/(wood?.85:1.75)))),nz=Math.min(11,Math.max(3,Math.round(d/(wood?2.45:1.8))));
- const dx=w/nx,dz=d/nz,margin=.016,base=M(shade(p.floor,.76),p.floorKind);
+ const nx=Math.min(wood?13:14,Math.max(3,Math.round(w/(wood?.85:1.75)))),nz=Math.min(11,Math.max(3,Math.round(d/(wood?2.45:1.8))));
+ const dx=w/nx,dz=d/nz,margin=wood?.0035:.006,base=M(shade(p.floor,.76),p.floorKind);
  let count=0;
  // Subtle full floor border remains the original base surface. Fine variation
  // belongs to the individual slabs, not bright checkerboard colour changes.
- for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
-  const stagger=wood&&(j%2)?dx*.5:0,x0=-w/2+i*dx+margin+stagger,x1=Math.min(w/2-margin,x0+dx-2*margin),z0=-d/2+j*dz+margin,z1=Math.min(d/2-margin,z0+dz-2*margin);
-  if(x1-x0<.08||!fits(room,x0,x1,z0,z1))continue;
+ for(let j=0;j<nz;j++)for(let i=wood&&j%2?-1:0;i<nx;i++){
+  // Clip the first half plank on alternating rows, so no naked strip remains.
+  const stagger=wood&&(j%2)?dx*.5:0,left=-w/2+i*dx+stagger;
+  const x0=Math.max(-w/2+margin,left+margin),x1=Math.min(w/2-margin,left+dx-margin),z0=-d/2+j*dz+margin,z1=Math.min(d/2-margin,z0+dz-2*margin);
+  if(x1-x0<.08||!fits(room,x0,x1,z0,z1,.002))continue;
   const h=seedOf(p.seed+':'+i+':'+j),tone=p.tone*(.94+(h%15)*.009),c=M(shade(p.floor,tone),p.floorKind);
   floorQuad(m,x0,x1,z0,z1,.0025,c);count++;
   // Longitudinal brass/stone reveal inside alternating rows; only in

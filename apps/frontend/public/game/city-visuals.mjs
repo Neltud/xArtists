@@ -28,6 +28,35 @@ export function solarLighting(hour,inside=false){
 }
 export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
+// Continuous, world-aligned material patterns, with low-order noise only.
+// No new textures, downloads, derivatives, time-dependent flicker or geometry.
+float materialHash(vec2 q){
+ vec3 v=fract(vec3(q.xyx)*vec3(.1031,.1030,.0973));
+ v+=dot(v,v.yzx+33.33);
+ return fract((v.x+v.y)*v.z);
+}
+float materialNoise(vec2 p){
+ vec2 cell=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(materialHash(cell),materialHash(cell+vec2(1.,0.)),f.x),mix(materialHash(cell+vec2(0.,1.)),materialHash(cell+vec2(1.)),f.x),f.y);
+}
+vec2 surfacePlane(vec3 pos,vec3 n){
+ vec3 a=abs(n);return a.y>max(a.x,a.z)?pos.xz:(a.x>a.z?pos.zy:pos.xy);
+}
+float marbleDetail(vec2 p,float grain){
+ // Domain-warped thin mineral veins crossing diffuse clouded stone.
+ float cloud=materialNoise(p*.62),warp=materialNoise(p*1.65+vec2(17.,8.));
+ float phase=p.x*.49+p.y*.27+(cloud-.5)*1.8+(warp-.5)*.49;
+ float vein=abs(sin(phase*3.14159265));
+ float broad=1.-smoothstep(.028,.16,vein),core=1.-smoothstep(.009,.058,vein);
+ return 1.015+.105*(cloud-.5)+.055*(warp-.5)-.085*broad-.165*core+.022*(grain-.5);
+}
+float walnutDetail(vec2 p,float grain){
+ // Longitudinal pores, a gently wandering grain and distinct broad growth bands.
+ float drift=materialNoise(vec2(p.x*.9,p.y*.16));
+ float band=.5+.5*sin(p.x*19.+(drift-.5)*4.3);
+ float pores=materialNoise(vec2(p.x*61.,p.y*.83));
+ return .93+.115*band+.07*(drift-.5)-.085*smoothstep(.66,.88,pores)+.03*(grain-.5);
+}
 float groundShadow(vec3 pos){
  if(detailLevel<.5||pos.y>(interior>.5?.045:.19)||pos.y<-.02)return 1.;
  float shade=1.;
@@ -210,9 +239,10 @@ void main(){
    float grout=mix(.81,1.,smoothstep(.009,.030,edge));
    float bevel=.035*(smoothstep(.016,.038,edge)-smoothstep(.040,.058,edge));
    finish*=mix(1.,(.62+stone*.52)*grout+bevel,.50+.50*fineFade);
-  }else if(kind>17.5&&kind<18.5){
-   float trowel=.5+.5*sin(worldPos.y*3.1+sin(worldPos.x*.72+worldPos.z*.65)*2.1);
-   finish*=mix(1.,.92+.10*trowel+.040*grain,fineFade);
+  }else if(kind>17.5&&kind<18.5&&fineFade>.01){
+   vec2 p=surfacePlane(worldPos,n);
+   float lime=materialNoise(p*1.4),trowel=materialNoise(p*vec2(3.2,9.1));
+   finish*=mix(1.,.96+.12*(lime-.5)+.07*(trowel-.5)+.025*(grain-.5),fineFade);
   }else if(kind>18.5&&kind<19.5){
    float pores=hash(floor(worldPos*190.));
    finish*=mix(1.,.97+pores*.052,.7*fineFade);
@@ -225,9 +255,15 @@ void main(){
    vec2 grid=uv*vec2(.64,1.21);grid.x+=mod(floor(grid.y),2.)*.5;
    vec2 joint=min(fract(grid),1.-fract(grid));
    finish*=mix(1.,mix(.79,.98+.11*hash(vec3(floor(grid),3.)),smoothstep(.018,.049,min(joint.x,joint.y))),fineFade*.77);
-  }else if(kind>1.5&&kind<2.5){float vein=abs(sin(worldPos.x*.72+worldPos.z*.46+worldPos.y*.31+1.6*sin(worldPos.z*.41+worldPos.x*.23)));finish*=mix(.72,1.04,smoothstep(.03,.25,vein));}
-  else if(kind>2.5&&kind<3.5){finish*=1.+fineFade*.045*sin(worldPos.y*61.+coarse*2.);}
-  else if(kind>4.5&&kind<5.5){finish*=.87+.16*sin(worldPos.x*17.+sin(worldPos.z*.85)*.8);}
+  }else if(kind>1.5&&kind<2.5&&fineFade>.01){
+   vec2 p=surfacePlane(worldPos,n);finish*=mix(1.,marbleDetail(p,grain),fineFade);
+   roughness=clamp(roughness+.075*(coarse-.5),.18,.43);
+  }
+  else if(kind>2.5&&kind<3.5){finish*=1.+fineFade*.032*sin(worldPos.y*61.+coarse*2.);}
+  else if(kind>4.5&&kind<5.5&&fineFade>.01){
+   vec2 p=surfacePlane(worldPos,n);finish*=mix(1.,walnutDetail(p,grain),fineFade);
+   roughness=clamp(roughness+.06*(coarse-.5),.48,.76);
+  }
   else if(kind>6.5&&kind<7.5){finish*=.96+.06*grain;}
  }
  vec3 base=max(vec3(.001),color*finish);
@@ -253,6 +289,10 @@ void main(){
  if(interior>.5){
   lit+=base*vec3(.10,.105,.115)*(.69+.31*horizontal);
   lit+=interiorBounce(worldPos,n,viewDir,base,roughness)*contact;
+  if(kind>1.5&&kind<2.5&&horizontal>.7&&detailLevel>.5){
+   float grazing=pow(1.-ndv,4.);
+   lit+=base*vec3(.18,.16,.13)*grazing*(1.-roughness)*.45;
+  }
  }
  if(kind>16.5&&kind<17.5&&detailLevel>.5){
   float coat=.10+.58*pow(1.-ndv,4.);

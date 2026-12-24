@@ -132,6 +132,33 @@ export function addMuseumArchitecture(m,room){
  }
 }
 
+// Authored brass chandelier: eight bowed arms, cups and opaline flames. The
+// geometry stays suspended above the existing walkable clearance.
+export function addParliamentChandelier(m,h,z,metallic,glow){
+ const center=h-1.10;
+ m.prism(0,h-.42,z,.17,.10,metallic,12,.10);
+ m.prism(0,center,z,.044,.70,metallic,10);
+ m.prism(0,center-.17,z,.24,.14,metallic,12,.18);
+ m.prism(0,center-.22,z,.12,.08,metallic,12,.22);
+ for(let j=0;j<8;j++){
+  const a=j*Math.PI/4,c=Math.cos(a),q=Math.sin(a);
+  const ring=(r,y)=>Array.from({length:6},(_,k)=>{
+   const angle=k*Math.PI/3,side=.038*Math.cos(angle),lift=.038*Math.sin(angle);
+   return [c*r-q*side,y+lift,z+q*r+c*side];
+  });
+  const sequence=[[.12,center-.12],[.31,center-.29],[.53,center-.36],[.72,center-.27],[.86,center-.12]];
+  for(let i=1;i<sequence.length;i++){
+   const prev=ring(...sequence[i-1]),next=ring(...sequence[i]);
+   for(let k=0;k<6;k++){const k2=(k+1)%6;m.quad(prev[k],prev[k2],next[k2],next[k],metallic)}
+  }
+  const x=c*.86,y=center-.12,zz=z+q*.86;
+  m.prism(x,y-.05,zz,.12,.055,metallic,10,.16);
+  m.prism(x,y+.005,zz,.16,.045,metallic,10,.11);
+  m.prism(x,y+.05,zz,.058,.17,glow,10,.048);
+  m.prism(x,y+.22,zz,.048,.095,glow,10,.006);
+ }
+}
+
 // Four material/lighting families on the existing wall margin only; circulation is unchanged.
 function addModuleArchitecture(m,room){
  const {style,palette}=room.design,accent=metal(palette),lit=materialColor([.86,.94,.98],'light');
@@ -225,14 +252,7 @@ function addModuleArchitecture(m,room){
   for(const z of [-room.depth*.30,0,room.depth*.28]){
    m.box(0,h-.3,z,room.width*.72,.14,.30,cream);
    m.box(0,h-.35,z,room.width*.55,.04,.16,gold);
-   m.box(0,h-1.10,z,.10,.76,.10,gold);
-   m.box(0,h-1.20,z,.48,.16,.48,gold);
-   for(let j=0;j<8;j++){
-    const a=j*Math.PI/4,x=Math.cos(a)*.78,zz=z+Math.sin(a)*.78;
-    m.box(x*.5,h-1.39,z+(zz-z)*.5,.19,.12,.19,gold);
-    m.box(x,h-1.48,zz,.24,.14,.24,gold);
-    m.box(x,h-1.34,zz,.12,.24,.12,lit);
-   }
+   addParliamentChandelier(m,h,z,gold,lit);
   }
  }
  // Floor inlays distinguish each purpose while keeping the hall navigable.

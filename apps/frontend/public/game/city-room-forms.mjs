@@ -132,3 +132,41 @@ export function addRoomForm(m,room,wall,floor,trim,light,materialColor){
   }
  }
 }
+
+// Complement the old cutaway only when the camera is inside the room.
+// Side-wall portions already drawn in addRoomForm remain untouched. Door
+// apertures use the real local portal x positions, leaving the full threshold.
+export function addRoomEnclosure(m,room,wall,trim,materialColor){
+ const f=room.form;if(!f||room.retail||room.architecture)return 0;
+ const p=f.points,seed=f.seed,H=room.height,heritage=heritageProfile(room.id);
+ wall=materialColor(wall.map((v,i)=>v*.52+heritage.stone[i]*.48),'limestone');
+ const doors=[...(room.portals||[]).map(q=>({x:q.x,half:1.39})),...(room.exit?[{x:room.exit.x,half:1.35}]:[])];
+ const at=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];let count=0;
+ const band=(a,b,y0,y1,c,offset=0)=>{
+  if(y1-y0<.005||Math.hypot(b[0]-a[0],b[1]-a[1])<.005)return;
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l*offset,nz=dx/l*offset,point=(v,y)=>[v[0]+nx,y,v[1]+nz];
+  m.quad(point(a,y0),point(b,y0),point(b,y1),point(a,y1),c);count++;
+ };
+ for(let i=f.rearEdges;i<p.length;i++){
+  const a=p[i],b=p[(i+1)%p.length],front=i>f.rearEdges&&i<p.length-1;
+  if(!front){
+   const back=a[1]<b[1]?a:b,forward=back===a?b:a,q=at(back,forward,.43+(seed%7)*.035),top=H*(.78+(seed%4)*.045);
+   const A=back===a?back:q,B=back===a?q:back,C=back===a?q:forward,D=back===a?forward:q;
+   band(A,B,top,H,wall);band(C,D,.55,H,wall);
+   band(a,b,H-.22,H-.155,trim,.04);
+   continue;
+  }
+  // Existing inner-door frames live near the forward plane. Split every
+  // front edge at the aperture x boundaries and do not fill its clear span.
+  const cuts=[0,1],dx=b[0]-a[0];
+  if(Math.abs(dx)>.0001)for(const d of doors)for(const x of [d.x-d.half,d.x+d.half]){const t=(x-a[0])/dx;if(t>0&&t<1)cuts.push(t)}
+  cuts.sort((x,y)=>x-y);
+  for(let j=1;j<cuts.length;j++){
+   const A=at(a,b,cuts[j-1]),B=at(a,b,cuts[j]),middle=at(a,b,(cuts[j-1]+cuts[j])*.5);
+   const opening=doors.some(d=>Math.abs(middle[0]-d.x)<d.half);
+   band(A,B,opening?Math.min(H,3.39):0,H,wall);
+   band(A,B,H-.22,H-.155,trim,.04);
+  }
+ }
+ return count;
+}
