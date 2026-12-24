@@ -1,3 +1,4 @@
+import {addHeritageWallBay} from './city-heritage.mjs';
 // Deterministic original wall reliefs: 45 room identities, five visual families.
 // All detail is attached to the existing back wall; nothing enters the walkable area.
 const seedFor=id=>[...id].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261)
@@ -18,6 +19,7 @@ export function roomWallDesign(room,building,finish){
 export function addRoomWallDesign(mesh,room,building,finish){
  // Shared museum grammar: rear-wall bays, framed reliefs, plinth trim and indirect lighting.
  const back=-room.depth/2, edge=room.width/2, accent=finish.light,identity=roomIdentity(room);
+ if(room.id!=='dao')addHeritageWallBay(mesh,room,[-edge+.14,back+.20],[edge-.14,back+.20]);
  mesh.box(0,.09,back+.20,room.width-.3,.20,.16,finish.trim);
  mesh.box(0,room.height-.36,back+.20,room.width-.3,.16,.18,finish.trim);
  for(const side of [-1,1]){

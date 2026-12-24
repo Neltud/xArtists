@@ -1,5 +1,6 @@
 // Original, self-contained glTF 2.0 authoring. No imported artwork or network.
 import {materialColor,luxuryProfile} from './city-luxury.mjs';
+import {addHeritageFacade,heritageProfile} from './city-heritage.mjs';
 export const signatureFamilies=Object.freeze({
  explore:'Mediterranean arcade',create:'East Asian inspired eaves',intelligence:'Geometric observatory',
  finance:'Stepped civic palace',workspace:'Neo-classical civic hall',community:'Garden pavilion'
@@ -263,12 +264,15 @@ function parliamentPalace(g,w,d,h){
 }
 export function signatureBuilding(b){
  if(!b||typeof b.id!=='string'||![b.w,b.depth,b.height].every(v=>Number.isFinite(v)&&v>=6&&v<=35))throw Error('Invalid building');
- const p=luxuryProfile(b.group),identity=facadeIdentity(b),colors=[identity.stone,p.floor,identity.trim,identity.glass,identity.wood,[.95,.80,.52]],materials=palette.map(([name,kind,roughness,metallic],i)=>({name,kind,color:colors[i],roughness,metallic}));
+ const p=luxuryProfile(b.group),identity=facadeIdentity(b),heritage=heritageProfile(b.id),blend=(a,c,k)=>a.map((v,i)=>v*(1-k)+c[i]*k),colors=[blend(identity.stone,heritage.stone,.30),p.floor,blend(identity.trim,heritage.accent,.35),identity.glass,identity.wood,[.95,.80,.52]],materials=palette.map(([name,kind,roughness,metallic],i)=>({name,kind,color:colors[i],roughness,metallic}));
  if(b.id==='dao'){materials[0]={name:'Pierre blonde du palais',kind:'limestone',color:[.83,.77,.64],roughness:.76,metallic:0};materials[4]={name:'Ardoise bleue',kind:'stone',color:[.15,.22,.29],roughness:.77,metallic:0};materials[2]={name:'Bronze doré',kind:'metal',color:[.68,.49,.25],roughness:.30,metallic:.82};}
  if(b.id==='museum') materials[0]={name:'Honed limestone',kind:'limestone',color:[.78,.72,.62],roughness:.76,metallic:0};
  const g=geometryBuilder(materials),{box,frustum,arch,chamfer}=g,w=b.w,d=b.depth,h=b.height,front=d/2-.17,seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),round=['arena','globe','observatory','fountain','parliament'].includes(b.shape),tower=['spire','tower','network','exchange','command'].includes(b.shape),top=h*(tower?.78:.72),family=b.group;
- if(b.id==='museum')return museumPavilion(g,w,d,h);
+ if(b.id==='museum'){museumPavilion(g,w,d,h);addHeritageFacade(g,b);return g;}
+ // The palace has its own full bespoke Baroque order, windows and portico.
+ // Do not overlay a generic pediment on its hand-authored facade.
  if(b.id==='dao')return parliamentPalace(g,w,d,h);
+
  // Preserve original walkable footprint and canonical interaction door.
  box(0,0,.12,0,w,.22,d);
  if(round){frustum(0,0,.34,0,w*.45,top-.34,w*.45,20,d*.45,d*.45)}
@@ -421,6 +425,7 @@ export function signatureBuilding(b){
  else box(2,0,2.88,front,2.74,.19,.27);
  box(3,0,.35,front-.05,1.94,2.45,.12);
  box(2,0,2.79,front,.06, .08,.18);
+ addHeritageFacade(g,b);
  return g;
 }
 export function appendSignatureBuilding(mesh,b){

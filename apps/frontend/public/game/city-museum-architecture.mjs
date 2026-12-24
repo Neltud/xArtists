@@ -1,4 +1,5 @@
 import {materialColor} from './city-luxury.mjs';
+import {addHeritageWallBay} from './city-heritage.mjs';
 import {corridorSconceRows} from './city-architectural-light.mjs';
 import {addTuduriRelief} from './city-silver-moon.mjs';
 // Original low-poly museum interiors. Rendered panels and route bounds are local.
@@ -22,10 +23,11 @@ function wayfindingPlaque(m,centerX,centerZ,side,text,originY=doorHigh+.12){
 }
 
 const alabaster=limestone([.88,.83,.73]), warmLight=materialColor([1,.90,.70],'light'), mortar=limestone([.51,.44,.38]), bronze=metal([.56,.40,.26]);
-function wallBay(m,x,side,a,b){
+function wallBay(m,room,x,side,a,b){
  const width=b-a;
  if(width<1.6)return;
  const count=Math.floor(width/1.65),span=width/count;
+ const front=x-side*.165;addHeritageWallBay(m,room,side>0?[front,a]:[front,b],side>0?[front,b]:[front,a]);
  for(let i=0;i<count;i++){
   const z=a+(i+.5)*span, w=span-.095;
   // Shallow limestone courses, inset from the door frames; no new collider.
@@ -54,7 +56,7 @@ function buildSide(m,room,side,portals){
   m.box(x,0,z,.24,room.height,d,stone);
   m.box(x-side*.15,.06,z,.14,.24,d,base);
   m.box(x-side*.13,2.99,z,.05,.05,d,top);
-  wallBay(m,x,side,a+.14,b-.14);
+  wallBay(m,room,x,side,a+.14,b-.14);
  }};
  for(const p of portals.sort((a,b)=>a.z-b.z)){
   const a=p.z-doorWide/2,b=p.z+doorWide/2;

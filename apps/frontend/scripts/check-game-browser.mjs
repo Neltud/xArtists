@@ -14,7 +14,7 @@ import {checkGameMarketEntry} from './check-game-market-entry.mjs'
 import {checkCityActivities} from './check-game-city-activities.mjs'
 import {checkGenesis} from './check-game-genesis.mjs'
 import {checkGenesisNeighborhoods} from './check-game-genesis-neighborhoods.mjs'
-import {checkExploration} from './check-game-exploration.mjs'
+import {checkExploration,checkMovingJump} from './check-game-exploration.mjs'
 import {checkModuleFloors} from './check-game-module-floors.mjs'
 import {checkLocalDraft} from './check-game-local-draft.mjs'
 import {checkEagleFlight} from './check-game-eagle-flight.mjs'
@@ -52,6 +52,7 @@ try{
  console.log('PASS all 48 original Signature architecture GLB models and skinned avatar in build')
  if(['all','expansion'].includes(scenario)){
  await checkExploration(browser,origin)
+ await checkMovingJump(browser,origin)
  await checkModuleFloors(browser,origin)
  await checkLocalDraft(browser,origin)
  await checkEagleFlight(browser,origin)
