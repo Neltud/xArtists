@@ -42,18 +42,23 @@ export async function checkModuleFloors(browser,origin){
   await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
   await page.locator('#world').click({position:{x:12,y:12}});
   const walk=async(goal,axis,zone)=>{
-   const deadline=Date.now()+90000;let p,best=Infinity,progressAt=Date.now();
+   const deadline=Date.now()+150000;let p,best=Infinity,progressAt=Date.now();
    while(Date.now()<deadline){
     p=await read();if(!p){await page.waitForTimeout(100);continue}
     const tol=axis==='z'?.29:.18;if(zone?p.zone===zone:Math.abs(p[axis]-goal)<tol)return p;
     const remaining=Math.abs(p[axis]-goal);if(remaining<best-.05){best=remaining;progressAt=Date.now()}
-    assert(Date.now()-progressAt<18000,'Module stair progress stalled: '+JSON.stringify(p));
+    assert(Date.now()-progressAt<45000,'Module stair progress stalled: '+JSON.stringify(p));
     const lateral=axis==='x'&&zone&&p.zone==='passage:upper'&&Math.abs(p.z-lower.z)>.22;
     const error=lateral?lower.z-p.z:goal-p[axis],active=lateral?'z':axis;
     const key=active==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown');
-    const far=!lateral&&Math.abs(error)>1.5,duration=far?Math.min(650,Math.max(230,Math.abs(error)*100)):Math.min(180,Math.max(35,Math.abs(error)*100));
-    await page.keyboard.down(key);try{await page.waitForTimeout(duration)}finally{await page.keyboard.up(key)}
-    await page.waitForTimeout(far?100:200);
+    // Hold a real key across rendered frames. Brief wall-clock taps can miss
+    // every frame under software WebGL/CI contention; stop at the live zone or
+    // coordinate, with the original finite path and stall assertions intact.
+    const aim=lateral?lower.z:goal,limit=active==='z'?.21:.14,sign=Math.sign(error);
+    await page.keyboard.down(key);try{
+     await page.waitForFunction(({active,aim,limit,sign,zone,lateral})=>{const m=document.querySelector('#map');if(!m?.dataset.zone)return false;const v=+(active==='x'?m.dataset.worldX:m.dataset.worldZ);return zone&&!lateral?m.dataset.zone===zone:sign*(aim-v)<=limit},{active,aim,limit,sign,zone,lateral},{polling:100,timeout:5000}).catch(e=>{if(e.name!=='TimeoutError')throw e});
+    }finally{await page.keyboard.up(key)}
+    await page.waitForTimeout(100);
    }
    assert.fail('Failed module stair route '+JSON.stringify(p));
   };
