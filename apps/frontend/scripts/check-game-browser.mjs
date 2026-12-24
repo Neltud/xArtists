@@ -183,10 +183,11 @@ try{
  await page.addInitScript(({x,z})=>{if(location.protocol==='about:'||window.top!==window||sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:resident.x,z:resident.z})
  await page.goto(skyReturn,{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
- await page.locator('#talk').click({timeout:3000})
+ // A real click can spend several seconds waiting for the WebGL event loop on software GPU.
+ await page.locator('#talk').click({timeout:12000})
  await wait(page,'#talkMessage',tip.role)
  await page.locator('#talkDialog[open]').waitFor()
- await page.locator('#talkRoute').click({timeout:3000})
+ await page.locator('#talkRoute').click({timeout:12000})
  await page.locator('#talkDialog').waitFor({state:'hidden'})
  await page.locator('#menuToggle').click()
  await wait(page,'#waypoint',buildings.find(b=>b.id===tip.destination).name)
