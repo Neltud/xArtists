@@ -5,6 +5,8 @@ import {streetGatherings} from "./city-street-gatherings.mjs";
 import {NEIGHBORHOOD_COUNT} from "./city-neighborhood-sites.mjs";
 import {sculptSillageFace,isSillageSculptSource} from "./city-genesis-sillage.mjs";
 import {sculptAstreFace,isAstreSculptSource} from "./city-genesis-astre.mjs";
+import {sculptSylve360} from './city-genesis-sylve360.mjs';
+import {sculptGenesisLot1Face,isGenesisLot1Source} from "./city-genesis-lot1.mjs";
 const DEFINITIONS=Object.freeze({
  'social-0':{index:2,id:'XA-0002',name:'Ivoire',story:"Dans Culture City, je dessine des tenues et compose des lignes de cuivre et d’ivoire.",motifs:'Coiffure balayée cuivre, ivoire et noir ; chevrons.',destination:'studio'},
  'social-1':{index:3,id:'XA-0003',name:'Solstice',story:"Dans Culture City, j’observe les cycles de lumière et leurs reflets dans les galeries.",motifs:'Rayons solaires, ivoire, noir et rouge ; anneau du cou.',destination:'museum'},
@@ -92,6 +94,7 @@ export function decodeGenesisPack(buffer,id){
  }
  if(isSillageSculptSource(meta))for(const key of ['near','far'])lods[key]=sculptSillageFace(lods[key],key==='near');
  if(isAstreSculptSource(meta))for(const key of ['near','far'])lods[key]=sculptAstreFace(lods[key],key==='near');
+ if(isGenesisLot1Source(meta))for(const key of ['near','far']){lods[key]=sculptGenesisLot1Face(id,lods[key],key==='near');if(id===136)lods[key]=sculptSylve360(lods[key],key==='near');}
  return {lods,clips,texture:slice(meta.texture,200000),original:slice(meta.original,75000),sourceHash:meta.original_sha256};
 }
 async function unpack(encoded,id){

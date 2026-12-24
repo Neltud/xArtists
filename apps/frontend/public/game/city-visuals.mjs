@@ -39,7 +39,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform float waterMemoryNight;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform float waterMemoryNight;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 // Continuous, world-aligned material patterns, with low-order noise only.
 // No new textures, downloads, derivatives, time-dependent flicker or geometry.
@@ -214,8 +214,6 @@ void main(){
  }
  vec3 n=normalize(normal);if(!gl_FrontFacing)n=-n;
  vec3 key=normalize(sunDir);vec3 viewDir=normalize(eyePos-worldPos);vec3 halfDir=normalize(key+viewDir);
- float ndl=max(0.,dot(n,key)),ndv=max(.001,dot(n,viewDir)),ndh=max(.001,dot(n,halfDir));
- float fill=max(0.,dot(n,normalize(vec3(-.72,.35,-.3))));
  float grain=hash(floor(worldPos*24.)),coarse=hash(floor(worldPos*3.));
  float horizontal=clamp(abs(n.y),0.,1.);
  float finish=mix(.92+grain*.12,.91+coarse*.13,.25);
@@ -272,6 +270,29 @@ void main(){
    vec2 grid=uv*vec2(.64,1.21);grid.x+=mod(floor(grid.y),2.)*.5;
    vec2 joint=min(fract(grid),1.-fract(grid));
    finish*=mix(1.,mix(.79,.98+.11*hash(vec3(floor(grid),3.)),smoothstep(.018,.049,min(joint.x,joint.y))),fineFade*.77);
+  }else if(kind>21.5&&kind<22.5&&horizontal<.45&&interior<.5&&fineFade>.01){
+   // Original ashlar atlas. One mip-filtered sample packs neutral albedo and
+   // tangent-normal slopes; no geometry, displacement or additional samples.
+   // A proper oriented normal changes the grazing sun/shadow in the joints.
+   bool xwall=abs(n.x)>abs(n.z);
+   vec2 uv=xwall?worldPos.zy:worldPos.xy;
+   if(streetAshlarReady>.5){
+    vec3 packedAshlar=texture2D(streetAshlarMap,uv/vec2(2.4,1.2)).rgb;
+    finish*=mix(1.,.51+packedAshlar.r*.64,fineFade);
+    vec2 tilt=(packedAshlar.gb*2.-1.)*(fineFade*.82);
+    vec3 axis=xwall?vec3(0.,0.,1.):vec3(1.,0.,0.);
+    vec3 tangent=normalize(axis-n*dot(axis,n));
+    vec3 up=vec3(0.,1.,0.);
+    vec3 bitangent=normalize(up-n*dot(up,n)-tangent*dot(up,tangent));
+    n=normalize(n*sqrt(max(.18,1.-dot(tilt,tilt)))+tangent*tilt.x+bitangent*tilt.y);
+    roughness=mix(roughness,.67+.25*(1.-packedAshlar.r),fineFade);
+   }else{
+    // Fail closed on missing texture: the previous inexpensive staggered
+    // stone pattern remains, without an uninitialised normal or blank wall.
+    vec2 grid=uv*vec2(1.6667,3.3333);grid.x+=mod(floor(grid.y),2.)*.5;
+    vec2 joint=min(fract(grid),1.-fract(grid));
+    finish*=mix(1.,mix(.76,.98,smoothstep(.017,.055,min(joint.x,joint.y))),fineFade*.77);
+   }
   }else if(kind>1.5&&kind<2.5&&fineFade>.01){
    vec2 p=surfacePlane(worldPos,n);finish*=mix(1.,marbleDetail(p,grain),fineFade);
    roughness=clamp(roughness+.075*(coarse-.5),.18,.43);
@@ -283,6 +304,8 @@ void main(){
   }
   else if(kind>6.5&&kind<7.5){finish*=.96+.06*grain;}
  }
+ float ndl=max(0.,dot(n,key)),ndv=max(.001,dot(n,viewDir)),ndh=max(.001,dot(n,halfDir));
+ float fill=max(0.,dot(n,normalize(vec3(-.72,.35,-.3))));
  vec3 base=max(vec3(.001),color*finish);
  // Cook-Torrance microfacet BRDF: GGX distribution, Smith-Schlick visibility,
  // Schlick Fresnel, energy-conserving diffuse. Procedural ambient, not an HDR probe.

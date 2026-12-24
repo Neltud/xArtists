@@ -3,6 +3,7 @@ import {neighborhoodSites,NEIGHBORHOOD_COUNT} from './city-neighborhood-sites.mj
 import {genesisRoster} from './city-genesis-npc.mjs';
 import {portraitPalettes} from './city-genesis-palettes.mjs';
 import {residentStory} from './city-resident-lore.mjs';
+import {academyRoutine} from './city-academy-npcs.mjs';
 
 // 30 existing city residents + 12 gathering residents + 6 museum guests.
 export const PERMANENT_RESIDENTS=48+NEIGHBORHOOD_COUNT;
@@ -28,11 +29,12 @@ export function neighborhoodResidents(seconds,player=null,radius=54){
   // Continuous short strolls with pauses. Every anchor and travel segment was
   // validated away from roads, entrances, and sale plots.
   const omega=speedPhase(i),a=t*omega+p.phase,s=Math.sin(a),v=Math.cos(a),walking=Math.abs(v)>.18;
-  let x=p.x+p.dx*s,z=p.z+p.dz*s;
+  const routine=academyRoutine(p,t,s,omega*v);
+  let x=routine?.x??p.x+p.dx*s,z=routine?.z??p.z+p.dz*s;
   if(blocked(x,z,.44)){x=p.x;z=p.z;if(blocked(x,z,.44))return [];}
   const dx=p.dx*v,dz=p.dz*v;
-  return [{...p,x,z,moving:walking,speed:walking?.22+Math.abs(v)*.23:0,
-   facing:Math.atan2(dx,-dz),gesture:walking?'none':i%3===0?'observe':'listen'}];
+  return [{...p,moving:walking,speed:walking?.22+Math.abs(v)*.23:0,
+   facing:Math.atan2(dx,-dz),gesture:walking?'none':i%3===0?'observe':'listen',...routine,x,z}];
  });
 }
 export const neighborhoodDialogue=(p,progress={},memory=null)=>residentStory(p,progress,memory);

@@ -4,7 +4,7 @@ import {streetGatherings} from '../public/game/city-street-gatherings.mjs';
 import {shoppingSites} from '../public/game/city-shopping.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildings,bounds,roads,parcels,blocked,gardenSites,gardenShops,exhibitionSites,districtAt,freeParcels,communityBuildings} from '../public/game/city-map.mjs';
+import {buildings,bounds,roads,parcels,blocked,blockedVehicle,gardenSites,gardenShops,exhibitionSites,districtAt,freeParcels,communityBuildings} from '../public/game/city-map.mjs';
 import {findRoute,segmentClear,CAR_RADIUS} from '../public/game/city-motion.mjs';
 import {buildArchitectPreview,validateArchitectPlacement,estimateGenerationCost} from '../public/game/ai-architect.mjs';
 
@@ -20,6 +20,9 @@ function gardenReference(x,z,r){
   return r>=2.2||circle(g.x,g.z,2.4)||kiosk||fixtures.some(([cx,cz,rad])=>circle(cx,cz,rad));
  });
 }
+// Independent reference to the three circular sculpture plinths.
+const artReference=(x,z,r)=>[-36,-24,-12].some(cx=>(x-cx)**2+(z+98)**2<(2.1+r)**2);
+const parkReference=(x,z,r)=>x>-42-r&&x<-6+r&&z>-102-r&&z<-92+r;
 // Separating-axis test between a road ribbon and a rectangular footprint.
 function roadOverlap(a,b,h,rect){
  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
@@ -38,10 +41,18 @@ test('Community expansion collision grid agrees with direct bounds and footprint
  let count=0;
  for(let x=-144;x<=144;x+=2.5)for(let z=-54;z<=80;z+=2.5)for(const r of [0,.65,2.2,9,17]){
   const expected=x<bounds.minX+r||x>bounds.maxX-r||z<bounds.minZ+r||z>bounds.maxZ-r||gardenReference(x,z,r)||streetGatherings.some(p=>Math.hypot(x-p.x,z-p.z)<1.04+r)||exhibitionSites.some(p=>(x-p.x)**2+(z-p.z)**2<(1.5+r)**2)||[...buildings,...shoppingSites,...civicLandmarks].some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.depth/2+r)||buildings.some(b=>entranceObstacles(b).some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r));
-  assert.equal(blocked(x,z,r),expected,`collision oracle x=${x} z=${z} r=${r}`);count++;
+  assert.equal(blocked(x,z,r),expected||artReference(x,z,r),`collision oracle x=${x} z=${z} r=${r}`);count++;
  }
  assert.equal(count,31320);
  assert(blocked(NaN,0));assert(blocked(0,NaN));assert(blocked(0,0,-1));assert(blocked(0,0,Infinity));assert.equal(districtAt(0,60).id,'community');
+});
+test('North garden sculptures agree with separate independent collision oracle',()=>{
+ let count=0;
+ for(let x=-46;x<=-5;x+=.5)for(let z=-103;z<=-94;z+=.5)for(const r of [0,.65,2.2]){
+  const expected=artReference(x,z,r);assert.equal(blocked(x,z,r),expected,[x,z,r].join(','));
+  assert.equal(blockedVehicle(x,z,r),expected||parkReference(x,z,r),[x,z,r].join(','));count++;
+ }
+ assert.equal(count,4731);
 });
 test('Roads avoid buildings and free parcels; parcels never overlap',()=>{
  assert.equal(freeParcels().length,3);
@@ -51,6 +62,7 @@ test('Roads avoid buildings and free parcels; parcels never overlap',()=>{
   const intersects=rect=>roadOverlap(a,b,h,rect)||capOverlap(a,h,rect)||capOverlap(b,h,rect);
   for(const building of [...buildings,...civicLandmarks])assert(!intersects(footprint(building)),road.id+' '+building.id);
   for(const p of freeParcels())assert(!intersects(p.rect),road.id+' '+p.id);
+  assert(!intersects([-42,-102,-6,-92]),road.id+' jardin des formes');
  }
  for(let i=0;i<parcels.length;i++)for(let j=i+1;j<parcels.length;j++)assert(!overlaps(parcels[i].rect,parcels[j].rect));
 });
