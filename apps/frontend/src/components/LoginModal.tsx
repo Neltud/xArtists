@@ -4,6 +4,7 @@ import {localizeChild as xaLocalize, renderChild as xaRender, usePhraseLocale as
  * Shell tokens: acid accent, graphite surface.
  * Écoute OPEN_CONNECT_EVENT (requestOpenConnect).
  */
+import {mainnetLocationAllowed,MAINNET_ONLY} from '../lib/liveNetwork.mjs'
 import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useWallet } from '../context/WalletContext'
@@ -73,6 +74,7 @@ export default function LoginModal({ open: controlledOpen, onClose, onConnected 
   const close = () => {cancelCurrent();reset()}
 
   if (!open) return null
+  if(!mainnetLocationAllowed())return <Dialog title={t('common.connect')} onClose={close} className="xa-wallet-dialog"><p role="status">{MAINNET_ONLY}</p><Link to="/workspace/wallet?network=multiversx&world=page" onClick={close}>MultiversX mainnet →</Link></Dialog>
 
   const runXPortal = async () => {
     const id=++attempt.current

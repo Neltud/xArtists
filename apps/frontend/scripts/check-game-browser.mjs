@@ -31,6 +31,7 @@ import {checkStadiumGates} from './check-game-stadium-gates.mjs'
 import {checkWaterMemory,checkWaterMemoryStreet} from './check-game-water-memory.mjs'
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
+import {approachTerminal} from './check-game-terminal-approach.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
@@ -87,11 +88,6 @@ try{
   assert(scene&&panel&&scene.height>=100,'stage must remain visible with '+selector)
   assert(scene.x+scene.width<=panel.x+1||panel.x+panel.width<=scene.x+1||
    scene.y+scene.height<=panel.y+1||panel.y+panel.height<=scene.y+1,selector+' overlaps the stage')
- }
- async function approach(root,page,timeout=20000){
-  await root.locator('#world').click({position:{x:12,y:12}})
-  await page.keyboard.down('ArrowUp')
-  try{await root.locator('#near').filter({hasText:'Guide et terminal'}).waitFor({timeout})}finally{await page.keyboard.up('ArrowUp')}
  }
  if(['all','core','core-desktop'].includes(scenario)){
  const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
@@ -277,13 +273,13 @@ try{
    await page.locator('.play-more > summary').click()
    console.log('PASS traffic mode selector and persistence across scene navigation')
   }
-  // The parliament now has an 11.1 m ceremonial entrance-to-terminal route.
-  // Allow the longer real walk on software-rendered Chromium, without skipping proximity.
-  await approach(page,page,id==='dao'?60000:20000)
+  // Same actual walk and terminal proximity, bounded by the authored hall
+  // distance and observed forward movement under software rendering.
+  const b=buildings.find(b=>b.id===id)
+  await approachTerminal(page,page,roomFor(b,'hall'))
   await page.locator('#screenActivate').click()
   await page.locator('#screenLive').waitFor({state:'visible'})
   assert(await page.locator('.controls.play-dock').evaluate(el=>el.inert))
-  const b=buildings.find(b=>b.id===id)
   assert.equal(await page.locator('#screenLive').getAttribute('src'),b.path+'/?view=immersive')
   await page.frameLocator('#screenLive').locator('[data-immersive="true"]').waitFor({timeout:30000})
   await page.locator('#screenExpand').click()
@@ -500,7 +496,7 @@ try{
  await page.getByRole('button',{name:/Réduire la scène|Reduce scene/}).click()
  assert(await spatialFrame.evaluate(el=>el.dataset.testIdentity==='same'))
  console.log('PASS expanded native scene without replacing iframe')
- await approach(city,page)
+ await approachTerminal(city,page,roomFor(buildings.find(b=>b.id==='studio'),'hall'))
  await city.locator('#screenActivate').click()
  await page.locator('.xa-spatial-service-open').waitFor()
  await page.keyboard.press('Escape')

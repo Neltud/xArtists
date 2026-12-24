@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {Link} from 'react-router-dom'
 import DaoGovernance from '../components/DaoGovernance'
+import NetworkClosed from '../components/NetworkClosed'
 import NetworkSelector,{NetworkLogo} from '../components/NetworkSelector'
 import {useWalletNetwork} from '../context/NetworkContext'
 import {useNetworkCopy} from '../experience/networkCopy'
@@ -8,6 +9,10 @@ import {useCopy} from '../experience/state'
 import Icon from '../experience/Icon'
 
 export default function DaoPage(){
+ const {network}=useWalletNetwork()
+ return network==='solana'?<NetworkClosed back="/finance/governance"/>:<DaoWorkspace/>
+}
+function DaoWorkspace(){
  const n=useNetworkCopy(),c=useCopy(),{network}=useWalletNetwork(),[view,setView]=useState<'proposals'|'treasury'|'rules'>('proposals')
  const code=network==='solana'?'solana/programs/governance':'tro-governance'
  return <div className="xa-task-page xa-dao-page">

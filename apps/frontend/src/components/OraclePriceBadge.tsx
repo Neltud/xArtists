@@ -5,7 +5,7 @@ import { useOraclePrice } from '../hooks/useOraclePrice'
 export default function OraclePriceBadge() {
   xaUsePhraseLocale()
 
-  const { price, ok, source, loading, error } = useOraclePrice()
+  const { price, ok, source, ts, loading, error } = useOraclePrice()
 
   if (loading) {
     return (
@@ -21,10 +21,10 @@ export default function OraclePriceBadge() {
   }
   return (
     <span
-      className="text-xs text-emerald-400/90 tabular-nums"
-      title={`Source: ${source}`}
+      className="text-xs text-zinc-300 tabular-nums"
+      title={source}
     >
-      {xaRender("EGLD $")}{xaRender(price.toFixed(2))}
+      {xaRender("EGLD $")}{xaRender(price.toFixed(2))} · {xaRender('indicative')} · {new Date(ts*1000).toISOString()}
     </span>
   )
 }

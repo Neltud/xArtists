@@ -95,3 +95,46 @@ test('recover an old City purchase only for a matching mainnet transfer and curr
  assert.equal((await check({status:'fail'})).status,'failed')
  assert.equal((await recoverCityPurchase({hash,address,request:async()=>{throw Error()}})).status,'unavailable')
 })
+
+test('legacy WebView reads actual listing and receipt without AbortSignal statics',async()=>{
+ const descriptors=['any','timeout'].map(name=>[name,Object.getOwnPropertyDescriptor(AbortSignal,name)])
+ try{
+  for(const [name] of descriptors)Object.defineProperty(AbortSignal,name,{configurable:true,value:undefined})
+  const {listings}=await readLiveMarketplaceListings(rpc())
+  assert.equal(listings.length,1);assert.equal(listings[0].priceAtomic,price)
+  const hash='c'.repeat(64),quote=listings[0]
+  const tx={txHash:hash,status:'success',sender:seller,receiver:market.marketplace,value:price,data:'buyNft@01',
+    chainID:'1',operations:[{type:'nft',action:'transfer',sender:market.marketplace,receiver:seller,identifier,value:'1'}]}
+  const check=(patch={})=>verifyLiveListingReceipt({hash,address:seller,quote,request:async(url,opts)=>{
+   assert(opts.signal instanceof AbortSignal);assert.equal(opts.redirect,'error')
+   return response(url.includes('/transactions/')?{...tx,...patch}:{identifier,balance:'1'})
+  }})
+  assert.equal((await check()).status,'verified');assert.equal((await check({value:'1'})).status,'mismatch')
+ }finally{
+  for(const [name,descriptor] of descriptors){if(descriptor)Object.defineProperty(AbortSignal,name,descriptor);else delete AbortSignal[name]}
+ }
+})
+
+test('refresh cancels during body parse, rejects late market response and does not issue fallback',async()=>{
+ const outer=new AbortController(),base=rpc().request
+ let resolveBody,ready,bodySignal,requests=[]
+ const bodyStarted=new Promise(resolve=>{ready=resolve})
+ const pending=readLiveMarketplaceListings({signal:outer.signal,request:async(url,opts)=>{
+   requests.push(url)
+   if(opts.body&&JSON.parse(opts.body).funcName==='getListing'){
+     bodySignal=opts.signal
+     return {ok:true,json:()=>new Promise(resolve=>{resolveBody=resolve;ready()})}
+   }
+   return base(url,opts)
+ }})
+ await bodyStarted
+ const rejection=assert.rejects(pending,/marketplace_live_listing_unavailable/)
+ outer.abort();await rejection
+ assert(bodySignal.aborted)
+ assert(!requests.includes('https://api.multiversx.com/query'))
+ resolveBody({code:'successful',data:{data:{ReturnCode:0,ReturnData:[fixture()]}}})
+ let calls=0
+ await assert.rejects(readLiveMarketplaceListings({signal:outer.signal,request:async()=>{calls++}}),
+   /marketplace_live_listing_unavailable/)
+ assert.equal(calls,0)
+})

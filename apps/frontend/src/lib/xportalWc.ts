@@ -8,6 +8,7 @@ import {activateWalletSession,withDeadline} from './walletSession'
 import {safeXPortalLoginError} from './xportalDiagnostics'
 import {parseXPortalAccountNonce,validateXPortalSignBatch,validateXPortalSignedBatch,safeXPortalSignError} from './xportalSignGuards.mjs'
 
+import {mainnetLocationAllowed,mainnetBatchAllowed,MAINNET_ONLY} from './liveNetwork.mjs'
 const MAINNET = '1'
 const SESSION_ADDR_KEY = 'xartists_xportal_addr'
 
@@ -302,6 +303,7 @@ async function retireRelayCandidate(provider: XcProvider | null){
 export async function loginWithXPortalMainnet(
   onProgress?: (p: XPortalLoginProgress) => void,
 ): Promise<{ ok: true; address: string } | { ok: false; error: string }> {
+  if(!mainnetLocationAllowed())return {ok:false,error:MAINNET_ONLY}
   const projectId = sdkDappConfig.walletConnectV2ProjectId
   if (!projectId || projectId.length < 32) {
     return {
@@ -479,6 +481,7 @@ async function toSignableTx(plain: PlainTx, sender: string, nonce: number): Prom
 export async function signWithXPortalSession(
   plains: PlainTx[],
 ): Promise<{ ok: true; signed: unknown[] } | { ok: false; error: string }> {
+  if(!mainnetLocationAllowed()||!mainnetBatchAllowed(plains))return {ok:false,error:MAINNET_ONLY}
   signingLock += 1
   try {
     const warm = await pingXPortalSession()
@@ -527,6 +530,7 @@ export async function signWithXPortalSession(
 }
 
 export async function broadcastSignedTx(signed: unknown): Promise<{ hash?: string; error?: string }> {
+  if(!mainnetLocationAllowed())return {error:MAINNET_ONLY}
   try {
     const body =
       typeof signed === 'string'

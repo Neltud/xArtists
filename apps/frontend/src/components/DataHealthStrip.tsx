@@ -1,11 +1,12 @@
 import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phraseRuntime'
 import { useEffect, useState } from 'react'
+import {artifactFreshness} from '../lib/publicArtifactFreshness.mjs'
 import { MARKETPLACE_LIVE, AGENTS_LIVE } from '../config/scStatus'
 
 const RAW = 'https://raw.githubusercontent.com/Neltud/xArtists/main'
 
 const CANDIDATES = {
-  board: [`${import.meta.env.BASE_URL}data/lia_board.json`, `${RAW}/data/lia_board.json`],
+  board: [`${import.meta.env.BASE_URL}data/xorus_board.json`, `${RAW}/apps/frontend/public/data/xorus_board.json`],
   status: [`${import.meta.env.BASE_URL}data/lia_v6_status.json`, `${RAW}/data/lia_v6_status.json`],
   oracle: [`${import.meta.env.BASE_URL}data/oracle_prices.json`, `${RAW}/data/oracle_prices.json`],
   brain: [`${import.meta.env.BASE_URL}data/lia_brain_cycle.json`, `${RAW}/data/lia_brain_cycle.json`],
@@ -35,13 +36,11 @@ async function firstOk(urls: string[]): Promise<{ ok: boolean; updated?: string 
       const r = await fetch(`${u}${u.includes('?') ? '&' : '?'}t=${t}`, { cache: 'no-store' })
       if (!r.ok) continue
       const j = await r.json().catch(() => ({}))
-      return {
-        ok: true,
-        updated:
-          (j as { updated?: string; timestamp?: string; ts?: string }).updated ||
-          (j as { timestamp?: string }).timestamp ||
-          (j as { ts?: string }).ts,
-      }
+      const freshness=artifactFreshness(j)
+      // Even a recently read stub oracle is not a verified price source.
+      const oracleStub=typeof j?.source==='string'&&j.source.includes('stub')
+      return {ok:freshness.state==='dated'&&!oracleStub,updated:freshness.at===null?undefined:new Date(freshness.at).toISOString()}
+
     } catch {
       /* next */
     }
@@ -104,19 +103,19 @@ export default function DataHealthStrip() {
   )
 
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2 text-[10px] text-gray-500">
-      {xaRender(pill(h.board, h.board ? 'Board' : 'Board…'))}
-      {xaRender(pill(h.status, h.status ? 'Status' : 'Status…'))}
-      {xaRender(pill(h.oracle, h.oracle ? 'Oracle' : 'Oracle…'))}
-      {xaRender(pill(h.brain, h.brain ? 'Brain' : 'Brain…'))}
-      {xaRender(pill(h.fusion, h.fusion ? 'Fusion' : 'Fusion…'))}
-      {xaRender(pill(h.legs, h.legs ? 'Legs' : 'Legs…'))}
-      {xaRender(pill(h.compound, h.compound ? '10-col' : '10-col…'))}
+    <div aria-label="Historical artifact availability, not live trading" className="mb-4 flex flex-wrap items-center gap-2 text-[10px] text-gray-500">
+      {xaRender(pill(h.board, h.board ? 'Board dated' : 'Board stale/unavailable'))}
+      {xaRender(pill(h.status, h.status ? 'Status dated' : 'Status stale/unavailable'))}
+      {xaRender(pill(h.oracle, h.oracle ? 'Oracle dated' : 'Oracle stale/unavailable'))}
+      {xaRender(pill(h.brain, h.brain ? 'Brain dated' : 'Brain stale/unavailable'))}
+      {xaRender(pill(h.fusion, h.fusion ? 'Fusion dated' : 'Fusion stale/unavailable'))}
+      {xaRender(pill(h.legs, h.legs ? 'Legs dated' : 'Legs stale/unavailable'))}
+      {xaRender(pill(h.compound, h.compound ? '10-col dated' : '10-col stale/unavailable'))}
       {xaRender(pill(MARKETPLACE_LIVE, MARKETPLACE_LIVE ? 'NFT SC' : 'NFT SC pending'))}
       {xaRender(pill(AGENTS_LIVE, AGENTS_LIVE ? 'Agents SC' : 'Agents SC pending'))}
       {xaRender(h.boardUpdated && (
         <span className="text-gray-600">
-          {xaRender("data ")}{xaRender(new Date(h.boardUpdated).toLocaleString('fr-FR'))}
+          {xaRender("data ")}{xaRender(h.boardUpdated)}
         </span>
       ))}
     </div>

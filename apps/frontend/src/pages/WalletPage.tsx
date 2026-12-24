@@ -11,14 +11,14 @@ import WalletAssets,{formatWalletBalance} from '../components/WalletAssets'
 import {useCopy} from '../experience/state'
 import Icon from '../experience/Icon'
 import NetworkSelector from '../components/NetworkSelector'
-import SolanaWalletWorkspace from '../components/SolanaWalletWorkspace'
+import NetworkClosed from '../components/NetworkClosed'
 import {useWalletNetwork} from '../context/NetworkContext'
 
 type WalletView='overview'|'tokens'|'nft'|'assets'
 /** Address-scoped wallet overview. No promotional catalogue or agent claims. */
 export default function WalletPage(){
  const {network}=useWalletNetwork()
- return network==='solana'?<SolanaWalletWorkspace/>:<MultiversxWalletWorkspace/>
+ return network==='solana'?<NetworkClosed back="/workspace/wallet"/>:<MultiversxWalletWorkspace/>
 }
 function MultiversxWalletWorkspace(){
  const c=useCopy(),{connected,address,method,sessionLive,canAttemptSign,disconnect}=useWallet()

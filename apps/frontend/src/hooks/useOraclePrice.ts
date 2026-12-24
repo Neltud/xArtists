@@ -1,83 +1,34 @@
-/**
- * Frontend price hook — reads published oracle JSON (board publish)
- * and optional live MultiversX economics API.
- */
-import { useCallback, useEffect, useState } from 'react'
-
-export type OracleState = {
-  price: number
-  ok: boolean
-  source: string
-  ts: number
-  loading: boolean
-  error: string | null
-}
-
-const DATA_URL = `${import.meta.env.BASE_URL}data/oracle_prices.json`
-const MVX_ECONOMICS = 'https://api.multiversx.com/economics'
-
-export function useOraclePrice(pollMs = 60_000): OracleState {
-  const [state, setState] = useState<OracleState>({
-    price: 0,
-    ok: false,
-    source: '',
-    ts: 0,
-    loading: true,
-    error: null,
-  })
-
-  const refresh = useCallback(async () => {
-    try {
-      // 1) published oracle file (from LIA)
-      try {
-        const r = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: 'no-store' })
-        if (r.ok) {
-          const j = await r.json()
-          if (j?.ok && j?.price > 0) {
-            setState({
-              price: Number(j.price),
-              ok: true,
-              source: `oracle:${j.n_sources ?? 1}src`,
-              ts: Number(j.ts) || Date.now() / 1000,
-              loading: false,
-              error: null,
-            })
-            return
-          }
-        }
-      } catch {
-        /* fall through */
-      }
-
-      // 2) MultiversX economics
-      const r2 = await fetch(MVX_ECONOMICS, { cache: 'no-store' })
-      if (!r2.ok) throw new Error(`economics HTTP ${r2.status}`)
-      const eco = await r2.json()
-      const price = Number(eco?.price ?? eco?.egldPrice ?? 0)
-      if (price <= 0) throw new Error('no price in economics')
-      setState({
-        price,
-        ok: true,
-        source: 'mvx_economics',
-        ts: Date.now() / 1000,
-        loading: false,
-        error: null,
-      })
-    } catch (e) {
-      setState((s) => ({
-        ...s,
-        loading: false,
-        ok: false,
-        error: e instanceof Error ? e.message : 'oracle error',
-      }))
-    }
-  }, [])
-
-  useEffect(() => {
-    void refresh()
-    const id = window.setInterval(() => void refresh(), pollMs)
-    return () => window.clearInterval(id)
-  }, [refresh, pollMs])
-
-  return state
+/** Indicative published EGLD observation; never a trade input or real-time quote. */
+import {useEffect,useState} from 'react'
+export type OracleState={price:number;ok:boolean;source:string;ts:number;loading:boolean;error:string|null}
+const empty=(loading=false):OracleState=>({price:0,ok:false,source:'',ts:0,loading,error:loading?null:'unavailable'})
+const BASE=import.meta.env.BASE_URL||'/'
+const readerUrl:string=BASE+'game/city-street-information.mjs'
+type Reader={STREET_PRICE_MAX_AGE:number;parseStreetEgld:(raw:unknown,now:number)=>{price:number;at:number}|null}
+export function useOraclePrice(pollMs=60000):OracleState{
+ const [state,setState]=useState<OracleState>(()=>empty(true))
+ useEffect(()=>{
+  let stopped=false,active:AbortController|null=null,expiry:number|undefined
+  const refresh=async()=>{
+   if(stopped||active)return
+   const c=new AbortController();active=c
+   const timeout=window.setTimeout(()=>c.abort(),6000)
+   try{
+    const reader=await import(/* @vite-ignore */ readerUrl) as Reader
+    const r=await fetch(BASE+'data/live_news.json',{cache:'no-store',credentials:'omit',redirect:'error',signal:c.signal})
+    if(!r.ok)throw Error('unavailable')
+    const row=reader.parseStreetEgld(await r.json(),Date.now())
+    if(stopped)return
+    if(c.signal.aborted)throw Error('unavailable')
+    if(!row||Date.now()-row.at>=reader.STREET_PRICE_MAX_AGE)throw Error('expired')
+    window.clearTimeout(expiry)
+    setState({price:row.price,ok:true,source:'MultiversX economics · published indicative observation',ts:row.at/1000,loading:false,error:null})
+    expiry=window.setTimeout(()=>{if(!stopped)setState(empty())},Math.max(0,row.at+reader.STREET_PRICE_MAX_AGE-Date.now()))
+   }catch{if(!stopped){window.clearTimeout(expiry);setState(empty())}}
+   finally{window.clearTimeout(timeout);active=null}
+  }
+  void refresh();const timer=window.setInterval(()=>void refresh(),Math.max(10000,pollMs))
+  return()=>{stopped=true;active?.abort();window.clearInterval(timer);window.clearTimeout(expiry)}
+ },[pollMs])
+ return state
 }

@@ -3,6 +3,7 @@ import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phra
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { asText } from '../lib/safeRender'
+import {archiveDate} from '../lib/publicArtifactFreshness.mjs'
 
 type Row = {
   ts?: string
@@ -11,6 +12,8 @@ type Row = {
   status?: string
   hash?: string
   slip?: string
+  source?: string
+  sourceAt?: string|null
 }
 
 async function loadJson(name: string): Promise<Record<string, unknown> | null> {
@@ -47,6 +50,7 @@ export default function HistoryPage() {
       for (const p of proposals) {
         out.push({
           ts: String(p.created || p.executed_at || '—'),
+          source:'strike_proposals.json',sourceAt:archiveDate(props),
           strategy: String(p.action || 'strike'),
           intent: `${p.size_egld ?? '—'} EGLD ${p.pair || ''}`,
           status: String(p.status || '—'),
@@ -58,6 +62,7 @@ export default function HistoryPage() {
       for (const t of txs) {
         out.push({
           ts: t.timestamp ? String(t.timestamp) : '—',
+          source:'lia_live_status.json',sourceAt:archiveDate(live),
           strategy: String(t.function || 'tx'),
           intent: 'on-chain',
           status: String(t.status || '—'),
@@ -69,6 +74,7 @@ export default function HistoryPage() {
         for (const [k, v] of Object.entries(strat)) {
           out.push({
             ts: 'delta',
+            source:'performance_delta.json',sourceAt:archiveDate(delta),
             strategy: k,
             intent: 'performance',
             status: 'measured',
@@ -88,7 +94,7 @@ export default function HistoryPage() {
       <header>
         <p className="section-label">{xaRender("Audit")}</p>
         <h1 className="section-title display text-2xl">{xaRender("History")}</h1>
-        <p className="text-sm text-zinc-400">{xaRender("Strike · on-chain · slippage")}</p>
+        <p className="text-sm text-zinc-400">{xaRender("Historical archive · no live execution · paper / shadow")}</p>
       </header>
       <div className="overflow-x-auto rounded-xl border border-white/10">
         <table className="w-full text-left text-[11px]">
@@ -104,7 +110,7 @@ export default function HistoryPage() {
           <tbody>
             {xaRender(rows.map((r, i) => (
               <tr key={i} className="border-t border-white/5">
-                <td className="p-2 text-zinc-500 mono">{xaRender(asText(r.ts))}</td>
+                <td className="p-2 text-zinc-500 mono">{xaRender(asText(r.ts))}<small className="block">{r.source} · {r.sourceAt??"source date unavailable"}</small></td>
                 <td className="p-2">{xaRender(asText(r.strategy))}</td>
                 <td className="p-2">{xaRender(asText(r.intent))}</td>
                 <td className="p-2">{xaRender(asText(r.status))}</td>

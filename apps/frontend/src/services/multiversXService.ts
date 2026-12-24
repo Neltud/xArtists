@@ -3,6 +3,7 @@
  * Pas de setTimeout de simulation. Lectures API réelles + statut TX.
  * Signature : wallet utilisateur uniquement (callback signAndSend).
  */
+import {mainnetLocationAllowed,MAINNET_ONLY} from '../lib/liveNetwork.mjs'
 import { ApiNetworkProvider } from '@multiversx/sdk-network-providers'
 import { Address } from '@multiversx/sdk-core'
 import type { ExecutionResult, Intent, NetworkMode } from '../types/intent'
@@ -175,6 +176,8 @@ export class MultiversXService {
         stageError: null,
       }
     }
+
+    if(this.network!=='mainnet'||!mainnetLocationAllowed())return {lifecycle:'rejected',message:MAINNET_ONLY,paper:true,intent,stageError:'VALIDATION'}
 
     // SWAP live : nécessite route DEX + sign — sinon erreur claire
     if (type === 'SWAP' && !opts?.signAndSend) {

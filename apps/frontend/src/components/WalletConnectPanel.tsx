@@ -2,6 +2,7 @@ import {localizeChild as xaLocalize, renderChild as xaRender, usePhraseLocale as
 /**
  * Connect live — Web Wallet, xPortal WC + QR desktop, extension, lecture seule.
  */
+import {mainnetLocationAllowed,MAINNET_ONLY} from '../lib/liveNetwork.mjs'
 import { useEffect, useRef, useState } from 'react'
 import WalletPairing from './WalletPairing'
 import { useMxLogin } from '../hooks/useMxLogin'
@@ -42,6 +43,7 @@ export default function WalletConnectPanel() {
     }
   }, [wcProgress])
 
+  if(!mainnetLocationAllowed())return <p role="status">{MAINNET_ONLY}</p>
   if (connected) {
     return (
       <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-3">
