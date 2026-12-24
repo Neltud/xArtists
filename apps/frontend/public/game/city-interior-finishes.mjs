@@ -59,6 +59,26 @@ export function addInteriorFloorFinish(m,room,b){
 export function ceilingVisible(room,eye,{wide=false,stair=false,inspection=false}={}){
  return valid(room)&&!authoredCeiling(room)&&!wide&&!stair&&!inspection&&Array.isArray(eye)&&eye.length===3&&eye.every(Number.isFinite)&&eye[1]>=.7&&eye[1]<room.height-.19&&inside(room,eye[0],eye[2],.14);
 }
+// One plan drives coffer geometry and the actual local lighting rig.
+export function ceilingPanels(room,b){
+ if(!valid(room)||authoredCeiling(room))return [];
+ const p=interiorFinishProfile(room,b),w=room.width,d=room.depth;
+ const nx=Math.min(5,Math.max(2,Math.round(w/4))),nz=Math.min(6,Math.max(2,Math.round(d/4)));
+ const dx=w*.77/nx,dz=d*.77/nz,x0=-w*.385,z0=-d*.385,list=[];
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
+  const a=x0+i*dx+.15,bx=x0+(i+1)*dx-.15,c=z0+j*dz+.15,e=z0+(j+1)*dz-.15;
+  if(!fits(room,a,bx,c,e))continue;
+  const rim=Math.min(.13,(bx-a)*.10,(e-c)*.10);
+  list.push({a,bx,c,e,rim,lit:(i+j+p.variant)%2===0,mx:(a+bx)/2,mz:(c+e)/2});
+ }
+ return list;
+}
+export function ceilingLightFixtures(room,b){
+ if(!valid(room)||authoredCeiling(room))return [];
+ const p=interiorFinishProfile(room,b),cool=p.lamp[2]>p.lamp[0]+.10;
+ const power=Math.min(3.0,1.4+(room.height-4.2)*.34)*(cool?-1:1);
+ return ceilingPanels(room,b).filter(q=>q.lit).map(q=>({x:q.mx,y:room.height-.29,z:q.mz,power,kind:'coffer'}));
+}
 export function addInteriorCeiling(m,room,b){
  if(!valid(room)||authoredCeiling(room))return 0;
  const p=interiorFinishProfile(room,b),H=room.height,w=room.width,d=room.depth;
@@ -72,24 +92,17 @@ export function addInteriorCeiling(m,room,b){
    m.quad(at(a[0]*outer,a[1]*outer,y),at(b[0]*outer,b[1]*outer,y),at(b[0]*inner,b[1]*inner,y),at(a[0]*inner,a[1]*inner,y),c);
   }
  }
- const nx=Math.min(5,Math.max(2,Math.round(w/4))),nz=Math.min(6,Math.max(2,Math.round(d/4)));
- const dx=w*.77/nx,dz=d*.77/nz,x0=-w*.385,z0=-d*.385;
- let panels=0;
- for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
-  const a=x0+i*dx+.15,bx=x0+(i+1)*dx-.15,c=z0+j*dz+.15,e=z0+(j+1)*dz-.15;
-  if(!fits(room,a,bx,c,e))continue;
-  const rim=Math.min(.13,(bx-a)*.10,(e-c)*.10);
+ const panels=ceilingPanels(room,b);
+ for(const {a,bx,c,e,rim,lit,mx,mz} of panels){
   ceilingQuad(m,a,bx,c,e,H-.065,relief);
   ceilingQuad(m,a+rim,bx-rim,c+rim,e-rim,H-.089,inset);
   // Metal reveals border each coffer, with alternating slender downlights.
   ceilingQuad(m,a+rim,bx-rim,c+rim,c+rim+.035,H-.108,trim);
   ceilingQuad(m,a+rim,bx-rim,e-rim-.035,e-rim,H-.108,trim);
-  if((i+j+p.variant)%2===0){
-   const mx=(a+bx)/2,mz=(c+e)/2;
+  if(lit){
    if(p.variant%2)ceilingQuad(m,mx-.045,mx+.045,mz-(e-c)*.28,mz+(e-c)*.28,H-.117,lamp);
    else ceilingQuad(m,mx-(bx-a)*.27,mx+(bx-a)*.27,mz-.045,mz+.045,H-.117,lamp);
   }
-  panels++;
  }
- return panels;
+ return panels.length;
 }

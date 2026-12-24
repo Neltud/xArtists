@@ -144,11 +144,12 @@ vec3 trafficPool(vec3 pos){
 vec3 interiorBounce(vec3 pos,vec3 n,vec3 v,vec3 base,float rough){
  vec3 outLight=vec3(0.);
  for(int i=0;i<4;i++){
-  vec4 source=architecturalLights[i];if(source.w<.01)continue;
+  vec4 source=architecturalLights[i];float power=abs(source.w);if(power<.01)continue;
   vec3 ray=source.xyz-pos;
   float sq=dot(ray,ray),inv=inversesqrt(max(.05,sq));
   vec3 toward=ray*inv;
-  float fade=(1.-smoothstep(19.,69.,sq))/(1.+sq*.32);
+  float range=max(1.,power*.52);
+  float fade=(1.-smoothstep(19.*range,69.*range,sq))/(1.+sq*.32);
   float lambert=max(0.,dot(n,toward));
   // Shielded fittings wash the wall below them and fade before the next bay.
   float downward=.25+.75*smoothstep(-.40,.55,toward.y);
@@ -158,7 +159,8 @@ vec3 interiorBounce(vec3 pos,vec3 n,vec3 v,vec3 base,float rough){
    vec3 hf=normalize(toward+v+vec3(.00001));
    sparkle=pow(max(0.,dot(n,hf)),mix(86.,12.,rough))*(1.-rough)*lambert*.24;
   }
-  outLight+=vec3(1.,.79,.57)*(base*skin+vec3(sparkle))*fade*downward*source.w;
+  vec3 tint=source.w<0.?vec3(.77,.89,1.):vec3(1.,.82,.64);
+  outLight+=tint*(base*skin+vec3(sparkle))*fade*downward*power;
  }
  return outLight;
 }
