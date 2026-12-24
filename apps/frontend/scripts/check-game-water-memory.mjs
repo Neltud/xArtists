@@ -27,3 +27,22 @@ export async function checkWaterMemory(browser,origin,{capture=async()=>{}}={}){
   const page=await fallback.newPage();page.setDefaultTimeout(120000);await page.goto(origin+'/game/?place=water-memory',{waitUntil:'domcontentloaded'});await page.locator('#world[data-water-memory-model="fallback"]').waitFor();await page.locator('#district').filter({hasText:'La mémoire des eaux'}).waitFor();assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()),0);await capture(page,'fallback');console.log('PASS water memory: mobile fallback if the detailed model is unavailable');
  }finally{await fallback.close()}
 }
+
+// Screenshot-reported regression: a real touch player must be able to cross the
+// street north of the stadium, including the old mountain's collision footprint.
+export async function checkWaterMemoryStreet(browser,origin,{capture=async()=>{}}={}){
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}),errors=[],writes=[];
+ try{
+  await context.route('**/*',r=>{if(r.request().method()!=='GET'){writes.push(r.request().url());return r.abort()}return r.request().url().startsWith(origin+'/')?r.continue():r.abort()});
+  const page=await context.newPage();page.setDefaultTimeout(120000);page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-254,z:-50},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:Math.PI/2})));
+  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await page.locator('#world[data-water-memory-model="original"]').waitFor();await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();
+  await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
+  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('culture-city-checkpoint-v1')).player);const start=await read();assert(start.x<-250&&Math.abs(start.z+50)<.1);await capture(page,'street-before-walk');
+  const touch=await context.newCDPSession(page),rect=await page.locator('#moveJoystick').boundingBox();assert(rect);const center={x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[center]});await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:center.x,y:center.y-rect.height*.5}]});
+  let after=start;const deadline=Date.now()+150000;try{while(after.x>-284&&Date.now()<deadline){await page.waitForTimeout(100);after=await read();}}finally{await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+  assert(after.x<=-284&&Math.abs(after.z+50)<.6,'Old mountain street not traversed: '+JSON.stringify(after));assert.equal(await page.locator('#world').getAttribute('data-water-memory-model'),'original');await capture(page,'street-after-walk');
+  assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()),0);assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);console.log('PASS water memory: genuine mobile touch clears former mountain street',start,after);
+ }finally{await context.close()}
+}

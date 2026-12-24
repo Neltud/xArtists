@@ -18,11 +18,12 @@ const bridgeY=9.43,bridgeWidth=1.26;
 const lamps=[-8,1,17.3,24,35],trees=[-10.7,4,14,21.5,32];
 export function waterMemoryArea(p){const q=waterMemoryLocal(p);return inRange(q.y,-30,50)&&Math.abs(q.x)<=12.6;}
 export function waterMemoryNear(p){return waterMemoryArea(p)||Math.hypot(p.x-waterMemorySite.door.x,p.z-waterMemorySite.door.z)<7;}
-export function waterMemoryInView(p){const q=waterMemoryLocal(p);return inRange(q.y,-65,95)&&Math.abs(q.x)<53;}
+// Keep the distant skyline stable all the way to the western city boundary.
+export function waterMemoryInView(p){const q=waterMemoryLocal(p);return inRange(q.y,-65,160)&&Math.abs(q.x)<53;}
 const nearBox=(x,y,cx,cy,hw,hd,r)=>Math.abs(x-cx)<hw+r&&Math.abs(y-cy)<hd+r;
 export function waterMemoryBlocked(x,z,r=.65){
  if(![x,z,r].every(Number.isFinite)||r<0)return true;
- if(x>OX+30+r||x<OX-136-r||Math.abs(z-OZ)>SX*(26+r))return false;
+ if(x>OX+30+r||x<OX-74-r||Math.abs(z-OZ)>SX*(13+r))return false;
  const q=waterMemoryLocal({x,z}),u=q.x,v=q.y;
  // A vehicle can reach the forecourt, but not enter the pedestrian promenade.
  if(r>=2.2&&inRange(v,-24-r,55+r)&&Math.abs(u)<13+r)return true;
@@ -31,9 +32,10 @@ export function waterMemoryBlocked(x,z,r=.65){
  if(inRange(v,-26-r,74+r)&&Math.abs(u)<3.35+r&&!crossing)return true;
  // Houses and the outer retaining boundaries are solid, with no side entry.
  if(inRange(v,-11-r,50+r)&&Math.abs(u)>6.08-r&&Math.abs(u)<12.5+r)return true;
- // Closed rear end is visually marked by the parapet. Decorative mountains beyond
- // are non-navigable and remain clear of the separate stadium footprint.
- if(inRange(v,50-r,136+r)&&Math.abs(u)<(v>60?26:12.5)+r)return true;
+ // The rear architecture ends at 66.5 m and the water at 74 m. The distant
+ // mountain skyline is outside the playable city, never an invisible street obstacle.
+ if(inRange(v,50-r,66.5+r)&&Math.abs(u)<13+r)return true;
+ if(inRange(v,66.5-r,74+r)&&Math.abs(u)<9+r)return true;
  if(inRange(v,-26-r,50+r)){
   for(const s of [-1,1]){
    if(lamps.some(y=>nearBox(u,v,s*4.22,y,.19,.19,r)))return true;
@@ -88,12 +90,12 @@ export function appendWaterMemoryModel(m,groups,M){
   if(P.byteLength!==g.vertices*6||N.byteLength!==g.vertices*3||I.byteLength!==g.triangles*6||g.vertices>=65536)throw Error('Water memory mesh length mismatch');
   const p=new Int16Array(P.buffer),n=new Int8Array(N.buffer),indices=new Uint16Array(I.buffer),start=m.p.length,normals=new Float32Array(indices.length*3);
   const color=M(g.color,g.tag==='water'?'water':g.tag);
-  // Transform direction (-y,z,-x) preserves winding. Mountain lateral width is
-  // clipped to the reserved skyline, never allowed to overlap the stadium.
-  const bg=g.background&&g.name!=='Full moon',sx=bg?SX*.39:SX;
-  const point=index=>{if(index>=g.vertices)throw Error('Water memory mesh index');const k=index*3;return [OX-p[k+1]/200,p[k+2]/200*SY+Y0+(g.tag==='water'?.085:0),OZ-p[k]/200*sx]};
+  // Keep authored background geometry beyond the western city boundary, not
+  // alongside the stadium. Restore the distant mountain silhouette at scale.
+  const background=!!g.background,mountain=background&&g.name!=='Full moon',sx=mountain?SX*.62:SX,sy=mountain?SY*1.35:SY,backdropOffset=background?100:0;
+  const point=index=>{if(index>=g.vertices)throw Error('Water memory mesh index');const k=index*3;return [OX-p[k+1]/200-backdropOffset,p[k+2]/200*sy+Y0+(g.tag==='water'?.085:0),OZ-p[k]/200*sx]};
   for(let i=0;i<indices.length;i+=3){m.tri(point(indices[i]),point(indices[i+1]),point(indices[i+2]),color);
-   for(let j=0;j<3;j++){const k=indices[i+j]*3,x=-n[k+1]/127,y=n[k+2]/127/SY,z=-n[k]/127/sx,d=Math.hypot(x,y,z)||1;normals[(i+j)*3]=x/d;normals[(i+j)*3+1]=y/d;normals[(i+j)*3+2]=z/d;} }
+   for(let j=0;j<3;j++){const k=indices[i+j]*3,x=-n[k+1]/127,y=n[k+2]/127/sy,z=-n[k]/127/sx,d=Math.hypot(x,y,z)||1;normals[(i+j)*3]=x/d;normals[(i+j)*3+1]=y/d;normals[(i+j)*3+2]=z/d;} }
   (m.normalOverrides??=[]).push({start,normals});count+=g.triangles;
  }
  if(count>60000)throw Error('Water memory triangle budget');return count;
