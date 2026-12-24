@@ -1,3 +1,4 @@
+import {gateLocal} from './city-stadium-gates.mjs';
 // Pure physical footprint, shared by collision and render without renderer imports.
 const dimensionsCache=new WeakMap(),obstacleCache=new WeakMap();
 export const entranceSeed=id=>[...id].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,2166136261);
@@ -17,6 +18,7 @@ export function entranceObstacles(b){
  ]).map(Object.freeze));obstacleCache.set(b,obstacles);return obstacles;
 }
 export function entranceObstacle(b,x,z,r=0){
+ if(b?.gate){const p=gateLocal(b,{x,z});return entranceObstacle(b.gate.local,p.x,p.z,r);}
  if(!b||b.id==='market'||Math.abs(x-b.door.x)>3.4+r||Math.abs(z-b.door.z)>2.5+r)return false;
  return entranceObstacles(b).some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r);
 }

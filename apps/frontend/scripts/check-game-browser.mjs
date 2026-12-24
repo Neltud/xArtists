@@ -23,6 +23,7 @@ import {checkGameArena} from './check-game-arena.mjs'
 import {checkGameRace} from './check-game-race.mjs'
 import {checkMaterialGallery} from './check-game-material-gallery.mjs'
 import {checkStadium} from './check-game-stadium.mjs'
+import {checkStadiumGates} from './check-game-stadium-gates.mjs'
 import {checkWaterMemory,checkWaterMemoryStreet} from './check-game-water-memory.mjs'
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
@@ -189,11 +190,13 @@ try{
  await page.addInitScript(({x,z})=>{if(location.protocol==='about:'||window.top!==window||sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:resident.x,z:resident.z})
  await page.goto(skyReturn,{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
- // A real click can spend several seconds waiting for the WebGL event loop on software GPU.
- await page.locator('#talk').click({timeout:12000})
+ // Software WebGL runners can take >12 wall seconds to hit-test this visible,
+ // enabled button after the sky scenes. Preserve the real click and dialog/route
+ // assertions; allow the same bounded 60s used for renderer startup.
+ await page.locator('#talk').click({timeout:60000})
  await wait(page,'#talkMessage',tip.role)
  await page.locator('#talkDialog[open]').waitFor()
- await page.locator('#talkRoute').click({timeout:12000})
+ await page.locator('#talkRoute').click({timeout:60000})
  await page.locator('#talkDialog').waitFor({state:'hidden'})
  await page.locator('#menuToggle').click()
  await wait(page,'#waypoint',buildings.find(b=>b.id===tip.destination).name)
@@ -706,6 +709,7 @@ try{
  assert.deepEqual(mobileErrors,[])
  console.log('PASS touch joystick moves the player, accelerates the car and recenters after release and cancellation')
  await mobile.close()
+ await checkStadiumGates(browser,origin)
  }
  if(['all','core','core-services'].includes(scenario)){
  await checkWaterMemoryStreet(browser,origin)

@@ -1,3 +1,4 @@
+import {allEntrances,stadiumGates} from './city-stadium-gates.mjs';
 import {waterMemoryBlocked} from './city-water-memory.mjs';
 import {streetGatheringBlocked} from './city-street-gatherings.mjs';
 import {shoppingBlocked} from './city-shopping.mjs';
@@ -157,6 +158,7 @@ export const buildings = districts.flatMap(d=>{
    door:{x,z:z+depth/2+2.4}};
  });
 });
+export const cityEntrances=Object.freeze(allEntrances(buildings));
 // Shared arc-length interpolation for road traffic and pedestrian paths.
 export function pointAlongPath(path,distance,closed=false){
  const segments=[];let total=0;
@@ -235,7 +237,7 @@ export function blocked(x, z, r = 0.65) {
  if (exhibitionSites.some(site=>Math.hypot(x-site.x,z-site.z)<1.50+r)) return true;
   for (const b of candidateBuildings(x, z, r)) {
     if (Math.abs(x - b.x) < b.w / 2 + r && Math.abs(z - b.z) < b.depth / 2 + r) return true;
-    if (entranceObstacle(b,x,z,r))return true;
+    if (b.id==='venues'?stadiumGates(b).some(g=>entranceObstacle(g,x,z,r)):entranceObstacle(b,x,z,r))return true;
   }
   return false;
 }
@@ -245,7 +247,7 @@ export const vehicleDoorRadius = r => 3.2 + r * .25;
 export function blockedVehicle(x, z, r = 2.2) {
   if (blocked(x,z,r)) return true;
   const radius = vehicleDoorRadius(r);
-  return buildings.some(b => Math.hypot(x-b.door.x,z-b.door.z) < radius);
+  return cityEntrances.some(b => Math.hypot(x-b.door.x,z-b.door.z) < radius);
 }
 
 export function moveVehicle(p, dx, dz, r = 2.2) {
@@ -257,7 +259,7 @@ export function move(p, dx, dz, r = 0.65) {
 }
 
 export function nearest(p, max = 4) {
-  return buildings.reduce((best, b) => {
+  return cityEntrances.reduce((best, b) => {
     const d = Math.hypot(p.x - b.door.x, p.z - b.door.z);
     return d <= max && (!best || d < best.distance) ? { building: b, distance: d } : best;
   }, null);

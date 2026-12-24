@@ -1,3 +1,4 @@
+import {gateLocal,gateWorld,gateMesh} from './city-stadium-gates.mjs';
 // Canonical building vestibules, all original geometry. The market keeps its
 // established dedicated explicit doorway. Same profiles drive street leaves,
 // hall frames, opening state and the actual playable crossing.
@@ -18,9 +19,11 @@ export function entranceProfile(b){
  return {id:b.id,style,width,height,sign:(seed>>>16)%4,pattern:(seed>>>12)%3,
   timber:f.wood,stone:f.stone,trim:f.trim,glass:f.glass,openingSeconds:.43+(seed%7)*.035};
 }
-export const entranceReturn=b=>({x:b.door.x,z:entrancePlane(b)+.82});
+export const entranceReturn=b=>b.gate?gateWorld(b,entranceReturn(b.gate.local)):({x:b.door.x,z:entrancePlane(b)+.82});
+export const entranceAssistPoint=b=>b.gate?gateWorld(b,entranceAssistPoint(b.gate.local)):({x:b.door.x,z:entrancePlane(b)-.28});
 export function entranceAligned(b,p){
  if(!b||!p||![p.x,p.z].every(Number.isFinite))return false;
+ if(b.gate)return entranceAligned(b.gate.local,gateLocal(b,p));
  const a=entranceDimensions(b);
  return Math.abs(p.x-b.door.x)<=a.width/2-.68&&p.z>=entrancePlane(b)-.13&&p.z<=b.door.z+2.55;
 }
@@ -32,7 +35,7 @@ export function approachEntrance(buildings,p){
 }
 export function nearEntrance(buildings,p){
  let best=null,dist=Infinity;
- for(const b of buildings){if(b.id==='market'||Math.abs(p.x-b.door.x)>entranceDimensions(b).width/2+.1||p.z<entrancePlane(b)-.13||p.z>b.door.z+2.55)continue;
+ for(const b of buildings){const q=gateLocal(b,p),a=b.gate?.local||b;if(b.id==='market'||Math.abs(q.x-a.door.x)>entranceDimensions(a).width/2+.1||q.z<entrancePlane(a)-.13||q.z>a.door.z+2.55)continue;
   const d=Math.hypot(p.x-b.door.x,p.z-b.door.z);if(d<dist){best=b;dist=d}}
  return best;
 }
@@ -45,6 +48,7 @@ export function entranceOpening(b,value,dt,requested,reduced=false){
 // A side approach cannot trigger a scene change; a closed leaf stops forward
 // travel but lateral retreat is still possible.
 export function entranceStep(b,from,to,opening){
+ if(b.gate){const r=entranceStep(b.gate.local,gateLocal(b,from),gateLocal(b,to),opening);return {...r,point:gateWorld(b,r.point)};}
  const plane=entrancePlane(b),a=entranceDimensions(b),across=a.width/2-.68;
  if(to.z>=from.z||from.z<plane-.01)return {point:to,enters:false};
  if(opening<1&&to.z<plane+.61&&Math.abs(to.x-b.door.x)<=a.width/2+.1){
@@ -68,6 +72,7 @@ function surfaces(a){
 // Vestibule: side plinths, shallow canopy connected to facade, inlaid threshold.
 // The shared pure footprint supplies matching collision at the sides.
 export function addEntranceFrame(m,b,{interior=false,room=null}={}){
+ if(b.gate&&!interior)return addEntranceFrame(gateMesh(m,b),b.gate.local,{interior,room});
  const a=entranceProfile(b),c=surfaces(a),x=interior?0:b.door.x,z=interior?room.depth/2-.08:entrancePlane(b),w=a.width,h=a.height;
  const jamb=a.style==='civic'||a.style==='gallery'?.24:.16;
  for(const s of [-1,1]){
@@ -104,6 +109,7 @@ export function addEntranceFrame(m,b,{interior=false,room=null}={}){
  m.box(x,.115,z,w-.1,.027,.24,c.trim);
 }
 export function addEntranceLeaves(m,b,opening,{interior=false,room=null,detail=true}={}){
+ if(b.gate&&!interior)return addEntranceLeaves(gateMesh(m,b),b.gate.local,opening,{interior,room,detail});
  const a=entranceProfile(b),c=surfaces(a),w=a.width,h=a.height,x=interior?0:b.door.x,z=interior?room.depth/2-.075:entrancePlane(b);
  const f=opening*opening*(3-2*opening),half=w/2-.035;
  const front=z+(interior?-.045:.045),sign=interior?-1:1;
