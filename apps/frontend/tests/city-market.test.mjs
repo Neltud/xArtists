@@ -56,3 +56,9 @@ test('unavailable chart draws a label, not fake price or line',()=>{
  assert(text.includes('Données indisponibles'))
  assert(!text.some(s=>s.includes('$')))
 })
+
+test('Hatom indicative screen occupies only the central blind bay, not the door or upper windows',()=>{
+ const b=buildings.find(b=>b.id==='hatom'),r=facadeScreen(b);
+ assert.equal(marketSymbol(b),'HTM');assert.equal(r.x,b.x);assert.equal(r.z,b.z+b.depth/2+.035);
+ assert(r.y>4.04&&r.y+r.h<6.12&&r.w/2<1.50);assert.equal(r.w/r.h,2);
+});

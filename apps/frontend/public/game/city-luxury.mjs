@@ -1,7 +1,8 @@
 // Original procedural luxury design. Material descriptors are render-only.
 import {addRetailShop} from './city-retail.mjs';
 import {gardenSites,gardenShops} from './city-map.mjs';
-export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8,sky:9,asphalt:14,paving:15,limestone:16,carPaint:17,plaster:18,skin:19,worsted:20});
+import {foliageOffset} from './city-street-polish.mjs';
+export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8,sky:9,asphalt:14,paving:15,limestone:16,carPaint:17,plaster:18,skin:19,worsted:20,foliage:21});
 const profiles={
  explore:{stone:[.78,.65,.53],trim:[.70,.57,.36],glass:[.19,.28,.37],floor:[.71,.69,.65],wall:[.43,.40,.36],style:'palazzo'},
  create:{stone:[.49,.38,.34],trim:[.62,.65,.68],glass:[.17,.29,.34],floor:[.47,.45,.42],wall:[.29,.31,.34],style:'atelier'},
@@ -11,11 +12,15 @@ const profiles={
  community:{stone:[.66,.61,.52],trim:[.55,.47,.29],glass:[.22,.34,.29],floor:[.59,.47,.34],wall:[.43,.39,.33],style:'garden'}
 };
 export function luxuryProfile(group){return profiles[group]||profiles.workspace}
-export function materialColor(rgb,kind='stone'){
+export function materialColor(rgb,kind='stone',{anchor=1.8,weight=1}={}){
  const c=rgb.slice(0,3).map(v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:0)));
  const id=MATERIAL[kind]||0;
- const props={1:[.77,0],2:[.27,.05],3:[.30,.82],4:[.12,.12],5:[.62,0],6:[.55,0],7:[.89,0],8:[.19,.08],9:[1,0],14:[.53,0],15:[.72,0],16:[.76,0],17:[.38,.11],18:[.88,0],19:[.66,0],20:[.92,0]}[id]||[.78,0];
- return Object.assign(c,{material:[id,...props]});
+ const props={1:[.77,0],2:[.27,.05],3:[.30,.82],4:[.12,.12],5:[.62,0],6:[.55,0],7:[.89,0],8:[.19,.08],9:[1,0],14:[.53,0],15:[.72,0],16:[.76,0],17:[.38,.11],18:[.88,0],19:[.66,0],20:[.92,0],21:[1.8,1]}[id]||[.78,0];
+ return Object.assign(c,{material:id===MATERIAL.foliage?[id,anchor,weight]:[id,...props]});
+}
+// Foliage material stores root height and bend weight instead of PBR y/z; the shader restores roughness and metalness.
+export function foliageColor(rgb,anchor=1.8,weight=1){
+ return materialColor(rgb,'foliage',{anchor,weight});
 }
 export function scaleMaterial(rgb,k){const c=rgb.map(v=>Math.max(0,Math.min(1,v*k)));return rgb.material?Object.assign(c,{material:rgb.material}):c}
 const tint=(c,k)=>c.map(v=>Math.max(0,Math.min(1,v*k)));
@@ -75,11 +80,15 @@ export function addLuxuryInterior(m,room,b){
 }
 // Eight bounded analytic shadow casters, used only near the ground in high/auto
 // detail. This is a soft projected capsule approximation, not a shadow map.
-export function shadowCasters(buildings,room,player){
+const gardenShadowTrees=gardenSites.flatMap(g=>[-1,1].flatMap(s=>[-3.6,3.6].map(dz=>({x:g.x+s*5.8,z:g.z+dz,r:.94,h:3.75}))));
+export function shadowCasters(buildings,room,player,wind){
  const valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
  const values=new Float32Array(32);
  if(!valid(player))return values;
  const list=room?room.objects.map(o=>({x:o.x,z:o.z,r:Math.max(o.w,o.d)*.46,h:o.h})):buildings.map(b=>({x:b.x,z:b.z,r:Math.min(b.w,b.depth)*.48,h:b.height}));
+ if(!room)for(const tree of gardenShadowTrees)if(Math.hypot(tree.x-player.x,tree.z-player.z)<38){
+  const [dx,dz]=foliageOffset(tree.x,3.1,tree.z,1.8,.85,wind);list.push({...tree,x:tree.x+dx,z:tree.z+dz});
+ }
  list.push({x:player.x,z:player.z,r:.29,h:1.72});
  const candidates=list.filter(p=>valid(p)&&Number.isFinite(p.r)&&p.r>0&&Number.isFinite(p.h)&&p.h>0&&Math.hypot(p.x-player.x,p.z-player.z)<(room?30:70)).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z)).slice(0,8);
  candidates.forEach((p,i)=>values.set([p.x,p.z,p.r,Math.min(35,p.h)],i*4));return values
@@ -103,7 +112,20 @@ export function addLuxuryLandscape(m,districts,bounds){
    for(const dz of [-3.6,3.6]){
     m.prism(x+s*5.8,.03,z+dz,.66,.39,stone,10);
     m.prism(x+s*5.8,.42,z+dz,.15,2.1,[.27,.20,.14],8);
-    m.prism(x+s*5.8,1.8,z+dz,1.25,2.25,[.19,.34,.23],12,.22);
+    // Irregular, overlapping rounded crowns instead of a single cone. Lower
+    // boughs and three sculpted leaf masses share the same anchored wind field.
+    const tx=x+s*5.8,tz=z+dz,base=1.8,R=1.25,H=2.25,phase=tx*.19+tz*.17;
+    const bark=M([.31,.236,.153],'wood');
+    m.box(tx-.055,.56,tz+.12,.028,1.82,.028,bark);
+    const crown=(px,py,pz,r,h,col,top)=>m.prism(px,py,pz,r,h,foliageColor(col,base,.85),9,top);
+    crown(tx,base,tz,R*.53,H*.25,[.15,.28,.18],R*.85);
+    crown(tx,base+H*.25,tz,R*.85,H*.38,[.20,.38,.24],R*.92);
+    crown(tx,base+H*.63,tz,R*.92,H*.37,[.27,.46,.28],R*.19);
+    for(let i=0;i<2;i++){
+     const a=phase+i*Math.PI*.86,px=tx+Math.cos(a)*R*.43,pz=tz+Math.sin(a)*R*.43,y=base+H*(.24+i*.12),r=R*(.51-i*.055);
+     crown(px,y,pz,r*.6,H*.20,[.18+i*.035,.35+i*.035,.211],r);
+     crown(px,y+H*.20,pz,r,H*.29,[.29+i*.018,.47+i*.015,.27],r*.14);
+    }
     m.box(x+s*7.2,-.03,z+dz,.11,2.6,.11,bronze);
     m.box(x+s*7.2,2.57,z+dz,.31,.16,.31,light);
    }

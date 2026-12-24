@@ -21,7 +21,13 @@ function copyGame(f){
   for(const name of ['xartists-fonts.css','manrope-regular.ttf','manrope-bold.ttf','space-grotesk-bold.ttf','manrope-OFL.txt','space-grotesk-OFL.txt']){
     f.write('fonts/'+name,readFileSync(new URL('../public/fonts/'+name,import.meta.url)))
   }
+  // Dependency-free artifact fixture: the separate Pages build job validates the real Vite emitter.
   f.write('game/verified-marketplace.mjs',readFileSync(new URL('../src/lib/verifiedMarketplaceBuy.mjs',import.meta.url),'utf8'))
+  f.write('game/verified-daily-archive.mjs',readFileSync(new URL('../src/lib/dailyArchive.mjs',import.meta.url),'utf8'))
+  const purpose=readFileSync(new URL('../src/experience/modulePurpose.ts',import.meta.url),'utf8')
+  const declaration='export const MODULE_PURPOSE: Record<string,readonly [string,string,string,string]> ='
+  assert(purpose.includes(declaration),'Editorial source declaration changed; update the dependency-free fixture')
+  f.write('game/verified-module-purpose.mjs',purpose.replace(declaration,'export const MODULE_PURPOSE ='))
   f.write('data/art_tour_locations.json',[])
 }
 
@@ -156,6 +162,9 @@ test('standalone game is required by the production artifact gate',t=>{
  const count=f.verify({requireGame:true}).game_assets_checked;
  rmSync(join(f.root,'game/place-information.json'));
  assert.throws(()=>f.verify({requireGame:true}),/place-information\.json/);
+ copyGame(f)
+ rmSync(join(f.root,'game/verified-module-purpose.mjs'));
+ assert.throws(()=>f.verify({requireGame:true}),/verified-module-purpose/);
  copyGame(f)
  assert(count>0);
  f.write('game/city-relics.mjs',"import './second.mjs'")

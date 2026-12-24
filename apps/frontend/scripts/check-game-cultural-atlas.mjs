@@ -49,7 +49,12 @@ export async function checkDailyArtLab(browser,origin){
   await context.addInitScript(()=>{try{localStorage.setItem('xartists_lang','fr')}catch{}})
   const page=await context.newPage()
   let failed=0
-  await page.route('**/data/daily/editions.json',route=>{if(failed++===0)return route.abort();return route.continue()})
+  // The city now reads the same public archive for its own panels. Fail only
+  // the embedded DAILY service's first request so its error/retry is exercised.
+  await page.route('**/data/daily/editions.json',route=>{
+   if(route.request().frame().parentFrame()&&failed++===0)return route.abort();
+   return route.continue();
+  })
   await page.goto(origin+'/game/?place=daily',{waitUntil:'domcontentloaded'})
   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000})
   await page.locator('#menuToggle').tap()

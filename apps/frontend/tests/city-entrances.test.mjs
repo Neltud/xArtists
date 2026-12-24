@@ -46,3 +46,24 @@ test('walking forward opens and crosses a threshold; partially open and sideways
 test('distant door LOD preserves the sliding silhouette with a bounded geometry budget',()=>{
  let detail=0,far=0;for(const b of canonical){addEntranceLeaves({box(){detail++}},b,.5);addEntranceLeaves({box(){far++}},b,.5,{detail:false})}assert(far<=47*4);assert(detail>=far*4)
 });
+
+test('refined architectural relief stays bounded and four civic bosses ride each moving leaf',()=>{
+ const budgets=[];
+ for(const b of canonical){
+  for(const interior of [false,true]){
+   const room=roomFor(b,'hall'),x=interior?0:b.door.x,boxes=[],quads=[];
+   const mesh={box(...a){boxes.push(a)},quad(...a){quads.push(a)}};
+   addEntranceFrame(mesh,b,{interior,room});
+   assert(boxes.length<=60&&quads.length<=56,b.id+' static ornament budget');
+   const staticTriangles=boxes.length*10+quads.length*2;
+   boxes.length=0;quads.length=0;
+   addEntranceLeaves(mesh,b,1,{interior,room});
+   const profile=entranceProfile(b);
+   assert(boxes.every(([cx,y,z,w])=>Math.abs(cx-x)-w/2>=profile.width/2-.035),b.id+' open clear width');
+   assert(boxes.length<=54,b.id+' dynamic ornament budget');
+   if(profile.style==='civic')assert.equal(boxes.filter(a=>a[3]===.13&&a[4]===.115).length,8);
+   budgets.push(staticTriangles+boxes.length*10);
+  }
+ }
+ assert(Math.max(...budgets)<=1250);
+});

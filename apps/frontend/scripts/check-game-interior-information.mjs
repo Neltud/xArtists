@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict'
+// Browser fixtures only: no external request or transaction is permitted.
+export async function checkInteriorInformation(browser,origin,{capture=async()=>{}}={}){
+ for(const [id,mobile,expected] of [['trading',false,'EGLD · 12,34 USD'],['daily',true,'Aucune édition vérifiée publiée']]){
+  const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:960,height:750},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+  try{
+   const external=[],errors=[],at=Date.now()-60000,iso=new Date(at).toISOString();
+   await context.route('**/*',route=>{
+    const url=route.request().url();
+    if(route.request().method()!=='GET'){external.push('write '+url);return route.abort()}
+    if(url===origin+'/data/live_news.json')return route.fulfill({json:{version:2,updatedAt:new Date(at+100).toISOString(),items:[{id:'egld-'+at,timestamp:iso.slice(11,16),source:'EGLD',title:'Cotation publique · $12.34 (API MultiversX economics)',link:'https://explorer.multiversx.com/'}]}});
+    if(url===origin+'/data/daily/editions.json')return route.fulfill({json:[]});
+    if(url===origin+'/game/journal/index.html')return route.fulfill({contentType:'text/html',body:'<span>xORUS DAILY / xARTISTS PRESS</span><time datetime="'+iso+'">Édition</time><h1>Édition témoin</h1>'});
+    if(url.startsWith(origin+'/'))return route.continue();
+    if(!url.includes('/v1/public/world-coverage'))external.push(url);
+    return route.abort();
+   });
+   const page=await context.newPage();page.setDefaultTimeout(120000);page.on('pageerror',e=>errors.push(e.message));
+   await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'});
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();
+   await page.locator('#world[data-interior-panel-count="1"]').waitFor();
+   await page.locator('#street-info summary').filter({hasText:'Données du lieu'}).click();
+   await page.locator('#street-readout').filter({hasText:expected}).waitFor();
+   const action=page.locator('#street-action');
+   await action.filter({hasText:'Terminal vert (E)'}).waitFor();
+   assert.match(await action.textContent(),/À faire ici/);
+   assert.doesNotMatch(await action.textContent(),/Consulter les informations du module/);
+   await capture(page,id);
+   await page.locator('#street-info summary').click();
+   assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()),0);
+   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+   console.log('PASS contextual interior information',id,await page.locator('#world').getAttribute('data-interior-panel-count'));
+  }finally{await context.close()}
+ }
+}

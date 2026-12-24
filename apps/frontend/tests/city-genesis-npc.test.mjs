@@ -35,3 +35,20 @@ test('all 291 source portraits participate without duplicate daily assigned iden
 test('fourteen appearance slots keep the nearest detail and cache budget bounded',()=>{
  const people=genesisIds.map((id,i)=>({id,x:i,z:0}));const high=genesisNearSet(people,{x:0,z:0},true);assert.equal(high.size,GENESIS_NEAR_MAX);assert(people.slice(0,3).every(p=>high.has(p.id)));assert.equal(genesisNearSet(people,{x:0,z:0},false).size,0);assert.equal(GENESIS_CACHE_MAX,12);assert.equal(genesisActiveSet(people,{x:0,z:0}).size,12);
 });
+
+test('XA-0095 front-face sculpture is actual bound 3D geometry with no projected portrait triangles',async()=>{
+ const raw=gunzipSync(Buffer.from((await import('../public/game/art/genesis-npc/xa-0095.mjs')).default,'base64'));
+ const source=raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),meta=JSON.parse(new TextDecoder().decode(raw.slice(8,8+raw.readUInt32LE(4))));
+ const pack=decodeGenesisPack(source,95);assert.equal(pack.sourceHash,meta.original_sha256);
+ assert.deepEqual(pack.original,Uint8Array.from(raw.slice(8+raw.readUInt32LE(4)+meta.original.offset,8+raw.readUInt32LE(4)+meta.original.offset+meta.original.bytes)));
+ for(const [key,lod] of Object.entries(pack.lods)){
+  const old=meta.lods[key],count=lod.vertex.byteLength/28;assert(count>old.vertices);assert(count<65536);
+  assert(lod.index.every(i=>i<count));assert.equal(lod.index.length,lod.count);assert(lod.index.every(i=>lod.vertex[i*28+17]===0),'new 3D face should not use photo projection');
+  const view=new DataView(lod.vertex.buffer,lod.vertex.byteOffset,lod.vertex.byteLength),unique=new Set();let zmin=Infinity,zmax=-Infinity,accessories=0;
+  for(let i=old.vertices;i<count;i++){const o=i*28,x=view.getInt16(o,true)/8192,y=view.getInt16(o+2,true)/8192,z=view.getInt16(o+4,true)/8192;if(z>.05){assert(Math.abs(x)<.108&&y>1.50&&y<1.82&&z<.225);zmin=Math.min(zmin,z);zmax=Math.max(zmax,z);}else{assert(Math.abs(x)<.28&&y>1.70&&y<1.97&&z>-.035&&z<.05);accessories++;}const n=Math.hypot(view.getInt8(o+6),view.getInt8(o+7),view.getInt8(o+8))/127;assert(n>.97&&n<1.03);assert.equal(lod.vertex[o+18],5);assert.equal(lod.vertex[o+22],255);assert.equal(lod.vertex[o+23]+lod.vertex[o+24]+lod.vertex[o+25],0);unique.add([...lod.vertex.slice(o+14,o+17)].join(','));}
+  assert(zmax-zmin>.115,'face contains full cheek/nose depth rather than flat card');assert(accessories>60,'the asymmetrical headpiece has actual rounded 3D relief');assert(unique.has('156,36,99')&&unique.has('30,25,30')&&unique.has('181,131,42')&&unique.has('33,136,157'),'source-inspired magenta, ink, gold and cyan materials');
+ }
+ assert.equal(genesisCharacter('museum-guest-f').name,'Sillage');assert.equal(genesisRoster('museum-guest-f').index,95);
+});
+
+test('Sillage sculpt is bound to the exact approved art and mesh fingerprints',async()=>{const {isSillageSculptSource}=await import('../public/game/city-genesis-sillage.mjs');const raw=gunzipSync(Buffer.from((await import('../public/game/art/genesis-npc/xa-0095.mjs')).default,'base64')); const h=raw.readUInt32LE(4),meta=JSON.parse(new TextDecoder().decode(raw.slice(8,8+h)));assert(isSillageSculptSource(meta));assert(!isSillageSculptSource({...meta,original_sha256:'0'.repeat(64)}));assert(!isSillageSculptSource({...meta,lods:{...meta.lods,near:{...meta.lods.near,source_sha256:'0'.repeat(64)}}}));});
