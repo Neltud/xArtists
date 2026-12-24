@@ -16,6 +16,11 @@
 * **game:** metropolitan stadium, differentiated interior doors and compact markers ([#814](https://github.com/Neltud/xArtists/issues/814)) ([3233aef](https://github.com/Neltud/xArtists/commit/3233aefc6e51d567c971c7612839f6a0d33c248a))
 * **studio:** sauvegarder et restaurer ses créations localement ([671b67b](https://github.com/Neltud/xArtists/commit/671b67b80b61b9facb61fa93213b3b67eee7e5a1))
 
+* **game:** quatre accès cardinaux indépendants au stade, GPS et retour au parvis d’arrivée ([#824](https://github.com/Neltud/xArtists/pull/824)) ([12ef1c6](https://github.com/Neltud/xArtists/commit/12ef1c65bea89c4c175969dbbc32963850a72e49))
+* **game:** population de 288 résidents permanents ([#818](https://github.com/Neltud/xArtists/pull/818)) ([9ae13bb](https://github.com/Neltud/xArtists/commit/9ae13bb2b3b469968880fb28095e98a0396bc5f8))
+* **game:** passage continu vers la salle des Archives des civilisations ([c9ef372](https://github.com/Neltud/xArtists/commit/c9ef37226bb03dd3ab60f70a3707bcf98c812239))
+* **game:** dégagement de la route au nord du stade, relief repoussé hors circulation ([#823](https://github.com/Neltud/xArtists/pull/823)) ([da00be0d](https://github.com/Neltud/xArtists/commit/da00be0d3b6567a3a0473ad2ad3d45940d394236))
+
 
 ### Documentation
 

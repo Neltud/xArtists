@@ -1,10 +1,13 @@
 // Small, local light rig. Coordinates match the geometry, in metres.
 // The four brightest nearby sources fit both desktop and mobile WebGL budgets.
 import {archiveLightRows} from './city-archives-plan.mjs';
+import {buildings} from './city-map.mjs';
+import {ceilingLightFixtures} from './city-interior-finishes.mjs';
 export const corridorSconceRows=Object.freeze([-8.35,.35,9.1]);
 export const emptyArchitecturalLights=new Float32Array(16);
 const sideList=[-1,1];
-export function galleryFixtures(room){
+const buildingById=new Map(buildings.map(b=>[b.id,b])),cache=new WeakMap();
+export function galleryFixtures(room,{ceiling=true}={}){
  if(!room||![room.width,room.height,room.depth].every(n=>Number.isFinite(n)&&n>=4))return [];
  if(room.materialScene)return [-3.8,3.8].flatMap(x=>[-3.4,2.4].map(z=>({x,y:room.height-.56,z,power:1.30})));
  if(room.archiveScene)return archiveLightRows.map(z=>({x:0,y:5.60,z,power:1.35}));
@@ -14,12 +17,20 @@ export function galleryFixtures(room){
  if(room.architecture==='museum-gallery'){
   return [-room.depth/2+3,0,room.depth/2-3].flatMap(z=>sideList.map(side=>({x:side*(room.width/2-.67),y:room.height-.75,z,power:.96})));
  }
- return sideList.map(side=>({x:side*room.width*.30,y:room.height-.54,z:-room.depth/2+.63,power:.80}));
+ const legacy=sideList.map(side=>({x:side*room.width*.30,y:room.height-.54,z:-room.depth/2+.63,power:.80}));
+ const building=buildingById.get(room.id);if(!building)return legacy;
+ // Chandelier geometry is permanent; coffer strips only exist in the indoor
+ // ceiling buffer (cutaway, inspection and overview do not gain ghost lights).
+ const chandeliers=room.id==='dao'?[-room.depth*.30,0,room.depth*.28].map(z=>({x:0,y:room.height-1.10,z,power:2.55,kind:'chandelier'})):[];
+ let stored=cache.get(room);if(!stored){stored={};cache.set(room,stored)}
+ const key=ceiling?'indoor':'wide';
+ if(!stored[key])stored[key]=Object.freeze([...legacy,...chandeliers,...(ceiling?ceilingLightFixtures(room,building):[])]);
+ return stored[key];
 }
-export function packArchitecturalLights(room,observer,transform=p=>p,out=new Float32Array(16)){
+export function packArchitecturalLights(room,observer,transform=p=>p,out=new Float32Array(16),options={}){
  out.fill(0);
  if(!observer||![observer.x,observer.z].every(Number.isFinite))return out;
- galleryFixtures(room).map(p=>({...p,score:(p.x-observer.x)**2+(p.z-observer.z)**2}))
+ galleryFixtures(room,options).map(p=>({...p,score:((p.x-observer.x)**2+(p.z-observer.z)**2)/Math.sqrt(Math.abs(p.power)||1)}))
   .sort((a,b)=>a.score-b.score).slice(0,4).forEach((p,i)=>{
    const q=transform(p);out.set([q.x,q.y,q.z,p.power],i*4);
   });

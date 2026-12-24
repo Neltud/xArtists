@@ -26,7 +26,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform float waterMemoryNight;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 // Continuous, world-aligned material patterns, with low-order noise only.
 // No new textures, downloads, derivatives, time-dependent flicker or geometry.
@@ -144,11 +144,12 @@ vec3 trafficPool(vec3 pos){
 vec3 interiorBounce(vec3 pos,vec3 n,vec3 v,vec3 base,float rough){
  vec3 outLight=vec3(0.);
  for(int i=0;i<4;i++){
-  vec4 source=architecturalLights[i];if(source.w<.01)continue;
+  vec4 source=architecturalLights[i];float power=abs(source.w);if(power<.01)continue;
   vec3 ray=source.xyz-pos;
   float sq=dot(ray,ray),inv=inversesqrt(max(.05,sq));
   vec3 toward=ray*inv;
-  float fade=(1.-smoothstep(19.,69.,sq))/(1.+sq*.32);
+  float range=max(1.,power*.52);
+  float fade=(1.-smoothstep(19.*range,69.*range,sq))/(1.+sq*.32);
   float lambert=max(0.,dot(n,toward));
   // Shielded fittings wash the wall below them and fade before the next bay.
   float downward=.25+.75*smoothstep(-.40,.55,toward.y);
@@ -158,7 +159,8 @@ vec3 interiorBounce(vec3 pos,vec3 n,vec3 v,vec3 base,float rough){
    vec3 hf=normalize(toward+v+vec3(.00001));
    sparkle=pow(max(0.,dot(n,hf)),mix(86.,12.,rough))*(1.-rough)*lambert*.24;
   }
-  outLight+=vec3(1.,.79,.57)*(base*skin+vec3(sparkle))*fade*downward*source.w;
+  vec3 tint=source.w<0.?vec3(.77,.89,1.):vec3(1.,.82,.64);
+  outLight+=tint*(base*skin+vec3(sparkle))*fade*downward*power;
  }
  return outLight;
 }
@@ -286,6 +288,14 @@ void main(){
  if(carPaint>.5&&interior<.5&&detailLevel>.5)buildingOcclusion=urbanSun(worldPos,key);
  vec3 lit=(ambient*mix(1.,buildingOcclusion,.29)+direct*groundShadow(worldPos)*buildingOcclusion)*mood*contact*vehicleGround(worldPos);
  lit+=trafficPool(worldPos);
+ if(waterMemoryNight>.001&&interior<.5){
+  vec2 canal=vec2((-76.-worldPos.z)/1.15,-200.-worldPos.x);
+  float dy=min(min(abs(canal.y+8.),abs(canal.y-1.)),min(abs(canal.y-17.3),min(abs(canal.y-24.),abs(canal.y-35.))));
+  float bank=abs(abs(canal.x)-4.22)*1.15,pool=exp(-.095*(dy*dy+bank*bank+(worldPos.y-2.7)*(worldPos.y-2.7)))*waterMemoryNight;
+  lit+=base*vec3(.62,.31,.095)*pool;
+  if(kind>7.5&&kind<8.5){float shimmer=.62+.38*sin(worldPos.z*17.+worldPos.x*6.7);lit+=vec3(.54,.27,.078)*pool*shimmer*pow(1.-ndv,2.);}
+ }
+
  if(interior>.5){
   lit+=base*vec3(.10,.105,.115)*(.69+.31*horizontal);
   lit+=interiorBounce(worldPos,n,viewDir,base,roughness)*contact;

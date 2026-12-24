@@ -1,3 +1,4 @@
+import {stadiumGates,gateMesh,gateLabel} from './city-stadium-gates.mjs';
 // Metropolitan stadium forecourt. Flat decorative geometry aligned with the
 // existing powered entrance; no new solid obstacles in the navigation mesh.
 import {materialColor} from './city-luxury.mjs';
@@ -86,4 +87,39 @@ export function stadiumFans(b,time,blocked=()=>false){
   result.push({id:'stadium-fan-'+i,stadiumFan:true,name:'Supporter '+(i+1),x,z,color:fanColors[i%4],skin:[[.73,.51,.36],[.48,.29,.21],[.88,.69,.56]][i%3],style:'visitor',phase,moving:true,speed:Math.hypot(vx,vz),facing:Math.atan2(vx,vz),gesture:'none',activity:'Arrive au stade'});
  }return result;
 }
-export function stadiumFanDialogue(p){return p?.stadiumFan?{role:'Supporter · Arène des Trois Lunes',text:'Viens assister à un match ou rejoindre une équipe. L’accès se fait par le grand foyer, au centre du stade.',destination:'venues'}:null}
+export function stadiumFanDialogue(p){return p?.stadiumFan?{role:'Supporter · Arène des Trois Lunes',text:'Viens assister à un match ou rejoindre une équipe. Quatre portes, nord, sud, est et ouest, mènent au grand foyer.',destination:'venues'}:null}
+
+// Four readable gates, attached stone awnings and walkable perimeter apron.
+// Use a transformed local frame for every cardinal entry. No extra solid
+// elements on the footpath outside the standard entrance pockets.
+export function addStadiumGatePlaces(m,b){
+ if(b?.id!=='venues')return;
+ const stone=M([.80,.76,.66],'limestone'),bronze=M([.59,.43,.25],'metal'),lamp=M([.94,.83,.57],'light'),ink=M([.12,.15,.23],'metal');
+ for(const g of stadiumGates(b)){
+  const a=gateMesh(m,g),x=g.gate?0:b.x,z=g.gate?0:b.z+b.depth/2;
+  if(g.gate){
+   a.box(x,.042,z+4.4,11.8,.042,8.8,stone);
+   a.box(x,3.8,z+.87,8.6,.24,1.8,stone);
+   a.box(x,4.04,z+.87,8.8,.095,1.83,bronze);
+   a.box(x,3.76,z+1.65,7.4,.045,.12,lamp);
+  }
+  // Wayfinding panel is mounted to the existing lintel, never floating.
+  const y=g.gate?3.18:3.20;
+  a.box(x,y,z+1.82,3.15,.42,.12,ink);
+  const glyph=monumentSignPixels('PORTE '+gateLabel(g).toUpperCase()),u=Math.min(.050,2.88/glyph.width);
+  for(let row=0;row<7;row++){
+   const cols=glyph.pixels.filter(p=>p[1]===row).map(p=>p[0]).sort((a,b)=>a-b);
+   for(let i=0;i<cols.length;){const start=cols[i];let end=start;while(i+1<cols.length&&cols[i+1]===end+1)end=cols[++i];i++;
+    const x0=x+(start-(glyph.width-1)/2)*u-u*.48,x1=x+(end-(glyph.width-1)/2)*u+u*.48,Y=y+.21+(3-row)*u,Z=z+1.885;
+    a.quad([x0,Y-u*.48,Z],[x1,Y-u*.48,Z],[x1,Y+u*.48,Z],[x0,Y+u*.48,Z],lamp);
+   }
+  }
+  for(const s of [-1,1])a.box(x+s*1.1,.10,z+4.15,.055,.014,4.1,lamp);
+ }
+ // Flush walkable apron around the full perimeter; connect to southern plaza.
+ const W=b.w/2,D=b.depth/2;
+ for(const s of [-1,1]){
+  m.box(b.x+s*(W+4.25),.012,b.z,8.5,.027,b.depth+17,stone);
+  if(s<0)m.box(b.x,.012,b.z-D-4.25,b.w,.027,8.5,stone);
+ }
+}

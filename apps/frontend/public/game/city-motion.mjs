@@ -1,7 +1,7 @@
 // Deterministic gameplay helpers. No network, wallet, payments or authoritative state.
 // P0: improved vehicle physics (arcade-realistic) + existing pathfinding.
 
-import { bounds, buildings, blocked, blockedVehicle, moveVehicle, vehicleDoorRadius } from './city-map.mjs';
+import { bounds, cityEntrances, blocked, blockedVehicle, moveVehicle, vehicleDoorRadius } from './city-map.mjs';
 
 export const CAR_RADIUS = 2.2;
 
@@ -144,7 +144,7 @@ export function findRoute(start, goal, vehicle = false) {
   const r = vehicle ? CAR_RADIUS : 0.75;
   const solid = vehicle ? blockedVehicle : blocked;
   if (![start.x, start.z, goal.x, goal.z].every(Number.isFinite) || solid(start.x, start.z, r)) return [];
-  if (vehicle && buildings.some(b=>b.door.x===goal.x&&b.door.z===goal.z)) goal = vehicleApproach(goal,r);
+  if (vehicle && cityEntrances.some(b=>b.door.x===goal.x&&b.door.z===goal.z)) goal = vehicleApproach(goal,r);
   if (!goal || solid(goal.x, goal.z, r)) return [];
   if (segmentClear(start, goal, r, vehicle)) return [{ ...start }, { ...goal }];
   const g = grid(r, vehicle), s = snap(start, g, r, vehicle), t = snap(goal, g, r, vehicle);
