@@ -57,6 +57,14 @@
     "duration": 213.524898
   },
   {
+    "source": "murderinstru.wav",
+    "source_sha256": "69d914a7cd7ea46760a1b110a8242b0923a1b81e7c3e827f71c62aeab92a215a",
+    "file": "n05-murderinstru.mp3",
+    "sha256": "28fa9a91840384aa9254635fa8f6e1573b0d0e930061ef942180f3dfef78163b",
+    "bytes": 5806345,
+    "duration": 362.840816
+  },
+  {
     "source": "G Shit Up.wav",
     "source_sha256": "6452d5cbdc0a9d87ce2ab6eb1c77fed3014b99b203389464f626931f15d5d5ed",
     "file": "n06-g-shit-up.mp3",
@@ -79,5 +87,277 @@
     "sha256": "e7eeae42d66853a0aa89a6ebddbb3a26dac41a40980dc2c8252fffb6c9382846",
     "bytes": 2628960,
     "duration": 164.257959
+  },
+  {
+    "source": "Mixdown(5).wav",
+    "source_sha256": "b9925e4bf31b975e7556371fe4e54cc4be0b3ee3c12118bcbac36274daef5e16",
+    "file": "n10-mixdown-5.mp3",
+    "sha256": "225dfefb5cc17623dc52d0a150b2dd72513c82208e6d384c9dbdff3a0c8b069d",
+    "bytes": 2653712,
+    "duration": 165.825306
+  },
+  {
+    "source": "73_BETTY.wav",
+    "source_sha256": "0472276d6190b32615ab2bf198b24e7a07a60f8c6dd42ec5afc41d90721e199d",
+    "file": "n13-73-betty.mp3",
+    "sha256": "9e3e49995de3477fe8cd60dbb13884c1ea83d8c737fa980519a9cddd7bd7aa2f",
+    "bytes": 1495546,
+    "duration": 93.44
+  },
+  {
+    "source": "01 Piste 1.mp3",
+    "source_sha256": "613f3f448eaedf5484bf3a78f4ef036c803bd62b8ad1bb7226c280c070e7b454",
+    "file": "n14-01-piste-1.mp3",
+    "sha256": "665c7b5140d0d90660a0a03f5822f43fb5e1cc0bbafe9f010c5b497479ef8ee1",
+    "bytes": 2891567,
+    "duration": 180.68898
+  },
+  {
+    "source": "34_Sad democratie.wav",
+    "source_sha256": "22bf1cdd071ab243a3d79059fca7b22dc0e6a2fae152f4a044b0f92b99da451f",
+    "file": "n15-34-sad-democratie.mp3",
+    "sha256": "dae2ee124473c4587e92e70637c97ddb3f814660efdc0ac974d4db64034965fd",
+    "bytes": 3356689,
+    "duration": 209.76
+  },
+  {
+    "source": "FREE.wav",
+    "source_sha256": "216a682436152d89374f89b9d40ef117ea4585da6a06064af537a51db107906b",
+    "file": "n16-free.mp3",
+    "sha256": "808ebbedfd4adb4818dbff6c6bae235a81bd49fb3c4867be783a4118f860555d",
+    "bytes": 2089086,
+    "duration": 130.533878
+  },
+  {
+    "source": "Surround.wav",
+    "source_sha256": "a933773322f8fa25823af2723e72993ac7c7c437b0248ccdca74ac95c99c7ebf",
+    "file": "n17-surround.mp3",
+    "sha256": "31e7147244bfc19cc3845e4db249205f246571b0aa437803c2cfaac333aa6f79",
+    "bytes": 1441537,
+    "duration": 90.044082
+  },
+  {
+    "source": "49_Symphonic Samples copie.wav",
+    "source_sha256": "a2e7a335762d666d38493fe5300be14274a6c85c144abc80d1c03dda9f086eaa",
+    "file": "n18-49-symphonic-samples-copie.mp3",
+    "sha256": "b0748d92be6beb513f1e5215f7868b7da21dfc3b55097b6c02e8b405178ec8d3",
+    "bytes": 3016099,
+    "duration": 188.473469
+  },
+  {
+    "source": "cointry.mp3",
+    "source_sha256": "1007e37917d8dd9069dc6e44d39de11f9b0fc072cdc089a3442d1d0dcc7dbabc",
+    "file": "n20-cointry.mp3",
+    "sha256": "48edab55db9ff7626965b1a64611846248acb62c9704b835b24beaaea84e957f",
+    "bytes": 2682942,
+    "duration": 167.627755
+  },
+  {
+    "source": "14_Un TRACK_À_PART.mp3",
+    "source_sha256": "77df62d33d19b329c409b31f7c84bad33c45ef3c2ecc90792885d7dc344bfaf3",
+    "file": "n21-14-un-track-a-part.mp3",
+    "sha256": "0a450d77cba57258cfd7bf0a9fae3b7d6d0b6b237fe196f8b1857b7e3558ed81",
+    "bytes": 2631850,
+    "duration": 164.440816
+  },
+  {
+    "source": "bien4k.mp3",
+    "source_sha256": "6f0ba73bfc110dc1dfba83e0609481135fad9e20b0c146fc2a949aac3460b18a",
+    "file": "n22-bien4k.mp3",
+    "sha256": "ce8ac042fc90f294be408bd3c254c174ab8198bfcf4f1fbdf072579ea1bde422",
+    "bytes": 4409416,
+    "duration": 275.539592
+  },
+  {
+    "source": "og4real.mp3",
+    "source_sha256": "affa2e0f81b135bbfe82e5d9ca289409921e6d2ff03de52cd7436e64784211fc",
+    "file": "n23-og4real.mp3",
+    "sha256": "a8e77c153aa1aa53b59371f0838cc688328d56585f2c8da9cb3f9187033adfbf",
+    "bytes": 3626579,
+    "duration": 226.612245
+  },
+  {
+    "source": "match murder.wav",
+    "source_sha256": "b3d8b153411b2d65bf01c554c4c7698740de316401720eaf0bb68b45c2326243",
+    "file": "n24-match-murder.mp3",
+    "sha256": "fac60a2cbc16197bfd920ee586682829ce05ee631e262dcddd11a1437034c3cd",
+    "bytes": 7848437,
+    "duration": 490.475102
+  },
+  {
+    "source": "01aThugluv.mp3",
+    "source_sha256": "bc318eaa1d838a49c6342780aedc0ea021c266be4d79b92de9bbf22ce1bf158c",
+    "file": "n25-01athugluv.mp3",
+    "sha256": "69d3ff1c272d1a8d7c38563f367f466272e30516a015d34db08a9c3a4be68b93",
+    "bytes": 2882197,
+    "duration": 180.088163
+  },
+  {
+    "source": "westtoppin.mp3",
+    "source_sha256": "af0da8609f9a1cbf54dd681896bb15423868d4a0d58880f9e965eeb92467331e",
+    "file": "n26-westtoppin.mp3",
+    "sha256": "a7ce33672cfa395e51747a9a35ea42799e51ec28f51d5448c8c114659b65cbfa",
+    "bytes": 3759493,
+    "duration": 234.919184
+  },
+  {
+    "source": "kd2.wav",
+    "source_sha256": "27c8ce06523d24939e8de516912d319043088176ffc245d9b4622a3166132774",
+    "file": "n27-kd2.mp3",
+    "sha256": "216f6dcda7ccc2a8d652117297ab735e1241d70bb18383e6230ce2034b233fc9",
+    "bytes": 840089,
+    "duration": 52.453878
+  },
+  {
+    "source": "gangstokg.wav",
+    "source_sha256": "3099063dbb5d1db9da0b9429504a9aed6c368879da084d2afb73bcf77c22441b",
+    "file": "n28-gangstokg.mp3",
+    "sha256": "fbb28be20e1a7a8e9777307e22fad898c34b868d06c8dd0af1f931bc9acf7b64",
+    "bytes": 1580192,
+    "duration": 98.712
+  },
+  {
+    "source": "bo.wav",
+    "source_sha256": "380f622f820347cd40906c9e67b56eb2200a6bf0e1b22d772e545dd9b9e93345",
+    "file": "n29-bo.mp3",
+    "sha256": "96c6e80656f0cbf3090e4268771c6dccd974c74603a2d55437986cfe4af626ee",
+    "bytes": 2619815,
+    "duration": 163.683265
+  },
+  {
+    "source": "2017_03_gfunk_3.wav",
+    "source_sha256": "ce9a02db8100db42e07b739e968b1ac85586fa40bfed8e52a188a185aec26f1a",
+    "file": "n30-2017-03-gfunk-3.mp3",
+    "sha256": "f9dae7403c69fab0f41aa5b20e28c98563f00d8041f4a25dc958b5310f07e624",
+    "bytes": 2948287,
+    "duration": 184.21551
+  },
+  {
+    "source": "Tribu X.wav",
+    "source_sha256": "fb7fc23c2542156ae18cd5d6e9397bd97004d87ee8167578f85d075d4e6ab921",
+    "file": "n31-tribu-x.mp3",
+    "sha256": "b176f95c95e9b46f30301c15b61c766279a4909d707e9d8a57c7136982601a1b",
+    "bytes": 3433111,
+    "duration": 214.517551
+  },
+  {
+    "source": "Sunny Day .wav",
+    "source_sha256": "8d9057ef4f4e2c47d8add577001b9fbedaa4e42e84ceb22fd8e6ab5131df188b",
+    "file": "n32-sunny-day.mp3",
+    "sha256": "59a351fb5f7db6cc50afeb15c82ccef85cb8831b3b90c0ed90a28cd2dcd183f6",
+    "bytes": 2010798,
+    "duration": 125.622857
+  },
+  {
+    "source": "One Life.wav",
+    "source_sha256": "5ec7ad7c11b447ed54447b87a25efc9c11f8c7b5db1238db144093b1adc93a7c",
+    "file": "n33-one-life.mp3",
+    "sha256": "5dce8bf8b9405e7e29769befdd5ddb4b2549527e70300ee53070d1431d8fc49e",
+    "bytes": 2826236,
+    "duration": 176.587755
+  },
+  {
+    "source": "OG.wav",
+    "source_sha256": "e79240d3196e4c239cf9d20d29af6c1674f26b075b88558f900158866335132d",
+    "file": "n34-og.mp3",
+    "sha256": "2681a2b4070ab76fe4a40c58ee7c9356d5bd59cbea4f224bbd5c906cb0ce83f6",
+    "bytes": 2481413,
+    "duration": 155.036735
+  },
+  {
+    "source": "L'Ouest & Lorient.wav",
+    "source_sha256": "e644f0462f2c7451abf8f1abec559aa93879fcab2e187310aa6302dab51ed1b6",
+    "file": "n35-l-ouest-lorient.mp3",
+    "sha256": "9d9cb753376af1fb8c423975f853f1a5f22758d19131b9fa81fd64720b0ccf9a",
+    "bytes": 1950202,
+    "duration": 121.835102
+  },
+  {
+    "source": "persic shit.mp3",
+    "source_sha256": "2626a7970cce2c91cd41268bf74a81c3dc355b170edce46e18e3ff84da02df88",
+    "file": "n36-persic-shit.mp3",
+    "sha256": "c6f7bf7be492c19efc3c8c6957cf3fac6b4cd376c37c9c0cbb23569a7e9386f4",
+    "bytes": 2325059,
+    "duration": 145.266939
+  },
+  {
+    "source": "Finest Music.wav",
+    "source_sha256": "f51128fc2db46e73e41052866ba2fa798031f156fd55bda95ca1c281e75f08bc",
+    "file": "n37-finest-music.mp3",
+    "sha256": "405ca16bb89b4e729646cd3309ccf3cb451f3bb965ba412b9890e0530072d173",
+    "bytes": 2368156,
+    "duration": 147.957551
+  },
+  {
+    "source": "For anotha Change.mp3",
+    "source_sha256": "7c08518a840e358ac77ac72e176555dc65fb7c49aa38ff6da4adcd5279b9143d",
+    "file": "n38-for-anotha-change.mp3",
+    "sha256": "cb24c3bd4132c9803b9f3bf2ea87f41c0b77c9cc8905487c05199ea2afdcbdb1",
+    "bytes": 4141097,
+    "duration": 258.76898
+  },
+  {
+    "source": "Backplay.wav",
+    "source_sha256": "31c03f228e62e7d53c3340b11e72d2d2e60b49aa4f49fd4b889726966ff7646d",
+    "file": "n39-backplay.mp3",
+    "sha256": "c3e0aeebd37c7726cb667a68abc8c241f33918d8eb3a06a01ae931daaab42b8e",
+    "bytes": 3713563,
+    "duration": 232.045714
+  },
+  {
+    "source": "East Dimension.wav",
+    "source_sha256": "49d35fbc8e21837e0e47e5f4de99bc4af5d34d5258486e5b93ba1c02336050a3",
+    "file": "n40-east-dimension.mp3",
+    "sha256": "57edc2c1d760994e13f956d73e7398dcfb3de49fd5a7193c381b12dece40bf31",
+    "bytes": 3244201,
+    "duration": 202.710204
+  },
+  {
+    "source": "gangkkk 2016.wav",
+    "source_sha256": "40a4b49545c2dd757cee4881e1a14273c1da29a94f9e6965a10f429c2cb24e19",
+    "file": "n41-gangkkk-2016.mp3",
+    "sha256": "8a8612ae6cfad2506111c7cc16e8346e946c58b73417246db5c9200da558620b",
+    "bytes": 3841462,
+    "duration": 240.039184
+  },
+  {
+    "source": "take yo time.wav",
+    "source_sha256": "da3f99dfea85ab375fe0fbd2f2a5e66dfc354eea24303e61b3e0b60b4bb056b6",
+    "file": "n42-take-yo-time.mp3",
+    "sha256": "39f33a5b639becf85b432a0604cd7486c338da5e6059522a2fcf1c27889b12fe",
+    "bytes": 1658531,
+    "duration": 103.608
+  },
+  {
+    "source": "777 p.wav",
+    "source_sha256": "6d179689c353ed555b900b75edb4dc26e172899a2d535fa813ff05b13ff91ed4",
+    "file": "n43-777-p.mp3",
+    "sha256": "6a71553a3ccb7242f744159c2aa3c96be55fbcfc7ab60533bf65f0f15710ff99",
+    "bytes": 4637668,
+    "duration": 289.802449
+  },
+  {
+    "source": "d return 1.wav",
+    "source_sha256": "774a4e1484c4e201ecbe1f72d449a034aa323f052d69cb1384e9ff8416dd18b8",
+    "file": "n44-d-return-1.mp3",
+    "sha256": "c6e085425e708dff547d59052d0965eced04bb98f313563e85b628caffc15eb4",
+    "bytes": 1349588,
+    "duration": 84.297143
+  },
+  {
+    "source": "Le civil.wav",
+    "source_sha256": "b206e1f63a69ea9659f50a53171e65231abbcb80bfbc646ce792c14eb51e8283",
+    "file": "n45-le-civil.mp3",
+    "sha256": "51aab794a984be579203a74ce1e8f85223809bb5aa24e7ceee022ab23c893ee2",
+    "bytes": 2738046,
+    "duration": 171.075918
+  },
+  {
+    "source": "36_ACCA2PULCO.wav",
+    "source_sha256": "6fc08da61da0e779bc80af297610e3b770d54c81b3575ec7832c172811c650f7",
+    "file": "n46-36-acca2pulco.mp3",
+    "sha256": "0356ad21d543653cae8ccf3e327eb0212d2f9e5c807942ab4a8ba8a2d3ac7891",
+    "bytes": 3310237,
+    "duration": 206.837551
   }
 ]
