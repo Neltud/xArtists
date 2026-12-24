@@ -23,6 +23,7 @@ import {checkGameArena} from './check-game-arena.mjs'
 import {checkGameRace} from './check-game-race.mjs'
 import {checkMaterialGallery} from './check-game-material-gallery.mjs'
 import {checkStadium} from './check-game-stadium.mjs'
+import {checkWaterMemory} from './check-game-water-memory.mjs'
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
@@ -69,6 +70,7 @@ try{
  await checkGameRace(browser,origin)
  await checkMaterialGallery(browser,origin)
  await checkStadium(browser,origin)
+ await checkWaterMemory(browser,origin)
  }
  const wait=async(root,selector,text)=>{
   try{await root.locator(selector).filter({hasText:text}).waitFor({timeout:selector==='#renderStatus'?60000:20000})}

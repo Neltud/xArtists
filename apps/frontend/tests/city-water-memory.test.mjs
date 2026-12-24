@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {waterMemoryPoint as P,waterMemorySite,waterMemoryLocal,waterMemoryGround,waterMemoryBlocked,waterMemoryBookNear,appendWaterMemoryModel,waterMemoryInView,waterMemoryHorizon,waterMemoryFraming} from '../public/game/city-water-memory.mjs';
+import {waterMemoryPoint as P,waterMemorySite,waterMemoryLocal,waterMemoryGround,waterMemoryBlocked,waterMemoryBookNear,appendWaterMemoryModel,waterMemoryInView,waterMemoryHorizon,waterMemoryFraming,waterMemoryBridgeFraming,waterMemoryMapAreas} from '../public/game/city-water-memory.mjs';
 import {waterMeshGroups,waterMeshTriangles,waterSourceDigest} from '../public/game/city-water-memory-pack.mjs';
 import {blocked,blockedVehicle,buildings,bounds,roads} from '../public/game/city-map.mjs';import {findRoute} from '../public/game/city-motion.mjs';import {materialColor} from '../public/game/city-luxury.mjs';
 test('original water memory asset is bounded, inert and has a verified source digest',()=>{
@@ -20,3 +20,7 @@ test('both quays, raised crossing, reading alcove and far quay remain connected'
 });
 
 test('entry camera and twilight fade continuously without affecting other districts',()=>{assert.equal(waterMemoryHorizon({x:0,z:0}),0);assert(waterMemoryHorizon(waterMemorySite.door)>.99);assert(waterMemoryHorizon(P(4.65,-34))>0&&waterMemoryHorizon(P(4.65,-34))<1);assert(waterMemoryFraming(waterMemorySite.door,waterMemorySite.yaw,1.3).blend>.99);assert.equal(waterMemoryFraming(P(4.65,-10),waterMemorySite.yaw,1.3),null);});
+
+ test('bridge view shortens the orbit without affecting normal streets or camera collision limits',()=>{const p=P(1.7,9.43),g=waterMemoryGround(p),eye=[p.x,g+2.7,p.z-5],center=[p.x,g+1.35,p.z],b=waterMemoryBridgeFraming(p,Math.PI,eye,center,1.3);assert(b.blend>.99);assert(Math.hypot(b.eye[0]-p.x,b.eye[2]-p.z)<=2.401);assert(b.eye[1]>=g+3.1);assert.equal(waterMemoryBridgeFraming(P(4.65,-19.7),0,eye,center,1.3),null);const close=waterMemoryBridgeFraming(p,Math.PI,[p.x,g+2.7,p.z-.4],center,.7);assert(Math.abs(close.eye[2]-p.z)<=.401);});
+
+test('minimap accurately depicts water, quays, bridge and book in world coordinates',()=>{const inside=(id,p)=>{const {rect:[x0,z0,x1,z1]}=waterMemoryMapAreas.find(a=>a.id===id);return p.x>=x0&&p.x<=x1&&p.z>=z0&&p.z<=z1};assert(inside('canal',P(0,0)));assert(inside('bridge',P(0,9.43)));assert(!inside('bridge',P(0,0)));assert(inside('quay-north',waterMemorySite.door));assert(inside('quay-south',P(-4.65,0)));assert(inside('book',P(5.8,-13.75)));});

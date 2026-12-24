@@ -5,6 +5,14 @@ const OX=-200,OZ=-76,SX=1.15,SY=.85,Y0=.005;
 export const waterMemoryPoint=(x,y,z=0)=>({x:OX-y,z:OZ-x*SX,y:z*SY+Y0});
 export const waterMemoryLocal=(p)=>({x:(OZ-p.z)/SX,y:OX-p.x});
 export const waterMemorySite=Object.freeze({id:'water-memory',name:'La mémoire des eaux',door:Object.freeze({x:OX+19.7,z:OZ-4.65*SX}),yaw:Math.PI/2,openAir:true});
+const planRect=(id,u0,v0,u1,v1,color)=>{const a=waterMemoryPoint(u0,v0),b=waterMemoryPoint(u1,v1);return Object.freeze({id,rect:Object.freeze([Math.min(a.x,b.x),Math.min(a.z,b.z),Math.max(a.x,b.x),Math.max(a.z,b.z)]),color});};
+// North-up physical footprint, drawn behind the route and player arrow.
+export const waterMemoryMapAreas=Object.freeze([
+ planRect('canal',-3.35,-26,3.35,74,'#28556c'),
+ planRect('quay-north',3.35,-30,6.15,50,'#c7af86'),planRect('quay-south',-6.15,-30,-3.35,50,'#c7af86'),
+ planRect('facade-north',6.15,-11,12.5,50,'#675c5b'),planRect('facade-south',-12.5,-11,-6.15,50,'#675c5b'),
+ planRect('bridge',-4.5,8.17,4.5,10.69,'#e1cf9f'),planRect('book',4.86,-14.53,6.15,-12.97,'#f3d37e')
+]);
 const inRange=(v,a,b)=>v>=a&&v<=b;
 const bridgeY=9.43,bridgeWidth=1.26;
 const lamps=[-8,1,17.3,24,35],trees=[-10.7,4,14,21.5,32];
@@ -58,6 +66,16 @@ export function waterMemoryFraming(p,yaw,aspect){
  if(blend<.002)return null;
  const A=waterMemoryPoint(2.95,-22.3,3.8),B=waterMemoryPoint(.4,12,4.4);
  return {blend,eye:[A.x,A.y,A.z],center:[B.x,B.y,B.z],fov:aspect<1?Math.PI/2.5:Math.PI/3.3};
+}
+// Short orbit on the bridge keeps nearby facade columns and railing from
+// occluding the player. Smoothly return to the ordinary follow camera.
+export function waterMemoryBridgeFraming(p,yaw,eye,center,aspect){
+ const {x:u,y:v}=waterMemoryLocal(p),blend=smooth((1.8-Math.abs(v-bridgeY))/.85)*smooth((6.0-Math.abs(u))/1.4);
+ if(blend<.002)return null;
+ const dx=eye[0]-p.x,dz=eye[2]-p.z,dist=Math.hypot(dx,dz),back=Math.min(dist,2.4),ratio=dist>0?back/dist:0;
+ const ground=waterMemoryGround(p),e=[p.x+dx*ratio,Math.max(eye[1],ground+3.1),p.z+dz*ratio];
+ const forward=Math.min(.85,back*.38),c=[p.x-Math.sin(yaw)*forward,center[1]+.28,p.z-Math.cos(yaw)*forward];
+ return {blend,eye:e,center:c,fov:aspect<1?Math.PI/2.35:Math.PI/2.7};
 }
 export function waterMemoryApproach(){return [waterMemoryPoint(4.65,-39),waterMemoryPoint(4.65,-30),waterMemoryPoint(4.65,-24),waterMemorySite.door];}
 // Pure source data adapter. Decode lazily when near the district; only fixed

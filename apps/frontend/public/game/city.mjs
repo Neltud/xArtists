@@ -31,7 +31,7 @@ import {approachEntrance,nearEntrance,entranceAligned,entrancePlane,entranceOpen
 import {marketEntryAligned,marketEntryOpening,marketEntryReturn,marketEntryStep,addMarketEntry} from './city-market-entry.mjs';
 import {learningRoutes,completeLearningRoutes,allLearningRoutes,routeFromPage,journeyStepState,initialJourneyStop,guidanceText,districtDisplay,mapPresentation} from './city-orientation.mjs';
 import {silverMoon,addSilverMoon} from './city-silver-moon.mjs';
-import {waterMemorySite,waterMemoryLocal,waterMemoryNear,waterMemoryInView,waterMemoryGround,waterMemoryHorizon,waterMemoryFraming,waterMemoryBookNear,appendWaterMemoryModel,appendWaterMemoryFallback,appendWaterMemoryAccess} from './city-water-memory.mjs';
+import {waterMemorySite,waterMemoryLocal,waterMemoryNear,waterMemoryInView,waterMemoryGround,waterMemoryHorizon,waterMemoryFraming,waterMemoryBridgeFraming,waterMemoryMapAreas,waterMemoryBookNear,appendWaterMemoryModel,appendWaterMemoryFallback,appendWaterMemoryAccess} from './city-water-memory.mjs';
 import {museumPortalForStep} from './city-museum-doors.mjs';
 import {innerDoorKey,innerDoorNear,innerDoorFrame,innerDoorOpening,innerDoorStep,innerDoorArrival,addInnerDoorFrame,addInnerDoorLeaves} from './city-inner-doors.mjs';
 import {museumWorld,toMuseum,fromMuseum,connectorHeight,connectorWalkable,connectorMove,connectorLanding,appendMuseumMesh,addMuseumConnectors} from './city-museum-world.mjs';
@@ -764,7 +764,7 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
   if(!inside&&!driving&&!flying(flight)&&!inspection&&lookElevation===null){const frame=stadiumFraming(buildings.find(b=>b.id==='venues'),player,yaw,w/h);if(frame){center[1]+=frame.rise;center[2]-=frame.depth;fov=frame.fov;}}
  }
  if(!inside&&!driving&&!overview&&!wideView){const raised=waterMemoryGround(player);center[1]+=raised;eye[1]+=raised;
-  if(!flying(flight)&&!inspection&&lookElevation===null){const frame=waterMemoryFraming(player,yaw,w/h);if(frame){eye=eye.map((v,i)=>v*(1-frame.blend)+frame.eye[i]*frame.blend);center=center.map((v,i)=>v*(1-frame.blend)+frame.center[i]*frame.blend);fov=fov*(1-frame.blend)+frame.fov*frame.blend;}}
+  if(!flying(flight)&&!inspection&&lookElevation===null){const frame=waterMemoryFraming(player,yaw,w/h)||waterMemoryBridgeFraming(player,yaw,eye,center,w/h);if(frame){eye=eye.map((v,i)=>v*(1-frame.blend)+frame.eye[i]*frame.blend);center=center.map((v,i)=>v*(1-frame.blend)+frame.center[i]*frame.blend);fov=fov*(1-frame.blend)+frame.fov*frame.blend;}}
  }
  if(flying(flight)&&!inside&&!overview){center[1]+=flight.height;eye[1]+=flight.height; if(!wideView){eye[0]+=(eye[0]-center[0])*.25;eye[2]+=(eye[2]-center[2])*.25}}
  if(!overview&&!inspection&&!screenActive&&!inside?.stair&&lookElevation!==null){if(inside&&!wideView){eye=[player.x,Math.min(inside.room.height-.38,1.72),player.z];center=[player.x-Math.sin(yaw)*2,eye[1],player.z-Math.cos(yaw)*2]}center=aimElevation(center,eye,lookElevation);}
@@ -878,9 +878,9 @@ function minimap(){
   ctx.drawImage(map,(mini.width-map.width*ratio)/2,(mini.height-map.height*ratio)/2,map.width*ratio,map.height*ratio);
   // Current local map already shows position; compass remains a separate, readable marker.
   directionArrow(ctx,mini.width-15,15,heading,7);
- }else drawStreetMiniMap(ctx,{player,heading,roads,buildings:localDraft?[...buildings,localDraft]:buildings,shoppingSites,route,target});
+ }else drawStreetMiniMap(ctx,{player,heading,roads,buildings:localDraft?[...buildings,localDraft]:buildings,shoppingSites,areas:waterMemoryInView(player)?waterMemoryMapAreas:[],route,target});
  const floor=inside?.stair?'Passage':inside?.museum?(inside.museum.rooms[inside.room.zone]?.y>0?'Étage 1':'RDC'):null;
- $('miniMapLabel').textContent=inside?(floor?inside.b.name+' · '+floor:inside.room.label||inside.b.name):'Quartier · N ↑';
+ $('miniMapLabel').textContent=inside?(floor?inside.b.name+' · '+floor:inside.room.label||inside.b.name):waterMemoryNear(player)?'Canal · N ↑':'Quartier · N ↑';
 }
 function clear(){entryAssist=null;if(inside)inside.portalAssist=null;jump=groundJump();keys.clear();brakePointers.clear();joystick.reset();car.speed=0;walkX=0;walkZ=0;carry=0;drag=null;cameraPointers.clear()}
 function moonNearby(){return !inside&&!driving&&Math.hypot(player.x-silverMoon.door.x,player.z-silverMoon.door.z)<7}
