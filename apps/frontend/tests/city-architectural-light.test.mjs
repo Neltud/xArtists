@@ -46,8 +46,18 @@ test('actual coffer downlights align with the same ceiling geometry and a four-s
  for(const b of buildings)for(const z of roomZonesFor(b)){
   const r=roomFor(b,z);
   if(r.archiveScene||r.materialScene||b.id==='museum')continue;
-  const lights=ceilingLightFixtures(r,b),quads=[];const m={tri(){},quad(a,b,c,d,material){if(material.material?.[0]===6)quads.push([a,b,c,d])}};
-  addInteriorCeiling(m,r,b);assert.equal(quads.length,lights.length,b.id+' '+z);
+  const lights=ceilingLightFixtures(r,b),quads=[],tris=[];const m={tri(a,b,c,material){if(material.material?.[0]===6)tris.push([a,b,c])},quad(a,b,c,d,material){if(material.material?.[0]===6)quads.push([a,b,c,d])}};
+  addInteriorCeiling(m,r,b);
+  if(r.assemblyDome){
+   assert.equal(quads.length,0);assert.equal(tris.length,32);assert.equal(lights.length,1);const o=lights[0];
+   assert.equal(o.kind,'oculus');assert.equal(o.y,r.height-.21);assert(o.power>=1.4&&o.power<=3);
+   assert(tris.every(t=>t.some(v=>v[0]===o.x&&v[1]===o.y&&v[2]===o.z)));
+   const sources=galleryFixtures(r),wide=galleryFixtures(r,{ceiling:false});
+   assert.equal(sources.filter(x=>x.kind==='oculus').length,1);assert.equal(wide.filter(x=>x.kind==='oculus').length,0);
+   assert(sources.filter(x=>x.kind==='chandelier').every(x=>Math.abs(x.y-(r.height-3.70))<1e-8));
+   const buffer=packArchitecturalLights(r,r.entry);assert.equal(buffer.length,16);assert(buffer.every(Number.isFinite));checked++;continue;
+  }
+  assert.equal(quads.length,lights.length,b.id+' '+z);
   for(const light of lights){
    assert(Math.abs(light.y-(r.height-.29))<1e-8);
    assert(quads.some(q=>Math.abs(q.reduce((sum,v)=>sum+v[0],0)/4-light.x)<1e-8&&Math.abs(q.reduce((sum,v)=>sum+v[2],0)/4-light.z)<1e-8));

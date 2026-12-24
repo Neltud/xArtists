@@ -1,3 +1,4 @@
+import {civicLandmarkBlocked} from './city-civic-landmarks.mjs';
 import {allEntrances,stadiumGates} from './city-stadium-gates.mjs';
 import {waterMemoryBlocked} from './city-water-memory.mjs';
 import {streetGatheringBlocked} from './city-street-gatherings.mjs';
@@ -230,7 +231,7 @@ export function setLocalDraftObstacle(building){localDraftObstacle=building||nul
 export function blocked(x, z, r = 0.65) {
   if (![x, z, r].every(Number.isFinite) || r < 0) return true;
   if (x < bounds.minX + r || x > bounds.maxX - r || z < bounds.minZ + r || z > bounds.maxZ - r) return true;
-  if (draftFootprintBlocked(localDraftObstacle,x,z,r)) return true;
+  if (draftFootprintBlocked(localDraftObstacle,x,z,r)||civicLandmarkBlocked(x,z,r)) return true;
   if (waterMemoryBlocked(x,z,r)) return true;
   if (gardenBlocked(x,z,r)) return true;
   if (shoppingBlocked(x,z,r)||streetGatheringBlocked(x,z,r)) return true;

@@ -1,3 +1,4 @@
+import {parliamentBenches} from './city-parliament-plan.mjs';
 // Original local room plans. The hall retains legacy station keys and quests.
 // Museum and selected civic modules use a shared continuous floor plan.
 import {interiorFor,insideBlocked} from './city-life.mjs';
@@ -261,12 +262,12 @@ function rawRoomFor(b,requested='hall'){
  const design=moduleDesigns[b.id],extension=design?.[zone];
  const width=extra?14:base.width+(extension?.[0]??(n===1?2:0)),depth=extra?16:base.depth+(extension?.[1]??(n===2?2:0));
  const order=extra?(zone==='modern'?[1,0,2]:[2,1,0]):n===1?[1,2,0]:[2,0,1];
- const positions=b.id==='dao'&&zone==='wing'?[[-width/2+3.1,-10],[width/2-3.1,-10],[0,-depth/2+2.6]]:[[-width/2+3.1,-2.0],[width/2-3.1,-2.5],[0,-depth/2+2.6]];
+ const positions=b.id==='dao'&&zone==='wing'?[[0,-10.4],[width/2-3.1,-10],[-width/2+3.1,-10]]:[[-width/2+3.1,-2.0],[width/2-3.1,-2.5],[0,-depth/2+2.6]];
  const objects=order.map((i,j)=>({...base.objects[i],x:positions[j][0],z:positions[j][1]}));
  const door=b.id==='museum'?galleryDoors.find(d=>d.to===zone):null;
  const title=extra?door.label:labels[n-1],entry={x:0,z:depth/2-2.3};
- const fixtures=b.id==='dao'&&zone==='wing'?Array.from({length:6},(_,row)=>[-1,1].flatMap(side=>[0,1,2].map(col=>({x:side*(3.25+col*2.75+row*.12),z:-5.5+row*2.55+col*.54,w:2.35,d:1.12,h:.65+row*.17,tier:row})))).flat():[];
- return {...base,zone,floor:n===2?1:0,title,fixtures,
+ const assembly=b.id==='dao'&&zone==='wing',fixtures=assembly?parliamentBenches():[];
+ return {...base,zone,floor:n===2?1:0,title,fixtures,...(assembly?{assemblyDome:true,terminal:{x:0,z:-12}}:{}),
   ...(door?{architecture:'museum-gallery',number:door.number}:design?{architecture:'module-floor',design,number:zone==='upper'?'02':'01'}:{}),width,depth,height:b.id==='dao'?(zone==='wing'?9.6:6.5):base.height+(n===2?.35:0),desk:title,objects,entry,quest:null,stationOrder:order,portals:[{to:'hall',label:door?'Retour au couloir':'Retour à l’accueil',...entry}]};
 }
 export function roomFor(b,requested='hall'){

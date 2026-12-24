@@ -21,7 +21,7 @@ export function galleryFixtures(room,{ceiling=true}={}){
  const building=buildingById.get(room.id);if(!building)return legacy;
  // Chandelier geometry is permanent; coffer strips only exist in the indoor
  // ceiling buffer (cutaway, inspection and overview do not gain ghost lights).
- const chandeliers=room.id==='dao'?[-room.depth*.30,0,room.depth*.28].map(z=>({x:0,y:room.height-1.10,z,power:2.55,kind:'chandelier'})):[];
+ const chandeliers=room.id==='dao'?[-room.depth*.30,0,room.depth*.28].map(z=>({x:0,y:room.height-(room.assemblyDome?3.70:1.10),z,power:2.55,kind:'chandelier'})):[];
  let stored=cache.get(room);if(!stored){stored={};cache.set(room,stored)}
  const key=ceiling?'indoor':'wide';
  if(!stored[key])stored[key]=Object.freeze([...legacy,...chandeliers,...(ceiling?ceilingLightFixtures(room,building):[])]);

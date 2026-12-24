@@ -1,3 +1,4 @@
+import {addParliamentChamber} from './city-parliament-chamber.mjs';
 import {materialColor} from './city-luxury.mjs';
 import {addHeritageWallBay} from './city-heritage.mjs';
 import {corridorSconceRows} from './city-architectural-light.mjs';
@@ -237,22 +238,12 @@ function addModuleArchitecture(m,room){
    m.box(x,1.30,back+.26,room.width*.15,h*.55,.05,red);
    m.box(x,h*.67,back+.28,room.width*.16,.09,.07,gold);
   }
-  // Seats follow shallow fan-shaped rows; each raised block is a real solid
-  // fixture in the shared collision layout, with open central and side aisles.
-  if(room.zone==='wing'){
-   for(const f of room.fixtures){
-    m.box(f.x,0,f.z,f.w,f.h-.22,f.d,walnut);
-    m.box(f.x,f.h-.22,f.z,f.w-.10,.22,f.d-.09,red);
-    m.box(f.x,f.h,f.z-.39,f.w-.09,.52,.15,red);
-    m.box(f.x,f.h+.43,f.z-.42,f.w,.07,.17,gold);
-   }
-   m.box(0,.045,-room.depth/2+4,room.width*.38,.025,4.0,red);
-   m.box(0,.075,-room.depth/2+4,room.width*.36,.02,3.8,gold);
-  }
+  if(room.zone==='wing')addParliamentChamber(m,room);
   for(const z of [-room.depth*.30,0,room.depth*.28]){
    m.box(0,h-.3,z,room.width*.72,.14,.30,cream);
    m.box(0,h-.35,z,room.width*.55,.04,.16,gold);
-   addParliamentChandelier(m,h,z,gold,lit);
+   addParliamentChandelier(m,room.assemblyDome?h-2.6:h,z,gold,lit);
+   if(room.assemblyDome){const root=h-2.6-.42,cap=h-2.85+2.65*Math.sqrt(Math.max(0,1-((z+.7)/11.6)**2));if(cap>root)m.prism(0,root,z,.043,cap-root,gold,8);}
   }
  }
  // Floor inlays distinguish each purpose while keeping the hall navigable.

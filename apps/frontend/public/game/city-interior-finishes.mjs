@@ -1,3 +1,4 @@
+import {addAssemblyDome} from './city-parliament-chamber.mjs';
 // Original, deterministic architectural finishes. These surfaces are render-only:
 // existing room polygons, collision, station points and door coordinates are unchanged.
 import {materialColor} from './city-luxury.mjs';
@@ -75,12 +76,14 @@ export function ceilingPanels(room,b){
 }
 export function ceilingLightFixtures(room,b){
  if(!valid(room)||authoredCeiling(room))return [];
+ if(room.assemblyDome)return [{x:0,y:room.height-.21,z:-.7,power:1.55,kind:'oculus'}];
  const p=interiorFinishProfile(room,b),cool=p.lamp[2]>p.lamp[0]+.10;
  const power=Math.min(3.0,1.4+(room.height-4.2)*.34)*(cool?-1:1);
  return ceilingPanels(room,b).filter(q=>q.lit).map(q=>({x:q.mx,y:room.height-.29,z:q.mz,power,kind:'coffer'}));
 }
 export function addInteriorCeiling(m,room,b){
  if(!valid(room)||authoredCeiling(room))return 0;
+ if(room.assemblyDome)return addAssemblyDome(m,room);
  const p=interiorFinishProfile(room,b),H=room.height,w=room.width,d=room.depth;
  const points=room.form&&!room.retail&&!room.architecture?room.form.points:[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]];
  const base=M(shade(p.ceiling,p.tone),'plaster'),trim=M(p.trim,'metal'),relief=M(shade(p.ceiling,.78),p.ceilingKind),inset=M(shade(p.ceiling,.94),p.ceilingKind),lamp=M(p.lamp,'light');
