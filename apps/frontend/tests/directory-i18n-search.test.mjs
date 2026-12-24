@@ -44,7 +44,8 @@ test('all eight languages explain failed directory filters and how to recover',(
   assert.match(directory,/directoryReset/)
   assert.match(directory,/className="xa-directory-reset"/)
   assert.match(directory,/role="status" aria-live="polite"/)
-  assert.match(directory,/for\(const key of \['group','area','q','stage'\]\)next\.delete\(key\)/)
+  // Explicit inventory mode is a filter too; reset must exit the complete inventory, while preserving unrelated URL parameters.
+  assert.match(directory,/for\(const key of \['group','area','q','stage','inventory'\]\)next\.delete\(key\)/)
   assert.doesNotMatch(directory,/new URLSearchParams\(\),\{replace:true\}/)
 })
 
