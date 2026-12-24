@@ -8,6 +8,9 @@ import {pathToFileURL} from 'node:url'
 import {buildings,gardenSites,gardenShops,blocked,districtAt} from '../public/game/city-map.mjs'
 import {museumWorld} from '../public/game/city-museum-world.mjs'
 import {checkGameTerminalQuotes} from './check-game-terminal-quotes.mjs'
+import {checkStreetInformation} from './check-game-street-information.mjs'
+import {checkInteriorInformation} from './check-game-interior-information.mjs'
+import {checkStreetPolish} from './check-game-street-polish.mjs'
 import {checkGameImpacts} from './check-game-impacts.mjs'
 import {checkGameObservation} from './check-game-observation.mjs'
 import {checkGameMarketEntry} from './check-game-market-entry.mjs'
@@ -912,6 +915,9 @@ try{
  }finally{await retailContext.close()}
  console.log('PASS two new mobile storefronts, correct services, collision-compatible geometry and no transaction')
  console.log('PASS service storefront fixtures')
+ await checkStreetInformation(browser,origin)
+ await checkInteriorInformation(browser,origin)
+ await checkStreetPolish(browser,origin)
  await checkGameTerminalQuotes(browser,origin)
  await checkGameImpacts(browser,origin)
  await checkGameObservation(browser,origin)

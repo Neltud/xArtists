@@ -16,7 +16,20 @@ export function walkPose(seconds,moving,phase=0){
  const t=seconds*8+phase;
  return {stride:moving?Math.sin(t)*.18:0,bob:moving?Math.abs(Math.cos(t))*.045:Math.sin(seconds*2+phase)*.012};
 }
-export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;attribute vec3 mat;uniform mat4 v;uniform mat4 proj;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;void main(){vec4 q=v*vec4(p,1.);gl_Position=proj*q;color=c;worldPos=p;normal=n;surface=mat;fog=clamp((-q.z-42.)/205.,0.,.78);}`;
+export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;attribute vec3 mat;uniform mat4 v;uniform mat4 proj;uniform vec4 vegetationWind;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;void main(){
+ vec3 position=p,bentNormal=n;
+ // Material 21 is tree foliage only. Root stays anchored, crown bends coherently.
+ // One vertex branch, no CPU mesh rebuild; adjusted shear normal keeps light stable.
+ if(mat.x>20.5&&mat.x<21.5&&vegetationWind.w>.5){
+  float h=clamp((p.y-mat.y)/2.4,0.,1.);
+  float flutter=.82+.18*sin(vegetationWind.z+dot(p.xz,vec2(.31,.24)));
+  float bend=h*h*(3.-2.*h)*mat.z*flutter;
+  position.xz+=vegetationWind.xy*bend;
+  float slope=6.*h*(1.-h)/2.4*mat.z*flutter;
+  bentNormal=normalize(vec3(n.x,n.y-slope*dot(n.xz,vegetationWind.xy),n.z));
+ }
+ vec4 q=v*vec4(position,1.);gl_Position=proj*q;color=c;worldPos=position;normal=bentNormal;surface=mat;fog=clamp((-q.z-42.)/205.,0.,.78);
+}`;
 // Sun direction and color vary with the local simulated hour, not a live weather feed.
 export function solarLighting(hour,inside=false){
  if(inside)return {direction:[.42,.88,.34],tint:[1,.94,.87]}
@@ -209,6 +222,8 @@ void main(){
  float metallic=smoothstep(.15,.55,color.b-color.r*.4)*.32;
  float roughness=mix(.78,.32,metallic),kind=surface.x;
  if(kind>.5){roughness=surface.y;metallic=surface.z;}
+ float foliage=step(20.5,kind)*(1.-step(21.5,kind));
+ if(foliage>.5){roughness=.87;metallic=0.;}
  float streetWear=0.;
  if(detailLevel>.5){
   float fineFade=1.-smoothstep(16.,58.,length((eyePos-worldPos).xz));
@@ -288,6 +303,8 @@ void main(){
  if(carPaint>.5&&interior<.5&&detailLevel>.5)buildingOcclusion=urbanSun(worldPos,key);
  vec3 lit=(ambient*mix(1.,buildingOcclusion,.29)+direct*groundShadow(worldPos)*buildingOcclusion)*mood*contact*vehicleGround(worldPos);
  lit+=trafficPool(worldPos);
+ // A subtle back-lit crown, not a transmissive or physically exact foliage model.
+ if(foliage>.5)lit+=base*max(0.,dot(-n,key))*.16*daylight;
  if(waterMemoryNight>.001&&interior<.5){
   vec2 canal=vec2((-76.-worldPos.z)/1.15,-200.-worldPos.x);
   float dy=min(min(abs(canal.y+8.),abs(canal.y-1.)),min(abs(canal.y-17.3),min(abs(canal.y-24.),abs(canal.y-35.))));

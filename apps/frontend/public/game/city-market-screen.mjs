@@ -1,10 +1,14 @@
 import {drawMarketPanel,marketSymbol,marketStatus} from './city-market.mjs';
 import {drawArtPanel,activeArtRow} from './city-art-wall.mjs';
+import {drawStreetInformationPanel,streetInformationText} from './city-street-information.mjs';
 
 // Each screen occupies a world-space rectangle with its front facing +Z.
 // Rendered with depth testing, not as a floating HUD overlay.
 export function facadeScreen(b){
  if(!marketSymbol(b))return null;
+ // Dedicated central blind bay on Hatom: above the segmental door pediment,
+ // below the upper windows. Keep the existing data source and the wall plane.
+ if(b.id==='hatom')return {x:b.x,y:4.13,z:b.z+b.depth*.5+.035,w:2.60,h:1.30};
  return {x:b.x,y:Math.max(3.35,b.height*.35),z:b.z+b.depth*.5+.035,w:Math.min(7,b.w*.68),h:Math.min(3.5,b.height*.28)};
 }
 export function interiorScreen(b,room){
@@ -14,7 +18,8 @@ export function interiorScreen(b,room){
  return {x:0,y:room.height-h-.2,z:-room.depth/2+.24+.1,w:h*2,h};
 }
 export function screenVertices(r){
- const x=r.x-r.w/2,X=r.x+r.w/2,y=r.y,Y=r.y+r.h,z=r.z;
+ const direction=r.facing===-1?-1:1;
+ const x=r.x-direction*r.w/2,X=r.x+direction*r.w/2,y=r.y,Y=r.y+r.h,z=r.z;
  return new Float32Array([x,y,z,0,1,X,y,z,1,1,x,Y,z,0,0,x,Y,z,0,0,X,y,z,1,1,X,Y,z,1,0]);
 }
 export function createMarketScreens(gl){
@@ -34,6 +39,15 @@ export function createMarketScreens(gl){
  const surface=document.createElement('canvas');surface.width=512;surface.height=256;
  const ctx=surface.getContext('2d');if(!ctx)throw Error('market screen canvas');
  function textureFor(symbol,row,now,panel){
+  if(panel.street&&panel.content){
+   const key=streetInformationText(panel.content),current=textures.get(symbol);
+   if(current?.key===key)return current.texture;
+   const texture=current?.texture||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
+   for(const [name,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,name,value);
+   if(surface.height!==256)surface.height=256;drawStreetInformationPanel(ctx,panel.content);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface);
+   textures.set(symbol,{texture,key});return texture;
+  }
   if(panel.art){
    const active=activeArtRow(panel.row,now),ready=!!(panel.image?.complete&&panel.image.naturalWidth>0),key=[panel.state,panel.row?.listingId,panel.row?.checkedAt,active,ready].join(':');
    let current=textures.get(symbol);if(current?.key===key)return current.texture;
@@ -58,8 +72,8 @@ export function createMarketScreens(gl){
   textures.set(symbol,{texture,key});return texture;
  }
  return {draw({panels,rows,v,p,eye,now=Date.now()}){
-  const visible=panels.filter(({rect})=>eye[2]>rect.z&&Math.hypot(eye[0]-rect.x,eye[2]-rect.z)<75);
-  if(!visible.length)return;
+  const visible=panels.filter(({rect})=>(eye[2]-rect.z)*(rect.facing===-1?-1:1)>0&&Math.hypot(eye[0]-rect.x,eye[2]-rect.z)<75);
+  if(!visible.length)return 0;
   gl.useProgram(program);gl.uniformMatrix4fv(view,false,v);gl.uniformMatrix4fv(projection,false,p);gl.uniform1i(sampler,0);gl.activeTexture(gl.TEXTURE0);
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(position);gl.enableVertexAttribArray(uv);
   gl.vertexAttribPointer(position,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);
@@ -68,5 +82,6 @@ export function createMarketScreens(gl){
    gl.bindTexture(gl.TEXTURE_2D,textureFor(symbol,rows[symbol],now,panel));gl.drawArrays(gl.TRIANGLES,0,6);
   }
   gl.disableVertexAttribArray(position);gl.disableVertexAttribArray(uv);
+  return visible.filter(panel=>panel.street).length;
  }};
 }
