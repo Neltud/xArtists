@@ -17,7 +17,8 @@ import {anticipateCrossingBrake} from './city-crossing.mjs';
 import {addRecoveryRoom,clinicBuilding,clinicExit,clinicRoom,hospitalDue,impactRecovery} from './city-recovery.mjs';
 import {createStreetCrowd,museumAudience,nearestCrowdCitizen} from './city-crowd.mjs';
 import {createGenesisRenderer,genesisCharacter,genesisLod,genesisNearSet,genesisActiveSet,genesisRoster,genesisArtwork} from './city-genesis-npc.mjs';
-import {neighborhoodResidents,neighborhoodDialogue,neighborhoodDetailSet,appendNeighborhoodSilhouette,PERMANENT_RESIDENTS} from './city-neighborhood-population.mjs';
+import {neighborhoodResidents,neighborhoodDialogue,neighborhoodDetailSet,neighborhoodRenderBudget,appendNeighborhoodSilhouette,PERMANENT_RESIDENTS} from './city-neighborhood-population.mjs';
+import {readNeighborhoodMemory,neighborhoodMemoryKey} from './city-resident-lore.mjs';
 import {openLimestoneTexture} from './city-material-texture.mjs';
 import {vehicleMesh} from './city-vehicles.mjs';
 import {packVehicleLighting} from './city-vehicle-lighting.mjs';
@@ -85,6 +86,7 @@ try{raw=localStorage.getItem(storageKey)}catch{}
 const progress=readProgress(raw,ids);
 const mysteryMemoryKey='culture-city-mystery-memory-v1';
 let mysteryMemory=readMysteryMemory(null);try{mysteryMemory=readMysteryMemory(localStorage.getItem(mysteryMemoryKey))}catch{}
+let neighborhoodMemory=readNeighborhoodMemory(null);try{neighborhoodMemory=readNeighborhoodMemory(localStorage.getItem(neighborhoodMemoryKey))}catch{}
 let discoveryToastTimer=0;
 function showDiscovery(message){const toast=$('discoveryToast');clearTimeout(discoveryToastTimer);toast.hidden=false;toast.textContent=message;discoveryToastTimer=setTimeout(()=>{toast.hidden=true;toast.textContent=''},4400);}
 const artKey='culture-city-wall-art-v1';let rawArt=null;try{rawArt=localStorage.getItem(artKey)}catch{}const wallArt=readWallArt(rawArt,ids);
@@ -616,10 +618,10 @@ function upload(m,usage){const b={p:gl.createBuffer(),c:gl.createBuffer(),n:gl.c
 function update(b,m,usage){const n=m.p.length;b.count=n/3;if(!n)return b;const grow=n>b.capacity;if(grow){b.capacity=usage===gl.STATIC_DRAW?n:2**Math.ceil(Math.log2(n));b.arrays={p:new Float32Array(b.capacity),c:new Float32Array(b.capacity),n:new Float32Array(b.capacity),mat:new Float32Array(b.capacity)}}b.arrays.p.set(m.p);b.arrays.c.set(m.c);b.arrays.mat.fill(0,0,n);b.arrays.mat.set(m.mat);faceNormals(m.p,b.arrays.n);for(const {start,normals} of m.normalOverrides??[])b.arrays.n.set(normals,start);for(const k of ['p','c','n','mat']){gl.bindBuffer(gl.ARRAY_BUFFER,b[k]);if(grow)gl.bufferData(gl.ARRAY_BUFFER,b.capacity*4,usage);gl.bufferSubData(gl.ARRAY_BUFFER,0,b.arrays[k].subarray(0,n))}return b}
 function init(){gl=canvas.getContext('webgl',{antialias:true});if(!gl)throw Error('WebGL indisponible');program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Programme WebGL invalide');gl.useProgram(program);locations={attributes:Object.fromEntries(['p','c','n','mat'].map(k=>[k,gl.getAttribLocation(program,k)])),uniforms:Object.fromEntries(['daylight','sky','eyePos','mood','interior','sunDir','sunTint','detailLevel','limestoneMap','limestoneReady','shadowCasters[0]','architecturalLights[0]','reflectorBounds[0]','reflectorFacades[0]','trafficLights[0]','v','proj'].map(k=>[k,gl.getUniformLocation(program,k)]))};gl.enable(gl.DEPTH_TEST);museumStone=openLimestoneTexture(gl);world=upload(scenery(),gl.STATIC_DRAW);entranceBuffer=upload(exteriorEntranceMesh(),gl.DYNAMIC_DRAW);entranceDirty=false;entranceLodCell=Math.floor(player.x/10)+','+Math.floor(player.z/10);actor=upload(mesh(),gl.DYNAMIC_DRAW);if(inside)interiorBuffer=upload(interiorScene(inside.room,inside.b),gl.STATIC_DRAW);try{marketScreens=createMarketScreens(gl)}catch{marketScreens=null}try{genesisRenderer=createGenesisRenderer(gl)}catch(error){genesisRenderer=null;console.warn('Genesis renderer unavailable:',error?.message)}}
 function drawMesh(b){for(const [key,name] of [['p','p'],['c','c'],['n','n'],['mat','mat']]){gl.bindBuffer(gl.ARRAY_BUFFER,b[key]);const loc=locations.attributes[name];gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,b.count)}
-function person(m,x,z,c,moving=false,phase=0,facing=0,detail=false,speed=moving?.65:0,skin,style='explorer',gesture='none',seconds=elapsed,lift=0,portraitAccent=false){
+function person(m,x,z,c,moving=false,phase=0,facing=0,detail=false,speed=moving?.65:0,skin,style='explorer',gesture='none',seconds=elapsed,lift=0,portraitAccent=false,bodyScale=null){
  const ground=inside?.stair?connectorHeight(inside.stair.plan,x):inside?0:.15;
  if(detail)contactShadow(m,x,z,ground,inside?mul(luxuryFinish(inside.b.group,roomFinish(inside.b.group)).floor,.64):[.11,.105,.15]);
- const actorOptions={x,z,color:c,seconds,speed,phase,facing,detail,skin,ground:ground+lift,style,gesture,portraitAccent};
+ const actorOptions={x,z,color:c,seconds,speed,phase,facing,detail,skin,ground:ground+lift,style,gesture,portraitAccent,bodyScale};
  // Only the close playable avatar uses CPU skinning; all distant NPCs keep the cheap LOD.
  if(detail&&renderScale>=.85&&x===player.x&&z===player.z)appendSignatureAvatar(m,actorOptions);
  else characterMesh(m,actorOptions);
@@ -659,14 +661,14 @@ function actorMesh(){genesisQueue=[];if(inside){canvas.dataset.populationRendere
   }
  }
  return m}
- const residents=streetCitizens(elapsed),activeGenesis=genesisActiveSet(residents,player),highDetail=!overview&&qualityMode!=='performance'&&renderScale>=.75,nearGenesis=genesisNearSet(residents,player,highDetail),localDetails=neighborhoodDetailSet(residents,player,highDetail);
+ const residents=streetCitizens(elapsed),activeGenesis=genesisActiveSet(residents,player),highDetail=!overview&&qualityMode!=='performance'&&renderScale>=.75,nearGenesis=genesisNearSet(residents,player,highDetail),localDetails=neighborhoodDetailSet(residents,player,highDetail),localBudget=neighborhoodRenderBudget(qualityMode,renderScale);
  let renderedLocal=0;
  for(const p of residents){
   const distance=Math.hypot(p.x-player.x,p.z-player.z),detail=p.localResident?localDetails.has(p.id):distance<12&&highDetail;
   if(p.localResident){
-   if(distance>42||overview&&distance>32)continue;
+   if(distance>localBudget.visible||overview&&distance>32)continue;
    renderedLocal++;
-   if(distance>17){appendNeighborhoodSilhouette(m,p,elapsed);continue}
+   if(distance>localBudget.full){appendNeighborhoodSilhouette(m,p,elapsed);continue}
   }
   if(distance>=65&&!overview)continue;
   const genesis=genesisCharacter(p.id);
@@ -678,7 +680,7 @@ function actorMesh(){genesisQueue=[];if(inside){canvas.dataset.populationRendere
     continue;
    }
   }
-  person(m,p.x,p.z,p.color,p.moving,p.phase,p.facing,detail,p.speed,p.skin,p.style,p.gesture,elapsed,0,!!p.localResident);
+  person(m,p.x,p.z,p.color,p.moving,p.phase,p.facing,detail,p.speed,p.skin,p.style,p.gesture,elapsed,0,!!p.localResident,p.bodyScale||null);
  }
  canvas.dataset.populationRendered=String(renderedLocal);
  if(!overview)addBirdFlock(m,player,elapsed,daylightTime(elapsed).hour,{reduced:reducedFX,performance:qualityMode==='performance'||renderScale<.75});
@@ -1047,7 +1049,7 @@ function streetCitizens(time){
  if(time===crowdTime)return crowdPose;
  crowdTime=time;
  const venue=buildings.find(b=>b.id==='venues'),fans=Math.hypot(player.x-venue.door.x,player.z-venue.door.z)<85?stadiumFans(venue,time,blocked):[];
- const locals=neighborhoodResidents(time,player);
+ const locals=neighborhoodResidents(time,player,neighborhoodRenderBudget(qualityMode,renderScale).sample);
  canvas.dataset.populationPermanent=String(PERMANENT_RESIDENTS);canvas.dataset.populationLocal=String(locals.length);
  const people=[...streetPopulation(time),...gatheringResidents(time,blocked),...museumAudience(museumEntrance,time,blocked),...locals,...fans].map(c=>{
   const hit=recoilingCitizens.get(c.id);
@@ -1469,11 +1471,13 @@ function talkToCitizen(){
   openMuseumArchivist();return;
  }
  const citizen=nearestCrowdCitizen(player,streetCitizens(elapsed));if(!citizen)return;
- const response=residentResponse(citizen,progress,mysteryMemory,daylightTime(elapsed).hour);
- const genesis=genesisCharacter(citizen.id);const dialogue=genesis?{role:genesis.name+' · '+genesis.id,text:genesis.story,destination:genesis.destination||'museum'}:response||stadiumFanDialogue(citizen)||streetGatheringDialogue(citizen)||neighborhoodDialogue(citizen)||(citizen.museumGuest?{role:'Visiteur du musée',text:'Pour les expositions, passe sous la marquise et retrouve le guide dans le hall.',destination:'museum'}:citizenDialogue(districtAt(citizen.x,citizen.z).id));
+ const response=residentResponse(citizen,progress,mysteryMemory,daylightTime(elapsed).hour),localResponse=neighborhoodDialogue(citizen,progress,neighborhoodMemory);
+ const genesis=genesisCharacter(citizen.id);const dialogue=genesis?{role:genesis.name+' · '+genesis.id,text:genesis.story,destination:genesis.destination||'museum'}:response||stadiumFanDialogue(citizen)||streetGatheringDialogue(citizen)||localResponse||(citizen.museumGuest?{role:'Visiteur du musée',text:'Pour les expositions, passe sous la marquise et retrouve le guide dans le hall.',destination:'museum'}:citizenDialogue(districtAt(citizen.x,citizen.z).id));
  if(citizen.mystery&&response){mysteryMemory=response.memory;try{localStorage.setItem(mysteryMemoryKey,JSON.stringify(mysteryMemory))}catch{}}
+ if(localResponse){neighborhoodMemory=localResponse.memory;try{localStorage.setItem(neighborhoodMemoryKey,JSON.stringify(neighborhoodMemory))}catch{}}
  talkLauncher='talk';suggestedPlace=buildings.find(b=>b.id===dialogue.destination)||null;
- $('talkMessage').textContent=dialogue.role+' · '+citizen.activity+' : '+dialogue.text;showGenesisDialogue(genesisRoster(citizen.id));
+ $('talkMessage').textContent=dialogue.role+' · '+citizen.activity+' : '+dialogue.text;
+ const portrait=genesisRoster(citizen.id);showGenesisDialogue(portrait&&localResponse?{...portrait,motifs:localResponse.portraitNote}:portrait);
  $('talkRoute').hidden=!suggestedPlace;
  clear();$('talkDialog').showModal();(suggestedPlace?$('talkRoute'):$('talkClose')).focus();
 }

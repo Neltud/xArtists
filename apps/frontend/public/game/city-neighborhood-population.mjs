@@ -2,6 +2,7 @@ import {blocked,buildings} from './city-map.mjs';
 import {neighborhoodSites,NEIGHBORHOOD_COUNT} from './city-neighborhood-sites.mjs';
 import {genesisRoster} from './city-genesis-npc.mjs';
 import {portraitPalettes} from './city-genesis-palettes.mjs';
+import {residentStory} from './city-resident-lore.mjs';
 
 // 30 existing city residents + 12 gathering residents + 6 museum guests.
 export const PERMANENT_RESIDENTS=48+NEIGHBORHOOD_COUNT;
@@ -15,6 +16,8 @@ const profiles=neighborhoodSites.map(([place,x,z,dx,dz],i)=>{
  const b=byBuilding.get(place);
  return {id:'local-'+i,place,x,z,dx,dz,artIndex:art.index,phase:((i*37)%360)*Math.PI/180,
   color:portraitPalettes[art.index-1],skin:skins[i%skins.length],style:styles[(i+Math.floor(i/5))%styles.length],
+  // Fictional, bounded silhouette variation; not inferred anatomy from the artwork.
+  bodyScale:Object.freeze([.92+(i*17%19)*.009,.90+(i*13%21)*.008,.93+(i*7%17)*.008]),
   name:art.id,activity:activities[(i+Math.floor(i/9))%activities.length],destination:b.id,localResident:true};
 });
 const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
@@ -32,17 +35,12 @@ export function neighborhoodResidents(seconds,player=null,radius=54){
    facing:Math.atan2(dx,-dz),gesture:walking?'none':i%3===0?'observe':'listen'}];
  });
 }
-export function neighborhoodDialogue(p){
- if(!p?.localResident)return null;const place=byBuilding.get(p.place);if(!place)return null;
- const texts=[
-  'Je découvre les lieux de Culture City. Le guide de ce bâtiment explique son rôle et ses missions.',
-  'Ce quartier a sa propre architecture. Entre dans le bâtiment pour découvrir son activité.',
-  'On se retrouve ici pour discuter des œuvres et des idées. La visite est libre, sans transaction automatique.',
-  'Les parcours du carnet relient les lieux de la ville. Tu peux reprendre ton itinéraire quand tu veux.',
-  'La collection de dessins donne une identité aux habitants. Retrouve ici le portrait original qui m’est associé.'
- ];
- const i=Number(p.id.split('-').at(-1));
- return {role:'Résident '+p.name,text:texts[i%texts.length],destination:place.id};
+export const neighborhoodDialogue=(p,progress={},memory=null)=>residentStory(p,progress,memory);
+// Low graphics mode retains every logical resident, but limits distant
+// procedural geometry and crowd simulation. Nearby dialogue/collision stays
+// identical in both tiers.
+export function neighborhoodRenderBudget(quality='auto',scale=1){
+ return quality==='performance'||scale<.75?{sample:40,visible:32,full:12}:{sample:54,visible:42,full:17};
 }
 export function neighborhoodDetailSet(people,player,detail){
  if(!detail||!finite(player))return new Set();
@@ -53,8 +51,9 @@ export function neighborhoodDetailSet(people,player,detail){
 // Keep the full procedural anatomy and individual Genesis rigs for close views.
 export function appendNeighborhoodSilhouette(m,p,seconds=0){
  const t=seconds*6+p.phase,s=p.moving?Math.sin(t)*.12:0,cos=Math.cos(p.facing),sin=Math.sin(p.facing),y=.15;
- const world=(x,z)=>[p.x+cos*x+sin*z,p.z-sin*x+cos*z];
- const prism=(x,z,h,r,hh,c,n=6,top=r)=>{const a=world(x,z);m.prism(a[0],y+h,a[1],r,hh,c,n,top)};
+ const [sx,sy,sz]=p.bodyScale||[1,1,1],rad=Math.sqrt(sx*sz);
+ const world=(x,z)=>[p.x+cos*x*sx+sin*z*sz,p.z-sin*x*sx+cos*z*sz];
+ const prism=(x,z,h,r,hh,c,n=6,top=r)=>{const a=world(x,z);m.prism(a[0],y+h*sy,a[1],r*rad,hh*sy,c,n,top*rad)};
  const jacket=p.color,boots=[.12,.13,.16],pants=jacket.map(v=>.12+v*.26);
  prism(0,0,.84,.19,.56,jacket,8,.26);
  prism(0,0,1.39,.075,.09,p.skin,6);

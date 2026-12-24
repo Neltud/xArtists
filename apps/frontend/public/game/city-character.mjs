@@ -56,7 +56,7 @@ const profiles=Object.freeze({
  mystery:{hair:[.45,.49,.51],hairLevel:1.75,shoulder:.265,hem:.235,hemY:.72,depth:.158,base:[.105,.145,.19],trim:[.50,.75,.70]},
  architect:{hair:[.14,.11,.14],hairLevel:1.708,shoulder:.258,hem:.194,hemY:.84,depth:.15,base:[.35,.27,.39],trim:[.85,.79,.69]}
 });
-export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,detail=true,skin=[.70,.47,.34],ground=0,style='explorer',gesture='none',portraitAccent=false}){
+export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,detail=true,skin=[.70,.47,.34],ground=0,style='explorer',gesture='none',portraitAccent=false,bodyScale=null}){
  const mystery=style==='mystery';
  const start=m.p.length,normalStart=m.normalOverrides?.length||0,n=detail?(mystery?18:12):6
  const face=mystery?archivistExpression(seconds):null;
@@ -285,8 +285,14 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
   m.box(0,1.122+bob,.245,.265,.009,.145,[.68,.87,.82]);
  }
  const co=Math.cos(facing),si=Math.sin(facing)
- for(const item of (m.normalOverrides||[]).slice(normalStart))for(let i=0;i<item.normals.length;i+=3){const dx=item.normals[i],dz=item.normals[i+2];item.normals[i]=dx*co+dz*si;item.normals[i+2]=dz*co-dx*si}
- for(let i=start;i<m.p.length;i+=3){const dx=m.p[i],dz=m.p[i+2];m.p[i]=x+dx*co+dz*si;m.p[i+1]+=ground;m.p[i+2]=z-dx*si+dz*co}
+ const scaled=Array.isArray(bodyScale)&&bodyScale.length===3&&bodyScale.every(v=>Number.isFinite(v)&&v>=.86&&v<=1.12);
+ const [sx,sy,sz]=scaled?bodyScale:[1,1,1];
+ for(const item of (m.normalOverrides||[]).slice(normalStart))for(let i=0;i<item.normals.length;i+=3){
+  let dx=item.normals[i],dy=item.normals[i+1],dz=item.normals[i+2];
+  if(scaled){dx/=sx;dy/=sy;dz/=sz;const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;item.normals[i+1]=dy}
+  item.normals[i]=dx*co+dz*si;item.normals[i+2]=dz*co-dx*si
+ }
+ for(let i=start;i<m.p.length;i+=3){const dx=m.p[i]*sx,dz=m.p[i+2]*sz;m.p[i]=x+dx*co+dz*si;m.p[i+1]=ground+m.p[i+1]*sy;m.p[i+2]=z-dx*si+dz*co}
  return (m.p.length-start)/9
 }
 // Ground contact disc is an approximation, not a ray-traced shadow.
