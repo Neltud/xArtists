@@ -1,0 +1,6 @@
+# Grand Prix des Trois Lunes — original xArtists
+Deux tracés fictifs et originaux fermés, avec courbes continues B-spline, échantillonnage métrique, relief continu et chaussée de 12,4 m. La géométrie des bordures, marquages, grille, talus, tribunes, lumière et véhicules est construite directement par le moteur WebGL ; aucune photographie ni ressource 3D tierce n’est utilisée. La vue du circuit n’est pas une reproduction d’une installation réelle.
+
+Huit pilotes PNJ (quatre écuries) évoluent à 30 Hz : anticipation de la courbure, vitesse limitée par l’adhérence, accélération/freinage bornés, choix de trajectoire et dépassement en fonction du trafic, correction de vitesse sur la voie intérieure/extérieure, dégagement des véhicules environnants. L’arrivée et les temps de tour résultent des franchissements de la ligne. Après l’arrivée, les pilotes continuent à vitesse réduite jusqu’à la fin de la course. Le modèle cinématique reste une simulation simplifiée, et non un simulateur professionnel de dynamique automobile.
+
+Accès : Pavillon des événements → Arène des Trois Lunes → Grand Prix automobile. Deux tours, choix du pilote/caméra et vitesse de lecture 1×/2×/4×/8×, pause et grille suivante, classement individuel et points sportifs. Exposition locale fictive et gratuite. Aucun pari, jeton, achat, règlement réel ou engagement économique.

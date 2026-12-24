@@ -4,7 +4,8 @@ export function moduleTarget(buildings,id){
  if(!b||!/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(b.path))return null;
  const service=b.serviceId?buildings.find(item=>item.id===b.serviceId&&!item.community):b;
  if(!service||service.path!==b.path)return null;
- return {id:service.id,title:b.name,classic:service.path+'/?view=page',immersive:service.path+'/?view=immersive'};
+ const place=b.community?'&place='+encodeURIComponent(b.id):'';
+ return {id:service.id,title:b.name,classic:service.path+'/?view=page'+place,immersive:service.path+'/?view=immersive'+place};
 }
 const galleryPlaces=new Set(['gallery-builder','makers-house','collective-gallery','museum']);
 export const hasGalleryWorkshop=placeId=>galleryPlaces.has(placeId);

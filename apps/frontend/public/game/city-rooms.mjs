@@ -3,6 +3,7 @@
 import {interiorFor,insideBlocked} from './city-life.mjs';
 import {roomForm} from './city-room-forms.mjs';
 import {archiveRoom} from './city-archives-plan.mjs';
+import {materialGalleryRoom} from './city-material-gallery.mjs';
 export const roomNames=Object.freeze({
  "world-rights": [
   "Cabinet de provenance",
@@ -247,7 +248,7 @@ function rawRoomFor(b,requested='hall'){
    return {...base,zone,floor:0,title:b.id==='dao'?'Galerie d’honneur du Parlement':'Accueil',architecture:'module-hall',design,exit:{x:0,z:base.depth/2-1,label:'Rue'},
     portals:[{to:'wing',label:labels[0],x:-x,z,side:-1,number:'01'},{to:'upper',label:'Étage 1 · '+labels[1],x,z,side:1,number:'02'}]};
   }
-  return {...base,zone,floor:0,title:'Accueil',portals:[{to:'wing',label:labels[0],x:-x,z},{to:'upper',label:'Étage 1 · '+labels[1],x,z}]};
+  return {...base,zone,floor:0,title:'Accueil',exit:{x:0,z:base.depth/2-1,label:'Rue'},portals:[{to:'wing',label:labels[0],x:-x,z},{to:'upper',label:'Étage 1 · '+labels[1],x,z}]};
  }
  const extra=zone==='modern'||zone==='cabinet', n=zone==='upper'?2:1;
  const design=moduleDesigns[b.id],extension=design?.[zone];
@@ -262,7 +263,7 @@ function rawRoomFor(b,requested='hall'){
   ...(door?{architecture:'museum-gallery',number:door.number}:design?{architecture:'module-floor',design,number:zone==='upper'?'02':'01'}:{}),width,depth,height:b.id==='dao'?(zone==='wing'?9.6:6.5):base.height+(n===2?.35:0),desk:title,objects,entry,quest:null,stationOrder:order,portals:[{to:'hall',label:door?'Retour au couloir':'Retour à l’accueil',...entry}]};
 }
 export function roomFor(b,requested='hall'){
- let result=rawRoomFor(b,requested);if(b.id==='academy'&&result.zone==='upper')result=archiveRoom(result);const form=roomForm(result);return form?{...result,form}:result;
+ let result=rawRoomFor(b,requested);if(b.id==='academy'&&result.zone==='upper')result=archiveRoom(result);if(b.id==='museum'&&result.zone==='modern')result=materialGalleryRoom(result);const form=roomForm(result);return form?{...result,form}:result;
 }
 export function nearbyRoomPortal(room,p){
  if(!p||![p.x,p.z].every(Number.isFinite))return null;

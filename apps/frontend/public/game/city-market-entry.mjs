@@ -1,5 +1,6 @@
 // The marketplace vestibule is outside the solid building footprint.
-// Opening is explicit; only a centered walking step enters the existing hall.
+// Opens automatically in the centered pedestrian approach; only a walking
+// threshold crossing enters the existing hall. E may assist that same walk.
 export const marketEntryPlane = b => b.door.z - .78;
 // Leave enough room to stand clear of the closing leaves and cross again.
 export const marketEntryReturn = b => ({x:b.door.x,z:marketEntryPlane(b)+.60});
@@ -19,7 +20,7 @@ export function marketEntryStep(b, from, to, opening) {
   if (opening === 1 && from.z >= plane && to.z < plane) {
     const t = (from.z - plane) / (from.z - to.z);
     const x = from.x + t * (to.x-from.x);
-    if (Math.abs(x-b.door.x) <= .74) return {point:to,enters:true};
+    if (Math.abs(x-b.door.x) <= .74) return {point:to,enters:true,offset:x-b.door.x};
   }
   return {point:to,enters:false};
 }

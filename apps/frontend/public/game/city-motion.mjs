@@ -69,8 +69,9 @@ export function readCheckpoint(raw) {
     const c = JSON.parse(raw);
     if (!c || !c.player || !c.car) return fallback;
     const valid = (p, r) => Number.isFinite(p.x) && Number.isFinite(p.z) && !blocked(p.x, p.z, r);
-    if (!valid(c.player, 0.65) || !valid(c.car, CAR_RADIUS)) return fallback;
-    // Old checkpoints may have a car parked in a newly protected entrance.
+    if (!valid(c.player, 0.65) || !Number.isFinite(c.car.x) || !Number.isFinite(c.car.z)) return fallback;
+    // Old checkpoints may have a car parked in newly constructed doorway geometry.
+    // Recover the vehicle independently so a valid pedestrian checkpoint survives.
     const carPosition = blockedVehicle(c.car.x,c.car.z,CAR_RADIUS) ? fallback.car : c.car;
     return {
       player: { x: c.player.x, z: c.player.z },

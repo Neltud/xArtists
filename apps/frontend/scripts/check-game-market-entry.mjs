@@ -37,13 +37,11 @@ async function checkThumbMarket(browser,origin,viewport){
   }
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
   await wait('#renderStatus','Ville 3D locale');
-  await wait('#near','porte fermée');
-  await walk(()=>page.waitForTimeout(1000),'touchCancel');
-  assert.equal(new URL(page.url()).search,'','a closed door must block entry');
+  await wait('#near','avance pour entrer');
+  assert.equal(new URL(page.url()).search,'','automatic opening must not discover or enter the hall');
   await page.locator('#menuToggle').tap();
   assert.equal(await page.locator('#directory .notebook-place').count(),0);
   await page.locator('#menuClose').tap();
-  await page.locator('#enter').tap();
   await wait('#near','avance pour entrer');
   assert.equal(new URL(page.url()).search,'','opening must not teleport');
   await walk(()=>wait('#mode','Intérieur'));
@@ -71,17 +69,15 @@ async function checkThumbMarket(browser,origin,viewport){
   await page.locator('#menuClose').tap();
   await page.locator('#leaveBuilding').tap();
   await wait('#mode','À pied');
-  await wait('#near','porte fermée');
-  assert.equal(new URL(page.url()).search,'','leaving must return to the street');
-  await page.locator('#enter').tap();
   await wait('#near','avance pour entrer');
-  assert.equal(new URL(page.url()).search,'','reopening must not teleport');
-  await walk(()=>wait('#mode','Intérieur'));
+  assert.equal(new URL(page.url()).search,'','leaving and reopening must return to the street without discovery');
+  await page.locator('#enter').tap();
+  await wait('#mode','Intérieur');
   assert.equal(new URL(page.url()).searchParams.get('place'),'market');
   await page.locator('#menuToggle').tap();
   assert.deepEqual(await page.locator('#directory .notebook-place').evaluateAll(nodes=>nodes.map(el=>el.id)),['notebook-market']);
   assert.equal(popups,0);
   assert.deepEqual(errors,[]);
-  console.log(`PASS Marketplace thumb-only door, embedded terminal, carnet, street exit and reentry at ${viewport.width}×${viewport.height}`);
+  console.log(`PASS Marketplace automatic door, real thumb crossing, assisted reentry, embedded terminal, carnet, street exit and reentry at ${viewport.width}×${viewport.height}`);
  } finally {await ctx.close()}
 }

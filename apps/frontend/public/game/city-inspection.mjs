@@ -13,6 +13,9 @@ export function inspectionSubject(room,station){
  return {id:station.id,label:station.label,kind:object.kind,center:[object.x,asset?object.h+.08+scale*.48:Math.max(.5,object.h*.72),object.z],size:asset?scale:Math.max(object.w,object.h,object.d)}
 }
 const descriptions=Object.freeze({
+ 'material-confluence':'Sculpture originale de médiation : le marbre poli révèle veines et lumière, mais la taille doit préserver les zones fines. Ce volume est une création fictive du jeu.',
+ 'material-prism':'Étude originale de facettes : les angles et surfaces polies modifient la perception des couleurs. Le matériau du jeu est une approximation visuelle, pas une mesure optique.',
+ 'material-patina':'Relief original de médiation : la patine du bronze évolue avec son environnement, et la conservation cherche à documenter plutôt qu’à effacer ces traces.',
  'archive-manuscript':'Manuscrit d’étude original : les supports écrits transmettent et préservent les connaissances entre générations. Aucun manuscrit historique authentique n’est revendiqué.',
  'archive-armillary':'Instrument d’étude original inspiré des sphères armillaires : les anneaux représentent les grands cercles célestes. Ce décor ne fournit pas de mesure astronomique réelle.',
  'archive-ceramic':'Céramique originale de médiation : la conservation documente les matériaux, les gestes et les usages. Ce modèle n’est pas un objet archéologique authentifié.',
