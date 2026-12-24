@@ -23,6 +23,7 @@ import {checkGameArena} from './check-game-arena.mjs'
 import {checkGameRace} from './check-game-race.mjs'
 import {checkMaterialGallery} from './check-game-material-gallery.mjs'
 import {checkStadium} from './check-game-stadium.mjs'
+import {checkStadiumGates} from './check-game-stadium-gates.mjs'
 import {checkWaterMemory,checkWaterMemoryStreet} from './check-game-water-memory.mjs'
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
@@ -706,6 +707,7 @@ try{
  assert.deepEqual(mobileErrors,[])
  console.log('PASS touch joystick moves the player, accelerates the car and recenters after release and cancellation')
  await mobile.close()
+ await checkStadiumGates(browser,origin)
  }
  if(['all','core','core-services'].includes(scenario)){
  await checkWaterMemoryStreet(browser,origin)

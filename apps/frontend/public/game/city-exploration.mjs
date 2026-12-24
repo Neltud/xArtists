@@ -1,3 +1,4 @@
+import {gateDirection} from './city-stadium-gates.mjs';
 // Fixed-step jump and north-up minimap: no new traversal or collision permissions.
 export const JUMP_SPEED=5.1,JUMP_GRAVITY=14.5,JUMP_MAX=JUMP_SPEED*JUMP_SPEED/(2*JUMP_GRAVITY);
 export const groundJump=()=>({height:0,velocity:0});
@@ -23,12 +24,13 @@ export function localMapProjection(player,width,height,radius=30){
  const scale=Math.min(width,height)/(radius*2);
  return {scale,x:x=>width/2+(x-player.x)*scale,z:z=>height/2+(z-player.z)*scale};
 }
-export function drawStreetMiniMap(ctx,{player,heading,roads,buildings,shoppingSites=[],areas=[],route=[],target=null}){
+export function drawStreetMiniMap(ctx,{player,heading,roads,buildings,shoppingSites=[],areas=[],route=[],target=null,entrances=[]}){
  const w=ctx.canvas.width,h=ctx.canvas.height,{x:X,z:Z,scale}=localMapProjection(player,w,h);
  ctx.save();ctx.fillStyle='#191728';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#484254';ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
  for(const road of roads){ctx.beginPath();for(const [i,[x,z]] of road.path.entries())i?ctx.lineTo(X(x),Z(z)):ctx.moveTo(X(x),Z(z));ctx.stroke()}
  for(const a of areas){const [x0,z0,x1,z1]=a.rect;ctx.fillStyle=a.color;ctx.fillRect(X(x0),Z(z0),(x1-x0)*scale,(z1-z0)*scale)}
  for(const b of [...buildings,...shoppingSites]){if(Math.abs(b.x-player.x)>70||Math.abs(b.z-player.z)>70)continue;ctx.fillStyle='rgb('+b.color.map(v=>Math.round(v*180+32)).join(',')+')';ctx.fillRect(X(b.x-b.w/2),Z(b.z-b.depth/2),b.w*scale,b.depth*scale)}
+ for(const g of entrances){const x=X(g.door.x),z=Z(g.door.z);if(x<8||x>w-8||z<15||z>h-8)continue;ctx.fillStyle='#d5ff9b';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(gateDirection(g),x,z-5);ctx.fillRect(x-2,z-2,4,4)}
  if(route.length>1){ctx.strokeStyle='#c9ff80';ctx.lineWidth=2;ctx.beginPath();route.forEach((p,i)=>i?ctx.lineTo(X(p.x),Z(p.z)):ctx.moveTo(X(p.x),Z(p.z)));ctx.stroke()}
  if(target){const x=X(target.door.x),z=Z(target.door.z),cx=Math.max(9,Math.min(w-9,x)),cz=Math.max(9,Math.min(h-9,z));ctx.strokeStyle='#e1ff9d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cz,5,0,Math.PI*2);ctx.stroke()}
  directionArrow(ctx,w/2,h/2,heading,9);
