@@ -130,6 +130,56 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
 #screenWelcome #screenPurposeLimit{font-size:16px;line-height:1.35;color:#c5c6cf;max-width:760px;margin:0 auto}
 #city-directory .notebook-purpose{display:block;font-size:11px;line-height:1.25;color:var(--xa-muted);font-weight:400;margin-top:3px}
 #street-action{border-top:1px solid var(--xa-rule);padding-top:7px}
+/* Guided visit occupies the navigation row, never the canvas. */
+#introStrip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:#17151e;color:#f5eef9;border-bottom:1px solid #554b65}
+#introStrip strong,#introStrip small{display:block}#introStrip small{color:#d8bfff;font-size:10px;letter-spacing:.1em}#introStrip p{font-size:13px;margin:3px 0;line-height:1.35}#introStrip nav{display:flex;gap:5px;flex-shrink:0}#introStrip button{min-height:44px}
+.intro-active .navigation-hud,.intro-active .bar,.intro-active .play-dock,.intro-active .hud-actions,.intro-active #miniMapPanel,.intro-active #placeInfo,.intro-active #worldCoverage,.intro-active #impactHud,.intro-active #worldScreen{display:none!important}
+.intro-active .stage{pointer-events:none}
+@media(max-width:600px){#introStrip{align-items:flex-start;flex-wrap:wrap;gap:3px;padding:7px 10px}#introStrip nav{margin-left:auto}#introStrip button{font-size:12px}}
+.intro-active #city-play{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important}
+.intro-active #city-play>.hud{grid-area:1/1}
+.intro-active #city-play>#introStrip{grid-area:2/1}
+.intro-active #city-play>.stage{grid-area:3/1!important}
+
+/* One compact navigation surface, never over the playfield. */
+#city-directory .notebook-tabs{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:4px;padding:7px 0;margin:0 0 5px}
+#city-directory .notebook-tabs button{min-width:0;padding:7px 4px;line-height:1.15;font-size:12px;min-height:44px;background:#1a1920;border-color:var(--xa-rule)}
+#city-directory .notebook-tabs button[aria-pressed=true],#city-directory .notebook-themes button[aria-pressed=true]{color:#1b1721;background:#e4cfaf;border-color:#e4cfaf;font-weight:750}
+#city-directory .notebook-themes{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+#city-directory .notebook-themes button{flex:1 1 auto;padding:5px 8px;min-height:44px;font-size:12px;color:var(--xa-ivory);background:#201c27;border-color:var(--xa-rule)}
+#city-directory #notebookFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 6px;align-items:center}
+#city-directory .notebook-themes{grid-column:1/-1}
+#city-directory #notebookFilters label{font-size:11px;color:var(--xa-muted);margin:0}
+#city-directory #notebookFilters input,#city-directory #notebookFilters select{margin:0;min-height:44px;min-width:0;font-size:13px;padding:5px 8px}
+#city-directory #notebookFilters label[for=filter]{grid-column:1;grid-row:2}
+#city-directory #notebookFilters label[for=search]{grid-column:2;grid-row:2}
+#city-directory #notebookFilters select{grid-column:1;grid-row:3}
+#city-directory #notebookFilters input{grid-column:2;grid-row:3}
+#city-directory #navigationSummary{margin:2px 0 6px;font-size:11px;line-height:1.35}
+#directory .notebook-locked{min-height:44px;display:grid;align-content:center;gap:2px;padding:6px;color:var(--xa-ivory);overflow-wrap:anywhere}
+#directory .notebook-distance{display:block;color:var(--xa-muted);font-size:11px;line-height:1.3;margin-top:3px}
+#directory .notebook-lock{color:var(--xa-champagne);font-size:11px;font-weight:650}
+#directory li[data-route-current=true]{border-left:2px solid #d5ef94;padding-left:4px}
+#directory .notebook-route[aria-current=true]{color:#1e2616;background:#cbe88d;border-color:#cbe88d;font-weight:700}
+#city-directory[data-navigation-view=map]>.xa-pass,#city-directory[data-navigation-view=map]>#cityShops,#city-directory[data-navigation-view=map]>#firstJourney{display:none}
+#city-directory[data-navigation-view=services]>#cityMapSection,#city-directory[data-navigation-view=services]>#cityMapLegend,#city-directory[data-navigation-view=services]>#mapKey,#city-directory[data-navigation-view=services]>.city-route-strip{display:none}
+#city-directory #cityMapSection{margin-top:5px}
+#city-directory .city-route-strip{font-size:12px}
+#city-directory:not(.museum-directory) #map{max-height:105px;object-fit:contain}
+#city-directory.museum-directory>#notebookViews{order:1}
+#city-directory.museum-directory>#cityMapSection{order:1}
+@media(max-width:700px){
+ #city-directory .notebook-places{margin:8px 0;padding:8px}
+ #city-directory .notebook-tabs{gap:3px;padding:4px 0}
+ #city-directory .drawer-head .eyebrow{display:none}
+ #city-directory .drawer-head h1{font-size:20px}
+ #city-directory:not(.museum-directory) #map{max-height:82px}
+ #city-directory .notebook-route{min-width:75px}
+}
+/* Tabs stay with the existing sticky header as the reserved sheet scrolls. */
+#city-directory .drawer-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+#city-directory .drawer-head #notebookViews{grid-column:1/-1;margin:0;padding:4px 0 0}
+#city-directory .drawer-head h1{overflow-wrap:anywhere}
 
 /* Small portrait: keep the original 44px actions but avoid a third control row. */
 @media (max-width:364px) and (orientation:portrait){
@@ -138,3 +188,22 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
  #city-play .play-core{grid-template-columns:repeat(3,minmax(44px,1fr));gap:3px}
  #city-play .play-core button:not(#leaveBuilding){min-width:44px;min-height:44px;padding:4px 2px;font-size:11px;line-height:1.12}
 }
+/* One opt-in music source, independent of ambience. The dock stays outside the 3D canvas. */
+.music-panel{display:grid;grid-template-columns:1fr;gap:6px;min-width:0}
+.music-panel p{margin:0;font-size:13px;color:var(--xa-muted)}
+.music-panel label,.music-panel small{font-size:12px;color:var(--xa-muted)}
+.music-panel select,.music-panel input{width:100%;min-width:0}
+.music-actions{display:grid;grid-template-columns:auto 1fr auto;gap:6px}
+.music-actions button{min-height:44px}
+
+
+/* Opt-in silent cinematic; only the real game canvas and transition/art planes. */
+#filmVeil,#filmArt{display:none;pointer-events:none;position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.film-active #city-play>.stage{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:9999!important;background:#0c101b;border:0!important;border-radius:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+.film-active #city-play>*:not(.stage),.film-active .stage>*:not(#world):not(#filmVeil):not(#filmArt){display:none!important}
+.film-active #world{display:block!important;width:100%!important;height:100%!important;border-radius:0!important}
+.film-active #filmVeil{display:block;background:radial-gradient(ellipse at center,#201b20,#090d16);z-index:2}
+.film-active #filmArt{display:block;z-index:3}
+
+/* Keep unapproved film cut out of the default public HUD. */
+.hud-actions #filmOpen[hidden]{display:none!important}

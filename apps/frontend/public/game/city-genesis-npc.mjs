@@ -137,8 +137,9 @@ void main(){
  gl_Position=proj*q;uv=aUV;color=aColor;surface=aSurface;fog=clamp((-q.z-42.)/205.,0.,.78);
 }`;
 const FS=`precision mediump float;varying vec3 worldPos;varying vec3 normal;varying vec2 uv;varying vec4 color;varying vec2 surface;varying float fog;
-uniform sampler2D skinMap;uniform vec3 sunDir;uniform vec3 sunTint;uniform vec3 eyePos;uniform vec3 sky;uniform float daylight;
+uniform sampler2D skinMap;uniform vec3 sunDir;uniform vec3 sunTint;uniform vec3 eyePos;uniform vec3 sky;uniform float daylight;uniform float appearance;
 void main(){
+ if(appearance<.999){float h=fract(sin(dot(mod(floor(worldPos*48.),vec3(53.)),vec3(12.9898,31.416,7.23)))*4375.85);if(h>appearance)discard;}
  vec3 n=normalize(normal);vec3 base=mix(color.rgb,texture2D(skinMap,uv).rgb,color.a);
  vec3 light=normalize(sunDir);float lambert=max(0.,dot(n,light));vec3 viewDir=normalize(eyePos-worldPos);vec3 h=normalize(light+viewDir+vec3(.00001));
  float spec=pow(max(0.,dot(n,h)),mix(78.,8.,surface.y))*(1.-surface.y)*(.08+.45*surface.x)*lambert;
@@ -158,7 +159,7 @@ export function createGenesisRenderer(gl){
  gl.attachShader(program,vert);gl.attachShader(program,frag);gl.linkProgram(program);gl.deleteShader(vert);gl.deleteShader(frag);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);throw Error('Genesis shader link')}
  const attributes=Object.fromEntries(['aPos','aNormal','aUV','aColor','aJoint','aWeight','aSurface'].map(k=>[k,gl.getAttribLocation(program,k)]));
- const uniforms=Object.fromEntries(['v','proj','bones[0]','model','skinMap','sunDir','sunTint','eyePos','sky','daylight'].map(k=>[k,gl.getUniformLocation(program,k)]));
+ const uniforms=Object.fromEntries(['v','proj','bones[0]','model','skinMap','sunDir','sunTint','eyePos','sky','daylight','appearance'].map(k=>[k,gl.getUniformLocation(program,k)]));
  const cache=new Map(),pending=new Map(),failed=new Set(),poses=new Float32Array(320);
  const upload=pack=>{
   const lods={};for(const [key,a] of Object.entries(pack.lods)){const vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,a.vertex,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,a.index,gl.STATIC_DRAW);lods[key]={vb,ib,count:a.count}}
@@ -188,6 +189,7 @@ export function createGenesisRenderer(gl){
     for(const p of people){
      const a=cache.get(p.index);if(!a)continue;const lod=a.lods[p.lod];gl.bindBuffer(gl.ARRAY_BUFFER,lod.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,lod.ib);gl.bindTexture(gl.TEXTURE_2D,a.texture);
      attrib('aPos',3,gl.SHORT,false,0);attrib('aNormal',3,gl.BYTE,true,6);attrib('aUV',2,gl.UNSIGNED_SHORT,true,10);attrib('aColor',4,gl.UNSIGNED_BYTE,true,14);attrib('aJoint',4,gl.UNSIGNED_BYTE,false,18);attrib('aWeight',4,gl.UNSIGNED_BYTE,true,22);attrib('aSurface',2,gl.UNSIGNED_BYTE,true,26);
+     gl.uniform1f(uniforms.appearance,Number.isFinite(p.reveal)?Math.max(0,Math.min(1,p.reveal)):1);
      const clip=a.clips[p.moving?'Walk_Loop':'Idle_Loop'];genesisPose(clip,p.seconds*(p.moving?Math.max(.35,Math.min(1.25,p.speed||.6)):.65)+p.phase,poses);
      gl.uniformMatrix4fv(uniforms['bones[0]'],false,poses);gl.uniform4f(uniforms.model,p.x,p.ground,p.z,p.facing);gl.drawElements(gl.TRIANGLES,lod.count,gl.UNSIGNED_SHORT,0);count++;
     }

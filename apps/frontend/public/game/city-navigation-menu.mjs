@@ -1,0 +1,31 @@
+// One city directory, three views. A destination pin is not a service grant.
+export const navigationThemes=Object.freeze({
+ all:'Tous',art:'Art',techniques:'Techniques',civilisations:'Civilisations',services:'Services',
+});
+const art=new Set(['maison','daily','museum','auction','rwa','market','editions','venues','studio','gallery-builder','ads','collective-gallery']);
+const techniques=new Set(['analytics','nft-factory','twin','lia','agents','command','lightning','lab','simulation','entities','burnify','makers-house']);
+const civilisations=new Set(['world-rights','tours','academy','dao','identity','history','legal','guide','civic-hall']);
+export const navigationTheme=b=>art.has(b?.id)?'art':techniques.has(b?.id)?'techniques':civilisations.has(b?.id)?'civilisations':'services';
+export const navigationViews=Object.freeze({map:'Carte',notebook:'Carnet',services:'Wallet et services'});
+export const normalizeNavigationSearch=value=>String(value??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
+export function navigationRows(buildings,{visited=[],view='notebook',theme='all',group='all',query='',position=null,insideId=null}={}){
+ const safeView=Object.hasOwn(navigationViews,view)?view:'notebook',seen=new Set(Array.isArray(visited)?visited:[]),terms=normalizeNavigationSearch(query).split(/\s+/).filter(Boolean);
+ const rows=[];
+ for(const b of Array.isArray(buildings)?buildings:[]){
+  const discovered=seen.has(b.id),category=navigationTheme(b);
+  if(safeView!=='map'&&!discovered||theme!=='all'&&category!==theme||group!=='all'&&b.group!==group)continue;
+  const text=normalizeNavigationSearch([b.name,b.id.replace(/-/g,' '),b.group,navigationThemes[category]].join(' '));
+  if(!terms.every(q=>text.includes(q)))continue;
+  const here=insideId===b.id;
+  const distance=here?0:position&&[position.x,position.z,b.door.x,b.door.z].every(Number.isFinite)?Math.round(Math.hypot(position.x-b.door.x,position.z-b.door.z)):null;
+  rows.push({building:b,discovered,category,here,distance});
+ }
+ // Map prioritises nearby places; notebook retains its established order.
+ if(safeView==='map')rows.sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity)||a.building.name.localeCompare(b.building.name,'fr'));
+ return rows;
+}
+export function navigationDistanceLabel(distance,{here=false,inside=false}={}){
+ if(here)return 'Sur place';
+ if(!Number.isFinite(distance))return 'Distance non disponible';
+ return '≈ '+distance+' m'+(inside?' depuis la sortie':' à vol d’oiseau');
+}

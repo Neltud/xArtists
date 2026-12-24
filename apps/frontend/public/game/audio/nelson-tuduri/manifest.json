@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "credit": "Nelson Tuduri",
+  "tracks": [
+    {
+      "id": "elixir",
+      "title": "Élixir",
+      "file": "elixir.mp3",
+      "venues": [
+        "radio",
+        "museum",
+        "gallery"
+      ]
+    },
+    {
+      "id": "mars-entre",
+      "title": "Mars / Entre",
+      "file": "mars-entre.mp3",
+      "venues": [
+        "radio",
+        "shop"
+      ]
+    },
+    {
+      "id": "fin-ete",
+      "title": "Fin d’été",
+      "file": "fin-ete.mp3",
+      "venues": [
+        "radio",
+        "shop",
+        "gallery"
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Start",
+      "file": "start.mp3",
+      "venues": [
+        "radio",
+        "shop"
+      ]
+    },
+    {
+      "id": "n01-g",
+      "title": "g",
+      "file": "n01-g.mp3",
+      "venues": [
+        "radio",
+        "shop"
+      ]
+    },
+    {
+      "id": "n03-picturethiscuz1",
+      "title": "picturethiscuz1",
+      "file": "n03-picturethiscuz1.mp3",
+      "venues": [
+        "radio",
+        "shop"
+      ]
+    },
+    {
+      "id": "n04-what-we-say",
+      "title": "What we say",
+      "file": "n04-what-we-say.mp3",
+      "venues": [
+        "radio",
+        "shop"
+      ]
+    },
+    {
+      "id": "n06-g-shit-up",
+      "title": "G Shit Up",
+      "file": "n06-g-shit-up.mp3",
+      "venues": [
+        "radio",
+        "shop"
+      ]
+    },
+    {
+      "id": "n07-tribux",
+      "title": "tribux",
+      "file": "n07-tribux.mp3",
+      "venues": [
+        "radio",
+        "shop"
+      ]
+    },
+    {
+      "id": "n09-dpgtryout",
+      "title": "DPGTRYOUT",
+      "file": "n09-dpgtryout.mp3",
+      "venues": [
+        "radio",
+        "shop"
+      ]
+    }
+  ]
+}
