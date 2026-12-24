@@ -134,7 +134,7 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
 /* Small portrait: keep the original 44px actions but avoid a third control row. */
 @media (max-width:364px) and (orientation:portrait){
  #city-play .play-primary{gap:6px}
- #city-play .move-joystick{width:84px;height:84px}
+ #city-play .move-joystick{width:104px;height:104px}
  #city-play .play-core{grid-template-columns:repeat(3,minmax(44px,1fr));gap:3px}
  #city-play .play-core button:not(#leaveBuilding){min-width:44px;min-height:44px;padding:4px 2px;font-size:11px;line-height:1.12}
 }
