@@ -32,6 +32,7 @@ import {checkWaterMemory,checkWaterMemoryStreet} from './check-game-water-memory
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {approachTerminal} from './check-game-terminal-approach.mjs'
+import {walkRoomAxis} from './check-game-room-walk.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
@@ -308,20 +309,7 @@ try{
   if(!localZone||localX===undefined||localZ===undefined)return null;
   const x=Number(localX),z=Number(localZ);return Number.isFinite(x)&&Number.isFinite(z)?{x,z}:null;
  })
- const moveAxis=async(axis,goal,read=readPosition)=>{
-  const deadline=Date.now()+90000;let position,best=Infinity,progressAt=Date.now()
-  while(Date.now()<deadline){
-   position=await read();if(!position){assert(Date.now()-progressAt<18000,'Room navigation telemetry unavailable');await page.waitForTimeout(100);continue}
-   const error=goal-position[axis],distance=Math.abs(error);if(distance<.27)return
-   if(distance<best-.05){best=distance;progressAt=Date.now()}
-   assert(Date.now()-progressAt<18000,'Room movement stalled toward '+axis+'='+goal+' from '+JSON.stringify(position))
-   const key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown')
-   await page.keyboard.down(key)
-   try{await page.waitForTimeout(Math.min(250,Math.max(45,Math.abs(error)*95)))}finally{await page.keyboard.up(key)}
-   await page.waitForTimeout(300)
-  }
-  assert.fail('Walking did not reach '+axis+'='+goal+' from '+JSON.stringify(position))
- }
+ const moveAxis=(axis,goal,read=readPosition)=>walkRoomAxis(page,read,axis,goal)
  // Bypass the terminal and easel via the left perimeter; approach the station
  // from its unobstructed inward side. Use feedback, not fixed key timings.
  await moveAxis('x',-6.1)
