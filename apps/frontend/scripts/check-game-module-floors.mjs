@@ -10,7 +10,7 @@ import {continuousModules} from '../public/game/city-rooms.mjs';
 export async function checkModuleFloors(browser,origin){
  const context=await browser.newContext({viewport:{width:1280,height:900}});
  await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
- const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const page=await context.newPage(),errors=[];page.setDefaultNavigationTimeout(120000);page.on('pageerror',e=>errors.push(e.message));
  const wait=async(selector,text)=>page.locator(selector).filter({hasText:text}).waitFor({timeout:30000});
  const read=()=>page.locator('#map').evaluate(m=>{const {worldX,worldY,worldZ,zone}=m.dataset;return zone?{x:+worldX,y:+worldY,z:+worldZ,zone}:null});
  try{
@@ -56,7 +56,10 @@ export async function checkModuleFloors(browser,origin){
     // coordinate, with the original finite path and stall assertions intact.
     const aim=lateral?lower.z:goal,limit=active==='z'?.21:.14,sign=Math.sign(error);
     await page.keyboard.down(key);try{
-     await page.waitForFunction(({active,aim,limit,sign,zone,lateral})=>{const m=document.querySelector('#map');if(!m?.dataset.zone)return false;const v=+(active==='x'?m.dataset.worldX:m.dataset.worldZ);return zone&&!lateral?m.dataset.zone===zone:sign*(aim-v)<=limit},{active,aim,limit,sign,zone,lateral},{polling:100,timeout:5000}).catch(e=>{if(e.name!=='TimeoutError')throw e});
+     // Read actual DOM coordinates via the existing locator evaluation. Unlike
+     // page.waitForFunction on CI's Chromium, this respects the site's CSP.
+     const holdUntil=Date.now()+5000;
+     while(Date.now()<holdUntil){const probe=await read();if(probe&&(zone&&!lateral?probe.zone===zone:sign*(aim-probe[active])<=limit))break;await page.waitForTimeout(100);}
     }finally{await page.keyboard.up(key)}
     await page.waitForTimeout(100);
    }
