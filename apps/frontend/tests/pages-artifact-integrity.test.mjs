@@ -28,6 +28,8 @@ function copyGame(f){
   const declaration='export const MODULE_PURPOSE: Record<string,readonly [string,string,string,string]> ='
   assert(purpose.includes(declaration),'Editorial source declaration changed; update the dependency-free fixture')
   f.write('game/verified-module-purpose.mjs',purpose.replace(declaration,'export const MODULE_PURPOSE ='))
+  // Secondary esbuild entry emitted after Vite; dependency-free fixture.
+  f.write('game/realism/archives-renderer.mjs','export const fixture=true;')
   f.write('data/art_tour_locations.json',[])
 }
 
@@ -202,3 +204,5 @@ test('standalone game refuses the missing original Archives mesh',t=>{const f=fi
 test('standalone game refuses missing realistic road geometry module',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/city-road-detail.mjs'));assert.throws(()=>f.verify({requireGame:true}),/city-road-detail/);});
 
 test('standalone game refuses the missing original material gallery geometry',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/city-material-gallery.mjs'));assert.throws(()=>f.verify({requireGame:true}),/city-material-gallery/);});
+
+test('standalone game refuses missing Archives PBR secondary renderer',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/realism/archives-renderer.mjs'));assert.throws(()=>f.verify({requireGame:true}),/archives-renderer/);});

@@ -33,7 +33,13 @@ export function museumDoorStep(room,portal,from,to,opening){
  if(b.out<=a.out||b.out<edge||Math.abs(b.across)>museumDoorWidth/2)return {point:to,crosses:false};
  if(opening===1&&Math.abs(b.across)<=.58)return {point:to,crosses:true};
  const correction=b.out-Math.max(a.out,edge-.005);
- return {point:{x:to.x-frame.nx*correction,z:to.z-frame.nz*correction},crosses:false};
+ // Slide gently along a fully open jamb when the player pushes forward
+ // just outside the clear capsule lane. Centering is bounded by the
+ // attempted forward distance, never widens the portal, and stops if
+ // the player stops pushing. Collision and connector checks remain next.
+ const across=Math.abs(b.across),glide=opening===1&&across>.58&&across<=.90
+  ?-Math.sign(b.across)*Math.min(across-.52,(b.out-a.out)*.65):0;
+ return {point:{x:to.x-frame.nx*correction+frame.tx*glide,z:to.z-frame.nz*correction+frame.tz*glide},crosses:false};
 }
 export function addMuseumDoorLeaves(m,frame,opening,tint,profile=null){
  const half=museumDoorWidth/2-.12, angle=(opening*opening*(3-2*opening))*Math.PI*.50;

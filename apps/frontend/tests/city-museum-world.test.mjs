@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {buildings} from '../public/game/city-map.mjs';
-import {insideBlocked} from '../public/game/city-life.mjs';
+import {insideBlocked,insideMove} from '../public/game/city-life.mjs';
 import {museumWorld,toMuseum,fromMuseum,connectorHeight,connectorWalkable,connectorMove,connectorLanding,appendMuseumMesh,addMuseumConnectors} from '../public/game/city-museum-world.mjs';
 const world=museumWorld(buildings.find(b=>b.id==='museum'));
 test('all five museum rooms share one invertible spatial frame',()=>{
@@ -92,4 +92,24 @@ test('upper staircase remains walkable from offset positions short of the receiv
   const local=fromMuseum(world.rooms.upper,p);
   assert(!insideBlocked(world.rooms.upper.room,local.x,local.z));
  }
+});
+
+test('open side gate gently aligns an off-center real approach without widening or teleporting',async()=>{
+ const {museumDoorFrame,museumDoorStep}=await import('../public/game/city-museum-doors.mjs');
+ const room=world.rooms.hall.room,portal=room.portals.find(p=>p.to==='upper'),link=world.links.upper;
+ const axis=museumDoorFrame(room,portal),start={x:5.7894460482964405,z:-4.985457332941493};
+ assert(!connectorWalkable(link,start.x,start.z));
+ const closed=museumDoorStep(room,portal,start,{x:start.x+.054,z:start.z},.99);
+ assert(!closed.crosses);assert.equal(closed.point.z,start.z);
+ let p=start,crossed=false;
+ for(let i=0;i<60;i++){
+  const to={x:p.x+.054,z:p.z-.0005},a=museumDoorStep(room,portal,p,to,1);
+  if(a.crosses){assert(connectorWalkable(link,p.x,p.z));crossed=true;break;}
+  const next=insideMove(room,p,a.point.x-p.x,a.point.z-p.z);
+  assert(!insideBlocked(room,next.x,next.z));assert(Math.hypot(next.x-p.x,next.z-p.z)<=.07);p=next;
+ }
+ assert(crossed);
+ const outside={x:axis.x-.575,z:axis.z+.95},blocked=museumDoorStep(room,portal,outside,{...outside,x:outside.x+.054},1);
+ assert(!blocked.crosses);assert.equal(blocked.point.z,outside.z);
+ assert(!museumDoorStep(room,portal,start,start,1).crosses);
 });

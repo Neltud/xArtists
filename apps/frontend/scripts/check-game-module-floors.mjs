@@ -65,8 +65,13 @@ export async function checkModuleFloors(browser,origin){
    }
    assert.fail('Failed module stair route '+JSON.stringify(p));
   };
-  await walk(lower.z,'z');await walk(lower.x,'x');
-  await wait('#near','Franchir');
+  // Approach one metre before the authored vestibule: the door sensor is
+  // already active here, while keyboard release can still coast ~0.8 m.
+  // Stop before the physical threshold, then align laterally and observe
+  // the fully open door before the actual ascent. No positions are injected.
+  await walk(lower.z,'z');await walk(lower.x-1,'x');await walk(lower.z,'z');
+  assert.equal((await read()).zone,'hall','Academy approach must remain inside the hall');
+  try{await wait('#near','Franchir')}catch(error){throw new Error('Academy open-door approach '+JSON.stringify(await read())+' / '+await page.locator('#near').textContent(),{cause:error})}
   await walk(upper.x,'x','passage:upper');const asc=await walk(upper.x,'x','upper');assert(Math.abs(asc.y-link.rise)<1e-8);
   assert.equal(new URL(page.url()).searchParams.get('room'),'upper');
   await walk(lower.x,'x','passage:upper');const desc=await walk(lower.x,'x','hall');assert(Math.abs(desc.y)<1e-8);

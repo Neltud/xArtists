@@ -215,6 +215,13 @@ jobs:
           --directory _site --expected-sha "$GITHUB_SHA"
           --release-manifest .release-please-manifest.json
 
+      - name: Verify exact authorized Archives V1 asset in final upload
+        run: |
+          sha256sum -c <<'CHECKSUM'
+          99d2e041406dc67e6fd08e550d41b8607af64ee3a64196ecba95035f6f26a8fe  _site/game/realism/archives/archives-pbr.glb
+          46e765909694e71133fd2480b4f4c2a154a17d9fba4a9e6a9e43981ddbba5fab  _site/game/realism/archives/manifest.json
+          CHECKSUM
+
       - name: Verify the two xOrus reports in the exact Pages artifact
         working-directory: .
         run: |
