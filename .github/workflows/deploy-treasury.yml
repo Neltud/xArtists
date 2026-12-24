@@ -40,7 +40,7 @@ jobs:
             HEX=$(tr -d '\n' < "${RUNNER_TEMP}/deployer.pem")
             { echo "-----BEGIN PRIVATE KEY for deployer-----"; echo "$HEX" | fold -w 64; echo "-----END PRIVATE KEY for deployer-----"; } > "${RUNNER_TEMP}/deployer.pem"
           fi
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - run: pip install multiversx-sdk-cli
