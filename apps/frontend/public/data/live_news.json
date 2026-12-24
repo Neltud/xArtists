@@ -1,35 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-23T18:41:30.242Z",
+  "updatedAt": "2026-12-24T01:10:43.328Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798051289895",
-      "timestamp": "18:41",
+      "id": "egld-1798074642883",
+      "timestamp": "01:10",
       "source": "EGLD",
-      "title": "Cotation publique · $2.39 (API MultiversX economics)",
+      "title": "Cotation publique · $2.36 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1798049308000",
+      "id": "rss-CoinTelegraph-0-1798071648000",
+      "timestamp": "00:20",
+      "source": "CoinTelegraph",
+      "title": "5 unsettling ways AI could change privacy forever",
+      "link": "https://cointelegraph.com/magazine/5-unsettling-ai-privacy-never-be-the-same?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798060740000",
+      "timestamp": "21:19",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798052413000",
+      "timestamp": "19:00",
+      "source": "CoinTelegraph",
+      "title": "Crypto wallet tracker Cielo to shut down five months after trading bot acquisition",
+      "link": "https://cointelegraph.com/news/crypto-wallet-cielo-shut-down-months-after-trading-bot-acquisition?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1798049308000",
       "timestamp": "18:08",
       "source": "CoinTelegraph",
       "title": "Zelenskyy signs law regulating Ukraine’s crypto market, taxing profits",
       "link": "https://cointelegraph.com/news/zelenskyy-signs-ukraines-crypto-regulation-taxation-bill-law?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1798047618000",
+      "id": "rss-CoinTelegraph-4-1798047618000",
       "timestamp": "17:40",
       "source": "CoinTelegraph",
       "title": "Bitcoin trades near $47K as US inflation fuels rate hike expectations",
       "link": "https://cointelegraph.com/markets/bitcoin-holds-gains-us-core-us-inflation-rises?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1798046091000",
+      "id": "rss-CoinTelegraph-5-1798046091000",
       "timestamp": "17:14",
       "source": "CoinTelegraph",
       "title": "OCC weighs easing stablecoin rules ahead of GENIUS Act rollout",
       "link": "https://cointelegraph.com/news/occ-weighs-easing-stablecoin-requirements-genius-act-rollout?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1798030581000",
+      "timestamp": "12:56",
+      "source": "CoinDesk",
+      "title": "Live updates: Bitcoin slips back to $47,000 as inflation data points to more rate hikes",
+      "link": "https://www.coindesk.com/tech/2026/12/23/live-updates-bitcoin-trading-near-usd47-000-ahead-of-key-inflation-data"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798027741000",
+      "timestamp": "12:09",
+      "source": "CoinDesk",
+      "title": "XRP falls 19% in a month as sellers keep the upper hand on Binance",
+      "link": "https://www.coindesk.com/markets/2026/12/23/xrp-falls-19-in-a-month-as-sellers-keep-the-upper-hand-on-binance"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798023930000",
+      "timestamp": "11:05",
+      "source": "CoinDesk",
+      "title": "Bitcoin traders cling to hedges down to $35,000 as $10.6 billion expiry nears",
+      "link": "https://www.coindesk.com/markets/2026/12/23/bitcoin-traders-cling-to-hedges-down-to-usd35-000-as-usd10-6-billion-expiry-nears"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798008182000",
+      "timestamp": "06:43",
+      "source": "CoinDesk",
+      "title": "Inside Claude's review of bitcoin's quantum defenses and the gaps it found",
+      "link": "https://www.coindesk.com/tech/2026/12/23/anthropic-s-claude-flags-gaps-in-bitcoin-s-plan-to-guard-against-quantum-computers"
+    },
+    {
+      "id": "egld-1798051289895",
+      "timestamp": "18:41",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.39 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-3-1798030494000",
@@ -60,27 +116,6 @@
       "link": "https://www.coindesk.com/tech/2026/12/23/live-updates-bitcoin-trading-near-usd47-000-ahead-of-key-inflation-data"
     },
     {
-      "id": "rss-CoinDesk-1-1798027741000",
-      "timestamp": "12:09",
-      "source": "CoinDesk",
-      "title": "XRP falls 19% in a month as sellers keep the upper hand on Binance",
-      "link": "https://www.coindesk.com/markets/2026/12/23/xrp-falls-19-in-a-month-as-sellers-keep-the-upper-hand-on-binance"
-    },
-    {
-      "id": "rss-CoinDesk-2-1798023930000",
-      "timestamp": "11:05",
-      "source": "CoinDesk",
-      "title": "Bitcoin traders cling to hedges down to $35,000 as $10.6 billion expiry nears",
-      "link": "https://www.coindesk.com/markets/2026/12/23/bitcoin-traders-cling-to-hedges-down-to-usd35-000-as-usd10-6-billion-expiry-nears"
-    },
-    {
-      "id": "rss-CoinDesk-3-1798008182000",
-      "timestamp": "06:43",
-      "source": "CoinDesk",
-      "title": "Inside Claude's review of bitcoin's quantum defenses and the gaps it found",
-      "link": "https://www.coindesk.com/tech/2026/12/23/anthropic-s-claude-flags-gaps-in-bitcoin-s-plan-to-guard-against-quantum-computers"
-    },
-    {
       "id": "egld-1798018576936",
       "timestamp": "09:36",
       "source": "EGLD",
@@ -93,13 +128,6 @@
       "source": "CoinTelegraph",
       "title": "China takes another swing at Bitcoin mining, this time targets rig production",
       "link": "https://cointelegraph.com/news/china-hardware-sales-crypto-mining-ban?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1798005442000",
-      "timestamp": "05:57",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-2-1797998843000",
@@ -170,34 +198,6 @@
       "source": "CoinTelegraph",
       "title": "CoinDesk sale talk surfaces 3 years after Bullish takeover",
       "link": "https://cointelegraph.com/news/coindesk-sale-talk-surfaces-3-years-after-bullish-takeover?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1797966584000",
-      "timestamp": "19:09",
-      "source": "CoinTelegraph",
-      "title": "VanEck joins race for stablecoin reserves ahead of GENIUS Act rollout",
-      "link": "https://cointelegraph.com/news/vaneck-tokenized-money-market-fund-stablecoin-genius-act?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-1-1797957560000",
-      "timestamp": "16:39",
-      "source": "CoinDesk",
-      "title": "CFTC sues California over Kalshi legal action, adding to slate of states it's fighting",
-      "link": "https://www.coindesk.com/policy/2026/12/22/cftc-sues-california-over-kalshi-legal-action-adding-to-slate-of-states-it-s-fighting"
-    },
-    {
-      "id": "rss-CoinDesk-2-1797956919000",
-      "timestamp": "16:28",
-      "source": "CoinDesk",
-      "title": "Circle bets on booming crypto-style trading of stocks, oil with $300 million Variational deal",
-      "link": "https://www.coindesk.com/business/2026/12/22/circle-bets-on-booming-crypto-style-trading-of-stocks-oil-with-usd300-million-variational-deal"
-    },
-    {
-      "id": "rss-CoinDesk-3-1797946969000",
-      "timestamp": "13:42",
-      "source": "CoinDesk",
-      "title": "Kraken parent names Abra, Virgo as first firms to raise capital through tokenization platform",
-      "link": "https://www.coindesk.com/tokenization/2026/12/22/kraken-parent-names-abra-virgo-as-first-firms-to-raise-capital-through-tokenization-platform"
     }
   ]
 }
