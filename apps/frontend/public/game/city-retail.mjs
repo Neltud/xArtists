@@ -25,6 +25,13 @@ export function signPixels(text){
   if(glyphs[word[i]]?.[row]?.[col]==='1')pixels.push([i*4+col,row]);
  return {width:Math.max(1,word.length*4-1),pixels};
 }
+// Monumental nameplates can extend across several of the compact kiosk glyphs.
+// Preserve signPixels' eight-character bound for retail and its existing callers.
+export function monumentSignPixels(text){
+ const word=String(text).toUpperCase().replace(/[^A-Z ]/g,'').slice(0,32),pixels=[];
+ for(let offset=0;offset<word.length;offset+=8){const chunk=signPixels(word.slice(offset,offset+8));for(const [x,y] of chunk.pixels)pixels.push([x+offset*4,y]);}
+ return {width:Math.max(1,word.length*4-1),pixels};
+}
 export function addRetailShop(m,shop,M){
  const {x,z}=shop.kiosk,s=shop.sign,theme=retailTheme(shop.style);
  const shell=M(theme.shell,'stone'),metal=M(theme.trim,'metal'),light=M(theme.glow,'light'),glass=M([.12,.23,.30],'glass'),black=M([.055,.065,.09],'stone');

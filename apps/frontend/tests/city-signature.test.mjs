@@ -20,8 +20,8 @@ test('all 48 architecture GLBs are self-contained multi-material models, within 
   assert(primitives.length>=3);assert.equal(j.materials.length,6);assert(j.materials.some(m=>m.pbrMetallicRoughness.metallicFactor>.7));assert(j.materials.some(m=>m.pbrMetallicRoughness.roughnessFactor<.2));
   let n=0;for(const p of g.parts){n+=p.i.length/3;assert.equal(p.p.length,p.n.length);assert(p.i.every(i=>i<p.p.length/3));for(let i=0;i<p.p.length;i+=3){assert(Math.abs(p.p[i])<=b.w/2+.001&&p.p[i+1]>=0&&p.p[i+1]<=b.height+.001&&Math.abs(p.p[i+2])<=b.depth/2+.001);assert(Math.abs(Math.hypot(...p.n.slice(i,i+3))-1)<1e-5)}}
   assert(n<=2500);total+=n;assert(bytes.length<180000);
- }assert.equal(buildings.length,48);// 74k-triangle static scene ceiling for genuine historic ornamentation.
- assert(total<74000);
+ }assert.equal(buildings.length,48);// 74.5k-triangle ceiling: +348 triangles for real metropolitan stadium perimeter.
+ assert(total<74500);
 });
 test('17-joint weighted skin has three normalized animation clips, 60 finite CPU poses and no invalid indices',()=>{
  const g=signatureAvatarGeometry(),j=readGLB(exportSignatureAvatar());
@@ -65,6 +65,6 @@ test('facade languages differ by use; geometry stays deterministic and within th
   const g=signatureBuilding(b),m={p:[],tri(a,b,c){this.p.push(...a,...b,...c)}};
   assert.equal(appendSignatureBuilding(m,b),g.parts.reduce((n,p)=>n+p.i.length/3,0));
   total+=m.p.length/9;
- }// 74k-triangle static scene ceiling for genuine historic ornamentation.
- assert(total<74000);
+ }// 74.5k-triangle ceiling: +348 triangles for real metropolitan stadium perimeter.
+ assert(total<74500);
 });

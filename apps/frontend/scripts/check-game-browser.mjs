@@ -22,6 +22,7 @@ import {checkGameInterface} from './check-game-interface.mjs'
 import {checkGameArena} from './check-game-arena.mjs'
 import {checkGameRace} from './check-game-race.mjs'
 import {checkMaterialGallery} from './check-game-material-gallery.mjs'
+import {checkStadium} from './check-game-stadium.mjs'
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
@@ -67,6 +68,7 @@ try{
  await checkGameArena(browser,origin)
  await checkGameRace(browser,origin)
  await checkMaterialGallery(browser,origin)
+ await checkStadium(browser,origin)
  }
  const wait=async(root,selector,text)=>{
   try{await root.locator(selector).filter({hasText:text}).waitFor({timeout:selector==='#renderStatus'?60000:20000})}
@@ -386,15 +388,9 @@ try{
  }
  const [lower,upper]=upperLink.vestibules
  await walkMuseum(lower.z,'z')
- const closedPosition=await walkMuseum(lower.x,'x')
- await wait(page,'#near','Ouvrir')
- await page.keyboard.down('ArrowRight')
- try{await page.waitForTimeout(1000)}finally{await page.keyboard.up('ArrowRight')}
- const blockedPosition=await readMuseum()
- assert.equal(blockedPosition.zone,'hall');assert(blockedPosition.x>=closedPosition.x&&blockedPosition.x<6)
- await page.keyboard.press('e')
- await wait(page,'#near','Franchir')
- assert.equal((await readMuseum()).zone,'hall')
+ await walkMuseum(lower.x,'x');
+ await wait(page,'#near','Franchir');
+ assert.equal((await readMuseum()).zone,'hall');
  await walkMuseum(upper.x,'x','passage:upper')
  const ascent=await walkMuseum(upper.x,'x','upper')
  assert(Math.abs(ascent.y-4.8)<1e-8)

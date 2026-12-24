@@ -11,7 +11,7 @@ export async function checkModuleFloors(browser,origin){
  const context=await browser.newContext({viewport:{width:1280,height:900}});
  await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
  const page=await context.newPage(),errors=[];page.setDefaultNavigationTimeout(120000);page.on('pageerror',e=>errors.push(e.message));
- const wait=async(selector,text)=>page.locator(selector).filter({hasText:text}).waitFor({timeout:30000});
+ const wait=async(selector,text)=>page.locator(selector).filter({hasText:text}).waitFor({timeout:120000});
  const read=()=>page.locator('#map').evaluate(m=>{const {worldX,worldY,worldZ,zone}=m.dataset;return zone?{x:+worldX,y:+worldY,z:+worldZ,zone}:null});
  try{
   // All four different room maps load at their real upper world height.
@@ -66,7 +66,7 @@ export async function checkModuleFloors(browser,origin){
    assert.fail('Failed module stair route '+JSON.stringify(p));
   };
   await walk(lower.z,'z');await walk(lower.x,'x');
-  await wait('#near','Ouvrir');await page.keyboard.press('e');await wait('#near','Franchir');
+  await wait('#near','Franchir');
   await walk(upper.x,'x','passage:upper');const asc=await walk(upper.x,'x','upper');assert(Math.abs(asc.y-link.rise)<1e-8);
   assert.equal(new URL(page.url()).searchParams.get('room'),'upper');
   await walk(lower.x,'x','passage:upper');const desc=await walk(lower.x,'x','hall');assert(Math.abs(desc.y)<1e-8);

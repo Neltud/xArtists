@@ -29,7 +29,7 @@ const buildingCatalog = [
   {"id": "tours", "path": "/explore/tours", "group": "explore", "name": "Office des voyages culturels", "shape": "globe", "height": 9},
   {"id": "analytics", "path": "/explore/analytics", "group": "explore", "name": "Observatoire du marché", "shape": "observatory", "height": 17},
   {"id": "editions", "path": "/explore/editions", "group": "explore", "name": "Maison des éditions", "shape": "press", "height": 11},
-  {"id": "venues", "path": "/explore/venues", "group": "explore", "name": "Pavillon des événements", "shape": "arena", "height": 9},
+  {"id": "venues", "path": "/explore/venues", "group": "explore", "name": "Stade des Trois Lunes", "shape": "arena", "height": 27},
   {"id": "studio", "path": "/create/studio", "group": "create", "name": "Creator Studio", "shape": "atelier", "height": 14},
   {"id": "gallery-builder", "path": "/create/gallery", "group": "create", "name": "Galerie 3D · Expositions", "shape": "museum", "height": 11},
   {"id": "nft-factory", "path": "/create/nft-factory", "group": "create", "name": "NFT Factory", "shape": "factory", "height": 15},
@@ -72,7 +72,7 @@ export const modules = buildingCatalog.filter(b=>!b.community);
 export const communityModules = buildingCatalog.filter(b=>b.community);
 
 // New promenades extend only beyond the original plots; all module coordinates stay fixed.
-export const bounds = { minX: -168, maxX: 168, minZ: -106, maxZ: 98 };
+export const bounds = { minX: -346, maxX: 168, minZ: -106, maxZ: 98 };
 // Four original open-air works, independent of wallet, modules and discovery XP.
 export const exhibitionSites=Object.freeze([
  {dir:'N',name:'Nord · Courants de lumière',x:0,z:-90,door:{x:0,z:-86},color:[.35,.72,.95]},
@@ -134,12 +134,13 @@ export const roads = [
  {id:'exhibition-ring',type:'avenue',path:[[-137,0],[-149,0],[-157,-5],[-160,-23],[-158,-50],[-151,-70],[-136,-82],[-112,-88],[-74,-82],[-40,-85],[0,-81],[39,-83],[75,-88],[112,-84],[134,-76],[150,-61],[158,-37],[160,-21],[157,-7],[149,0],[137,0]],width:8.2},
  {id:'exhibition-south',type:'street',path:[[-84.5,49],[-84.75,60],[-84.75,66.5],[-70,70],[-56,71],[-53,73]],width:5.6},
  {id:'community-approach',type:'street',path:[[0,32],[3,47],[0,51]],width:3.8},
- {id:'parliament-approach',type:'street',path:[[-70,70],[-64.5,70],[-64.5,67.5]],width:4.2}
+ {id:'parliament-approach',type:'street',path:[[-70,70],[-64.5,70],[-64.5,67.5]],width:4.2},
+ {id:'stadium-approach',type:'avenue',path:[[-137,31],[-155,38],[-162.5,50],[-162.5,81],[-174,84.5],[-218,84.5],[-258,84.5]],width:6.4}
 ];
 // Each tuple is local x, world z, width, depth. Different setbacks, scales and
 // staggered rows preserve navigation while avoiding identical blocks.
 const layouts={
- explore:[[-13,-43,10,9],[1,-46,9,10],[16,-42,15,12],[-14,-19,12,12],[0,-16,9,8],[15,-21,12,11],[-12,19,9,10],[2,17,11,12],[16,21,10,9],[-14,42,10,10],[4,43,13,9]],
+ explore:[[-13,-43,10,9],[1,-46,9,10],[16,-42,15,12],[-14,-19,12,12],[0,-16,9,8],[15,-21,12,11],[-12,19,9,10],[2,17,11,12],[16,21,10,9],[-146,8,128,96],[4,43,13,9]],
  create:[[-15,-42,10,9],[0,-46,13,12],[16,-42,12,11],[-14,-18,12,10],[2,-20,10,13],[15,-17,10,8],[-4,20,14,12]],
  intelligence:[[-15,-43,9,11],[0,-46,12,10],[15,-41,10,12],[-15,-18,9,9],[0,-20,11,12],[15,-17,10,9],[-7,20,13,11]],
  finance:[[-15,-42,11,10],[0,-45,10,11],[15,-41,12,12],[-16,-19,11,9],[0,-17,10,12],[15,-21,12,10],[-15,18,12,12],[-120.5,49,33.6,28],[16,18,10,9],[0,42,11,10]],

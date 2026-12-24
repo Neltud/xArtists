@@ -72,6 +72,20 @@ export function layoutMarkers(markers,width,height){
  return placed
 }
 
+// Keep spatial labels subordinate to the playable view. Near interaction text
+// remains complete in the accessible action bar; remote labels are optional.
+export function compactRoomMarkers(markers,player,width,scale,measure){
+ if(!Number.isFinite(width)||width<=24||!Number.isFinite(scale)||scale<=0||typeof measure!=='function')return [];
+ const compact=width/scale<=900,maxWidth=Math.min(width*.42, (compact?166:224)*scale),pad=18*scale;
+ const candidates=markers.map(m=>({...m,distance:Math.hypot(m.worldX-player.x,m.worldZ-player.z)})).filter(m=>Number.isFinite(m.distance)).sort((a,b)=>Number(b.active)-Number(a.active)||a.distance-b.distance||a.depth-b.depth);
+ const near=candidates.filter(m=>m.active||m.distance<=(compact?6:10));
+ return (near.length?near:candidates.slice(0,1)).slice(0,compact?3:5).map(m=>{
+  const budget=Math.max(1,maxWidth-pad);let text=m.text;const chars=Array.from(text);
+  if(measure(text)>budget){while(chars.length&&measure(chars.join('')+'…')>budget)chars.pop();text=chars.join('')+'…';if(measure(text)>budget)text='';}
+  return {...m,text,width:Math.min(maxWidth,Math.max(pad,measure(text)+pad))};
+ }).filter(m=>m.text);
+}
+
 /** Fit the actual isolated mesh's bounding sphere, without walls or NPCs. */
 export function isolatedInspectionPose(bounds,zoom=1,aspect=1.6){
  if(!bounds||!Array.isArray(bounds.lo)||!Array.isArray(bounds.hi)||bounds.lo.length!==3||bounds.hi.length!==3||![...bounds.lo,...bounds.hi,aspect].every(Number.isFinite)||aspect<=0||bounds.hi.some((v,i)=>v<bounds.lo[i]))return null;

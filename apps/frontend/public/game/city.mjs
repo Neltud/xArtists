@@ -1,11 +1,12 @@
 import {retailInterior} from './city-retail-interiors.mjs';
 import {addStreetGatherings,gatheringResidents,streetGatheringDialogue} from './city-street-gatherings.mjs';
+import {addStadiumPlace,stadiumFraming,stadiumFans,stadiumFanDialogue} from './city-stadium-place.mjs';
 import {addRealRoads,addUrbanDistrictGround} from './city-road-detail.mjs';
 import {DRAFT_KEY,decodeLocalDraft,draftBuilding,draftFootprintBlocked,nearDraft,addDraftBuilding} from './city-local-draft.mjs';
 import {mountShopRoutes,atShop} from './city-shop-routes.mjs';
 import {groundJump,startJump,stepJump,isAirborne,JUMP_MAX,directionArrow,drawStreetMiniMap} from './city-exploration.mjs';
 import {shoppingSites,nearbyShopping,shoppingEntry,shoppingRoom,addShoppingBuilding} from './city-shopping.mjs';
-import {signPixels} from './city-retail.mjs';
+import {signPixels,monumentSignPixels} from './city-retail.mjs';
 import {loadPlaceCatalog,placeInformation,setPlaceInfoCard,addPlacePlaque} from './city-place-info.mjs';
 import {mountRelics} from './city-relics.mjs';
 import {archivistMuseumResponse,archivistName,museumArchivist} from './city-archivist.mjs';
@@ -26,7 +27,8 @@ import {approachEntrance,nearEntrance,entranceAligned,entrancePlane,entranceOpen
 import {marketEntryAligned,marketEntryOpening,marketEntryReturn,marketEntryStep,addMarketEntry} from './city-market-entry.mjs';
 import {learningRoutes,guidanceText,districtDisplay} from './city-orientation.mjs';
 import {silverMoon,addSilverMoon} from './city-silver-moon.mjs';
-import {museumDoorFrame,museumDoorOpening,museumPortalForStep,museumDoorStep,addMuseumDoorLeaves} from './city-museum-doors.mjs';
+import {museumPortalForStep} from './city-museum-doors.mjs';
+import {innerDoorKey,innerDoorNear,innerDoorFrame,innerDoorOpening,innerDoorStep,innerDoorArrival,addInnerDoorFrame,addInnerDoorLeaves} from './city-inner-doors.mjs';
 import {museumWorld,toMuseum,fromMuseum,connectorHeight,connectorWalkable,connectorMove,connectorLanding,appendMuseumMesh,addMuseumConnectors} from './city-museum-world.mjs';
 import {artWallFrames,activeArtRow,selectArtRows} from './city-art-wall.mjs';
 import {appendSignatureAvatar} from './city-signature-rig.mjs';
@@ -46,7 +48,7 @@ import {STEP,advanceClock,approachVelocity,approachAngle,renderSize,nextScale} f
 import {zoomDistance,roomCameraBlocked,followCamera,avatarFacing,aimElevation,cameraElevation,dragElevation} from './city-camera.mjs';
 import {restingFlight,flying,toggleFlight,boostFlight,stepFlight,moveFlight,eagleWingMesh,eagleReserve,forceRestFlight,FLIGHT_SPEED,FLIGHT_CLEARANCE} from './city-eagle-flight.mjs';
 import {characterMesh,contactShadow,normalizeAvatarOutfit,avatarOutfitKey} from './city-character.mjs';
-import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectionPose,projectMarker,layoutMarkers} from './city-inspection.mjs';
+import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectionPose,projectMarker,layoutMarkers,compactRoomMarkers} from './city-inspection.mjs';
 import {addRoomForm,formActive} from './city-room-forms.mjs';
 import {addRoomWallDesign} from './city-interior-design.mjs';
 import {addMuseumArchitecture} from './city-museum-architecture.mjs';
@@ -191,23 +193,27 @@ function advanceStair(dx,dz){
  if(Math.hypot(player.x-t.origin.x,player.z-t.origin.z)>1.4)t.hasLeft=true;
  if(t.hasLeft){const zone=connectorLanding(inside.museum,t.plan,player);if(zone)finishStair(zone)}
 }
-const museumDoorColors={wing:[.54,.72,.64],modern:[.85,.61,.41],cabinet:[.73,.56,.87],upper:[.63,.69,.92]};
-function doorKey(room,portal){return room.zone==='hall'?portal.to:room.zone+':return'}
+function doorKey(room,portal){return innerDoorKey(room,portal)}
 function museumDoorStatus(room,portal){return inside?.doors?.[doorKey(room,portal)]}
 function tickMuseumDoors(dt){
- if(!inside?.doors)return;
- for(const state of Object.values(inside.doors)){
-  const next=museumDoorOpening(state.opening,dt,true,reducedFX);
-  if(next!==state.opening){state.opening=next;inside.doorsDirty=true}
+ if(!inside?.doors||inside.retail)return;
+ const room=inside.room,near=!inside.stair&&!isAirborne(jump)?innerDoorNear(room,player,!!inside.museum):null;
+ const frames=inside.museum?Object.values(inside.museum.rooms).map(f=>f.room):[room];
+ for(const r of frames)for(const p of r.portals||[]){
+  const key=doorKey(r,p),before=inside.doors[key]?.opening||0;
+  const target=(!inside.stair&&r.zone===room.zone&&(near?.to===p.to||inside.portalAssist?.portal?.to===p.to))
+   ||(inside.stair&&(r.zone==='hall'&&p.to===inside.stair.plan.zone||r.zone===inside.stair.plan.zone&&p.to==='hall'));
+  const next=innerDoorOpening(before,dt,target,reducedFX);
+  if(next!==before){inside.doors[key]={opening:next};inside.doorsDirty=true;}
  }
 }
 function drawMuseumDoors(){
+ if(!inside?.doors||inside.retail)return;
  if(inside.doorsDirty||!museumDoorBuffer){
-  const m=mesh();
-  for(const frame of Object.values(inside.museum.rooms))for(const portal of frame.room.portals){
-   const state=museumDoorStatus(frame.room,portal),local=mesh();
-   addMuseumDoorLeaves(local,museumDoorFrame(frame.room,portal),state?.opening??0,museumDoorColors[frame.room.zone==='hall'?portal.to:frame.room.zone]);
-   appendMuseumMesh(m,local,frame);
+  const m=mesh(),frames=inside.museum?Object.values(inside.museum.rooms):[{room:inside.room}];
+  for(const frame of frames)for(const portal of frame.room.portals||[]){
+   const local=mesh();addInnerDoorLeaves(local,frame.room,portal,museumDoorStatus(frame.room,portal)?.opening??0,!!inside.museum);
+   if(inside.museum)appendMuseumMesh(m,local,frame);else appendMuseumMesh(m,local,{x:0,y:0,z:0,turn:0});
   }
   if(museumDoorBuffer)update(museumDoorBuffer,m,gl.DYNAMIC_DRAW);
   else museumDoorBuffer=upload(m,gl.DYNAMIC_DRAW);
@@ -216,18 +222,24 @@ function drawMuseumDoors(){
  drawMesh(museumDoorBuffer);
 }
 function advanceMuseumRoom(dx,dz){
- const room=inside.room, proposed={x:player.x+dx,z:player.z+dz};
+ const room=inside.room,proposed={x:player.x+dx,z:player.z+dz},continuous=!!inside.museum;
  if(isAirborne(jump)){Object.assign(player,insideMove(room,player,dx,dz));return;}
- // Look for either jamb, even if a large step ends just outside the action radius.
- const portal=museumPortalForStep(room,proposed);
+ const portal=continuous?museumPortalForStep(room,proposed):innerDoorNear(room,proposed);
  if(!portal){Object.assign(player,insideMove(room,player,dx,dz));return}
- const {point,crosses}=museumDoorStep(room,portal,player,proposed,museumDoorStatus(room,portal)?.opening??0);
- const link=inside.museum.links[room.zone==='hall'?portal.to:room.zone];
- if(crosses&&link&&beginStair(link)){
-  // The receiving leaves swing away from the gallery; they open before arrival.
-  const exitKey=room.zone==='hall'?portal.to+':return':room.zone;
-  inside.doors[exitKey]??={opening:reducedFX?1:0};
-  return;
+ const {point,crosses,offset}=innerDoorStep(room,portal,player,proposed,museumDoorStatus(room,portal)?.opening??0,continuous);
+ if(crosses){
+  if(continuous){const link=inside.museum.links[room.zone==='hall'?portal.to:room.zone];
+   if(link&&beginStair(link)){inside.portalAssist=null;return;}
+  }else{
+   const next=innerDoorArrival(inside.b,room,portal,offset);
+   if(next){const assisted=!!inside.portalAssist;
+    if(gl&&interiorBuffer)for(const k of ['p','c','n','mat'])gl.deleteBuffer(interiorBuffer[k]);
+    inside.room=next.room;inside.portalAssist=null;inside.doorsDirty=true;activeQuest=null;Object.assign(player,next.spawn);
+    inside.doors[doorKey(next.room,next.portal)]={opening:1};yaw+=Math.PI;heading+=Math.PI;walkX=-walkX;walkZ=-walkZ;wideView=false;updateCameraControls();
+    if(assisted){walkX=walkZ=0;}if(gl&&program)interiorBuffer=upload(interiorGeometry(next.room,inside.b),gl.STATIC_DRAW);
+    syncPlace(inside.b);syncRoom();updateJournal();updateHud();if(artWallFrames(next.room).length)void refreshArtWall();return;
+   }
+  }
  }
  Object.assign(player,insideMove(room,player,point.x-player.x,point.z-player.z));
 }
@@ -259,11 +271,12 @@ function wakeAtHospital(){
 }
 function enterAdjacentRoom(){
  if(!inside||opened||inspection||screenActive||moduleHost.active||parentPaused)return false;
- const next=roomTransition(inside.b,inside.room,player);if(!next)return false;
- if(inside.museum&&gl&&program){
-  const portal=nearbyRoomPortal(inside.room,player),key=doorKey(inside.room,portal);
-  inside.doors[key]??={opening:reducedFX?1:0};inside.doorsDirty=true;updateHud();return true;
+ const next=roomTransition(inside.b,inside.room,player);
+ if(gl&&program&&!inside.retail){
+  const portal=nearbyRoomPortal(inside.room,player)||innerDoorNear(inside.room,player,!!inside.museum);
+  if(!portal)return false;inside.portalAssist={portal,until:elapsed+4.5};updateHud();return true;
  }
+ if(!next)return false;
  if(gl&&interiorBuffer){for(const k of ['p','c','n','mat'])gl.deleteBuffer(interiorBuffer[k])}
  inside.room=next.room;interiorBuffer=null;activeQuest=null;Object.assign(player,next.spawn);
  yaw=.01;heading=0;clear();last=0;
@@ -380,11 +393,10 @@ function interiorGeometry(room,b){
  m.box(0,.02,room.terminal.z,2.4,.05,2.4,light);
  m.box(0,.02,room.entry.z,2.6,.05,1.4,[.85,.9,.98]);
  for(const portal of room.portals||[]){
-  if(portal.side)continue;
-  const color=portal.to==='upper'?[.77,.67,1]:[.30,.82,.87],z=room.depth/2-.16;
+  if(portal.side){if(room.continuous)addInnerDoorFrame(m,room,portal,true);continue;}
+  const color=portal.to==='upper'?[.77,.67,1]:[.30,.82,.87];
   m.box(portal.x,.06,portal.z,1.9,.05,1.45,color);
-  for(const side of [-1,1])m.box(portal.x+side*.9,0,z,.16,2.8,.18,trim);
-  m.box(portal.x,2.8,z,1.96,.14,.18,color);
+  addInnerDoorFrame(m,room,portal,!!room.continuous);
  }
  if(!room.archiveScene&&!room.materialScene&&!shaped&&room.architecture!=='museum-corridor')addRoomWallDesign(m,room,b,finish);
  if(room.zone==='hall'&&!room.retail){if(b.id==='market')addMarketEntry(m,{...b,door:{x:0,z:room.depth/2+.70}},0,true);else addEntranceFrame(m,b,{interior:true,room});}
@@ -405,7 +417,7 @@ function syncLocalDraft(){
 function freeParcelHere(){const p=parcelAt(player.x,player.z);return p&&!p.buildingId?p:null}
 function naturalLandscape(m,bounds){
  const {minX,maxX,minZ,maxZ}=bounds;
- const waterY=-.16,step=8,segments=56,left=minX-82,right=left+step*segments;
+ const waterY=-.16,segments=56,left=minX-82,step=(maxX-minX+164)/segments;
  const river=(x)=>({z:maxZ+75+8*Math.sin(x*.021)+3*Math.sin(x*.047),half:6+1.6*Math.sin(x*.032+1)});
  const water=[.12,.32,.40],bank=[.29,.35,.29],grass=[.20,.31,.25];
  const quad=(a,b,c,d,color)=>{m.tri(a,d,c,color);m.tri(a,c,b,color)};
@@ -530,19 +542,20 @@ function scenery(){const m=mesh(),dark=[.13,.14,.21],pave=materialColor([.41,.41
   m.box(b.x,.012,b.z,b.w+1.4,.035,b.depth+1.4,pave);
   ribbon([b.x,b.z+b.depth/2],[b.door.x,b.door.z+1.3],2.7,.095,pave);
  }
- for(const b of buildings){const c=mul(b.color,.8);m.box(b.x,.12,b.door.z+1.5,b.w*.7,.025,.22,c);}
+ for(const b of buildings){if(b.id==='venues')continue;const c=mul(b.color,.8);m.box(b.x,.12,b.door.z+1.5,b.w*.7,.025,.22,c);}
  for(const b of buildings){const {x,z,w,depth:d}=b,palette=luxuryProfile(b.group),base=materialColor(palette.stone,'stone'),light=materialColor(palette.trim,'metal');
   appendSignatureBuilding(m,b);
-  addPlacePlaque(m,b,materialColor,signPixels);
+  if(b.id!=='venues')addPlacePlaque(m,b,materialColor,signPixels);
   if(b.id==='market')addMarketEntry(m,b,0,true);else addEntranceFrame(m,b);
   // Brass inlays sit flush with the forecourt; nothing new blocks the path.
   if(b.id==='museum')m.box(b.door.x,.084,b.door.z+.38,b.w*.69,.017,4.2,materialColor([.61,.60,.56],'limestone'));
+  if(b.id==='venues'){addStadiumPlace(m,b);continue;}
   if(b.id==='dao'){
    // An open ceremonial forecourt gives the palace a real viewing distance.
    const paving=materialColor([.71,.66,.55],'limestone'),gold=materialColor([.58,.44,.28],'metal');
    m.box(b.x,.018,b.z+d/2+4.25,w,.035,8.5,paving);
    for(const side of [-1,1])m.box(b.x+side*2.7,.062,b.z+d/2+4.25,.055,.012,8.3,gold);
-   const glyph=signPixels('PARLEMENT DAO'),unit=Math.min(.11,7.8/glyph.width),zName=b.z+d*.48+.44;
+   const glyph=monumentSignPixels('PARLEMENT DAO'),unit=Math.min(.11,7.8/glyph.width),zName=b.z+d*.48+.44;
    const nameColor=materialColor([.30,.20,.10],'metal');
    for(const [col,row] of glyph.pixels){
     const px=b.x+(col-(glyph.width-1)/2)*unit,py=8.67+(6-row)*unit,r=unit*.40;
@@ -687,6 +700,7 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
   ({center,eye}=followCamera({player,yaw,zoom:cameraZoom,room,driving,aspect:w/h,isBlocked:room?(x,z)=>roomCameraBlocked(room,x,z):(x,z)=>blocked(x,z,.18)}));
   if(room?.materialScene){center=[player.x-Math.sin(yaw)*2.1,2.65,player.z-Math.cos(yaw)*2.1];eye[1]=Math.max(2.4,eye[1]);fov=Math.PI/2.5;}
   if(room?.archiveScene){center=[player.x-Math.sin(yaw)*3.4,3.25,player.z-Math.cos(yaw)*3.4];eye[1]=Math.max(2.5,eye[1]);fov=Math.PI/2.5;}
+  if(!inside&&!driving&&!flying(flight)&&!inspection&&lookElevation===null){const frame=stadiumFraming(buildings.find(b=>b.id==='venues'),player,yaw,w/h);if(frame){center[1]+=frame.rise;center[2]-=frame.depth;fov=frame.fov;}}
  }
  if(flying(flight)&&!inside&&!overview){center[1]+=flight.height;eye[1]+=flight.height; if(!wideView){eye[0]+=(eye[0]-center[0])*.25;eye[2]+=(eye[2]-center[2])*.25}}
  if(!inside&&!overview&&!inspection&&lookElevation!==null)center=aimElevation(center,eye,lookElevation);
@@ -694,7 +708,7 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
  canvas.dataset.jumpHeight=jump.height.toFixed(3);
  canvas.dataset.flightHeight=flight.height.toFixed(3);canvas.dataset.flightMode=flight.mode;canvas.dataset.eagleEnergy=eagleEnergy.toFixed(1);
  canvas.dataset.cameraElevation=String(Math.round(cameraElevation(center,eye)*180/Math.PI));
- gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniform3fv(locations.uniforms.mood,inside?((inside.room.archiveScene||inside.room.materialScene)?[1.16,1.10,1.04]:districtLight(inside.b.group)):[1,1,1]);gl.uniform1f(locations.uniforms.interior,inside?1:0);bindRoomLight();const v=camera(eye,center),p=perspective(w/h,fov);gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,p);if(inspection&&inspectionBuffer){drawMesh(inspectionBuffer);updateMarketReadout([])}else{if(inside?.museum&&!inside.stair){const frame=inside.museum.rooms[inside.room.zone],transform=a=>{const q=toMuseum(frame,{x:a[0],y:a[1],z:a[2]});return [q.x,q.y,q.z]},we=transform(eye);bindRoomLight(frame);gl.uniform3fv(locations.uniforms.eyePos,we);gl.uniformMatrix4fv(locations.uniforms.v,false,camera(we,transform(center)));drawMesh(interiorBuffer);drawMuseumDoors();bindRoomLight();gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniformMatrix4fv(locations.uniforms.v,false,v)}else {drawMesh(inside&&interiorBuffer?interiorBuffer:world);if(!inside)drawExteriorEntrances();if(!inside&&draftBuffer)drawMesh(draftBuffer);if(inside?.stair)drawMuseumDoors()}update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);let genesisCount=0;if(genesisRenderer&&genesisQueue.length)try{genesisCount=genesisRenderer.draw(genesisQueue,{v,p,sun,eye,sky,daylight:d})}catch(error){genesisRenderer=null;console.warn('Genesis draw unavailable:',error?.message)}canvas.dataset.genesisState=genesisRenderer?JSON.stringify(genesisRenderer.status()):'fallback';canvas.dataset.genesisRendered=String(genesisCount);canvas.dataset.genesisLods=genesisQueue.map(x=>x.lod).join(',');canvas.dataset.genesisIds=genesisQueue.map(x=>x.index).join(',');if(inside?.stair)updateMarketReadout([]);else drawMarketScreens(v,p,eye)}lc.clearRect(0,0,w,h);updateWorldScreen(v,p);if(inside&&!inside.stair&&!screenActive&&!inspection)drawRoomMarkers(v,p,w,h);
+ gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniform3fv(locations.uniforms.mood,inside?((inside.room.archiveScene||inside.room.materialScene)?[1.16,1.10,1.04]:districtLight(inside.b.group)):[1,1,1]);gl.uniform1f(locations.uniforms.interior,inside?1:0);bindRoomLight();const v=camera(eye,center),p=perspective(w/h,fov);gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,p);if(inspection&&inspectionBuffer){drawMesh(inspectionBuffer);updateMarketReadout([])}else{if(inside?.museum&&!inside.stair){const frame=inside.museum.rooms[inside.room.zone],transform=a=>{const q=toMuseum(frame,{x:a[0],y:a[1],z:a[2]});return [q.x,q.y,q.z]},we=transform(eye);bindRoomLight(frame);gl.uniform3fv(locations.uniforms.eyePos,we);gl.uniformMatrix4fv(locations.uniforms.v,false,camera(we,transform(center)));drawMesh(interiorBuffer);drawMuseumDoors();bindRoomLight();gl.uniform3fv(locations.uniforms.eyePos,eye);gl.uniformMatrix4fv(locations.uniforms.v,false,v)}else {drawMesh(inside&&interiorBuffer?interiorBuffer:world);if(!inside)drawExteriorEntrances();if(!inside&&draftBuffer)drawMesh(draftBuffer);if(inside&&!inside.retail)drawMuseumDoors()}update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor);let genesisCount=0;if(genesisRenderer&&genesisQueue.length)try{genesisCount=genesisRenderer.draw(genesisQueue,{v,p,sun,eye,sky,daylight:d})}catch(error){genesisRenderer=null;console.warn('Genesis draw unavailable:',error?.message)}canvas.dataset.genesisState=genesisRenderer?JSON.stringify(genesisRenderer.status()):'fallback';canvas.dataset.genesisRendered=String(genesisCount);canvas.dataset.genesisLods=genesisQueue.map(x=>x.lod).join(',');canvas.dataset.genesisIds=genesisQueue.map(x=>x.index).join(',');if(inside?.stair)updateMarketReadout([]);else drawMarketScreens(v,p,eye)}lc.clearRect(0,0,w,h);updateWorldScreen(v,p);if(inside&&!inside.stair&&!screenActive&&!inspection)drawRoomMarkers(v,p,w,h);
  if(!overview&&!inside&&!driving&&!opened)drawStreetEntrance(v,p,w,h,eye);
 }
 function drawStreetEntrance(v,p,w,h,eye){
@@ -718,7 +732,7 @@ function drawRoomMarkers(v,p,w,h){
  // Museum directions belong on the lintels and in the plan: no floating cards
  // over frames, visitors or architecture. Contextual actions remain in #near.
  if(inside.room.archiveScene||inside.room.architecture?.startsWith('museum-'))return;
- const scale=w/Math.max(1,canvas.clientWidth),font=Math.max(11,12*scale),height=font*1.65;
+ const scale=w/Math.max(1,canvas.clientWidth),font=Math.max(10,11*scale),height=font*1.55;
  const active=nearbyStation(inside.room,player),ready=nearTerminal(inside.room,player);
  lc.font='600 '+font+'px system-ui';lc.textAlign='center';lc.textBaseline='middle';
  const raw=stationPoints(inside.room).map((s,i)=>({...s,y:Math.max(.95,inside.room.objects[i].h+.25),text:(active?.id===s.id?'E · ':'')+(progress.inspected.includes(s.id)?'✓ ':'')+s.label,active:active?.id===s.id&&!ready,done:progress.inspected.includes(s.id)}));
@@ -728,8 +742,8 @@ function drawRoomMarkers(v,p,w,h){
  if(inside.room.exit&&(Math.cos(yaw)<-.35||nearMuseumExit(inside.room,player))){const e=inside.room.exit;raw.push({x:e.x,z:e.z,y:2.4,text:nearMuseumExit(inside.room,player)?'E · Sortir vers la rue':'Entrée · Rue',active:nearMuseumExit(inside.room,player)})}
  const loot=treasureSpot(inside.room);if(loot)raw.push({...loot,y:1.55,text:(nearbyTreasure(inside.room,player)?'E · ':'')+(loot.kind==='key'?'Énigme':'Coffre'),active:!!nearbyTreasure(inside.room,player)});
  const markers=[];
- for(const a of raw){const pt=projectMarker([a.x,a.y,a.z],v,p,w,h);if(!pt)continue;markers.push({...a,...pt,width:lc.measureText(a.text).width+18*scale,height})}
- for(const a of layoutMarkers(markers,w,h)){lc.fillStyle=a.active?'rgba(26,35,23,.94)':'rgba(18,12,30,.89)';lc.fillRect(a.x,a.y,a.width,a.height);lc.strokeStyle=a.terminal||a.active?'#e1ff9d':a.done?'#8be2ac':'#c3a2f5';lc.strokeRect(a.x,a.y,a.width,a.height);lc.fillStyle=a.active||a.terminal?'#e1ff9d':'#fff';lc.fillText(a.text,a.x+a.width/2,a.y+a.height/2,Math.max(1,a.width-8*scale))}
+ for(const a of raw){const pt=projectMarker([a.x,a.y,a.z],v,p,w,h);if(!pt)continue;markers.push({...a,...pt,worldX:a.x,worldZ:a.z,height})}
+ for(const a of layoutMarkers(compactRoomMarkers(markers,player,w,scale,text=>lc.measureText(text).width),w,h)){lc.fillStyle=a.active?'rgba(26,35,23,.94)':'rgba(18,12,30,.89)';lc.fillRect(a.x,a.y,a.width,a.height);lc.strokeStyle=a.terminal||a.active?'#e1ff9d':a.done?'#8be2ac':'#c3a2f5';lc.strokeRect(a.x,a.y,a.width,a.height);lc.fillStyle=a.active||a.terminal?'#e1ff9d':'#fff';lc.fillText(a.text,a.x+a.width/2,a.y+a.height/2,Math.max(1,a.width-8*scale))}
  lc.textBaseline='alphabetic';
 }
 const mx=x=>(x-bounds.minX)/(bounds.maxX-bounds.minX)*map.width,mz=z=>(z-bounds.minZ)/(bounds.maxZ-bounds.minZ)*map.height;
@@ -796,7 +810,7 @@ function minimap(){
  const floor=inside?.stair?'Passage':inside?.museum?(inside.museum.rooms[inside.room.zone]?.y>0?'Étage 1':'RDC'):null;
  $('miniMapLabel').textContent=inside?(floor?inside.b.name+' · '+floor:inside.room.label||inside.b.name):'Quartier · N ↑';
 }
-function clear(){entryAssist=null;jump=groundJump();keys.clear();brakePointers.clear();joystick.reset();car.speed=0;walkX=0;walkZ=0;carry=0;drag=null;cameraPointers.clear()}
+function clear(){entryAssist=null;if(inside)inside.portalAssist=null;jump=groundJump();keys.clear();brakePointers.clear();joystick.reset();car.speed=0;walkX=0;walkZ=0;carry=0;drag=null;cameraPointers.clear()}
 function moonNearby(){return !inside&&!driving&&Math.hypot(player.x-silverMoon.door.x,player.z-silverMoon.door.z)<7}
 function jumpCeiling(){
  if(flying(flight)||driving||recovery||inside?.stair||inside?.b.id==='recovery-clinic'||!gl||!program)return 0;
@@ -891,6 +905,7 @@ function updateHud(){
  $('artWallButton').hidden=!artWallFrames(inside?.room).length||!!inspection||screenActive;
  if($('artWallDialog').open&&artWallRows.filter(row=>activeArtRow(row)).map(row=>row.listingId).join(',')!==artDialogSignature)updateArtDialog();
  $('galleryWorkshop').hidden=!inside||!hasGalleryWorkshop(inside.b.id)||!!inspection;
+ $('stadiumAction').hidden=inside?.b.id!=='venues'||inside.room.zone!=='hall'||!!inspection||screenActive||!!inside.stair;
  if(inspection)return;
  const brakeLabel=driving?'Frein · Maj':'Course · Maj';
  if($('brake').textContent!==brakeLabel)$('brake').textContent=brakeLabel;
@@ -928,7 +943,7 @@ function updateHud(){
   if($('museumPosition').textContent!==position)$('museumPosition').textContent=position;
  }
  if(inside?.stair){const plan=inside.stair.plan,landing=connectorLanding(inside.museum,plan,player);$('artWallButton').hidden=true;$('galleryWorkshop').hidden=true;$('district').textContent=inside.b.name;$('mode').textContent=plan.steps?'Escalier · '+connectorHeight(plan,player.x).toFixed(2)+' m':'Passage · galerie';$('near').textContent=landing?'E · Rejoindre le palier':'Monter ou descendre à pied';$('enter').disabled=!landing;$('enter').textContent='Palier · E';$('waypoint').textContent=plan.steps?'RDC ↔ Étage 1':'Couloir ↔ Galerie';$('museumPosition').textContent=$('mode').textContent;$('navigationCue').textContent=plan.steps?'Suivre les marches':'Suivre le passage';return}
- if(inside){$('district').textContent=inside.b.name;$('mode').textContent='Intérieur · '+(inside.room.floor?'Étage 1':'RDC')+' · '+inside.room.title;const ready=nearTerminal(inside.room,player),station=nearbyStation(inside.room,player),portal=nearbyRoomPortal(inside.room,player),loot=nearbyTreasure(inside.room,player),exit=nearMuseumExit(inside.room,player);$('near').textContent=exit?'E · Sortir vers la rue':portal?((inside.museum&&gl&&program)?(museumDoorStatus(inside.room,portal)?.opening===1?'Franchir · ':museumDoorStatus(inside.room,portal)?'Ouverture · ':'E · Ouvrir · '):'E · ')+portal.label:loot?'E · '+(loot.kind==='key'?'Énigme':'Coffre'):ready?'E · Guide et terminal':station?'E · '+station.label+(progress.inspected.includes(station.id)?' · découvert':' · découvrir'):inMuseum?'Portes numérotées · plan du musée':'Repères violets · portes bleues · terminal vert';$('enter').disabled=screenActive||(!ready&&!station&&!portal&&!loot&&!exit);$('enter').textContent=exit?'Sortir · E':portal?(inside.museum&&gl&&program?(museumDoorStatus(inside.room,portal)?.opening===1?'Avancer':museumDoorStatus(inside.room,portal)?'Ouverture…':'Ouvrir · E'):'Passer · E'):loot?'Interagir · E':ready?'Guide · E':station?'Découvrir · E':'Interagir · E';$('waypoint').textContent=target&&target.id!==inside.b.id?'Après la sortie : '+target.name:inside.room.desk;return}
+ if(inside){$('district').textContent=inside.b.name;$('mode').textContent='Intérieur · '+(inside.room.floor?'Étage 1':'RDC')+' · '+inside.room.title;const ready=nearTerminal(inside.room,player),station=nearbyStation(inside.room,player),loot=nearbyTreasure(inside.room,player),portal=loot?null:((gl&&program?innerDoorNear(inside.room,player,!!inside.museum):null)||nearbyRoomPortal(inside.room,player)),exit=nearMuseumExit(inside.room,player);$('near').textContent=exit?'E · Sortir vers la rue':portal?((gl&&program)?(museumDoorStatus(inside.room,portal)?.opening===1?'Franchir · ':'Porte automatique · '):'E · ')+portal.label:loot?'E · '+(loot.kind==='key'?'Énigme':'Coffre'):ready?'E · Guide et terminal':station?'E · '+station.label+(progress.inspected.includes(station.id)?' · découvert':' · découvrir'):inMuseum?'Portes numérotées · plan du musée':'Repères violets · portes bleues · terminal vert';$('enter').disabled=screenActive||(!ready&&!station&&!portal&&!loot&&!exit);$('enter').textContent=exit?'Sortir · E':portal?(gl&&program?(inside.portalAssist?'Passage…':museumDoorStatus(inside.room,portal)?.opening===1?'Avancer · E':'Porte auto · E'):'Passer · E'):loot?'Interagir · E':ready?'Guide · E':station?'Découvrir · E':'Interagir · E';$('waypoint').textContent=target&&target.id!==inside.b.id?'Après la sortie : '+target.name:inside.room.desk;return}
  if(flying(flight)){const status=flight.mode==='climb'?'Montée':flight.mode==='landing'?'Atterrissage':'Vol plané';$('mode').textContent=status+' · '+flight.height.toFixed(1)+' m';$('near').textContent='AIGLE R-01 · énergie jeu '+Math.ceil(eagleEnergy)+' % · '+(flight.mode==='landing'?'Zone d’atterrissage dégagée':'Simulation ludique');$('enter').disabled=true;$('vehicle').disabled=true;$('talk').disabled=true;return;}
  $('vehicle').disabled=false;
  const privateDraft=!pageEmbed&&!driving&&nearDraft(localDraft,player);
@@ -964,7 +979,8 @@ function openGardenKiosk(kiosk){
 function streetCitizens(time){
  if(time===crowdTime)return crowdPose;
  crowdTime=time;
- const people=[...streetPopulation(time),...gatheringResidents(time,blocked),...museumAudience(museumEntrance,time,blocked)].map(c=>{
+ const venue=buildings.find(b=>b.id==='venues'),fans=Math.hypot(player.x-venue.door.x,player.z-venue.door.z)<85?stadiumFans(venue,time,blocked):[];
+ const people=[...streetPopulation(time),...gatheringResidents(time,blocked),...museumAudience(museumEntrance,time,blocked),...fans].map(c=>{
   const hit=recoilingCitizens.get(c.id);
   if(!hit)return c;
   const age=time-hit.at;if(age>1.3){recoilingCitizens.delete(c.id);return c}
@@ -1070,7 +1086,7 @@ function advanceHallExit(dx,dz){
  if(interiorDoorOpening<1){Object.assign(player,{x:to.x,z:Math.min(player.z,inside.room.exit.z-.02)});return true;}
  leaveInterior(true);return true;
 }
-function enter(){if(flying(flight)||recovery||isAirborne(jump))return;if(inside?.b.id==='recovery-clinic'){leaveInterior();return}if(inspection){closeInspection();return}if($('moonInfoDialog').open||screenActive||parentPaused||moduleHost.active||$('artWallDialog').open||$('treasureDialog').open||!$('city-directory').hidden)return;if(inside){if(inside.stair)return;if(nearMuseumExit(inside.room,player)){leaveInterior();return}if(enterAdjacentRoom())return;if(openTreasure())return;if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station){const found=inspectStation(progress,inside.room,player);if(found)save();$('discoveryMessage').textContent=station.label+(found?' · +5 XP de découverte locale':' · déjà découvert');updateJournal();openInspection(station)}return}if(!pageEmbed&&!driving&&nearDraft(localDraft,player)){openLocalActivity('architecture','enter',localDraft.parcelId);return}const shop=!driving?nearbyShopping(player):null;if(shop&&enterShopping(shop))return;const n=nearest(player);if(n?.building.id==='market'&&gl){if(!driving&&marketEntryAligned(marketEntry,player)){entryAssist={b:marketEntry,until:elapsed+4.5};updateHud()}return}if(n&&gl){if(!driving&&entranceAligned(n.building,player))entryAssist={b:n.building,until:elapsed+4.5};updateHud();return}if(n&&(!driving||Math.abs(car.speed)<=1)){enterInterior(n.building);return}const p=!pageEmbed&&!driving?freeParcelHere():null;if(p){openLocalActivity('architecture','enter',p.id);return}const kiosk=!driving?nearbyGardenKiosk(player):null;if(kiosk){openGardenKiosk(kiosk);return}if(moonNearby()){clear();$('moonInfoDialog').showModal()}}
+function enter(){if(flying(flight)||recovery||isAirborne(jump))return;if(inside?.b.id==='recovery-clinic'){leaveInterior();return}if(inspection){closeInspection();return}if($('moonInfoDialog').open||screenActive||parentPaused||moduleHost.active||$('artWallDialog').open||$('treasureDialog').open||!$('city-directory').hidden)return;if(inside){if(inside.stair)return;if(nearMuseumExit(inside.room,player)){leaveInterior();return}if(openTreasure())return;if(enterAdjacentRoom())return;if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station){const found=inspectStation(progress,inside.room,player);if(found)save();$('discoveryMessage').textContent=station.label+(found?' · +5 XP de découverte locale':' · déjà découvert');updateJournal();openInspection(station)}return}if(!pageEmbed&&!driving&&nearDraft(localDraft,player)){openLocalActivity('architecture','enter',localDraft.parcelId);return}const shop=!driving?nearbyShopping(player):null;if(shop&&enterShopping(shop))return;const n=nearest(player);if(n?.building.id==='market'&&gl){if(!driving&&marketEntryAligned(marketEntry,player)){entryAssist={b:marketEntry,until:elapsed+4.5};updateHud()}return}if(n&&gl){if(!driving&&entranceAligned(n.building,player))entryAssist={b:n.building,until:elapsed+4.5};updateHud();return}if(n&&(!driving||Math.abs(car.speed)<=1)){enterInterior(n.building);return}const p=!pageEmbed&&!driving?freeParcelHere():null;if(p){openLocalActivity('architecture','enter',p.id);return}const kiosk=!driving?nearbyGardenKiosk(player):null;if(kiosk){openGardenKiosk(kiosk);return}if(moonNearby()){clear();$('moonInfoDialog').showModal()}}
 function vehicle(){if(flying(flight)||inside||recovery||isAirborne(jump))return;if(driving){if(Math.abs(car.speed)>1)return;const p=[{x:car.x+3,z:car.z},{x:car.x-3,z:car.z},{x:car.x,z:car.z+3},{x:car.x,z:car.z-3}].find(p=>!blocked(p.x,p.z)&&!parkedCarBlocked(car,p.x,p.z));if(!p)return;Object.assign(player,p);driving=false}else if(Math.hypot(player.x-car.x,player.z-car.z)<5.5&&!blockedVehicle(car.x,car.z,CAR_RADIUS)){Object.assign(player,car);driving=true}car.speed=0;refreshRoute(true);saveCheckpoint();updateHud()}
 function frame(now){
  const clock=advanceClock(last,now,carry);last=now;cameraDt=clock.dt;
@@ -1093,6 +1109,7 @@ function frame(now){
   const keyboardMoving=keyboardX!==0||keyboardZ!==0;
   const x=keyboardMoving?keyboardX:joystick.x,z=keyboardMoving?keyboardZ:joystick.z;
   if(entryAssist&&(inside||x||z||driving||flying(flight)||recovery||isAirborne(jump)||elapsed>entryAssist.until||!(entryAssist.b.id==='market'?marketEntryAligned(entryAssist.b,player):entranceAligned(entryAssist.b,player))))entryAssist=null;
+  if(inside?.portalAssist&&(inside.stair||x||z||isAirborne(jump)||elapsed>inside.portalAssist.until))inside.portalAssist=null;
   for(let i=0;i<clock.steps;i++){
    const time=elapsed-(clock.steps-1-i)*STEP;
    jump=stepJump(jump,STEP,jumpCeiling());
@@ -1109,9 +1126,10 @@ function frame(now){
    if(driving&&!inside){driveStreet(-z,x,shifting||keys.has(' '),time);Object.assign(player,{x:car.x,z:car.z});heading=car.heading;walkX=walkZ=0}
    else{const l=Math.max(1,Math.hypot(x,z)),speed=inside?.stair?3.2:inside||roadCondition.person>0?(shifting?11:6.5)*(inside||time>=stumbleUntil?1:.24):0,angle=inside&&wideView?Math.max(-.75,Math.min(.75,yaw)):yaw;
     let tx=(x*Math.cos(angle)+z*Math.sin(angle))/l*speed,tz=(-x*Math.sin(angle)+z*Math.cos(angle))/l*speed;
+    if(inside?.portalAssist){const f=innerDoorFrame(inside.room,inside.portalAssist.portal,!!inside.museum),dx=f.x-player.x,dz=f.z-player.z,n=Math.hypot(dx,dz)||1;tx=dx/n*2.7;tz=dz/n*2.7;}
     if(entryAssist){yaw=approachAngle(yaw,0,8,STEP);const dx=entryAssist.b.door.x-player.x,dz=entrancePlane(entryAssist.b)-.28-player.z,n=Math.hypot(dx,dz)||1;tx=dx/n*2.7;tz=dz/n*2.7;}
-    walkX=approachVelocity(walkX,tx,x||z||entryAssist?16:25,STEP);walkZ=approachVelocity(walkZ,tz,x||z||entryAssist?16:25,STEP);
-    if(Math.hypot(walkX,walkZ)>.04){heading=approachAngle(heading,Math.atan2(walkX,-walkZ),16,STEP);if(inside?.stair)advanceStair(walkX*STEP,walkZ*STEP);else if(inside&&advanceHallExit(walkX*STEP,walkZ*STEP)){}else if(inside?.museum&&gl&&program)advanceMuseumRoom(walkX*STEP,walkZ*STEP);else if(inside?.b.id==='recovery-clinic')Object.assign(player,{x:Math.max(-1.5,Math.min(1.5,player.x+walkX*STEP)),z:Math.max(-2.2,Math.min(3.55,player.z+walkZ*STEP))});else if(inside)Object.assign(player,insideMove(inside.room,player,walkX*STEP,walkZ*STEP));else advanceStreet(walkX*STEP,walkZ*STEP,time)}else if(!inside)advanceStreet(0,0,time);
+    walkX=approachVelocity(walkX,tx,x||z||entryAssist||inside?.portalAssist?16:25,STEP);walkZ=approachVelocity(walkZ,tz,x||z||entryAssist||inside?.portalAssist?16:25,STEP);
+    if(Math.hypot(walkX,walkZ)>.04){heading=approachAngle(heading,Math.atan2(walkX,-walkZ),16,STEP);if(inside?.stair)advanceStair(walkX*STEP,walkZ*STEP);else if(inside&&advanceHallExit(walkX*STEP,walkZ*STEP)){}else if(inside?.doors&&gl&&program&&!inside.retail)advanceMuseumRoom(walkX*STEP,walkZ*STEP);else if(inside?.b.id==='recovery-clinic')Object.assign(player,{x:Math.max(-1.5,Math.min(1.5,player.x+walkX*STEP)),z:Math.max(-2.2,Math.min(3.55,player.z+walkZ*STEP))});else if(inside)Object.assign(player,insideMove(inside.room,player,walkX*STEP,walkZ*STEP));else advanceStreet(walkX*STEP,walkZ*STEP,time)}else if(!inside)advanceStreet(0,0,time);
    }
   }
   refreshRoute();if(elapsed-lastSave>3){lastSave=elapsed;saveCheckpoint()}
@@ -1160,6 +1178,7 @@ $('notebookPlayCasino').onclick=()=>openLocalActivity('casino','notebookPlayCasi
 $('casinoLink').onclick=()=>openLocalActivity('casino','casinoLink');
 $('notebookPlayArena').onclick=()=>openLocalActivity('arena','notebookPlayArena');
 $('arenaLink').onclick=()=>openLocalActivity('arena','arenaLink');
+$('stadiumAction').onclick=()=>openLocalActivity('arena','stadiumAction');
 $('notebookPlayArcade').onclick=()=>openLocalActivity('arcade','notebookPlayArcade');
 $('architectLink').onclick=()=>openLocalActivity('architecture','architectLink');
 $('arcadeLink').onclick=()=>openLocalActivity('arcade','arcadeLink');
@@ -1367,7 +1386,7 @@ function talkToCitizen(){
  }
  const citizen=nearestCrowdCitizen(player,streetCitizens(elapsed));if(!citizen)return;
  const response=residentResponse(citizen,progress,mysteryMemory,daylightTime(elapsed).hour);
- const genesis=genesisCharacter(citizen.id);const dialogue=genesis?{role:genesis.name+' · '+genesis.id,text:genesis.story,destination:genesis.destination||'museum'}:response||streetGatheringDialogue(citizen)||(citizen.museumGuest?{role:'Visiteur du musée',text:'Pour les expositions, passe sous la marquise et retrouve le guide dans le hall.',destination:'museum'}:citizenDialogue(districtAt(citizen.x,citizen.z).id));
+ const genesis=genesisCharacter(citizen.id);const dialogue=genesis?{role:genesis.name+' · '+genesis.id,text:genesis.story,destination:genesis.destination||'museum'}:response||stadiumFanDialogue(citizen)||streetGatheringDialogue(citizen)||(citizen.museumGuest?{role:'Visiteur du musée',text:'Pour les expositions, passe sous la marquise et retrouve le guide dans le hall.',destination:'museum'}:citizenDialogue(districtAt(citizen.x,citizen.z).id));
  if(citizen.mystery&&response){mysteryMemory=response.memory;try{localStorage.setItem(mysteryMemoryKey,JSON.stringify(mysteryMemory))}catch{}}
  talkLauncher='talk';suggestedPlace=buildings.find(b=>b.id===dialogue.destination)||null;
  $('talkMessage').textContent=dialogue.role+' · '+citizen.activity+' : '+dialogue.text;showGenesisDialogue(genesisRoster(citizen.id));

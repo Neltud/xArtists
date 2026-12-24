@@ -34,7 +34,7 @@ export function addEcoSkyline(m,bounds){
  const glass=materialColor([.22,.42,.48],'glass'),silver=materialColor([.64,.70,.70],'metal'),light=materialColor([.45,.90,.82],'light');
  // Beyond the collision boundary: silhouette towers with terraced gardens and luminous crowns.
  for(const side of [-1,1])for(let i=0;i<5;i++){
-  const x=side*(Math.max(Math.abs(bounds.minX),bounds.maxX)+27+i%2*13),z=-58+i*33,seed=i+side*7;
+  const x=(side<0?bounds.minX:bounds.maxX)+side*(27+i%2*13),z=-58+i*33,seed=i+side*7;
   const height=25+rand(seed)*18,r=3.1+rand(seed*2)*1.8;
   m.prism(x,-.3,z,r,height,glass,12,r*.68);
   for(let j=1;j<=4;j++){

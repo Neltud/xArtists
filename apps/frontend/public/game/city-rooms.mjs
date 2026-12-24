@@ -239,6 +239,13 @@ function museumHall(base){
 function rawRoomFor(b,requested='hall'){
  let base=interiorFor(b);const zone=roomZonesFor(b).includes(requested)?requested:'hall',labels=roomNames[b.id];
  if(b.id==='dao'){const width=24,depth=30,height=6.8;const objects=base.objects.map((o,i)=>({...o,x:[-9,9,0][i],z:[-6,-6,-12][i]}));base={...base,width,depth,height,objects,entry:{x:0,z:12.7},terminal:{x:0,z:1.6}}}
+ if(b.id==='venues'&&zone==='hall'){
+  // Full municipal concourse, not a tiny theatre reception. The actual
+  // service button is available at entry and the exit stays just behind it.
+  const width=34,depth=30,height=9.2;
+  const objects=base.objects.map((o,i)=>({...o,x:[-12,12,0][i],z:[-3,-3,-11][i]}));
+  base={...base,width,depth,height,objects,entry:{x:0,z:12.7},terminal:{x:0,z:1.6},role:'Grande concourse · accès aux tribunes',desk:'Arène des Trois Lunes'};
+ }
  if(!labels)throw new Error('Missing room plan: '+b.id);
  if(zone==='hall'&&b.id==='museum')return museumHall(base);
  if(zone==='hall'){
@@ -248,7 +255,7 @@ function rawRoomFor(b,requested='hall'){
    return {...base,zone,floor:0,title:b.id==='dao'?'Galerie d’honneur du Parlement':'Accueil',architecture:'module-hall',design,exit:{x:0,z:base.depth/2-1,label:'Rue'},
     portals:[{to:'wing',label:labels[0],x:-x,z,side:-1,number:'01'},{to:'upper',label:'Étage 1 · '+labels[1],x,z,side:1,number:'02'}]};
   }
-  return {...base,zone,floor:0,title:'Accueil',exit:{x:0,z:base.depth/2-1,label:'Rue'},portals:[{to:'wing',label:labels[0],x:-x,z},{to:'upper',label:'Étage 1 · '+labels[1],x,z}]};
+  return {...base,zone,floor:0,title:b.id==='venues'?'Grand foyer des tribunes':'Accueil',exit:{x:0,z:base.depth/2-1,label:'Rue'},portals:[{to:'wing',label:labels[0],x:-x,z},{to:'upper',label:'Étage 1 · '+labels[1],x,z}]};
  }
  const extra=zone==='modern'||zone==='cabinet', n=zone==='upper'?2:1;
  const design=moduleDesigns[b.id],extension=design?.[zone];
