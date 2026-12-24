@@ -40,6 +40,8 @@ test('only exterior static world uses ranges; user quality/camera/actor buffers 
  assert(js.includes("world.cullPlan=buildStaticCullRanges(world.arrays?.p,world.arrays?.mat)"));
  assert(js.includes("get('staticCull')!=='off'"));assert(js.includes('if(inside)drawMesh(interiorBuffer||world);else drawStaticWorld(v,p)'));
  assert(js.includes('if(indoor)drawMesh(filmInterior(p.place));else drawStaticWorld(v,projection)'));
- assert(js.includes('update(actor,actorMesh(),gl.DYNAMIC_DRAW);drawMesh(actor)'));
+ assert(js.includes('update(actor,actorMesh(eyeView),gl.DYNAMIC_DRAW);drawMesh(actor)'));
+ assert(js.includes('function actorMesh(hideLocalAvatar=false)'));
+ assert(!js.includes('drawStaticWorld(actor'));
  assert(js.includes('world.arrays.p.subarray(0,world.count*3)'));assert(js.includes('staticSubmittedTriangles'));
 });
