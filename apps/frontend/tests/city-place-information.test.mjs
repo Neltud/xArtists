@@ -6,7 +6,7 @@ import {shoppingSites} from '../public/game/city-shopping.mjs';
 import {clinicBuilding} from '../public/game/city-recovery.mjs';
 import {signPixels} from '../public/game/city-retail.mjs';
 import {entrySign} from '../public/game/city-entry.mjs';
-import {validatePlaceCatalog,loadPlaceCatalog,placeInformation,setPlaceInfoCard,addPlacePlaque} from '../public/game/city-place-info.mjs';
+import {validatePlaceCatalog,loadPlaceCatalog,placeInformation,setPlaceInfoCard,addPlacePlaque,placePlaqueLabel} from '../public/game/city-place-info.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const data=JSON.parse(read('public/game/place-information.json'));
 test('every canonical module, community building, retail destination and recovery room has a distinct sourced entry',()=>{
@@ -42,6 +42,8 @@ test('context card updates text and source on each place change, and hides unkno
 });
 test('every building plaque emits finite non-solid geometry and the INFO glyph includes F',()=>{
  assert.ok(signPixels('F').pixels.length>0);
+ const labels=buildings.map(placePlaqueLabel);assert.equal(new Set(labels).size,48);
+ for(const label of labels){assert(label.length<=8);for(const char of label.replaceAll(' ',''))assert(signPixels(char).pixels.length>0,'unreadable '+char+' in '+label)}
  let boxes=0,quads=0;
  const mesh={box(...args){assert.ok(args.slice(0,6).every(Number.isFinite));boxes++},quad(...args){assert.ok(args.slice(0,4).flat().every(Number.isFinite));quads++}};
  for(const b of [...buildings,...shoppingSites])addPlacePlaque(mesh,b,c=>c,signPixels);

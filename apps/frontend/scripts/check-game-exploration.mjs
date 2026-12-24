@@ -32,10 +32,33 @@ export async function checkExploration(browser,origin){
   }finally{await context.close()}
  }
 }
+
+// Verify horizontal motion while airborne, including two independent touch pointers.
+export async function checkMovingJump(browser,origin){
+ for(const mobile of [false,true]){
+  const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1200,height:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+  await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  try{
+   const page=await ctx.newPage();await page.goto(origin+'/game/?place=academy',{waitUntil:'domcontentloaded'});
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
+   await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
+   await waitForRead(()=>page.evaluate(()=>document.querySelector('#map').dataset.localZ!==undefined&&!document.querySelector('#jumpAction').disabled),v=>v,{label:'moving jump ready'});
+   await page.evaluate(()=>{let a=[];window.jumpTrace=a;const map=document.querySelector('#map'),world=document.querySelector('#world');const tick=()=>{a.push({z:+map.dataset.localZ,h:+world.dataset.jumpHeight});if(a.length<1000)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+   const airborne=()=>waitForRead(()=>page.evaluate(()=>window.jumpTrace.filter(x=>x.h>.1).length),v=>v>=4,{timeout:30000,label:'four observed airborne frames'});
+   if(!mobile){await page.locator('#world').click({position:{x:12,y:12}});await page.keyboard.down('ArrowUp');try{await page.keyboard.press('Space');await airborne()}finally{await page.keyboard.up('ArrowUp')}}
+   else{const joystick=await page.locator('#moveJoystick').boundingBox(),jump=await page.locator('#jumpAction').boundingBox(),cdp=await ctx.newCDPSession(page);
+    const stick={x:joystick.x+joystick.width/2,y:joystick.y+joystick.height*.18,id:1},button={x:jump.x+jump.width/2,y:jump.y+jump.height/2,id:2};
+    try{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick]});await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick,button]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[stick]});await airborne()}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+   }
+   const trace=await page.evaluate(()=>window.jumpTrace.filter(t=>t.h>.1));const spread=Math.max(...trace.map(t=>t.z))-Math.min(...trace.map(t=>t.z));assert(spread>.10,'player must advance while airborne');console.log('PASS simultaneous move and jump',mobile?'multitouch mobile':'keyboard desktop',spread.toFixed(2));
+  }finally{await ctx.close()}
+ }
+}
+
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href),root=resolve(process.argv[2]||'dist');
  const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
  const server=createServer(async(req,res)=>{try{let f=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(f!==root&&!f.startsWith(root+sep)){res.writeHead(403).end();return}if((await stat(f)).isDirectory())f=resolve(f,'index.html');res.writeHead(200,{'Content-Type':mime[extname(f)]||'application/octet-stream'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;
- try{browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});await checkExploration(browser,origin)}finally{await browser?.close();await new Promise(r=>server.close(r))}
+ try{browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});await checkExploration(browser,origin);await checkMovingJump(browser,origin)}finally{await browser?.close();await new Promise(r=>server.close(r))}
 }

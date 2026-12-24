@@ -1,3 +1,4 @@
+import {addHeritageWallBay,heritageProfile} from './city-heritage.mjs';
 // Authored architectural direction for each module. Plan shape is genuine
 // geometry (floor, wall and collision), not a colour variation.
 // Three rooms evolve the language: hall, wing, archive/upper.
@@ -72,6 +73,7 @@ export function formActive(room){return !room.retail&&room.form}
 // preserve the elevated camera; no roof obscures navigation.
 export function addRoomForm(m,room,wall,floor,trim,light,materialColor){
  const f=room.form,p=f.points,seed=f.seed,H=room.height;
+ const heritage=heritageProfile(room.id);wall=materialColor(wall.map((v,i)=>v*.52+heritage.stone[i]*.48),'limestone');
  const face=materialColor(f.material==='glass'?[.22,.36,.41]:f.material==='wood'?[.40,.27,.20]:f.material==='metal'?[.30,.33,.41]:[.67,.62,.56],f.material);
  const point=(v,y)=>[v[0],y,v[1]];
  const band=(a,b,y0,y1,color,offset=0)=>{
@@ -100,6 +102,7 @@ export function addRoomForm(m,room,wall,floor,trim,light,materialColor){
     band(at(v),at(w),1.25,rise-.35,face,.06);
     band(at(v),at(w),rise-.35,rise-.29,light,.10);
    }
+   addHeritageWallBay(m,room,a,b,materialColor);
   }else {
    band(a,b,.48,.56,trim,.035);
    // Rear portions of the side walls rise into actual room returns.

@@ -47,13 +47,19 @@ export function setPlaceInfoCard(card,catalog,id,name=''){
  const a=card.querySelector('[data-info-source]');a.textContent='Source : '+info.source.name;a.href=info.source.url;
  card.querySelector('[data-info-note]').textContent='Repère pédagogique · '+info.reviewedOn+' · reformulation originale · droits des sources réservés';
 }
-// Small non-solid luminous plaque, within the existing facade zone.
+// Concise wayfinding names are attached to a canonical address, not invented services.
+const names=Object.freeze({maison:'MAISON',daily:'DAILY',museum:'MUSEE',auction:'ENCHERES',rwa:'ART RWA',market:'MARCHE',tours:'VOYAGES',analytics:'ANALYSES',editions:'EDITIONS',venues:'SCENES',guide:'ACCUEIL','world-rights':'DROITS',studio:'STUDIO','gallery-builder':'GALERIES','nft-factory':'NFT LAB',twin:'JUMEAUX',academy:'ACADEMIE',ads:'AFFICHES',lia:'LIA',agents:'AGENTS',command:'VEILLE',lightning:'ECLAIRS',lab:'LABO',simulation:'SIMULER',entities:'RESEAUX',trading:'TRADING',tro:'TRO','tro-crosschain':'PASSAGE',staking:'STAKING',liquidity:'RESERVES',hatom:'HATOM',burnify:'BURNIFY',dao:'DAO',sale:'OFFRES',tip:'MECENAT',app:'SERVICES',wallet:'WALLET',portfolio:'ACTIFS',packs:'PACKS',account:'COMPTE',identity:'IDENTITE',payments:'PAIEMENT',history:'ARCHIVES',status:'ETAT',legal:'JUSTICE','civic-hall':'FORUM','collective-gallery':'GALERIE','makers-house':'CREATEUR'});
+export function placePlaqueLabel(b){return names[b.id]||String(b.signText||'INFO').toUpperCase().replace(/[^A-Z ]/g,'').slice(0,8)||'INFO'}
+// Shallow enamel plaque: clear name and separate INFO cue, no blank billboard,
+// no change to collisions or availability of financial/commerce features.
 export function addPlacePlaque(m,b,materialColor,signPixels){
- const x=b.x-b.w*.27,z=b.z+b.depth/2+.11,y=1.94;
- const dark=materialColor([.045,.055,.075],'metal'),glow=materialColor([.36,.91,.85],'light');
- m.box(x,y-.07,z,1.52,.62,.11,dark);m.box(x,y-.07,z+.075,1.53,.04,.055,glow);
- m.box(x,y+.51,z+.075,1.53,.04,.055,glow);
- const {width,pixels}=signPixels('INFO'),unit=Math.min(.052,1.3/width);
- for(const [col,row] of pixels){const px=x+(col-(width-1)/2)*unit,py=y+.23+(2-row)*unit,pz=z+.085,r=unit*.41;
-  m.quad([px-r,py-r,pz],[px+r,py-r,pz],[px+r,py+r,pz],[px-r,py+r,pz],glow)}
+ const x=b.x-b.w*.27,z=b.z+b.depth/2+.11,y=1.77,W=Math.min(2.40,b.w*.30),H=.92;
+ const dark=materialColor([.065,.095,.105],'metal'),glow=materialColor([.92,.84,.62],'light'),info=materialColor([.44,.95,.87],'light');
+ m.box(x,y-.07,z,W,H,.11,dark);m.box(x,y-.07,z+.075,W,.036,.055,glow);
+ m.box(x,y+H-.11,z+.075,W,.036,.055,glow);
+ const write=(text,py,limit,color)=>{const {width,pixels}=signPixels(text),unit=Math.min(limit,(W-.22)/width);
+  for(const [col,row] of pixels){const px=x+(col-(width-1)/2)*unit,Y=py+(2-row)*unit,pz=z+.085,r=unit*.41;
+   m.quad([px-r,Y-r,pz],[px+r,Y-r,pz],[px+r,Y+r,pz],[px-r,Y+r,pz],color)}
+ };
+ write(placePlaqueLabel(b),y+.52,.075,glow);write('INFO',y+.14,.042,info);
 }

@@ -416,6 +416,17 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 @media(max-width:600px){.stage:has(#miniMapPanel:not([hidden])) #placeInfo{max-width:calc(100% - clamp(86px,26vw,118px) - 14px)}.stage #placeInfo p{display:none}.stage #placeInfo small{display:none}}
 @media(max-height:460px){.stage #placeInfo p{display:none}}
 
+/* Preserve simultaneous joystick and jump touch pointers. */
+#jumpAction{touch-action:none}
+
 /* The original archive scene remains readable: compact source attribution, no large overlaid markers. */
 body[data-archive-room] .stage #placeInfo{width:min(240px,calc(100% - 112px));padding:5px 8px;background:#0d2028db;}
 body[data-archive-room] .stage #placeInfo p,body[data-archive-room] .stage #placeInfo small{display:none;}
+
+/* Small landscape/tablet views need the same compact source marker as phones.
+   Keep the full dated explanation in the building's accessible portal card. */
+@media (max-width:900px),(max-height:640px){
+ .stage #placeInfo{width:min(224px,calc(100% - 112px));padding:5px 8px;line-height:1.28;background:#0d2028db}
+ .stage #placeInfo p,.stage #placeInfo small{display:none}
+ .stage #placeInfo strong{font-size:12px}
+}

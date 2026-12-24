@@ -19,7 +19,7 @@ test('all 146 floor/room compositions have distinct structural geometry and boun
   addRoomWallDesign(m,r,b,finish);
   const design=hash([r.width,r.depth,r.height,r.objects.map(o=>[o.kind,o.x,o.z,o.w,o.h,o.d]),geometry]);
   assert(!seen.has(design),'duplicate room '+r.id+'/'+z);seen.add(design);
-  assert(Number.isFinite(roomIdentity(r).seed));assert(geometry.length>8&&geometry.length<125);
+  assert(Number.isFinite(roomIdentity(r).seed));assert(geometry.length>8&&geometry.length<=190);
  }
  assert.equal(seen.size,146)
 });

@@ -1244,7 +1244,11 @@ function resetLook(){lookElevation=null;updateCameraControls()}
 function changeLook(delta){if(inside)return;if(overview){overview=false;$('overview').setAttribute('aria-pressed','false')}const current=lookElevation??(Number(canvas.dataset.cameraElevation)||0)*Math.PI/180;lookElevation=Math.max(-1.30,Math.min(SKY_ELEVATION,current+delta));updateCameraControls()}
 function toggleSky(){if(inside||!cameraInputAllowed())return;if(lookElevation!==null&&lookElevation>.2&&!overview){resetLook();return}overview=false;$('overview').setAttribute('aria-pressed','false');lookElevation=SKY_ELEVATION;updateCameraControls()}
 $('skyLook').onclick=toggleSky;
-$('jumpAction').onclick=()=>requestJump();
+// A secondary touch must launch immediately, while the other finger keeps the joystick held.
+// Compatibility click remains available for mouse, keyboard and assistive controls.
+let lastTouchJump=-Infinity;
+$('jumpAction').addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||$('jumpAction').disabled)return;e.preventDefault();lastTouchJump=performance.now();requestJump()});
+$('jumpAction').onclick=e=>{if((e.pointerType==='touch'||e.detail>0)&&performance.now()-lastTouchJump<750)return;requestJump()};
 $('eagleAction').onclick=()=>requestEagle();
 function changeZoom(steps){zoom=zoomDistance(zoom,steps);updateCameraControls()}
 function toggleCameraView(){if(inside?.stair)return;wideView=!wideView;if(overview){overview=false;$('overview').setAttribute('aria-pressed','false')}updateCameraControls()}
