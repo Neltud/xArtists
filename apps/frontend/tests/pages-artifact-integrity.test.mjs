@@ -15,7 +15,7 @@ function copyGame(f){
   const game=new URL('../public/game/',import.meta.url)
   const modules=readdirSync(game).filter(name=>name.endsWith('.mjs'))
   const portraits=readdirSync(new URL('art/genesis-npc/',game)).filter(n=>/^(?:xa-\d{4}|roster-\d+)\.mjs$/.test(n)).map(n=>'art/genesis-npc/'+n)
-  for(const name of [...modules,'art/blason-tuduri.svg',...portraits,'index.html','arcade.html','arena.html','arena.css','studio.html','city-polish.css','city-interface.css','place-information.json']){
+  for(const name of [...modules,'art/blason-tuduri.svg',...portraits,'index.html','arcade.html','arena.html','arena.css','race.html','race.css','studio.html','city-polish.css','city-interface.css','place-information.json']){
     f.write('game/'+name,readFileSync(new URL(name,game),'utf8'))
   }
   for(const name of ['xartists-fonts.css','manrope-regular.ttf','manrope-bold.ttf','space-grotesk-bold.ttf','manrope-OFL.txt','space-grotesk-OFL.txt']){
@@ -189,3 +189,7 @@ test('standalone game refuses a missing Genesis character pack',t=>{const f=fixt
 test('standalone game refuses missing new Genesis pack, interface CSS or licensed font',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/art/genesis-npc/xa-0054.mjs'));assert.throws(()=>f.verify({requireGame:true}),/xa-0054/);copyGame(f);rmSync(join(f.root,'game/city-interface.css'));assert.throws(()=>f.verify({requireGame:true}),/city-interface/);copyGame(f);rmSync(join(f.root,'fonts/manrope-regular.ttf'));assert.throws(()=>f.verify({requireGame:true}),/manrope-regular/);});
 
 test('standalone game refuses the missing original Archives mesh',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/city-archives-pack.mjs'));assert.throws(()=>f.verify({requireGame:true}),/city-archives-pack/);});
+
+test('standalone game refuses missing realistic road geometry module',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/city-road-detail.mjs'));assert.throws(()=>f.verify({requireGame:true}),/city-road-detail/);});
+
+test('standalone game refuses the missing original material gallery geometry',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/city-material-gallery.mjs'));assert.throws(()=>f.verify({requireGame:true}),/city-material-gallery/);});

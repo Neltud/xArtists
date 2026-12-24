@@ -92,5 +92,8 @@ test('all 45 services describe a distinct purpose and operating limit before opt
 })
 
 test('standalone gallery editor has its own city shortcut without a nested game in the framed service',()=>{
- assert.match(pages,/window\.self===window\.top&&<a className="xa-text-link" href="\/game\/\?place=gallery-builder"/)
+ assert.match(pages,/<ModuleJourney id=\{m.id\} fr=\{fr\}\/>/)
+ const journey=read('../src/experience/ModuleJourney.tsx')
+ assert.match(journey,/window\.self!==window\.top\)return null/)
+ assert.match(journey,/guide\?\.current.gameHref/)
 })

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ART HUNTER · Grand Prix des Trois Lunes</title><link rel="icon" href="/brands/xartists-dimension.svg"><link rel="stylesheet" href="/fonts/xartists-fonts.css"><link rel="stylesheet" href="./arena.css"><link rel="stylesheet" href="./race.css"></head>
+<body><main>
+<header><div><span class="eyebrow">ART HUNTER / PAVILLON DES ÉVÉNEMENTS</span><h1>Grand Prix des Trois Lunes</h1></div><nav aria-label="Retour"><a href="./arena.html">Arène ↗</a><a id="cityBack" href="./?place=venues">Ville ↗</a></nav></header>
+<section class="toolbar" aria-label="Configuration de la course">
+<label for="circuit">Circuit</label><select id="circuit"><option value="coast">Deux Caps</option><option value="heights">Haut Belvédère</option></select>
+<label for="follow">Caméra</label><select id="follow"><option value="">Leader</option></select>
+<button id="camera" type="button">Vue embarquée</button><button id="speed" type="button">Vitesse 1×</button><button id="start" type="button" class="primary">Démarrer</button><button id="restart" type="button">Nouvelle grille</button>
+</section>
+<section class="race-score" aria-label="État de la course"><div><span id="circuitName"></span><small id="circuitInfo"></small></div><div class="race-clock"><strong id="clock">00:00.0</strong><small id="lap">Tour 0/2</small></div><div><strong id="leadName">—</strong><small id="velocity">0 km/h</small></div></section>
+<div class="arena-stage race-stage"><canvas id="race" width="1000" height="550" aria-label="Circuit automobile 3D, voitures pilotées par les PNJ"></canvas><canvas id="fallback" width="720" height="460" hidden aria-label="Vue tactique du circuit et des voitures"></canvas><div class="race-map" aria-hidden="true"><canvas id="minimap" width="170" height="112"></canvas></div></div>
+<div class="event" id="event" role="status">Prêt sur la grille</div>
+<section class="race-table" aria-label="Classement de la course"><h2>Classement des pilotes</h2><table><thead><tr><th>Pos.</th><th>Pilote / écurie</th><th>Tour</th><th>Vitesse</th><th>Meilleur tour</th><th>Arrivée</th></tr></thead><tbody id="results"></tbody></table></section>
+<section class="race-table"><h2>Écuries</h2><div id="crewScores" class="crew-grid"></div></section>
+<p class="foot">Deux circuits originaux, huit pilotes PNJ simulés, deux tours chronométrés. Les résultats se calculent à partir des déplacements et des franchissements de la ligne. Exhibition fictive gratuite et locale, sans mise, jeton, achat ni récompense. Classement en points sportifs uniquement.</p>
+</main><script type="module" src="./race-ui.mjs"></script></body></html>

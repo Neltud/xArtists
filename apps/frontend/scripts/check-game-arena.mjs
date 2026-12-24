@@ -28,6 +28,9 @@ export async function checkGameArena(browser,origin){
   await page.locator('#serviceDialog[open]').waitFor({timeout:20000});assert.match(await page.locator('#serviceFrame').getAttribute('src'),/arena.html$/);
   const child=page.frameLocator('#serviceFrame');await child.locator('#arena[data-render="webgl"]').waitFor({timeout:60000});
   await child.locator('#start').click();await child.locator('#arena[data-tick]:not([data-tick="0"])').waitFor({state:'attached',timeout:30000});await child.locator('#start').click();
+  await child.getByRole('link',{name:/Grand Prix automobile/}).click();await child.locator('#race[data-render="webgl"]').waitFor({timeout:60000});
+  assert.equal(await child.locator('#race').getAttribute('data-cars'),'8');
+  await child.getByRole('link',{name:/Arène/}).click();await child.locator('#arena[data-render="webgl"]').waitFor({timeout:60000});
   await page.locator('#serviceClose').click();await page.locator('#serviceDialog').waitFor({state:'hidden'});await trigger.waitFor({state:'visible'});assert(await trigger.evaluate(e=>document.activeElement===e));assert.deepEqual(errors,[]);
   console.log('PASS arena city venue → carnet → same-origin live match → return focus');
  }finally{await city.close()}

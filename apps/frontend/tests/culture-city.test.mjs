@@ -1,5 +1,6 @@
 import * as eagle from "../public/game/city-eagle-flight.mjs";
 import {addStreetGatherings} from "../public/game/city-street-gatherings.mjs";
+import {addRealRoads,addUrbanDistrictGround} from "../public/game/city-road-detail.mjs";
 import {addPlacePlaque} from '../public/game/city-place-info.mjs';
 import {shoppingSites,addShoppingBuilding} from '../public/game/city-shopping.mjs';
 import {signPixels} from '../public/game/city-retail.mjs';
@@ -11,8 +12,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {buildRoom,roomSpec,toGltf} from '../public/game/room.mjs';
+import {addEntranceFrame,addEntranceLeaves} from '../public/game/city-entrances.mjs';
 import {addMuseumArchitecture} from '../public/game/city-museum-architecture.mjs';
 import {archiveArchitecture,archiveObject} from '../public/game/city-archives.mjs';
+import {addMaterialGalleryArchitecture,addMaterialGalleryObject} from '../public/game/city-material-gallery.mjs';
 import {roomFor,roomZonesFor} from '../public/game/city-rooms.mjs';
 import {addRoomForm,formActive} from '../public/game/city-room-forms.mjs';
 import {addRoomWallDesign} from '../public/game/city-interior-design.mjs';
@@ -72,7 +75,7 @@ test('3D city entrypoint, scene geometry and original arcade are available',()=>
  assert.match(city,/src="\.\/city\.mjs"/);assert.match(city,/id="notebookPlayArcade"/);assert.match(city,/id="notebookArchitecture"/);
  const stripped=engine.replace(/^import .*?;\s*/gm,'');
  new Function(stripped);
- const ctx={...eagle,addStreetGatherings,shoppingSites,addShoppingBuilding,signPixels,addPlacePlaque,readMysteryMemory,addBotanicalCanopies,addEcoSkyline,addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,exhibitionSites,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,...exploration,roomFinish,addRoomForm,formActive,addRoomWallDesign,addMuseumArchitecture,archiveArchitecture,archiveObject,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={...eagle,addStreetGatherings,addRealRoads,addUrbanDistrictGround,shoppingSites,addShoppingBuilding,signPixels,addPlacePlaque,readMysteryMemory,addBotanicalCanopies,addEcoSkyline,addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,exhibitionSites,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,...exploration,roomFinish,addRoomForm,formActive,addRoomWallDesign,addMuseumArchitecture,addEntranceFrame,addEntranceLeaves,archiveArchitecture,archiveObject,addMaterialGalleryArchitecture,addMaterialGalleryObject,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),stripped.split("window.addEventListener")[0]+"\nreturn {scenery,interiorGeometry};")(...Object.values(ctx));
  const geometry=scene.scenery();
  for(const building of buildings){for(const zone of roomZonesFor(building)){const g=scene.interiorGeometry(roomFor(building,zone),building);assert(g.p.length>0&&g.p.length===g.c.length&&g.p.length%9===0);assert(g.p.every(Number.isFinite)&&g.c.every(v=>Number.isFinite(v)&&v>=0&&v<=1));}}
@@ -111,7 +114,7 @@ test('all 45 registered modules and 3 community venues have unique authored 3D p
 });
 test('each module page has a 3D entrance and discovered services open within the game',()=>{
  const shell=read('../src/experience/Shell.tsx'),engine=read('../public/game/city.mjs');
- assert(shell.includes('<SpatialModule module={spatial}>'));const spatial=read('../src/experience/SpatialModule.tsx');assert(spatial.includes("'/game/?place='+encodeURIComponent(m.id)+'&embed=page'"));
+ assert(shell.includes('<SpatialModule module={spatial}>'));const spatial=read('../src/experience/SpatialModule.tsx');assert(spatial.includes("'/game/?place='+encodeURIComponent(place)+'&embed=page'"));
  assert.match(engine,/new URLSearchParams\(location\.search\)/);assert.match(engine,/locationParams\.get\('place'\)/);
  assert(engine.includes("history.replaceState(null,'',b?placeUrl(b):pageEmbed?'/game/?embed=page':'/game/')"));
  assert(engine.includes("if(!progress.visited.includes(b.id)||screenActive||inspection||moduleHost.active)return false;"));
@@ -121,7 +124,7 @@ test('each module page has a 3D entrance and discovered services open within the
 import {moduleTarget,localActivityTarget,createModuleHost} from '../public/game/module-host.mjs';
 import {faceNormals,districtLight,walkPose,vertexSource,fragmentSource,roomFinish,trafficAt} from '../public/game/city-visuals.mjs';
 test('every terminal resolves only a canonical same-origin service and rejects unknown IDs',()=>{
- for(const b of buildings){const t=moduleTarget(buildings,b.id);assert.equal(t.id,b.serviceId||b.id);assert.equal(t.classic,b.path+'/?view=page');assert.equal(t.immersive,b.path+'/?view=immersive');assert.equal(new URL(t.immersive,'https://xartists.art').origin,'https://xartists.art')}
+ for(const b of buildings){const t=moduleTarget(buildings,b.id);assert.equal(t.id,b.serviceId||b.id);const suffix=b.community?'&place='+b.id:'';assert.equal(t.classic,b.path+'/?view=page'+suffix);assert.equal(t.immersive,b.path+'/?view=immersive'+suffix);assert.equal(new URL(t.immersive,'https://xartists.art').origin,'https://xartists.art')}
  for(const id of ['','../../wallet','https://evil.example',null])assert.equal(moduleTarget(buildings,id),null);
  assert.equal(moduleTarget([{id:'bad',path:'//evil.example'}],'bad'),null);
 });
@@ -228,7 +231,7 @@ test('terminal projection requires readable canvas and viewport dimensions',()=>
 });
 test('every room has a valid world screen, reachable activation and perspective projection',()=>{
  const engine=read('../public/game/city.mjs').replace(/^import .*?;\s*/gm,'');
- const ctx={...eagle,addStreetGatherings,shoppingSites,addShoppingBuilding,signPixels,addPlacePlaque,readMysteryMemory,addBotanicalCanopies,addEcoSkyline,addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,exhibitionSites,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,...exploration,roomFinish,addRoomForm,formActive,addRoomWallDesign,addMuseumArchitecture,archiveArchitecture,archiveObject,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
+ const ctx={...eagle,addStreetGatherings,addRealRoads,addUrbanDistrictGround,shoppingSites,addShoppingBuilding,signPixels,addPlacePlaque,readMysteryMemory,addBotanicalCanopies,addEcoSkyline,addMarketEntry,silverMoon,addSilverMoon,buildings,districts,bounds,roads,exhibitionSites,freeParcels,parcelAt,blocked,move,nearest,nearbyGardenKiosk,districtAt:()=>districts[0],...life,...motion,...exploration,roomFinish,addRoomForm,formActive,addRoomWallDesign,addMuseumArchitecture,addEntranceFrame,addEntranceLeaves,archiveArchitecture,archiveObject,addMaterialGalleryArchitecture,addMaterialGalleryObject,artWallFrames,appendSignatureBuilding,appendSignatureAvatar,...signatureStairs,materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience,appendCityAsset,cityAssetForKind,cityAssetScale,wallPanel,readWallArt,document:{getElementById:()=>({getContext:()=>({})})},localStorage:{getItem:()=>null}};
  const scene=new Function(...Object.keys(ctx),engine.split("window.addEventListener")[0]+"\nreturn {camera,perspective};")(...Object.values(ctx));
  for(const b of buildings){
   const r=life.interiorFor(b),corners=screenCorners(r);

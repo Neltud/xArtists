@@ -120,7 +120,7 @@ test('frame routes vehicle collisions to the street only, never to an interior',
   car:p(0),player:p(0),approachVelocity:()=>0,refreshRoute:()=>{},saveCheckpoint:()=>{},
   document:{hidden:true},requestAnimationFrame:()=>{}};
  const engine=new Function(...Object.keys(helpers),
-  'let jump=groundJump(),flight=restingFlight(),eagleEnergy=100,last=0,carry=0,cameraDt=0,ambience=null,inside=null,recovery=null,elapsed=0,gl=null,driving=true,heading=0,walkX=0,walkZ=0,lastSave=0,yaw=0,wideView=false;\n'+body+'\nreturn room=>{inside=room;frame(16)}')(...Object.values(helpers));
+  'let jump=groundJump(),flight=restingFlight(),eagleEnergy=100,last=0,carry=0,cameraDt=0,ambience=null,inside=null,recovery=null,elapsed=0,gl=null,driving=true,heading=0,walkX=0,walkZ=0,lastSave=0,yaw=0,wideView=false,entryAssist=null;\n'+body+'\nreturn room=>{inside=room;frame(16)}')(...Object.values(helpers));
  engine({room:{}});assert.equal(drives,0);assert.equal(streets,0);assert.equal(phases,1);
  engine(null);assert.equal(drives,1);assert.equal(streets,0);
 });

@@ -186,7 +186,11 @@ void main(){
    // Broad continuous patches give worn asphalt a satin sheen, not a mirror.
    streetWear=smoothstep(.24,.78,.50+.25*sin(p.x*.68+p.y*.23)+.20*sin(p.y*.54-p.x*.17));
    roughness=mix(.72,.31,streetWear);
-   finish*=mix(1.,.96+(.12*(grain-.5))-.18*streetWear,fineFade);
+   vec2 repairGrid=p*.36;
+   float repaired=step(.82,hash(vec3(floor(repairGrid),17.)));
+   vec2 rim=min(fract(repairGrid),1.-fract(repairGrid));
+   float patch=repaired*smoothstep(.018,.075,min(rim.x,rim.y));
+   finish*=mix(1.,.96+(.15*(grain-.5))-.18*streetWear-.065*patch,fineFade);
   }else if(kind>14.5&&kind<15.5&&horizontal>.6){
    vec2 tile=worldPos.xz*vec2(1.25,1.66);
    tile.x+=mod(floor(tile.y),2.)*.5;
