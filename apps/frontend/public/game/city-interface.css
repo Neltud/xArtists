@@ -213,3 +213,5 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
 
 /* Keep unapproved film cut out of the default public HUD. */
 .hud-actions #filmOpen[hidden]{display:none!important}
+
+.antibes-source{margin:8px 0}.antibes-source img{display:block;width:100%;max-height:42vh;object-fit:contain;background:#15191d}.antibes-source figcaption{font-size:.8rem;color:#c7c5c1}
