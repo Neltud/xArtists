@@ -26,7 +26,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform float waterMemoryNight;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 // Continuous, world-aligned material patterns, with low-order noise only.
 // No new textures, downloads, derivatives, time-dependent flicker or geometry.
@@ -288,6 +288,14 @@ void main(){
  if(carPaint>.5&&interior<.5&&detailLevel>.5)buildingOcclusion=urbanSun(worldPos,key);
  vec3 lit=(ambient*mix(1.,buildingOcclusion,.29)+direct*groundShadow(worldPos)*buildingOcclusion)*mood*contact*vehicleGround(worldPos);
  lit+=trafficPool(worldPos);
+ if(waterMemoryNight>.001&&interior<.5){
+  vec2 canal=vec2((-76.-worldPos.z)/1.15,-200.-worldPos.x);
+  float dy=min(min(abs(canal.y+8.),abs(canal.y-1.)),min(abs(canal.y-17.3),min(abs(canal.y-24.),abs(canal.y-35.))));
+  float bank=abs(abs(canal.x)-4.22)*1.15,pool=exp(-.095*(dy*dy+bank*bank+(worldPos.y-2.7)*(worldPos.y-2.7)))*waterMemoryNight;
+  lit+=base*vec3(.62,.31,.095)*pool;
+  if(kind>7.5&&kind<8.5){float shimmer=.62+.38*sin(worldPos.z*17.+worldPos.x*6.7);lit+=vec3(.54,.27,.078)*pool*shimmer*pow(1.-ndv,2.);}
+ }
+
  if(interior>.5){
   lit+=base*vec3(.10,.105,.115)*(.69+.31*horizontal);
   lit+=interiorBounce(worldPos,n,viewDir,base,roughness)*contact;

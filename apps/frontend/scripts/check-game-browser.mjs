@@ -23,6 +23,7 @@ import {checkGameArena} from './check-game-arena.mjs'
 import {checkGameRace} from './check-game-race.mjs'
 import {checkMaterialGallery} from './check-game-material-gallery.mjs'
 import {checkStadium} from './check-game-stadium.mjs'
+import {checkWaterMemory} from './check-game-water-memory.mjs'
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
@@ -69,6 +70,7 @@ try{
  await checkGameRace(browser,origin)
  await checkMaterialGallery(browser,origin)
  await checkStadium(browser,origin)
+ await checkWaterMemory(browser,origin)
  }
  const wait=async(root,selector,text)=>{
   try{await root.locator(selector).filter({hasText:text}).waitFor({timeout:selector==='#renderStatus'?60000:20000})}
@@ -104,7 +106,9 @@ try{
  await page.locator('#menuToggle').click()
  const exhibitions=page.locator('#exhibitionRoutes')
  await exhibitions.locator('summary').click()
- assert.deepEqual(await exhibitions.locator('button').evaluateAll(nodes=>nodes.map(node=>node.dataset.exhibitionRoute)),['N','S','E','O'])
+ assert.deepEqual(await exhibitions.locator('button[data-exhibition-route]').evaluateAll(nodes=>nodes.map(node=>node.dataset.exhibitionRoute)),['N','S','E','O'])
+ assert.equal(await exhibitions.locator('button').count(),5)
+ assert.equal(await exhibitions.locator('#waterMemoryRoute').count(),1)
  await exhibitions.locator('[data-exhibition-route="N"]').click()
  await wait(page,'#navigationCue','Courants de lumière')
  await page.locator('#city-directory').waitFor({state:'hidden'})
