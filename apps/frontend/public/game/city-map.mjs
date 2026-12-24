@@ -1,3 +1,4 @@
+import {secretPathBlocked} from './city-secret-path.mjs';
 import {outdoorArtBlocked} from './city-outdoor-art.mjs';
 import {civicLandmarkBlocked} from './city-civic-landmarks.mjs';
 import {allEntrances,stadiumGates} from './city-stadium-gates.mjs';
@@ -233,7 +234,7 @@ export function blocked(x, z, r = 0.65) {
   if (![x, z, r].every(Number.isFinite) || r < 0) return true;
   if (x < bounds.minX + r || x > bounds.maxX - r || z < bounds.minZ + r || z > bounds.maxZ - r) return true;
   if (draftFootprintBlocked(localDraftObstacle,x,z,r)||civicLandmarkBlocked(x,z,r)) return true;
-  if (waterMemoryBlocked(x,z,r)||outdoorArtBlocked(x,z,r)) return true;
+  if (waterMemoryBlocked(x,z,r)||outdoorArtBlocked(x,z,r)||secretPathBlocked(x,z,r)) return true;
   if (gardenBlocked(x,z,r)) return true;
   if (shoppingBlocked(x,z,r)||streetGatheringBlocked(x,z,r)) return true;
  if (exhibitionSites.some(site=>Math.hypot(x-site.x,z-site.z)<1.50+r)) return true;
@@ -247,7 +248,7 @@ export function blocked(x, z, r = 0.65) {
 // Entrances remain accessible to people, but are protected from vehicle movement.
 export const vehicleDoorRadius = r => 3.2 + r * .25;
 export function blockedVehicle(x, z, r = 2.2) {
-  if (blocked(x,z,r)||outdoorArtBlocked(x,z,r,true)) return true;
+  if (blocked(x,z,r)||outdoorArtBlocked(x,z,r,true)||secretPathBlocked(x,z,r,{vehicle:true})) return true;
   const radius = vehicleDoorRadius(r);
   return cityEntrances.some(b => Math.hypot(x-b.door.x,z-b.door.z) < radius);
 }
