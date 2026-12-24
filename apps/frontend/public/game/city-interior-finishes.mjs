@@ -30,7 +30,8 @@ export function interiorFinishProfile(room,building){
  const p=palette[building.group]||palette.workspace;
  const floorKind=room.form?.material==='wood'?'wood':p.slab;
  const ceilingKind=room.form?.material==='metal'?'metal':p.relief;
- return {seed:s,...p,floorKind,ceilingKind,variant:s%4,tone:.94+(s%13)*.009};
+ const museumHall=room.architecture==='museum-corridor';
+ return {seed:s,...p,...(museumHall?{floor:[.76,.70,.60],ceiling:[.88,.83,.74]}:{}),floorKind:museumHall?'limestone':floorKind,ceilingKind,variant:s%4,tone:.94+(s%13)*.009};
 }
 // Bounded individually toned slabs/planks. The thin grout is real negative
 // spacing; no raised mesh or collision, and existing guide inlays stay above.

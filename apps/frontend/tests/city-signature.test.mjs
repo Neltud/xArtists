@@ -68,3 +68,36 @@ test('facade languages differ by use; geometry stays deterministic and within th
  }// 74.5k-triangle ceiling: +348 triangles for real metropolitan stadium perimeter.
  assert(total<74500);
 });
+
+test('podium order has load path to actual wall, columns touch the lintel without occupying entrance',async()=>{
+ const {podiumSupportPlan}=await import('../public/game/city-signature.mjs');
+ let count=0;
+ for(const b of buildings){
+  const p=podiumSupportPlan(b);if(!p)continue;count++;
+  assert(Math.abs(p.capY+p.capHeight-p.beamY)<1e-8);
+  assert(p.beamY>=3.2&&p.beamY+p.beamHeight<=3.39+.001);
+  assert(p.beamZ-p.beamDepth/2<p.wall && p.beamZ+p.beamDepth/2>p.front);
+  assert(p.beamZ+p.beamDepth/2<=b.depth/2+.001);
+  assert(p.beamSpan<=b.w);
+  const g=signatureBuilding(b);
+  // Actual masonry/metal triangles at the lintel plane, not only a specification.
+  const beamVertices=g.parts[2].p.filter((_,i)=>i%3===1&&Math.abs(g.parts[2].p[i]-p.beamY)<1e-6);
+  assert(beamVertices.length>=8);
+ }
+ assert(count>=30);
+});
+
+test('pitched and sawtooth roofs are inside the actual upper support mass',async()=>{
+ const {pitchedRoofSupport,roofStyle}=await import('../public/game/city-signature.mjs');
+ let count=0;
+ for(const b of buildings){const p=pitchedRoofSupport(b);if(!p)continue;count++;
+  assert.equal(p.kind,roofStyle(b.shape));
+  const wing=['villa','atelier','factory','press','billboard'].includes(b.shape);
+  const W=b.w*(wing?.275:.36),D=b.depth*(wing?.45:.37),chamfer=b.w*(wing?.075:.055);
+  assert(p.halfW<W&&p.halfD<D);
+  // All four corner insets jointly clear chamfered supporting top.
+  assert(W-p.halfW+D-p.halfD>=chamfer-1e-8);
+  assert(Math.abs(p.x)+p.halfW<=b.w/2&&Math.abs(p.z)+p.halfD<=b.depth/2);
+ }
+ assert(count>=8);
+});

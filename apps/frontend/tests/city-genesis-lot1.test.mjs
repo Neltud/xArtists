@@ -21,9 +21,9 @@ for(const d of definitions)test(d.name+' source-locked distinct 3D geometry, ori
  for(const [key,clip] of Object.entries(p.clips)){const old=meta.clips[key].data;assert.equal(clip.frames.length*4,old.bytes);assert.deepEqual(new Uint8Array(clip.frames.buffer,clip.frames.byteOffset,old.bytes),Uint8Array.from(raw.slice(8+h+old.offset,8+h+old.offset+old.bytes)));}
  for(const [key,rendered] of Object.entries(p.lods)){
   const originalLOD=meta.lods[key],srcVertex=Uint8Array.from(raw.slice(8+h+originalLOD.vertex.offset,8+h+originalLOD.vertex.offset+originalLOD.vertex.bytes)),srcIndex=Uint8Array.from(raw.slice(8+h+originalLOD.index.offset,8+h+originalLOD.index.offset+originalLOD.index.bytes));
-  const lod=d.id===136?sculptGenesisLot1Face(d.id,{vertex:srcVertex,index:new Uint16Array(srcIndex.buffer)},key==='near'):rendered;
-  // The full-volume Sylve extension is checked independently; the complete original facial prefix still must match.
-  if(d.id===136)assert.deepEqual(rendered.vertex.slice(0,lod.vertex.length),lod.vertex);
+  const lod=[136,176].includes(d.id)?sculptGenesisLot1Face(d.id,{vertex:srcVertex,index:new Uint16Array(srcIndex.buffer)},key==='near'):rendered;
+  // The full-volume Sylve and Nacre extensions is checked independently; the complete original facial prefix still must match.
+  if([136,176].includes(d.id))assert.deepEqual(rendered.vertex.slice(0,lod.vertex.length),lod.vertex);
   const old=meta.lods[key],count=lod.vertex.byteLength/28,colors=new Set();
   assert(count>old.vertices);assert(count<65536);assert.equal(lod.count,lod.index.length);assert(lod.index.length/3<=(key==='near'?35000:12000));assert(lod.vertex.byteLength<=1200000);
   assert(lod.index.every(i=>i<count&&lod.vertex[i*28+17]===0),'no old UV projection drawn');

@@ -60,9 +60,49 @@ test('hood and side normals are unit length, upward at the bonnet, rotate with v
  const a=full.normalOverrides[0],b=rotated.normalOverrides[0];
  assert.equal(a.start,0);assert(a.normals.length>1000&&a.normals.length<full.p.length);
  assert(a.normals.some((v,i)=>i%3===1&&v>.98));
+ assert.equal(full.normalOverrides.length,5,'four optical surface patches plus hood');
+ for(const [i,p] of full.normalOverrides.entries()){
+  const q=rotated.normalOverrides[i];assert(p.start+p.normals.length<=full.p.length);
+  if(i)assert(p.start>=full.normalOverrides[i-1].start+full.normalOverrides[i-1].normals.length);
+  for(let j=0;j<p.normals.length;j+=3){const [x,y,z]=p.normals.slice(j,j+3);assert(Math.abs(Math.hypot(x,y,z)-1)<1e-6);assert(Math.abs(q.normals[j]+z)<1e-6&&Math.abs(q.normals[j+1]-y)<1e-6&&Math.abs(q.normals[j+2]-x)<1e-6);}
+ }
  for(let i=0;i<a.normals.length;i+=3){
   const [x,y,z]=a.normals.slice(i,i+3);
   assert(Math.abs(Math.hypot(x,y,z)-1)<1e-6);
   assert(Math.abs(b.normals[i]+z)<1e-6 && Math.abs(b.normals[i+1]-y)<1e-6 && Math.abs(b.normals[i+2]-x)<1e-6);
+ }
+});
+
+test('touring, utility and hatch are distinct body shells in both distance tiers',()=>{
+ const color=[.23,.42,.49],center={x:0,z:0,heading:0};
+ for(const detail of [true,false]){
+  const cars=[{id:0},{id:1,utility:true},{id:2}].map(({id,utility})=>{
+   const m=collector();const n=vehicleMesh(m,{...center,id},color,{detail,utility});
+   assert(n<=(detail?782:450));
+   assert(m.p.every(Number.isFinite));
+   for(let i=0;i<m.p.length;i+=3)assert(Math.hypot(m.p[i],m.p[i+2])<=CAR_RADIUS&&m.p[i+1]>=-1e-8);
+   return m;
+  });
+  const roof=m=>Math.max(...m.p.filter((_,i)=>i%3===1));
+  assert(roof(cars[0])<roof(cars[2])&&roof(cars[2])<roof(cars[1]));
+  assert.notDeepEqual(cars[0].p,cars[1].p);
+  assert.notDeepEqual(cars[0].p,cars[2].p);
+  const rear=m=>Math.max(...m.p.filter((_,i)=>i%3===2));
+  assert(rear(cars[2])<rear(cars[0])-.08,'hatch has shorter rear overhang');
+  const bonnet=m=>Math.max(...m.p.filter((_,i)=>i%3===1&&m.p[i+1]<-1.32));
+  assert(bonnet(cars[1])>bonnet(cars[0])+.07,'utility has real taller belt/body');
+  console.log('fleet triangles',detail?'near':'far',cars.map(c=>c.p.length/9));
+ }
+});
+
+test('headlights and brake lenses occupy the end caps; real wheel rings retain four road contacts',()=>{
+ const m=collector();vehicleMesh(m,{x:0,z:0,heading:0},[.23,.42,.49],{detail:true,braking:true});
+ const vertices=material=>m.p.reduce((out,x,i)=>{if(i%3===0&&m.mat[Math.floor(i/9)]===material)out.push(m.p.slice(i,i+3));return out},[]);
+ const lamps=vertices(6);
+ assert(lamps.length>=12&&lamps.some(p=>p[2]<-1.83)&&lamps.some(p=>p[2]>1.84));
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  const pts=vertices(1).filter(([x,y,z])=>sx*x>.75&&sz*z>.8&&y<.7);
+  assert(pts.some(([,y])=>y<.003),'tire contact');
+  assert(pts.some(([x,y])=>sx*x>1&&y>.20&&y<.6),'outer rubber sidewall');
  }
 });

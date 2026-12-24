@@ -5,15 +5,15 @@
 const profiles={
  37:{name:'Braise',source:'0c0d0fd8facd4b6a9e36e00fa8f4d5e26976ce797ab084996fc5b1bde81c078f',near:'91d61068cd5f6eff9270bb92fbe02ea0554120b3be9f513701c458a26f0fa466',far:'bc3aa79ce51e193fa7d61bcc68ddfe73cd5430c32867138fad4dffffd31a5e5f',yc:1.671,ry:.148,rx:.085,depth:.136,tilt:.002,nose:.031,chin:.009,cheek:.008},
  136:{name:'Sylve',source:'6d4f2b46cb652fb33936a3f264f6a1ca33c5cf0a3f171851a6b4835b996b81f1',near:'e181ab002d351d4ad5f50a6ab319e07e51e049c8c586c8b6aaa9100687658b49',far:'6fe9220a5d0f9b7fb03d7c6ac69cfa7295b7df48f6b3a584f0028525a5e3be1b',yc:1.661,ry:.141,rx:.105,depth:.129,tilt:-.007,nose:.020,chin:.004,cheek:.014},
- 176:{name:'Nacre',source:'ea7fb38c373d8ac0426d88db31e3f93d46687dea36f7fb02f3b6625284ffc963',near:'29a0a8a5e848336467c1fa35e0973f38d132a116054aa1bd11faca7e8673c8cc',far:'16800b787a388dca71980d379c7582ee82d3294ac10cb31d1ca70ba5bbe66ca8',yc:1.662,ry:.14,rx:.084,depth:.130,tilt:.009,nose:.026,chin:.006,cheek:.009}
+ 176:{name:'Nacre',source:'ea7fb38c373d8ac0426d88db31e3f93d46687dea36f7fb02f3b6625284ffc963',near:'29a0a8a5e848336467c1fa35e0973f38d132a116054aa1bd11faca7e8673c8cc',far:'16800b787a388dca71980d379c7582ee82d3294ac10cb31d1ca70ba5bbe66ca8',yc:1.662,ry:.14,rx:.092,depth:.129,tilt:.009,nose:.029,chin:.008,cheek:.013}
 };
 export const isGenesisLot1Source=m=>{const p=profiles[m?.id];return !!p&&m.original_sha256===p.source&&m.lods?.near?.source_sha256===p.near&&m.lods?.far?.source_sha256===p.far};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),g=(v,m,r)=>Math.exp(-(((v-m)/r)**2)),unit=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)},mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
 const ivory=[239,229,215],ink=[27,22,25],softInk=[58,41,39],red=[175,78,67],gold=[198,148,42],goldBright=[238,201,87],cyan=[31,145,157],pink=[204,125,153];
 function sculpture(id,detail){
- const p=profiles[id],center=y=>p.tilt*clamp((y-p.yc)/p.ry,-1,1);
+ const p=id===176&&!detail?{...profiles[id],rx:.084,depth:.130,nose:.026,chin:.006,cheek:.009}:profiles[id],center=y=>p.tilt*clamp((y-p.yc)/p.ry,-1,1);
  function width(y){const t=clamp((y-p.yc)/p.ry,-1,1),rad=Math.sqrt(Math.max(0,1-t*t));return p.rx*rad*(id===37?.97+.08*t+.10*g(t,-.50,.25):id===136?.96-.065*t+.05*g(t,-.38,.35):.94+.18*t-.10*g(t,-.67,.24));}
- function surface(x,y){const t=clamp((y-p.yc)/p.ry,-1,1),u=x-center(y),side=Math.sqrt(Math.max(0,1-clamp(u/Math.max(.001,width(y)),-1,1)**2));const nose=p.nose*(.48*g(u,.001,.012)*g(y,p.yc+.006,.036)+.7*g(u,.001,.018)*g(y,p.yc-.025,.016)),cheek=p.cheek*g(Math.abs(u),p.rx*.50,.027)*g(y,p.yc-.021,.029),orbit=-.006*g(Math.abs(u),p.rx*.44,.023)*g(y,p.yc+.015,.015),chin=p.chin*g(u,0,.033)*g(y,p.yc-.099,.019);return .055+p.depth*Math.sqrt(Math.max(0,1-t*t))*side+(nose+cheek+orbit+chin)*side;}
+ function surface(x,y){const t=clamp((y-p.yc)/p.ry,-1,1),u=x-center(y),side=Math.sqrt(Math.max(0,1-clamp(u/Math.max(.001,width(y)),-1,1)**2));const nose=p.nose*(.48*g(u,.001,.012)*g(y,p.yc+.006,.036)+.7*g(u,.001,.018)*g(y,p.yc-.025,.016)),cheek=p.cheek*g(Math.abs(u),p.rx*.50,.027)*g(y,p.yc-.021,.029),orbit=-.006*g(Math.abs(u),p.rx*.44,.023)*g(y,p.yc+.015,.015),chin=p.chin*g(u,0,.033)*g(y,p.yc-.099,.019);const nacre=id===176&&detail?(.006*g(u,0,.033)*g(y,1.724,.031)-.008*g(Math.abs(u),.037,.018)*g(y,1.676,.014)+.005*g(Math.abs(u),.048,.024)*g(y,1.641,.025)+.004*g(u,0,.027)*g(y,1.593,.013)):0;return .055+p.depth*Math.sqrt(Math.max(0,1-t*t))*side+(nose+cheek+orbit+chin+nacre)*side;}
  function normal(x,y){const d=.0004;return unit([-(surface(x+d,y)-surface(x-d,y))/(2*d),-(surface(x,y+d)-surface(x,y-d))/(2*d),1]);}
  function pigment(x,y){const u=x-center(y),t=(y-p.yc)/p.ry,e=Math.abs(u)/Math.max(.001,width(y));let c=mix(ivory,[193,170,151],.18*g(y,p.yc-.10,.036)+.11*g(e,.86,.22));
   if(id===37){c=mix(c,[253,246,228],.37);c=mix(c,ink,clamp((e-.67)*2.8,0,.99)*(.6+.4*g(t,-.3,.7)));c=mix(c,[145,67,48],.42*g(u,.054,.023)*g(t,.60,.21)+.38*g(u,-.055,.019)*g(t,-.58,.22));c=mix(c,ink,clamp((t-.72-.05*Math.sin(u*63))*9,0,1));c=mix(c,ink,clamp((Math.abs(u)-.048)*21,0,.92)*(.55+.35*g(t,-.5,.45)));c=mix(c,ink,.74*g(u,-.023,.024)*g(t,-.87,.14));}
@@ -70,21 +70,62 @@ function sculpture(id,detail){
   for(const [x,y,c] of [[-.042,1.737,pink],[-.031,1.747,pink],[-.021,1.754,gold],[.009,1.746,cyan],[.018,1.736,cyan],[.028,1.728,cyan],[.045,1.741,pink]])stroke([[x-.002,y+.005],[x+.003,y],[x+.006,y-.003]],.0015,c,.0008,.0032);
 
  }else{
-  // Nacre's inclined narrow eyes and irregular dark/red contour echo the drawing.
-  for(const s of [-1,1]){const x=s*.035,y=s<0?1.677:1.685;
-   blob(x,y,.022,.008,ink,.0045,.003);blob(x,y-.001,.014,.0038,ivory,.0060,.005);blob(x-.002,y-.001,.0058,.0038,softInk,.0074,.0063);blob(x-.002,y-.001,.0028,.0028,ink,.0083,.0075);
-   stroke(curve(t=>[x-.022+.044*t,y+.003+.006*Math.sin(Math.PI*t)],detail?8:4),.0032,ink,.0016,.0065);stroke([[x-.020,y+.024],[x-.003,y+.030],[x+.018,y+.022]],.0038,ink);
+  // Preserve the established far face exactly; close detail is fitted only
+  // when the renderer selects the near LOD.
+  if(!detail){
+   for(const s of [-1,1]){const x=s*.035,y=s<0?1.677:1.685;
+    blob(x,y,.022,.008,ink,.0045,.003);blob(x,y-.001,.014,.0038,ivory,.0060,.005);blob(x-.002,y-.001,.0058,.0038,softInk,.0074,.0063);blob(x-.002,y-.001,.0028,.0028,ink,.0083,.0075);
+    stroke(curve(t=>[x-.022+.044*t,y+.003+.006*Math.sin(Math.PI*t)],4),.0032,ink,.0016,.0065);stroke([[x-.020,y+.024],[x-.003,y+.030],[x+.018,y+.022]],.0038,ink);
+   }
+   stroke([[-.005,1.661],[-.009,1.646],[-.010,1.632],[-.001,1.627],[.006,1.629]],.003,ink,.0018,.0034);
+   stroke([[-.030,1.601],[-.014,1.595],[.003,1.591],[.024,1.596]],.004,ink,.0017,.0034);
+   blob(.001,1.578,.013,.0058,pink,.0043,.0034,.51);stroke([[-.012,1.579],[.004,1.573],[.012,1.577]],.0027,ink);
+  }else{
+  // Nacre's asymmetry is retained, but the mask has real socket, eyelid,
+  // cheek, nasal and lip relief. The almond surface has a curved section,
+  // not a flat iris/decal or a smile drawn across the skin.
+  function almond(cx,cy,rx,ry,c,offset,depth,tilt=0,rough=.44){
+   const rows=detail?5:3,cols=detail?13:7,grid=[];
+   for(let j=0;j<=rows;j++){const v=2*j/rows-1,row=[];for(let i=0;i<=cols;i++){
+    const u=-.999+1.998*i/cols,h=Math.sqrt(Math.max(0,1-u*u)),x=cx+rx*u,y=cy+tilt*u+v*ry*h,z=surface(x,y)+offset+depth*h*Math.sqrt(Math.max(0,1-v*v));
+    const n0=normal(x,y),n=unit([n0[0]+u*depth/Math.max(.001,rx),n0[1]+v*depth/Math.max(.001,ry),n0[2]]);
+    row.push(vert([x,y,z],n,c,0,rough));
+   }grid.push(row);}
+   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)quad(grid[j][i],grid[j][i+1],grid[j+1][i+1],grid[j+1][i]);
   }
-  stroke([[-.005,1.661],[-.009,1.646],[-.010,1.632],[-.001,1.627],[.006,1.629]],.003,ink,.0018,.0034);
-  stroke([[-.030,1.601],[-.014,1.595],[.003,1.591],[.024,1.596]],.004,ink,.0017,.0034);
-  blob(.001,1.578,.013,.0058,pink,.0043,.0034,.51);stroke([[-.012,1.579],[.004,1.573],[.012,1.577]],.0027,ink);
+  for(const s of [-1,1]){
+   const x=s*.036,y=s<0?1.677:1.685,w=s<0?.024:.021,h=s<0?.0069:.0060,tilt=s*.0024;
+   // Upper liner is deliberately heavier on the left as in the original.
+   almond(x,y,w,h+.003,ink,.003,.0015,tilt,.59);
+   almond(x,y,w-.003,h,[224,220,204],.005,.0032,tilt,.32);
+   blob(x-.002,y-.0007,.0053,.0051,[84,55,43],.0093,.0074,.34);
+   blob(x-.002,y-.0007,.0025,.0030,ink,.011,.0097,.28);
+   if(detail)blob(x-.0033,y+.0015,.0011,.0011,[245,236,215],.0116,.011,.25);
+   stroke(curve(t=>[x+w*(2*t-1),y+tilt*(2*t-1)+(h+.002)*Math.sin(Math.PI*t)],detail?11:6),s<0?.0037:.0026,ink,.0021,.008);
+   stroke(curve(t=>[x+w*.91*(2*t-1),y+tilt*(2*t-1)-h*.87*Math.sin(Math.PI*t)],detail?9:5),.0015,[119,82,71],.0011,.0062);
+   stroke(curve(t=>[x+w*(2*t-1),y+.022+.006*Math.sin(Math.PI*t)+s*.002*(2*t-1)],detail?9:5),.0034,ink,.0012,.0034);
+   if(detail)for(let k=0;k<3;k++){const a=s*(w-.004-k*.003);stroke([[x+a,y+.004],[x+a+s*.002,y+.009]],.0012,ink,.001,.008);}
+  }
+  // Anatomical nostrils and a small source-derived dark trace on the bridge.
+  blob(-.009,1.629,.0042,.0027,[73,40,39],.0042,.003,.58);
+  blob(.010,1.629,.0038,.0023,[91,54,46],.0042,.003,.62);
+  stroke([[-.007,1.659],[-.009,1.648],[-.006,1.641]],.0018,softInk,.0012,.0034);
+  // Raised upper and lower lip volumes, dark centre line and rose highlight.
+  almond(-.004,1.596,.026,.0046,[111,54,64],.0032,.0044,-.002,.53);
+  almond(-.002,1.586,.020,.0069,[171,89,113],.0035,.0058,-.0017,.45);
+  stroke(curve(t=>[-.029+.052*t,1.594-.003*Math.sin(Math.PI*t)-.003*t],detail?11:6),.0019,ink,.0013,.008);
+  stroke([[-.011,1.583],[-.003,1.582],[.005,1.583]],.0016,pink,.0013,.009);
+  // Small asymmetric painted chin mark from the source, not a second mouth.
+  stroke([[-.005,1.570],[.002,1.568],[.008,1.569]],.0016,softInk,.001,.0035);
+  }
   stroke([[-.057,1.745],[-.067,1.716],[-.069,1.682],[-.059,1.651],[-.05,1.626]],.004,red,.0015,.0033);
   stroke([[-.013,1.744],[-.025,1.733],[-.032,1.728]],.0037,ink);
   stroke([[.031,1.744],[.047,1.735],[.052,1.722]],.004,ink);
   // Uneven black outer contours and a rose-red streak/small geometric brow
   // motif follow the original drawing, complementing the existing long braids.
-  stroke([[-.060,1.715],[-.065,1.682],[-.059,1.652],[-.051,1.624],[-.030,1.579]],.0055,ink,.0017,.0034);
-  stroke([[.059,1.694],[.060,1.659],[.049,1.628],[.033,1.601],[.018,1.571]],.0048,ink,.0015,.0034);
+  if(detail){stroke([[-.071,1.724],[-.077,1.697],[-.073,1.677],[-.065,1.651],[-.058,1.630],[-.043,1.601],[-.030,1.580]],.0048,ink,.0012,.0034);
+  stroke([[.068,1.699],[.069,1.676],[.060,1.649],[.048,1.627],[.030,1.596],[.018,1.575]],.0040,ink,.0012,.0034);
+  }else{stroke([[-.060,1.715],[-.065,1.682],[-.059,1.652],[-.051,1.624],[-.030,1.579]],.0055,ink,.0017,.0034);stroke([[.059,1.694],[.060,1.659],[.049,1.628],[.033,1.601],[.018,1.571]],.0048,ink,.0015,.0034);}
   for(const [x,y,c] of [[-.038,1.754,red],[-.047,1.739,gold],[-.050,1.724,red],[.056,1.738,ink],[.051,1.724,ink]])stroke([[x-.003,y+.005],[x+.003,y-.004]],.0024,c,.001,.004);
   // The original crown wings are flat gold polygons. Use their measured
   // vertices, add dark enamel border, layered bevel and rose/gold facets.
