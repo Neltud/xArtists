@@ -1,0 +1,2 @@
+export type PulseResult = {ok:false;reason:string;verdict:'ABSTAIN';commercialEnabled:false;executable:false} | {ok:true;asset:string;quote:string;asOf:string;stale:boolean;observations:number;last:number;maxGap:number;sigma:number;momentum7:number;volumeRatio:number;horizons:{days:number;low:number;center:number;high:number;backtest:{n:number;mape:number;naiveMape:number;coverage:number}}[];verdict:'ABSTAIN';commercialEnabled:false;executable:false;independenceVerified:false};
+export function evaluatePulse(input:unknown,now?:number):PulseResult;
