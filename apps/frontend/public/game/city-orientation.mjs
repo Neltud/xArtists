@@ -1,3 +1,4 @@
+import {journeys} from './city-journeys.mjs';
 // Short introductions to the city. Stopping at a place only grants local
 // discovery; quizzes, wallet permissions and services keep their existing rules.
 const route=(id,title,lesson,stops)=>Object.freeze({id,title,lesson,stops:Object.freeze(stops)});
@@ -8,6 +9,24 @@ export const learningRoutes=Object.freeze([
  route('tech','Tech et IA','Découvre comment on reconstitue un objet en 3D, puis apprends à vérifier une réponse d’IA.',['twin','lab','lia']),
  route('finance','Finance','Comprends le pouvoir d’achat et compare un scénario simulé à de vraies observations. Ni cotation ni transaction.',['analytics','simulation','daily']),
 ]);
+// Keep five short learning introductions, plus the same nine canonical
+// service journeys also shown on the dApp pages. IDs cannot collide.
+export const completeLearningRoutes=Object.freeze(journeys.map(j=>route('parcours-'+j.id,j.title,'Parcours complet · visite chaque lieu et réponds à son quiz. Les services conservent leurs propres conditions d’accès.',j.stops)));
+export const allLearningRoutes=Object.freeze([...learningRoutes,...completeLearningRoutes]);
+export function routeFromPage(id,place){
+ return completeLearningRoutes.find(j=>j.id===id&&j.stops.includes(place))||null;
+}
+// An explicit, unsolved page stop takes precedence over the first unfinished
+// step; on a normal reload resume the saved journey without changing progress.
+export function initialJourneyStop(id,progress,pageStop=null){
+ const route=allLearningRoutes.find(j=>j.id===id);
+ if(!route)return null;
+ if(pageStop&&route.stops.includes(pageStop)&&!progress.solved.includes(pageStop))return pageStop;
+ return route.stops.find(stop=>!progress.solved.includes(stop))||null;
+}
+export function journeyStepState(route,progress){
+ return route.stops.map((id,index)=>({id,index:index+1,status:progress.solved.includes(id)?'solved':progress.visited.includes(id)?'visited':'undiscovered'}));
+}
 export const districtDisplay=Object.freeze({explore:'Quartier des arts',create:'Quartier de la création',intelligence:'Quartier IA et tech',finance:'Quartier de la finance',workspace:'Quartier civique',community:'Quartier communautaire'});
 const words=Object.freeze({'↑':'Tout droit','↗':'Légèrement à droite','→':'À droite','↘':'Derrière à droite','↓':'Fais demi-tour','↙':'Derrière à gauche','←':'À gauche','↖':'Légèrement à gauche'});
 export function guidanceText(target,{cue,arrived=false,inside=null,routeReady=true}={}){
@@ -15,6 +34,6 @@ export function guidanceText(target,{cue,arrived=false,inside=null,routeReady=tr
  if(inside===target.id)return target.name+' · rejoins le guide du lieu';
  if(inside)return 'Rejoins la rue · destination suivante : '+target.name;
  if(arrived)return target.name+(target.parcel?' · parcelle à proximité':target.openAir?' · œuvre à proximité':' · entrée à proximité');
- if(cue&&words[cue.direction])return target.name+' · '+cue.direction+' '+words[cue.direction]+' · '+cue.distance+' m jusqu’au prochain passage';
+ if(cue&&words[cue.direction])return cue.direction+' '+words[cue.direction]+' · '+cue.distance+' m jusqu’au prochain passage · '+target.name;
  return target.name+(routeReady?' · suis le tracé sur le plan':' · repère la destination sur le plan');
 }

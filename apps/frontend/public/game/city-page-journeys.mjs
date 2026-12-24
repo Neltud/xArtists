@@ -10,20 +10,20 @@ const titlesEn=Object.freeze({
  tech:'The city’s engineers',community:'Building together',
 });
 const serviceId=b=>b.serviceId||b.id;
-const pack=b=>({id:b.id,serviceId:serviceId(b),name:b.name,path:b.path,
- gameHref:'/game/?place='+encodeURIComponent(b.id)});
+const pack=(b,journey=null)=>({id:b.id,serviceId:serviceId(b),name:b.name,path:b.path,
+ gameHref:'/game/?place='+encodeURIComponent(b.id)+(journey?'&journey='+encodeURIComponent('parcours-'+journey):'')});
 export function pageJourneyLinks(id,requestedPlace=''){
  const location=places.get(requestedPlace);
  const current=location&&serviceId(location)===id?location:places.get(id);
  if(!current)return null;
  // Community venues remain distinct even when their service is shared.
- const alternatives=buildings.filter(b=>serviceId(b)===id&&b.id!==current.id).map(pack);
+ const alternatives=buildings.filter(b=>serviceId(b)===id&&b.id!==current.id).map(b=>pack(b));
  const routes=journeys.filter(j=>j.stops.includes(current.id)).map(j=>{
   const index=j.stops.indexOf(current.id);
   return {id:j.id,titleFr:j.title,titleEn:titlesEn[j.id],index:index+1,total:j.stops.length,
-   previous:index>0?pack(places.get(j.stops[index-1])):null,
-   next:index+1<j.stops.length?pack(places.get(j.stops[index+1])):null,
-   first:pack(places.get(j.stops[0]))};
+   previous:index>0?pack(places.get(j.stops[index-1]),j.id):null,
+   next:index+1<j.stops.length?pack(places.get(j.stops[index+1]),j.id):null,
+   first:pack(places.get(j.stops[0]),j.id)};
  });
  // A final stop must not end navigation: link back to its journey start.
  return {current:pack(current),alternatives,routes};
