@@ -1723,7 +1723,15 @@ function talkToCitizen(){
 }
 $('talk').onclick=talkToCitizen;
 $('talkClose').onclick=()=>$('talkDialog').close();
-$('talkDialog').addEventListener('close',()=>{const fromAccessible=talkLauncher==='accessibleArchivist',launcher=$(talkLauncher);talkLauncher='talk';suggestedPlace=null;academyDialogue.reset();clear();last=0;updateHud();if(fromAccessible)setDrawer(true);if(launcher&&!launcher.disabled&&!launcher.hidden)launcher.focus({preventScroll:true})});
+// Native dialog dismissal can restore focus after the close callback on touch browsers.
+// Retry only when focus actually fell back to the document, never over a new control/modal.
+function restoreDialogueFocus(launcher){
+ const available=()=>launcher&&!launcher.disabled&&!launcher.hidden&&!launcher.closest('[inert]')&&launcher.getClientRects().length&&!document.querySelector('dialog[open]');
+ if(!available())return;
+ launcher.focus({preventScroll:true});
+ requestAnimationFrame(()=>{if(available()&&(document.activeElement===document.body||document.activeElement===document.documentElement))launcher.focus({preventScroll:true})});
+}
+$('talkDialog').addEventListener('close',()=>{const fromAccessible=talkLauncher==='accessibleArchivist',launcher=$(talkLauncher);talkLauncher='talk';suggestedPlace=null;academyDialogue.reset();clear();last=0;updateHud();if(fromAccessible)setDrawer(true);restoreDialogueFocus(launcher)});
 $('talkRoute').onclick=()=>{if(!suggestedPlace||inside||driving)return;target=suggestedPlace;refreshRoute(true);$('talkDialog').close();updateHud()};
 function openDiscoveredService(b){
  if(!progress.visited.includes(b.id)||screenActive||inspection||moduleHost.active)return false;
