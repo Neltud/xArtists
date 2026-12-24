@@ -223,6 +223,13 @@ jobs:
           46e765909694e71133fd2480b4f4c2a154a17d9fba4a9e6a9e43981ddbba5fab  _site/game/realism/archives/manifest.json
           CHECKSUM
 
+      - name: Verify all 45 original Nelson Tuduri tracks in final upload
+        working-directory: .
+        run: >-
+          node apps/frontend/scripts/materialize-original-music.mjs
+          apps/frontend/artifact-sources/nelson-tuduri-music
+          _site/game/audio/nelson-tuduri --verify-only
+
       - name: Verify the two xOrus reports in the exact Pages artifact
         working-directory: .
         run: |
