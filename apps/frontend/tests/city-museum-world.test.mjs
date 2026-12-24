@@ -77,7 +77,8 @@ test('upper staircase remains walkable from offset positions short of the receiv
  // were still short of the receiving vestibule, not blocked in geometry.
  for(const start of [
   {x:17.109768302956503,z:-4.198889234587745},
-  {x:20.560805835458222,z:-4.523292895595634}
+  {x:20.560805835458222,z:-4.523292895595634},
+  {x:20.52706617830474,z:-4.311462718718073}
  ]){
   assert(connectorWalkable(link,start.x,start.z));
   assert.equal(connectorHeight(link,start.x),4.8);

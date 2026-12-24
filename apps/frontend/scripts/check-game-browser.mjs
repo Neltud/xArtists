@@ -387,13 +387,20 @@ try{
    const lateral=axis==='x'&&zone&&p.zone==='passage:upper'&&Math.abs(p.z-upperLink.vestibules[0].z)>.22;
    const error=lateral?upperLink.vestibules[0].z-p.z:goal-p[axis],activeAxis=lateral?'z':axis;
    const key=activeAxis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown');
-   // Longer pulses on straight, distant segments reduce idle frames without
-   // overshooting precise door/landing approaches. Keep the final tolerances.
-   const far=!lateral&&Math.abs(error)>1.5;
-   const duration=far?Math.min(650,Math.max(230,Math.abs(error)*100)):Math.min(180,Math.max(35,Math.abs(error)*100));
+   // Hold a real key across rendered frames. Sub-frame taps can miss the
+   // fixed-step update on a software renderer (observed near x20.527).
+   // Stop at the actual zone or coordinate, not elapsed simulated movement.
+   const aim=lateral?upperLink.vestibules[0].z:goal,limit=activeAxis==='z'?.21:.14,sign=Math.sign(error);
    await page.keyboard.down(key)
-   try{await page.waitForTimeout(duration)}finally{await page.keyboard.up(key)}
-   await page.waitForTimeout(far?100:200)
+   try{
+    const holdUntil=Math.min(deadline,Date.now()+5000);
+    while(Date.now()<holdUntil){
+     const probe=await readMuseum();
+     if(probe&&(zone&&!lateral?probe.zone===zone:sign*(aim-probe[activeAxis])<=limit))break;
+     await page.waitForTimeout(100);
+    }
+   }finally{await page.keyboard.up(key)}
+   await page.waitForTimeout(100)
   }
   assert.fail('Museum route did not reach '+(zone||axis+'='+goal)+' from '+JSON.stringify(p))
  }
