@@ -60,7 +60,7 @@ export function createStreetCrowd(){
      dx-=fz*force;dz+=fx*force;yielding=true;
     }
     const [sx,sz]=p.recoiling?[0,0]:bounded(dx,dz,MAX_SPEED*dt);
-    const [ox,oz]=bounded(x+sx-p.x,z+sz-p.z,MAX_OFFSET);
+    const [ox,oz]=bounded(x+sx-p.x,z+sz-p.z,p.localResident ? .25 : MAX_OFFSET);
     let nx=p.x+ox,nz=p.z+oz;
     // A previous valid location is safer than projecting through an obstacle.
     if(blocked(nx,nz,CLEAR)||blocked((nx+x)/2,(nz+z)/2,CLEAR)){nx=x;nz=z}

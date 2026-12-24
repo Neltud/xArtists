@@ -56,7 +56,7 @@ const profiles=Object.freeze({
  mystery:{hair:[.45,.49,.51],hairLevel:1.75,shoulder:.265,hem:.235,hemY:.72,depth:.158,base:[.105,.145,.19],trim:[.50,.75,.70]},
  architect:{hair:[.14,.11,.14],hairLevel:1.708,shoulder:.258,hem:.194,hemY:.84,depth:.15,base:[.35,.27,.39],trim:[.85,.79,.69]}
 });
-export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,detail=true,skin=[.70,.47,.34],ground=0,style='explorer',gesture='none'}){
+export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,detail=true,skin=[.70,.47,.34],ground=0,style='explorer',gesture='none',portraitAccent=false}){
  const mystery=style==='mystery';
  const start=m.p.length,normalStart=m.normalOverrides?.length||0,n=detail?(mystery?18:12):6
  const face=mystery?archivistExpression(seconds):null;
@@ -65,7 +65,8 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
  const faceWidth=mystery?.92:.95+.05*Math.sin(phase*2.7),eyeColor=[[.23,.36,.33],[.30,.20,.12],[.19,.25,.40],[.38,.29,.15]][Math.abs(Math.floor(phase*10))%4];
  const {stride,lift,oppositeLift,arm,bob:stepBob}=gait(seconds,speed,phase);
  const bob=stepBob+(detail&&speed<.1?Math.sin(seconds*2.15+phase)*.006:0);
- const cloth=mystery?materialColor([.19,.25,.30],'worsted'):profile.base||shade(color,.74),trim=mystery?materialColor([.65,.53,.32],'metal'):profile.trim||shade(color,1.15);
+ const baseCloth=profile.base||shade(color,.74),baseTrim=profile.trim||shade(color,1.15);
+ const cloth=mystery?materialColor([.19,.25,.30],'worsted'):portraitAccent?baseCloth.map((v,i)=>v*.38+color[i]*.62):baseCloth,trim=mystery?materialColor([.65,.53,.32],'metal'):portraitAccent?baseTrim.map((v,i)=>v*.65+color[i]*.35):baseTrim;
  const future=style==='future',vintage=style==='vintage',astral=style==='astral',eagle=style==='eagle';
  const pants=eagle?shade(cloth,.79):astral?shade(cloth,.86):vintage?[.22,.19,.175]:shade(cloth,.44),boots=eagle?[.30,.26,.23]:astral?shade(cloth,.81):vintage?[.21,.13,.09]:[.083,.076,.12],shirt=shade(cloth,.52),hair=profile.hair;
  const volume=(p,r,c,count=n,rings=detail?5:3)=>oval(m,p,r,c,count,rings);
