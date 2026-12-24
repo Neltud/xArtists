@@ -1,3 +1,4 @@
+import {civicLandmarks} from '../public/game/city-civic-landmarks.mjs';
 import {entranceObstacles} from '../public/game/city-entrance-layout.mjs';
 import {streetGatherings} from '../public/game/city-street-gatherings.mjs';
 import {shoppingSites} from '../public/game/city-shopping.mjs';
@@ -36,8 +37,8 @@ function capOverlap(p,h,rect){
 test('Community expansion collision grid agrees with direct bounds and footprints',()=>{
  let count=0;
  for(let x=-144;x<=144;x+=2.5)for(let z=-54;z<=80;z+=2.5)for(const r of [0,.65,2.2,9,17]){
-  const expected=x<bounds.minX+r||x>bounds.maxX-r||z<bounds.minZ+r||z>bounds.maxZ-r||gardenReference(x,z,r)||streetGatherings.some(p=>Math.hypot(x-p.x,z-p.z)<1.04+r)||exhibitionSites.some(p=>(x-p.x)**2+(z-p.z)**2<(1.5+r)**2)||[...buildings,...shoppingSites].some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.depth/2+r)||buildings.some(b=>entranceObstacles(b).some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r));
-  assert.equal(blocked(x,z,r),expected);count++;
+  const expected=x<bounds.minX+r||x>bounds.maxX-r||z<bounds.minZ+r||z>bounds.maxZ-r||gardenReference(x,z,r)||streetGatherings.some(p=>Math.hypot(x-p.x,z-p.z)<1.04+r)||exhibitionSites.some(p=>(x-p.x)**2+(z-p.z)**2<(1.5+r)**2)||[...buildings,...shoppingSites,...civicLandmarks].some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.depth/2+r)||buildings.some(b=>entranceObstacles(b).some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r));
+  assert.equal(blocked(x,z,r),expected,`collision oracle x=${x} z=${z} r=${r}`);count++;
  }
  assert.equal(count,31320);
  assert(blocked(NaN,0));assert(blocked(0,NaN));assert(blocked(0,0,-1));assert(blocked(0,0,Infinity));assert.equal(districtAt(0,60).id,'community');
@@ -48,7 +49,7 @@ test('Roads avoid buildings and free parcels; parcels never overlap',()=>{
  for(const road of roads)for(let i=1;i<road.path.length;i++){
   const a=road.path[i-1],b=road.path[i],h=road.width/2;
   const intersects=rect=>roadOverlap(a,b,h,rect)||capOverlap(a,h,rect)||capOverlap(b,h,rect);
-  for(const building of buildings)assert(!intersects(footprint(building)),road.id+' '+building.id);
+  for(const building of [...buildings,...civicLandmarks])assert(!intersects(footprint(building)),road.id+' '+building.id);
   for(const p of freeParcels())assert(!intersects(p.rect),road.id+' '+p.id);
  }
  for(let i=0;i<parcels.length;i++)for(let j=i+1;j<parcels.length;j++)assert(!overlaps(parcels[i].rect,parcels[j].rect));
