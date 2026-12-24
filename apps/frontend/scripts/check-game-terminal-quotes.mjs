@@ -3,6 +3,13 @@ import assert from 'node:assert/strict'
 // Network guard covers the external providers and the bundled headline files.
 // NFT listing and read-only chain traffic are deliberately not quote matches.
 const quoteRequest = /coingecko\.|frankfurter\.|gold-api\.|coinbase\.|binance\.|\/economics\b|\/mex\/(pairs|tokens\/prices)\/|\/data\/(live_news|mvx_news)\.json|\/v1\/xorus\/analysis/i
+// The game may read its own published street/hall snapshot. A service frame
+// may not. All external provider requests and dynamic analysis stay forbidden.
+export const permittedGameSnapshot=(req,origin)=>{
+ try { const u=new URL(req.url()),frame=new URL(req.frame().url());
+  return req.method()==='GET'&&u.origin===origin&&u.pathname==='/data/live_news.json'&&!u.search&&frame.origin===origin&&frame.pathname==='/game/';
+ }catch{return false}
+}
 const wait = (root, selector, text) => root.locator(selector).filter({hasText:text}).waitFor({timeout:20000})
 const tape = '[data-testid="market-quotes-first"]'
 export async function checkGameTerminalQuotes(browser, origin){
@@ -12,7 +19,7 @@ export async function checkGameTerminalQuotes(browser, origin){
   for(const ctx of [mobile,desktop])await ctx.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
   for(const [place,path] of [['command','command'],['lia','xorus']]){
    const page=await mobile.newPage(), requests=[]
-   page.on('request',req=>{if(quoteRequest.test(req.url())) requests.push(req.url())})
+   page.on('request',req=>{if(quoteRequest.test(req.url())&&!permittedGameSnapshot(req,origin)) requests.push(req.url())})
    await page.goto(origin+'/game/?place='+place,{waitUntil:'domcontentloaded'})
    await wait(page,'#renderStatus','Ville 3D locale')
    const placeLabel=await page.locator('#mode').innerText()
@@ -33,7 +40,7 @@ export async function checkGameTerminalQuotes(browser, origin){
    await page.close()
 
    const native=await desktop.newPage(), nativeRequests=[]
-   native.on('request',req=>{if(quoteRequest.test(req.url()))nativeRequests.push(req.url())})
+   native.on('request',req=>{if(quoteRequest.test(req.url())&&!permittedGameSnapshot(req,origin))nativeRequests.push(req.url())})
    for(const query of ['?world=3d','']){
     await native.goto(origin+'/intelligence/'+path+'/'+query,{waitUntil:'domcontentloaded'})
     await native.locator('.xa-spatial-frame').waitFor({timeout:20000})
@@ -52,5 +59,5 @@ export async function checkGameTerminalQuotes(browser, origin){
    await native.close()
   }
  }finally{await Promise.all([mobile.close(),desktop.close()])}
- console.log('PASS Command Center and xOrus terminals stay quote-free in portrait and native 3D; classic retains its tape')
+ console.log('PASS Command Center and xOrus terminals stay quote-free; only same-origin game snapshots are permitted; classic retains its tape')
 }
