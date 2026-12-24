@@ -1,0 +1,14 @@
+import p0 from './city-water-memory-pack-0.mjs';
+import p1 from './city-water-memory-pack-1.mjs';
+import p2 from './city-water-memory-pack-2.mjs';
+import p3 from './city-water-memory-pack-3.mjs';
+import p4 from './city-water-memory-pack-4.mjs';
+import p5 from './city-water-memory-pack-5.mjs';
+import p6 from './city-water-memory-pack-6.mjs';
+import p7 from './city-water-memory-pack-7.mjs';
+import p8 from './city-water-memory-pack-8.mjs';
+import p9 from './city-water-memory-pack-9.mjs';
+import p10 from './city-water-memory-pack-10.mjs';
+export const waterMeshGroups=[...p0,...p1,...p2,...p3,...p4,...p5,...p6,...p7,...p8,...p9,...p10];
+export const waterMeshTriangles=46156;
+export const waterSourceDigest="47ad27feab2de28f0f78ad288314921cfc680f44b6b3a8400c5ecaf3b5789e8d";
