@@ -26,3 +26,5 @@ test('market actions pause the world and reopen canonical service while preservi
  const shelf=readFileSync(new URL('../src/components/market/MarketplaceLiveShelf.tsx',import.meta.url),'utf8');
  assert.match(shelf,/readVerifiedListing\(quote.listingId\)/);assert.match(shelf,/!canAttemptSign\|\|isLiaAddress/);
 });
+
+test('purchase recovery is navigation-only to the MultiversX receipt module',()=>{const t=cityCommerceTarget(buildings,'recover');const u=new URL(t.immersive,'https://xartists.art');assert.equal(u.origin,'https://xartists.art');assert.equal(u.searchParams.get('network'),'multiversx');assert.equal(u.hash,'#city-purchase');assert.equal(u.searchParams.get('cityListing'),null);assert.equal(cityCommerceTarget(buildings,'recover',{listingId:1,identifier:'XAR-6047b2-01',checkedAt:Date.now()}),null);});
