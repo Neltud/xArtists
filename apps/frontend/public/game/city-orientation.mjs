@@ -37,3 +37,12 @@ export function guidanceText(target,{cue,arrived=false,inside=null,routeReady=tr
  if(cue&&words[cue.direction])return cue.direction+' '+words[cue.direction]+' · '+cue.distance+' m jusqu’au prochain passage · '+target.name;
  return target.name+(routeReady?' · suis le tracé sur le plan':' · repère la destination sur le plan');
 }
+
+// Describe what the canvas is actually showing, not the global city map
+// when the player is inside a local floor plan.
+export function mapPresentation({building=null,shared=false,stair=false,museum=false}={}){
+ if(!building)return {id:'street',title:'Plan de la ville',eyebrow:'NAVIGATION URBAINE',height:104,key:'Flèche blanche : ta position et ton regard. Vert clair : itinéraire et destination.',legend:true};
+ if(stair&&!shared)return {id:building+':passage',title:'Plan du passage',eyebrow:'ORIENTATION INTÉRIEURE',height:160,key:'Flèche blanche : ta position. Suis le passage jusqu’au palier.',legend:false};
+ if(shared||museum)return {id:building+':shared',title:museum?'Plan du musée':'Plan du bâtiment',eyebrow:'ORIENTATION INTÉRIEURE',height:190,key:shared?'Flèche blanche : ta position. Les passages relient les salles. Losange doré : sortie vers la rue.':'Flèche blanche : ta position. Portes numérotées. Losange doré : sortie ou retour au couloir.',legend:false};
+ return {id:building+':room',title:'Plan de la salle',eyebrow:'ORIENTATION INTÉRIEURE',height:160,key:'Flèche blanche : ta position. Violet : découverte. Bleu : porte. Vert : terminal. Losange doré : sortie ou retour à l’accueil.',legend:false};
+}

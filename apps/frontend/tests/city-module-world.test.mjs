@@ -5,7 +5,7 @@ import {insideBlocked,stationPoints} from '../public/game/city-life.mjs';
 import {roomFor,continuousModules} from '../public/game/city-rooms.mjs';
 import {museumWorld,moduleWorld,toMuseum,fromMuseum,connectorHeight,connectorWalkable,connectorMove,connectorLanding,addMuseumConnectors} from '../public/game/city-museum-world.mjs';
 import {museumDoorFrame,museumDoorStep} from '../public/game/city-museum-doors.mjs';
-import {addMuseumArchitecture} from '../public/game/city-museum-architecture.mjs';
+import {addMuseumArchitecture,addParliamentChandelier} from '../public/game/city-museum-architecture.mjs';
 const plans=continuousModules.map(id=>[id,moduleWorld(buildings.find(b=>b.id===id))]);
 test('four differentiated continuous module buildings preserve their original activities and have a climbable upper floor',()=>{
  assert.equal(plans.length,4);assert(new Set(plans.map(([,p])=>p.rooms.hall.room.design.style)).size===4);
@@ -46,9 +46,15 @@ test('module stair rails and architectural styles are finite, bounded and materi
  for(const [id,p] of plans){
   const boxes=[],m={box(...v){assert(v.slice(0,6).every(Number.isFinite));assert(v.slice(3,6).every(x=>x>=0));boxes.push(v)}};
   addMuseumConnectors(m,p);assert(boxes.length>50&&boxes.length<150);
-  const arch=[];const m2={box(...v){assert(v.slice(0,6).every(Number.isFinite));assert(v.slice(3,6).every(x=>x>=0));arch.push(v)}};
+  const arch=[],ornament=[];const m2={box(...v){assert(v.slice(0,6).every(Number.isFinite));assert(v.slice(3,6).every(x=>x>=0));arch.push(v)},prism(...v){assert(v.slice(0,5).every(Number.isFinite));ornament.push(v)},quad(...v){assert(v.slice(0,4).flat().every(Number.isFinite));ornament.push(v)}};
   addMuseumArchitecture(m2,{...p.rooms.hall.room,continuous:true});
-  assert(arch.length>60&&arch.length<(id==='dao'?460:300));snapshots.push(JSON.stringify(arch));
+  assert(arch.length>60&&arch.length<(id==='dao'?460:300));assert(ornament.length<(id==='dao'?750:1));snapshots.push(JSON.stringify([arch,ornament]));
  }
  assert.equal(new Set(snapshots).size,4);
+});
+
+test('Parliament curved chandeliers stay within overhead clearance and bounded geometry',()=>{
+ let tri=0,glows=0;const gold=[.8,.6,.3],glow=[1,.9,.7],h=8,z=3;
+ const m={quad(...v){tri+=2;for(const p of v.slice(0,4)){assert(p.every(Number.isFinite));assert(p[1]>h-1.6&&p[1]<h);assert(Math.hypot(p[0],p[2]-z)<1)}},prism(x,y,zz,r,hh,c,n,top=r){tri+=3*n;if(c===glow)glows++;assert(Math.hypot(x,zz-z)+Math.max(r,top)<1.1);assert(y>=h-1.6&&y+hh<h);assert(r>0&&hh>0);}};
+ addParliamentChandelier(m,h,z,gold,glow);assert.equal(glows,16);assert(tri>1000&&tri<1600);
 });

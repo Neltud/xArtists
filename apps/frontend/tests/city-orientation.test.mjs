@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {buildings} from '../public/game/city-map.mjs';
 import {findRoute} from '../public/game/city-motion.mjs';
 import {quests,journeyStatus,freshProgress} from '../public/game/city-life.mjs';
-import {learningRoutes,guidanceText} from '../public/game/city-orientation.mjs';
+import {learningRoutes,guidanceText,mapPresentation} from '../public/game/city-orientation.mjs';
 
 test('five learning routes start at a distinct, walkable place and each stop has a quiz',()=>{
  assert.deepEqual(learningRoutes.map(j=>j.title),['Art et culture','Création','Crypto','Tech et IA','Finance']);
@@ -29,4 +29,12 @@ test('directions stay readable and no path or an interior does not imply telepor
  assert.match(guidanceText(target,{inside:'studio',arrived:true}),/rejoins la rue/i);
  assert.match(guidanceText(target,{inside:'museum'}),/guide du lieu/);
  assert.match(guidanceText(target,{routeReady:false}),/repère la destination/);
+});
+
+test('map legend and title describe the actual city, local room or connected building',()=>{
+ const street=mapPresentation();assert.equal(street.title,'Plan de la ville');assert.equal(street.height,104);assert.equal(street.legend,true);
+ const hall=mapPresentation({building:'market'});assert.equal(hall.title,'Plan de la salle');assert.equal(hall.height,160);assert.equal(hall.legend,false);assert.match(hall.key,/retour à l’accueil/);
+ const dao=mapPresentation({building:'dao',shared:true});assert.equal(dao.title,'Plan du bâtiment');assert.equal(dao.height,190);assert.equal(dao.legend,false);assert.match(dao.key,/sortie vers la rue/);
+ const museum=mapPresentation({building:'museum',museum:true,shared:true});assert.equal(museum.title,'Plan du musée');
+ const stair=mapPresentation({building:'dao',stair:true});assert.equal(stair.title,'Plan du passage');assert.match(stair.key,/palier/);
 });
