@@ -177,7 +177,7 @@ export default function StudioVisualWorkspace({title,onTitle,onAdvanced,onPrepar
   </header>
   <input className="sr-only" ref={fileInput} type="file" multiple
     accept="image/*,video/*,audio/*" aria-label={c('studioImportMedia')} onChange={loadFiles}/>
-  <input className="sr-only" ref={draftInput} type="file" accept=".xartdraft" aria-label={c('studioPrivateDraftRestore')} onChange={restoreDraft}/>
+  <input hidden ref={draftInput} type="file" accept=".xartdraft" aria-label={c('studioPrivateDraftRestore')} onChange={restoreDraft}/>
   <div className="xa-visual-studio-columns">
    <aside className="xa-visual-studio-media" aria-label={c('studioMediaLabel')}>
     <h2>{c('studioMediaLabel')}</h2>

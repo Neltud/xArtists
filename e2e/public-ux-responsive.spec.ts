@@ -1098,7 +1098,7 @@ test('approved art gallery uses source-linked pieces and studio preview remains 
  await expect(page.locator('.xa-visual-studio-columns')).toHaveCSS('display','grid')
  await expect(page.locator('.xa-visual-studio-publication button.primary')).toBeDisabled()
  await expect(page.getByRole('button',{name:'Préparer un brouillon privé'})).toBeDisabled()
- await expect(page.getByRole('button',{name:'Restaurer un brouillon privé'})).toBeEnabled()
+ await expect(page.locator('.xa-visual-studio-publication button').filter({hasText:'Restaurer un brouillon privé'})).toBeEnabled()
  await expect(page.locator('.xa-visual-studio-preview-label')).toContainText('exemple')
  await page.screenshot({animations:'disabled',path:'artifacts/ux-mobile/clarity-studio-1440.png'})
  const input=page.locator('.xa-visual-studio input[type="file"][multiple]')
