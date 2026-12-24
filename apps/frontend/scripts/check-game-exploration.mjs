@@ -44,13 +44,30 @@ export async function checkMovingJump(browser,origin){
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    await waitForRead(()=>page.evaluate(()=>document.querySelector('#map').dataset.localZ!==undefined&&!document.querySelector('#jumpAction').disabled),v=>v,{label:'moving jump ready'});
    await page.evaluate(()=>{let a=[];window.jumpTrace=a;const map=document.querySelector('#map'),world=document.querySelector('#world');const tick=()=>{a.push({z:+map.dataset.localZ,h:+world.dataset.jumpHeight});if(a.length<1000)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
-   const airborne=()=>waitForRead(()=>page.evaluate(()=>window.jumpTrace.filter(x=>x.h>.1).length),v=>v>=4,{timeout:30000,label:'four observed airborne frames'});
+   // With bounded acceleration and the HUD publishing at 10 Hz, four RAF
+   // observations can still describe a single early telemetry sample. Keep
+   // the actual movement control held until the complete jump has landed.
+   const airborne=async()=>{
+    await waitForRead(()=>page.evaluate(()=>window.jumpTrace.filter(x=>x.h>.1).length),v=>v>=4,{timeout:30000,label:'four observed airborne frames'});
+    await waitForRead(()=>page.evaluate(()=>{const t=window.jumpTrace;return t.some(x=>x.h>.1)&&+document.querySelector('#world').dataset.jumpHeight===0&&!document.querySelector('#jumpAction').disabled}),v=>v,{timeout:30000,label:'moving jump landed while input still held'});
+   };
    if(!mobile){await page.locator('#world').click({position:{x:12,y:12}});await page.keyboard.down('ArrowUp');try{await page.keyboard.press('Space');await airborne()}finally{await page.keyboard.up('ArrowUp')}}
    else{const joystick=await page.locator('#moveJoystick').boundingBox(),jump=await page.locator('#jumpAction').boundingBox(),cdp=await ctx.newCDPSession(page);
     const stick={x:joystick.x+joystick.width/2,y:joystick.y+joystick.height*.18,id:1},button={x:jump.x+jump.width/2,y:jump.y+jump.height/2,id:2};
-    try{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick]});await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick,button]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[stick]});await airborne()}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+    const initial=Number(await page.locator('#map').getAttribute('data-local-z'));
+    try{
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick]});
+     await waitForRead(()=>page.evaluate(()=>({active:document.querySelector('#moveJoystick').classList.contains('joystick-active'),z:+document.querySelector('#map').dataset.localZ})),v=>v.active&&Math.abs(v.z-initial)>.10,{label:'first finger starts real walking'});
+     // CDP touchEnd requires an empty touchPoints array. A partial touchEnd
+     // can cancel the first finger on some Chromium versions. Keep both
+     // actual touches down throughout the jump, then release them together.
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick,button]});
+     await airborne();
+     assert(await page.locator('#moveJoystick').evaluate(el=>el.classList.contains('joystick-active')),'jump touch must not cancel the first finger');
+    }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+    await waitForRead(()=>page.locator('#moveJoystick').evaluate(el=>!el.classList.contains('joystick-active')),v=>v,{label:'both fingers released'});
    }
-   const trace=await page.evaluate(()=>window.jumpTrace.filter(t=>t.h>.1));const spread=Math.max(...trace.map(t=>t.z))-Math.min(...trace.map(t=>t.z));assert(spread>.10,'player must advance while airborne');console.log('PASS simultaneous move and jump',mobile?'multitouch mobile':'keyboard desktop',spread.toFixed(2));
+   const trace=await page.evaluate(()=>window.jumpTrace.filter(t=>t.h>.1));const spread=Math.max(...trace.map(t=>t.z))-Math.min(...trace.map(t=>t.z));assert(spread>.10,'player must advance while airborne; measured spread '+spread.toFixed(3)+' m');console.log('PASS simultaneous move and jump',mobile?'multitouch mobile':'keyboard desktop',spread.toFixed(2));
   }finally{await ctx.close()}
  }
 }

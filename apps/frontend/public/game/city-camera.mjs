@@ -61,7 +61,7 @@ export function followCamera({player,yaw,zoom=1,room=null,driving=false,aspect=1
  // A close wall raises the eye instead of letting the view intersect the
  // avatar. Tiny nonzero horizontal offset keeps the view basis defined.
  const horizontal=Math.max(.08,distance),rise=.34+horizontal*.22+(horizontal<1.3?(1.3-horizontal)*.9:0)
- return {center,eye:[player.x+Math.sin(yaw)*horizontal,center[1]+rise,player.z+Math.cos(yaw)*horizontal],distance,desired}
+ return {center,eye:[player.x+Math.sin(yaw)*horizontal,room?Math.min(room.height-.32,center[1]+rise):center[1]+rise,player.z+Math.cos(yaw)*horizontal],distance,desired}
 }
 export const avatarFacing=heading=>Math.PI-heading
 
@@ -90,4 +90,38 @@ export function immersiveRoomCamera({player,yaw,zoom=1,room,aspect=1.6}){
  const ahead=Math.max(1.0,Math.min(3.0,2.9-d*.21));
  const center=[player.x-dir[0]*ahead,Math.min(room.height-.45,1.72+(aspect<1?.26:.42)),player.z-dir[1]*ahead];
  return {eye,center,distance:d,desired,fov:aspect<1?Math.PI/2.2:Math.PI/2.5};
+}
+
+// Real gameplay interior pose, shared by renderer and regression tests.
+// Only explicit wide/inspection modes may cut away the enclosure.
+export function enclosedRoomCamera({player,yaw,zoom=1,room,aspect=1.6,elevation=null,jump=0}){
+ const special=room.materialScene||room.archiveScene||room.architecture?.startsWith('museum')||room.id==='recovery-clinic';
+ const fov=room.architecture==='museum-corridor'?Math.PI/2.75:Math.PI/3;
+ const blocked=(x,z)=>roomCameraBlocked(room,x,z,aspect)||Math.abs(z)>room.depth/2-.22||Math.abs(x)>room.width/2-.22||!!(room.form&&!room.retail&&!room.architecture&&!formContains(room.form,x,z,.17));
+ let pose=special?{...followCamera({player,yaw,zoom,room,aspect,isBlocked:blocked}),fov}:immersiveRoomCamera({player,yaw,zoom,room,aspect});
+ if(room.materialScene){pose.center=[player.x-Math.sin(yaw)*2.1,2.65,player.z-Math.cos(yaw)*2.1];pose.eye[1]=Math.max(2.4,pose.eye[1]);pose.fov=Math.PI/2.5;}
+ if(room.archiveScene){pose.center=[player.x-Math.sin(yaw)*3.4,3.25,player.z-Math.cos(yaw)*3.4];pose.eye[1]=Math.max(2.5,pose.eye[1]);pose.fov=Math.PI/2.5;}
+ // At very close walls or doors, an eye-level viewpoint is preferable to
+ // looking through the avatar's own head. It never moves the capsule.
+ const eyeView=Number.isFinite(elevation)||pose.distance<.65;
+ if(eyeView){
+  const y=Math.min(room.height-.38,1.72+clamp(Number.isFinite(jump)?jump:0,0,2));
+  pose.eye=[player.x,y,player.z];
+  pose.center=aimElevation([player.x-Math.sin(yaw)*2,y,player.z-Math.cos(yaw)*2],pose.eye,Number.isFinite(elevation)?elevation:0);
+  pose.fov=aspect<1?Math.PI/2.5:Math.PI/2.75;
+ }
+ pose.eye[1]=Math.min(room.height-.32,pose.eye[1]);
+ return {...pose,eyeView};
+}
+// Narrow stairs: use the same physical connector bounds as locomotion, and
+// a shorter orbit than a street camera. The eye clears each actual tread.
+export function enclosedConnectorCamera({player,yaw,zoom=1,aspect=1.6,walkable,height,firstPerson=false}){
+ const clearance=roomDoorCameraClearance(aspect);
+ const d=clearCameraDistance(player.x,player.z,yaw,2.6*zoomDistance(zoom,0),(x,z)=>!walkable(x,z,clearance));
+ const eyeView=firstPerson||d<.65,dir=[Math.sin(yaw),Math.cos(yaw)],base=height(player.x);
+ const x=player.x+(eyeView?0:dir[0]*d),z=player.z+(eyeView?0:dir[1]*d);
+ const y=eyeView?base+1.72:Math.max(base+1.85,height(x)+1.72);
+ const eye=[x,y,z];
+ const center=eyeView?[player.x-dir[0]*2,base+1.62,player.z-dir[1]*2]:[player.x-dir[0]*.75,base+1.43,player.z-dir[1]*.75];
+ return {eye,center,eyeView,distance:d,fov:aspect<1?Math.PI/2.5:Math.PI/2.75};
 }
