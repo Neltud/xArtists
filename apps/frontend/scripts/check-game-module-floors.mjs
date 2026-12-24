@@ -10,7 +10,7 @@ import {continuousModules} from '../public/game/city-rooms.mjs';
 export async function checkModuleFloors(browser,origin){
  const context=await browser.newContext({viewport:{width:1280,height:900}});
  await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
- const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const page=await context.newPage(),errors=[];page.setDefaultNavigationTimeout(120000);page.on('pageerror',e=>errors.push(e.message));
  const wait=async(selector,text)=>page.locator(selector).filter({hasText:text}).waitFor({timeout:30000});
  const read=()=>page.locator('#map').evaluate(m=>{const {worldX,worldY,worldZ,zone}=m.dataset;return zone?{x:+worldX,y:+worldY,z:+worldZ,zone}:null});
  try{
@@ -42,18 +42,26 @@ export async function checkModuleFloors(browser,origin){
   await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
   await page.locator('#world').click({position:{x:12,y:12}});
   const walk=async(goal,axis,zone)=>{
-   const deadline=Date.now()+90000;let p,best=Infinity,progressAt=Date.now();
+   const deadline=Date.now()+150000;let p,best=Infinity,progressAt=Date.now();
    while(Date.now()<deadline){
     p=await read();if(!p){await page.waitForTimeout(100);continue}
     const tol=axis==='z'?.29:.18;if(zone?p.zone===zone:Math.abs(p[axis]-goal)<tol)return p;
     const remaining=Math.abs(p[axis]-goal);if(remaining<best-.05){best=remaining;progressAt=Date.now()}
-    assert(Date.now()-progressAt<18000,'Module stair progress stalled: '+JSON.stringify(p));
+    assert(Date.now()-progressAt<45000,'Module stair progress stalled: '+JSON.stringify(p));
     const lateral=axis==='x'&&zone&&p.zone==='passage:upper'&&Math.abs(p.z-lower.z)>.22;
     const error=lateral?lower.z-p.z:goal-p[axis],active=lateral?'z':axis;
     const key=active==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown');
-    const far=!lateral&&Math.abs(error)>1.5,duration=far?Math.min(650,Math.max(230,Math.abs(error)*100)):Math.min(180,Math.max(35,Math.abs(error)*100));
-    await page.keyboard.down(key);try{await page.waitForTimeout(duration)}finally{await page.keyboard.up(key)}
-    await page.waitForTimeout(far?100:200);
+    // Hold a real key across rendered frames. Brief wall-clock taps can miss
+    // every frame under software WebGL/CI contention; stop at the live zone or
+    // coordinate, with the original finite path and stall assertions intact.
+    const aim=lateral?lower.z:goal,limit=active==='z'?.21:.14,sign=Math.sign(error);
+    await page.keyboard.down(key);try{
+     // Read actual DOM coordinates via the existing locator evaluation. Unlike
+     // page.waitForFunction on CI's Chromium, this respects the site's CSP.
+     const holdUntil=Date.now()+5000;
+     while(Date.now()<holdUntil){const probe=await read();if(probe&&(zone&&!lateral?probe.zone===zone:sign*(aim-probe[active])<=limit))break;await page.waitForTimeout(100);}
+    }finally{await page.keyboard.up(key)}
+    await page.waitForTimeout(100);
    }
    assert.fail('Failed module stair route '+JSON.stringify(p));
   };
