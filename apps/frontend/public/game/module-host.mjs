@@ -17,6 +17,7 @@ const cityActivities=Object.freeze({
  architecture:{id:'city-architecture',place:'makers-house',title:'Atelier d’architecture',path:'/game/studio.html'},
  offerPlanner:{id:'city-offer-planner',place:'makers-house',title:'Atelier des offres',path:'/atelier/'},
  casino:{id:'city-casino',place:'venues',title:'Salon des machines',path:'/game/casino-room.html'},
+ arena:{id:'city-arena',place:'venues',title:'Arène des Trois Lunes',path:'/game/arena.html'},
  arcade:{id:'city-arcade',place:'venues',title:'Arcade culturelle',path:'/game/arcade.html'},
 });
 export function localActivityTarget(kind,visited,parcel=null){

@@ -15,7 +15,7 @@ function copyGame(f){
   const game=new URL('../public/game/',import.meta.url)
   const modules=readdirSync(game).filter(name=>name.endsWith('.mjs'))
   const portraits=readdirSync(new URL('art/genesis-npc/',game)).filter(n=>/^(?:xa-\d{4}|roster-\d+)\.mjs$/.test(n)).map(n=>'art/genesis-npc/'+n)
-  for(const name of [...modules,'art/blason-tuduri.svg',...portraits,'index.html','arcade.html','studio.html','city-polish.css','city-interface.css','place-information.json']){
+  for(const name of [...modules,'art/blason-tuduri.svg',...portraits,'index.html','arcade.html','arena.html','arena.css','studio.html','city-polish.css','city-interface.css','place-information.json']){
     f.write('game/'+name,readFileSync(new URL(name,game),'utf8'))
   }
   for(const name of ['xartists-fonts.css','manrope-regular.ttf','manrope-bold.ttf','space-grotesk-bold.ttf','manrope-OFL.txt','space-grotesk-OFL.txt']){
