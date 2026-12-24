@@ -19,6 +19,7 @@ import {checkModuleFloors} from './check-game-module-floors.mjs'
 import {checkLocalDraft} from './check-game-local-draft.mjs'
 import {checkEagleFlight} from './check-game-eagle-flight.mjs'
 import {checkGameInterface} from './check-game-interface.mjs'
+import {checkGameArena} from './check-game-arena.mjs'
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
@@ -60,6 +61,7 @@ try{
  await checkCityActivities(browser,origin)
  await checkCulturalAtlas(browser,origin)
  await checkDailyArtLab(browser,origin)
+ await checkGameArena(browser,origin)
  }
  const wait=async(root,selector,text)=>{
   try{await root.locator(selector).filter({hasText:text}).waitFor({timeout:selector==='#renderStatus'?60000:20000})}
