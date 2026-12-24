@@ -24,7 +24,7 @@ test('five learning routes start at a distinct, walkable place and each stop has
 test('directions stay readable and no path or an interior does not imply teleportation',()=>{
  const target={id:'museum',name:'Musée xArtists'};
  assert.match(guidanceText(null),/exploration libre/i);
- assert.match(guidanceText(target,{cue:{direction:'→',distance:36}}),/À droite · 36 m jusqu’au prochain passage/);
+ assert.match(guidanceText(target,{cue:{direction:'→',distance:36}}),/^→ À droite · 36 m jusqu’au prochain passage/);
  assert.match(guidanceText(target,{arrived:true}),/entrée à proximité/);
  assert.match(guidanceText(target,{inside:'studio',arrived:true}),/rejoins la rue/i);
  assert.match(guidanceText(target,{inside:'museum'}),/guide du lieu/);

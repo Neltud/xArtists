@@ -114,3 +114,14 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
 .city-commerce-actions {display:grid;grid-template-columns:1fr;gap:8px;margin:18px 0}
 .city-commerce-actions button,#commerceClose {width:100%;min-height:44px}
 #cityWallet {display:inline-flex;align-items:center;gap:8px;min-height:44px;text-align:left}
+
+/* Signage is subdued while walking through the room, readable on approach. */
+#worldScreen.screen-distant #screenWelcome {background:linear-gradient(145deg,#141b23,#201c26);border-color:#5f5a66}
+#worldScreen.screen-distant #screenActivate:disabled {background:transparent;color:#c8b7a0;border-color:transparent;opacity:.82}
+#journeyDetails{margin-top:12px;border-top:1px solid var(--xa-rule);padding-top:8px}
+#journeyDetails summary{min-height:44px;display:flex;align-items:center;color:var(--xa-champagne);font-weight:700;cursor:pointer}
+#journeySteps{list-style:none;padding:0;margin:0}
+#journeySteps li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--xa-rule);padding:8px 0}
+#journeySteps li strong,#journeySteps li small{display:block;line-height:1.35}
+#journeySteps li small{color:var(--xa-muted);font-size:11px}
+#journeySteps li button{min-height:44px;flex-shrink:0}

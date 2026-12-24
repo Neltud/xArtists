@@ -348,7 +348,7 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 @media(max-width:350px){#city-directory .drawer-head h1{font-size:21px}}
 
 /* Always reachable sky control outside the 3D viewport. */
-#skyLook{min-height:44px;min-width:76px;padding:4px 10px;font-size:12px;line-height:1.2;flex:none;margin-left:auto;border-radius:8px}#skyLook[aria-pressed="true"]{background:#d8baff;color:#211531}#city-play .navigation-hud{flex-wrap:nowrap}#navigationCue{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#skyLook{min-height:44px;min-width:76px;padding:4px 10px;font-size:12px;line-height:1.2;flex:none;margin-left:auto;border-radius:8px}#skyLook[aria-pressed="true"]{background:#d8baff;color:#211531}#city-play .navigation-hud{flex-wrap:nowrap}#navigationCue{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.2;overflow-wrap:anywhere;align-self:center}
 
 /* The exhibit is docked below the view, never on top of the city. */
 #city-play>.inspection-panel:has(.observation-exhibit:not([hidden])){grid-template-columns:1fr;max-height:min(44dvh,370px);align-items:start}
@@ -425,7 +425,7 @@ body[data-archive-room] .stage #placeInfo p,body[data-archive-room] .stage #plac
 
 /* Small landscape/tablet views need the same compact source marker as phones.
    Keep the full dated explanation in the building's accessible portal card. */
-@media (max-width:900px),(max-height:640px){
+@media (max-width:1100px),(max-height:640px){
  .stage #placeInfo{width:min(224px,calc(100% - 112px));padding:5px 8px;line-height:1.28;background:#0d2028db}
  .stage #placeInfo p,.stage #placeInfo small{display:none}
  .stage #placeInfo strong{font-size:12px}

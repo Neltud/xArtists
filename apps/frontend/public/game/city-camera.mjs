@@ -1,3 +1,4 @@
+import {formContains} from './city-room-forms.mjs';
 // Camera math only: no player movement, wallet, network or service side effects.
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
 export function zoomDistance(value,steps){
@@ -46,3 +47,19 @@ export function aimElevation(center,eye,elevation){
 }
 export function cameraElevation(center,eye){return Math.atan2(center[1]-eye[1],Math.hypot(center[0]-eye[0],center[2]-eye[2]))}
 export function dragElevation(current,dy,height){return clamp((Number.isFinite(current)?current:0)-(Number.isFinite(dy)?dy:0)*Math.PI/Math.max(180,Number.isFinite(height)?height:180),-1.30,1.48)}
+
+// Interior third-person camera stays inside the actual architectural envelope.
+// It looks into the room rather than from behind an open cutaway facade.
+// Overview remains a separate explicit control so inspection is never trapped.
+export function immersiveRoomCamera({player,yaw,zoom=1,room,aspect=1.6}){
+ const blocked=(x,z)=>roomCameraBlocked(room,x,z)||z>room.depth/2-.22||Math.abs(x)>room.width/2-.22||z< -room.depth/2+.22||!!(room.form&&!room.retail&&!room.architecture&&!formContains(room.form,x,z,.17));
+ const desired=Math.max(2.4,Math.min(5.5,room.depth*.35))*zoomDistance(zoom,0);
+ const d=clearCameraDistance(player.x,player.z,yaw,desired,blocked);
+ const back=Math.max(.06,d),dir=[Math.sin(yaw),Math.cos(yaw)];
+ const eye=[player.x+dir[0]*back,Math.min(room.height-.32,2.38+Math.min(2,d)*.1),player.z+dir[1]*back];
+ // More breathing room above the player: horizon and architectural details
+ // stay within the screen while the player remains in the lower third.
+ const ahead=Math.max(1.0,Math.min(3.0,2.9-d*.21));
+ const center=[player.x-dir[0]*ahead,Math.min(room.height-.45,1.72+(aspect<1?.26:.42)),player.z-dir[1]*ahead];
+ return {eye,center,distance:d,desired,fov:aspect<1?Math.PI/2.2:Math.PI/2.5};
+}
