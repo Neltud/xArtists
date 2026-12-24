@@ -31,5 +31,53 @@
     "sha256": "9058fabc2f617ea7316238cd86ad4a5fb5949ee451183d2324487564fb3c379a",
     "bytes": 3397274,
     "duration": 212.297143
+  },
+  {
+    "source": "g.mp3",
+    "source_sha256": "7898c356ae3b7e67cc2cdd3d2f726bbc6aaac2a09ad528025502d9134881ebed",
+    "file": "n01-g.mp3",
+    "sha256": "929da8146b5e00f4444de5874b7d5f08c1799b02a97e059c0811d8cd007f624f",
+    "bytes": 3523539,
+    "duration": 220.186122
+  },
+  {
+    "source": "picturethiscuz1.wav",
+    "source_sha256": "f3738af000e1d9ca2e3dcd9b797b06d57816f81d2b6ad0397986804a9ceee1d2",
+    "file": "n03-picturethiscuz1.mp3",
+    "sha256": "66c48524590ceab9face3d3102efacb89c8c78ee4cab8f8da12dd4f25de9cbbc",
+    "bytes": 3041494,
+    "duration": 190.040816
+  },
+  {
+    "source": "What we say.wav",
+    "source_sha256": "fc118b99a5043df837032edfce6741eb5a8a992511cd8ffa1a836e6511a0b42e",
+    "file": "n04-what-we-say.mp3",
+    "sha256": "0249448bd744c7669bf5d4af87610d2df1a978f7650838ffb3516d36415dc420",
+    "bytes": 3417233,
+    "duration": 213.524898
+  },
+  {
+    "source": "G Shit Up.wav",
+    "source_sha256": "6452d5cbdc0a9d87ce2ab6eb1c77fed3014b99b203389464f626931f15d5d5ed",
+    "file": "n06-g-shit-up.mp3",
+    "sha256": "61e606faf5c7c49b793ad58354f139db41f72301191c8f5dba2e26b87f948ed4",
+    "bytes": 1125979,
+    "duration": 70.321633
+  },
+  {
+    "source": "tribux.mp3",
+    "source_sha256": "5d3f7794537b5cc72e10231c92de6c22d4bfdb1c3cd57fc8bd5203397018d181",
+    "file": "n07-tribux.mp3",
+    "sha256": "c1a37ec8c706e8d19936984b5ae742838120574e76c041698013de63f95f012d",
+    "bytes": 3433899,
+    "duration": 214.569796
+  },
+  {
+    "source": "DPGTRYOUT.wav",
+    "source_sha256": "86f1ff924ecea34fda3303e8bbbc357f8bae7b7880cbc38feacc9cc877bf7020",
+    "file": "n09-dpgtryout.mp3",
+    "sha256": "e7eeae42d66853a0aa89a6ebddbb3a26dac41a40980dc2c8252fffb6c9382846",
+    "bytes": 2628960,
+    "duration": 164.257959
   }
 ]
