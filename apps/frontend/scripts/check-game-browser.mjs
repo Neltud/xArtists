@@ -19,6 +19,7 @@ import {checkGenesis} from './check-game-genesis.mjs'
 import {checkGenesisNeighborhoods} from './check-game-genesis-neighborhoods.mjs'
 import {checkExploration,checkMovingJump} from './check-game-exploration.mjs'
 import {checkModuleFloors} from './check-game-module-floors.mjs'
+import {checkEnclosedCamera} from './check-game-enclosed-camera.mjs'
 import {checkLocalDraft} from './check-game-local-draft.mjs'
 import {checkEagleFlight} from './check-game-eagle-flight.mjs'
 import {checkGameInterface} from './check-game-interface.mjs'
@@ -62,6 +63,7 @@ try{
  await checkExploration(browser,origin)
  await checkMovingJump(browser,origin)
  await checkModuleFloors(browser,origin)
+ await checkEnclosedCamera(browser,origin)
  await checkLocalDraft(browser,origin)
  await checkEagleFlight(browser,origin)
  await checkGameInterface(browser,origin)
