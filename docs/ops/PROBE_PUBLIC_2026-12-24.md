@@ -26,3 +26,7 @@ Cette tranche ajoute le dossier « Distributeur NFT · fermé » : référence c
 ## Décision
 
 Découverte **GO**. Terminal paper **LOCAL_ONLY**. Commerce, signature, exécution, on-ramp, mint live, rééquilibrage : **NO**.
+
+## Après publication
+
+Commit `e166333`. Pages sert ce SHA (`built_at` `2026-12-24T05:40:22.720Z`, workflow [51519447040](https://github.com/Neltud/xArtists/actions/runs/51519447040)). `/health` `source_sha` est le même. `paybox_checkout_enabled=false`, `mint_live_enabled=false`, `mint_dry_run=true`, `lia_live_trading=0`, upload off, MoonPay off. `https://xartists.art/game/city-vending-paper.mjs` répond HTTP 200. Le commerce n’a pas été ouvert.

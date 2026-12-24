@@ -7,6 +7,7 @@
 - Flags lus : PayBox configuré en prod, checkout **off** ; MoonPay off ; Stripe live off ; enchères off ; mint live off ; dry-run on ; upload Studio off ; pont $TRO off ; OpenSea execution off ; `lia_live_trading=0` ; SIWX requis. `GET /v1/xorus/coinbase-public` : `adapter_present_read_disabled`, `quotes=[]`, `network_io_from_this_route=false`.
 - Code de cette tranche, **pas un GO** : dossier distributeur NFT dans ART HUNTER (`city-vending-paper.mjs`). Référence catalogue 2,50 EGLD / `2500000000000000000` atomique. EGLD, ESDT et carte restent `CLOSED`. Aucune cotation, aucune signature, aucun I/O. Les écrans d'index restent sans appel fournisseur.
 - Bloquants humains inchangés : [#428](https://github.com/Neltud/xArtists/issues/428), [#341](https://github.com/Neltud/xArtists/issues/341). [#756](https://github.com/Neltud/xArtists/issues/756) n'est pas un checkout. [#707](https://github.com/Neltud/xArtists/issues/707) : lecture Coinbase toujours fermée par l'hôte.
+- Publication vérifiée : Pages et `/health.source_sha` = `e166333`, `built_at` `2026-12-24T05:40:22.720Z`. Flags financiers inchangés. Module distributeur HTTP 200.
 - Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert.
 
 Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-24.md`](docs/ops/PROBE_PUBLIC_2026-12-24.md). Récap : [`docs/ops/DAPP_RECAP_2026-12-24.md`](docs/ops/DAPP_RECAP_2026-12-24.md). Veille : [`docs/ops/VEILLE_2026-12-24.md`](docs/ops/VEILLE_2026-12-24.md).

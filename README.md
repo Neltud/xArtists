@@ -23,6 +23,8 @@ Sonde `2026-12-24T05:33Z`. Pages **0.143.0** sert `6ef5b281` (143 routes, `lia_l
 
 Le site de découverte est **live**. Le commerce ne l’est pas. Détail : [sonde du 24 déc](docs/ops/PROBE_PUBLIC_2026-12-24.md).
 
+Publication suivante : Pages et l’API lisent `e166333` (construit `2026-12-24T05:40:22Z`). Les flags d’encaissement et de mint n’ont pas bougé. Le dossier distributeur est servi.
+
 ## État confirmé au 10 décembre 2026
 
 Sonde `2026-12-10T05:37Z`. Pages **0.141.0** / **`f7bbc392`** / 143 routes / `lia_live_trading=false`, construit `2026-12-09T05:38:23Z`. API Render **HTTP 200**, SHA **`046353a0`**. Checkout, mint live, enchères, upload et pont $TRO **off**. PayBox configuré en prod, checkout **désactivé**.
