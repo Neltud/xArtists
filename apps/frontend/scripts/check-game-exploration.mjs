@@ -42,9 +42,9 @@ export async function checkMovingJump(browser,origin){
    const page=await ctx.newPage();await page.goto(origin+'/game/?place=academy',{waitUntil:'domcontentloaded'});
    await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
-   await page.waitForFunction(()=>document.querySelector('#map').dataset.localZ!==undefined&&!document.querySelector('#jumpAction').disabled);
+   await waitForRead(()=>page.evaluate(()=>document.querySelector('#map').dataset.localZ!==undefined&&!document.querySelector('#jumpAction').disabled),v=>v,{label:'moving jump ready'});
    await page.evaluate(()=>{let a=[];window.jumpTrace=a;const map=document.querySelector('#map'),world=document.querySelector('#world');const tick=()=>{a.push({z:+map.dataset.localZ,h:+world.dataset.jumpHeight});if(a.length<1000)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
-   const airborne=()=>page.waitForFunction(()=>window.jumpTrace.filter(x=>x.h>.1).length>=4,{},{timeout:30000});
+   const airborne=()=>waitForRead(()=>page.evaluate(()=>window.jumpTrace.filter(x=>x.h>.1).length),v=>v>=4,{timeout:30000,label:'four observed airborne frames'});
    if(!mobile){await page.locator('#world').click({position:{x:12,y:12}});await page.keyboard.down('ArrowUp');try{await page.keyboard.press('Space');await airborne()}finally{await page.keyboard.up('ArrowUp')}}
    else{const joystick=await page.locator('#moveJoystick').boundingBox(),jump=await page.locator('#jumpAction').boundingBox(),cdp=await ctx.newCDPSession(page);
     const stick={x:joystick.x+joystick.width/2,y:joystick.y+joystick.height*.18,id:1},button={x:jump.x+jump.width/2,y:jump.y+jump.height/2,id:2};
