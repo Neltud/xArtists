@@ -18,7 +18,8 @@ const bridgeY=9.43,bridgeWidth=1.26;
 const lamps=[-8,1,17.3,24,35],trees=[-10.7,4,14,21.5,32];
 export function waterMemoryArea(p){const q=waterMemoryLocal(p);return inRange(q.y,-30,50)&&Math.abs(q.x)<=12.6;}
 export function waterMemoryNear(p){return waterMemoryArea(p)||Math.hypot(p.x-waterMemorySite.door.x,p.z-waterMemorySite.door.z)<7;}
-export function waterMemoryInView(p){const q=waterMemoryLocal(p);return inRange(q.y,-65,95)&&Math.abs(q.x)<53;}
+// Keep the distant skyline stable all the way to the western city boundary.
+export function waterMemoryInView(p){const q=waterMemoryLocal(p);return inRange(q.y,-65,160)&&Math.abs(q.x)<53;}
 const nearBox=(x,y,cx,cy,hw,hd,r)=>Math.abs(x-cx)<hw+r&&Math.abs(y-cy)<hd+r;
 export function waterMemoryBlocked(x,z,r=.65){
  if(![x,z,r].every(Number.isFinite)||r<0)return true;

@@ -42,7 +42,7 @@ export async function checkWaterMemoryStreet(browser,origin,{capture=async()=>{}
   const touch=await context.newCDPSession(page),rect=await page.locator('#moveJoystick').boundingBox();assert(rect);const center={x:rect.x+rect.width/2,y:rect.y+rect.height/2};
   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[center]});await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:center.x,y:center.y-rect.height*.5}]});
   let after=start;const deadline=Date.now()+150000;try{while(after.x>-284&&Date.now()<deadline){await page.waitForTimeout(100);after=await read();}}finally{await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
-  assert(after.x<=-284&&Math.abs(after.z+50)<.6,'Old mountain street not traversed: '+JSON.stringify(after));await capture(page,'street-after-walk');
+  assert(after.x<=-284&&Math.abs(after.z+50)<.6,'Old mountain street not traversed: '+JSON.stringify(after));assert.equal(await page.locator('#world').getAttribute('data-water-memory-model'),'original');await capture(page,'street-after-walk');
   assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()),0);assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);console.log('PASS water memory: genuine mobile touch clears former mountain street',start,after);
  }finally{await context.close()}
 }
