@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "credit": "Nelson Tuduri",
+  "tracks": [
+    {
+      "id": "elixir",
+      "title": "Élixir",
+      "file": "elixir.mp3",
+      "venues": [
+        "radio",
+        "museum",
+        "gallery"
+      ]
+    },
+    {
+      "id": "mars-entre",
+      "title": "Mars / Entre",
+      "file": "mars-entre.mp3",
+      "venues": [
+        "radio",
+        "shop"
+      ]
+    },
+    {
+      "id": "fin-ete",
+      "title": "Fin d’été",
+      "file": "fin-ete.mp3",
+      "venues": [
+        "radio",
+        "shop",
+        "gallery"
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Start",
+      "file": "start.mp3",
+      "venues": [
+        "radio",
+        "shop"
+      ]
+    }
+  ]
+}

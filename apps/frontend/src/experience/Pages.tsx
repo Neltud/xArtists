@@ -41,7 +41,7 @@ export function Home(){
     <span className="xa-home-feature-cta">{fr?'Entrer dans la ville':'Enter the city'}<Icon name="arrow" size={18}/></span>
    </a>
   </section>
-   <div className="xa-first-actions xa-classic-alternatives"><a className="xa-text-link" href="#xa-first-what">{fr?'Autres services':'Other services'}<Icon name="arrow" size={16}/></a><Link className="xa-text-link" to="/marketplace">{fr?'Découvrir les œuvres':'Discover artworks'}<Icon name="diagonal" size={16}/></Link></div>
+   <div className="xa-first-actions xa-classic-alternatives"><a className="xa-text-link" href="/game/?intro=1">{fr?'Visite guidée en 3D':'Guided 3D tour'}<Icon name="arrow" size={16}/></a><a className="xa-text-link" href="#xa-first-what">{fr?'Autres services':'Other services'}<Icon name="arrow" size={16}/></a><Link className="xa-text-link" to="/marketplace">{fr?'Découvrir les œuvres':'Discover artworks'}<Icon name="diagonal" size={16}/></Link></div>
   </div><figure className="xa-home-editorial-art xa-classic-home-art">
     <Link to="/explore/museum" className="xa-home-artwork" aria-label={fr?'Découvrir les œuvres originales':'Discover the original artworks'}>
       <img src="/art/drive/xArtists0291.png" alt="xArtists 0291" decoding="async"/>

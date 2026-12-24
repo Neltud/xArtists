@@ -1,0 +1,35 @@
+[
+  {
+    "source": "01 Elixir.mp3",
+    "source_sha256": "80352763885e9214e726a65c9039046d69a404aef4f6a25dfcbcfbc2ff5af0a3",
+    "file": "elixir.mp3",
+    "sha256": "301cf7054beabf4fc5b32e8b78428de4d2ee4af52b3290796a4afbbc3760c526",
+    "bytes": 3562425,
+    "duration": 222.589388,
+    "master_sha256": "e0fcdda8ae6589353b089224060f3adb1816c0f453de2a2a52128744d0de72bf"
+  },
+  {
+    "source": "Mars.mp3",
+    "source_sha256": "61d583bd10cf86c9e3dd269f116269b18cacf45c7c9ecb0bfd79766fc9c2194b",
+    "file": "mars-entre.mp3",
+    "sha256": "a8e2c5c171250da31528dc8e84555f60bc2e6116ff55f5bc5e434bca4c211971",
+    "bytes": 1346328,
+    "duration": 84.088163
+  },
+  {
+    "source": "NELSONG87 - FIN DETE.mp3",
+    "source_sha256": "ca9418c886bdbabc56ad97c4df8c0070c3dd79f8d25519962c52bd75ed4e60a1",
+    "file": "fin-ete.mp3",
+    "sha256": "0f2514a12f5522d17631032e92563bdc7fc940eb28e720745f0dc94029be662b",
+    "bytes": 2682193,
+    "duration": 167.601633
+  },
+  {
+    "source": "MASTER16b  - Start.mp3",
+    "source_sha256": "6ebbabf5171180aa6cae614014269a5e2ae93b4b5793710b1f07572e760e7042",
+    "file": "start.mp3",
+    "sha256": "9058fabc2f617ea7316238cd86ad4a5fb5949ee451183d2324487564fb3c379a",
+    "bytes": 3397274,
+    "duration": 212.297143
+  }
+]
