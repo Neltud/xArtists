@@ -23,7 +23,7 @@ import {checkGameArena} from './check-game-arena.mjs'
 import {checkGameRace} from './check-game-race.mjs'
 import {checkMaterialGallery} from './check-game-material-gallery.mjs'
 import {checkStadium} from './check-game-stadium.mjs'
-import {checkWaterMemory} from './check-game-water-memory.mjs'
+import {checkWaterMemory,checkWaterMemoryStreet} from './check-game-water-memory.mjs'
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
@@ -708,6 +708,7 @@ try{
  await mobile.close()
  }
  if(['all','core','core-services'].includes(scenario)){
+ await checkWaterMemoryStreet(browser,origin)
  // The public build shows unavailable panels without contacting a price provider.
  const markets=await browser.newContext({viewport:{width:1280,height:900}})
  const externalMarketRequests=[]
