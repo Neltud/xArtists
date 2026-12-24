@@ -67,6 +67,7 @@ import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectio
 import {addRoomForm,addRoomEnclosure,formActive} from './city-room-forms.mjs';
 import {addRoomWallDesign} from './city-interior-design.mjs';
 import {addMuseumArchitecture} from './city-museum-architecture.mjs';
+import {museumPremiumHall,addMuseumPremiumObject,addMuseumPremiumTerminal,addMuseumPremiumFloorMarkers} from './city-museum-premium.mjs';
 import {archiveArchitecture,archiveObject} from './city-archives.mjs';
 import {addMaterialGalleryArchitecture,addMaterialGalleryObject} from './city-material-gallery.mjs';
 import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs';
@@ -438,7 +439,7 @@ function interiorGeometry(room,b){
  }
  }
  addInteriorFloorFinish(m,room,b);
- for(const [i,o] of room.objects.entries())appendRoomObject(m,o,i,c,light);
+ for(const [i,o] of room.objects.entries())if(!addMuseumPremiumObject(m,o,room,b))appendRoomObject(m,o,i,c,light);
  addInteriorInformationMount(m,b,room,materialColor);
  if(room.retail)retailInterior(m,room,materialColor);
  if(b.id==='venues'){
@@ -450,12 +451,11 @@ function interiorGeometry(room,b){
   }
  }
  const sz=room.terminal.z-1.6;
- if(room.archiveScene||room.materialScene){const brass=materialColor([.75,.52,.25],'metal'),walnut=materialColor([.37,.22,.12],'wood');m.box(0,1.00,sz-.12,5.6,2.85,.22,walnut);m.box(0,1.05,sz+.002,5.4,2.75,.012,materialColor([.64,.52,.36],'limestone'));for(const x of [-2.82,2.82])m.box(x,1,sz,.09,2.85,.1,brass);for(const y of [1,3.8])m.box(0,y,sz,5.65,.07,.12,brass);}else{
+ if(addMuseumPremiumTerminal(m,room,b)){}else if(room.archiveScene||room.materialScene){const brass=materialColor([.75,.52,.25],'metal'),walnut=materialColor([.37,.22,.12],'wood');m.box(0,1.00,sz-.12,5.6,2.85,.22,walnut);m.box(0,1.05,sz+.002,5.4,2.75,.012,materialColor([.64,.52,.36],'limestone'));for(const x of [-2.82,2.82])m.box(x,1,sz,.09,2.85,.1,brass);for(const y of [1,3.8])m.box(0,y,sz,5.65,.07,.12,brass);}else{
  m.box(0,1.00,sz-.12,5.6,2.85,.22,[.16,.13,.24]);m.box(0,1.05,sz+.002,5.4,2.75,.012,[.12,.16,.25]);
  for(const x of [-2.82,2.82])m.box(x,1,sz,.08,2.85,.1,light);
  for(const y of [1,3.8])m.box(0,y,sz,5.65,.055,.12,light);}
- m.box(0,.02,room.terminal.z,2.4,.05,2.4,light);
- m.box(0,.02,room.entry.z,2.6,.05,1.4,[.85,.9,.98]);
+ if(!addMuseumPremiumFloorMarkers(m,room,b)){m.box(0,.02,room.terminal.z,2.4,.05,2.4,light);m.box(0,.02,room.entry.z,2.6,.05,1.4,[.85,.9,.98]);}
  for(const portal of room.portals||[]){
   if(portal.side){if(room.continuous)addInnerDoorFrame(m,room,portal,true);continue;}
   const color=portal.to==='upper'?[.77,.67,1]:[.30,.82,.87];

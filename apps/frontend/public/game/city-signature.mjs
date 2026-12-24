@@ -349,6 +349,24 @@ function threeMoonsStadium(g,w,d,h){
  return g;
 }
 
+// Existing podium/order proportions. A continuous lintel connects the
+// columns to the actual podium wall instead of free-standing tips above it.
+// No footprint changes; reuses the triangle cost of the old side rails.
+export function podiumSupportPlan(b){
+ if(!b||['museum','dao','venues'].includes(b.id)||['arena','globe','observatory','fountain','parliament','twin'].includes(b.shape))return null;
+ const front=b.depth/2-.17,wall=b.depth*.46,back=wall-.10,outer=Math.min(b.depth/2-.015,Math.max(front+.11,wall+.045));
+ return {front,baseY:.34,shaftY:.61,capY:3.12,capHeight:.14,beamY:3.26,beamHeight:.13,beamZ:(back+outer)/2,beamDepth:outer-back,beamSpan:b.w*.92,wall};
+}
+// Pitched and industrial roofs must sit on their actual upper structural
+// mass, not the wider podium. The lower wing already has a closed roof.
+export function pitchedRoofSupport(b){
+ const kind=roofStyle(b.shape);if(!['gable','sawtooth'].includes(kind))return null;
+ const seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),side=seed%2?1:-1;
+ const wing=['villa','atelier','factory','press','billboard'].includes(b.shape);
+ // The chamfered structural top is .55w/.90d (wing) or .72w/.74d (core).
+ // Insets keep all four roof corners on that top, allowing shallow eaves.
+ return {kind,x:wing?-side*b.w*.18:0,z:wing?0:-b.depth*.09,halfW:b.w*(wing?.24:.325),halfD:b.depth*(wing?.36:.315)};
+}
 export function signatureBuilding(b){
  if(!b||typeof b.id!=='string'||![b.w,b.depth,b.height].every(v=>Number.isFinite(v)&&v>=6)||b.height>35||(b.id==='venues'?b.w>150||b.depth>120:b.w>35||b.depth>35))throw Error('Invalid building');
  const p=luxuryProfile(b.group),identity=facadeIdentity(b),heritage=heritageProfile(b.id),blend=(a,c,k)=>a.map((v,i)=>v*(1-k)+c[i]*k),colors=[blend(identity.stone,heritage.stone,.30),p.floor,blend(identity.trim,heritage.accent,.35),identity.glass,identity.wood,[.95,.80,.52]],materials=palette.map(([name,kind,roughness,metallic],i)=>({name,kind,color:colors[i],roughness,metallic}));
@@ -403,18 +421,20 @@ export function signatureBuilding(b){
   const neck=.20+(seed%8)*.013,stage=.53+(seed%6)*.014;frustum(3,0,top,0,w*.34,rise*stage,w*neck,12,d*.34,d*neck);
   frustum(2,0,top+rise*stage,0,w*neck,rise*(1-stage),.035,8,d*neck,.035);
  }else if(roofKind==='gable'){
-  const a=[-w*.45,top,-d*.43],b0=[w*.45,top,-d*.43],c=[w*.45,top,d*.43],e=[-w*.45,top,d*.43];
-  const r=[-w*.45,top+rise*.80*roofGain,d*ridge],s=[w*.45,top+rise*.80*roofGain,d*ridge];
+  const roof=pitchedRoofSupport(b),L=roof.x-roof.halfW,R=roof.x+roof.halfW,B=roof.z-roof.halfD,F=roof.z+roof.halfD;
+  const a=[L,top,B],b0=[R,top,B],c=[R,top,F],e=[L,top,F];
+  const r=[L,top+rise*.80*roofGain,roof.z+d*ridge],s=[R,top+rise*.80*roofGain,roof.z+d*ridge];
   g.face(4,[a,r,s,b0]);g.face(4,[e,c,s,r]);g.face(0,[a,e,r]);g.face(0,[b0,s,c]);
  }else if(roofKind==='terraces'){
   for(let i=0;i<3;i++){const scale=1-i*.20;box(i===1?1:0,w*drift*i,top+i*rise/3,d*ridge*i*.35,w*.86*scale,rise/3-.04,d*.80*scale)}
  }else if(roofKind==='sawtooth'){
+  const roof=pitchedRoofSupport(b),step=roof.halfW*2/3,B=roof.z-roof.halfD,F=roof.z+roof.halfD;
   for(let i=0;i<3;i++){
-   const x=-w*.42+i*w*.28,x1=x+w*.27,z=d*.40,y=top+rise*(.42+i*.18)*roofGain;
-   g.face(3,[[x,top,-z],[x,y,-z],[x,y,z],[x,top,z]]);
-   g.face(2,[[x,y,-z],[x1,top,-z],[x1,top,z],[x,y,z]]);
-   g.face(0,[[x,top,-z],[x1,top,-z],[x,y,-z]]);
-   g.face(0,[[x,top,z],[x,y,z],[x1,top,z]]);
+   const x=roof.x-roof.halfW+i*step,x1=x+step*.97,y=top+rise*(.42+i*.18)*roofGain;
+   g.face(3,[[x,top,B],[x,y,B],[x,y,F],[x,top,F]]);
+   g.face(2,[[x,y,B],[x1,top,B],[x1,top,F],[x,y,F]]);
+   g.face(0,[[x,top,B],[x1,top,B],[x,y,B]]);
+   g.face(0,[[x,top,F],[x,y,F],[x1,top,F]]);
   }
  }else if(roofKind==='twin'){
   for(const side of [-1,1]){const y=side===1?top:top*.86;frustum(2,side*w*.24,y,0,w*.18,(h-y)*.77*roofGain,w*(.06+(seed%5)*.01),8,d*.34,d*.10)}
@@ -455,16 +475,16 @@ export function signatureBuilding(b){
    box(5,x,2.72,z,span,.045,.065);
   }
  }
- const colonnade=['monumental','civic','arcade','gallery','rotunda'].includes(lang);
+ const colonnade=['monumental','civic','arcade','gallery','rotunda'].includes(lang),support=podiumSupportPlan(b);
  const columnCount=colonnade?6:4;
  for(let i=0;i<columnCount;i++){
   const x=(i-(columnCount-1)/2)*w*.82/(columnCount-1);
   if(Math.abs(x)<1.50)continue;
   // Cylindrical masonry supports belong to ceremonial architecture; studios
   // have square timber posts and research volumes vertical metallic fins.
-  const y=Math.min(top-.39,5.91),pole=Math.min(top-1.0,5.3);
+  const y=support?support.capY:Math.min(top-.39,5.91),pole=support?support.capY-support.shaftY:Math.min(top-1.0,5.3);
   const localFront=round?d*.45*Math.sqrt(Math.max(.02,1-(x/(w*.45))**2)):front;
-  box(1,x,.34,localFront,.36,.25,.21);
+  box(1,x,.34,localFront,.36,support?.27:.25,.21);
   if(colonnade)frustum(1,x,.61,localFront-.04,.135,pole,.105,10,.135,.105);
   else box(lang==='residential'?4:2,x,.61,localFront-.04,lang==='research'?.105:.16,pole,.15);
   box(2,x,y,localFront,.34,.14,.20);
@@ -512,8 +532,15 @@ export function signatureBuilding(b){
   }
  }
  for(const side of [-1,1]){
-  box(2,side*w*.46,.34,front,.17,Math.max(3,top-.65),.23);
-  box(5,side*w*.39,3.55,front,.30,.13,.20);
+  if(support){
+   // Two half-lintels meet at the centre, atop the order and backed
+   // directly by the masonry podium. Replaces two unsupported tall rails.
+   box(2,side*support.beamSpan/4,support.beamY,support.beamZ,support.beamSpan/2,support.beamHeight,support.beamDepth);
+   box(5,side*w*.39,support.beamY+.045,front,.30,.045,.20);
+  }else{
+   box(2,side*w*.46,.34,front,.17,Math.max(3,top-.65),.23);
+   box(5,side*w*.39,3.55,front,.30,.13,.20);
+  }
   box(1,side*1.14,.35,front,.28,2.50,.26);
  }
  if(family==='explore'||family==='finance'||family==='workspace')arch(2,0,2.83,front,1.30,.17,.26);

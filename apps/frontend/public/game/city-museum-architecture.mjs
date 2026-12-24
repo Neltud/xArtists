@@ -27,14 +27,16 @@ const alabaster=limestone([.88,.83,.73]), warmLight=materialColor([1,.90,.70],'l
 function wallBay(m,room,x,side,a,b){
  const width=b-a;
  if(width<1.6)return;
- const count=Math.floor(width/1.65),span=width/count;
- const front=x-side*.165;addHeritageWallBay(m,room,side>0?[front,a]:[front,b],side>0?[front,b]:[front,a]);
+ const count=Math.max(1,Math.floor(width/2.1)),span=width/count;
+ // Taller restrained bays replace the crowded repetitive relief grid.
+ const front=x-side*.165;
  for(let i=0;i<count;i++){
   const z=a+(i+.5)*span, w=span-.095;
   // Shallow limestone courses, inset from the door frames; no new collider.
   m.box(x-side*.132,.36,z,.034,.82,w,alabaster);
-  const face=limestone([.81+(i%3)*.016,.75+(i%3)*.012,.66+(i%3)*.011]);
+  const face=limestone([.86+(i%3)*.008,.80+(i%3)*.008,.71+(i%3)*.007]);
   m.box(x-side*.132,1.27,z,.034,1.65,w,face);
+  for(const sideZ of [-1,1])m.box(x-side*.16,1.27,z+sideZ*(w/2-.055),.047,1.65,.042,top);
   // Recessed mortar seams and shallow arrises stay inside the existing wall margin.
   m.box(x-side*.153,1.27,z,.013,.024,w-.04,mortar);
   m.box(x-side*.157,2.88,z,.019,.042,w-.04,alabaster);
@@ -112,7 +114,7 @@ export function addMuseumArchitecture(m,room){
  // A small original relief belongs to the architecture, not the artwork wall.
  addTuduriRelief(m,room.width/2-.32,1.82,8.66,.68,'x');
  m.box(0,.035,11.05,3.05,.026,2.45,bronze);
- m.box(0,.064,11.05,2.88,.014,2.27,[.38,.29,.39]);
+ m.box(0,.064,11.05,2.88,.014,2.27,materialColor([.37,.35,.30],'stone'));
  for(const x of [-1.365,1.365])m.box(x,.081,11.05,.024,.009,2.15,brass);
  for(const z of [10.01,12.09])m.box(0,.081,z,2.74,.009,.024,brass);
  for(const z of corridorSconceRows){
@@ -125,12 +127,11 @@ export function addMuseumArchitecture(m,room){
   }
  }
  // Runner and subtle inlaid edges provide an orientation cue even without signs.
- m.box(0,.014,0,2.75,.019,room.depth-.65,[.31,.24,.33]);
+ m.box(0,.014,0,2.75,.019,room.depth-.65,limestone([.52,.48,.41]));
+ for(let z=-room.depth/2+1.6;z<room.depth/2-2.85;z+=2.1)m.box(0,.034,z,2.70,.005,.017,limestone([.43,.40,.34]));
  for(const x of [-1.4,1.4])m.box(x,.035,0,.03,.012,room.depth-.75,brass);
  for(const x of [-1.51,1.51])m.box(x,.026,0,.016,.009,room.depth-.75,bronze);
- for(let z=-room.depth/2+1.6;z<room.depth/2-2.85;z+=2.1){
-  for(const x of [-1.27,1.27])m.box(x,.036,z,.13,.009,.023,brass);
- }
+ // Continuous stone reveals replace the old rows of gilded marker dots.
 }
 
 // Authored brass chandelier: eight bowed arms, cups and opaline flames. The

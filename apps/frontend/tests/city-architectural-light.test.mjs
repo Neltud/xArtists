@@ -9,14 +9,19 @@ import {addInteriorCeiling,ceilingLightFixtures} from '../public/game/city-inter
 import {roomZonesFor} from '../public/game/city-rooms.mjs';
 const museum=buildings.find(b=>b.id==='museum');
 const plan=museumWorld(museum);
-test('museum uses six authored sconces but only four nearby sources per draw',()=>{
+test('museum uses six authored sconces and actual coffer fixtures but only four nearby sources per draw',()=>{
  const room=plan.rooms.hall.room;
- const fixtures=galleryFixtures(room);
+ const fixtures=galleryFixtures(room,{ceiling:false});
  assert.equal(fixtures.length,6);
  assert.deepEqual([...new Set(fixtures.map(p=>p.z))],corridorSconceRows);
+ const full=galleryFixtures(room),coffers=ceilingLightFixtures(room,museum);
+ assert.equal(full.length,6+coffers.length);assert(coffers.length>0);assert.deepEqual(full.slice(6),coffers);
  const south=packArchitecturalLights(room,{x:0,z:9}),north=packArchitecturalLights(room,{x:0,z:-9});
  assert.equal(south.length,16);
- assert(Math.abs(south[2]-9.1)<.01&&Math.abs(north[2]+8.35)<.01);
+ assert(south[3]>0&&north[3]>0);
+ const southFixture=full.find(p=>Math.abs(p.x-south[0])<1e-5&&Math.abs(p.z-south[2])<1e-5);
+ const northFixture=full.find(p=>Math.abs(p.x-north[0])<1e-5&&Math.abs(p.z-north[2])<1e-5);
+ assert(southFixture&&northFixture&&southFixture.z>5&&northFixture.z< -5);
  assert(south.every(Number.isFinite));
  assert(fixtures.every(p=>Math.abs(p.x)<room.width/2&&p.y>2&&p.y<room.height));
 });
