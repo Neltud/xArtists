@@ -105,3 +105,12 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
  #city-play .play-core #eagleAction{border-color:#847455;color:#f5dcad}
 }
 #city-play .play-core #eagleAction[aria-pressed=true]{background:#302b24;border-color:#d8b98a;color:#f5dcad}
+
+/* Contextual commerce: no permanent extra overlay on the scene. */
+#city-play #cityCommerce {flex:none;min-height:44px;background:var(--xa-champagne);color:#141116;border-color:var(--xa-champagne);font-weight:700;font-size:12px;padding:7px 12px}
+#commerceDialog {max-width:min(420px,92vw);padding:clamp(16px,3vw,26px)}
+#commerceDialog h2 {font-size:clamp(21px,5vw,26px);margin:10px 0}
+#commerceDialog p {line-height:1.55;color:#d4cbdf;font-size:13px}
+.city-commerce-actions {display:grid;grid-template-columns:1fr;gap:8px;margin:18px 0}
+.city-commerce-actions button,#commerceClose {width:100%;min-height:44px}
+#cityWallet {display:inline-flex;align-items:center;gap:8px;min-height:44px;text-align:left}

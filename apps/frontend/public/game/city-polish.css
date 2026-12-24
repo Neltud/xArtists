@@ -430,3 +430,6 @@ body[data-archive-room] .stage #placeInfo p,body[data-archive-room] .stage #plac
  .stage #placeInfo p,.stage #placeInfo small{display:none}
  .stage #placeInfo strong{font-size:12px}
 }
+
+/* Land catalogue: active discovery without presenting an unconfigured sale. */
+.parcel-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}.parcel-card{border:1px solid #6b977f;background:#15332d;border-radius:10px;padding:10px}.parcel-card h3{margin:0 0 5px;color:#e4ffdc;font-size:14px}.parcel-card p{margin:3px 0;font-size:12px}.parcel-card .parcel-sale-status{color:#ffd991}.parcel-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.parcel-actions button{flex:1;min-height:44px}.bar #parcelOfferButton{min-height:44px;flex-shrink:0}#parcelOfferDialog{max-width:min(440px,calc(100vw - 24px))}#parcelOfferDialog button{min-height:44px}
