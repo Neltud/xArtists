@@ -54,7 +54,18 @@ export async function checkMovingJump(browser,origin){
    if(!mobile){await page.locator('#world').click({position:{x:12,y:12}});await page.keyboard.down('ArrowUp');try{await page.keyboard.press('Space');await airborne()}finally{await page.keyboard.up('ArrowUp')}}
    else{const joystick=await page.locator('#moveJoystick').boundingBox(),jump=await page.locator('#jumpAction').boundingBox(),cdp=await ctx.newCDPSession(page);
     const stick={x:joystick.x+joystick.width/2,y:joystick.y+joystick.height*.18,id:1},button={x:jump.x+jump.width/2,y:jump.y+jump.height/2,id:2};
-    try{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick]});await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick,button]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[stick]});await airborne()}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+    const initial=Number(await page.locator('#map').getAttribute('data-local-z'));
+    try{
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick]});
+     await waitForRead(()=>page.evaluate(()=>({active:document.querySelector('#moveJoystick').classList.contains('joystick-active'),z:+document.querySelector('#map').dataset.localZ})),v=>v.active&&Math.abs(v.z-initial)>.10,{label:'first finger starts real walking'});
+     // CDP touchEnd requires an empty touchPoints array. A partial touchEnd
+     // can cancel the first finger on some Chromium versions. Keep both
+     // actual touches down throughout the jump, then release them together.
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick,button]});
+     await airborne();
+     assert(await page.locator('#moveJoystick').evaluate(el=>el.classList.contains('joystick-active')),'jump touch must not cancel the first finger');
+    }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+    await waitForRead(()=>page.locator('#moveJoystick').evaluate(el=>!el.classList.contains('joystick-active')),v=>v,{label:'both fingers released'});
    }
    const trace=await page.evaluate(()=>window.jumpTrace.filter(t=>t.h>.1));const spread=Math.max(...trace.map(t=>t.z))-Math.min(...trace.map(t=>t.z));assert(spread>.10,'player must advance while airborne; measured spread '+spread.toFixed(3)+' m');console.log('PASS simultaneous move and jump',mobile?'multitouch mobile':'keyboard desktop',spread.toFixed(2));
   }finally{await ctx.close()}
