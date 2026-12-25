@@ -1,10 +1,12 @@
+import {FOOTBALL_ENGINE_VERSION,FOOTBALL_V3_SPORTS,createFootballV3,stepFootballV3} from './arena-football-v3.mjs';
+export {FOOTBALL_ENGINE_VERSION};
 import {SPORTS,DT,createMatch,stepMatch,MATCH_ENGINE_VERSION} from './arena-match.mjs';
 // Byte-identical v1 engine retained for old exported local receipts.
 import {SPORTS as LEGACY_SPORTS,DT as LEGACY_DT,createMatch as createLegacyMatch,stepMatch as stepLegacyMatch} from './arena-match-v1.mjs';
 export const ARENA_ENGINE_VERSION=MATCH_ENGINE_VERSION;
 export const LEGACY_ARENA_ENGINE_VERSION='xa-arena-match-v1';
-const supportedVersion=v=>v===ARENA_ENGINE_VERSION||v===LEGACY_ARENA_ENGINE_VERSION;
-const rulesFor=v=>v===LEGACY_ARENA_ENGINE_VERSION?{sports:LEGACY_SPORTS,dt:LEGACY_DT}:{sports:SPORTS,dt:DT};
+const supportedVersion=v=>v===ARENA_ENGINE_VERSION||v===LEGACY_ARENA_ENGINE_VERSION||v===FOOTBALL_ENGINE_VERSION;
+const rulesFor=v=>v===FOOTBALL_ENGINE_VERSION?{sports:FOOTBALL_V3_SPORTS,dt:DT}:v===LEGACY_ARENA_ENGINE_VERSION?{sports:LEGACY_SPORTS,dt:LEGACY_DT}:{sports:SPORTS,dt:DT};
 const neutral=Object.freeze({play:false,x:0,z:0,pass:false,shoot:false});
 export function normalizeInput(input={}){
  return {play:input.play===true,x:Math.sign(Number(input.x)||0),z:Math.sign(Number(input.z)||0),pass:input.pass===true,shoot:input.shoot===true};
@@ -39,7 +41,7 @@ export function canonicalMatchProof(proof){
  return {version:proof.version,scope:'local-fictional-sports',sport:proof.sport,clubs:[...proof.clubs],seed:proof.seed,inputs,result:{tick:r.tick,score:[...r.score],shots:[...r.shots],passes:[...r.passes],steals:[...r.steals]}};
 }
 export function replayMatchProof(proof){
- const p=canonicalMatchProof(proof),legacy=p.version===LEGACY_ARENA_ENGINE_VERSION,match=(legacy?createLegacyMatch:createMatch)(p.sport,p.seed,p.clubs),step=legacy?stepLegacyMatch:stepMatch;let i=0,input=neutral;
+ const p=canonicalMatchProof(proof),legacy=p.version===LEGACY_ARENA_ENGINE_VERSION,metric=p.version===FOOTBALL_ENGINE_VERSION,match=(legacy?createLegacyMatch:metric?createFootballV3:createMatch)(p.sport,p.seed,p.clubs),step=legacy?stepLegacyMatch:metric?stepFootballV3:stepMatch;let i=0,input=neutral;
  while(!match.finished){if(p.inputs[i]?.tick===match.tick)input=p.inputs[i++].input;step(match,input)}
  const result=summarize(match);
  if(JSON.stringify(result)!==JSON.stringify(p.result))throw Error('Résultat non reproductible');

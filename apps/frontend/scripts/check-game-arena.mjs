@@ -9,7 +9,7 @@ export async function checkGameArena(browser,origin){
    await allowLocal(context,origin);const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
    await page.goto(origin+'/game/arena.html',{waitUntil:'domcontentloaded'});
    await page.locator('#arena[data-render="webgl"]').waitFor({timeout:60000});await page.locator('#sport').selectOption(sport);
-   assert.equal(await page.locator('#arena').getAttribute('data-athletes'),sport==='football'?'12':'10');
+   assert.equal(await page.locator('#arena').getAttribute('data-athletes'),sport==='football'?'22':'10');assert.equal(await page.locator('#arena').getAttribute('data-engine-version'),sport==='football'?'xa-arena-football-v3':'xa-arena-match-v2');
    const stadium=page.locator('#arena');assert.equal(await stadium.getAttribute('data-stadium-pitch'),sport==='football'?'105×68':'28×16');assert.equal(await stadium.getAttribute('data-stadium-rows'),sport==='football'?'12':'10');assert(Number(await stadium.getAttribute('data-stadium-seats'))>1000);
    for(const direction of ['north','east','south','west','overview']){await page.locator('#standView').click();assert.equal(await stadium.getAttribute('data-stadium-view'),direction);assert.equal(await stadium.getAttribute('data-tick'),'0');}
    assert.equal(await stadium.evaluate(c=>c.getContext('webgl').getError()),0);
@@ -51,7 +51,7 @@ export async function checkGameArena(browser,origin){
   await page.goto(origin+'/game/arena.html',{waitUntil:'domcontentloaded'});await page.locator('#fallback').waitFor({state:'visible'});await page.locator('#start').click();await page.locator('#start:disabled').waitFor({timeout:30000});
   assert.equal(await page.locator('#start').innerText(),'Terminé');assert.equal(await page.locator('#proof').isEnabled(),true);
   const downloaded=page.waitForEvent('download');await page.locator('#proof').click();const download=await downloaded;const receipt=JSON.parse(await readFile(await download.path(),'utf8'));
-  assert.match(receipt.sha256,/^[a-f0-9]{64}$/);assert.equal(receipt.proof.result.tick,2700);assert.deepEqual(replayMatchProof(receipt.proof),receipt.proof.result);assert.equal(await hashMatchProof(receipt.proof),receipt.sha256);assert.deepEqual(errors,[]);
+  assert.match(receipt.sha256,/^[a-f0-9]{64}$/);assert.equal(receipt.proof.result.tick,2700);assert.equal(receipt.proof.version,'xa-arena-football-v3');assert.deepEqual(replayMatchProof(receipt.proof),receipt.proof.result);assert.equal(await hashMatchProof(receipt.proof),receipt.sha256);assert.deepEqual(errors,[]);
   console.log('PASS arena accelerated 2D test clock → full match → receipt independently replayed and hashed');
  }finally{await fallback.close()}
 }
