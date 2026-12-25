@@ -18,7 +18,7 @@ const at=(p,y)=>[p[0],y,p[1]];
 const band=(m,a,b,y0,y1,c,offset=0)=>{
  const d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d),v=[-d[1]*offset/l,d[0]*offset/l];
  const A=[a[0]+v[0],a[1]+v[1]],B=[b[0]+v[0],b[1]+v[1]];
- if(y1>y0+.001&&l>.001)m.quad(at(A,y0),at(B,y0),at(B,y1),at(A,y1),c);
+ if(y1>y0+.001&&l>.001){m.quad(at(A,y0),at(B,y0),at(B,y1),at(A,y1),c);return 1;}return 0;
 };
 export function addMarketplaceHallArchitecture(m,r){
  if(!marketplaceHall(r))return false;
@@ -72,23 +72,23 @@ export function addMarketplaceHallArchitecture(m,r){
  return true;
 }
 export function addMarketplaceHallEnclosure(m,r){
- if(!marketplaceHall(r))return false;
+ if(!marketplaceHall(r))return 0;
+ let count=0;const emit=(...args)=>{count+=band(m,...args);};
  const p=r.form.points,n=r.form.rearEdges,H=r.height;
  // The low walls in the cutaway are completed only in the existing indoor
  // ceiling buffer. Their exact polygon planes are the collision boundary.
  for(const i of [n,p.length-1]){const a=p[i],b=p[(i+1)%p.length];
-  band(m,a,b,.55,H,stone);band(m,a,b,3.8,3.91,bronze,.028);
-  band(m,a,b,H-.22,H-.06,plinth,.028);
-  // Four distinct paneled wall bays: warm wainscot, carved limestone
+  emit(a,b,.55,H,stone);emit(a,b,3.8,3.91,bronze,.028);
+  emit(a,b,H-.22,H-.06,plinth,.028);
+  // Five distinct paneled wall bays: warm wainscot, carved limestone
   // panel and thin bronze inset, all ≤ 4 cm from the collision boundary.
   const P=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
   for(let j=0;j<5;j++){
    const l=(j+.06)/5,h=(j+.94)/5;
-   band(m,P(l),P(h),.60,1.36,walnut,.028);
-   band(m,P(l),P(h),1.37,1.42,bronze,.037);
-   band(m,P(l+.008),P(h-.008),1.62,3.54,linen,.016);
-   band(m,P(l),P(h),3.54,3.60,plinth,.026);
-   for(const t of [l,h])band(m,P(t-.006),P(t+.006),.58,3.63,oak,.04);
+   emit(P(l),P(h),.60,1.36,walnut,.028);
+   emit(P(l),P(h),1.37,1.42,bronze,.037);
+   emit(P(l+.008),P(h-.008),1.62,3.54,linen,.016);
+   for(const t of [l,h])emit(P(t-.006),P(t+.006),.58,3.63,oak,.04);
   }
  }
  // Exactly three actual front openings (street and the two existing room
@@ -96,13 +96,14 @@ export function addMarketplaceHallEnclosure(m,r){
  const frontZ=r.depth/2,doors=[r.exit,...r.portals].map(q=>q.x).sort((a,b)=>a-b);
  const lo=-r.width/2,hi=r.width/2;let from=lo;
  for(const x of doors){const left=Math.max(lo,x-1.42),right=Math.min(hi,x+1.42);
-  if(left>from)band(m,[left,frontZ],[from,frontZ],0,H,stone);
-  if(right>left)band(m,[right,frontZ],[left,frontZ],3.39,H,stone);
+  if(left>from)emit([left,frontZ],[from,frontZ],0,H,stone);
+  if(right>left)emit([right,frontZ],[left,frontZ],3.39,H,stone);
   from=right;
  }
- if(from<hi)band(m,[hi,frontZ],[from,frontZ],0,H,stone);
- band(m,[hi,frontZ],[lo,frontZ],H-.22,H-.06,plinth,.028);
- return true;
+ if(from<hi)emit([hi,frontZ],[from,frontZ],0,H,stone);
+ emit([hi,frontZ],[lo,frontZ],H-.22,H-.06,plinth,.028);
+ // Same ≤64-quad enclosure contract as all existing rooms.
+ return count;
 }
 export const marketplaceVaultHeight=(r,x)=>r.height-.13-.64*(x/(r.width/2))**2;
 function clipX(poly,x,sign){

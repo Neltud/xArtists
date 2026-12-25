@@ -2,6 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {buildings} from '../public/game/city-map.mjs'
+import {antibesSite,isAntibesTarget,promenadeTarget,validateAntibesRuntime} from '../public/game/city-antibes-runtime.mjs'
+import {createAntibesSession} from '../public/game/city-antibes-placement.mjs'
+import {PROMENADE_ID} from '../public/game/city-antibes-promenade.mjs'
+import {waterMeshGroups} from '../public/game/city-water-memory-pack.mjs'
 import {navigationRows,navigationTheme,navigationThemes,navigationDistanceLabel,notebookControlScroll} from '../public/game/city-navigation-menu.mjs'
 const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8')
 const html=readFileSync(new URL('../public/game/index.html',import.meta.url),'utf8')
@@ -41,18 +45,45 @@ test('distance is an estimate, never falsely labelled as computed route; inside 
  assert.equal(navigationDistanceLabel(24,{inside:true}),'≈ 24 m depuis la sortie')
  assert.equal(navigationDistanceLabel(null),'Distance non disponible')
 })
-test('actual route selector accepts only canonical places; unknown route does not visit or open service',()=>{
+test('actual route selector accepts canonical places and validated date-gated aliases; unknown route does not visit or open service',()=>{
  const code=source.slice(source.indexOf('function routeToPlace('),source.indexOf("$('clearRoute').onclick"))
  const calls=[],accessible={value:''},tour={open:false},visit={focus(){calls.push('focus')}}
- const make=(gl,inside=null)=>new Function('buildings','inside','gl','program','progress','$','storeGuidedJourney','refreshRoute','setDrawer','updateHud','showDiscovery',
+ // The extracted production function references the actual territory imports.
+ // Provide its genuine dependencies, not a stub that makes every alias false.
+ const make=(gl,inside=null,{antibesState=null,driving=false}={})=>new Function('buildings','inside','gl','program','progress','$','storeGuidedJourney','refreshRoute','setDrawer','updateHud','showDiscovery','isAntibesTarget','antibesState','driving','PROMENADE_ID','promenadeTarget','antibesSite',
   'let target=null;'+code+';return {routeToPlace,routeToDiscovered,get:()=>target}')
-  (buildings,inside,gl,gl,{visited:[]},id=>({accessiblePlace:accessible,accessibleTour:tour,accessibleVisit:visit}[id]),()=>calls.push('journey'),()=>calls.push('route'),()=>calls.push('close'),()=>calls.push('hud'),()=>calls.push('hint'))
+  (buildings,inside,gl,gl,{visited:[]},id=>({accessiblePlace:accessible,accessibleTour:tour,accessibleVisit:visit}[id]),()=>calls.push('journey'),()=>calls.push('route'),()=>calls.push('close'),()=>calls.push('hud'),()=>calls.push('hint'),isAntibesTarget,antibesState,driving,PROMENADE_ID,promenadeTarget,antibesSite)
  const play=make(true);play.routeToDiscovered(museum);assert.equal(play.get(),null)
  play.routeToPlace({...museum});assert.equal(play.get(),null,'noncanonical object rejected')
+ play.routeToPlace({id:'fake',door:museum.door});assert.equal(play.get(),null,'unknown alias rejected');assert.deepEqual(calls,[])
  play.routeToPlace(museum);assert.equal(play.get(),museum);assert.deepEqual(calls,['journey','route','close','hud','hint'])
  calls.length=0
  const accessibleMode=make(false);accessibleMode.routeToPlace(museum);assert.equal(accessibleMode.get(),null)
  assert.equal(accessible.value,'museum');assert(tour.open);assert.deepEqual(calls,['focus'])
+ // The session fixture is built by the real clearance and UTC gate. Routing
+ // must replace hostile caller coordinates with the registered open target.
+ const validation=validateAntibesRuntime(waterMeshGroups)
+ const session=(date,terrainReady=true)=>createAntibesSession(validation,{date,terrainReady,sceneryClear:true})
+ const fakeBranch={id:PROMENADE_ID,door:{x:9999,z:-9999}},fakeAntibes={id:antibesSite.id,door:fakeBranch.door}
+ calls.length=0
+ for(const state of [null,session('2027-01-01'),session('2027-01-02'),session('2027-01-03',false)]){
+  const closed=make(true,null,{antibesState:state});closed.routeToPlace(fakeBranch);assert.equal(closed.get(),null)
+ }
+ assert.deepEqual(calls,[])
+ const jan2=make(true,null,{antibesState:session('2027-01-02')})
+ jan2.routeToPlace(fakeAntibes);assert.equal(jan2.get(),antibesSite);assert.deepEqual(calls,['route','close','hud'])
+ calls.length=0
+ const jan3=session('2027-01-03'),expected=promenadeTarget(jan3)
+ assert(expected,'the first genuinely open section must resolve')
+ for(const blocked of [make(true,null,{antibesState:jan3,driving:true}),make(true,{b:museum},{antibesState:jan3})]){
+  blocked.routeToPlace(fakeBranch);assert.equal(blocked.get(),null)
+ }
+ assert.deepEqual(calls,[])
+ const open=make(true,null,{antibesState:jan3})
+ open.routeToPlace({id:'antibes-promenade-fake',door:expected.door});assert.equal(open.get(),null)
+ open.routeToDiscovered(fakeBranch);assert.equal(open.get(),null);assert.deepEqual(calls,[])
+ open.routeToPlace(fakeBranch);assert.deepEqual(open.get(),expected);assert.notDeepEqual(open.get().door,fakeBranch.door)
+ assert.deepEqual(calls,['route','close','hud'])
  const service=source.slice(source.indexOf('function openDiscoveredService('),source.indexOf('function routeToPlace('))
  assert.match(service,/progress\.visited\.includes\(b\.id\)/)
  assert(!/visit\(|enterInterior\(|openDiscoveredService\(/.test(code))
