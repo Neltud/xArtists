@@ -883,7 +883,17 @@ try{
     await wait(page,'#mode','Intérieur')
    }
    else await page.locator('#enter').click()
-   await wait(page,'#district',shop.name);await wait(page,'#mode','Intérieur')
+   if(shop.id==='stage-hall'){
+    // The existing Forum now occupies the rear wing of the Galerie des Horizons.
+    // Its entrance opens onto the atrium, not the old generic boutique HUD.
+    await wait(page,'#district','Galerie des Horizons');await wait(page,'#mode','RDC · Atrium marchand')
+    assert.equal(await page.locator('#district').textContent(),'Galerie des Horizons')
+    assert.equal(await page.locator('#mode').textContent(),'RDC · Atrium marchand')
+    // HUD updates immediately on entry; map coordinates arrive on the next real render.
+    await page.locator('#map[data-local-zone="hall"]').waitFor({state:'attached',timeout:20000})
+    const arrival=await page.locator('#map').evaluate(m=>({zone:m.dataset.localZone,x:Number(m.dataset.localX),z:Number(m.dataset.localZ)}))
+    assert.equal(arrival.zone,'hall');assert(Math.abs(arrival.x)<.1&&Math.abs(arrival.z-15.8)<.1,'Mall entrance must arrive in its physical atrium: '+JSON.stringify(arrival))
+   }else{await wait(page,'#district',shop.name);await wait(page,'#mode','Intérieur')}
    assert(await page.locator('#leaveBuilding').isVisible())
    assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
    await page.locator('#leaveBuilding').click()
