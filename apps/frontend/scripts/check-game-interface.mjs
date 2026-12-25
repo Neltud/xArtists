@@ -25,6 +25,25 @@ export async function checkGameInterface(browser,origin){
    await page.locator('#menuToggle').click();assert(await page.locator('#city-directory').isVisible());
    const a=await page.locator('.stage').boundingBox(),b=await page.locator('#city-directory').boundingBox();
    assert(a.x+a.width<=b.x+1||a.y+a.height<=b.y+1,'drawer covers scene');
+   // A new guest can choose a real destination immediately; no discovery
+   // or service opening is inferred from looking at its route.
+   assert.match(await page.locator('#notebookLocation').textContent(),/Tu es ici/);
+   assert.equal(await page.locator('#directory li[data-place-id]').count(),0);
+   await page.locator('#notebookFind').click();
+   const focused=await page.evaluate(()=>{const e=document.getElementById('search'),panel=document.getElementById('city-directory'),head=panel.querySelector('.drawer-head'),r=e.getBoundingClientRect(),p=panel.getBoundingClientRect(),h=head.getBoundingClientRect();return {focused:e===document.activeElement,visible:r.top>=h.bottom-1&&r.bottom<=p.bottom+1,hit:document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===e}});
+   assert(focused.focused&&focused.visible&&focused.hit,'search must be genuinely visible beneath sticky header');
+   assert.equal(await page.locator('#directory li[data-place-id]').count(),48);
+   await page.locator('#navigationAvailability').selectOption('undiscovered');
+   await page.locator('#search').fill('academie sfumato');
+   const row=page.locator('#directory li[data-place-id="academy"]');
+   assert.equal(await page.locator('#directory li[data-place-id]').count(),1);
+   assert.equal(await row.getAttribute('data-discovered'),'false');assert.equal(await row.locator('.notebook-place').count(),0);
+   assert.match(await row.textContent(),/service verrouillé/);
+   const before=page.url();await row.getByRole('button',{name:'Itinéraire vers Académie Sfumato',exact:true}).click();
+   await page.locator('#city-directory').waitFor({state:'hidden'});assert.equal(page.url(),before);
+   assert.match(await page.locator('#navigationCue').textContent(),/Académie Sfumato/);assert.match(await page.locator('#progress').textContent(),/0\/48 lieux/);
+   assert.equal(await page.locator('#serviceDialog').isVisible(),false);
+   await page.locator('#menuToggle').click();assert.equal(await page.locator('#directory li[data-place-id="academy"]').getAttribute('data-route-current'),'true');
    await page.locator('#menuClose').click();assert.deepEqual(errors,[]);
    console.log('PASS readable self-hosted fonts, game-first HUD, separate drawer',width,result.height.toFixed(2));
   }finally{await ctx.close()}

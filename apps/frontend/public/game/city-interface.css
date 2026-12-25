@@ -246,3 +246,20 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
  #city-play .hud-context #renderStatus{white-space:normal;overflow-wrap:anywhere;min-width:0}
  #city-play .hud-context #progress{white-space:normal;overflow-wrap:anywhere}
 }
+
+/* Primary module choice stays above optional profile, commerce and journals.
+   The existing reserved drawer/scene geometry is unchanged. */
+#city-directory .notebook-context{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:5px 8px;border:1px solid var(--xa-rule);border-radius:8px;background:#1a1920}
+#city-directory .notebook-context p{margin:0;color:var(--xa-champagne);font-size:12px;line-height:1.35;overflow-wrap:anywhere;min-width:0}
+#city-directory #notebookFind{flex-shrink:0;min-height:44px;padding:5px 8px;font-size:12px;background:#292333;border-color:#71607b}
+#city-directory[data-navigation-view=notebook]:not(.museum-directory)>#cityMapSection,#city-directory[data-navigation-view=notebook]:not(.museum-directory)>#cityMapLegend,#city-directory[data-navigation-view=notebook]:not(.museum-directory)>#mapKey{display:none}
+#city-directory[data-navigation-view=services]>.city-route-strip{display:flex}
+#city-directory.museum-directory>#notebookContext{order:1}
+#city-directory .notebook-places{margin:8px 0}
+#city-directory #notebookAvailabilityRow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px;align-items:center}
+#city-directory #notebookAvailabilityRow label{grid-column:auto;grid-row:auto}
+#city-directory #notebookAvailabilityRow select{grid-column:auto;grid-row:auto}
+#city-directory #notebookClearFilters,#city-directory #notebookExploreAll{grid-column:1/-1;min-height:44px;font-size:12px;margin:4px 0}
+#city-directory #notebookExploreAll{background:#e4cfaf;color:#1b1721;border-color:#e4cfaf;font-weight:700;width:100%}
+#city-directory[data-navigation-view=map] #directory .notebook-route:not(:disabled){background:#303729;border-color:#75834e;color:#eef6ca}
+@media(max-width:700px){#city-directory .notebook-context{gap:4px;padding:3px 5px}#city-directory .notebook-context p{font-size:11px}#city-directory #notebookFind{font-size:11px;padding:4px 6px}}
