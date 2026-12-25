@@ -1,0 +1,38 @@
+name: Capture authentic xArtists game tour (read-only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/capture-xartists-game-tour.yml'
+      - 'apps/frontend/scripts/capture-xartists-game-tour.py'
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      EXPECTED_PUBLIC_SHA: '262ec5e936df9bd6da666c98e814de77a4d085b1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing workflow's pinned recorder
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          command -v ffmpeg
+      - name: Record actual public game, pilot quality gate
+        run: python apps/frontend/scripts/capture-xartists-game-tour.py --expected-sha "$EXPECTED_PUBLIC_SHA" --pilot
+      - name: Upload raw clips, screenshots and proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xartists-game-tour-pilot
+          path: xartists-game-tour/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
