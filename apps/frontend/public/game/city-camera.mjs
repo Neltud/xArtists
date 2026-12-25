@@ -127,7 +127,7 @@ export function enclosedRoomCamera({player,yaw,zoom=1,room,aspect=1.6,elevation=
  if(room.archiveScene){pose.center=[player.x-Math.sin(yaw)*3.4,3.25,player.z-Math.cos(yaw)*3.4];pose.eye[1]=Math.max(2.5,pose.eye[1]);pose.fov=Math.PI/2.5;}
  const eyeView=firstPerson||pose.distance<MIN_FOLLOW_DISTANCE||blocked(pose.eye[0],pose.eye[2]);
  if(eyeView){
-  const at=subjectiveAnchor(room,player,aspect,continuous),y=Math.min(room.height-.38,1.68+clamp(Number.isFinite(jump)?jump:0,0,2));
+  const at=subjectiveAnchor(room,player,aspect,continuous),y=Math.min(room.height-.38,1.72+clamp(Number.isFinite(jump)?jump:0,0,2));
   pose.eye=[at.x,y,at.z];
   pose.center=[at.x-Math.sin(yaw)*2,y,at.z-Math.cos(yaw)*2];
   pose.fov=subjectiveFov(aspect,zoom);

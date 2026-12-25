@@ -27,11 +27,15 @@ test('every walkable sampled room pose stays behind physical walls and below cei
 });
 test('eye-level mode preserves movement, jump and ceiling limits',()=>{
  const room=roomFor(buildings.find(b=>b.id==='museum'),'hall'),p={...room.entry},next=insideMove(room,p,0,-.25);
- const view=enclosedRoomCamera({player:next,yaw:0,room,elevation:0,jump:.4});
- assert(view.eyeView);assert.equal(view.eye[0],next.x);assert.equal(view.eye[2],next.z);assert.equal(view.eye[1],2.12);
+ const view=enclosedRoomCamera({player:next,yaw:0,room,firstPerson:true,elevation:0,jump:.4});
+ assert(view.eyeView&&!view.automatic);assert.equal(view.eye[0],next.x);assert.equal(view.eye[2],next.z);assert.equal(view.eye[1],2.12);
  assert.deepEqual(p,room.entry);assert(next.z<p.z);
- const up=enclosedRoomCamera({player:next,yaw:0,room,elevation:1.48,jump:2});
- assert(up.eye[1]<=room.height-.32);assert(up.center[1]>up.eye[1]);
+ const up=enclosedRoomCamera({player:next,yaw:0,room,firstPerson:true,elevation:1.48,jump:2});
+ assert(up.eyeView&&!up.automatic);assert(up.eye[1]<=room.height-.32);assert(up.center[1]>up.eye[1]);
+ // Pitch should not switch a safe trailing view into explicit eye mode.
+ const tilted=enclosedRoomCamera({player:next,yaw:0,room,firstPerson:false,elevation:.34,jump:.4});
+ assert(!tilted.eyeView&&!tilted.automatic);assert(tilted.center[1]>tilted.eye[1]);
+ assert.deepEqual(p,room.entry);assert(next.z<p.z);
 });
 test('actual continuous stairs and corridors: no camera tunnelling, eye clears treads, no change to walking',()=>{
  let n=0,stairs=0;
