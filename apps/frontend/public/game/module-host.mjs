@@ -5,7 +5,7 @@ export function moduleTarget(buildings,id){
  const service=b.serviceId?buildings.find(item=>item.id===b.serviceId&&!item.community):b;
  if(!service||service.path!==b.path)return null;
  const place=b.community?'&place='+encodeURIComponent(b.id):'';
- return {id:service.id,title:b.name,classic:service.path+'/?view=page'+place,immersive:service.path+'/?view=immersive'+place};
+ return {id:service.id,title:['ads','gallery-builder'].includes(service.id)?b.name+' · Black Art Pass':b.name,classic:service.path+'/?view=page'+place,immersive:service.path+'/?view=immersive'+place};
 }
 // Navigation only. The canonical MultiversX module re-verifies offers and owns signing.
 export function cityCommerceTarget(buildings,action,row=null,now=Date.now()){
@@ -26,7 +26,7 @@ export const hasGalleryWorkshop=placeId=>galleryPlaces.has(placeId);
 export function galleryWorkshopTarget(buildings,placeId){
  if(!hasGalleryWorkshop(placeId))return null;
  const target=moduleTarget(buildings,'gallery-builder');
- return target?{...target,title:'Atelier d’exposition',compact:true}:null;
+ return target?{...target,title:'Atelier d’exposition · Black Art Pass',compact:true}:null;
 }
 const cityActivities=Object.freeze({
  architecture:{id:'city-architecture',place:'makers-house',title:'Atelier d’architecture',path:'/game/studio.html'},
