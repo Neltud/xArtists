@@ -41,9 +41,11 @@ test('catalogue mount exposes actionable local controls, disables unsafe actions
  assert(root.children.every(card=>card.children.some(n=>n.textContent?.includes('aucun NFT associé ni en vente'))));
 });
 test('general NFT browsing reuses the unchanged mainnet verifier route, no local selection or payment',()=>{
- const route=cityCommerceTarget(catalog,'buy');
- assert.equal(route.classic,'/marketplace/?view=page&network=multiversx#xa-market-live-shelf');
- assert.equal(route.immersive,'/marketplace/?view=immersive&network=multiversx#xa-market-live-shelf');
+ // The route contract must be checked against the real, canonical city map.
+ const market=buildings.find(b=>b.id==='market');assert.equal(market.path,'/explore/market');
+ const route=cityCommerceTarget(buildings,'buy');
+ assert.equal(route.classic,'/explore/market/?view=page&network=multiversx#xa-market-live-shelf');
+ assert.equal(route.immersive,'/explore/market/?view=immersive&network=multiversx#xa-market-live-shelf');
  assert(!route.classic.includes('cityListing'));
  const src=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8'),markup=readFileSync(new URL('../public/game/index.html',import.meta.url),'utf8');
  assert(src.includes("wardrobeDialog.open&&trigger==='equipmentBrowse'&&action==='buy'&&row===null"));
