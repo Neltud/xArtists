@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {buildings} from '../public/game/city-map.mjs'
+import {lunarTowers,isLunarTower} from '../public/game/city-lunar-access.mjs'
 import {antibesSite,isAntibesTarget,promenadeTarget,validateAntibesRuntime} from '../public/game/city-antibes-runtime.mjs'
 import {createAntibesSession} from '../public/game/city-antibes-placement.mjs'
 import {PROMENADE_ID} from '../public/game/city-antibes-promenade.mjs'
@@ -50,9 +51,9 @@ test('actual route selector accepts canonical places and validated date-gated al
  const calls=[],accessible={value:''},tour={open:false},visit={focus(){calls.push('focus')}}
  // The extracted production function references the actual territory imports.
  // Provide its genuine dependencies, not a stub that makes every alias false.
- const make=(gl,inside=null,{antibesState=null,driving=false}={})=>new Function('buildings','inside','gl','program','progress','$','storeGuidedJourney','refreshRoute','setDrawer','updateHud','showDiscovery','isAntibesTarget','antibesState','driving','PROMENADE_ID','promenadeTarget','antibesSite',
+ const make=(gl,inside=null,{antibesState=null,driving=false}={})=>new Function('buildings','inside','gl','program','progress','$','storeGuidedJourney','refreshRoute','setDrawer','updateHud','showDiscovery','isAntibesTarget','antibesState','driving','PROMENADE_ID','promenadeTarget','antibesSite','isLunarTower','lunarTowers',
   'let target=null;'+code+';return {routeToPlace,routeToDiscovered,get:()=>target}')
-  (buildings,inside,gl,gl,{visited:[]},id=>({accessiblePlace:accessible,accessibleTour:tour,accessibleVisit:visit}[id]),()=>calls.push('journey'),()=>calls.push('route'),()=>calls.push('close'),()=>calls.push('hud'),()=>calls.push('hint'),isAntibesTarget,antibesState,driving,PROMENADE_ID,promenadeTarget,antibesSite)
+  (buildings,inside,gl,gl,{visited:[]},id=>({accessiblePlace:accessible,accessibleTour:tour,accessibleVisit:visit}[id]),()=>calls.push('journey'),()=>calls.push('route'),()=>calls.push('close'),()=>calls.push('hud'),()=>calls.push('hint'),isAntibesTarget,antibesState,driving,PROMENADE_ID,promenadeTarget,antibesSite,isLunarTower,lunarTowers)
  const play=make(true);play.routeToDiscovered(museum);assert.equal(play.get(),null)
  play.routeToPlace({...museum});assert.equal(play.get(),null,'noncanonical object rejected')
  play.routeToPlace({id:'fake',door:museum.door});assert.equal(play.get(),null,'unknown alias rejected');assert.deepEqual(calls,[])
@@ -60,6 +61,19 @@ test('actual route selector accepts canonical places and validated date-gated al
  calls.length=0
  const accessibleMode=make(false);accessibleMode.routeToPlace(museum);assert.equal(accessibleMode.get(),null)
  assert.equal(accessible.value,'museum');assert(tour.open);assert.deepEqual(calls,['focus'])
+ // All three real landmark aliases are replaced by exact registered targets, never arbitrary caller coordinates.
+ const lunarForgery={id:lunarTowers[0].id,door:{x:9999,z:-9999}};
+ calls.length=0
+ for(const denied of [make(false),make(true,{b:museum}),make(true,null,{driving:true})]){
+  denied.routeToPlace(lunarForgery);assert.equal(denied.get(),null)
+ }
+ assert.deepEqual(calls,[])
+ for(const tower of lunarTowers){
+  const lunar=make(true);lunar.routeToDiscovered(tower);assert.equal(lunar.get(),null)
+  lunar.routeToPlace({...tower,door:lunarForgery.door});assert.equal(lunar.get(),tower)
+  assert.deepEqual(calls,['route','close','hud']);calls.length=0
+  lunar.routeToPlace({id:'lunar-tower-forged',door:lunarForgery.door});assert.equal(lunar.get(),tower);assert.deepEqual(calls,[])
+ }
  // The session fixture is built by the real clearance and UTC gate. Routing
  // must replace hostile caller coordinates with the registered open target.
  const validation=validateAntibesRuntime(waterMeshGroups)

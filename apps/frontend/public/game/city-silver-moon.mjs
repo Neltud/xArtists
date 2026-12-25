@@ -1,5 +1,5 @@
-// Original skyline sculpture behind the coastal esplanade. Only the esplanade
-// is accessible; the silhouettes never enter the navigation/collision grid.
+// Original skyline sculpture behind the coastal esplanade. The original
+// three matching monuments now have a separate pedestrian access extension.
 export const silverMoon={id:'silver-moon',name:'La Lune d’argent',door:{x:109,z:80}};
 const ink=[.20,.17,.3];
 const finish=(color,kind,roughness=.58,metal=0)=>Object.assign(color,{material:[kind,roughness,metal]});
@@ -39,8 +39,18 @@ export function addLunarTower(m,x,z){
  const stone=finish([.90,.73,.47],11),band=finish([.95,.80,.58],11);
  const mortar=finish([.56,.43,.29],11),recess=finish([.14,.085,.081],11);
  const depth=6.9,w=6.85,front=z-depth/2,y0=2.8;
- m.box(x,y0,z,w,15.55,depth,stone);
- m.box(x,y0,z,w+.32,.37,depth+.34,band);
+ // Keep the exact original outer silhouette. Split only the entrance end
+ // into stone side masses and lintel; the arch is a real 1.7m recess.
+ const recessDepth=1.7,shaftTop=y0+15.55;
+ m.box(x,y0,z+recessDepth/2,w,15.55,depth-recessDepth,stone);
+ for(const side of [-1,1])m.box(x+side*(w/4+.60),y0,front+recessDepth/2,w/2-1.20,15.55,recessDepth,stone);
+ m.box(x,7.30,front+recessDepth/2,2.4,shaftTop-7.30,recessDepth,stone);
+ // A real inset mineral back wall and warm lintel light provide depth
+ // cues at the threshold; nothing fills the exterior arch opening.
+ m.box(x,y0,front+1.65,2.28,4.42,.06,mortar);
+ m.box(x,6.75,front+1.44,.58,.12,.19,lantern);
+ m.box(x,y0,z+recessDepth/2,w+.32,.37,depth+.34-recessDepth,band);
+ for(const side of [-1,1])m.box(x+side*((w+.32)/4+.60),y0,front+(recessDepth-.34)/2,(w+.32)/2-1.20,.37,recessDepth+.34,band);
  m.box(x,18.35,z,w+.32,.25,depth+.32,band);
  m.box(x,18.60,z,w+.98,.55,depth+.98,stone);
  m.box(x,19.15,z,w+1.06,1.30,depth+1.06,stone);
@@ -60,7 +70,8 @@ export function addLunarTower(m,x,z){
  for(let i=0;i<13;i++){
   const y=3.45+i*1.12;
   const l=x-w/2+.05,r=x+w/2-.05,f=front-.013,hi=y+.030;
-  m.quad([l,y,f],[r,y,f],[r,hi,f],[l,hi,f],mortar);
+  if(y<7.30){m.quad([l,y,f],[x-1.2,y,f],[x-1.2,hi,f],[l,hi,f],mortar);m.quad([x+1.2,y,f],[r,y,f],[r,hi,f],[x+1.2,hi,f],mortar);}
+  else m.quad([l,y,f],[r,y,f],[r,hi,f],[l,hi,f],mortar);
   for(const a of [-1,1]){
    const edge=x+a*(w/2+.013),near=front+.05,far=z+depth/2-.05;
    m.quad([edge,y,near],[edge,y,far],[edge,hi,far],[edge,hi,near],mortar);
@@ -68,15 +79,13 @@ export function addLunarTower(m,x,z){
  }
  for(const u of [-2.75,-1.38,0,1.38,2.75])m.box(x+u,17.92,front-.075,.26,.45,.28,band);
  const D=(u,y,raise=0)=>[x+u,y,front-.055-raise];
- const face=(r,y,h,col,raise)=>{
-  m.quad(D(-r,y-h,raise),D(r,y-h,raise),D(r,y,raise),D(-r,y,raise),col);
-  for(let i=0;i<12;i++){
-   const a=i*Math.PI/12,b=(i+1)*Math.PI/12;
-   m.tri(D(0,y,raise),D(Math.cos(a)*r,y+Math.sin(a)*r,raise),D(Math.cos(b)*r,y+Math.sin(b)*r,raise),col);
-  }
- };
- face(1.57,6.1,3.03,band,.024);
- face(1.20,6.1,2.97,recess,.035);
+ // True open arch ring, not an opaque decorative doorway plate. Fill the
+ // small spandrel behind the ring while preserving its curved opening.
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/12,b=(i+1)*Math.PI/12,P=(t,r)=>D(Math.cos(t)*r,6.1+Math.sin(t)*r,.024);
+  m.quad(P(a,1.57),P(b,1.57),P(b,1.20),P(a,1.20),band);
+  const A=P(a,1.2),B=P(b,1.2);m.quad([A[0],A[1],front],[B[0],B[1],front],[B[0],7.30,front],[A[0],7.30,front],stone);
+ }
  for(const u of [-1.46,1.46])m.box(x+u,3.13,front-.16,.19,2.99,.18,stone);
  m.box(x,6.10+1.38,front-.16,.30,.31,.20,band);
  m.box(x,12.7,front-.045,.91,2.22,.10,band);
