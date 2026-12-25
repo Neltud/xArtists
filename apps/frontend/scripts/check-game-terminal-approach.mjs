@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import {HUMAN_WALK_SPEED} from '../public/game/city-human-locomotion.mjs'
+import {HUMAN_INDOOR_SPEED} from '../public/game/city-human-locomotion.mjs'
 import {canUseScreen} from '../public/game/spatial-screen.mjs'
 
 // SwiftShader can take over a second to draw each actual desktop frame.
 // advanceClock caps each simulation frame at 100 ms; the wall-clock budget
-// must therefore be based on metres (and the current walking speed), not a
+// must therefore be based on metres (and the current interior walking speed), not a
 // single 20-second limit inherited from the old faster locomotion.
 const SIMULATION_FRAME_SECONDS=.1
 const SOFTWARE_FRAME_BUDGET_MS=1600
@@ -15,7 +15,7 @@ export function terminalApproachTimeout(room){
  const travel=Math.max(0,distance(room,room.entry)-2.1)
  // .4 sim seconds for the acceleration ramp, and ten spare rendered frames
  // for focus, the first input frame, HUD refresh and frame variance.
- const frames=Math.ceil((travel/HUMAN_WALK_SPEED+.4)/SIMULATION_FRAME_SECONDS)+10
+ const frames=Math.ceil((travel/HUMAN_INDOOR_SPEED+.4)/SIMULATION_FRAME_SECONDS)+10
  return Math.max(20000,Math.min(120000,frames*SOFTWARE_FRAME_BUDGET_MS))
 }
 

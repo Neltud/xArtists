@@ -1,4 +1,5 @@
 // Fixed-step, presentation-independent local crowd spacing. No new agents, RNG or services.
+import {avoidCitizenBodies} from './city-pedestrian-contact.mjs';
 const CLEAR=.40,SPACING=.92,MAX_OFFSET=1.30,MAX_SPEED=1.35,CELL=1.4;
 const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
 const key=(x,z)=>x+':'+z;
@@ -18,7 +19,7 @@ export function nearestCrowdCitizen(player,citizens,radius=2.8){
 export function createStreetCrowd(){
  let last=null,state=new Map(),sample=[];
  return {
-  sample(time,citizens,{blocked=()=>false,vehicles=[]}={}){
+  sample(time,citizens,{blocked=()=>false,vehicles=[],pedestrian=null,pedestrianOverlaps=()=>true}={}){
    if(time===last)return sample;
    if(!Number.isFinite(time))return citizens;
    const dt=last===null?0:Math.min(.05,Math.max(0,time-last));last=time;
@@ -64,6 +65,13 @@ export function createStreetCrowd(){
     let nx=p.x+ox,nz=p.z+oz;
     // A previous valid location is safer than projecting through an obstacle.
     if(blocked(nx,nz,CLEAR)||blocked((nx+x)/2,(nz+z)/2,CLEAR)){nx=x;nz=z}
+    // Authored paths yield to the local player too: a resident approaching
+    // someone standing against a wall is stopped, not pushed through them.
+    if(finite(pedestrian)&&pedestrianOverlaps(p)){
+     const old=prior.get(p.id??i),from=old&&!p.recoiling&&Math.hypot(p.x-old.bx,p.z-old.bz)<.75?old:{x,z};
+     const q=avoidCitizenBodies(from,{x:nx,z:nz},[pedestrian],(x,z)=>blocked(x,z,CLEAR));
+     if(Math.hypot(q.x-nx,q.z-nz)>.0001)yielding=true;nx=q.x;nz=q.z;
+    }
     state.set(p.id??i,{x:nx,z:nz,bx:p.x,bz:p.z,dx:nx-p.x,dz:nz-p.z});
     const sidestep=Math.hypot(nx-x,nz-z)>.004;
     return nx===p.x&&nz===p.z?p:{...p,x:nx,z:nz,...(sidestep&&!p.recoiling?{

@@ -1,16 +1,60 @@
 // Fictional local game equipment. No physical flight model or hardware.
 import {materialColor} from './city-luxury.mjs';
+import {PEDESTRIAN_CLEARANCE} from './city-pedestrian-contact.mjs';
 export const FLIGHT_HEIGHT=4.5, FLIGHT_SPEED=8, FLIGHT_CLEARANCE=3.1;
 export const restingFlight=()=>({mode:'ground',height:0});
 export const flying=s=>s.mode!=='ground';
-export function toggleFlight(s,ready){return flying(s)?{...s,mode:'landing'}:ready?{mode:'climb',height:.001}:s}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=2*Math.PI;
+const rate=mode=>mode==='climb'?9:mode==='glide'?3.4:2.7;
+const effort=mode=>mode==='climb'?.46:mode==='glide'?.16:.12;
+export function toggleFlight(s,ready){return flying(s)?{...s,mode:'landing'}:ready?{mode:'climb',height:.001,phase:0,stroke:0}:s}
 export function boostFlight(s){return flying(s)&&s.mode!=='landing'?{...s,mode:'climb'}:s}
-export function stepFlight(s,dt,moving,canLand){
+// Conservative authored game-body bounds (the tallest costume is ~2m;
+// local body scaling permits up to 1.12). They are not aircraft clearances.
+export const RESIDENT_BODY_HEIGHT=2.05, FLIGHT_BODY_MARGIN=.025;
+const finiteGround=(ground,p)=>{const y=ground(p);return Number.isFinite(y)?y:0};
+function residentBodyHeight(resident){
+ const scale=Array.isArray(resident?.bodyScale)&&Number.isFinite(resident.bodyScale[1])?clamp(resident.bodyScale[1],.86,1.12):1;
+ return RESIDENT_BODY_HEIGHT*scale;
+}
+export function flightBodyOverlaps(player,height,resident,ground=()=>0){
+ const foot=finiteGround(ground,player)+Math.max(0,height),bottom=finiteGround(ground,resident),top=bottom+residentBodyHeight(resident);
+ return foot<top+FLIGHT_BODY_MARGIN&&foot+RESIDENT_BODY_HEIGHT>bottom-FLIGHT_BODY_MARGIN;
+}
+export function flightContactCitizens(from,to,height,citizens,ground=()=>0){
+ return citizens.filter(p=>flightBodyOverlaps(from,height,p,ground)||flightBodyOverlaps(to,height,p,ground));
+}
+export function residentLandingFloor(player,citizens,ground=()=>0){
+ const base=finiteGround(ground,player);let floor=0;
+ for(const p of citizens)if(Math.hypot(p.x-player.x,p.z-player.z)<PEDESTRIAN_CLEARANCE){
+  floor=Math.max(floor,finiteGround(ground,p)+residentBodyHeight(p)+FLIGHT_BODY_MARGIN-base);
+ }
+ return floor;
+}
+export function stepFlight(s,dt,moving,canLand,residentFloor=0){
  if(!flying(s)||!Number.isFinite(dt)||dt<=0||dt>.1)return s;
- if(s.mode==='climb'){const h=Math.min(FLIGHT_HEIGHT,s.height+3*dt);return {mode:h===FLIGHT_HEIGHT?'glide':'climb',height:h}}
- if(s.mode==='glide')return {...s,height:Math.max(1.3,s.height-(moving?.55:0)*dt)};
- const h=Math.max(canLand?0:1.3,s.height-2*dt);
- return h===0?restingFlight():{mode:'landing',height:h};
+ // The arms and wing hinges share one continuous simulation phase, including
+ // a boost or an energy-forced landing. No wall-clock animation while paused.
+ const phase=((Number.isFinite(s.phase)?s.phase:0)+rate(s.mode)*dt)%TAU;
+ const before=Number.isFinite(s.stroke)?s.stroke:effort(s.mode),stroke=before+clamp(effort(s.mode)-before,-1.7*dt,1.7*dt);
+ if(s.mode==='climb'){const h=Math.min(FLIGHT_HEIGHT,s.height+3*dt);return {mode:h===FLIGHT_HEIGHT?'glide':'climb',height:h,phase,stroke}}
+ const floor=Number.isFinite(residentFloor)?clamp(residentFloor,0,FLIGHT_HEIGHT):0;
+ // Do not sink feet into a resident beneath the player. If a resident
+ // arrives while the player is already lower, hold the present height
+ // and allow horizontal escape rather than teleporting upward.
+ if(s.mode==='glide')return {...s,height:Math.max(Math.min(s.height,Math.max(1.3,floor)),s.height-(moving?.55:0)*dt),phase,stroke};
+ const limit=Math.max(canLand?0:1.3,floor);
+ const h=Math.max(floor>0?Math.min(s.height,limit):limit,s.height-2*dt);
+ return h===0?restingFlight():{mode:'landing',height:h,phase,stroke};
+}
+// One fictional visual pose; the skeletal arms and both articulated wings
+// consume these same phase, beat and deployment values. No aircraft model.
+export function eagleFlightPose(state,seconds=0,reduced=false){
+ const active=flying(state),deploy=active?clamp(state.height/.65,0,1):0;
+ const phase=Number.isFinite(state.phase)?state.phase:(Number.isFinite(seconds)?seconds:0)*rate(state.mode);
+ const amplitude=Number.isFinite(state.stroke)?clamp(state.stroke,0,.46):effort(state.mode),beat=active&&!reduced?Math.sin(phase)*amplitude*deploy:0;
+ const fold=1.03-.85*deploy;
+ return {active,phase,deploy,beat,fold,span:.42+.58*deploy,armElevation:.045+deploy*1.355-beat};
 }
 // Fictional endurance points: game balance only, not a physiological or aircraft model.
 export function eagleReserve(current,dt,state){
@@ -34,7 +78,7 @@ export function moveFlight(p,dx,dz,blocked){
 }
 // Two mirrored, hinged sculptural wings, attached to the avatar's back in its local frame.
 export function eagleWingMesh(m,{x,z,ground,facing,seconds,state,reduced=false}){
- const active=flying(state),fold=active?.18:1.03,t=seconds*(state.mode==='climb'?9:3.4),beat=active&&!reduced?Math.sin(t)*(state.mode==='climb'?.36:.11):0;
+ const {active,fold,beat,span,deploy}=eagleFlightPose(state,seconds,reduced);
  const co=Math.cos(facing),si=Math.sin(facing),world=([a,b,c])=>[x+a*co+c*si,ground+b,z-a*si+c*co];
  const gold=materialColor([.90,.69,.32],'metal'),dark=materialColor([.13,.16,.22],'metal'),silver=materialColor([.66,.72,.80],'metal'),lit=materialColor([.34,.83,.96],'light');
  const quad=(a,b,c,d,col)=>m.quad(world(a),world(b),world(c),world(d),col);
@@ -43,9 +87,9 @@ export function eagleWingMesh(m,{x,z,ground,facing,seconds,state,reduced=false})
  quad([-.15,1.34,-.255],[.15,1.34,-.255],[.10,1.06,-.255],[-.10,1.06,-.255],gold);
  for(const side of [-1,1]){
   const root=[side*.24,1.40,-.22],angle=fold+beat;
-  const span=active?1:.42;const point=(u,v,w)=>[root[0]+side*span*(u*Math.cos(angle)+v*Math.sin(angle)),root[1]+span*(-u*Math.sin(angle)+v*Math.cos(angle)),root[2]+span*w];
+  const point=(u,v,w)=>[root[0]+side*span*(u*Math.cos(angle)+v*Math.sin(angle)),root[1]+span*(-u*Math.sin(angle)+v*Math.cos(angle)),root[2]+span*w];
   const hinge=(u,v,w)=>point(u,v,w);
-  const tip=(u,v,w)=>{const a=active?beat*.65:.62;return point(.86+u*Math.cos(a)+v*Math.sin(a),.12-u*Math.sin(a)+v*Math.cos(a),-.09+w)};
+  const tip=(u,v,w)=>{const a=.62*(1-deploy)+beat*.65;return point(.86+u*Math.cos(a)+v*Math.sin(a),.12-u*Math.sin(a)+v*Math.cos(a),-.09+w)};
   quad(root,hinge(.88,.16,-.10),hinge(.83,-.24,-.26),hinge(.05,-.27,-.18),dark);
   quad(hinge(.03,.02,.025),hinge(.88,.16,-.075),hinge(.77,.03,-.07),hinge(.05,-.08,-.035),gold);
   quad(hinge(.83,.11,-.10),tip(1.12,-.07,-.29),tip(.80,-.24,-.35),hinge(.82,-.10,-.18),silver);

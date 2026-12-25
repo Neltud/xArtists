@@ -50,7 +50,14 @@ test('engine retains a single shared museum buffer across room boundaries',()=>{
  const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');
  const passage=source.slice(source.indexOf('function beginStair('),source.indexOf('function doorKey('));
  assert(!/upload\(|deleteBuffer\(|rebuildInterior\(/.test(passage));
- assert(source.includes('Object.values(inside.museum.rooms)'));assert(source.includes('advanceMuseumRoom(walkX*STEP,walkZ*STEP)'));
+ assert(source.includes('Object.values(inside.museum.rooms)'));
+ // The physical door engine now receives the same collision-adjusted
+ // displacement used by the player locomotion solver, not raw input.
+ const movement=source.slice(source.indexOf('let dx=walkX*STEP,dz=walkZ*STEP'),source.indexOf('// Remove phantom held-input momentum'));
+ assert(movement.startsWith('let dx=walkX*STEP,dz=walkZ*STEP'));
+ assert(movement.includes('avoidCitizenBodies(player,{x:player.x+dx,z:player.z+dz},interiorResidents()'));
+ assert(movement.includes('dx=target.x-player.x;dz=target.z-player.z'));
+ assert(movement.includes('else if(inside?.doors&&gl&&program&&!inside.retail)advanceMuseumRoom(dx,dz)'));
 });
 
 test('all museum gates block until fully open and lead to their own traversable vestibule',async()=>{

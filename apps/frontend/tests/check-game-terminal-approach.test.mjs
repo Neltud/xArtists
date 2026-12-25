@@ -3,11 +3,16 @@ import assert from 'node:assert/strict'
 import {approachTerminal,terminalApproachTimeout} from '../scripts/check-game-terminal-approach.mjs'
 import {buildings} from '../public/game/city-map.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
+import {HUMAN_INDOOR_SPEED,HUMAN_WALK_SPEED} from '../public/game/city-human-locomotion.mjs'
 
 const hall=id=>roomFor(buildings.find(b=>b.id===id),'hall')
 test('terminal browser budget follows actual hall metres and remains bounded',()=>{
  const studio=terminalApproachTimeout(hall('studio')),market=terminalApproachTimeout(hall('market')),dao=terminalApproachTimeout(hall('dao'))
- assert.equal(studio,51200);assert.equal(market,60800);assert.equal(dao,107200)
+ assert(HUMAN_INDOOR_SPEED<HUMAN_WALK_SPEED)
+ const expected=room=>{const metres=Math.max(0,Math.hypot(room.entry.x-room.terminal.x,room.entry.z-room.terminal.z)-2.1);return Math.max(20000,Math.min(120000,(Math.ceil(10*(metres/HUMAN_INDOOR_SPEED+.4))+10)*1600))}
+ for(const id of ['studio','market','dao','wallet'])assert.equal(terminalApproachTimeout(hall(id)),expected(hall(id)))
+ const zero={entry:{x:0,z:0},terminal:{x:0,z:0}};assert.equal(terminalApproachTimeout(zero),expected(zero));assert(terminalApproachTimeout(zero)>=20000)
+ assert.equal(terminalApproachTimeout({entry:{x:0,z:0},terminal:{x:0,z:1000}}),120000)
  assert(studio<market&&market<dao&&dao<=120000)
  assert.equal(terminalApproachTimeout(hall('wallet')),market)
 })
