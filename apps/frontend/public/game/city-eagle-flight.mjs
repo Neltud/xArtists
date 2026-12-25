@@ -7,8 +7,8 @@ export const flying=s=>s.mode!=='ground';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=2*Math.PI;
 const rate=mode=>mode==='climb'?9:mode==='glide'?3.4:2.7;
 const effort=mode=>mode==='climb'?.46:mode==='glide'?.16:.12;
-export function toggleFlight(s,ready){return flying(s)?{...s,mode:'landing'}:ready?{mode:'climb',height:.001,phase:0,stroke:0}:s}
-export function boostFlight(s){return flying(s)&&s.mode!=='landing'?{...s,mode:'climb'}:s}
+export function toggleFlight(s,ready){return flying(s)?{...s,mode:'landing'}:ready?{mode:'climb',height:.001,phase:0,stroke:0,vy:0,power:0,impulse:.95,bank:0,pitch:0}:s}
+export function boostFlight(s){return flying(s)&&s.mode!=='landing'?{...s,mode:'climb',impulse:.42}:s}
 // Conservative authored game-body bounds (the tallest costume is ~2m;
 // local body scaling permits up to 1.12). They are not aircraft clearances.
 export const RESIDENT_BODY_HEIGHT=2.05, FLIGHT_BODY_MARGIN=.025;
@@ -47,6 +47,55 @@ export function stepFlight(s,dt,moving,canLand,residentFloor=0){
  const h=Math.max(floor>0?Math.min(s.height,limit):limit,s.height-2*dt);
  return h===0?restingFlight():{mode:'landing',height:h,phase,stroke};
 }
+// V2 local game controls. All values are invented for responsive animation,
+// not human flight engineering. A short accessibility tap and a held input
+// both request the same bounded effort. Release always returns to glide.
+export function stepControlledFlight(s,dt,{flap=false,moving=false,canLand=false,residentFloor=0,side=0,forward=0,reserve=100}={}){
+ if(!flying(s)||!Number.isFinite(dt)||dt<=0||dt>.1)return s;
+ const floor=clamp(Number.isFinite(residentFloor)?residentFloor:0,0,FLIGHT_HEIGHT),impulse=Math.max(0,(Number(s.impulse)||0)-dt),land=s.mode==='landing'||reserve<=0;
+ const requested=!land&&reserve>=15&&(flap||impulse>0)&&s.height<FLIGHT_HEIGHT-.005;
+ const p=clamp(Number(s.power)||0,0,1),power=p+clamp((requested?1:0)-p,-3.6*dt,4.2*dt);
+ const desired=land?-1.65:requested?2.75:moving?-.48:-.78;
+ let vy=clamp(Number(s.vy)||0,-1.8,2.85);vy+=clamp(desired-vy,-4.8*dt,4.8*dt);
+ // No forced rise over a nearby resident: hold present altitude until clear.
+ const limit=canLand?0:Math.min(s.height,Math.max(1.3,floor)),minY=Math.min(s.height,Math.max(limit,floor));
+ let height=clamp(s.height+vy*dt,minY,FLIGHT_HEIGHT);
+ if(height>=FLIGHT_HEIGHT-1e-8||height<=minY+1e-8&&vy<0)vy=0;
+ if(height<=.00001&&canLand&&!requested&&!land&&power>.08)height=.00001;
+ else if(height<=.00001&&canLand&&!requested)return restingFlight();
+ const mode=land?'landing':requested?'climb':'glide',phase=((Number(s.phase)||0)+(2.45+7.0*power)*dt)%TAU;
+ const stroke=(Number(s.stroke)||0)+clamp((.10+.36*power)-(Number(s.stroke)||0),-2.2*dt,2.2*dt);
+ const bank=(Number(s.bank)||0)+clamp(clamp(Number(side)||0,-1,1)*.25-(Number(s.bank)||0),-1.6*dt,1.6*dt);
+ const pitch=(Number(s.pitch)||0)+clamp(clamp((Number(forward)||0)*.10+vy*.035,-.18,.18)-(Number(s.pitch)||0),-1.4*dt,1.4*dt);
+ return {mode,height,vy,phase,stroke,power,impulse,bank,pitch};
+}
+export function controlledEagleReserve(current,dt,state){
+ if(!flying(state))return eagleReserve(current,dt,state);const safe=clamp(Number.isFinite(current)?current:100,0,100);
+ if(!Number.isFinite(dt)||dt<=0||dt>.1)return safe;
+ const power=clamp(Number(state.power)||0,0,1),cost=state.mode==='landing'?0:1.0+6.0*power;
+ return Math.max(0,safe-cost*dt);
+}
+// Accelerate toward camera-relative steering, then brake or coast. A landing
+// remains steerable but cannot reach full glide speed. No root teleports.
+export function eagleHorizontalVelocity(vx,vz,x,z,yaw,state,dt){
+ if(![vx,vz,x,z,yaw,dt].every(Number.isFinite)||dt<=0||dt>.1)return {x:0,z:0};
+ const length=Math.max(1,Math.hypot(x,z)),cap=state.mode==='landing'?3.2:state.height<1?4.6:state.mode==='climb'?6.4:FLIGHT_SPEED;
+ const tx=(x*Math.cos(yaw)+z*Math.sin(yaw))/length*cap,tz=(-x*Math.sin(yaw)+z*Math.cos(yaw))/length*cap;
+ const distance=Math.hypot(tx-vx,tz-vz),max=(state.mode==='landing'?10:Math.hypot(tx,tz)<Math.hypot(vx,vz)?7.4:10)*dt;
+ const k=distance>max?max/distance:1;return {x:vx+(tx-vx)*k,z:vz+(tz-vz)*k};
+}
+export function acceptedEagleVelocity(v,from,to,dt){
+ if(![v.x,v.z,from.x,from.z,to.x,to.z,dt].every(Number.isFinite)||dt<=0)return {x:0,z:0};
+ const x=(to.x-from.x)/dt,z=(to.z-from.z)/dt;if(Math.hypot(x,z)>Math.hypot(v.x,v.z)+.08)return {x:0,z:0};return {x,z};
+}
+export function eagleCameraFrame(center,eye,state,wide,blocked=()=>false){
+ const c=[center[0],center[1]+state.height,center[2]],e=[eye[0],eye[1]+state.height,eye[2]];if(wide)return {center:c,eye:e};
+ // Widen enough to keep both wings in the frame, but never expand through
+ // a wall. Keep the existing collision-resolved camera as the fallback.
+ const spread=.12+.13*clamp(state.height/FLIGHT_HEIGHT,0,1);
+ for(let t=1;t<=5;t++){const k=spread*t/5,x=eye[0]+(eye[0]-center[0])*k,z=eye[2]+(eye[2]-center[2])*k;if(blocked(x,z,.18))break;e[0]=x;e[2]=z;}
+ return {center:c,eye:e};
+}
 // One fictional visual pose; the skeletal arms and both articulated wings
 // consume these same phase, beat and deployment values. No aircraft model.
 export function eagleFlightPose(state,seconds=0,reduced=false){
@@ -54,7 +103,7 @@ export function eagleFlightPose(state,seconds=0,reduced=false){
  const phase=Number.isFinite(state.phase)?state.phase:(Number.isFinite(seconds)?seconds:0)*rate(state.mode);
  const amplitude=Number.isFinite(state.stroke)?clamp(state.stroke,0,.46):effort(state.mode),beat=active&&!reduced?Math.sin(phase)*amplitude*deploy:0;
  const fold=1.03-.85*deploy;
- return {active,phase,deploy,beat,fold,span:.42+.58*deploy,armElevation:.045+deploy*1.355-beat};
+ return {active,phase,deploy,beat,fold,span:.42+.58*deploy,armElevation:.045+deploy*1.355-beat,bank:active&&!reduced?clamp(Number(state.bank)||0,-.25,.25):0,pitch:active?clamp(Number(state.pitch)||0,-.18,.18):0};
 }
 // Fictional endurance points: game balance only, not a physiological or aircraft model.
 export function eagleReserve(current,dt,state){
@@ -78,7 +127,7 @@ export function moveFlight(p,dx,dz,blocked){
 }
 // Two mirrored, hinged sculptural wings, attached to the avatar's back in its local frame.
 export function eagleWingMesh(m,{x,z,ground,facing,seconds,state,reduced=false}){
- const {active,fold,beat,span,deploy}=eagleFlightPose(state,seconds,reduced);
+ const {active,fold,beat,span,deploy,bank}=eagleFlightPose(state,seconds,reduced);
  const co=Math.cos(facing),si=Math.sin(facing),world=([a,b,c])=>[x+a*co+c*si,ground+b,z-a*si+c*co];
  const gold=materialColor([.90,.69,.32],'metal'),dark=materialColor([.13,.16,.22],'metal'),silver=materialColor([.66,.72,.80],'metal'),lit=materialColor([.34,.83,.96],'light');
  const quad=(a,b,c,d,col)=>m.quad(world(a),world(b),world(c),world(d),col);
@@ -86,7 +135,7 @@ export function eagleWingMesh(m,{x,z,ground,facing,seconds,state,reduced=false})
  quad([-.25,1.43,-.24],[.25,1.43,-.24],[.22,.91,-.25],[-.22,.91,-.25],dark);
  quad([-.15,1.34,-.255],[.15,1.34,-.255],[.10,1.06,-.255],[-.10,1.06,-.255],gold);
  for(const side of [-1,1]){
-  const root=[side*.24,1.40,-.22],angle=fold+beat;
+  const root=[side*.24,1.40,-.22],angle=fold+beat+side*bank*.65;
   const point=(u,v,w)=>[root[0]+side*span*(u*Math.cos(angle)+v*Math.sin(angle)),root[1]+span*(-u*Math.sin(angle)+v*Math.cos(angle)),root[2]+span*w];
   const hinge=(u,v,w)=>point(u,v,w);
   const tip=(u,v,w)=>{const a=.62*(1-deploy)+beat*.65;return point(.86+u*Math.cos(a)+v*Math.sin(a),.12-u*Math.sin(a)+v*Math.cos(a),-.09+w)};

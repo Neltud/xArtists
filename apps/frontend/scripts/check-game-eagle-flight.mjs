@@ -26,10 +26,20 @@ export async function checkEagleFlight(browser,origin){
    await activate('#wardrobeClose');await page.locator('#wardrobeDialog').waitFor({state:'hidden'});
    if(mobile)await page.locator('#eagleAction').tap();else{await page.locator('#world').click({position:{x:20,y:20}});await page.keyboard.press('h')}
    const altitude=()=>page.evaluate(()=>+document.querySelector('#world').dataset.flightHeight);
-   await waitForRead(altitude,v=>v>2,{label:'flight ascent',timeout:30000});
+   await waitForRead(altitude,v=>v>.15,{label:'actual takeoff',timeout:30000});
    assert(await page.locator('#vehicle').isDisabled());
-   await waitForRead(altitude,v=>v>=4.49,{label:'flight cap',timeout:30000});
-   if(process.env.FLIGHT_SCREENSHOTS)await page.screenshot({path:process.env.FLIGHT_SCREENSHOTS+(mobile?'-mobile.png':'-desktop.png')});
+   // Hold the real control, rather than a synthetic loop or an injected pose.
+   // On mobile Chromium CDP delivers an actual held touch contact.
+   let touch=null;
+   if(mobile){const box=await page.locator('#jumpAction').boundingBox();assert(box);touch=await context.newCDPSession(page);await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});}
+   else await page.keyboard.down(' ');
+   try{
+    await waitForRead(altitude,v=>v>2,{label:'held flap ascent',timeout:30000});
+    await waitForRead(()=>page.evaluate(()=>+document.querySelector('#world').dataset.eaglePower),v=>v>.5,{label:'actual flap effort',timeout:30000});
+    await waitForRead(altitude,v=>v>=4.49,{label:'flight cap',timeout:30000});
+    if(process.env.FLIGHT_SCREENSHOTS)await page.screenshot({path:process.env.FLIGHT_SCREENSHOTS+(mobile?'-mobile.png':'-desktop.png')});
+   }finally{if(touch){await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach();}else await page.keyboard.up(' ');}
+   await waitForRead(altitude,v=>v<4.35&&v>0,{label:'released control glides down',timeout:30000});
    if(mobile)await page.locator('#eagleAction').tap();else await page.keyboard.press('h');
    await waitForRead(altitude,v=>v===0,{label:'landing',timeout:30000});
    await waitForRead(()=>page.locator('#vehicle').isEnabled(),v=>v,{label:'vehicle restored'});

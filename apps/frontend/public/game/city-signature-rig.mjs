@@ -88,10 +88,11 @@ export function rigPose(seconds,speed=0,phase=0){
 // in a relaxed flight posture, never a walking animation in mid-air.
 export function eagleRigPose(flightPose){
  const pose=rigPose(0,0),deploy=clamp(flightPose?.deploy||0,0,1),elevation=clamp(flightPose?.armElevation||.045,.045,2.1);
- pose.rotation[1]=rx(.065*deploy);pose.rotation[2]=rx(-.09*deploy);pose.rotation[4]=rx(.03*deploy);
+ const bank=clamp(Number(flightPose?.bank)||0,-.25,.25),pitch=clamp(Number(flightPose?.pitch)||0,-.18,.18);
+ pose.rotation[1]=qmul(rx(.065*deploy+pitch*.45),rz(bank*.50));pose.rotation[2]=qmul(rx(-.09*deploy),rz(bank*.25));pose.rotation[4]=qmul(rx(.03*deploy-pitch*.35),rz(-bank*.35));
  for(const side of [-1,1]){
   const arm=side===-1?5:8,leg=side===-1?11:14;
-  pose.rotation[arm]=qmul(rz(side*elevation),rx(-.10*deploy));
+  pose.rotation[arm]=qmul(rz(side*clamp(elevation-side*bank*.42,.045,2.1)),rx(-.10*deploy));
   pose.rotation[arm+1]=qmul(rz(side*.14*deploy),rx(-.23*deploy));
   pose.rotation[arm+2]=rx(.04*deploy);
   pose.rotation[leg]=rx(-.12*deploy);pose.rotation[leg+1]=rx(.21*deploy);pose.rotation[leg+2]=rx(-.09*deploy);
