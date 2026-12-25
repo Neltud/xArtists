@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {buildings} from '../public/game/city-map.mjs';
 import {cityCommerceTarget} from '../public/game/module-host.mjs';
 const now=12345678, row={listingId:42,identifier:'XAR-6047b2-01',checkedAt:now};
@@ -22,7 +23,16 @@ test('art wall selects only a fresh verified listing reference; rejects forged p
 test('market actions pause the world and reopen canonical service while preserving original signing safeguards',()=>{
  const s=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8'), h=readFileSync(new URL('../public/game/index.html',import.meta.url),'utf8');
  for(const id of ['cityWallet','cityCommerce','cityBuy','citySell','commerceWallet','commerceClose','commerceDialog'])assert(h.includes('id="'+id+'"'));
- assert.match(s,/function gameplayPaused\(\)\{return \$\('commerceDialog'\).open/);assert.match(s,/moduleHost.open\(\{\.\.\.destination,restore:\{trigger,drawer\}\}\)/);
+ // Exercise the real pause predicate rather than relying on its first modal's text order.
+ const source=s.match(/^function gameplayPaused\(\)\{[^\n]*\}$/m)?.[0];assert(source,'actual pause predicate');
+ const active=new Set();const ctx={
+  $:id=>({open:active.has(id),hidden:true}),film:null,intro:null,opened:false,moduleHost:{active:false},
+  screenActive:false,inspection:null,parentPaused:false,document:{hidden:false},
+ };
+ const paused=()=>Boolean(runInNewContext(source+'\ngameplayPaused()',ctx));
+ assert.equal(paused(),false);
+ for(const id of ['commerceDialog','mallUnitDialog']){active.add(id);assert.equal(paused(),true,id+' independently pauses the world');active.delete(id)}
+ assert.equal(paused(),false);assert.match(s,/moduleHost.open\(\{\.\.\.destination,restore:\{trigger,drawer\}\}\)/);
  const shelf=readFileSync(new URL('../src/components/market/MarketplaceLiveShelf.tsx',import.meta.url),'utf8');
  assert.match(shelf,/readVerifiedListing\(quote.listingId\)/);assert.match(shelf,/!canAttemptSign\|\|isLiaAddress/);
 });

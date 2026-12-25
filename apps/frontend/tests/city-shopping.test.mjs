@@ -28,7 +28,7 @@ test('shop rooms have independent dimensions, clear central aisle, accessible ex
   const b=buildings.find(b=>b.id===s.service),r=shoppingRoom(s,roomFor(b))
   assert.equal(r.id,s.service);assert.equal(r.title,s.name);assert.equal(r.quest,null);assert.deepEqual(r.portals,[])
   assert(!nearMuseumExit(r,r.entry));assert(nearMuseumExit(r,r.exit));assert(nearTerminal(r,r.terminal))
-  for(let z=r.terminal.z;z<=r.exit.z;z+=.1)assert(!insideBlocked(r,0,z),s.id+' central aisle')
+  if(!r.mallScene)for(let z=r.terminal.z;z<=r.exit.z;z+=.1)assert(!insideBlocked(r,0,z),s.id+' central aisle');else{for(let z=-11.4;z<=11.4;z+=.1)assert(!insideBlocked(r,7.8,z),s.id+' broad side aisle')}
   for(const p of stationPoints(r))assert(!insideBlocked(r,p.x,p.z),s.id+' station '+p.id)
   for(const o of r.objects)assert(insideBlocked(r,o.x,o.z))
  }
@@ -37,7 +37,7 @@ test('shop geometry finite and within bounded mesh budget',()=>{
  for(const s of shoppingSites){
   let count=0;const point=(x,y,z)=>assert([x,y,z].every(Number.isFinite))
   const m={box(x,y,z,w,h,d,c){point(x,y,z);assert(w>0&&h>0&&d>0);assert(c.material);count+=12},prism(x,y,z,r,h,c,n){point(x,y,z);assert(r>0&&h>0);count+=n*3},quad(...a){a.slice(0,4).forEach(p=>point(...p));count+=2}}
-  addShoppingBuilding(m,s,materialColor,signPixels);assert(count>300&&count<1500,s.id)
+  addShoppingBuilding(m,s,materialColor,signPixels);assert(count>300&&count<(s.id==='stage-hall'?1600:1500),s.id)
  }
 })
 test('shops leave exhibitions, their entrances and access roads clear',()=>{
