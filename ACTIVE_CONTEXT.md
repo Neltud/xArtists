@@ -1,5 +1,16 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Sonde — 25 décembre 2026 (~05:36 UTC)
+
+- Lecture publique. Pages **0.144.0** sert `0dde7cdb` (`lia_live_trading=false`, `built_at` `2026-12-25T05:07:34.660Z`, 143 routes, workflow `51729101334`). L’API sert `c362c795` (tick data `[skip ci]` de 05:19Z). Identité **DRIFT**, pas le même SHA. Ce n’est pas un GO commerce.
+- API Render HTTP **200**. `api.xartists.art` **NXDOMAIN**. Studio store HTTP **503**, `table_ready=false`, `schema_ready=false`.
+- Flags lus : PayBox configuré en prod, checkout **off** ; MoonPay off ; Stripe live off ; enchères off ; mint live off ; dry-run on ; upload Studio off ; pont $TRO off ; OpenSea execution off ; `lia_live_trading=0` ; SIWX requis. `GET /v1/xorus/coinbase-public` : `adapter_present_read_disabled`, `quotes=[]`, `network_io_from_this_route=false`.
+- Code de cette tranche, **pas un GO** : `readReleaseIdentity` dans `services/access-api/src/publicGoLive.mjs`. `CLOSED` / `DRIFT` / `UNMEASURED`. Un SHA abrégé n’est pas une preuve. Le commerce reste `NO` même forcé. Aucune route HTTP. Aucun APY.
+- Bloquants humains inchangés : [#428](https://github.com/Neltud/xArtists/issues/428), [#341](https://github.com/Neltud/xArtists/issues/341). [#756](https://github.com/Neltud/xArtists/issues/756) n’est pas un checkout. [#707](https://github.com/Neltud/xArtists/issues/707) : lecture Coinbase toujours fermée par l’hôte.
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert, dire « même SHA » sur cette sonde.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-25.md`](docs/ops/PROBE_PUBLIC_2026-12-25.md). Récap : [`docs/ops/DAPP_RECAP_2026-12-25.md`](docs/ops/DAPP_RECAP_2026-12-25.md). Veille : [`docs/ops/VEILLE_2026-12-25.md`](docs/ops/VEILLE_2026-12-25.md).
+
 ## Sonde — 24 décembre 2026 (~05:40 UTC)
 
 - Lecture publique. Pages **0.143.0** sert `6ef5b281` (`lia_live_trading=false`, `built_at` `2026-12-24T05:26:51.731Z`, 143 routes, workflow `51517535796`). Ce SHA est aussi le SHA `/health`. Ce n'est pas un GO commerce.
