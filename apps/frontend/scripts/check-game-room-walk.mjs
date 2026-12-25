@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {HUMAN_WALK_SPEED} from '../public/game/city-human-locomotion.mjs'
+import {HUMAN_WALK_SPEED,HUMAN_INDOOR_SPEED} from '../public/game/city-human-locomotion.mjs'
 
 // A real physical walk on the software-rendered browser. The game caps
 // simulation delta at 100ms per render frame, so sub-frame key taps can
@@ -12,8 +12,9 @@ const SOFTWARE_FRAME_MS=1600
 export function roomAxisTimeout(metres,{tolerance=TOLERANCE,frameBudgetMs=SOFTWARE_FRAME_MS,maxTimeoutMs=120000}={}){
  assert(Number.isFinite(metres)&&metres>=0,'invalid walk distance')
  const travel=Math.max(0,metres-tolerance)
+ // Interior walking uses its own speed; street thresholds use the exterior speed.
  // Acceleration/braking margin and ten frames of focus/HUD variance.
- const frames=Math.ceil((travel/HUMAN_WALK_SPEED+.4)/SIM_FRAME_SECONDS)+10
+ const frames=Math.ceil((travel/HUMAN_INDOOR_SPEED+.4)/SIM_FRAME_SECONDS)+10
  return Math.max(20000,Math.min(maxTimeoutMs,frames*frameBudgetMs))
 }
 

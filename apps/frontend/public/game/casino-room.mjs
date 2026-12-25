@@ -20,6 +20,15 @@ export function stepCasino(room,from,dx,dz){
  }
  return {x,z};
 }
+// The render clock may run slower than the input clock on modest devices.
+// Integrate a bounded visible-frame interval in collision-checked substeps;
+// do not silently reduce walking speed to 3.25 * 0.05 m per rendered frame.
+export function walkCasinoFrame(room,from,yaw,x,forward,dt){
+ if(![yaw,x,forward,dt].every(Number.isFinite)||dt<=0)return {...from};
+ const elapsed=Math.min(.25,dt),steps=Math.ceil(elapsed/.05),l=Math.max(1,Math.hypot(x,forward)),factor=3.25*elapsed/steps/l;
+ const dx=(x*Math.cos(yaw)+forward*Math.sin(yaw))*factor,dz=(x*Math.sin(yaw)-forward*Math.cos(yaw))*factor;
+ let next=from;for(let i=0;i<steps;i++)next=stepCasino(room,next,dx,dz);return next;
+}
 export function aimCasinoCabinet(room,player,yaw,pitch){
  if(!Number.isFinite(yaw)||!Number.isFinite(pitch)||Math.abs(pitch)>.48)return null;
  let found=null,distance=2.65;
@@ -35,7 +44,7 @@ function launchCasino(){
  const $=id=>document.getElementById(id);
  const room=buildCasinoRoom(),canvas=$('roomCanvas'),output=$('roomCredits'),status=$('roomStatus'),spin=$('roomSpin');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),key='culture-city-slot-demo-v1';
- let state=initialSlotState(),renderer,raf,last=0,dirty=true,heard=false,audio=null,busy=false,target=null;
+ let state=initialSlotState(),renderer,raf,last=null,dirty=true,heard=false,audio=null,busy=false,target=null;
  try{
   const saved=JSON.parse(localStorage.getItem(key)||'null');
   if(saved&&Number.isInteger(saved.credits)&&saved.credits>=0&&saved.credits<=9999)state={credits:saved.credits};
@@ -98,7 +107,7 @@ function launchCasino(){
  function fallback(){
   if(raf)cancelAnimationFrame(raf);renderer=null;
   $('roomFallback').hidden=false;$('roomDock').hidden=true;
-  canvas.removeAttribute('tabindex');
+  canvas.removeAttribute('tabindex');canvas.dataset.ready='false';canvas.setAttribute('aria-busy','false');
   setStatus('Version sans 3D disponible.');
  }
  try{renderer=createCasinoRenderer(canvas,room);}
@@ -114,7 +123,7 @@ function launchCasino(){
   else if(k==='pageup'||k==='pagedown'){pitch=Math.min(.57,Math.max(-.57,pitch+(k==='pageup'?.12:-.12)));dirty=true;update();e.preventDefault();}
  });
  window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
- function release(){keys.clear();pointers.clear();look=null;}
+ function release(){keys.clear();pointers.clear();look=null;last=null;}
  window.addEventListener('blur',release);document.addEventListener('visibilitychange',release);
  for(const button of document.querySelectorAll('[data-move]')){
   button.addEventListener('pointerdown',e=>{button.setPointerCapture(e.pointerId);pointers.set(e.pointerId,button.dataset.move);e.preventDefault();});
@@ -141,15 +150,14 @@ function launchCasino(){
  const resize=new ResizeObserver(()=>{dirty=true;});resize.observe(canvas);
  function frame(t){
   if(!renderer)return;
-  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  const dt=last===null?0:Math.min(.25,Math.max(0,(t-last)/1000));last=t;
   const set=new Set([...keys].map(k=>bindings[k]).concat([...pointers.values()]));
-  const x=Number(set.has('right'))-Number(set.has('left')),z=Number(set.has('forward'))-Number(set.has('back')),l=Math.max(1,Math.hypot(x,z));
+  const x=Number(set.has('right'))-Number(set.has('left')),z=Number(set.has('forward'))-Number(set.has('back'));
   if(x||z){
-   const angle=yaw,factor=3.25*dt/l;
-   const next=stepCasino(room,player,(x*Math.cos(angle)+z*Math.sin(angle))*factor,(x*Math.sin(angle)-z*Math.cos(angle))*factor);
+   const next=walkCasinoFrame(room,player,yaw,x,z,dt);
    if(next.x!==player.x||next.z!==player.z){Object.assign(player,next);moveTime+=dt;dirty=true;update();}
   }
-  if(dirty){renderer.frame([player.x,1.66+(reduce.matches?0:Math.sin(moveTime*10)*.022),player.z],yaw,pitch);dirty=false;}
+  if(dirty){renderer.frame([player.x,1.66+(reduce.matches?0:Math.sin(moveTime*10)*.022),player.z],yaw,pitch);dirty=false;if(canvas.dataset.ready!=='true'){canvas.dataset.ready='true';canvas.setAttribute('aria-busy','false');}}
   raf=requestAnimationFrame(frame);
  }
  raf=requestAnimationFrame(frame);

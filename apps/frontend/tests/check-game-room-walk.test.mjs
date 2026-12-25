@@ -1,11 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {roomAxisTimeout,walkRoomAxis,walkMuseumHallAxis,softwareFrameBudget,shopThresholdTimeout,walkShopThreshold} from '../scripts/check-game-room-walk.mjs'
+import {HUMAN_WALK_SPEED,HUMAN_INDOOR_SPEED} from '../public/game/city-human-locomotion.mjs'
+
+// Independent expected wall envelope: 100ms simulation per rendered frame,
+// .4s acceleration/braking allowance and ten spare frames.
+const expectedFrames=(metres,speed)=>Math.ceil(10*(metres/speed+.4))+10
+const expectedRoom=(metres,tolerance=.27,frame=1600,cap=120000)=>Math.max(20000,Math.min(cap,expectedFrames(Math.max(0,metres-tolerance),HUMAN_INDOOR_SPEED)*frame))
+const expectedShop=(metres,frame)=>Math.max(30000,Math.min(90000,expectedFrames(metres,HUMAN_WALK_SPEED)*frame))
 
 test('room axis budget scales with authored metres and stays capped',()=>{
- assert.equal(roomAxisTimeout(6.1),78400)
- assert.equal(roomAxisTimeout(10.25),116800)
- assert.equal(roomAxisTimeout(1.85),38400)
+ assert(HUMAN_INDOOR_SPEED<HUMAN_WALK_SPEED)
+ for(const metres of [6.1,10.25,1.85])assert.equal(roomAxisTimeout(metres),expectedRoom(metres))
+ assert(roomAxisTimeout(1.85)<roomAxisTimeout(6.1)&&roomAxisTimeout(6.1)<roomAxisTimeout(10.25))
+ assert.equal(roomAxisTimeout(0),expectedRoom(0))
+ assert.equal(roomAxisTimeout(0,{frameBudgetMs:1000}),20000)
  assert.equal(roomAxisTimeout(1000),120000)
 })
 
@@ -64,7 +73,8 @@ test('measured software frame budget is bounded, not an arbitrary extra sleep',(
  assert.equal(softwareFrameBudget([1800,2000,2100]),2500)
  assert.equal(softwareFrameBudget([3589,3620,3450]),4000)
  assert.equal(softwareFrameBudget([]),1600)
- assert.equal(roomAxisTimeout(13.6,{tolerance:.29,frameBudgetMs:4000,maxTimeoutMs:360000}),360000)
+ assert.equal(roomAxisTimeout(13.6,{tolerance:.29,frameBudgetMs:4000,maxTimeoutMs:360000}),expectedRoom(13.6,.29,4000,360000))
+ assert.equal(roomAxisTimeout(1000,{tolerance:.29,frameBudgetMs:4000,maxTimeoutMs:360000}),360000)
 })
 test('museum long hall reaches original tolerance without periodic release, even at 3.6s/frame',async()=>{
  const real=Date.now
@@ -72,19 +82,20 @@ test('museum long hall reaches original tolerance without periodic release, even
   const f=fixture({frameMs:3600,start:{x:0,z:9.3}});Date.now=f.now
   const reached=await walkMuseumHallAxis(f.page,f.read,'z',-4.3,4000)
   assert(Math.abs(reached.z+4.3)<.29)
-  assert(f.now()>90000&&f.now()<=360000)
+  assert(f.now()>90000&&f.now()<=expectedRoom(13.6,.29,4000,360000))
   assert.deepEqual(f.log,[['down','ArrowUp'],['up','ArrowUp']])
  }finally{Date.now=real}
 })
 
 test('short shop threshold budget scales with measured frame time and stays bounded',()=>{
  assert.equal(shopThresholdTimeout(.58,1600),30000)
- assert.equal(shopThresholdTimeout(.58,2500),45000)
+ assert.equal(shopThresholdTimeout(.58,2500),expectedShop(.58,2500))
+ assert(shopThresholdTimeout(.58,2500)>shopThresholdTimeout(.58,1600))
  assert.equal(shopThresholdTimeout(2,4000),90000)
 })
 test('shop threshold holds real input until interior and releases on both success and stall',async()=>{
  for(const reason of ['inside','20s frame stall','2.5s simulated movement without entrance']){
-  const log=[],page={keyboard:{async down(key){log.push(['down',key])},async up(key){log.push(['up',key])}},async evaluate(_,ms){assert.equal(ms,45000);return {reason,simulated:.7}}}
+  const log=[],page={keyboard:{async down(key){log.push(['down',key])},async up(key){log.push(['up',key])}},async evaluate(_,ms){assert.equal(ms,expectedShop(.58,2500));return {reason,simulated:.7}}}
   if(reason==='inside')assert.equal((await walkShopThreshold(page,.58,2500)).reason,'inside')
   else await assert.rejects(walkShopThreshold(page,.58,2500),/Shop walking threshold failed/)
   assert.deepEqual(log,[['down','w'],['up','w']])
