@@ -1,11 +1,24 @@
 // Fixed-step, presentation-independent local crowd spacing. No new agents, RNG or services.
 import {avoidCitizenBodies} from './city-pedestrian-contact.mjs';
-const CLEAR=.40,SPACING=.92,MAX_OFFSET=1.30,MAX_SPEED=1.35,CELL=1.4;
+const CLEAR=.40,SPACING=.92,MAX_OFFSET=1.30,MAX_SPEED=1.35,MAX_WALK_SPEED=1.75,TURN_RATE=5.0,CELL=1.4;
 const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
 const key=(x,z)=>x+':'+z;
 function bounded(x,z,max){
  const d=Math.hypot(x,z);
  return d>max?[x*max/d,z*max/d]:[x,z];
+}
+// All resident meshes face their local +Z, while the route heading is
+// traditionally measured from -Z. Convert legacy route heading at spawn;
+// afterwards use the ACTUAL accepted world displacement, not the route goal.
+const rawFacing=p=>Number.isFinite(p.facing)?(p.localResident||String(p.id).startsWith('citizen-')?Math.PI-p.facing:p.facing):0;
+const angleDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+function turnToward(a,b,dt){return a+Math.max(-TURN_RATE*dt,Math.min(TURN_RATE*dt,angleDelta(a,b)));}
+function motionPose(p,old,nx,nz,dt){
+ if(!old||!dt)return {facing:rawFacing(p),moving:!!p.moving,speed:Number.isFinite(p.speed)?p.speed:0};
+ const dx=nx-old.x,dz=nz-old.z,pace=Math.hypot(dx,dz)/dt;
+ const moving=pace>(old.moving?.045:.085);
+ const wanted=moving?Math.atan2(dx,dz):p.moving?old.facing:rawFacing(p);
+ return {facing:turnToward(old.facing,wanted,dt),moving,speed:moving?Math.min(1,pace/1.95):0};
 }
 export function nearestCrowdCitizen(player,citizens,radius=2.8){
  if(!finite(player)||!Number.isFinite(radius)||radius<=0)return null;
@@ -20,17 +33,21 @@ export function createStreetCrowd(){
  let last=null,state=new Map(),sample=[];
  return {
   sample(time,citizens,{blocked=()=>false,vehicles=[],pedestrian=null,pedestrianOverlaps=()=>true}={}){
-   if(time===last)return sample;
+   if(last!==null&&time<=last)return sample;
    if(!Number.isFinite(time))return citizens;
    const dt=last===null?0:Math.min(.05,Math.max(0,time-last));last=time;
    const prior=state;state=new Map();
    const people=citizens.map((p,i)=>{
     const old=prior.get(p.id??i);
-    // Recoil takes precedence over crowd behaviour during a contact animation.
-    const reuse=old&&!p.recoiling&&Math.hypot(p.x-old.bx,p.z-old.bz)<.75;
-    const x=reuse?p.x+old.dx:p.x,z=reuse?p.z+old.dz:p.z;
-    if(!blocked(x,z,CLEAR))return {p,i,x,z};
-    return old&&!blocked(old.x,old.z,CLEAR)?{p,i,x:old.x,z:old.z}:{p,i,x:p.x,z:p.z};
+    // Keep an existing resident's real accepted location authoritative. A
+    // nominal path may advance while a player blocks the resident: it must
+    // never snap across the gap when the obstacle clears.
+    const reuse=old&&!p.recoiling&&!blocked(old.x,old.z,CLEAR);
+    if(!reuse)return {p,i,x:p.x,z:p.z,old:null};
+    const [dx,dz]=bounded(p.x-old.bx,p.z-old.bz,MAX_WALK_SPEED*dt);
+    const x=old.x+dx,z=old.z+dz;
+    if(!blocked(x,z,CLEAR)&&!blocked((x+old.x)/2,(z+old.z)/2,CLEAR))return {p,i,x,z,old};
+    return {p,i,x:old.x,z:old.z,old};
    });
    const buckets=new Map();
    for(const a of people){
@@ -40,8 +57,8 @@ export function createStreetCrowd(){
    }
    const nearbyVehicles=vehicles.filter(finite);
    sample=people.map(a=>{
-    const {p,i,x,z}=a;
-    let dx=(p.x-x)*.12,dz=(p.z-z)*.12,yielding=false;
+    const {p,i,x,z,old}=a;
+    let dx=(p.x-x)*.12,dz=(p.z-z)*.12;
     const cx=Math.floor(x/CELL),cz=Math.floor(z/CELL);
     for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)for(const b of buckets.get(key(cx+j,cz+k))||[]){
      if(b.i===i||p.partner===b.p.id)continue;
@@ -58,25 +75,27 @@ export function createStreetCrowd(){
      const horizon=Math.min(8,3+Math.abs(v.speed)*.49);
      if(along<.25||along>horizon||Math.abs(across)>3.15)continue;
      const force=Math.min(1.05,(3.15-Math.abs(across))*.55)*Math.sign(across||((i%2)?1:-1));
-     dx-=fz*force;dz+=fx*force;yielding=true;
+     dx-=fz*force;dz+=fx*force;
     }
     const [sx,sz]=p.recoiling?[0,0]:bounded(dx,dz,MAX_SPEED*dt);
     const [ox,oz]=bounded(x+sx-p.x,z+sz-p.z,p.localResident ? .25 : MAX_OFFSET);
     let nx=p.x+ox,nz=p.z+oz;
-    // A previous valid location is safer than projecting through an obstacle.
-    if(blocked(nx,nz,CLEAR)||blocked((nx+x)/2,(nz+z)/2,CLEAR)){nx=x;nz=z}
-    // Authored paths yield to the local player too: a resident approaching
-    // someone standing against a wall is stopped, not pushed through them.
+    // Limit catch-up to the previous *actual* position even when a scripted
+    // target has moved far away. Preserve the existing tighter idle sidestep.
+    if(old){const limit=MAX_WALK_SPEED*dt,[dx,dz]=bounded(nx-old.x,nz-old.z,limit);nx=old.x+dx;nz=old.z+dz;}
+    const origin=old||{x,z};
+    if(blocked(nx,nz,CLEAR)||blocked((nx+origin.x)/2,(nz+origin.z)/2,CLEAR)){nx=origin.x;nz=origin.z;}
+    // Existing player body sweep remains the final authority, including
+    // recovery from an initial overlap. No phase/teleport through people.
     if(finite(pedestrian)&&pedestrianOverlaps(p)){
-     const old=prior.get(p.id??i),from=old&&!p.recoiling&&Math.hypot(p.x-old.bx,p.z-old.bz)<.75?old:{x,z};
-     const q=avoidCitizenBodies(from,{x:nx,z:nz},[pedestrian],(x,z)=>blocked(x,z,CLEAR));
-     if(Math.hypot(q.x-nx,q.z-nz)>.0001)yielding=true;nx=q.x;nz=q.z;
+     const q=avoidCitizenBodies(origin,{x:nx,z:nz},[pedestrian],(x,z)=>blocked(x,z,CLEAR));nx=q.x;nz=q.z;
     }
-    state.set(p.id??i,{x:nx,z:nz,bx:p.x,bz:p.z,dx:nx-p.x,dz:nz-p.z});
-    const sidestep=Math.hypot(nx-x,nz-z)>.004;
-    return nx===p.x&&nz===p.z?p:{...p,x:nx,z:nz,...(sidestep&&!p.recoiling?{
-     moving:true,speed:Math.max(p.speed||0,.25),...(yielding?{facing:Math.atan2(nx-x,z-nz)}:{})
-    }:{})};
+    const pose=p.recoiling?{facing:rawFacing(p),moving:!!p.moving,speed:p.speed||0}:motionPose(p,old,nx,nz,dt);
+    state.set(p.id??i,{x:nx,z:nz,bx:p.x,bz:p.z,dx:nx-p.x,dz:nz-p.z,...pose});
+    // Minimal stationary callers retain their shape; real resident records
+    // publish one coherent position, facing and gait to rendering/contact.
+    if(nx===p.x&&nz===p.z&&!Number.isFinite(p.facing)&&p.moving===undefined&&!pose.moving)return p;
+    return {...p,x:nx,z:nz,...pose};
    });
    return sample;
   }

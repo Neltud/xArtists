@@ -25,6 +25,37 @@ function inside(room,x,z,r=.02){
  return Math.abs(x)<=room.width/2-r&&Math.abs(z)<=room.depth/2-r&&(!room.form||room.retail||room.architecture||formContains(room.form,x,z,r));
 }
 const fits=(r,x0,x1,z0,z1,clearance=.02)=>[[x0,z0],[x0,z1],[x1,z0],[x1,z1]].every(([x,z])=>inside(r,x,z,clearance));
+// Clip a convex floor tile against the exact authored room polygon, keeping
+// the existing 2mm wall reveal. Whole-corner rejection used to omit a full
+// 1–3m slab when only a tiny corner crossed a curved wall.
+function clippedTile(room,x0,x1,z0,z1,clearance=.002){
+ let poly=[[x0,z0],[x0,z1],[x1,z1],[x1,z0]];
+ if(!room.form||room.retail||room.architecture)return poly;
+ const boundary=room.form.points;
+ for(let i=0;i<boundary.length&&poly.length;i++){
+  const a=boundary[i],b=boundary[(i+1)%boundary.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+  if(l<1e-8)continue;
+  const d=p=>dx*(p[1]-a[1])-dz*(p[0]-a[0])-clearance*l;
+  const next=[];let prev=poly.at(-1),pd=d(prev);
+  for(const cur of poly){const cd=d(cur),pi=pd>=0,ci=cd>=0;
+   if(pi!==ci){const t=pd/(pd-cd);next.push([prev[0]+(cur[0]-prev[0])*t,prev[1]+(cur[1]-prev[1])*t]);}
+   if(ci)next.push(cur);prev=cur;pd=cd;
+  }
+  poly=next;
+ }
+ // Drop duplicate/collinear corners introduced by tangency; a clipped tile
+ // remains convex, so fan quads are non-overlapping and preserve upward normals.
+ poly=poly.filter((v,i)=>{const a=poly[(i+poly.length-1)%poly.length];return Math.hypot(v[0]-a[0],v[1]-a[1])>1e-8;});
+ let changed=true;while(changed&&poly.length>3){changed=false;for(let i=0;i<poly.length;i++){const a=poly[(i+poly.length-1)%poly.length],b=poly[i],c=poly[(i+1)%poly.length],cross=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(Math.abs(cross)<1e-9){poly.splice(i,1);changed=true;break;}}}
+ const twiceArea=Math.abs(poly.reduce((n,a,i)=>{const b=poly[(i+1)%poly.length];return n+a[0]*b[1]-a[1]*b[0];},0));
+ return poly.length>=3&&twiceArea>1e-6?poly:[];
+}
+function floorPolygon(m,poly,y,c){
+ const v=poly.map(([x,z])=>at(x,z,y));let i=1;
+ for(;i+2<v.length;i+=2)m.quad(v[0],v[i],v[i+1],v[i+2],c);
+ if(i+1<v.length)m.tri(v[0],v[i],v[i+1],c);
+}
+
 export function interiorFinishProfile(room,building){
  const s=seedOf((room.id||building.id)+':'+(room.zone||'hall'));
  const p=palette[building.group]||palette.workspace;
@@ -38,7 +69,9 @@ export function interiorFinishProfile(room,building){
 export function addInteriorFloorFinish(m,room,b){
  if(!usesNewFloorFinish(room))return 0;
  const p=interiorFinishProfile(room,b),w=room.width,d=room.depth,wood=p.floorKind==='wood';
- const nx=Math.min(wood?13:14,Math.max(3,Math.round(w/(wood?.85:1.75)))),nz=Math.min(11,Math.max(3,Math.round(d/(wood?2.45:1.8))));
+ // Curved edge fragments can require two primitives. Reserve one column
+ // on large shaped plans so the original 162-face/room ceiling still holds.
+ const shaped=!!(room.form&&!room.retail&&!room.architecture),nx=Math.min(wood||shaped?13:14,Math.max(3,Math.round(w/(wood?.85:1.75)))),nz=Math.min(11,Math.max(3,Math.round(d/(wood?2.45:1.8))));
  const dx=w/nx,dz=d/nz,margin=wood?.0035:.006,base=M(shade(p.floor,.76),p.floorKind);
  let count=0;
  // Subtle full floor border remains the original base surface. Fine variation
@@ -47,12 +80,13 @@ export function addInteriorFloorFinish(m,room,b){
   // Clip the first half plank on alternating rows, so no naked strip remains.
   const stagger=wood&&(j%2)?dx*.5:0,left=-w/2+i*dx+stagger;
   const x0=Math.max(-w/2+margin,left+margin),x1=Math.min(w/2-margin,left+dx-margin),z0=-d/2+j*dz+margin,z1=Math.min(d/2-margin,z0+dz-2*margin);
-  if(x1-x0<.08||!fits(room,x0,x1,z0,z1,.002))continue;
+  if(x1-x0<.08)continue;
+  const clipped=clippedTile(room,x0,x1,z0,z1);if(!clipped.length)continue;
   const h=seedOf(p.seed+':'+i+':'+j),tone=p.tone*(.94+(h%15)*.009),c=M(shade(p.floor,tone),p.floorKind);
-  floorQuad(m,x0,x1,z0,z1,.0025,c);count++;
+  floorPolygon(m,clipped,.0025,c);count++;
   // Longitudinal brass/stone reveal inside alternating rows; only in
   // broad slabs, never in the door threshold or along playable objects.
-  if(!wood&&i===Math.floor(nx/2)&&j%3===0&&x1-x0>.5&&z1-z0>.5)floorQuad(m,x0+.08,x0+.11,z0+.1,z1-.1,.0032,base);
+  if(!wood&&i===Math.floor(nx/2)&&j%3===0&&x1-x0>.5&&z1-z0>.5&&fits(room,x0+.08,x0+.11,z0+.1,z1-.1,.002))floorQuad(m,x0+.08,x0+.11,z0+.1,z1-.1,.0032,base);
  }
  return count;
 }

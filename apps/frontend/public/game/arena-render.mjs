@@ -1,3 +1,4 @@
+import {planAudience,createAudienceState,observeAudience,appendSpectators} from './arena-audience.mjs';
 import {SPORTS,TEAMS,controlledPlayer} from './arena-match.mjs';
 import {arenaWorld,arenaDisplay,appendStadiumBowl} from './arena-stadium-geometry.mjs';
 const rgb=(r,g,b)=>[r,g,b],dim=(c,k)=>c.map(v=>v*k),TAU=Math.PI*2;
@@ -117,10 +118,15 @@ export function createArenaRenderer(canvas){
  const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};
  const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.clearColor(.48,.65,.79,1);
- const world=gl.createBuffer(),actor=gl.createBuffer(),loc=Object.fromEntries(['p','n','c','e'].map(k=>[k,gl.getAttribLocation(program,k)])),uniform=Object.fromEntries(['v','proj'].map(k=>[k,gl.getUniformLocation(program,k)]));let sport=null,count=0;
+ const world=gl.createBuffer(),actor=gl.createBuffer(),audience=gl.createBuffer(),audienceMotion=gl.createBuffer(),loc=Object.fromEntries(['p','n','c','e'].map(k=>[k,gl.getAttribLocation(program,k)])),uniform=Object.fromEntries(['v','proj'].map(k=>[k,gl.getUniformLocation(program,k)]));let sport=null,count=0,bowl=null,plan=null,fixture='',audienceCount=0,motionCount=0,seenMatch=null,motionTick=-1;const crowdState=createAudienceState();
  function draw(buffer,count){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);for(const [k,size,offset] of [['p',3,0],['n',3,12],['c',3,24],['e',1,36]]){gl.enableVertexAttribArray(loc[k]);gl.vertexAttribPointer(loc[k],size,gl.FLOAT,false,40,offset)}gl.drawArrays(gl.TRIANGLES,0,count)}
  return {frame(match,playing,wide,stand=-1){
-  if(match.sport!==sport){sport=match.sport;const g=buildArenaGeometry(sport);gl.bindBuffer(gl.ARRAY_BUFFER,world);gl.bufferData(gl.ARRAY_BUFFER,g.vertices,gl.STATIC_DRAW);count=g.vertices.length/10;canvas.dataset.triangles=String(g.triangles);canvas.dataset.stadiumRows=String(g.bowl.rows);canvas.dataset.stadiumSeats=String(g.bowl.seats);canvas.dataset.stadiumPitch=g.bowl.pitch.join('×');canvas.dataset.stadiumBowl=g.bowl.outer.join('×')}
+  if(match.sport!==sport){sport=match.sport;const g=buildArenaGeometry(sport);bowl=g.bowl;plan=planAudience(bowl.audience);fixture='';gl.bindBuffer(gl.ARRAY_BUFFER,world);gl.bufferData(gl.ARRAY_BUFFER,g.vertices,gl.STATIC_DRAW);count=g.vertices.length/10;canvas.dataset.triangles=String(g.triangles);canvas.dataset.stadiumRows=String(g.bowl.rows);canvas.dataset.stadiumSeats=String(g.bowl.seats);canvas.dataset.stadiumPitch=g.bowl.pitch.join('×');canvas.dataset.stadiumBowl=g.bowl.outer.join('×')}
+  const clubs=match.clubs.map(i=>TEAMS[i].color),key=match.sport+':'+match.clubs.join(',');
+  if(fixture!==key){fixture=key;const m=mesh();appendSpectators(m,plan.still,clubs);const d=new Float32Array(m.v);gl.bindBuffer(gl.ARRAY_BUFFER,audience);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);audienceCount=d.length/10;motionTick=-1;canvas.dataset.spectators=String(bowl.crowd);canvas.dataset.spectatorsAnimated=String(plan.animated.length);canvas.dataset.spectatorTriangles=String(d.length/30);}
+  const reaction=observeAudience(crowdState,match),changed=seenMatch!==match;
+  if(changed||match.tick<motionTick||motionTick<0||match.tick-motionTick>=3){seenMatch=match;motionTick=match.tick;const m=mesh();appendSpectators(m,plan.animated,clubs,reaction);const d=new Float32Array(m.v);gl.bindBuffer(gl.ARRAY_BUFFER,audienceMotion);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);motionCount=d.length/10;}
+  canvas.dataset.spectatorReaction=reaction.team!==null?'score-'+reaction.team:reaction.shot?'shot':'watch';
   const w=Math.min(1280,Math.max(1,Math.round(canvas.clientWidth*Math.min(1.35,devicePixelRatio||1)))),h=Math.max(1,Math.round(w*canvas.clientHeight/Math.max(1,canvas.clientWidth)));if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const aspect=w/h,worldSpec=arenaWorld(match.sport),factor=worldSpec.outerX/63.6,wideFactor=wide?1.12:1,portrait=Math.max(1,1.50/aspect);
@@ -133,7 +139,7 @@ export function createArenaRenderer(canvas){
   const standVectors=[[0,-1],[1,0],[0,1],[-1,0]],from=standVectors[stand];
   if(!playing&&from){const [nx,nz]=from,Y=.42+8*.55+.87+1.60;eye=[nx*(worldSpec.innerX+(worldSpec.outerX-worldSpec.innerX-1)*.72),Y,nz*(worldSpec.innerZ+(worldSpec.outerZ-worldSpec.innerZ-1)*.72)];look=[0,1.3,0];}
   canvas.dataset.stadiumView=!playing&&from?['north','east','south','west'][stand]:close?'player':wide?'wide':'overview';
-  gl.uniformMatrix4fv(uniform.v,false,view(eye,look));gl.uniformMatrix4fv(uniform.proj,false,perspective(aspect));draw(world,count);
+  gl.uniformMatrix4fv(uniform.v,false,view(eye,look));gl.uniformMatrix4fv(uniform.proj,false,perspective(aspect));draw(world,count);draw(audience,audienceCount);draw(audienceMotion,motionCount);
   const d=buildActors(match,playing);gl.bindBuffer(gl.ARRAY_BUFFER,actor);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);draw(actor,d.length/10);
   const controlled=playing?controlledPlayer(match):null;if(controlled){canvas.dataset.playerX=String(controlled.x);canvas.dataset.playerZ=String(controlled.z);canvas.dataset.playerId=String(controlled.id)}else{delete canvas.dataset.playerX;delete canvas.dataset.playerZ;delete canvas.dataset.playerId;}
   canvas.dataset.athletes=String(match.players.length);canvas.dataset.render='webgl';

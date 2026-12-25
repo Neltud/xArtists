@@ -38,3 +38,22 @@ test('staggered parquet clips edge planks and leaves only millimetre-scale joint
  for(const q of a.geometry){const xs=q.slice(0,4).map(v=>v[0]),zs=q.slice(0,4).map(v=>v[2]);const z=Math.min(...zs);if(!rows.has(z))rows.set(z,[]);rows.get(z).push([Math.min(...xs),Math.max(...xs)])}
  for(const row of rows.values()){row.sort((a,b)=>a[0]-b[0]);assert(Math.abs(row[0][0]+5)<.004);assert(Math.abs(row.at(-1)[1]-5)<.004);for(let i=1;i<row.length;i++)assert(Math.abs(row[i][0]-row[i-1][1])<.008)}
 });
+
+const areaXZ=q=>Math.abs(q.reduce((n,a,i)=>{const b=q[(i+1)%q.length];return n+a[0]*b[2]-a[2]*b[0];},0))/2;
+test('clipped real slabs cover every shaped floor to the architectural edge without increasing the old mesh budget',()=>{
+ let rooms=0,min=100,totalFloor=0,totalClipped=0;
+ for(const b of buildings)for(const z of roomZonesFor(b)){
+  const r=roomFor(b,z);if(!usesNewFloorFinish(r))continue;
+  const a=m(),count=addInteriorFloorFinish(a,r,b),surface=a.geometry.map(f=>f.slice(0,-1)).filter(f=>f.every(p=>Math.abs(p[1]-.0025)<1e-8));
+  const boundary=(r.form?.points||[[-r.width/2,-r.depth/2],[r.width/2,-r.depth/2],[r.width/2,r.depth/2],[-r.width/2,r.depth/2]]).map(([x,z])=>[x,0,z]);
+  const A=areaXZ(boundary),C=surface.reduce((n,f)=>n+areaXZ(f),0),coverage=C/A*100;
+  assert(count<=154&&a.geometry.length<=162);assert(a.geometry.reduce((n,f)=>n+f.length-3,0)<=324);
+  assert(coverage>=97.5&&coverage<=100,b.id+':'+z+' '+coverage);
+  for(const f of surface){assert(areaXZ(f)>1e-7,b.id+' degenerate floor detail');for(const p of f)assert(!r.form||formContains(r.form,p[0],p[2],.00199));}
+  // Every surface is contained in the original architectural polygon, and
+  // every triangle/quad is consistently upward-facing (clockwise x/z).
+  for(const f of surface){const a=f[0],b=f[1],c=f[2];assert((b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2])>0);}
+  if(r.form){rooms++;min=Math.min(min,coverage);totalFloor+=A;totalClipped+=C;}
+ }
+ assert.equal(rooms,128);console.log('actual clipped shaped floors',rooms,'min coverage',min,'area coverage',100*totalClipped/totalFloor);
+});
