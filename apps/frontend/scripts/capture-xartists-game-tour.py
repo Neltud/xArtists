@@ -10,7 +10,18 @@ import time
 import urllib.request
 
 BASE = 'https://xartists.art/'
-SHOTS = [('market', 'game/?place=market', 'room'), ('stadium', 'game/arena.html', 'stadium')]
+PILOT_SHOTS = [('market', 'game/?place=market', 'room'), ('stadium', 'game/arena.html', 'stadium')]
+TOUR_SHOTS = [
+    ('street', 'game/', 'street'),
+    ('water', 'game/?place=water-memory', 'water'),
+    ('museum', 'game/?place=museum', 'museum'),
+    ('library', 'game/?place=editions', 'library'),
+    *PILOT_SHOTS,
+]
+INTERIORS = {'room', 'museum', 'library'}
+EXPECTED_DISTRICT = {'room': 'Marketplace NFT', 'museum': 'Musée xArtists',
+                     'library': 'Bibliothèque des civilisations · Éditions',
+                     'water': 'La mémoire des eaux'}
 WIDTH, HEIGHT, FPS, SECONDS = 1280, 720, 25, 2
 COUNT = FPS * SECONDS
 MIN_DISTINCT = 45
@@ -325,33 +336,49 @@ async def shot(browser, root, scene):
         else:
             canvas = page.locator('#world')
             await page.locator('#renderStatus').filter(has_text='Ville 3D locale').wait_for(timeout=90000)
+            result['district_before'] = await page.locator('#district').inner_text()
             result['mode_before'] = await page.locator('#mode').inner_text()
             result['near_before'] = await page.locator('#near').inner_text()
-            result['input'] = 'Actual eye-height camera, 110px mouse orbit, 46% analog lateral joystick walk'
+            if kind in EXPECTED_DISTRICT:
+                require(result['district_before'] == EXPECTED_DISTRICT[kind], 'Unexpected actual game district')
+            require(result['mode_before'].startswith('Intérieur') if kind in INTERIORS
+                    else result['mode_before'] == 'À pied', 'Unexpected actual movement mode')
+            result['input'] = {
+                'room': 'Actual eye-height camera, 110px mouse orbit, 46% analog lateral joystick walk',
+                'museum': 'Actual eye-height camera, 45px orbit, forward analog walk in museum corridor',
+                'library': 'Actual eye-height camera, PageUp vault view, forward analog walk in library nave',
+                'street': 'Actual third-person camera and ArrowUp walk from normal new-game spawn',
+                'water': 'Actual authored quay arrival camera and 65% forward analog stroll along canal',
+            }[kind]
         await canvas.wait_for(state='visible', timeout=15000)
         # Let the normal discovery UI's transient toast expire before
         # freezing the application clock. No CSS override or hidden HUD.
         if kind != 'stadium':
             await page.locator('#discoveryToast').wait_for(state='hidden', timeout=15000)
         await page.evaluate('document.fonts.ready.then(() => true)')
-        if kind != 'stadium':
-            # Real eye-height control and pointer drag: frame the architectural
-            # side aisle rather than walking directly into the projected HTML
-            # service screen. No HUD visibility/style changes.
+        if kind in INTERIORS:
+            # Real eye-height control on all indoor scenes; choose a different
+            # architectural composition in each. No HUD visibility/style changes.
             await page.keyboard.press('c')
             await page.locator('#world[data-camera-mode="eyes"]').wait_for(
                 state='visible', timeout=15000)
-            box = await canvas.bounding_box()
-            require(box is not None, 'Missing city canvas')
-            x, y = box['x'] + box['width']*.50, box['y'] + box['height']*.78
-            await page.mouse.move(x, y)
-            await page.mouse.down()
-            try:
-                await page.mouse.move(x+110, y, steps=8)
-            finally:
-                await page.mouse.up()
+            if kind in {'room', 'museum'}:
+                box = await canvas.bounding_box()
+                require(box is not None, 'Missing city canvas')
+                x, y = box['x'] + box['width']*.50, box['y'] + box['height']*.78
+                await page.mouse.move(x, y)
+                await page.mouse.down()
+                try:
+                    await page.mouse.move(x+(110 if kind == 'room' else 45), y, steps=8)
+                finally:
+                    await page.mouse.up()
+            else:
+                await page.keyboard.press('PageUp')
             # Capture only after native rendering of the actual camera input.
             await page.wait_for_timeout(260)
+        elif kind != 'stadium':
+            await page.locator('#world[data-camera-mode="follow"]').wait_for(
+                state='visible', timeout=15000)
         # Actual visible startup screenshot, without changing application state.
         await page.screenshot(path=str(folder / 'before.png'), timeout=60000)
         result['ready'] = True
@@ -359,10 +386,13 @@ async def shot(browser, root, scene):
         result['pause'] = paused
         if kind == 'stadium':
             result['tick_before'] = int(await canvas.get_attribute('data-tick'))
-        elif kind == 'room':
+        else:
             result['camera_before'] = await canvas.get_attribute('data-camera-eye')
         if kind == 'stadium':
             held = 'ArrowRight'
+            await page.keyboard.down(held)
+        elif kind == 'street':
+            held = 'ArrowUp'
             await page.keyboard.down(held)
         else:
             # Actual public analog joystick, with its native pointer capture.
@@ -376,13 +406,18 @@ async def shot(browser, root, scene):
             thumb = await stick.locator('.joystick-thumb').bounding_box()
             require(box is not None and thumb is not None, 'Actual joystick unavailable')
             radius = max(1, (box['width']-thumb['width'])/2-4)
-            travel = .14 + .86*.46  # 46% at public indoor speed 2.35m/s
+            magnitude = .65 if kind == 'water' else .46
+            travel = .14 + .86*magnitude  # actual published joystick deadzone
             x, y = box['x']+box['width']/2, box['y']+box['height']/2
-            result['joystick'] = {'radius_px':radius,'travel_fraction':travel,'target_magnitude':.46}
+            result['joystick'] = {'radius_px':radius,'travel_fraction':travel,'target_magnitude':magnitude,
+                                  'direction':'left' if kind == 'room' else 'forward'}
             await page.mouse.move(x, y)
             await page.mouse.down()
             joystick_held = True
-            await page.mouse.move(x-radius*travel, y)
+            if kind == 'room':
+                await page.mouse.move(x-radius*travel, y)
+            else:
+                await page.mouse.move(x, y-radius*travel)
             await page.locator('#moveJoystick.joystick-active').wait_for(
                 state='visible', timeout=5000)
         capture_started = time.monotonic()
@@ -423,12 +458,16 @@ async def shot(browser, root, scene):
             result['score'] = await canvas.get_attribute('data-score')
         else:
             require('Ville 3D locale' in await page.locator('#renderStatus').inner_text(), 'City WebGL lost')
+            result['district_after'] = await page.locator('#district').inner_text()
             result['mode_after'] = await page.locator('#mode').inner_text()
             result['near_after'] = await page.locator('#near').inner_text()
             result['camera_after'] = await canvas.get_attribute('data-camera-eye')
             require(result['mode_after'] == result['mode_before'] and
-                    await canvas.get_attribute('data-camera-mode') == 'eyes',
-                    'Marketplace camera left the intended room')
+                    await canvas.get_attribute('data-camera-mode') == ('eyes' if kind in INTERIORS else 'follow'),
+                    'City camera left the intended actual movement mode')
+            if kind in EXPECTED_DISTRICT:
+                require(result['district_after'] == EXPECTED_DISTRICT[kind],
+                        'City camera left the intended district')
             import math
             def eye(value):
                 values = [float(v) for v in value.split(',')]
@@ -436,7 +475,7 @@ async def shot(browser, root, scene):
                         'Invalid real camera position')
                 return values
             require(math.dist(eye(result['camera_before']), eye(result['camera_after'])) >= 1.0,
-                    'Actual Marketplace camera did not move at least one metre')
+                    'Actual city camera did not move at least one metre')
         require(not errors, 'Page errors during capture')
         crop, result['geometry_gate'] = stable_canvas_crop(geometry)
         result['measure'], result['usable'] = encode_frames(folder, crop, frame_hashes)
@@ -471,11 +510,64 @@ async def shot(browser, root, scene):
     return result
 
 
+def decoded_frame_hashes(path):
+    stream = command(['ffmpeg','-v','error','-i',str(path),'-map','0:v:0',
+                      '-pix_fmt','yuv420p','-fps_mode','passthrough',
+                      '-f','framehash','-hash','sha256','-']).stdout
+    hashes = [l.rsplit(',',1)[-1].strip() for l in stream.splitlines() if l and not l.startswith('#')]
+    require(hashes and all(re.fullmatch(r'[0-9a-f]{64}', h) for h in hashes),
+            'Missing decoded video frame hashes')
+    return hashes
+
+
+def assemble_tour(root, records):
+    # All records have individually passed geometry, original RGB hashes,
+    # perceptual difference, dimensions, cadence and duration. Join in the
+    # declared narrative order with exact encoded frame packets: no resampling,
+    # synthetic frames, speed changes, crossfades, titles or sound.
+    require([r['shot'] for r in records] == [s[0] for s in TOUR_SHOTS] and
+            all(r['usable'] for r in records), 'Tour requires every accepted shot')
+    playlist = root / 'tour-concat.txt'
+    playlist.write_text(''.join(f"file '{r['shot']}/.accepted.mp4'\n" for r in records))
+    candidate = root / '.tour-candidate.mp4'
+    try:
+        # concat's safe mode forbids hidden path components; names above are
+        # exact fixed TOUR_SHOTS IDs, never user or URL strings. Allow only the
+        # local file protocol and keep .accepted inputs hidden until all pass.
+        command(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0',
+                 '-protocol_whitelist','file','-i',str(playlist),
+                 '-map','0:v:0','-c','copy','-an','-movflags','+faststart',str(candidate)])
+        info = json.loads(command(['ffprobe','-v','error','-count_frames','-show_entries',
+            'stream=codec_name,codec_type,width,height,r_frame_rate,nb_read_frames:format=duration',
+            '-of','json',str(candidate)]).stdout)
+        streams = info['streams']
+        require(len(streams) == 1 and streams[0]['codec_type'] == 'video', 'Tour must be silent video only')
+        v = streams[0]
+        require(v['codec_name'] == 'h264' and v['width'] == WIDTH and v['height'] == HEIGHT and
+                v['r_frame_rate'] == f'{FPS}/1' and int(v['nb_read_frames']) == len(records)*COUNT and
+                abs(float(info['format']['duration'])-len(records)*SECONDS) <= .001,
+                'Concatenated real frame count or duration changed')
+        expected = [digest for r in records
+                    for digest in decoded_frame_hashes(root / r['shot'] / '.accepted.mp4')]
+        actual = decoded_frame_hashes(candidate)
+        require(len(expected) == len(records)*COUNT and actual == expected,
+                'Concatenation changed the decoded frame sequence')
+        final = root / 'xArtists-game-tour.mp4'
+        candidate.replace(final)
+        return {'file':str(final),'sha256':sha(final),'frames':len(records)*COUNT,
+                'duration':len(records)*SECONDS,'encoded_fps':FPS,'audio':False,
+                'shots':[r['shot'] for r in records], 'decoded_frame_hashes':actual}
+    finally:
+        candidate.unlink(missing_ok=True)
+
+
 async def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--expected-sha', required=True)
     parser.add_argument('--output', default='xartists-game-tour')
-    parser.add_argument('--pilot', action='store_true', required=True)
+    scope = parser.add_mutually_exclusive_group(required=True)
+    scope.add_argument('--pilot', action='store_true')
+    scope.add_argument('--tour', action='store_true')
     args = parser.parse_args()
     require(re.fullmatch(r'[0-9a-f]{40}', args.expected_sha), 'Expected a full public source SHA')
     root = pathlib.Path(args.output)
@@ -488,12 +580,13 @@ async def main():
     before = stamp()
     require(before['source_sha'] == args.expected_sha and before.get('lia_live_trading') is False, 'Unexpected public build')
     records = []
+    shots = PILOT_SHOTS if args.pilot else TOUR_SHOTS
     from playwright.async_api import async_playwright
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(headless=True, args=['--use-gl=angle', '--use-angle=swiftshader',
                                                               '--enable-unsafe-swiftshader', '--no-sandbox'])
         try:
-            for scene in SHOTS:
+            for scene in shots:
                 records.append(await shot(browser, root, scene))
         finally:
             await browser.close()
@@ -504,7 +597,16 @@ async def main():
         after = {}
         stamp_error = str(e)[:500]
     pinned = after.get('source_sha') == args.expected_sha and after.get('lia_live_trading') is False
-    usable = pinned and len(records) == len(SHOTS) and all(r['usable'] for r in records)
+    usable = pinned and len(records) == len(shots) and all(r['usable'] for r in records)
+    tour = None
+    assembly_error = None
+    if usable and args.tour:
+        try:
+            tour = assemble_tour(root, records)
+        except Exception as e:
+            assembly_error = str(e)[:500]
+            usable = False
+            (root / 'xArtists-game-tour.mp4').unlink(missing_ok=True)
     # A one-shot pass is not approval for the entire pilot: keep encoded
     # candidates hidden until both scenes and the final public stamp pass.
     for record in records:
@@ -518,8 +620,10 @@ async def main():
             candidate.unlink(missing_ok=True)
             record['usable'] = False
         (folder / 'proof.json').write_text(json.dumps(record, indent=2, ensure_ascii=False))
-    report = {'source_sha': args.expected_sha, 'pilot': True, 'stamp_before': before, 'stamp_after': after,
-              'pinned': pinned, 'stamp_error': stamp_error, 'records': records, 'usable': usable,
+    report = {'source_sha': args.expected_sha, 'pilot': args.pilot, 'tour':tour,
+              'stamp_before': before, 'stamp_after': after,
+              'pinned': pinned, 'stamp_error': stamp_error, 'assembly_error':assembly_error,
+              'records': records, 'usable': usable,
               'note': 'Actual public WebGL frames sampled offline at 40 game-ms each. Not real-time performance or a 50 FPS claim. No synthetic frames, music, narration or title.'}
     (root / 'report.json').write_text(json.dumps(report, indent=2, ensure_ascii=False))
     print('QUALITY', [(r['shot'], r.get('usable'), r.get('measure', {}).get('estimated_canvas_distinct_fps')) for r in records])

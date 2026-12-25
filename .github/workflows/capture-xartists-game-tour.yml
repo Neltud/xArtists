@@ -1,4 +1,4 @@
-name: Capture authentic xArtists offline game pilot (read-only)
+name: Capture authentic xArtists offline game tour (read-only)
 on:
   pull_request:
     branches: [main]
@@ -27,13 +27,13 @@ jobs:
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           command -v ffmpeg
           command -v ffprobe
-      - name: Render 100 actual public WebGL frames, offline pilot quality gate
-        run: python apps/frontend/scripts/capture-xartists-game-tour.py --expected-sha "$EXPECTED_PUBLIC_SHA" --pilot
+      - name: Render 300 actual public WebGL frames, offline tour quality gate
+        run: python apps/frontend/scripts/capture-xartists-game-tour.py --expected-sha "$EXPECTED_PUBLIC_SHA" --tour
       - name: Upload real frames, accepted clips and proof
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: xartists-game-tour-offline-pilot
+          name: xartists-game-tour-offline-tour
           path: xartists-game-tour/
           retention-days: 7
           compression-level: 0
