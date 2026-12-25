@@ -25,13 +25,19 @@ const meshCode=code.slice(code.indexOf('function mesh(){'),code.indexOf('// X Di
 const mesh=new Function('mul',meshCode+';return mesh()');
 const M=()=>mesh((c,k)=>c.map(x=>x*k));
 function extent(m){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){assert(Number.isFinite(m.p[i]));const a=i%3;lo[a]=Math.min(lo[a],m.p[i]);hi[a]=Math.max(hi[a],m.p[i]);}return{lo,hi};}
-test('relocation of editions only: actual matching footprint, 48 buildings, 51 parcels, 12 routes unchanged',()=>{
+test('relocation of editions and isolated Academy survey: actual library footprint, 48 buildings, 51 parcels, 12 routes',()=>{
  assert.equal(b.id,'editions');assert.equal(b.path,'/explore/editions');
  assert.deepEqual([b.x,b.z,b.w,b.depth,b.height],[83,71,30,36,13.5]);
  assert.deepEqual([r.width,r.depth,r.height],[28,34,12]);assert.equal(r.width*r.depth,952);
  assert.equal(buildings.length,48);assert.equal(parcels.length,51);assert.equal(roads.length,12);
- assert.equal(digest(buildings.filter(q=>q.id!=='editions')),'c2dc4c5b5cc1b4ce061143ebac2dd2390c8dd9fafdafd4f10cb1c0a5906ec323');
- assert.equal(digest(parcels.filter(q=>q.buildingId!=='editions')),'fc032c4228dfacaa2880f918f1f7af8b6581d2c522e5d4e2a6d99738fb80de24');
+ // The separate Academy expansion changes only its own surveyed plot.
+ const a=buildings.find(q=>q.id==='academy'),ap=parcels.find(q=>q.buildingId==='academy');
+ assert.deepEqual([a.x,a.z,a.w,a.depth,a.height,a.door],[-41,-20,12.4,14,17.6,{x:-41,z:-10.6}]);
+ assert.deepEqual(ap.rect,[a.x-a.w/2-.65,a.z-a.depth/2-.65,a.x+a.w/2+.65,a.z+a.depth/2+2.4]);
+ const predecessorBuildings=buildings.map(q=>q.id==='academy'?{...q,z:-17,w:10,depth:8,height:12}:q);
+ const predecessorParcels=parcels.map(q=>q.buildingId==='academy'?{...q,rect:[-41-10/2-.65,-17-8/2-.65,-41+10/2+.65,-17+8/2+2.4]}:q);
+ assert.equal(digest(predecessorBuildings.filter(q=>q.id!=='editions')),'c2dc4c5b5cc1b4ce061143ebac2dd2390c8dd9fafdafd4f10cb1c0a5906ec323');
+ assert.equal(digest(predecessorParcels.filter(q=>q.buildingId!=='editions')),'fc032c4228dfacaa2880f918f1f7af8b6581d2c522e5d4e2a6d99738fb80de24');
  assert.equal(digest(roads),'fd61dab19181ca37225f4ab636272675fa94e250feda0715bfacc1e6562440c0');
  assert.equal(digest(bounds),'98166515f8e9ca8c04313ccf0b354b0ab69865c11de545342ea7eec680d816c1');
  const lot=parcels.find(q=>q.buildingId===b.id).rect;

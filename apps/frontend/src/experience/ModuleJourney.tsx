@@ -25,9 +25,9 @@ export default function ModuleJourney({id,fr}:{id:string;fr:boolean}){
  if(typeof window!=='undefined'&&window.self!==window.top)return null
  const guide=entry?.key===key?entry.guide:null
  const stage=stages[publicStage(id)][fr?0:1]
- return <nav className="xa-module-journey" aria-label={fr?'Parcours dans ART HUNTER':'ART HUNTER journeys'} data-module-journey={id}>
+ return <nav className="xa-module-journey" aria-label={fr?'Parcours dans xArtists':'xArtists journeys'} data-module-journey={id}>
   <div className="xa-module-journey-summary">
-   <div><small>{stage} · ART HUNTER</small><strong>{guide?.current.name||(fr?'Retrouver ce lieu':'Find this place')}</strong></div>
+   <div><small>{stage} · xArtists</small><strong>{guide?.current.name||(fr?'Retrouver ce lieu':'Find this place')}</strong></div>
    <a className="xa-module-journey-city" href={guide?.current.gameHref||('/game/?place='+encodeURIComponent(id))}>{fr?'Entrer dans le lieu':'Enter the place'} <span aria-hidden="true">↗</span></a>
   </div>
   {guide&&<details><summary>{fr?'Poursuivre un parcours':'Continue a journey'} · {guide.routes.length}</summary>

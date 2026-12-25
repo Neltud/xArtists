@@ -211,7 +211,7 @@ export default function CreatorGalleryPage(){
       <p className="text-sm" data-testid="gallery-readiness">
         Brouillon sur cet appareil. Rien n’est publié ni mis en vente.
       </p>
-      {!inGame&&<a href="/game/?place=gallery-builder" className="xa-button secondary">Ouvrir dans ART HUNTER</a>}
+      {!inGame&&<a href="/game/?place=gallery-builder" className="xa-button secondary">Ouvrir dans xArtists</a>}
     </header>
 
     {view==='edit'&&<RentalEligibilityCard placement="gallery_wall"/>}

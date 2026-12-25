@@ -26,12 +26,18 @@ const code=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8
 const meshCode=code.slice(code.indexOf('function mesh(){'),code.indexOf('// X Dimension: static'));
 const M=()=>new Function('mul',meshCode+';return mesh()')((c,k)=>c.map(x=>x*k));
 function extent(m){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){assert(Number.isFinite(m.p[i]));const j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i]);}return{lo,hi};}
-test('only existing stage-hall site enlarged; 48 canonical modules, 51 parcels, 12 routes, 16 shop destinations and all 15 other stores identical',()=>{
+test('stage-hall site enlarged; separate Academy survey only, 48 modules, 51 parcels, 12 routes and 15 other stores identical',()=>{
  assert.deepEqual([s.id,s.service,s.x,s.z,s.w,s.depth,s.height],['stage-hall','venues',142,69.5,40,38,12.5]);
  assert.deepEqual([r.width,r.depth,r.height],[38,36,11.2]);assert.equal(r.width*r.depth,1368);
  assert.equal(shops.length,16);assert.equal(buildings.length,48);assert.equal(parcels.length,51);assert.equal(roads.length,12);
  const expected=['55de6bfc8d561f8b5eb07c82392669c1cc25433e0d3264c72636f2ea11e4f1a8','b9840c14c8ac6d1d9dda239b4d40b1f3faf236de3ea9523dc6ec40be6602a0f7','fd61dab19181ca37225f4ab636272675fa94e250feda0715bfacc1e6562440c0','98166515f8e9ca8c04313ccf0b354b0ab69865c11de545342ea7eec680d816c1','ebc290754fccabe4b505bb5773999fd1d07f56e6d1d8674f824a0f36408b835b','33af78f19e7104faf8ccca7cf81342f98fb84a42a3869b57e47ed5640e4ce60f'];
- const actual=[buildings,parcels,roads,bounds,gardenShops,shoppingSites.filter(s=>s.id!=='stage-hall')].map(digest);
+ // The separate Academy expansion changes only its own surveyed plot.
+ const a=buildings.find(q=>q.id==='academy'),ap=parcels.find(q=>q.buildingId==='academy');
+ assert.deepEqual([a.x,a.z,a.w,a.depth,a.height,a.door],[-41,-20,12.4,14,17.6,{x:-41,z:-10.6}]);
+ assert.deepEqual(ap.rect,[a.x-a.w/2-.65,a.z-a.depth/2-.65,a.x+a.w/2+.65,a.z+a.depth/2+2.4]);
+ const predecessorBuildings=buildings.map(q=>q.id==='academy'?{...q,z:-17,w:10,depth:8,height:12}:q);
+ const predecessorParcels=parcels.map(q=>q.buildingId==='academy'?{...q,rect:[-41-10/2-.65,-17-8/2-.65,-41+10/2+.65,-17+8/2+2.4]}:q);
+ const actual=[predecessorBuildings,predecessorParcels,roads,bounds,gardenShops,shoppingSites.filter(s=>s.id!=='stage-hall')].map(digest);
  // Full exact source hash, not a count-only invariant.
  assert.deepEqual(actual,expected);
 });

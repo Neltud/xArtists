@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "xArtists — A world to create",
+  "name": "xArtists",
   "short_name": "xArtists",
-  "description": "Art, NFT and creative intelligence on MultiversX.",
+  "description": "Explore. Crée. Construis. Art, NFT et intelligence créative sur MultiversX.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

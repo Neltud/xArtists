@@ -2,10 +2,15 @@
 Run from apps/frontend with Python 3, Pillow and DejaVu Sans.
 """
 from pathlib import Path
+from argparse import ArgumentParser
 import hashlib
 import json
 import re
 from PIL import Image, ImageColor, ImageDraw, ImageFont
+
+parser = ArgumentParser(description=__doc__)
+parser.add_argument("--og-only", action="store_true", help="Regenerate sharing art and its integrity stamp without changing the existing logos and icons")
+args = parser.parse_args()
 
 root = Path(__file__).resolve().parents[1] / "public"
 source = (root / "brands/xartists-dimension.svg").read_text()
@@ -14,8 +19,9 @@ ink = "#100b19"
 app = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">'
        f'<path fill="{ink}" d="M0 0h192v192H0z"/>'
        f'<g transform="translate(16 41)">{mark}</g></svg>\n')
-for name in ("brands/xartists-dimension-app.svg", "icons/app-icon.svg", "favicon.svg"):
-    (root / name).write_text(app)
+if not args.og_only:
+    for name in ("brands/xartists-dimension-app.svg", "icons/app-icon.svg", "favicon.svg"):
+        (root / name).write_text(app)
 
 
 def draw_mark(canvas, x, y, scale):
@@ -43,12 +49,13 @@ def png(pic, path, size):
     pic.convert("RGB").resize(size,Image.Resampling.LANCZOS).save(root/path,optimize=True)
 
 
-for size,path in [(180,"icons/apple-touch-icon.png"),(192,"icons/icon-192.png"),
-                  (512,"icons/icon-512.png")]:
-    icon=Image.new("RGBA",(1536,1536),ink)
-    draw_mark(icon,128,328,8)
-    png(icon,path,(size,size))
-(root/"xartists-logo.png").write_bytes((root/"icons/icon-512.png").read_bytes())
+if not args.og_only:
+    for size,path in [(180,"icons/apple-touch-icon.png"),(192,"icons/icon-192.png"),
+                      (512,"icons/icon-512.png")]:
+        icon=Image.new("RGBA",(1536,1536),ink)
+        draw_mark(icon,128,328,8)
+        png(icon,path,(size,size))
+    (root/"xartists-logo.png").write_bytes((root/"icons/icon-512.png").read_bytes())
 
 social=Image.new("RGBA",(2400,1260),ink)
 draw=ImageDraw.Draw(social)
@@ -63,7 +70,7 @@ draw.rectangle((216,428,332,436),fill="#c6a5ff")
 for x,y,text,size,fill in [
     (104,182,"X DIMENSION",24,"#d3c4e5"),
     (104,323,"xArtists",78,"#f8f2ff"),
-    (108,384,"Un monde à créer",31,"#f8f2ff"),
+    (108,384,"Explore. Crée. Construis.",31,"#f8f2ff"),
     (108,484,"ART · DAPP · JEU",25,"#d3c4e5"),
 ]:
     draw.text((x*2,y*2),text,fill=fill,font=ImageFont.truetype("DejaVuSans.ttf",size*2),anchor="ls")
