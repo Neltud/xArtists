@@ -10,16 +10,16 @@ const motion=(p,state,v,angle,speed,accepted=true)=>{
  return [root,stepHumanLocomotion(state,root,STEP),acceptedPedestrianVelocity(next.x,next.z,p,root,STEP)];
 };
 test('Human walking, brisk sprint and stairs have bounded acceleration, braking and turns independent of input platform',()=>{
- assert.equal(HUMAN_WALK_SPEED,2.2);assert.equal(HUMAN_INDOOR_SPEED,1.85);assert.equal(HUMAN_STAIR_SPEED,1.4);assert(HUMAN_RUN_SPEED>3.5&&HUMAN_RUN_SPEED<=5.2);
+ assert.equal(HUMAN_WALK_SPEED,2.85);assert.equal(HUMAN_INDOOR_SPEED,2.35);assert.equal(HUMAN_STAIR_SPEED,1.4);assert(HUMAN_RUN_SPEED>3.5&&HUMAN_RUN_SPEED<=5.2);
  assert(HUMAN_STAIR_SPEED<HUMAN_WALK_SPEED);assert(HUMAN_ASSIST_SPEED>=HUMAN_WALK_SPEED);
  let v={x:0,z:0},distance=0;
- for(let i=0;i<120;i++){const n=pedestrianVelocity(v.x,v.z,0,HUMAN_WALK_SPEED,STEP);assert(Math.hypot(n.x-v.x,n.z-v.z)<=4.5*STEP+1e-8);v=n;distance+=v.z*STEP}
- assert(near(v.z,HUMAN_WALK_SPEED));assert(distance>1.6&&distance<HUMAN_WALK_SPEED);
- let steps=0;while(v.z>0&&steps++<120){const n=pedestrianVelocity(v.x,v.z,0,0,STEP);assert(v.z-n.z<=6*STEP+1e-8);v=n}
- assert.equal(v.z,0);assert(steps<=Math.ceil(HUMAN_WALK_SPEED/(6*STEP))+1);
+ for(let i=0;i<120;i++){const n=pedestrianVelocity(v.x,v.z,0,HUMAN_WALK_SPEED,STEP);assert(Math.hypot(n.x-v.x,n.z-v.z)<=6.5*STEP+1e-8);v=n;distance+=v.z*STEP}
+ assert(near(v.z,HUMAN_WALK_SPEED));assert(distance>2.2&&distance<HUMAN_WALK_SPEED);
+ let steps=0;while(v.z>0&&steps++<120){const n=pedestrianVelocity(v.x,v.z,0,0,STEP);assert(v.z-n.z<=8.5*STEP+1e-8);v=n}
+ assert.equal(v.z,0);assert(steps<=Math.ceil(HUMAN_WALK_SPEED/(8.5*STEP))+1);
  assert(Math.abs(pedestrianTurn(0,Math.PI,STEP))<=5.5*STEP+1e-8);
  assert.deepEqual(acceptedPedestrianVelocity(0,HUMAN_RUN_SPEED,{x:0,z:0},{x:0,z:0},STEP),{x:0,z:0});
- assert(near(pedestrianVelocity(0,0,0,HUMAN_RUN_SPEED,STEP).z,4.5*STEP));
+ assert(near(pedestrianVelocity(0,0,0,HUMAN_RUN_SPEED,STEP).z,6.5*STEP));
  assert(pedestrianVelocity(0,0,0,HUMAN_WALK_SPEED,STEP).z>HUMAN_MOTION_EPS,'first fixed-step from rest must actually move');
  assert.deepEqual(acceptedPedestrianVelocity(0,1,{x:0,z:0},{x:2,z:3},STEP),{x:0,z:0});
 
