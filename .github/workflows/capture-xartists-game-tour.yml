@@ -24,7 +24,9 @@ jobs:
         run: |
           python -m pip install playwright==1.56.0
           python -m playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           command -v ffmpeg
+          command -v ffprobe
       - name: Record actual public game, pilot quality gate
         run: python apps/frontend/scripts/capture-xartists-game-tour.py --expected-sha "$EXPECTED_PUBLIC_SHA" --pilot
       - name: Upload raw clips, screenshots and proof
