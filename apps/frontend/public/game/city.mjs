@@ -375,7 +375,11 @@ function enterInterior(b,zone='hall',returnPos={...player},retail=null,walking=n
  if(newlyDiscovered)showDiscovery(b.name+' · ajouté au carnet');
  if(gl&&program)interiorBuffer=upload(interiorScene(inside.room,b),gl.STATIC_DRAW);
  if($('portal').open)$('portal').close();if(!retail){syncPlace(b);syncRoom()}$('overview').disabled=true;$('vehicle').disabled=true;updateCameraControls();$('leaveBuilding').hidden=false;
- if(!walking||walking.assisted)clear();else{jump=groundJump();entryAssist=null;}updateHud();if(artWallFrames(inside.room).length)void refreshArtWall();
+ if(!walking||walking.assisted)clear();else{jump=groundJump();entryAssist=null;}updateHud();
+ // A deep-linked room or a completed doorway crossing must publish its map
+ // with the accepted position and room HUD, not after the next 3D draw.
+ if(!inside.room.mallScene)minimap();
+ if(artWallFrames(inside.room).length)void refreshArtWall();
 }
 function enterShopping(site){
  if(flying(flight)||!site||inside||driving)return false;
@@ -414,8 +418,8 @@ function leaveInterior(walking=false){
  if(walking){const access=inside.access||inside.b,r=inside.b.id==='market'?marketEntryReturn(inside.b):entranceReturn(access),offset=gateVector(access,Math.max(-.55,Math.min(.55,player.x)),0);Object.assign(player,{x:r.x+offset.x,z:r.z+offset.z});if(access.gate){yaw+=gateYaw(access);heading+=gateYaw(access);const v=gateVector(access,walkX,walkZ);walkX=v.x;walkZ=v.z;}if(inside.b.id==='market'){marketEntryOpen=1;marketEntryRequested=true;}else{entranceStates.set(gateKey(access),1);entranceDirty=true;}}else{Object.assign(player,inside.returnPos);yaw=inside.yaw;}overview=inside.overview;
  if(gl&&interiorBuffer){gl.deleteBuffer(interiorBuffer.p);gl.deleteBuffer(interiorBuffer.c);gl.deleteBuffer(interiorBuffer.n);gl.deleteBuffer(interiorBuffer.mat)}
  if(gl&&museumDoorBuffer)for(const k of ['p','c','n','mat'])gl.deleteBuffer(museumDoorBuffer[k]);
- const recovered=inside.b.id==='recovery-clinic',leftMall=!!inside.room.mallScene;
- inside=null;mallNav=[];mallOrigin=null;lookElevation=null;interiorBuffer=null;museumDoorBuffer=null;activeQuest=null;updateJournal();syncPlace(null);refreshRoute(true);saveCheckpoint();$('overview').disabled=false;$('vehicle').disabled=false;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls();$('leaveBuilding').hidden=true;if(!walking)clear();else jump=groundJump();updateHud();if(leftMall)minimap();if(recovered)showDiscovery('Sortie de l’hôpital · progression conservée');
+ const recovered=inside.b.id==='recovery-clinic';
+ inside=null;mallNav=[];mallOrigin=null;lookElevation=null;interiorBuffer=null;museumDoorBuffer=null;activeQuest=null;updateJournal();syncPlace(null);refreshRoute(true);saveCheckpoint();$('overview').disabled=false;$('vehicle').disabled=false;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls();$('leaveBuilding').hidden=true;if(!walking)clear();else jump=groundJump();updateHud();minimap();if(recovered)showDiscovery('Sortie de l’hôpital · progression conservée');
 }
 
 const dir={arrowup:[0,-1],z:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],q:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
