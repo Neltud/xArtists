@@ -346,7 +346,7 @@ async def shot(browser, root, scene):
             result['input'] = {
                 'room': 'Actual eye-height camera, 110px mouse orbit, 46% analog lateral joystick walk',
                 'museum': 'Actual eye-height camera, 45px orbit, forward analog walk in museum corridor',
-                'library': 'Actual eye-height camera, PageUp vault view, forward analog walk in library nave',
+                'library': 'Actual eye-height camera, 105px side orbit, PageUp vault view, forward analog walk toward library stacks',
                 'street': 'Actual third-person camera and ArrowUp walk from normal new-game spawn',
                 'water': 'Actual authored quay arrival camera and 65% forward analog stroll along canal',
             }[kind]
@@ -362,17 +362,18 @@ async def shot(browser, root, scene):
             await page.keyboard.press('c')
             await page.locator('#world[data-camera-mode="eyes"]').wait_for(
                 state='visible', timeout=15000)
-            if kind in {'room', 'museum'}:
+            if kind in {'room', 'museum', 'library'}:
                 box = await canvas.bounding_box()
                 require(box is not None, 'Missing city canvas')
                 x, y = box['x'] + box['width']*.50, box['y'] + box['height']*.78
                 await page.mouse.move(x, y)
                 await page.mouse.down()
                 try:
-                    await page.mouse.move(x+(110 if kind == 'room' else 45), y, steps=8)
+                    orbit = {'room':110, 'museum':45, 'library':105}[kind]
+                    await page.mouse.move(x+orbit, y, steps=8)
                 finally:
                     await page.mouse.up()
-            else:
+            if kind == 'library':
                 await page.keyboard.press('PageUp')
             # Capture only after native rendering of the actual camera input.
             await page.wait_for_timeout(260)
@@ -568,6 +569,7 @@ async def main():
     scope = parser.add_mutually_exclusive_group(required=True)
     scope.add_argument('--pilot', action='store_true')
     scope.add_argument('--tour', action='store_true')
+    scope.add_argument('--library', action='store_true')
     args = parser.parse_args()
     require(re.fullmatch(r'[0-9a-f]{40}', args.expected_sha), 'Expected a full public source SHA')
     root = pathlib.Path(args.output)
@@ -580,7 +582,7 @@ async def main():
     before = stamp()
     require(before['source_sha'] == args.expected_sha and before.get('lia_live_trading') is False, 'Unexpected public build')
     records = []
-    shots = PILOT_SHOTS if args.pilot else TOUR_SHOTS
+    shots = PILOT_SHOTS if args.pilot else ([s for s in TOUR_SHOTS if s[0]=='library'] if args.library else TOUR_SHOTS)
     from playwright.async_api import async_playwright
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(headless=True, args=['--use-gl=angle', '--use-angle=swiftshader',
@@ -620,7 +622,7 @@ async def main():
             candidate.unlink(missing_ok=True)
             record['usable'] = False
         (folder / 'proof.json').write_text(json.dumps(record, indent=2, ensure_ascii=False))
-    report = {'source_sha': args.expected_sha, 'pilot': args.pilot, 'tour':tour,
+    report = {'source_sha': args.expected_sha, 'pilot': args.pilot, 'targeted_library':args.library, 'tour':tour,
               'stamp_before': before, 'stamp_after': after,
               'pinned': pinned, 'stamp_error': stamp_error, 'assembly_error':assembly_error,
               'records': records, 'usable': usable,
