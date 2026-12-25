@@ -14,6 +14,20 @@ export async function checkModuleFloors(browser,origin){
  const wait=async(selector,text)=>page.locator(selector).filter({hasText:text}).waitFor({timeout:120000});
  const read=()=>page.locator('#map').evaluate(m=>{const {worldX,worldY,worldZ,zone}=m.dataset;return zone?{x:+worldX,y:+worldY,z:+worldZ,zone}:null});
  try{
+  // Observe the actual HUD and minimap in the same mutation delivery. There
+  // must be no frame with the Archives HUD and an old/missing map, or the
+  // street HUD and the old interior map. This does not control movement.
+  await page.addInitScript(()=>{
+   const transitions={};window.__testAcademyMapTransitions=transitions;
+   const observer=new MutationObserver(()=>{
+    const mode=document.querySelector('#mode'),district=document.querySelector('#district'),map=document.querySelector('#map'),mini=document.querySelector('#miniMapPanel');
+    if(!mode||!district||!map||!mini)return;
+    const snapshot=()=>({zone:map.dataset.zone||null,localZone:map.dataset.localZone||null,worldY:map.dataset.worldY??null,presentation:map.dataset.presentation||null,miniHidden:mini.hidden,label:document.querySelector('#miniMapLabel')?.textContent});
+    if(!transitions.arrival&&district.textContent==='Académie Sfumato'&&mode.textContent.includes('Archives des civilisations'))transitions.arrival=snapshot();
+    if(transitions.arrival&&!transitions.exit&&mode.textContent==='À pied'){transitions.exit=snapshot();observer.disconnect()}
+   });
+   observer.observe(document,{subtree:true,attributes:true,childList:true,characterData:true});
+  });
   // All four different room maps load at their real upper world height.
   for(const id of continuousModules){
    const b=buildings.find(b=>b.id===id),plan=moduleWorld(b);
@@ -24,6 +38,8 @@ export async function checkModuleFloors(browser,origin){
    assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl').getError()),0);
    if(id==='academy'){
     assert.match(await page.locator('#mode').textContent(),/Archives des civilisations/);
+    const arrival=await page.evaluate(()=>window.__testAcademyMapTransitions.arrival);
+    assert.deepEqual(arrival,{zone:'upper',localZone:'upper',worldY:String(plan.rooms.upper.y),presentation:'academy:shared',miniHidden:false,label:'Académie Sfumato · Étage 1'});
     assert(await page.locator('body').evaluate(el=>el.hasAttribute('data-archive-room')));
     // Real keyboard approach and isolated educational object, not injected coordinates.
     await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
@@ -32,7 +48,16 @@ export async function checkModuleFloors(browser,origin){
     await page.keyboard.press('e');await page.locator('#inspectionPanel').waitFor({timeout:60000});
     assert.match(await page.locator('#inspectionTitle').textContent(),/Manuscrit enluminé/);
     await page.locator('#inspectionClose').click();await page.locator('#leaveBuilding').waitFor({state:'visible',timeout:60000});
-    console.log('PASS original Archives room and actual manuscript examination');
+    // Use real pointer input; a history.replaceState transition can leave
+    // Playwright waiting for a navigation during the first slow street draw.
+    const leave=page.locator('#leaveBuilding');assert(await leave.isVisible());
+    const button=await leave.boundingBox();assert(button&&button.width>0&&button.height>0);
+    await page.mouse.click(button.x+button.width/2,button.y+button.height/2);await wait('#mode','À pied');
+    const exit=await page.evaluate(()=>window.__testAcademyMapTransitions.exit);
+    assert.equal(exit.zone,null);assert.equal(exit.localZone,null);assert.equal(exit.worldY,null);
+    assert.equal(exit.presentation,'street');assert.equal(exit.miniHidden,false);assert.equal(exit.label,'Quartier · N ↑');
+    assert.equal(new URL(page.url()).searchParams.get('place'),null);
+    console.log('PASS original Archives room, actual manuscript examination and immediate map synchronization on entry/exit');
    }
   }
   // Academy: traverse the actual animated door and staircase in both directions via keyboard, no injected coordinates.
