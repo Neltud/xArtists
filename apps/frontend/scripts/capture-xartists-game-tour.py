@@ -89,16 +89,116 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def crop_for(box):
-    # The quality gate measures the actual canvas, not changing text around it.
-    require(box and box['width'] >= 400 and box['height'] >= 200, 'Canvas too small or hidden')
-    x = max(0, int(box['x']) + 1) // 2 * 2
-    y = max(0, int(box['y']) + 1) // 2 * 2
-    right = min(WIDTH, int(box['x'] + box['width'])) // 2 * 2
-    bottom = min(HEIGHT, int(box['y'] + box['height'])) // 2 * 2
-    w, h = right - x, bottom - y
-    require(w >= 400 and h >= 200, 'Visible canvas too small')
-    return f'crop={w}:{h}:{x}:{y}'
+# Inspect the actual canvas and overlapping DOM paint, without changing
+# styles, hiding HUD, or altering any game state. The label canvas is
+# transparent; conservatively exclude every 32-pixel tile with nonzero alpha.
+GEOMETRY = r"""
+canvas => {
+  const box = el => {
+    const r = el.getBoundingClientRect();
+    return {x:r.x,y:r.y,width:r.width,height:r.height};
+  };
+  const visible = el => {
+    const style = getComputedStyle(el), r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && el.getClientRects().length > 0 &&
+      style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0;
+  };
+  if (!visible(canvas)) throw Error('Canvas no longer visible');
+  const exclusions = [];
+  for (const el of canvas.parentElement.children) {
+    if (el === canvas || !visible(el)) continue;
+    if (el.id === 'labels') {
+      const r=box(el), w=el.width, h=el.height;
+      if (!w || !h) continue;
+      const data=el.getContext('2d').getImageData(0,0,w,h).data, tile=32;
+      for(let y=0;y<h;y+=tile) for(let x=0;x<w;x+=tile) {
+        const right=Math.min(w,x+tile), bottom=Math.min(h,y+tile);
+        let occupied=false;
+        for(let v=y;v<bottom&&!occupied;v++) for(let u=x;u<right;u++) {
+          if(data[4*(v*w+u)+3]!==0){occupied=true;break;}
+        }
+        if(occupied) exclusions.push({id:'labels:alpha', x:r.x+x/w*r.width, y:r.y+y/h*r.height,
+          width:(right-x)/w*r.width, height:(bottom-y)/h*r.height});
+      }
+    } else {
+      exclusions.push({id:el.id||el.tagName, ...box(el)});
+    }
+  }
+  return {canvas:box(canvas),exclusions};
+}
+"""
+
+
+def rect(box, pad=0):
+    # All measured boxes use viewport coordinates. Clip to the actual frame.
+    import math
+    require(box and all(isinstance(box.get(k), (int, float)) and math.isfinite(box[k])
+                        for k in ('x', 'y', 'width', 'height')), 'Invalid measured box')
+    require(box['width'] >= 0 and box['height'] >= 0, 'Invalid measured size')
+    return (max(0, box['x'] - pad), max(0, box['y'] - pad),
+            min(WIDTH, box['x'] + box['width'] + pad), min(HEIGHT, box['y'] + box['height'] + pad))
+
+
+def stable_canvas_crop(samples):
+    """Largest stable even rectangle, excluding all observed overlay pixels."""
+    import math
+    require(len(samples) == COUNT and all(len(pair) == 2 for pair in samples), 'Missing per-frame geometry')
+    snapshots = [item for pair in samples for item in pair]
+    canvas = [rect(item['canvas']) for item in snapshots]
+    require(all(r[2]-r[0] >= 400 and r[3]-r[1] >= 200 for r in canvas), 'Visible canvas too small')
+    # A stable crop may absorb ordinary toast/layout shifts, not a moving or
+    # dramatically resized recording viewport. Check both edges and overlap.
+    require(all(max(r[j] for r in canvas)-min(r[j] for r in canvas) <= 48 for j in range(4)),
+            'Excessive canvas layout movement')
+    require(all(max(abs(a-b) for a,b in zip(canvas[i],canvas[i+1])) <= 2
+                for i in range(0,len(canvas),2)), 'Canvas moved during screenshot')
+    common = (max(r[0] for r in canvas), max(r[1] for r in canvas),
+              min(r[2] for r in canvas), min(r[3] for r in canvas))
+    cw,ch=common[2]-common[0],common[3]-common[1]
+    require(cw*ch >= .88*max((r[2]-r[0])*(r[3]-r[1]) for r in canvas),
+            'Insufficient stable canvas overlap')
+    # 8px grid and a 2px margin conservatively avoid edge antialiasing and
+    # every visible HUD/DOM overlay union. Static intersection is measured
+    # only, not a crop/reposition of delivered screenshots.
+    grid=8
+    x0=math.ceil((common[0]+2)/grid); x1=math.floor((common[2]-2)/grid)
+    y0=math.ceil((common[1]+2)/grid); y1=math.floor((common[3]-2)/grid)
+    cols,rows=x1-x0,y1-y0
+    require(cols>0 and rows>0,'No stable canvas interior')
+    blocked=[[False]*cols for _ in range(rows)]
+    exclusion_rects={rect(e,2) for item in snapshots for e in item['exclusions']}
+    for l,t,r,b in exclusion_rects:
+        if r<=l or b<=t:continue
+        L=max(0,math.floor(l/grid)-x0); R=min(cols,math.ceil(r/grid)-x0)
+        T=max(0,math.floor(t/grid)-y0); B=min(rows,math.ceil(b/grid)-y0)
+        for y in range(T,B):
+            for x in range(L,R):blocked[y][x]=True
+    # Largest all-clear rectangle in row histogram; prefer center of canvas
+    # when equal areas. No known HUD area can contribute to distinction.
+    heights=[0]*cols; best=None; best_key=None
+    for y,row in enumerate(blocked):
+        heights=[0 if occupied else heights[x]+1 for x,occupied in enumerate(row)]
+        stack=[]
+        for x,h in enumerate(heights+[0]):
+            left=x
+            while stack and stack[-1][1]>h:
+                l,H=stack.pop()
+                W=x-l; L=(x0+l)*grid; T=(y0+y-H+1)*grid; w=W*grid; height=H*grid
+                # Skip narrow/tiny strips even if area is relatively large.
+                if w>=400 and height>=160 and w>=.50*cw and height>=.40*ch:
+                    distance=abs(L+w/2-(common[0]+common[2])/2)+abs(T+height/2-(common[1]+common[3])/2)
+                    key=(w*height,-distance)
+                    if best_key is None or key>best_key:best=(L,T,w,height);best_key=key
+                left=l
+            if not stack or stack[-1][1]<h:stack.append((left,h))
+    require(best and best[2]*best[3]>=.40*cw*ch, 'No meaningful HUD-free stable canvas region')
+    l,t,w,h=best
+    require(all(r<=l or b<=t or a>=l+w or c>=t+h for a,c,r,b in exclusion_rects),
+            'Selected quality crop intersects an overlay')
+    return f'crop={w}:{h}:{l}:{t}', {'common_canvas':common,'region':[l,t,w,h],
+        'region_fraction':round(w*h/(cw*ch),4),'sample_count':len(snapshots),
+        'max_edge_shift_px':max(max(r[j] for r in canvas)-min(r[j] for r in canvas) for j in range(4)),
+        'exclusion_rectangles':len(exclusion_rects)}
 
 
 def video_measure(path, crop):
@@ -169,6 +269,7 @@ async def shot(browser, root, scene):
               'clock': 'offline app rAF steps, 40 ms per frame; not real-time FPS'}
     frame_hashes = []
     ticks = []
+    geometry = []
     held = False
     started_wall = time.monotonic()
     try:
@@ -190,7 +291,11 @@ async def shot(browser, root, scene):
             result['near_before'] = await page.locator('#near').inner_text()
             result['input'] = 'Actual ArrowUp keyboard hold'
         await canvas.wait_for(state='visible', timeout=15000)
-        initial_crop = crop_for(await canvas.bounding_box())
+        # Let the normal discovery UI's transient toast expire before
+        # freezing the application clock. No CSS override or hidden HUD.
+        if kind != 'stadium':
+            await page.locator('#discoveryToast').wait_for(state='hidden', timeout=15000)
+        await page.evaluate('document.fonts.ready.then(() => true)')
         # Actual visible startup screenshot, without changing application state.
         await page.screenshot(path=str(folder / 'before.png'), timeout=60000)
         result['ready'] = True
@@ -208,14 +313,17 @@ async def shot(browser, root, scene):
             require(abs(tick['stamp'] - paused['stamp'] - (i + 1) * 40) <= 0.0001, 'Invalid animation timestamp')
             ticks.append(tick)
             frame = folder / f'{i:04d}.png'
+            geometry_before = await canvas.evaluate(GEOMETRY)
             await page.screenshot(path=str(frame), timeout=60000)
+            geometry_after = await canvas.evaluate(GEOMETRY)
+            geometry.append((geometry_before, geometry_after))
             frame_hashes.append(sha(frame))
         result['capture_wall_seconds'] = round(time.monotonic() - capture_started, 3)
         if held:
             await page.keyboard.up('ArrowUp')
             held = False
         require(await canvas.is_visible(), 'Actual WebGL canvas disappeared')
-        require(crop_for(await canvas.bounding_box()) == initial_crop, 'Canvas layout changed during shot')
+        crop, result['geometry_gate'] = stable_canvas_crop(geometry)
         if kind == 'stadium':
             result['tick_after'] = int(await canvas.get_attribute('data-tick'))
             require(result['tick_after'] > result['tick_before'], 'Game clock did not advance')
@@ -225,7 +333,7 @@ async def shot(browser, root, scene):
             result['mode_after'] = await page.locator('#mode').inner_text()
             result['near_after'] = await page.locator('#near').inner_text()
         require(not errors, 'Page errors during capture')
-        result['measure'], result['usable'] = encode_frames(folder, initial_crop, frame_hashes)
+        result['measure'], result['usable'] = encode_frames(folder, crop, frame_hashes)
     except Exception as e:
         result['error'] = str(e)[:500]
         result['usable'] = False
@@ -244,7 +352,8 @@ async def shot(browser, root, scene):
             result['usable'] = False
             (folder / '.accepted.mp4').unlink(missing_ok=True)
         result['wall_seconds'] = round(time.monotonic() - started_wall, 3)
-        result['frames'] = [{'file': f'{i:04d}.png', 'sha256': digest, 'animation': ticks[i]}
+        result['frames'] = [{'file': f'{i:04d}.png', 'sha256': digest, 'animation': ticks[i],
+                              'geometry': geometry[i]}
                             for i, digest in enumerate(frame_hashes)]
         (folder / 'proof.json').write_text(json.dumps(result, indent=2, ensure_ascii=False))
     print(json.dumps({k: v for k, v in result.items() if k != 'frames'}, ensure_ascii=False), flush=True)

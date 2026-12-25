@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      EXPECTED_PUBLIC_SHA: '262ec5e936df9bd6da666c98e814de77a4d085b1'
+      EXPECTED_PUBLIC_SHA: 'f33c7ba1357028100bca6fe5bc39e87746c31ee7'
     steps:
       - uses: actions/checkout@v7
         with:
