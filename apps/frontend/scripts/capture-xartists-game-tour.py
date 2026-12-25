@@ -191,7 +191,14 @@ def stable_canvas_crop(samples):
                     if best_key is None or key>best_key:best=(L,T,w,height);best_key=key
                 left=l
             if not stack or stack[-1][1]<h:stack.append((left,h))
-    require(best and best[2]*best[3]>=.40*cw*ch, 'No meaningful HUD-free stable canvas region')
+    if not best or best[2]*best[3]<.40*cw*ch:
+        # Keep the original quality threshold. Explain which actual overlays
+        # and common-canvas extent prevented a valid composition.
+        from collections import Counter
+        kinds=Counter(e['id'] for item in snapshots for e in item['exclusions'])
+        best_fraction=round(best[2]*best[3]/(cw*ch),4) if best else 0
+        raise RuntimeError(f'No meaningful HUD-free stable canvas region: common={common}, '
+                           f'best_fraction={best_fraction}, overlays={dict(kinds)}')
     l,t,w,h=best
     require(all(r<=l or b<=t or a>=l+w or c>=t+h for a,c,r,b in exclusion_rects),
             'Selected quality crop intersects an overlay')
@@ -199,6 +206,22 @@ def stable_canvas_crop(samples):
         'region_fraction':round(w*h/(cw*ch),4),'sample_count':len(snapshots),
         'max_edge_shift_px':max(max(r[j] for r in canvas)-min(r[j] for r in canvas) for j in range(4)),
         'exclusion_rectangles':len(exclusion_rects)}
+
+
+def raw_crop_measure(folder, crop):
+    # Hash actual uncompressed RGB crop pixels, before video compression.
+    # This is a separate timing/identity proof; mpdecimate still enforces
+    # perceptible motion in the encoded result.
+    log = command(['ffmpeg', '-v', 'error', '-framerate', str(FPS),
+                   '-start_number', '0', '-i', str(folder / '%04d.png'),
+                   '-frames:v', str(COUNT), '-vf', crop, '-pix_fmt', 'rgb24',
+                   '-f', 'framehash', '-hash', 'sha256', '-']).stdout
+    hashes = [l.rsplit(',', 1)[-1].strip() for l in log.splitlines() if l and not l.startswith('#')]
+    require(len(hashes) == COUNT and all(re.fullmatch(r'[0-9a-f]{64}', h) for h in hashes),
+            'Missing uncompressed crop frame hashes')
+    transitions = 1 + sum(a != b for a,b in zip(hashes, hashes[1:]))
+    return dict(raw_crop_hashes=hashes, raw_crop_unique=len(set(hashes)),
+                raw_crop_consecutive_changes=transitions)
 
 
 def video_measure(path, crop):
@@ -223,7 +246,9 @@ def validate_measure(measure, frame_hashes):
             and measure['width'] == WIDTH and measure['height'] == HEIGHT
             and measure['encoded_fps'] == f'{FPS}/1' and measure['frames'] == COUNT
             and abs(measure['duration'] - SECONDS) <= 0.001
-            and measure['canvas_distinct_frames'] >= MIN_DISTINCT)
+            and measure['canvas_distinct_frames'] >= MIN_DISTINCT
+            and measure['raw_crop_unique'] >= MIN_DISTINCT
+            and measure['raw_crop_consecutive_changes'] >= MIN_DISTINCT)
 
 
 def encode_frames(folder, crop, hashes):
@@ -238,6 +263,7 @@ def encode_frames(folder, crop, hashes):
                  '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19',
                  '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(candidate)])
         measure = video_measure(candidate, crop)
+        measure.update(raw_crop_measure(folder, crop))
         usable = validate_measure(measure, hashes)
         if usable:
             candidate.replace(final)
@@ -270,7 +296,7 @@ async def shot(browser, root, scene):
     frame_hashes = []
     ticks = []
     geometry = []
-    held = False
+    held = None
     started_wall = time.monotonic()
     try:
         response = await page.goto(BASE + path, wait_until='domcontentloaded', timeout=60000)
@@ -280,22 +306,49 @@ async def shot(browser, root, scene):
             canvas = page.locator('#arena[data-render="webgl"]')
             await canvas.wait_for(timeout=90000)
             await page.locator('#sport').select_option('football')
+            # Real player camera is closer to the pitch and increases the
+            # projected motion of actual athletes, without changing simulation.
+            await page.locator('#mode').click()
             await page.locator('#start').click()
+            await canvas.scroll_into_view_if_needed()
+            # Focus away from the toolbar (the game's keyboard handler ignores
+            # events on buttons). This is a normal canvas click.
+            await canvas.click(position={'x': 500, 'y': 230})
+            await page.wait_for_function(
+                "document.querySelector('#arena').dataset.stadiumView === 'player'")
             await page.locator('#arena[data-tick]:not([data-tick="0"])').wait_for(timeout=60000)
             result['athletes'] = await canvas.get_attribute('data-athletes')
-            result['input'] = 'Actual start button, simulated AI football, no stakes'
+            result['input'] = 'Actual player camera, start button, ArrowRight hold; AI teams, no stakes'
         else:
             canvas = page.locator('#world')
             await page.locator('#renderStatus').filter(has_text='Ville 3D locale').wait_for(timeout=90000)
             result['mode_before'] = await page.locator('#mode').inner_text()
             result['near_before'] = await page.locator('#near').inner_text()
-            result['input'] = 'Actual ArrowUp keyboard hold'
+            result['input'] = 'Actual eye-height camera, 110px mouse orbit, ArrowLeft lateral walk'
         await canvas.wait_for(state='visible', timeout=15000)
         # Let the normal discovery UI's transient toast expire before
         # freezing the application clock. No CSS override or hidden HUD.
         if kind != 'stadium':
             await page.locator('#discoveryToast').wait_for(state='hidden', timeout=15000)
         await page.evaluate('document.fonts.ready.then(() => true)')
+        if kind != 'stadium':
+            # Real eye-height control and pointer drag: frame the architectural
+            # side aisle rather than walking directly into the projected HTML
+            # service screen. No HUD visibility/style changes.
+            await page.keyboard.press('c')
+            await page.wait_for_function(
+                "document.querySelector('#world').dataset.cameraMode === 'eyes'")
+            box = await canvas.bounding_box()
+            require(box is not None, 'Missing city canvas')
+            x, y = box['x'] + box['width']*.50, box['y'] + box['height']*.78
+            await page.mouse.move(x, y)
+            await page.mouse.down()
+            try:
+                await page.mouse.move(x+110, y, steps=8)
+            finally:
+                await page.mouse.up()
+            # Capture only after native rendering of the actual camera input.
+            await page.wait_for_timeout(260)
         # Actual visible startup screenshot, without changing application state.
         await page.screenshot(path=str(folder / 'before.png'), timeout=60000)
         result['ready'] = True
@@ -303,9 +356,10 @@ async def shot(browser, root, scene):
         result['pause'] = paused
         if kind == 'stadium':
             result['tick_before'] = int(await canvas.get_attribute('data-tick'))
-        else:
-            await page.keyboard.down('ArrowUp')
-            held = True
+        elif kind == 'room':
+            result['camera_before'] = await canvas.get_attribute('data-camera-eye')
+        held = 'ArrowRight' if kind == 'stadium' else 'ArrowLeft'
+        await page.keyboard.down(held)
         capture_started = time.monotonic()
         for i in range(COUNT):
             tick = await page.evaluate('window.__xaOfflineRecorder.step(40)')
@@ -314,25 +368,49 @@ async def shot(browser, root, scene):
             ticks.append(tick)
             frame = folder / f'{i:04d}.png'
             geometry_before = await canvas.evaluate(GEOMETRY)
+            field = 'data-tick' if kind == 'stadium' else 'data-camera-eye'
+            current = await canvas.get_attribute(field)
+            tick['scene_before'] = current
             await page.screenshot(path=str(frame), timeout=60000)
             geometry_after = await canvas.evaluate(GEOMETRY)
+            tick['scene_after'] = await canvas.get_attribute(field)
             geometry.append((geometry_before, geometry_after))
             frame_hashes.append(sha(frame))
+            require(current is not None and current == tick['scene_after'],
+                    'Scene changed during frozen screenshot')
         result['capture_wall_seconds'] = round(time.monotonic() - capture_started, 3)
         if held:
-            await page.keyboard.up('ArrowUp')
-            held = False
+            await page.keyboard.up(held)
+            held = None
         require(await canvas.is_visible(), 'Actual WebGL canvas disappeared')
-        crop, result['geometry_gate'] = stable_canvas_crop(geometry)
         if kind == 'stadium':
             result['tick_after'] = int(await canvas.get_attribute('data-tick'))
-            require(result['tick_after'] > result['tick_before'], 'Game clock did not advance')
+            actual_ticks = [int(t['scene_before']) for t in ticks]
+            require(len(actual_ticks) == COUNT and all(b > a for a,b in zip(
+                [result['tick_before']] + actual_ticks[:-1], actual_ticks)),
+                'Stadium did not present a new tick in every actual screenshot')
+            require(result['tick_after'] == actual_ticks[-1] and
+                    59 <= result['tick_after'] - result['tick_before'] <= 61,
+                    'Unexpected 30 Hz match clock advance')
             result['score'] = await canvas.get_attribute('data-score')
         else:
             require('Ville 3D locale' in await page.locator('#renderStatus').inner_text(), 'City WebGL lost')
             result['mode_after'] = await page.locator('#mode').inner_text()
             result['near_after'] = await page.locator('#near').inner_text()
+            result['camera_after'] = await canvas.get_attribute('data-camera-eye')
+            require(result['mode_after'] == result['mode_before'] and
+                    await canvas.get_attribute('data-camera-mode') == 'eyes',
+                    'Marketplace camera left the intended room')
+            import math
+            def eye(value):
+                values = [float(v) for v in value.split(',')]
+                require(len(values) == 3 and all(math.isfinite(v) for v in values),
+                        'Invalid real camera position')
+                return values
+            require(math.dist(eye(result['camera_before']), eye(result['camera_after'])) >= 1.0,
+                    'Actual Marketplace camera did not move at least one metre')
         require(not errors, 'Page errors during capture')
+        crop, result['geometry_gate'] = stable_canvas_crop(geometry)
         result['measure'], result['usable'] = encode_frames(folder, crop, frame_hashes)
     except Exception as e:
         result['error'] = str(e)[:500]
@@ -340,7 +418,7 @@ async def shot(browser, root, scene):
     finally:
         if held:
             try:
-                await page.keyboard.up('ArrowUp')
+                await page.keyboard.up(held)
             except Exception:
                 pass
         try:
