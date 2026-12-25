@@ -146,9 +146,9 @@ export default function AccountPage(){
       <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-400">{t.emailHint}</p>
     </section> : null}
     <section className="rounded-3xl border border-zinc-200 p-5 dark:border-zinc-700" aria-label={lang==='fr'?'Profil joueur':'Player profile'}>
-      <h2 className="font-serif text-2xl">{lang==='fr'?'ART HUNTER · Profil joueur':'ART HUNTER · Player profile'}</h2>
+      <h2 className="font-serif text-2xl">{lang==='fr'?'xArtists · Profil joueur':'xArtists · Player profile'}</h2>
       <p className="text-sm leading-6">{lang==='fr'?'Jouez gratuitement sans compte ni wallet. La progression du jeu est locale à cet appareil, même si vous vous connectez au compte. Aucun classement mondial ni association de score au wallet ne sont certifiés.':'Play for free without an account or wallet. Game progress stays local to this device, even when signing in. No global leaderboard or wallet score binding is certified.'}</p>
-      <a href="/game/" className="mt-3 inline-block min-h-[44px] underline">{lang==='fr'?'Ouvrir ART HUNTER et son carnet':'Open ART HUNTER and its journal'}</a>
+      <a href="/game/" className="mt-3 inline-block min-h-[44px] underline">{lang==='fr'?'Ouvrir xArtists et son carnet':'Open xArtists and its journal'}</a>
       <Link to="/workspace/wallet?network=multiversx&view=page" className="ml-3 inline-block min-h-[44px] underline">{lang==='fr'?'Wallet MultiversX mainnet':'MultiversX mainnet wallet'}</Link>
     </section>
     <nav className="flex flex-wrap gap-3">
