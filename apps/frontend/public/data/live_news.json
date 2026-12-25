@@ -1,35 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-25T09:55:14.672Z",
+  "updatedAt": "2026-12-25T18:22:02.731Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798192514148",
-      "timestamp": "09:55",
+      "id": "egld-1798222922192",
+      "timestamp": "18:22",
       "source": "EGLD",
-      "title": "Cotation publique · $2.51 (API MultiversX economics)",
+      "title": "Cotation publique · $2.55 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1798188247000",
+      "id": "rss-CoinTelegraph-0-1798214698000",
+      "timestamp": "16:04",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin taps $50K, but Glassnode warns the market bottom may not be in",
+      "link": "https://cointelegraph.com/markets/bitcoin-taps-50k-glassnode-warns-market-bottom-may-not-be-in?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798205618000",
+      "timestamp": "13:33",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798205501000",
+      "timestamp": "13:31",
+      "source": "CoinTelegraph",
+      "title": "Coinbase confirms exploit on Christmas, says user funds safe",
+      "link": "https://cointelegraph.com/news/coinbase-christmas-day-exploit-user-funds-safe?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1798191745000",
+      "timestamp": "09:42",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin taps $50K for first time in 2 weeks as Santa rally holds",
+      "link": "https://cointelegraph.com/markets/bitcoin-taps-50k-first-time-two-weeks-btc-price-santa-rally-holds?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1798188247000",
       "timestamp": "08:44",
       "source": "CoinTelegraph",
       "title": "Bitcoin ETFs draw $282M on Christmas Eve, reversing weekly outflows",
       "link": "https://cointelegraph.com/news/bitcoin-etfs-281m-christmas-reverse-weekly-losses?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1798178400000",
-      "timestamp": "06:00",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1798163340000",
+      "id": "rss-CoinTelegraph-5-1798163340000",
       "timestamp": "01:49",
       "source": "CoinTelegraph",
       "title": "6 of the biggest crypto security questions this year",
       "link": "https://cointelegraph.com/magazine/6-of-the-biggest-crypto-security-questions-this-year?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1798201800000",
+      "timestamp": "12:30",
+      "source": "CoinDesk",
+      "title": "Sanctioned Russian banking giant Sberbank rolls out bitcoin trading to all clients",
+      "link": "https://www.coindesk.com/markets/2026/12/25/sanctioned-russian-banking-giant-sberbank-rolls-out-bitcoin-trading-to-all-clients"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798198200000",
+      "timestamp": "11:30",
+      "source": "CoinDesk",
+      "title": "Ripple brings forward XRP’s quantum security upgrade with March 2027 vote target",
+      "link": "https://www.coindesk.com/tech/2026/12/24/ripple-brings-forward-xrp-s-quantum-security-upgrade-with-march-2027-vote-target"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798191478000",
+      "timestamp": "09:37",
+      "source": "CoinDesk",
+      "title": "Cardano asks ADA voters to update its constitution ahead of a major upgrade",
+      "link": "https://www.coindesk.com/policy/2026/12/24/cardano-asks-ada-voters-to-update-its-constitution-ahead-of-a-major-upgrade"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798181119000",
+      "timestamp": "06:45",
+      "source": "CoinDesk",
+      "title": "China moves to ban building, selling and even storing bitcoin mining machines",
+      "link": "https://www.coindesk.com/tech/2026/12/25/china-moves-to-ban-building-selling-and-even-storing-bitcoin-mining-machines"
+    },
+    {
+      "id": "egld-1798192514148",
+      "timestamp": "09:55",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.51 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-3-1798135200000",
@@ -51,13 +107,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin nears $50K as global tensions ease, but Christmas rally faces risks",
       "link": "https://cointelegraph.com/markets/bitcoin-nears-50k-as-global-tensions-ease-but-christmas-rally-faces-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1798181119000",
-      "timestamp": "06:45",
-      "source": "CoinDesk",
-      "title": "China moves to ban building, selling and even storing bitcoin mining machines",
-      "link": "https://www.coindesk.com/tech/2026/12/25/china-moves-to-ban-building-selling-and-even-storing-bitcoin-mining-machines"
     },
     {
       "id": "rss-CoinDesk-1-1798179141000",
@@ -149,55 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Singapore police, Tether recover $3.8M in stolen crypto in 6 hours",
       "link": "https://cointelegraph.com/news/singapore-police-tether-recover-38m-in-stolen-crypto-in-6-hours?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798075706000",
-      "timestamp": "01:28",
-      "source": "CoinTelegraph",
-      "title": "Evernode to shut down and relaunch after hack, warns against buying EVR",
-      "link": "https://cointelegraph.com/news/evernode-to-shut-down-and-relaunch-after-hack-warns-against-buying-evr?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1798071648000",
-      "timestamp": "00:20",
-      "source": "CoinTelegraph",
-      "title": "5 unsettling ways AI could change privacy forever",
-      "link": "https://cointelegraph.com/magazine/5-unsettling-ai-privacy-never-be-the-same?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-3-1798030581000",
-      "timestamp": "12:56",
-      "source": "CoinDesk",
-      "title": "Live updates: Bitcoin slips back to $47,000 as inflation data points to more rate hikes",
-      "link": "https://www.coindesk.com/tech/2026/12/23/live-updates-bitcoin-trading-near-usd47-000-ahead-of-key-inflation-data"
-    },
-    {
-      "id": "egld-1798074642883",
-      "timestamp": "01:10",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.36 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1798052413000",
-      "timestamp": "19:00",
-      "source": "CoinTelegraph",
-      "title": "Crypto wallet tracker Cielo to shut down five months after trading bot acquisition",
-      "link": "https://cointelegraph.com/news/crypto-wallet-cielo-shut-down-months-after-trading-bot-acquisition?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1798049308000",
-      "timestamp": "18:08",
-      "source": "CoinTelegraph",
-      "title": "Zelenskyy signs law regulating Ukraine’s crypto market, taxing profits",
-      "link": "https://cointelegraph.com/news/zelenskyy-signs-ukraines-crypto-regulation-taxation-bill-law?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798047618000",
-      "timestamp": "17:40",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin trades near $47K as US inflation fuels rate hike expectations",
-      "link": "https://cointelegraph.com/markets/bitcoin-holds-gains-us-core-us-inflation-rises?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
