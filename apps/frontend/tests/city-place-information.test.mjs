@@ -35,7 +35,7 @@ test('context card updates text and source on each place change, and hides unkno
  setPlaceInfoCard(card,data,'museum','Musée');
  assert.equal(card.hidden,false);
  assert.equal(nodes.get('[data-info-text]').textContent,data.places.museum.fr);
- assert.equal(nodes.get('[data-info-source]').href,data.sources.unesco.url);
+ assert.equal(nodes.get('[data-info-source]').href,data.sources.xartists.url);
  setPlaceInfoCard(card,data,'daily','Rédaction');
  assert.equal(nodes.get('[data-info-source]').href,data.sources.gdelt.url);
  setPlaceInfoCard(card,data,'missing');assert.equal(card.hidden,true);
@@ -63,3 +63,5 @@ test('Native MultiversX modules use official network sources and distinguish pro
  for(const id of ['auction','nft-factory','staking','hatom','burnify','dao','wallet']){const p=placeInformation(data,id);assert(p.source.url.startsWith('https://docs.multiversx.com/'));assert(!/ethereum|erc-721/i.test([p.titleFr,p.titleEn,p.fr,p.en,p.source.name].join(' ')))}
  const stake=data.places.staking;assert.match(stake.fr,/EGLD.*farming TRO\/EGLD/);assert.match(stake.en,/EGLD.*farming is separate/);
 });
+
+test('la galerie et le musée utilisent le guide xArtists sans affiliation externe',()=>{ for(const id of ['museum','academy','collective-gallery'])assert.equal(data.places[id].source,'xartists'); assert.equal(data.sources.xartists.url,'https://xartists.art/game/'); assert.doesNotMatch(JSON.stringify(data),/unesco/i); });
