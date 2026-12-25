@@ -1,3 +1,4 @@
+import {addMarketplaceHallArchitecture,addMarketplaceHallEnclosure} from './city-marketplace-hall.mjs';
 import {addHeritageWallBay,heritageProfile} from './city-heritage.mjs';
 // Authored architectural direction for each module. Plan shape is genuine
 // geometry (floor, wall and collision), not a colour variation.
@@ -72,6 +73,7 @@ export function formActive(room){return !room.retail&&room.form}
 // or timber ribs depending on the authored language. Open front/low sides
 // preserve the elevated camera; no roof obscures navigation.
 export function addRoomForm(m,room,wall,floor,trim,light,materialColor){
+ if(addMarketplaceHallArchitecture(m,room))return;
  const f=room.form,p=f.points,seed=f.seed,H=room.height;
  const heritage=heritageProfile(room.id);wall=materialColor(wall.map((v,i)=>v*.52+heritage.stone[i]*.48),'limestone');
  const face=materialColor(f.material==='glass'?[.22,.36,.41]:f.material==='wood'?[.40,.27,.20]:f.material==='metal'?[.30,.33,.41]:[.67,.62,.56],f.material);
@@ -137,6 +139,7 @@ export function addRoomForm(m,room,wall,floor,trim,light,materialColor){
 // Side-wall portions already drawn in addRoomForm remain untouched. Door
 // apertures use the real local portal x positions, leaving the full threshold.
 export function addRoomEnclosure(m,room,wall,trim,materialColor){
+ if(addMarketplaceHallEnclosure(m,room))return 1;
  const f=room.form;if(!f||room.retail||room.architecture)return 0;
  const p=f.points,seed=f.seed,H=room.height,heritage=heritageProfile(room.id);
  wall=materialColor(wall.map((v,i)=>v*.52+heritage.stone[i]*.48),'limestone');

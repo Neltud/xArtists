@@ -85,11 +85,13 @@ import {STEP,advanceClock,approachVelocity,approachAngle,renderSize,nextScale} f
 import {immersiveRoomCamera,enclosedRoomCamera,enclosedConnectorCamera,zoomDistance,roomCameraBlocked,followCamera,avatarFacing,aimElevation,cameraElevation,dragElevation} from './city-camera.mjs';
 import {restingFlight,flying,toggleFlight,boostFlight,stepFlight,moveFlight,flightBodyOverlaps,flightContactCitizens,residentLandingFloor,eagleFlightPose,eagleWingMesh,eagleReserve,forceRestFlight,FLIGHT_SPEED,FLIGHT_CLEARANCE} from './city-eagle-flight.mjs';
 import {characterMesh,contactShadow,normalizeAvatarOutfit,avatarOutfitKey} from './city-character.mjs';
+import {equipmentKey,readLocalEquipment,saveLocalEquipment,compassDestination,mountEquipmentCatalogue} from './city-game-equipment.mjs';
 import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectionPose,projectMarker,layoutMarkers,compactRoomMarkers} from './city-inspection.mjs';
 import {addRoomForm,addRoomEnclosure,formActive} from './city-room-forms.mjs';
 import {addRoomWallDesign} from './city-interior-design.mjs';
 import {addMuseumArchitecture} from './city-museum-architecture.mjs';
 import {museumPremiumHall,addMuseumPremiumObject,addMuseumPremiumTerminal,addMuseumPremiumFloorMarkers} from './city-museum-premium.mjs';
+import {addMarketplaceHallObject,addMarketplaceHallTerminal,addMarketplaceHallFloorMarkers} from './city-marketplace-hall.mjs';
 import {archiveArchitecture,archiveFloor,archiveWalls,archiveFrontClosure,archiveFrontVisible,archiveObject} from './city-archives.mjs';
 import {addMaterialGalleryArchitecture,addMaterialGalleryObject} from './city-material-gallery.mjs';
 import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs';
@@ -145,6 +147,7 @@ let localDraft=null,draftBuffer=null;
 let jump=groundJump();
 let flight=restingFlight(),eagleEnergy=100;
 let eagleEquipped=false;
+try{eagleEquipped=readLocalEquipment(localStorage.getItem(equipmentKey)).eagleEquipped}catch{}
 let intro=null,introCamera=null,film=null;
 let wideView=false,zoom=1,cameraZoom=1,lookElevation=null;
 const SKY_ELEVATION=1.48;
@@ -440,7 +443,7 @@ function dimensionRelief(m,x,y,z,width){
  face([[80,37],[98,55],[80,73],[62,55]],[.063,.043,.098],.008);
 }
 function appendRoomObject(m,o,i,c,light,room,b){
-   if(addMuseumPremiumObject(m,o,room,b))return;
+   if(addMuseumPremiumObject(m,o,room,b)||addMarketplaceHallObject(m,o,room))return;
    if(addLibraryObject(m,o)||archiveObject(m,o)||addMaterialGalleryObject(m,o))return;
    const {x,z,w,h,d,kind}=o,base=mul(c,.7+i*.1),dark=[.13,.14,.19],glass=[.28,.75,.83],ivory=[.86,.82,.73];
    const box=(y,W,H,D,col,dx=0,dz=0)=>m.box(x+dx,y,z+dz,W,H,D,col);
@@ -533,11 +536,11 @@ function interiorGeometry(room,b){
 }
 function appendRoomTerminalAndPortals(m,room,light,b){
  const sz=room.terminal.z-1.6;
- if(addMuseumPremiumTerminal(m,room,b)){}else if(room.libraryScene||room.archiveScene||room.materialScene){const brass=materialColor([.75,.52,.25],'metal'),walnut=materialColor([.37,.22,.12],'wood');m.box(0,1.00,sz-.12,5.6,2.85,.22,walnut);m.box(0,1.05,sz+.002,5.4,2.75,.012,materialColor([.64,.52,.36],'limestone'));for(const x of [-2.82,2.82])m.box(x,1,sz,.09,2.85,.1,brass);for(const y of [1,3.8])m.box(0,y,sz,5.65,.07,.12,brass);}else{
+ if(addMuseumPremiumTerminal(m,room,b)||addMarketplaceHallTerminal(m,room)){}else if(room.libraryScene||room.archiveScene||room.materialScene){const brass=materialColor([.75,.52,.25],'metal'),walnut=materialColor([.37,.22,.12],'wood');m.box(0,1.00,sz-.12,5.6,2.85,.22,walnut);m.box(0,1.05,sz+.002,5.4,2.75,.012,materialColor([.64,.52,.36],'limestone'));for(const x of [-2.82,2.82])m.box(x,1,sz,.09,2.85,.1,brass);for(const y of [1,3.8])m.box(0,y,sz,5.65,.07,.12,brass);}else{
  m.box(0,1.00,sz-.12,5.6,2.85,.22,[.16,.13,.24]);m.box(0,1.05,sz+.002,5.4,2.75,.012,[.12,.16,.25]);
  for(const x of [-2.82,2.82])m.box(x,1,sz,.08,2.85,.1,light);
  for(const y of [1,3.8])m.box(0,y,sz,5.65,.055,.12,light);}
- if(!addMuseumPremiumFloorMarkers(m,room,b)){m.box(0,.02,room.terminal.z,2.4,.05,2.4,light);m.box(0,.02,room.entry.z,2.6,.05,1.4,[.85,.9,.98]);}
+ if(!addMuseumPremiumFloorMarkers(m,room,b)&&!addMarketplaceHallFloorMarkers(m,room)){m.box(0,.02,room.terminal.z,2.4,.05,2.4,light);m.box(0,.02,room.entry.z,2.6,.05,1.4,[.85,.9,.98]);}
  for(const portal of room.portals||[]){
   if(portal.side){if(room.continuous)addInnerDoorFrame(m,room,portal,true);continue;}
   const color=portal.to==='upper'?[.77,.67,1]:[.30,.82,.87];
@@ -1121,7 +1124,8 @@ function jumpCeiling(){
 }
 function flightBlocked(x,z){return antibesCollisionOverride({x,z},.65,antibesState,'flight')===true&&!!antibesState?.active||blocked(x,z,FLIGHT_CLEARANCE)||parkedCarBlocked(car,x,z)||streetTraffic.current.some(v=>Math.hypot(v.x-x,v.z-z)<3.15)}
 function flightCanStart(){return !inside&&!driving&&!recovery&&!overview&&!!gl&&!!program&&!gameplayPaused()&&!isAirborne(jump)&&roadCondition.person>0&&eagleEnergy>=15&&elapsed>=stumbleUntil&&!flightBlocked(player.x,player.z)}
-function requestEagle(){if(gameplayPaused())return;if(flying(flight)){flight=toggleFlight(flight,false);return}if(!flightCanStart())return;eagleEquipped=true;flight=toggleFlight(flight,true);lookElevation=null;walkX=walkZ=0;updateHud()}
+function setLocalEagle(value){eagleEquipped=value===true;try{saveLocalEquipment(localStorage,eagleEquipped)}catch{}canvas.dataset.eagleEquipped=String(eagleEquipped);}
+function requestEagle(){if(gameplayPaused())return;if(flying(flight)){flight=toggleFlight(flight,false);return}if(!flightCanStart())return;setLocalEagle(true);flight=toggleFlight(flight,true);lookElevation=null;walkX=walkZ=0;updateHud()}
 function requestJump(){
  if(flying(flight)){if(!gameplayPaused()&&eagleEnergy>=15)flight=boostFlight(flight);return;}
  if(gameplayPaused()||overview||roadCondition.person<=0||(!inside&&elapsed<stumbleUntil))return;
@@ -1640,22 +1644,28 @@ const moduleHost=createModuleHost({
 function openCityCommerce(action,trigger,row=null){
  if(moduleHost.active||screenActive||inspection||opened||parentPaused||inside?.stair||driving&&action!=='wallet'||flying(flight)||recovery)return false;
  const drawer=!$('city-directory').hidden,fromMarket=inside?.b.id==='market',fromArt=$('artWallDialog').open&&(artWallFrames(inside?.room).length>0||(drawer&&artTrigger==='cityMarket'));
- if(action!=='wallet'&&!fromMarket&&!fromArt)return false;
+ // Equipment has no NFT mapping: only the general verified shelf may be
+ // browsed from this dialog, never a local item-specific listing or quote.
+ const fromEquipment=wardrobeDialog.open&&trigger==='equipmentBrowse'&&action==='buy'&&row===null;
+ if(action!=='wallet'&&!fromMarket&&!fromArt&&!fromEquipment)return false;
+ const restoreTrigger=fromEquipment?wardrobeTrigger:trigger;
  const destination=cityCommerceTarget(buildings,action,row);
  if(!destination)return false;
  if(pageEmbed){window.open(destination.classic,'_blank','noopener');return true}
  if($('commerceDialog').open)$('commerceDialog').close();
  if($('artWallDialog').open)$('artWallDialog').close();
+ if(fromEquipment){wardrobeReturnFocus=false;wardrobeDialog.close();}
  if(drawer)setDrawer(false);
- return moduleHost.open({...destination,restore:{trigger,drawer}});
+ return moduleHost.open({...destination,restore:{trigger:restoreTrigger,drawer}});
 }
 $('cityWallet').onclick=()=>{if(!openCityCommerce('wallet','cityWallet'))$('cityWalletStatus').textContent='Termine le passage, atterris ou reprends la visite pour ouvrir le wallet.'};
 $('cityCommerce').onclick=()=>{if(inside?.b.id!=='market'||inside.stair||gameplayPaused())return;clear();$('commerceDialog').showModal();$('cityBuy').focus()};
 $('cityBuy').onclick=()=>openCityCommerce('buy','cityCommerce');
 $('citySell').onclick=()=>openCityCommerce('sell','cityCommerce');
 $('commerceWallet').onclick=()=>openCityCommerce('wallet','cityCommerce');
+$('marketItemsOpen').onclick=()=>{if(!$('commerceDialog').open)return;$('commerceDialog').close();openWardrobe('cityCommerce')};
 $('commerceClose').onclick=()=>$('commerceDialog').close();
-$('commerceDialog').addEventListener('close',()=>{clear();last=0;if(!moduleHost.active)$('cityCommerce').focus({preventScroll:true})});
+$('commerceDialog').addEventListener('close',()=>{clear();last=0;if(!moduleHost.active&&!wardrobeDialog.open)$('cityCommerce').focus({preventScroll:true})});
 function openCityFeature(kind,trigger){
  if(screenActive||inspection||moduleHost.active||parentPaused||$('treasureDialog').open)return false;
  const entry=kind==='journal'?{id:'xorus-journal',title:'xOrus DAILY — Journal',path:'./journal/index.html'}:kind==='vault'?{id:'xvault',title:'xVault — Mission fictive',path:'./vault/index.html'}:null;
@@ -1691,16 +1701,44 @@ $('towerVaultOpen').onclick=()=>openCityFeature('vault','towerVaultOpen');
 const joystick=attachJoystick($('moveJoystick'),()=>!gameplayPaused());
 try{selectedOutfit=normalizeAvatarOutfit(localStorage.getItem(avatarOutfitKey))}catch{}
 const wardrobeDialog=$('wardrobeDialog'),outfitChoices=[...wardrobeDialog.querySelectorAll('input[name="avatar-outfit"]')];
+let wardrobeTrigger='wardrobeOpen',wardrobeReturnFocus=true;
+const compassStop=()=>compassDestination(buildings,progress.visited,inside?.returnPos||player,inside?.b.id);
+const equipmentReady=()=>!flying(flight)&&!driving&&!recovery&&!inside?.stair;
+const equipmentView=mountEquipmentCatalogue($('equipmentCards'),{
+ onEagle:()=>{
+  if(!wardrobeDialog.open||!equipmentReady())return;
+  setLocalEagle(!eagleEquipped);syncEquipment();
+  $('equipmentStatus').textContent=eagleEquipped?'Harnais équipé. Dehors, utilise H ou Aigle pour décoller.':'Harnais rangé. Tu peux toujours le rééquiper gratuitement.';
+ },
+ onCompass:()=>{
+  if(!wardrobeDialog.open||!equipmentReady())return;
+  const stop=compassStop();if(!stop)return;
+  wardrobeReturnFocus=false;wardrobeDialog.close();
+  if(!gl||!program)setDrawer(true);
+  routeToPlace(stop);
+  if(gl&&program)$('menuToggle').focus({preventScroll:true});
+ }
+});
+function syncEquipment(){
+ const ready=equipmentReady(),stop=compassStop();
+ equipmentView.update({equipped:eagleEquipped,canEquip:ready,canCompass:ready,compassName:stop?.name||''});
+ $('equipmentBrowse').disabled=!ready;
+ $('equipmentStatus').textContent=ready?'Deux objets jouables, gratuits et locaux.': 'Atterris ou termine le déplacement pour utiliser ces objets.';
+ canvas.dataset.eagleEquipped=String(eagleEquipped);
+}
 function syncWardrobe(){
  for(const control of outfitChoices)control.checked=control.value===selectedOutfit;
- canvas.dataset.avatarOutfit=selectedOutfit;
+ canvas.dataset.avatarOutfit=selectedOutfit;syncEquipment();
 }
 syncWardrobe();
-$('wardrobeOpen').onclick=()=>{
- if(gameplayPaused())return;
- clear();syncWardrobe();wardrobeDialog.showModal();
- outfitChoices.find(control=>control.checked)?.focus();
-};
+function openWardrobe(trigger='wardrobeOpen'){
+ if(gameplayPaused())return false;
+ wardrobeTrigger=trigger;wardrobeReturnFocus=true;clear();syncWardrobe();wardrobeDialog.showModal();
+ const eagle=equipmentView.eagleControl;eagle.disabled?outfitChoices.find(control=>control.checked)?.focus():eagle.focus();
+ return true;
+}
+$('wardrobeOpen').onclick=()=>openWardrobe();
+$('equipmentBrowse').onclick=()=>{if(wardrobeDialog.open&&equipmentReady())openCityCommerce('buy','equipmentBrowse')};
 wardrobeDialog.addEventListener('change',event=>{
  if(!outfitChoices.includes(event.target)||!event.target.checked)return;
  selectedOutfit=normalizeAvatarOutfit(event.target.value);
@@ -1708,7 +1746,7 @@ wardrobeDialog.addEventListener('change',event=>{
  syncWardrobe();
 });
 $('wardrobeClose').onclick=()=>wardrobeDialog.close();
-wardrobeDialog.addEventListener('close',()=>{clear();last=0;$('wardrobeOpen').focus()});
+wardrobeDialog.addEventListener('close',()=>{clear();last=0;if(wardrobeReturnFocus&&!moduleHost.active)$(wardrobeTrigger).focus({preventScroll:true})});
 
 $('galleryWorkshop').onclick=openGalleryWorkshop;$('serviceOpen').onclick=openCommercialService;$('screenActivate').onclick=launchWorldScreen;$('screenClose').onclick=closeWorldScreen;$('screenExpand').onclick=()=>{if(!screenActive)return;screenExpanded=!screenExpanded;$('worldScreen').classList.toggle('expanded',screenExpanded);$('screenExpand').textContent=screenExpanded?'Replacer sur le terminal':'Agrandir le service'};
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{clear();last=0;if(document.hidden)ambience?.silence();syncMusic()});

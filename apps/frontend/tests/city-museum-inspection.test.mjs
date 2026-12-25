@@ -5,6 +5,7 @@ import {buildings} from '../public/game/city-map.mjs';
 import {roomFor} from '../public/game/city-rooms.mjs';
 import {stationPoints} from '../public/game/city-life.mjs';
 import {addMuseumPremiumObject} from '../public/game/city-museum-premium.mjs';
+import {addMarketplaceHallObject} from '../public/game/city-marketplace-hall.mjs';
 import {inspectionSubject,inspectionDescription,isolatedInspectionPose} from '../public/game/city-inspection.mjs';
 import {materialColor,scaleMaterial} from '../public/game/city-luxury.mjs';
 import {roomFinish} from '../public/game/city-visuals.mjs';
@@ -23,7 +24,7 @@ function section(start,end){
 const renderCode=section('function mesh(){','// X Dimension:')+
  section('function appendRoomObject(','function interiorGeometry(');
 const openCode=section('function openInspection(station){','function closeInspection(');
-const bindings={mul:scaleMaterial,addMuseumPremiumObject,addLibraryObject,archiveObject,addMaterialGalleryObject,appendCityAsset,cityAssetForKind,cityAssetScale,roomFinish,inspectionSubject,inspectionDescription};
+const bindings={mul:scaleMaterial,addMuseumPremiumObject,addMarketplaceHallObject,addLibraryObject,archiveObject,addMaterialGalleryObject,appendCityAsset,cityAssetForKind,cityAssetScale,roomFinish,inspectionSubject,inspectionDescription};
 const factory=new Function(...Object.keys(bindings),`${renderCode}
  return (b,room,station)=>{
    const inside={b,room},before=JSON.stringify(inside);
@@ -38,7 +39,7 @@ const factory=new Function(...Object.keys(bindings),`${renderCode}
    openInspection(station);
    const subject=inspectionSubject(room,station);
    const expected=mesh(),index=Number(station.id.split(':').at(-1));
-   const authored= addMuseumPremiumObject(expected,room.objects[index],room,b);
+   const authored= addMuseumPremiumObject(expected,room.objects[index],room,b)||addMarketplaceHallObject(expected,room.objects[index],room);
    if(!authored)appendRoomObject(expected,room.objects[index],index,b.color,roomFinish(b.group).light);
    return {expected,authored,inspection,subject,inspectionZoom,inspectionBounds,inspectionBuffer,
      unchanged:JSON.stringify(inside)===before,cleared,focused,elements};
@@ -76,4 +77,12 @@ test('non-premium rooms retain the normal inspection dispatch and finite camera'
   const b=buildings.find(b=>b.id===id),room=roomFor(b,zone);
   for(const s of stationPoints(room))assert(check(b,room,s,false)>0);
  }
+});
+
+test('Marketplace hall inspection uses the same authored booth, artwork display and counter as the actual hall',()=>{
+ const b=buildings.find(b=>b.id==='market'),room=roomFor(b,'hall');
+ assert.deepEqual(room.objects.map(o=>o.kind),['stall','display','counter']);
+ const stations=stationPoints(room);assert.equal(stations.length,3);
+ for(const s of stations)assert(check(b,room,s,true)>50);
+ for(const s of stationPoints(roomFor(b,'wing')))assert(check(b,roomFor(b,'wing'),s,false)>0);
 });

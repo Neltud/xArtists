@@ -1,3 +1,4 @@
+import {marketplaceHall,marketplaceLightFixtures,addMarketplaceHallVault,marketplaceVaultHeight} from './city-marketplace-hall.mjs';
 import {addAssemblyDome} from './city-parliament-chamber.mjs';
 // Original, deterministic architectural finishes. These surfaces are render-only:
 // existing room polygons, collision, station points and door coordinates are unchanged.
@@ -62,6 +63,7 @@ export function interiorFinishProfile(room,building){
  const floorKind=room.form?.material==='wood'?'wood':p.slab;
  const ceilingKind=room.form?.material==='metal'?'metal':p.relief;
  const museumHall=room.architecture==='museum-corridor';
+ if(marketplaceHall(room))return {seed:s,...p,floor:[.72,.68,.59],floorKind:'marble',ceiling:[.85,.80,.71],ceilingKind:'limestone',variant:s%4,tone:1};
  return {seed:s,...p,...(museumHall?{floor:[.76,.70,.60],ceiling:[.88,.83,.74]}:{}),floorKind:museumHall?'limestone':floorKind,ceilingKind,variant:s%4,tone:.94+(s%13)*.009};
 }
 // Bounded individually toned slabs/planks. The thin grout is real negative
@@ -93,11 +95,11 @@ export function addInteriorFloorFinish(m,room,b){
 // Render a complete underside as an independent buffer. Roof is never
 // shown when the actual camera sits above/outside a room or in overview.
 export function ceilingVisible(room,eye,{wide=false,stair=false,inspection=false}={}){
- return valid(room)&&!authoredCeiling(room)&&!wide&&!stair&&!inspection&&Array.isArray(eye)&&eye.length===3&&eye.every(Number.isFinite)&&eye[1]>=.7&&eye[1]<room.height-.19&&inside(room,eye[0],eye[2],.14);
+ return valid(room)&&!authoredCeiling(room)&&!wide&&!stair&&!inspection&&Array.isArray(eye)&&eye.length===3&&eye.every(Number.isFinite)&&eye[1]>=.7&&eye[1]<room.height-.19&&(!marketplaceHall(room)||eye[1]<marketplaceVaultHeight(room,eye[0])-.10)&&inside(room,eye[0],eye[2],.14);
 }
 // One plan drives coffer geometry and the actual local lighting rig.
 export function ceilingPanels(room,b){
- if(!valid(room)||authoredCeiling(room)||room.libraryScene||room.mallScene)return [];
+ if(!valid(room)||authoredCeiling(room)||room.libraryScene||room.mallScene||marketplaceHall(room))return [];
  const p=interiorFinishProfile(room,b),w=room.width,d=room.depth;
  const nx=Math.min(5,Math.max(2,Math.round(w/4))),nz=Math.min(6,Math.max(2,Math.round(d/4)));
  const dx=w*.77/nx,dz=d*.77/nz,x0=-w*.385,z0=-d*.385,list=[];
@@ -112,6 +114,7 @@ export function ceilingPanels(room,b){
 export function ceilingLightFixtures(room,b){
  if(!valid(room)||authoredCeiling(room)||room.libraryScene||room.mallScene)return [];
  if(room.assemblyDome)return [{x:0,y:room.height-.21,z:-.7,power:1.55,kind:'oculus'}];
+ if(marketplaceHall(room))return marketplaceLightFixtures(room);
  const p=interiorFinishProfile(room,b),cool=p.lamp[2]>p.lamp[0]+.10;
  const power=Math.min(3.0,1.4+(room.height-4.2)*.34)*(cool?-1:1);
  return ceilingPanels(room,b).filter(q=>q.lit).map(q=>({x:q.mx,y:room.height-.29,z:q.mz,power,kind:'coffer'}));
@@ -119,6 +122,7 @@ export function ceilingLightFixtures(room,b){
 export function addInteriorCeiling(m,room,b){
  if(!valid(room)||authoredCeiling(room)||room.libraryScene||room.mallScene)return 0;
  if(room.assemblyDome)return addAssemblyDome(m,room);
+ if(addMarketplaceHallVault(m,room))return marketplaceLightFixtures(room).length;
  const p=interiorFinishProfile(room,b),H=room.height,w=room.width,d=room.depth;
  const points=room.form&&!room.retail&&!room.architecture?room.form.points:[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]];
  const base=M(shade(p.ceiling,p.tone),'plaster'),trim=M(p.trim,'metal'),relief=M(shade(p.ceiling,.78),p.ceilingKind),inset=M(shade(p.ceiling,.94),p.ceilingKind),lamp=M(p.lamp,'light');

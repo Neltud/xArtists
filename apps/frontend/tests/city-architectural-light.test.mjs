@@ -62,6 +62,18 @@ test('actual coffer downlights align with the same ceiling geometry and a four-s
    assert(sources.filter(x=>x.kind==='chandelier').every(x=>Math.abs(x.y-(r.height-3.70))<1e-8));
    const buffer=packArchitecturalLights(r,r.entry);assert.equal(buffer.length,16);assert(buffer.every(Number.isFinite));checked++;continue;
   }
+  if(r.id==='market'&&r.zone==='hall'){
+   assert.equal(quads.length,6);assert.equal(lights.length,6);
+   for(const light of lights){
+    assert.equal(light.kind,'marketplace-vault');assert(light.y>r.height-.8&&light.y<r.height-.3);
+    assert(quads.some(q=>q.every(v=>Math.abs(v[1]-light.y)<1e-8)&&Math.abs(q.reduce((sum,v)=>sum+v[0],0)/4-light.x)<1e-8&&Math.abs(q.reduce((sum,v)=>sum+v[2],0)/4-light.z)<1e-8));
+    assert(light.power>=1.4&&light.power<=3);
+   }
+   const sources=galleryFixtures(r),wide=galleryFixtures(r,{ceiling:false});
+   assert.equal(sources.filter(x=>x.kind==='marketplace-vault').length,6);
+   assert.equal(wide.filter(x=>x.kind==='marketplace-vault').length,0);
+   const buffer=packArchitecturalLights(r,r.entry);assert.equal(buffer.length,16);assert(buffer.every(Number.isFinite));checked++;continue;
+  }
   assert.equal(quads.length,lights.length,b.id+' '+z);
   for(const light of lights){
    assert(Math.abs(light.y-(r.height-.29))<1e-8);
