@@ -59,7 +59,7 @@ export function academyRoutine(p,seconds,offset,velocity){
 const lessons=Object.freeze({
  academy:{q:'Qu’est-ce qui aide à transmettre le savoir d’une collection ?',a:['Sa documentation et sa médiation','Son prix seulement','La supprimer de son contexte'],ok:0},
  museum:{q:'Quelle mission revient au musée ?',a:['Détruire les traces anciennes','Conserver, documenter et transmettre','Promettre une hausse des prix'],ok:1},
- tours:{q:'Quel est l’objectif de la Convention du patrimoine mondial de 1972 ?',a:['Fixer les prix de toutes les œuvres','Créer un marché financier mondial','Préserver des sites culturels et naturels exceptionnels'],ok:2},
+ tours:{q:'Pourquoi protéger les monuments historiques ?',a:['Fixer les prix de toutes les œuvres','Créer un marché financier mondial','Conserver et transmettre des lieux et objets d’intérêt historique ou artistique'],ok:2},
  rwa:{q:'L’achat de l’objet physique transfère-t-il automatiquement tous les droits sur la création ?',a:['Non, il faut vérifier les droits','Oui, toujours','Seulement si le prix est élevé'],ok:0},
  twin:{q:'Un jumeau numérique est-il l’objet physique lui-même ?',a:['Oui','Non, c’est un modèle de l’entité','Seulement si le modèle est en 3D'],ok:1},
  lab:{q:'Un essai d’IA doit notamment rendre visibles…',a:['Des promesses de résultat','Uniquement une note finale','Son contexte et ses limites'],ok:2},

@@ -38,6 +38,7 @@ import {emptyArchitecturalLights,packArchitecturalLights} from './city-architect
 import {anticipateCrossingBrake} from './city-crossing.mjs';
 import {addRecoveryRoom,clinicBuilding,clinicExit,clinicRoom,hospitalDue,impactRecovery} from './city-recovery.mjs';
 import {createStreetCrowd,museumAudience,nearestCrowdCitizen} from './city-crowd.mjs';
+import {avoidCitizenBodies} from './city-pedestrian-contact.mjs';
 import {createGenesisRenderer,genesisCharacter,genesisLod,genesisNearSet,genesisActiveSet,genesisRoster,genesisArtwork,genesisOriginal} from './city-genesis-npc.mjs';
 import {neighborhoodResidents,neighborhoodDialogue,neighborhoodDetailSet,neighborhoodRenderBudget,appendNeighborhoodSilhouette,PERMANENT_RESIDENTS} from './city-neighborhood-population.mjs';
 import {readNeighborhoodMemory,neighborhoodMemoryKey} from './city-resident-lore.mjs';
@@ -64,7 +65,7 @@ import {artWallFrames,activeArtRow,selectArtRows,budgetRows,ART_AGE_MS} from './
 import {createNeltudExhibition} from './city-neltud-exhibits.mjs';
 import {vendingCopy} from './city-vending-paper.mjs';
 import {appendSignatureAvatar} from './city-signature-rig.mjs';
-import {HUMAN_WALK_SPEED,HUMAN_RUN_SPEED,HUMAN_STAIR_SPEED,HUMAN_ASSIST_SPEED,HUMAN_MOTION_EPS,pedestrianVelocity,acceptedPedestrianVelocity,pedestrianTurn,createHumanLocomotion,stepHumanLocomotion,humanLocomotionPose} from './city-human-locomotion.mjs';
+import {HUMAN_WALK_SPEED,HUMAN_INDOOR_SPEED,HUMAN_RUN_SPEED,HUMAN_STAIR_SPEED,HUMAN_ASSIST_SPEED,HUMAN_MOTION_EPS,pedestrianVelocity,acceptedPedestrianVelocity,pedestrianTurn,createHumanLocomotion,stepHumanLocomotion,humanLocomotionPose} from './city-human-locomotion.mjs';
 import {materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience} from './city-luxury.mjs';
 import {appendSignatureBuilding} from './city-signature.mjs';
 import {addHatomArchitecture} from './city-hatom-architecture.mjs';
@@ -81,7 +82,7 @@ import {screenCorners,projectScreen,screenTransform,canUseScreen,canProjectTermi
 import {readWallArt,wallPanel,canPaint,setWallArt,eraseWallArt,paintMesh} from './city-art.mjs';
 import {STEP,advanceClock,approachVelocity,approachAngle,renderSize,nextScale} from './city-performance.mjs';
 import {immersiveRoomCamera,enclosedRoomCamera,enclosedConnectorCamera,zoomDistance,roomCameraBlocked,followCamera,avatarFacing,aimElevation,cameraElevation,dragElevation} from './city-camera.mjs';
-import {restingFlight,flying,toggleFlight,boostFlight,stepFlight,moveFlight,eagleWingMesh,eagleReserve,forceRestFlight,FLIGHT_SPEED,FLIGHT_CLEARANCE} from './city-eagle-flight.mjs';
+import {restingFlight,flying,toggleFlight,boostFlight,stepFlight,moveFlight,flightBodyOverlaps,flightContactCitizens,residentLandingFloor,eagleFlightPose,eagleWingMesh,eagleReserve,forceRestFlight,FLIGHT_SPEED,FLIGHT_CLEARANCE} from './city-eagle-flight.mjs';
 import {characterMesh,contactShadow,normalizeAvatarOutfit,avatarOutfitKey} from './city-character.mjs';
 import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectionPose,projectMarker,layoutMarkers,compactRoomMarkers} from './city-inspection.mjs';
 import {addRoomForm,addRoomEnclosure,formActive} from './city-room-forms.mjs';
@@ -762,16 +763,38 @@ function person(m,x,z,c,moving=false,phase=0,facing=0,detail=false,speed=moving?
  if(detail)contactShadow(m,x,z,ground,inside?mul(luxuryFinish(inside.b.group,roomFinish(inside.b.group)).floor,.64):[.11,.105,.15]);
  const isPlayer=x===player.x&&z===player.z&&style===selectedOutfit;
  const locomotion=isPlayer&&!inside?.stair&&!recovery&&!flying(flight)&&!isAirborne(jump)&&playerLocomotion?humanLocomotionPose(playerLocomotion):null;
- const actorOptions={x,z,color:c,seconds,speed,phase,facing,detail,skin,ground:ground+lift,style,gesture,portraitAccent,bodyScale,locomotion};
+ const flightPose=isPlayer&&!inside&&!recovery&&flying(flight)?eagleFlightPose(flight,seconds,reducedFX):null;
+ const actorOptions={x,z,color:c,seconds,speed,phase,facing,detail,skin,ground:ground+lift,style,gesture,portraitAccent,bodyScale,locomotion,flightPose};
  // The same foot-plant solver drives both authored player mesh LODs.
  // Other residents, recovery, stairs and jump retain their existing paths.
- if(isPlayer&&(locomotion||detail&&renderScale>=.85))appendSignatureAvatar(m,{...actorOptions,detail:detail&&renderScale>=.85});
+ if(isPlayer&&(locomotion||flightPose||detail&&renderScale>=.85))appendSignatureAvatar(m,{...actorOptions,detail:detail&&renderScale>=.85});
  else characterMesh(m,actorOptions);
 }
+let mallPeopleRoom=null,mallPeopleTime=-1,mallPeoplePose=[];
+function interiorResidents(){
+ if(!inside||inside.stair){mallPeopleRoom=null;mallPeoplePose=[];return [];}
+ if(inside.room.mallScene){
+  // Cache the moving visitors once per actual simulation frame. Both the
+  // room renderer and player contacts see the same yielding positions.
+  if(mallPeopleRoom===inside&&mallPeopleTime===elapsed)return mallPeoplePose;
+  const previous=mallPeopleRoom===inside?new Map(mallPeoplePose.map(p=>[p.id,p])):new Map();
+  mallPeopleRoom=inside;mallPeopleTime=elapsed;
+  mallPeoplePose=mallResidents(inside.room,elapsed,player).map(p=>{
+   if(!p.walking)return p;
+   const old=previous.get(p.id)||p,d=Math.hypot(p.x-old.x,p.z-old.z),k=d>.12?.12/d:1;
+   const q=avoidCitizenBodies(old,{x:old.x+(p.x-old.x)*k,z:old.z+(p.z-old.z)*k},[player],(x,z)=>insideBlocked(inside.room,x,z));
+   return {...p,x:q.x,z:q.z,walking:Math.hypot(q.x-old.x,q.z-old.z)>.002};
+  });
+  return mallPeoplePose;
+ }
+ const people=[{x:-3.35,z:.85}];
+ if(inside.b.id==='museum'){const archivist=museumArchivist(inside.room,player,elapsed,reducedFX);if(archivist)people.push(archivist)}
+ return people;
+}
 let streetRouteGuide;
-function actorMesh(hideLocalAvatar=false){genesisQueue=[];if(inside){canvas.dataset.populationRendered='0';canvas.dataset.populationLocal='0'}const m=mesh();if(!inside&&marketEntry)addMarketEntry(m,marketEntry,marketEntryOpen);if(inside?.stair){if(!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/3.2),undefined,selectedOutfit,'none',elapsed,jump.height);return m}if(inside){if(!inspection&&inside.room.zone==='hall'&&!inside.retail&&!interiorDoorCutaway){if(inside.b.id==='market')addMarketEntry(m,{...inside.b,door:{x:0,z:inside.room.depth/2+.70}},interiorDoorOpening);else addEntranceLeaves(m,inside.b,interiorDoorOpening,{interior:true,room:inside.room});}if(!inspection&&!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit,'none',elapsed,jump.height);if(inside.room.mallScene){for(const q of mallResidents(inside.room,elapsed,player))person(m,q.x,q.z,q.color,q.walking,q.phase,q.facing,qualityMode!=='performance'&&renderScale>=.75,q.walking?.65:0,undefined,'curator','none',elapsed);}else person(m,-3.35,.85,[.55,.86,.92],false,1.2,.35,qualityMode!=='performance',0,[.48,.29,.20],'curator');
+function actorMesh(hideLocalAvatar=false){genesisQueue=[];if(inside){canvas.dataset.populationRendered='0';canvas.dataset.populationLocal='0'}const m=mesh();if(!inside&&marketEntry)addMarketEntry(m,marketEntry,marketEntryOpen);if(inside?.stair){if(!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/3.2),undefined,selectedOutfit,'none',elapsed,jump.height);return m}if(inside){if(!inspection&&inside.room.zone==='hall'&&!inside.retail&&!interiorDoorCutaway){if(inside.b.id==='market')addMarketEntry(m,{...inside.b,door:{x:0,z:inside.room.depth/2+.70}},interiorDoorOpening);else addEntranceLeaves(m,inside.b,interiorDoorOpening,{interior:true,room:inside.room});}if(!inspection&&!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit,'none',elapsed,jump.height);const roomPeople=interiorResidents();if(inside.room.mallScene){for(const q of roomPeople)person(m,q.x,q.z,q.color,q.walking,q.phase,q.facing,qualityMode!=='performance'&&renderScale>=.75,q.walking?.65:0,undefined,'curator','none',elapsed);}else {const guide=roomPeople[0];person(m,guide.x,guide.z,[.55,.86,.92],false,1.2,.35,qualityMode!=='performance',0,[.48,.29,.20],'curator');}
  if(inside.b.id==='museum'&&!inspection){
-  const archivist=museumArchivist(inside.room,player,elapsed,reducedFX);
+  const archivist=roomPeople[1];
   if(archivist)person(m,archivist.x,archivist.z,[.23,.28,.32],false,29.1,archivist.facing,qualityMode!=='performance'&&renderScale>=.75,0,[.72,.52,.39],'mystery','listen',archivist.seconds);
  }
  if(inside.b.id==='venues'){
@@ -831,7 +854,7 @@ function actorMesh(hideLocalAvatar=false){genesisQueue=[];if(inside){canvas.data
 if(!driving){
   const start=m.p.length;
   person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit,'none',elapsed,jump.height+flight.height);
-  if(eagleEquipped&&!recovery)eagleWingMesh(m,{x:player.x,z:player.z,ground:.15+flight.height+jump.height,facing:avatarFacing(heading),seconds:elapsed,state:flight,reduced:reducedFX});
+  if(eagleEquipped&&!recovery)eagleWingMesh(m,{x:player.x,z:player.z,ground:.15+worldGround(player)+flight.height+jump.height,facing:avatarFacing(heading),seconds:elapsed,state:flight,reduced:reducedFX});
   if(recovery){
    const tilt=reducedFX?1.42:Math.min(1.42,Math.max(0,elapsed-recovery.at)*4.3);
    const sin=Math.sin(tilt),cos=Math.cos(tilt);
@@ -941,6 +964,7 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
  if(!inside&&waterMemoryNear(player)){const q=waterMemoryLocal(player);canvas.dataset.waterMemoryX=q.x.toFixed(3);canvas.dataset.waterMemoryY=q.y.toFixed(3)}else{delete canvas.dataset.waterMemoryX;delete canvas.dataset.waterMemoryY;}
  canvas.dataset.antibesGround=(!inside?antibesWorldGround(player,antibesState)?.groundY??0:0).toFixed(3);canvas.dataset.jumpHeight=jump.height.toFixed(3);
  canvas.dataset.flightHeight=flight.height.toFixed(3);canvas.dataset.flightMode=flight.mode;canvas.dataset.eagleEnergy=eagleEnergy.toFixed(1);
+ const harness=eagleFlightPose(flight,elapsed,reducedFX);canvas.dataset.eagleBeat=harness.beat.toFixed(4);canvas.dataset.eagleArmElevation=harness.armElevation.toFixed(4);
  canvas.dataset.cameraMode=eyeView?'eyes':wideView||overview?'wide':'follow';
  canvas.dataset.cameraEye=eye.map(n=>n.toFixed(3)).join(',');
  canvas.dataset.cameraElevation=String(Math.round(cameraElevation(center,eye)*180/Math.PI));
@@ -1260,7 +1284,8 @@ function streetCitizens(time){
   const blend=Math.max(0,Math.min(1,(1.3-age)/.75));
   return {...c,x:c.x+(hit.x-c.x)*blend,z:c.z+(hit.z-c.z)*blend,moving:age<.52,speed:age<.52?.95:c.speed,recoiling:true};
  });
- return crowdPose=(crowd??=createStreetCrowd()).sample(time,people,{blocked,vehicles:driving?[car]:[]});
+ return crowdPose=(crowd??=createStreetCrowd()).sample(time,people,{blocked,vehicles:driving?[car]:[],pedestrian:!driving?player:null,
+  pedestrianOverlaps:p=>!flying(flight)||flightBodyOverlaps(player,flight.height,p,worldGround)});
 }
 function roadFeedback(kind,loss,at,time){
  const condition=damageCondition(roadCondition[kind],loss);
@@ -1335,7 +1360,10 @@ function walkPastVehicles(from,to,time){
  return stopped;
 }
 function advanceStreet(dx,dz,time){
- const airborne=isAirborne(jump);const next=walkAroundParkedCar(player,dx,dz,car,(x,z)=>blocked(x,z,airborne?2.1:.65));
+ const airborne=isAirborne(jump);let next=walkAroundParkedCar(player,dx,dz,car,(x,z)=>blocked(x,z,airborne?2.1:.65));
+ // One frame-authoritative crowd pose also feeds actorMesh. A normal
+ // jump is not tall enough to pass through a standing resident's torso.
+ if(gl&&program)next=avoidCitizenBodies(player,next,streetCitizens(elapsed),(x,z)=>blocked(x,z,airborne?2.1:.65)||parkedCarBlocked(car,x,z));
  let to=walkPastVehicles(player,next,time);
  if(gl&&program&&practiceBall&&(practiceNear(player)||practiceNear(to))){
   const contact=pushPracticeBall(practiceBall,player,to,STEP,physicsPractice.ground+jump.height);
@@ -1520,19 +1548,25 @@ function frame(now){
     playerLocomotion=null;trafficStep(time);const l=Math.max(1,Math.hypot(x,z)),tx=(x*Math.cos(yaw)+z*Math.sin(yaw))/l*FLIGHT_SPEED,tz=(-x*Math.sin(yaw)+z*Math.cos(yaw))/l*FLIGHT_SPEED;
     walkX=approachVelocity(walkX,tx,11,STEP);walkZ=approachVelocity(walkZ,tz,11,STEP);
     if(Math.hypot(walkX,walkZ)>.04)heading=approachAngle(heading,Math.atan2(walkX,-walkZ),12,STEP);
-    Object.assign(player,moveFlight(player,walkX*STEP,walkZ*STEP,flightBlocked));
-    flight=stepFlight(flight,STEP,Math.hypot(walkX,walkZ)>.2,!flightBlocked(player.x,player.z));continue;
+    const next=moveFlight(player,walkX*STEP,walkZ*STEP,flightBlocked),people=streetCitizens(elapsed);
+    // The same real resident pose protects low takeoff/landing. Once the
+    // player's feet clear a resident's body, flying overhead is allowed.
+    Object.assign(player,avoidCitizenBodies(player,next,flightContactCitizens(player,next,flight.height,people,worldGround),flightBlocked));
+    const floor=residentLandingFloor(player,people,worldGround);
+    flight=stepFlight(flight,STEP,Math.hypot(walkX,walkZ)>.2,!flightBlocked(player.x,player.z)&&floor===0,floor);continue;
    }
    if(recovery){playerLocomotion=null;trafficStep(time);if(hospitalDue(recovery,time))wakeAtHospital();continue}
    if(inside)trafficStep(time); // advance phase only; no street contact or sampling indoors
    if(driving&&!inside){playerLocomotion=null;driveStreet(-z,x,shifting||keys.has(' '),time);Object.assign(player,{x:car.x,z:car.z});heading=car.heading;walkX=walkZ=0}
    else{const origin={x:player.x,z:player.z,facing:avatarFacing(heading)},scope=footScope();
-    const l=Math.max(1,Math.hypot(x,z)),speed=inside?.stair?HUMAN_STAIR_SPEED:inside||roadCondition.person>0?(shifting?HUMAN_RUN_SPEED:HUMAN_WALK_SPEED)*(inside||time>=stumbleUntil?1:.24):0,angle=inside&&wideView?Math.max(-.75,Math.min(.75,yaw)):yaw;
+    const l=Math.max(1,Math.hypot(x,z)),speed=inside?.stair?HUMAN_STAIR_SPEED:inside||roadCondition.person>0?(shifting?HUMAN_RUN_SPEED:inside?HUMAN_INDOOR_SPEED:HUMAN_WALK_SPEED)*(inside||time>=stumbleUntil?1:.24):0,angle=inside&&wideView?Math.max(-.75,Math.min(.75,yaw)):yaw;
     let tx=(x*Math.cos(angle)+z*Math.sin(angle))/l*speed,tz=(-x*Math.sin(angle)+z*Math.cos(angle))/l*speed;
     if(inside?.portalAssist){const f=innerDoorFrame(inside.room,inside.portalAssist.portal,!!inside.museum),dx=f.x-player.x,dz=f.z-player.z,n=Math.hypot(dx,dz)||1;tx=dx/n*HUMAN_ASSIST_SPEED;tz=dz/n*HUMAN_ASSIST_SPEED;}
     if(entryAssist){yaw=approachAngle(yaw,gateYaw(entryAssist.b),8,STEP);const aim=entranceAssistPoint(entryAssist.b),dx=aim.x-player.x,dz=aim.z-player.z,n=Math.hypot(dx,dz)||1;tx=dx/n*HUMAN_ASSIST_SPEED;tz=dz/n*HUMAN_ASSIST_SPEED;}
     const velocity=pedestrianVelocity(walkX,walkZ,tx,tz,STEP);walkX=velocity.x;walkZ=velocity.z;
-    if(Math.hypot(walkX,walkZ)>HUMAN_MOTION_EPS){heading=pedestrianTurn(heading,Math.atan2(walkX,-walkZ),STEP);if(inside?.stair)advanceStair(walkX*STEP,walkZ*STEP);else if(inside&&advanceHallExit(walkX*STEP,walkZ*STEP)){}else if(inside?.doors&&gl&&program&&!inside.retail)advanceMuseumRoom(walkX*STEP,walkZ*STEP);else if(inside?.b.id==='recovery-clinic')Object.assign(player,{x:Math.max(-1.5,Math.min(1.5,player.x+walkX*STEP)),z:Math.max(-2.2,Math.min(3.55,player.z+walkZ*STEP))});else if(inside)Object.assign(player,insideMove(inside.room,player,walkX*STEP,walkZ*STEP));else advanceStreet(walkX*STEP,walkZ*STEP,time)}else if(!inside)advanceStreet(0,0,time);
+    let dx=walkX*STEP,dz=walkZ*STEP;
+    if(gl&&program&&inside&&!inside.stair){const target=avoidCitizenBodies(player,{x:player.x+dx,z:player.z+dz},interiorResidents(),(x,z)=>insideBlocked(inside.room,x,z));dx=target.x-player.x;dz=target.z-player.z;}
+    if(Math.hypot(walkX,walkZ)>HUMAN_MOTION_EPS||inside&&Math.hypot(dx,dz)>1e-6){if(Math.hypot(walkX,walkZ)>HUMAN_MOTION_EPS)heading=pedestrianTurn(heading,Math.atan2(walkX,-walkZ),STEP);if(inside?.stair)advanceStair(dx,dz);else if(inside&&advanceHallExit(dx,dz)){}else if(inside?.doors&&gl&&program&&!inside.retail)advanceMuseumRoom(dx,dz);else if(inside?.b.id==='recovery-clinic')Object.assign(player,{x:Math.max(-1.5,Math.min(1.5,player.x+dx)),z:Math.max(-2.2,Math.min(3.55,player.z+dz))});else if(inside)Object.assign(player,insideMove(inside.room,player,dx,dz));else advanceStreet(dx,dz,time)}else if(!inside)advanceStreet(0,0,time);
     // Remove phantom held-input momentum on a collision. A change of room,
     // a stair rebase or a jump is not a measured level walking displacement.
     if(scope===footScope()&&!inside?.stair&&!recovery&&!isAirborne(jump)){

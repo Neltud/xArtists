@@ -2,7 +2,7 @@
 // displacement advances a step. Grounded ankles have explicit world anchors;
 // an obstructed capsule cannot walk in place or slide a planted foot.
 // No root motion is applied to gameplay and no skeleton/contact is a collider.
-export const HUMAN_WALK_SPEED=1.7,HUMAN_RUN_SPEED=4.2,HUMAN_STAIR_SPEED=1.4,HUMAN_ASSIST_SPEED=1.9,HUMAN_MOTION_EPS=.001;
+export const HUMAN_WALK_SPEED=2.2,HUMAN_INDOOR_SPEED=1.85,HUMAN_RUN_SPEED=4.2,HUMAN_STAIR_SPEED=1.4,HUMAN_ASSIST_SPEED=2.2,HUMAN_MOTION_EPS=.001;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const angleDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const finite=(v,f=0)=>Number.isFinite(v)?v:f;

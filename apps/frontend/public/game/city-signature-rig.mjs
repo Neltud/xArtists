@@ -83,6 +83,21 @@ export function rigPose(seconds,speed=0,phase=0){
  const root=add(signatureJoints[0].bind,[0,s*.035*Math.abs(wave),0]);
  return {rotation,root};
 }
+// Airborne harness pose is joint-driven at both detail levels. A downbeat
+// lowers both arms with the wing hinges; an upbeat raises them. Legs remain
+// in a relaxed flight posture, never a walking animation in mid-air.
+export function eagleRigPose(flightPose){
+ const pose=rigPose(0,0),deploy=clamp(flightPose?.deploy||0,0,1),elevation=clamp(flightPose?.armElevation||.045,.045,2.1);
+ pose.rotation[1]=rx(.065*deploy);pose.rotation[2]=rx(-.09*deploy);pose.rotation[4]=rx(.03*deploy);
+ for(const side of [-1,1]){
+  const arm=side===-1?5:8,leg=side===-1?11:14;
+  pose.rotation[arm]=qmul(rz(side*elevation),rx(-.10*deploy));
+  pose.rotation[arm+1]=qmul(rz(side*.14*deploy),rx(-.23*deploy));
+  pose.rotation[arm+2]=rx(.04*deploy);
+  pose.rotation[leg]=rx(-.12*deploy);pose.rotation[leg+1]=rx(.21*deploy);pose.rotation[leg+2]=rx(-.09*deploy);
+ }
+ return pose;
+}
 function weightsAt(x,y,z){
  // Smooth interpolation around the principal anatomical transitions.
  const side=x<0?-1:1,arm=side<0?5:8,leg=side<0?11:14;
@@ -141,8 +156,8 @@ export function skinSignatureAvatar(geometry,pose){
  }
  return {p,n,low};
 }
-export function appendSignatureAvatar(mesh,{x,z,color,skin,seconds=0,speed=0,phase=0,facing=0,ground=0,style='explorer',detail=true,locomotion=null}){
- const g=signatureAvatarGeometry(color,skin,style,detail),pose=skinSignatureAvatar(g,locomotion?locomotionRigPose(locomotion,style):rigPose(seconds,speed,phase)),start=mesh.p.length,co=Math.cos(facing),si=Math.sin(facing),normals=new Float32Array(g.p.length);
+export function appendSignatureAvatar(mesh,{x,z,color,skin,seconds=0,speed=0,phase=0,facing=0,ground=0,style='explorer',detail=true,locomotion=null,flightPose=null}){
+ const g=signatureAvatarGeometry(color,skin,style,detail),pose=skinSignatureAvatar(g,flightPose?eagleRigPose(flightPose):locomotion?locomotionRigPose(locomotion,style):rigPose(seconds,speed,phase)),start=mesh.p.length,co=Math.cos(facing),si=Math.sin(facing),normals=new Float32Array(g.p.length);
  const offset=ground-Math.min(0,pose.low);
  for(let i=0;i<g.p.length;i+=9){
   const vertices=[];for(let j=i;j<i+9;j+=3){const a=pose.p[j],b=pose.p[j+2],nx=pose.n[j],nz=pose.n[j+2];vertices.push([x+a*co+b*si,pose.p[j+1]+offset,z+b*co-a*si]);normals.set([nx*co+nz*si,pose.n[j+1],nz*co-nx*si],j)}

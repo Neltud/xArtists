@@ -71,7 +71,7 @@ test('Eleven source-grounded lessons provide safe multi-turn feedback, canonical
 test('Unreviewed or missing source is unavailable and memory accepts only bounded academy fields and known topics',()=>{
  const p=residents(0)[0],first=beginAcademyDialogue(p,{},null,null);
  assert(!first.available);assert.equal(first.topics.length,0);assert.equal(studyAcademyTopic(p,'academy',first.memory,null),null);
- const corrupt=structuredClone(catalog);corrupt.sources.unesco.url='javascript:alert(1)';
+ const corrupt=structuredClone(catalog);corrupt.sources.xartists.url='javascript:alert(1)';
  assert(!beginAcademyDialogue(p,{},null,corrupt).available);
  const memory=readAcademyMemory('{"local-80":{"visits":999,"seen":["academy","wallet","academy"],"mastered":["academy","wallet"],"playerText":"private"},"local-79":{"visits":1},"__proto__":{"visits":1}}');
  assert.equal(Object.getPrototypeOf(memory),null);assert.deepEqual(Object.keys(memory),['local-80']);
