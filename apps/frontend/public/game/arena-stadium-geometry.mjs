@@ -3,7 +3,7 @@ import {audienceSeat} from './arena-audience.mjs';
 // bowl. The canonical deterministic match remains in its original coordinates.
 // This display transform is strictly monotone and maps goal and field boundaries
 // exactly; gameplay/replay, possession and scoring never read render coordinates.
-const FOOTBALL=Object.freeze({halfX:52.5,halfZ:34,goal:3.66,goalY:2.35,outerX:63.6,outerZ:47.6,innerX:55.25,innerZ:36.0,rows:12,height:13.6});
+const FOOTBALL=Object.freeze({halfX:52.5,halfZ:34,goal:3.66,goalY:2.44,outerX:63.6,outerZ:47.6,innerX:55.25,innerZ:36.0,rows:12,height:13.6});
 const BASKET=Object.freeze({halfX:14,halfZ:8,goal:.48,goalY:3.05,outerX:26.8,outerZ:20.8,innerX:16.5,innerZ:10.4,rows:10,height:11.2});
 export function arenaWorld(sport){if(sport==='football')return FOOTBALL;if(sport==='basketball')return BASKET;throw Error('Discipline indisponible');}
 export function arenaDisplay(sport,x,z){

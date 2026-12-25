@@ -1,19 +1,21 @@
+import {createFootballV3,stepFootballV3} from './arena-football-v3.mjs';
+const makeMatch=(sport,seed,clubs)=>sport==='football'?createFootballV3(sport,seed,clubs):createMatch(sport,seed,clubs);
 import {SPORTS,TEAMS,FIXTURES,DT,createMatch,stepMatch,controlledPlayer,emptyTable,recordResult} from './arena-match.mjs';
 import {recordInput,buildMatchProof,hashMatchProof} from './arena-proof.mjs';
 import {createArenaRenderer} from './arena-render.mjs';
 const $=id=>document.getElementById(id);
 $('cityBack').hidden=window.parent!==window;
-let sport='football',fixture=0,match=createMatch(sport,20261222,FIXTURES[0]),table=emptyTable(),running=false,playing=false,wide=false,stand=-1,recorded=false,renderer=null,last=0,carry=0,lastPaint=0;
+let sport='football',fixture=0,match=makeMatch(sport,20261222,FIXTURES[0]),table=emptyTable(),running=false,playing=false,wide=false,stand=-1,recorded=false,renderer=null,last=0,carry=0,lastPaint=0;
 let inputLog=[];
 const held=new Set(),touch=new Map(),commands={pass:false,shoot:false};
 const dir={arrowup:'up',z:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',q:'left',a:'left',arrowright:'right',d:'right'};
 function css(c){return 'rgb('+c.map(v=>Math.round(v*255)).join(',')+')'}
 try{renderer=createArenaRenderer($('arena'))}catch{$('arena').hidden=true;$('fallback').hidden=false}
 function resetInput(){held.clear();touch.clear();commands.pass=commands.shoot=false}
-function standHud(){const labels=['Nord','Est','Sud','Ouest'];$('standView').disabled=playing||!renderer;$('standView').setAttribute('aria-pressed',String(stand>=0));$('standView').textContent=stand>=0?'Tribune · '+labels[stand]:'Visiter les tribunes';$('stadiumScale').textContent=(sport==='football'?'Terrain visuel 105 × 68 m · match local 6 contre 6':'Terrain 28 × 16 m · match local 5 contre 5')+(renderer?' · 4 vues des tribunes.':' · vue tactique.');}
+function standHud(){const labels=['Nord','Est','Sud','Ouest'];$('standView').disabled=playing||!renderer;$('standView').setAttribute('aria-pressed',String(stand>=0));$('standView').textContent=stand>=0?'Tribune · '+labels[stand]:'Visiter les tribunes';$('stadiumScale').textContent=(sport==='football'?'Terrain 105 × 68 m · 11 contre 11 · exhibition locale 90 s':'Terrain 28 × 16 m · match local 5 contre 5')+(renderer?' · 4 vues des tribunes.':' · vue tactique.');}
 function newMatch(){
  stand=-1;standHud();
- match=createMatch(sport,20261222+fixture*39,FIXTURES[fixture]);recorded=false;running=false;carry=0;inputLog=[];$('proof').disabled=true;$('proofStatus').textContent='Disponible à la fin du match. Aucun enregistrement réseau. Ne constitue pas une attestation de consensus.';resetInput();$('start').textContent='Démarrer';$('start').disabled=false;$('next').disabled=true;draw();hud();
+ match=makeMatch(sport,20261222+fixture*39,FIXTURES[fixture]);recorded=false;running=false;carry=0;inputLog=[];$('proof').disabled=true;$('proofStatus').textContent='Disponible à la fin du match. Aucun enregistrement réseau. Ne constitue pas une attestation de consensus.';resetInput();$('start').textContent='Démarrer';$('start').disabled=false;$('next').disabled=true;draw();hud();
 }
 function updateTable(){
  const rows=[...table].sort((a,b)=>b.points-a.points||(b.for-b.against)-(a.for-a.against)||b.for-a.for||a.name.localeCompare(b.name));$('table').replaceChildren();
@@ -26,7 +28,7 @@ function hud(){
  $('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
  if($('event').textContent!==match.event)$('event').textContent=match.event;
  for(const [id,title,key] of [['shots','Tirs','shots'],['passes','Passes','passes'],['steals','Récupérations','steals']])$(id).textContent=title+' '+match[key].join(' · ');
- $('arena').dataset.tick=String(match.tick);$('arena').dataset.score=match.score.join(':');
+ $('arena').dataset.engineVersion=match.engineVersion;$('arena').dataset.tick=String(match.tick);$('arena').dataset.score=match.score.join(':');
  if(match.finished&&!recorded){recorded=true;running=false;$('proof').disabled=false;table=recordResult(table,match);updateTable();$('start').disabled=true;$('next').disabled=fixture+1>=FIXTURES.length;$('start').textContent='Terminé';if(fixture+1>=FIXTURES.length)$('event').textContent='Fin du championnat · consulte le classement';resetInput()}
 }
 function fallback(){
@@ -47,7 +49,7 @@ window.addEventListener('keydown',e=>{if(!playing||!running||e.ctrlKey||e.altKey
 window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));window.addEventListener('blur',resetInput);
 document.addEventListener('visibilitychange',()=>{resetInput();last=0;carry=0;if(document.hidden&&running){running=false;$('start').textContent='Reprendre'}});
 for(const button of document.querySelectorAll('[data-dir]')){button.onpointerdown=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);if(playing&&running)touch.set(e.pointerId,button.dataset.dir)};for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,e=>touch.delete(e.pointerId))}
-function step(){const d=new Set([...held].map(k=>dir[k]).concat([...touch.values()]));const input=recordInput(inputLog,match.tick,{play:playing,x:Number(d.has('right'))-Number(d.has('left')),z:Number(d.has('down'))-Number(d.has('up')),pass:commands.pass,shoot:commands.shoot});stepMatch(match,input);commands.pass=commands.shoot=false}
+function step(){const d=new Set([...held].map(k=>dir[k]).concat([...touch.values()]));const input=recordInput(inputLog,match.tick,{play:playing,x:Number(d.has('right'))-Number(d.has('left')),z:Number(d.has('down'))-Number(d.has('up')),pass:commands.pass,shoot:commands.shoot});(sport==='football'?stepFootballV3:stepMatch)(match,input);commands.pass=commands.shoot=false}
 function frame(now){
  if(running){carry+=last?Math.min(.2,(now-last)/1000):0;let n=0;while(carry>=DT&&n++<6){step();carry-=DT;if(match.finished)break}}
  last=now;if(running&&now-lastPaint>33||match.finished&&!recorded){draw();hud();lastPaint=now}requestAnimationFrame(frame)

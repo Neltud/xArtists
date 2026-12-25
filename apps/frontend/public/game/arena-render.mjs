@@ -49,10 +49,16 @@ export function buildArenaGeometry(sport){
   if(football){
    for(const z of [-s.goal,s.goal]){box(x,.022,z,.13,s.goalY,.13,line);box(x+side*2.35,.025,z,.085,s.goalY*.58,.085,rail);beam([x,s.goalY,z],[x+side*2.35,s.goalY*.58,z],.05,line)}
    box(x,s.goalY,0,.14,.12,s.goal*2+.13,line);box(x+side*2.35,s.goalY*.58,0,.07,.07,s.goal*2,rail);
-   const net=[.57,.71,.76];for(let i=0;i<=12;i++){const z=-s.goal+i*s.goal*2/12;beam([x,s.goalY,z],[x+side*2.35,s.goalY*.58,z],.016,net);beam([x+side*2.35,.04,z],[x+side*2.35,s.goalY*.58,z],.016,net)}
-   for(let i=0;i<6;i++)beam([x+side*2.35,.12+i*.24,-s.goal],[x+side*2.35,.12+i*.24,s.goal],.016,net);
+   // Actual roof/rear/side net strands tied to the regulation frame.
+   const net=[.68,.78,.81],strand=(a,b)=>beam(a,b,.012,net,0,3);
+   for(let i=0;i<=24;i++){const z=-s.goal+i*s.goal*2/24;strand([x,s.goalY,z],[x+side*2.35,s.goalY*.58,z]);strand([x+side*2.35,.04,z],[x+side*2.35,s.goalY*.58,z]);}
+   for(let i=0;i<=7;i++){const h=i/7,xx=x+side*2.35*h,y=s.goalY*(1-.42*h);strand([xx,y,-s.goal],[xx,y,s.goal]);strand([x+side*2.35,.04+h*(s.goalY*.58-.04),-s.goal],[x+side*2.35,.04+h*(s.goalY*.58-.04),s.goal]);for(const zz of [-s.goal,s.goal])strand([xx,.04,zz],[xx,y,zz]);}
+   for(let j=1;j<=6;j++)for(const zz of [-s.goal,s.goal]){const a=j/7;strand([x,.04+(s.goalY-.04)*a,zz],[x+side*2.35,.04+(s.goalY*.58-.04)*a,zz]);}
    for(const [depth,half] of [[16.5,20.16],[5.5,9.16]]){for(const z of [-half,half])box(x-side*depth/2,.019,z,depth,.008,.105,line);box(x-side*depth,.019,0,.105,.008,2*half,line);}
    disc(x-side*11,.028,0,.14,.14,line);
+   // Penalty arc 9.15 m from the mark, outside the 16.5 m box.
+   const edge=Math.acos(5.5/9.15);for(let i=0;i<15;i++){const a=-edge+i*edge*2/15,b=-edge+(i+1)*edge*2/15;beam([x-side*(11+9.15*Math.cos(a)),.03,9.15*Math.sin(a)],[x-side*(11+9.15*Math.cos(b)),.03,9.15*Math.sin(b)],.045,line,0,3);}
+   for(const z of [-Z,Z]){const sz=Math.sign(z);box(x-side*.05,.01,z-sz*.05,.045,1.52,.045,[.91,.73,.28]);m.tri([x-side*.05,1.50,z-sz*.05],[x-side*.65,1.36,z-sz*.05],[x-side*.05,1.18,z-sz*.05],[.91,.42,.18]);for(let i=0;i<5;i++){const a=i*Math.PI/10,b=(i+1)*Math.PI/10;beam([x-side*Math.cos(a),.03,z-sz*Math.sin(a)],[x-side*Math.cos(b),.03,z-sz*Math.sin(b)],.04,line,0,3);}}
   }else{
    const hoop=x-side*.68;
    box(x+side*1.35,.03,0,.36,3.8,.35,ink);beam([x+side*1.35,3.72,0],[x,3.72,0],.10,rail);
@@ -66,21 +72,23 @@ export function buildArenaGeometry(sport){
  // The full curved bowl was appended first, below the pitch.
  return {vertices:new Float32Array(m.v),triangles:m.v.length/30,bowl};
 }
-function athlete(m,p,team,time,sport){
+const display=(match,x,z)=>match.spec.metric?{x,z}:arenaDisplay(match.sport,x,z);
+function athlete(m,p,team,time,match){
+ const sport=match.sport,metric=!!match.spec.metric;
  const skin=[[.66,.45,.32],[.36,.22,.16],[.73,.54,.39],[.57,.39,.27]][p.id%4],shirt=team.color,trim=team.trim,boot=[.07,.08,.11],short=dim(team.color,.62);
- const {x,z}=arenaDisplay(sport,p.x,p.z),probe=arenaDisplay(sport,p.x+Math.sin(p.facing)*.1,p.z+Math.cos(p.facing)*.1),facing=Math.atan2(probe.x-x,probe.z-z),motion=p.motion,rot=(a,b,c)=>[x+a*Math.cos(facing)+c*Math.sin(facing),b,z-a*Math.sin(facing)+c*Math.cos(facing)];
+ const {x,z}=display(match,p.x,p.z),probe=display(match,p.x+Math.sin(p.facing)*.1,p.z+Math.cos(p.facing)*.1),facing=Math.atan2(probe.x-x,probe.z-z),motion=p.motion,rot=(a,b,c)=>[x+a*Math.cos(facing)+c*Math.sin(facing),b,z-a*Math.sin(facing)+c*Math.cos(facing)];
  const wave=Math.sin(time*8+p.id*.8)*motion*.28,bob=Math.abs(wave)*.10;
  m.disc(x,.045,z,.48,.36,[.065,.16,.12]);
- const B=(a,b,r,k)=>m.beam(rot(...a),rot(...b),r,k,0,8);
- m.sphere(x,.98+bob,z,.23,.27,.17,shirt,0,10);
- m.sphere(x,1.27+bob,z,.20,.18,.15,shirt,0,10);
- m.sphere(x,1.57+bob,z,.125,.15,.12,skin,0,10);
- m.sphere(x,1.68+bob,z,.129,.072,.126,p.id%3?[.08,.06,.05]:[.25,.15,.07],0,10);
+ const B=(a,b,r,k)=>m.beam(rot(...a),rot(...b),r,k,0,metric?5:8);
+ m.sphere(x,.98+bob,z,.23,.27,.17,shirt,0,metric?6:10);
+ m.sphere(x,1.27+bob,z,.20,.18,.15,shirt,0,metric?6:10);
+ m.sphere(x,1.57+bob,z,.125,.15,.12,skin,0,metric?6:10);
+ m.sphere(x,1.68+bob,z,.129,.072,.126,p.id%3?[.08,.06,.05]:[.25,.15,.07],0,metric?6:10);
  for(const side of [-1,1]){
   const stride=wave*side;
   B([side*.13,.82+bob,0],[side*.14,.49, stride*.65],.11,short);
   B([side*.14,.49,stride*.65],[side*.14,.15+Math.max(0,stride)*.3,stride],.075,trim);
-  const foot=rot(side*.14,.085+Math.max(0,stride)*.3,stride+.06);m.sphere(...foot,.095,.07,.16,boot,0,8);
+  const foot=rot(side*.14,.085+Math.max(0,stride)*.3,stride+.06);m.sphere(...foot,.095,.07,.16,boot,0,metric?5:8);
   B([side*.22,1.29+bob,0],[side*.29,1.08,-stride*.62],.078,shirt);
   B([side*.29,1.08,-stride*.62],[side*.30,.89,-stride],.052,skin);
  }
@@ -100,13 +108,13 @@ function displayScore(m,match){
 }
 export function buildActors(match,playing){
  const m=mesh(),t=match.tick/30;displayScore(m,match);
- for(const p of match.players)athlete(m,p,TEAMS[match.clubs[p.team]],t,match.sport);
- const mapped=arenaDisplay(match.sport,match.ball.x,match.ball.z),b={...match.ball,...mapped},s=match.spec;
+ for(const p of match.players)athlete(m,p,TEAMS[match.clubs[p.team]],t,match);
+ const mapped=display(match,match.ball.x,match.ball.z),b={...match.ball,...mapped},s=match.spec;
  m.disc(b.x,.056,b.z,s.ball*1.3,s.ball*1.1,[.045,.09,.07]);
  m.sphere(b.x,b.y,b.z,s.ball,s.ball,s.ball,match.sport==='football'?[.95,.96,.91]:[.94,.37,.085],.15,14);
  if(match.sport==='basketball')m.ring(b.x,b.y+.005,b.z,s.ball*.97,.025,[.20,.10,.055],0,20);
  else for(const sgn of [-1,1])m.sphere(b.x+sgn*.16,b.y+.08,b.z,.080,.067,.080,[.10,.10,.13],0,6);
- if(playing){const p=controlledPlayer(match);if(p){const a=arenaDisplay(match.sport,p.x,p.z);m.ring(a.x,.060,a.z,.49,.09,[.97,.91,.35],.65,22)}}
+ if(playing){const p=controlledPlayer(match);if(p){const a=display(match,p.x,p.z);m.ring(a.x,.060,a.z,.49,.09,[.97,.91,.35],.65,22)}}
  return new Float32Array(m.v);
 }
 const vs='attribute vec3 p,n,c;attribute float e;uniform mat4 v,proj;varying vec3 color,normal,pos;varying float emission;void main(){color=c;normal=n;pos=p;emission=e;gl_Position=proj*v*vec4(p,1.);}';
@@ -130,7 +138,7 @@ export function createArenaRenderer(canvas){
   const w=Math.min(1280,Math.max(1,Math.round(canvas.clientWidth*Math.min(1.35,devicePixelRatio||1)))),h=Math.max(1,Math.round(w*canvas.clientHeight/Math.max(1,canvas.clientWidth)));if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const aspect=w/h,worldSpec=arenaWorld(match.sport),factor=worldSpec.outerX/63.6,wideFactor=wide?1.12:1,portrait=Math.max(1,1.50/aspect);
-  const ball=arenaDisplay(match.sport,match.ball.x,match.ball.z),close=playing&&!wide,target=close?[ball.x*.58,1,ball.z*.52]:[0,2,0];
+  const ball=display(match,match.ball.x,match.ball.z),close=playing&&!wide,target=close?[ball.x*.58,1,ball.z*.52]:[0,2,0];
   // Football overview shows the complete four-sided bowl; player camera
   // follows the actual ball and gives human-scale athletes readable space.
   let eye=close?[target[0]+3*factor,29*factor*portrait,target[2]+39*factor*portrait]:[8*factor,108*factor*wideFactor*portrait,63*factor*wideFactor*portrait],look=target;
