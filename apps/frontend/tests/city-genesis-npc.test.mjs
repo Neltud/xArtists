@@ -20,7 +20,7 @@ for(const id of genesisIds)test('Genesis actual mesh pack '+id,async()=>{
  assert.throws(()=>decodeGenesisPack(raw,999));
 });
 test('Genesis pilot keeps stable identity, 3D LOD and real walkable patrols',()=>{
- assert.equal(genesisIds.length,16);assert.equal(genesisCharacter('citizen-0'),null);assert.equal(genesisLod(8,true),'near');assert.equal(genesisLod(8,false),'far');assert.equal(genesisLod(15,true),'far');
+ assert.equal(genesisIds.length,19);assert.equal(genesisCharacter('citizen-0'),null);assert.equal(genesisLod(8,true),'near');assert.equal(genesisLod(8,false),'far');assert.equal(genesisLod(15,true),'far');
  const door=buildings.find(b=>b.id==='museum').door;
  for(let t=0;t<120;t+=.25){const residents=museumAudience(door,t,blocked);assert.equal(residents.length,6);for(const p of residents){assert(!blocked(p.x,p.z,.44));assert(Math.abs(p.x-door.x)>2.7);assert(p.speed>=0&&p.speed<=.48)}}
  assert(museumAudience(door,0,blocked).some(p=>genesisIds.includes(p.id)&&p.moving));
@@ -28,11 +28,11 @@ test('Genesis pilot keeps stable identity, 3D LOD and real walkable patrols',()=
 
 test('all 291 source portraits participate without duplicate daily assigned identities',()=>{
  const ids=['mystery-archivist',...Array.from({length:14},(_,i)=>'social-'+i),...['a','b','c','d','e','f'].map(k=>'museum-guest-'+k),...streetGatherings.flatMap(site=>site.names.map((_,i)=>'gather-'+site.id+'-'+i)),...Array.from({length:15},(_,i)=>'citizen-'+i),...Array.from({length:240},(_,i)=>'local-'+i)],seen=new Set();assert.equal(ids.length,288);
- for(let day=0;day<20;day++){const portraits=ids.map(id=>genesisRoster(id,day));assert(portraits.every(Boolean));assert.equal(new Set(portraits.map(p=>p.index)).size,ids.length);assert.equal(portraits.filter(p=>p.sculpted).length,16);portraits.forEach(p=>seen.add(p.index))}
+ for(let day=0;day<20;day++){const portraits=ids.map(id=>genesisRoster(id,day));assert(portraits.every(Boolean));assert.equal(new Set(portraits.map(p=>p.index)).size,ids.length);assert.equal(portraits.filter(p=>p.sculpted).length,19);portraits.forEach(p=>seen.add(p.index))}
  assert.equal(seen.size,291);assert.equal(genesisRoster('strong-guide',0),null);
 });
 
-test('sixteen appearance slots keep the nearest detail and cache budget bounded',()=>{
+test('nineteen appearance slots keep the nearest detail and cache budget bounded',()=>{
  const people=genesisIds.map((id,i)=>({id,x:i,z:0}));const high=genesisNearSet(people,{x:0,z:0},true);assert.equal(high.size,GENESIS_NEAR_MAX);assert(people.slice(0,3).every(p=>high.has(p.id)));assert.equal(genesisNearSet(people,{x:0,z:0},false).size,0);assert.equal(GENESIS_CACHE_MAX,12);assert.equal(genesisActiveSet(people,{x:0,z:0}).size,12);
 });
 

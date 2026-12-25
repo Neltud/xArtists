@@ -39,7 +39,7 @@ const buildingCatalog = [
   {"id": "gallery-builder", "path": "/create/gallery", "group": "create", "name": "Galerie 3D · Expositions", "shape": "museum", "height": 11},
   {"id": "nft-factory", "path": "/create/nft-factory", "group": "create", "name": "NFT Factory", "shape": "factory", "height": 15},
   {"id": "twin", "path": "/create/digital-twin", "group": "create", "name": "Laboratoire des jumeaux", "shape": "twin", "height": 13},
-  {"id": "academy", "path": "/create/academy", "group": "create", "name": "Académie Sfumato", "shape": "campus", "height": 12},
+  {"id": "academy", "path": "/create/academy", "group": "create", "name": "Académie Sfumato", "shape": "campus", "height": 17.6},
   {"id": "ads", "path": "/create/visibility", "group": "create", "name": "Maison des médias", "shape": "billboard", "height": 15},
   {"id": "lia", "path": "/intelligence/xorus", "group": "intelligence", "name": "Tour xOrus", "shape": "spire", "height": 25},
   {"id": "agents", "path": "/intelligence/agents", "group": "intelligence", "name": "Agence Pulse · Yield · Sentinel", "shape": "twin", "height": 17},
@@ -144,9 +144,10 @@ export const roads = [
 ];
 // Each tuple is local x, world z, width, depth. Different setbacks, scales and
 // staggered rows preserve navigation while avoiding identical blocks.
+// Academy extends north into its own setback: front z=-13 and door stay exact.
 const layouts={
  explore:[[-13,-43,10,9],[1,-46,9,10],[16,-42,15,12],[-14,-19,12,12],[0,-16,9,8],[15,-21,12,11],[-12,19,9,10],[2,17,11,12],[195,71,30,36],[-146,8,128,96],[4,43,13,9]],
- create:[[-15,-42,10,9],[0,-46,13,12],[16,-42,12,11],[-14,-18,12,10],[2,-20,10,13],[15,-17,10,8],[-4,20,14,12]],
+ create:[[-15,-42,10,9],[0,-46,13,12],[16,-42,12,11],[-14,-18,12,10],[2,-20,10,13],[15,-20,12.4,14],[-4,20,14,12]],
  intelligence:[[-15,-43,9,11],[0,-46,12,10],[15,-41,10,12],[-15,-18,9,9],[0,-20,11,12],[15,-17,10,9],[-7,20,13,11]],
  finance:[[-15,-42,11,10],[0,-45,10,11],[15,-41,12,12],[-16,-19,11,9],[0,-17,10,12],[15,-21,12,10],[-15,18,12,12],[-120.5,49,33.6,28],[16,18,10,9],[0,42,11,10]],
  workspace:[[-13,-43,10,12],[1,-45,11,9],[14,-41,10,11],[-15,-18,12,10],[0,-21,9,11],[14,-17,11,9],[-13,19,11,12],[2,17,12,10],[15,21,9,9],[0,42,13,10]],

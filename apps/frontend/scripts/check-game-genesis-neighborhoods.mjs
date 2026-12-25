@@ -3,11 +3,14 @@ import {ambientResidents} from '../public/game/city-ambient-life.mjs';
 import {blocked} from '../public/game/city-map.mjs';
 import {genesisCharacter} from '../public/game/city-genesis-npc.mjs';
 import {waitForRead} from './check-game-poll.mjs';
-export async function checkGenesisNeighborhoods(browser,origin,{ids=['social-0','social-2','social-4','social-6','social-8','social-10']}={}){
+export async function checkGenesisNeighborhoods(browser,origin,{ids=['social-0','social-2','social-4','social-6','social-8','social-9','social-10','social-11','social-12']}={}){
  const residents=ambientResidents(0);
  for(const id of ids){
   const resident=residents.find(p=>p.id===id),character=genesisCharacter(id);assert(resident&&character);
-  const spawn=[{x:resident.x-1.6,z:resident.z},{x:resident.x,z:resident.z-1.6},{x:resident.x,z:resident.z+1.6}].find(p=>!blocked(p.x,p.z,.65));assert(spawn);
+  // Approach the requested resident from their free side, not through
+  // their conversation partner (the odd-numbered residents stand opposite).
+  const clearance=p=>Math.min(...residents.filter(q=>q.id!==id).map(q=>Math.hypot(p.x-q.x,p.z-q.z)));
+  const spawn=[{x:resident.x-1.6,z:resident.z},{x:resident.x+1.6,z:resident.z},{x:resident.x,z:resident.z-1.6},{x:resident.x,z:resident.z+1.6}].filter(p=>!blocked(p.x,p.z,.65)&&clearance(p)>1.85).sort((a,b)=>clearance(b)-clearance(a))[0];assert(spawn);
   const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   await ctx.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0})),spawn);
