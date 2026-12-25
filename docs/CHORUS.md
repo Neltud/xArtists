@@ -64,3 +64,22 @@ Le dossier `lia/vellum/` reste dans le dépôt comme archive. On ne l'alimente p
 | `dex.xex_vs_onedex` | Cotations publiques xExchange et OneDex | `price_dex_a`, `price_dex_b` | Même paire, même sens et horodatages rapprochés, pas de prix obsolète |
 
 **Statut des cinq connecteurs : candidats documentés, NON ALIMENTÉS par cette PR.** Une future lecture réseau exige des champs de provenance et de fraîcheur vérifiés ; si la lecture échoue, conserver `no_input`. Aucun partenariat ou dépendance Vellum.
+
+## Diagnostic de fraîcheur du board (#347)
+
+Les deux fichiers publics `apps/frontend/public/data/{chorus_board,xorus_board}.json` sont des **archives statiques**. Au 24 décembre 2026, ils indiquent toujours le 11 novembre à 17:40 UTC. Le workflow `daily-signals.yml` produit un rapport paper temporaire et interdit la modification des fichiers publics ; `xorus-decision.yml` et `chorus-paper-safety.yml` sont des contrôles CI hors ligne, pas des producers. Aucun publisher Chorus authentifié n'est attesté. Repousser artificiellement `ts` ne prouve rien.
+
+L'API existante `GET /v1/xorus/analysis` est indépendante du board. Le rapport v2 peut exposer des indicateurs de bougies clôturées, mono-source, non attestés indépendamment ni autorisés commercialement. Son `source_ts` est la clôture de la dernière bougie ; son `generated_at` est le moment de production du rapport. Ils ne doivent jamais être copiés dans les archives. Aucun indicateur de ce rapport ne devient un vote attesté du board. Les six indicateurs maximum de cette source ne prouvent pas le seuil Chorus (12 signaux, 3 familles internes) ni une décision exécutable. Aucune source nouvelle n'est branchée.
+
+Diagnostic hors ligne, sans secret ni écriture :
+
+```bash
+node scripts/diagnose-xorus-board.mjs
+# Optionnel : relire un envelope JSON déjà recueilli via le GET public existant.
+node scripts/diagnose-xorus-board.mjs --report-file /chemin/report-sauvegarde.json
+node --test scripts/diagnose-xorus-board.test.mjs
+```
+
+Le diagnostic sort uniquement les dates d'origine, comptes déclarés, état du rapport optionnel, correspondance des archives et empreintes des fichiers. Le code retour **1 = blocage attendu** : aucun document local n'authentifie le producteur ; **2 = erreur de lecture/usage**. Les données absentes restent indisponibles, jamais remplacées par une valeur de marché inventée.
+
+Critère de fermeture #347 : définir un producteur autorisé, authentifié et distinct de Vellum, relier chaque signal admissible à une provenance/horodatage/droits vérifiés, prouver cadence et SLA, contrôler dérive et cache/CDN, puis vérifier le SHA réellement publié et les parcours mobile/desktop. Ne pas remplacer l'archive tant que ces preuves manquent. ABSTAIN, paper-only et executable=false restent invariants, même si les entrées sont ultérieurement vérifiées.
