@@ -29,3 +29,15 @@ export function navigationDistanceLabel(distance,{here=false,inside=false}={}){
  if(!Number.isFinite(distance))return 'Distance non disponible';
  return '≈ '+distance+' m'+(inside?' depuis la sortie':' à vol d’oiseau');
 }
+
+// Scroll only the reserved notebook pane, keeping the focused control beneath
+// its real sticky header. A parent-section anchor may leave focus offscreen.
+export function notebookControlScroll({scrollTop,maxScroll,controlTop,controlBottom,panelTop,panelBottom,headerBottom},margin=8){
+ const values=[scrollTop,maxScroll,controlTop,controlBottom,panelTop,panelBottom,headerBottom,margin];
+ if(!values.every(Number.isFinite)||controlBottom<controlTop||panelBottom<=panelTop||maxScroll<0||margin<0)return scrollTop;
+ const top=Math.max(panelTop,headerBottom)+margin,bottom=panelBottom-margin;
+ if(controlTop>=top&&controlBottom<=bottom)return scrollTop;
+ const available=bottom-top,height=controlBottom-controlTop;
+ const desiredTop=available>=height?top+(available-height)/2:top;
+ return Math.max(0,Math.min(maxScroll,scrollTop+controlTop-desiredTop));
+}
