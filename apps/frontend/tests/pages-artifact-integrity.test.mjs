@@ -27,6 +27,7 @@ function copyGame(f){
   // Dependency-free artifact fixture: the separate Pages build job validates the real Vite emitter.
   f.write('game/verified-marketplace.mjs',readFileSync(new URL('../src/lib/verifiedMarketplaceBuy.mjs',import.meta.url),'utf8'))
   f.write('game/verified-daily-archive.mjs',readFileSync(new URL('../src/lib/dailyArchive.mjs',import.meta.url),'utf8'))
+  f.write('game/verified-library-editorial.mjs',readFileSync(new URL('../src/lib/libraryEditorial.mjs',import.meta.url),'utf8'))
   const purpose=readFileSync(new URL('../src/experience/modulePurpose.ts',import.meta.url),'utf8')
   const declaration='export const MODULE_PURPOSE: Record<string,readonly [string,string,string,string]> ='
   assert(purpose.includes(declaration),'Editorial source declaration changed; update the dependency-free fixture')
@@ -183,6 +184,15 @@ test('standalone game is required by the production artifact gate',t=>{
  copyGame(f)
  rmSync(join(f.root,'game/module-host.mjs'));
  assert.throws(()=>f.verify({requireGame:true}),/module-host/);
+});
+
+test('standalone game refuses the missing canonical library catalogue module',t=>{
+ const f=fixture(t);copyGame(f);
+ const source=readFileSync(new URL('../src/lib/libraryEditorial.mjs',import.meta.url),'utf8');
+ assert.equal(readFileSync(join(f.root,'game/verified-library-editorial.mjs'),'utf8'),source);
+ assert(f.verify({requireGame:true}).game_assets_checked>0);
+ rmSync(join(f.root,'game/verified-library-editorial.mjs'));
+ assert.throws(()=>f.verify({requireGame:true}),/verified-library-editorial\.mjs/);
 });
 
 test('the game requires the atlas dataset and wallet route',t=>{
