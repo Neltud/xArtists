@@ -15,6 +15,15 @@ export async function checkEagleFlight(browser,origin){
    await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    await waitForRead(()=>page.locator('#eagleAction').isEnabled(),v=>v,{label:'flight enabled'});
+   // The actual item catalogue is reachable without an account or payment.
+   const activate=async selector=>mobile?page.locator(selector).tap():page.locator(selector).click();
+   await activate('#wardrobeOpen');await page.locator('#wardrobeDialog').waitFor({state:'visible'});
+   assert.deepEqual(await page.locator('#equipmentCards [data-equipment]').evaluateAll(nodes=>nodes.map(el=>el.dataset.equipment)),['eagle-r01','culture-compass']);
+   assert.match(await page.locator('#equipmentCards').textContent(),/aucun NFT associé ni en vente/);
+   await activate('#equipmentEagle');
+   assert.equal(await page.locator('#equipmentEagle').getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('#world').getAttribute('data-eagle-equipped'),'true');
+   await activate('#wardrobeClose');await page.locator('#wardrobeDialog').waitFor({state:'hidden'});
    if(mobile)await page.locator('#eagleAction').tap();else{await page.locator('#world').click({position:{x:20,y:20}});await page.keyboard.press('h')}
    const altitude=()=>page.evaluate(()=>+document.querySelector('#world').dataset.flightHeight);
    await waitForRead(altitude,v=>v>2,{label:'flight ascent',timeout:30000});
@@ -24,6 +33,19 @@ export async function checkEagleFlight(browser,origin){
    if(mobile)await page.locator('#eagleAction').tap();else await page.keyboard.press('h');
    await waitForRead(altitude,v=>v===0,{label:'landing',timeout:30000});
    await waitForRead(()=>page.locator('#vehicle').isEnabled(),v=>v,{label:'vehicle restored'});
+   await activate('#wardrobeOpen');await page.locator('#wardrobeDialog').waitFor({state:'visible'});
+   await activate('#equipmentEagle');assert.equal(await page.locator('#world').getAttribute('data-eagle-equipped'),'false');
+   const compass=await page.locator('#equipmentCompass').textContent();assert(compass.startsWith('Tracer vers '));
+   await activate('#equipmentCompass');await page.locator('#wardrobeDialog').waitFor({state:'hidden'});
+   assert((await page.locator('#waypoint').textContent()).includes(compass.slice('Tracer vers '.length)));
+   if(!mobile){
+    await activate('#wardrobeOpen');await activate('#equipmentBrowse');
+    await page.locator('#serviceDialog').waitFor({state:'visible'});
+    // The real market route is canonical; the legacy /marketplace is only an alias.
+    assert.equal(await page.locator('#serviceFrame').getAttribute('src'),'/explore/market/?view=immersive&network=multiversx#xa-market-live-shelf');
+    assert.equal(await page.locator('#serviceClassic').getAttribute('href'),'/explore/market/?view=page&network=multiversx#xa-market-live-shelf');
+    await activate('#serviceClose');await page.locator('#serviceDialog').waitFor({state:'hidden'});
+   }
    assert.deepEqual(errors,[]);
    console.log('PASS eagle flight',mobile?'mobile':'desktop','takeoff, cap, landing and vehicle lock');
   }finally{await context.close()}

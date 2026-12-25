@@ -224,3 +224,6 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
   grid-template-rows:minmax(0,1fr);
  }
 }
+
+/* Local playable equipment, deliberately distinct from verified NFT listings. */
+.equipment-catalogue{display:grid;gap:8px;margin:12px 0 18px}.equipment-catalogue h3{margin:0;color:var(--xa-ivory);font-size:17px}.equipment-catalogue #equipmentCards{display:grid;gap:8px}.equipment-card,.equipment-market{display:grid;gap:5px;padding:12px;border:1px solid #62596c;border-radius:12px;background:#1f1b28}.equipment-card h4{margin:0;font-size:16px;color:var(--xa-ivory)}.equipment-card p,.equipment-market p,.equipment-catalogue #equipmentStatus{margin:0;font-size:12px;line-height:1.45;color:#d4cbdb}.equipment-type,.equipment-card small{font-size:11px;color:#cbb3ef}.equipment-card button,.equipment-market button{min-height:44px;width:100%;margin-top:4px;text-align:left;overflow-wrap:anywhere}.equipment-card button[aria-pressed=true]{border-color:#bce49d;color:#dcf4be}.equipment-market{background:#161c20;border-color:#516e69}.equipment-market strong{font-size:13px;color:#c9e6d9}

@@ -4,6 +4,12 @@ export const ART_AGE_MS=60000;
 export const ART_WALL_PLACES=Object.freeze(['market','museum','maison','gallery-builder','collective-gallery']);
 export function artWallFrames(room){
  if(!ART_WALL_PLACES.includes(room?.id))return [];
+ // The Marketplace hall has a real splayed rear perimeter. Four narrower
+ // aligned mounts fit its straight rear bay; slot numbering/data stays exact.
+ if(room.id==='market'&&room.zone==='hall'&&!room.retail&&room.form?.family==='splayed'){
+  const w=Math.min(2.4,room.width*.15),h=Math.min(2.3,room.height-1.6);
+  return [-.27,-.09,.09,.27].map((x,i)=>({slot:i,x:x*room.width,y:1.04,z:-room.depth/2+.30,w,h}));
+ }
  const w=Math.min(2.65,room.width/5.4),h=Math.min(2.3,room.height-1.6);
  return [-.36,-.12,.12,.36].map((x,i)=>({slot:i,x:x*room.width,y:1.04,z:-room.depth/2+.64,w,h}));
 }

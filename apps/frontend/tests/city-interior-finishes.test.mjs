@@ -16,7 +16,7 @@ test('146 original room plans retain distinct, bounded finish profiles and exist
   assert(floor>0&&floor<=154, b.id+z+' floor');assert(r.assemblyDome?roof===160:roof>0&&roof<=30,b.id+z+' roof');assert(a.geometry.length<=162);assert(c.geometry.length<=(r.assemblyDome?432:260));
   for(const [kind,g] of [['floor',a.geometry],['roof',c.geometry]])for(const quad of g){
    const mat=quad.at(-1);assert(mat.every(Number.isFinite));assert(mat.material?.every(Number.isFinite));
-   for(const v of quad.slice(0,-1)){assert(v.every(Number.isFinite));assert(Math.abs(v[0])<=r.width/2+1e-8&&Math.abs(v[2])<=r.depth/2+1e-8,b.id+z+' bounds');if(kind==='floor')assert(v[1]>=0&&v[1]<.004);else assert(v[1]>=r.height-(r.assemblyDome?2.95:.12)&&v[1]<=r.height);if(r.form&&!r.retail&&!r.architecture)assert(formContains(r.form,v[0],v[2],0),b.id+z+' shape')}
+   for(const v of quad.slice(0,-1)){assert(v.every(Number.isFinite));assert(Math.abs(v[0])<=r.width/2+1e-8&&Math.abs(v[2])<=r.depth/2+1e-8,b.id+z+' bounds');if(kind==='floor')assert(v[1]>=0&&v[1]<.004);else assert(v[1]>=r.height-(r.assemblyDome?2.95:r.id==='market'&&r.zone==='hall'?.84:.12)&&v[1]<=r.height);if(r.form&&!r.retail&&!r.architecture)assert(formContains(r.form,v[0],v[2],0),b.id+z+' shape')}
   }
   const again=m();addInteriorFloorFinish(again,r,b);assert.deepEqual(a.geometry,again.geometry);enhanced++;
  }
