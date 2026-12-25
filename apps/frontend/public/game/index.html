@@ -63,6 +63,19 @@
   <a href="/offres" target="_blank" rel="noopener noreferrer">Voir les offres <span aria-hidden="true">↗</span></a>
  </nav><p id="cityWalletStatus" role="status"></p>
 </section>
+<details class="journal" id="playerProgressPanel">
+ <summary>Profil &amp; classement culturel</summary>
+ <p class="muted" role="status">Mode invité · progression de cet appareil. Aucun classement mondial certifié, aucun score transmis au serveur.</p>
+ <p id="playerProgressSummary" aria-live="polite"></p>
+ <form id="playerNicknameForm"><label for="playerNickname">Pseudo local (facultatif, jamais publié)</label><input id="playerNickname" type="text" maxlength="24" autocomplete="off" placeholder="Invité"><button type="submit">Enregistrer le pseudo local</button></form>
+ <p id="playerNicknameStatus" class="muted" role="status"></p>
+ <h3>Classement personnel des quartiers</h3><p class="muted">Tri par proportion des missions accomplies ; les égalités partagent le même rang ; aucun rang sans mission accomplie. Ce ne sont pas les scores d’autres joueurs.</p>
+ <ol id="playerDistrictStandings" aria-label="Progression des quartiers"></ol>
+ <button type="button" id="playerProgressRefresh">Actualiser ma progression</button>
+ <p>Le jeu gratuit ne nécessite ni compte ni portefeuille. La création de compte e-mail dépend du service d’identité. Une connexion MultiversX mainnet ou une adresse publique ne suffit pas à certifier un score.</p>
+ <nav aria-label="Accès identité"><a href="/workspace/account/?view=page">Disponibilité du compte e-mail</a> · <a href="/workspace/wallet/?network=multiversx&amp;view=page">Wallet MultiversX</a></nav>
+ <p class="muted">Classement multijoueur : fermé jusqu’à validation de l’identité, de la persistance serveur, de l’authenticité des missions et du consentement à la publication du pseudo. Aucun classement ne donne droit à un token ou à un paiement.</p>
+</details>
 <details class="journal" id="cityShops">
  <summary>Commerces · 4 boutiques et 12 vitrines</summary>
  <button type="button" class="primary" id="cityMarket">Voir les NFT en EGLD</button>
@@ -142,4 +155,4 @@
  </fieldset>
  <p class="wardrobe-local">Choix mémorisé sur cet appareil. Rien à acheter.</p>
  <div class="wardrobe-actions"><button class="primary" id="wardrobeClose" type="button">Reprendre le jeu</button></div>
-</dialog></main><script type="module" src="./city-world-coverage.mjs"></script><script type="module" src="./city.mjs"></script></body></html>
+</dialog></main><script type="module" src="./city-world-coverage.mjs"></script><script type="module" src="./city.mjs"></script><script type="module" src="./city-player-profile.mjs"></script></body></html>
