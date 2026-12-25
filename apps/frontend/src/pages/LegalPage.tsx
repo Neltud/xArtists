@@ -43,8 +43,8 @@ const sections = {
     [
       "Jeu, accès et âge",
       "Game, access and age",
-      "ART HUNTER est une expérience culturelle en développement. La visite invitée et les quêtes locales ne garantissent pas la conservation de la progression, la valeur monétaire des objets ou l’accès aux services commerciaux. Les mineurs doivent respecter l’âge légal, les règles de leur pays et les autorisations parentales nécessaires ; aucune opération financière ou mise d’argent ne leur est destinée. Les fonctions de jeu d’argent et de mise réelle sont fermées ; les simulations n’accordent pas de droit à un gain.",
-      "ART HUNTER is a cultural experience under development. Guest visits and local quests do not guarantee saved progress, monetary value for items or commercial access. Minors must follow applicable age requirements, national rules and necessary parental permissions; financial transactions and real-money betting are not intended for them. Real-money gambling and staking bets are closed; simulations confer no entitlement to winnings."
+      "L’expérience culturelle 3D de xArtists est en développement. La visite invitée et les quêtes locales ne garantissent pas la conservation de la progression, la valeur monétaire des objets ou l’accès aux services commerciaux. Les mineurs doivent respecter l’âge légal, les règles de leur pays et les autorisations parentales nécessaires ; aucune opération financière ou mise d’argent ne leur est destinée. Les fonctions de jeu d’argent et de mise réelle sont fermées ; les simulations n’accordent pas de droit à un gain.",
+      "The xArtists 3D cultural experience is under development. Guest visits and local quests do not guarantee saved progress, monetary value for items or commercial access. Minors must follow applicable age requirements, national rules and necessary parental permissions; financial transactions and real-money betting are not intended for them. Real-money gambling and staking bets are closed; simulations confer no entitlement to winnings."
     ],
     [
       "Compte et portefeuille",
