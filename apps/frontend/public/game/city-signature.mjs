@@ -364,6 +364,13 @@ export function signatureBuilding(b){
  if(!['dao','venues','museum','hatom'].includes(b.id)&&['residential','editorial','civic','archive','monumental','arcade','gallery','rotunda'].includes(identity.id)){
   materials[0]={...materials[0],name:'Pierre de taille · ashlar original',kind:'ashlar',roughness:.83,metallic:0};
  }
+ if(b.id==='academy'){
+  // Sfumato's warm dressed ashlar, bronze/jade glazing and slate roof.
+  // Existing local ashlar relief and low-cost shader, no new texture request.
+  materials[0]={...materials[0],name:'Pierre claire de Sfumato',color:[.80,.76,.66]};
+  materials[1]={...materials[1],color:[.84,.79,.68]};materials[2]={...materials[2],color:[.55,.43,.27]};
+  materials[3]={...materials[3],color:[.21,.38,.35]};materials[4]={...materials[4],name:'Ardoise de Sfumato',kind:'stone',color:[.20,.26,.27]};
+ }
  const g=geometryBuilder(materials),{box,frustum,arch,chamfer}=g,w=b.w,d=b.depth,h=b.height,front=d/2-.17,seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),round=['arena','globe','observatory','fountain','parliament'].includes(b.shape),tower=['spire','tower','network','exchange','command'].includes(b.shape),top=h*(tower?.78:.72),family=b.group;
  if(b.id==='editions'){
   const id=c=>({3:2,4:3,5:4,6:5,2:1,16:0,18:0}[c.material?.[0]]??0);

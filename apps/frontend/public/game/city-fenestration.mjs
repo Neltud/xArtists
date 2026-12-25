@@ -13,7 +13,7 @@ function bay(layout,y,w,h,lang,options={}){
 // Each support plane below corresponds to an actual source box or chamfer.
 export function facadeBayPlan(b,lang){
  if(['museum','dao','venues','editions'].includes(b.id))return [];
- const w=b.w,d=b.depth,h=b.height,seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),s=seed%2?1:-1;
+ const academic=b.id==='academy',w=b.w,d=b.depth,h=b.height,seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),s=seed%2?1:-1;
  const round=['arena','globe','observatory','fountain','parliament'].includes(b.shape),twin=b.shape==='twin',tower=['spire','tower','network','exchange','command'].includes(b.shape),villa=['villa','atelier','factory','press','billboard'].includes(b.shape),top=h*(tower?.78:.72),out=[];
  const push=(p,y,W,H,opts)=>{if(W>=.32&&H>=.60)out.push(bay(p,y,W,H,lang,opts));};
  if(round){
@@ -32,15 +32,18 @@ export function facadeBayPlan(b,lang){
  const podiumY=classic.has(lang)?.87:1.02,podiumH=classic.has(lang)?1.67:1.37;
  if(!twin){
   for(const a of [-1,1]){
-   push(front(a*w*.295,d*.46),podiumY,w*.20,podiumH,{stage:'podium',face:'front',arched:classic.has(lang)&&w>=9});
+   push(front(a*w*(academic?.19:.295),d*.46),podiumY,w*(academic?.106:.20),podiumH,{stage:'podium',face:'front',arched:classic.has(lang)&&w>=9});
    push(rear(a*w*.295,-d*.46),podiumY,w*.20,podiumH,{stage:'podium',face:'rear'});
    for(const z of [-d*.24,d*.24])push(flank(a*w*.46,z,a),.94,d*.19,1.58,{stage:'podium',face:'side'});
   }
  }else for(const a of [-1,1])push(front(a*w*.24,d*.45),.87,w*.17,1.63,{stage:'podium',face:'front'});
  const masses=twin?[{x:-w*.24,z:0,W:w*.43,D:d*.90,ceiling:top*.86,bevel:Math.min(w*.43,d*.90)*.13,side:-1},{x:w*.24,z:0,W:w*.43,D:d*.90,ceiling:top,bevel:Math.min(w*.43,d*.90)*.13,side:1}]:
  [tower?{x:-s*w*.11,z:-d*.04,W:w*.58,D:d*.80,ceiling:top,bevel:w*.072}:villa?{x:-s*w*.18,z:0,W:w*.55,D:d*.90,ceiling:top,bevel:w*.075}:{x:0,z:-d*.09,W:w*.72,D:d*.74,ceiling:top,bevel:w*.055}];
- for(const m of masses)for(let y=4.03;y+1.04<m.ceiling;y+=2.12){
-  let fy=y,FH=1.04,span=m.W-2*m.bevel-.12,z=m.z+m.D/2,x=m.x;
+ // Academy has a double-height archive level. Keep two generous vertical
+ // bands instead of adding extra residential-scale rows just because it is taller.
+ const upperHeight=academic?2.16:1.04;
+ for(const m of masses)for(let y=academic?7.62:4.03;y+upperHeight<m.ceiling;y+=academic?2.56:2.12){
+  let fy=y,FH=upperHeight,span=m.W-2*m.bevel-.12,z=m.z+m.D/2,x=m.x;
   if(!twin&&!tower&&!villa){
    const cap=3.39+(top-3.39)*.44;
    // Forward projecting podium wing cannot support a bay that overhangs its roof.
@@ -55,10 +58,10 @@ export function facadeBayPlan(b,lang){
   }
   // Rear elevation now receives a real, anchored window on the core's back.
   // One broad bay per floor leaves masonry mass and stays in the old budget.
-  push(rear(m.x,m.z-m.D/2),y,Math.min(span*.45,2.25),1.04,{face:'rear'});
+  push(rear(m.x,m.z-m.D/2),y,Math.min(span*.45,2.25),upperHeight,{face:'rear'});
   for(const a of [-1,1]){
    if(twin&&m.side!==a)continue;
-   let edge=m.x+a*m.W/2,zz=m.z,width=Math.min(m.D-2*m.bevel-.12,d*.30),sy=y,sh=1.04;
+   let edge=m.x+a*m.W/2,zz=m.z,width=Math.min(m.D-2*m.bevel-.12,d*.30),sy=y,sh=upperHeight;
    // At the wing's upper edge, fit the *whole* bay below its cap or
    // shift above it. Otherwise a frame anchored on the core is visually
    // buried behind the intersecting lower wing.

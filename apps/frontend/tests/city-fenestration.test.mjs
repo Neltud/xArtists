@@ -85,6 +85,7 @@ test('window panes have actual unobstructed outward rays, not hidden behind faca
    }
    total++;localTotal++;if(!hit){clear++;localClear++;}
   }
+  if(b.id==='academy')assert.equal(localClear,localTotal,'Academy tall windows must remain visible past the portico');
   byBuilding.push([b.id,localClear/localTotal]);
  }
  console.log('actual outward pane rays',clear,total,'ratio',clear/total,'lowest',JSON.stringify(byBuilding.sort((a,b)=>a[1]-b[1]).slice(0,5)));
