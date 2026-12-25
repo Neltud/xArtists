@@ -125,7 +125,7 @@ export function createMetricCertificate(opts: {
   workerHost?: string
   physical?: DigitalTwinCertificate['physical']
 }): DigitalTwinCertificate {
-  return {
+  const cert: DigitalTwinCertificate = {
     version: '1.0',
     grade: 'metric-certified',
     title: opts.title,
@@ -171,28 +171,61 @@ export function createMetricCertificate(opts: {
     issuedAt: new Date().toISOString(),
     disclaimer: TWIN_DISCLAIMER_METRIC,
   }
+  // Never label incomplete or malformed laboratory metadata as metric-certified.
+  // This is a local paper gate, not evidence that the underlying GLB was measured.
+  const gate = canMintOneOfOne(cert)
+  if (!gate.ok) {
+    cert.grade = 'relative'
+    cert.metric.scaleApplied = false
+    cert.qc.notes = [gate.reason]
+    cert.disclaimer = 'Données labo incomplètes ou invalides — non metric-certified. Paper only; aucune certification physique ni mint.'
+  }
+  return cert
 }
 
-export function canMintOneOfOne(cert: DigitalTwinCertificate): {
+const finitePositive = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0
+const positiveInteger = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+const optionalPositiveInteger = (value: unknown): boolean =>
+  value === undefined || positiveInteger(value)
+
+/** Paper metadata eligibility only. SHA format is NOT verification of GLB bytes,
+ * and declared watertightness/measurements are NOT independently certified. */
+export function canMintOneOfOne(cert: DigitalTwinCertificate | null | undefined): {
   ok: boolean
   reason: string
 } {
-  if (cert.grade !== 'metric-certified') {
+  if (!cert || typeof cert !== 'object' || cert.version !== '1.0' || cert.grade !== 'metric-certified') {
     return { ok: false, reason: 'Grade must be metric-certified (lab COLMAP + scale bar)' }
   }
-  if (!cert.metric.scaleApplied) {
-    return { ok: false, reason: 'Scale bar not applied' }
+  if (!cert.pipeline || !['colmap', 'meshroom'].includes(cert.pipeline.engine)) {
+    return { ok: false, reason: 'Laboratory pipeline required' }
   }
-  if (!cert.mesh.sha256 || cert.mesh.sha256 === 'pending') {
-    return { ok: false, reason: 'Missing mesh SHA-256' }
+  const metric = cert.metric
+  if (!metric || metric.scaleApplied !== true || metric.unit !== 'cm' ||
+      !finitePositive(metric.heightCm) || !finitePositive(metric.widthCm) || !finitePositive(metric.depthCm) ||
+      (metric.circumferenceCm !== undefined && !finitePositive(metric.circumferenceCm))) {
+    return { ok: false, reason: 'Finite positive measured dimensions and applied centimetre scale required' }
   }
-  if (cert.qc.holeRatio > 0.08) {
-    return { ok: false, reason: 'QC holeRatio too high' }
+  const capture = cert.capture
+  if (!capture || !finitePositive(capture.scaleBarCm) || !optionalPositiveInteger(capture.scaleBarCount)) {
+    return { ok: false, reason: 'Finite positive scale bar required' }
   }
-  if (cert.capture.imageCount < 40) {
+  if (!positiveInteger(capture.imageCount) || capture.imageCount < 40) {
     return { ok: false, reason: 'Need ≥ 40 images for lab grade' }
   }
-  return { ok: true, reason: 'Eligible for paper mint 1/1 (SC after GO_LIVE)' }
+  const mesh = cert.mesh
+  if (!mesh || !['glb', 'gltf'].includes(mesh.format) || typeof mesh.sha256 !== 'string' ||
+      mesh.sha256.length !== 64 || !/^[0-9a-f]{64}$/i.test(mesh.sha256) ||
+      !optionalPositiveInteger(mesh.vertexCount) || !optionalPositiveInteger(mesh.faceCount)) {
+    return { ok: false, reason: 'Valid mesh SHA-256 format and positive topology counts required when provided' }
+  }
+  const qc = cert.qc
+  if (!qc || typeof qc.holeRatio !== 'number' || !Number.isFinite(qc.holeRatio) || qc.holeRatio < 0 || qc.holeRatio > 0.08 || qc.watertight !== true) {
+    return { ok: false, reason: 'QC requires finite holeRatio between 0 and 0.08 and declared watertight topology' }
+  }
+  return { ok: true, reason: 'Eligible for paper mint 1/1 (SC after GO_LIVE); metadata gate only, no physical proof' }
 }
 
 export function dispatchMintSculpture1of1(cert: DigitalTwinCertificate, extra?: Record<string, unknown>) {

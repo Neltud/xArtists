@@ -1,3 +1,6 @@
+import {parseLibraryCatalogue,libraryInformationContent} from './city-library-information.mjs';
+import {parseAcademyCurriculum,academyInformationContent} from './city-academy-information.mjs';
+
 // Street information is read-only. Consume only the site's published artifacts:
 // an attributable MultiversX economics observation and original editorial/catalog metadata.
 // Never activate the legacy direct market collector or repeat third-party RSS headlines.
@@ -71,7 +74,7 @@ export function parseStreetCulture(raw,now=Date.now()){
 const kinds=Object.freeze({
  trading:'prices',wallet:'prices',status:'prices',liquidity:'prices',
  daily:'editorial',editions:'editorial',guide:'journal',ads:'journal',lia:'journal',
- museum:'culture','collective-gallery':'culture',academy:'culture'
+ museum:'culture','collective-gallery':'culture',academy:'academy'
 });
 export function streetInformationKind(b){return Object.hasOwn(kinds,b?.id)?kinds[b.id]:null;}
 function streetPanelRectangles(b){
@@ -97,6 +100,8 @@ export function addStreetInformationMounts(mesh,b,materialColor){
 }
 
 export function streetInformationContent(kind,data,now=Date.now()){
+ if(kind==='library')return libraryInformationContent(data?.library);
+ if(kind==='academy')return academyInformationContent(data?.academy);
  if(kind==='prices'){
   const row=data?.egld,fresh=validTime(row?.at,now)&&Number.isFinite(row.price)&&row.price>0&&now-row.at<=STREET_PRICE_MAX_AGE;
   const quote=fresh?'EGLD · '+row.price.toFixed(2).replace('.',',')+' USD':'EGLD · indisponible';
@@ -124,10 +129,15 @@ const SOURCES=Object.freeze([
  ['egld','../data/live_news.json',128000,(text,now)=>parseStreetEgld(JSON.parse(text),now)],
  ['daily','./journal/index.html',65000,parseStreetDaily],
  ['archive','../data/daily/editions.json',256000,null],
- ['culture','../data/museum_catalog_daily.json',256000,(text,now)=>parseStreetCulture(JSON.parse(text),now)]
+ ['culture','../data/museum_catalog_daily.json',256000,(text,now)=>parseStreetCulture(JSON.parse(text),now)],
+ ['academy','../data/tca/module_01_sfumato.json',16000,text=>parseAcademyCurriculum(JSON.parse(text))]
 ]);
-export function createStreetInformation({request=fetch,now=Date.now,hidden=()=>false,archiveValidator=async()=>{const {validateArchive}=await import('./verified-daily-archive.mjs');return validateArchive;}}={}){
- let state={},last=-Infinity,pending=null;
+export function createStreetInformation({request=fetch,now=Date.now,hidden=()=>false,libraryReader=async()=>{const {libraryBooks}=await import('./verified-library-editorial.mjs');return libraryBooks;},archiveValidator=async()=>{const {validateArchive}=await import('./verified-daily-archive.mjs');return validateArchive;}}={}){
+ let state={},last=-Infinity,pending=null,library=null;
+ async function readLibrary(){
+  try{library??=parseLibraryCatalogue(await libraryReader());}catch{}
+  return ['library',library];
+ }
  async function read([key,url,max,parse]){
   try{
    const r=await request(url,{method:'GET',credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(6000)});
@@ -144,7 +154,7 @@ export function createStreetInformation({request=fetch,now=Date.now,hidden=()=>f
   refresh(){
    if(hidden()||pending||now()-last<60000)return pending;
    last=now();
-   pending=Promise.all(SOURCES.map(read)).then(rows=>{state=Object.fromEntries(rows);return state;}).finally(()=>{pending=null;});
+   pending=Promise.all([...SOURCES.map(read),readLibrary()]).then(rows=>{state=Object.fromEntries(rows);return state;}).finally(()=>{pending=null;});
    return pending;
   }
  };

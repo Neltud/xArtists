@@ -2,9 +2,9 @@ import {streetInformationKind,streetInformationContent} from './city-street-info
 
 const headings=Object.freeze({
  trading:'BOURSE / RELEVÉ',wallet:'WALLET / REPÈRES',status:'RÉSEAU / RELEVÉ',liquidity:'LIQUIDITÉ / REPÈRES',
- daily:'xARTISTS DAILY / ÉDITIONS',editions:'ÉDITIONS / ARCHIVE DAILY',guide:'ACCUEIL / JOURNAL xORUS',
+ daily:'xARTISTS DAILY / ÉDITIONS',editions:'BIBLIOTHÈQUE / LECTURES',guide:'ACCUEIL / JOURNAL xORUS',
  ads:'MÉDIAS / JOURNAL xORUS',lia:'xORUS / JOURNAL PAPER',museum:'MUSÉE / CATALOGUE',
- academy:'ACADÉMIE / REPÈRE CULTUREL','collective-gallery':'GALERIE / CATALOGUE'
+ academy:'ACADÉMIE / SFUMATO','collective-gallery':'GALERIE / CATALOGUE'
 });
 const displayKinds=new Set(['screen','panel','display']);
 const counterKinds=new Set(['counter','desk','console']);
@@ -14,11 +14,11 @@ const validObject=o=>o&&[o.x,o.z,o.w,o.h,o.d].every(Number.isFinite)&&o.w>=1.5&&
 // Reuse a real side display first. Where the only screen is behind the terminal,
 // mount a small data plate on an existing side counter or cabinet; no floor prop.
 export function interiorInformationPanel(b,room){
- const kind=streetInformationKind(b);
+ const kind=b?.id==='editions'&&room?.libraryScene?'library':streetInformationKind(b);
  if(!kind||!room||room.id!==b.id||room.zone!=='hall'||room.retail||room.archiveScene||room.materialScene)return null;
  const candidates=(room.objects||[]).filter(validObject),side=o=>Math.abs(o.x)>=3.4;
  const secondary=candidates.find(o=>side(o)&&displayKinds.has(o.kind));
- const support=secondary||candidates.find(o=>side(o)&&counterKinds.has(o.kind))||candidates.find(o=>side(o)&&o.kind==='scanner')||candidates.find(o=>side(o)&&cabinetKinds.has(o.kind))||candidates.find(o=>displayKinds.has(o.kind));
+ const support=(kind==='library'?candidates.find(o=>o.libraryRole==='reference'):null)||secondary||candidates.find(o=>side(o)&&counterKinds.has(o.kind))||candidates.find(o=>side(o)&&o.kind==='scanner')||candidates.find(o=>side(o)&&cabinetKinds.has(o.kind))||candidates.find(o=>displayKinds.has(o.kind));
  if(!support)return null;
  const o=support;
  let rect,mount=null;

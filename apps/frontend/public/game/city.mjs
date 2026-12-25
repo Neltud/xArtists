@@ -438,7 +438,8 @@ function dimensionRelief(m,x,y,z,width){
  face([[136,23],[93,23],[24,87],[67,87]],[.867,.839,.996],.004);
  face([[80,37],[98,55],[80,73],[62,55]],[.063,.043,.098],.008);
 }
-function appendRoomObject(m,o,i,c,light){
+function appendRoomObject(m,o,i,c,light,room,b){
+   if(addMuseumPremiumObject(m,o,room,b))return;
    if(addLibraryObject(m,o)||archiveObject(m,o)||addMaterialGalleryObject(m,o))return;
    const {x,z,w,h,d,kind}=o,base=mul(c,.7+i*.1),dark=[.13,.14,.19],glass=[.28,.75,.83],ivory=[.86,.82,.73];
    const box=(y,W,H,D,col,dx=0,dz=0)=>m.box(x+dx,y,z+dz,W,H,D,col);
@@ -512,7 +513,7 @@ function interiorGeometry(room,b){
  }
  }
  addInteriorFloorFinish(m,room,b);
- for(const [i,o] of room.objects.entries())if(!addMuseumPremiumObject(m,o,room,b))appendRoomObject(m,o,i,c,light);
+ for(const [i,o] of room.objects.entries())appendRoomObject(m,o,i,c,light,room,b);
  addInteriorInformationMount(m,b,room,materialColor);
  if(room.retail&&!room.mallScene)retailInterior(m,room,materialColor);
  if(b.id==='venues'){
@@ -1066,10 +1067,12 @@ function drawNotebookMap(){
   Object.assign(map.dataset,{worldX:String(p.x),worldZ:String(p.z),worldY:String(p.y),zone:inside.stair?'passage:'+inside.stair.plan.zone:inside.room.zone});sharedMuseumMap(inside.museum,p);return;
  }else for(const key of ['worldX','worldZ','worldY','zone'])delete map.dataset[key];
  if(inside?.stair){const p=inside.stair.plan,w=map.width,h=map.height,x0=Math.min(...p.rects.map(r=>r[0])),x1=Math.max(...p.rects.map(r=>r[2])),z0=Math.min(...p.rects.map(r=>r[1])),z1=Math.max(...p.rects.map(r=>r[3])),k=Math.min((w-16)/(x1-x0),(h-12)/(z1-z0)),X=x=>w/2+(x-(x0+x1)/2)*k,Z=z=>h/2+(z-(z0+z1)/2)*k;mc.fillStyle='#181424';mc.fillRect(0,0,w,h);mc.fillStyle='#ba9970';for(const r of p.rects)mc.fillRect(X(r[0]),Z(r[1]),(r[2]-r[0])*k,(r[3]-r[1])*k);directionArrow(mc,X(player.x),Z(player.z),heading,6);return}if(inside?.b.id==='museum'){museumMap(inside.room);return}if(inside){mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);const r=inside.room,k=Math.min((map.width-16)/r.width,(map.height-12)/r.depth),X=x=>map.width/2+x*k,Z=z=>map.height/2+z*k;mc.strokeStyle='#c8a9ff';if(formActive(r)){mc.beginPath();r.form.points.forEach(([x,z],i)=>i?mc.lineTo(X(x),Z(z)):mc.moveTo(X(x),Z(z)));mc.closePath();mc.stroke()}else mc.strokeRect(X(-r.width/2),Z(-r.depth/2),r.width*k,r.depth*k);mc.fillStyle='#a78bfa';for(const o of [...r.objects,...((r.assemblyDome||r.libraryScene||r.mallScene)?r.fixtures:[])])mc.fillRect(X(o.x-o.w/2),Z(o.z-o.d/2),o.w*k,o.d*k);if(r.mallScene){mc.strokeStyle='#c9ac73';mc.fillStyle='#ffe4ad';mc.font='8px sans-serif';for(const u of mallUnits){const [x0,z0,x1,z1]=u.rect;mc.strokeRect(X(x0),Z(z0),(x1-x0)*k,(z1-z0)*k);mc.fillText(u.id,X(u.door.x+(u.side*.4)),Z(u.z));}mc.save();mc.strokeStyle='#9bf1b4';mc.lineWidth=2;mc.beginPath();mallNav.forEach((q,i)=>i?mc.lineTo(X(q.x),Z(q.z)):mc.moveTo(X(q.x),Z(q.z)));mc.stroke();mc.restore();}for(const s of stationPoints(r)){mc.fillStyle=progress.inspected.includes(s.id)?'#67c896':'#bf9aff';mc.fillRect(X(s.x)-2,Z(s.z)-2,4,4)}mc.fillStyle='#68d5df';for(const q of r.portals||[])mc.fillRect(X(q.x)-3,Z(q.z)-3,6,6);mc.fillStyle='#d5ff9b';mc.fillRect(X(r.terminal.x)-3,Z(r.terminal.z)-3,6,6);const exit=r.exit||r.portals?.find(q=>q.to==='hall');if(exit)mapExitMarker(mc,X(exit.x),Z(exit.z));directionArrow(mc,X(player.x),Z(player.z),heading,6);return}mc.fillStyle='#181424';mc.fillRect(0,0,map.width,map.height);for(const d of districts){mc.fillStyle='rgba(255,255,255,.035)';mc.fillRect(mx(d.rect[0]),mz(d.rect[1]),mx(d.rect[2])-mx(d.rect[0]),mz(d.rect[3])-mz(d.rect[1]))}for(const b of buildings){mc.fillStyle='rgb('+b.color.map(v=>Math.round(v*255)).join(',')+')';mc.fillRect(mx(b.x-b.w/2),mz(b.z-b.depth/2),mx(b.x+b.w/2)-mx(b.x-b.w/2),mz(b.z+b.depth/2)-mz(b.z-b.depth/2))}if(localDraft){const b=localDraft;mc.fillStyle='#d2eaa5';mc.fillRect(mx(b.x-b.w/2),mz(b.z-b.depth/2),mx(b.x+b.w/2)-mx(b.x-b.w/2),mz(b.z+b.depth/2)-mz(b.z-b.depth/2))}for(const a of civicLandmarks){mc.fillStyle='#dfbd82';mc.fillRect(mx(a.x-a.w/2),mz(a.z-a.depth/2),a.w/(bounds.maxX-bounds.minX)*map.width,a.depth/(bounds.maxZ-bounds.minZ)*map.height)}for(const s of shoppingSites){mc.fillStyle='#ffcb84';mc.fillRect(mx(s.x-s.w/2),mz(s.z-s.depth/2),s.w/(bounds.maxX-bounds.minX)*map.width,s.depth/(bounds.maxZ-bounds.minZ)*map.height)}for(const shop of gardenShops){mc.fillStyle='#ffcb84';mc.fillRect(mx(shop.kiosk.x)-1.5,mz(shop.kiosk.z)-1.5,3,3)}for(const p of freeParcels()){const [x0,z0,x1,z1]=p.rect;mc.strokeStyle='#8de5a0';mc.strokeRect(mx(x0),mz(z0),mx(x1)-mx(x0),mz(z1)-mz(z0))}mc.strokeStyle='#777283';mc.lineWidth=1;for(const road of roads){mc.beginPath();for(const [i,[x,z]] of road.path.entries())i?mc.lineTo(mx(x),mz(z)):mc.moveTo(mx(x),mz(z));mc.stroke()}mc.strokeStyle='#c2dba3';mc.lineWidth=2;mc.beginPath();mc.moveTo(mx(secretPathSite.startX),mz(secretPathCenter(secretPathSite.startX)));for(let i=1;i<=secretPathSession.open;i++){const x=secretPathSite.startX-i*SECRET_PATH_STEP;mc.lineTo(mx(x),mz(secretPathCenter(x)))}mc.stroke();mc.font='bold 8px sans-serif';mc.fillStyle='#c2dba3';mc.fillText('S',mx(secretPathSite.startX)-3,mz(secretPathCenter(secretPathSite.startX))-3);if(antibesState?.active&&(onAntibes()||target?.id===antibesSite.id)){mc.beginPath();ANTIBES_TRANSITION.points.forEach((q,i)=>i?mc.lineTo(mx(q.x),mz(q.z)):mc.moveTo(mx(q.x),mz(q.z)));mc.stroke();const [x0,z0,x1,z1]=ANTIBES_WORLD_RECT;mc.strokeRect(mx(x0),mz(z0),mx(x1)-mx(x0),mz(z1)-mz(z0));mc.fillText('Antibes',mx(x0)+1,mz(z1)+9);}for(const g of stadiumGates(buildings.find(b=>b.id==='venues'))){mc.fillStyle='#d5ff9b';mc.fillText(gateDirection(g),mx(g.door.x)-3,mz(g.door.z)+3)}for(const [i,w] of outdoorArtWorks.entries()){mc.fillStyle='#ffdea0';mc.fillText(String(i+1),mx(w.x)-2,mz(w.z)+3)}for(const site of exhibitionSites){mc.fillStyle='#ffdea0';mc.fillText(site.dir,mx(site.x)-3,mz(site.z)+3)}mc.strokeStyle='#e2d7ff';mc.lineWidth=1;mc.beginPath();mc.arc(mx(silverMoon.door.x),mz(silverMoon.door.z),3.7,0,Math.PI*2);mc.stroke();mc.strokeStyle='#7edce8';mc.strokeRect(mx(-250),mz(-90),mx(-174)-mx(-250),mz(-62)-mz(-90));mc.fillStyle='#b9e7ef';mc.fillText('EAU',mx(waterMemorySite.door.x)-7,mz(waterMemorySite.door.z)-4);if(target){mc.fillStyle='#e1ff9d';mc.strokeStyle='#e1ff9d';mc.lineWidth=1.5;mc.beginPath();mc.arc(mx(target.door.x),mz(target.door.z),4.8,0,Math.PI*2);mc.stroke();mc.fillRect(mx(target.door.x)-1,mz(target.door.z)-1,2,2);if(route.length>1){mc.strokeStyle='#e1ff9d';mc.lineWidth=2;mc.beginPath();mc.moveTo(mx(route[0].x),mz(route[0].z));for(const p of route.slice(1))mc.lineTo(mx(p.x),mz(p.z));mc.stroke()}}const px=mx(player.x),pz=mz(player.z);mc.strokeStyle='#fff';mc.lineWidth=1.5;mc.beginPath();mc.moveTo(px,pz);mc.lineTo(px-Math.sin(yaw)*8,pz-Math.cos(yaw)*8);mc.stroke();directionArrow(mc,px,pz,heading,6)}
+let cityAtlas=null,cityAtlasModule=null,cityAtlasAt=-Infinity;
 function minimap(){
  drawNotebookMap();
+ updateDetailedAtlas();
  const panel=$('miniMapPanel'),mini=$('miniMap'),ctx=mini.getContext('2d');
- panel.hidden=!gl||!program||!!inspection||screenActive||(!$('city-directory').hidden);
+ panel.hidden=!gl||!program||!!inspection||screenActive||(!$('city-directory').hidden)||!!cityAtlas?.open();
  if(panel.hidden||!ctx)return;
  if(inside){ctx.clearRect(0,0,mini.width,mini.height);const ratio=Math.min(mini.width/map.width,mini.height/map.height);
   ctx.fillStyle='#191728';ctx.fillRect(0,0,mini.width,mini.height);
@@ -1079,6 +1082,32 @@ function minimap(){
  }else drawStreetMiniMap(ctx,{player,heading,roads:antibesState?.active?[...roads,{path:ANTIBES_TRANSITION.points.map(q=>[q.x,q.z])}]:roads,buildings:localDraft?[...buildings,localDraft]:buildings,shoppingSites:[...shoppingSites,...civicLandmarks],areas:[...(waterMemoryInView(player)?waterMemoryMapAreas:[]),...(antibesState?.active?[{rect:ANTIBES_WORLD_RECT,color:'#766448'}]:[])],route,target,entrances:stadiumGates(buildings.find(b=>b.id==='venues'))});
  const floor=inside?.stair?'Passage':inside?.museum?(inside.museum.rooms[inside.room.zone]?.y>0?'Étage 1':'RDC'):null;
  $('miniMapLabel').textContent=inside?(floor?inside.b.name+' · '+floor:inside.b.id==='venues'?'Sortie · '+gateLabel(inside.access):inside.room.label||inside.b.name):onAntibes()?'Antibes · N ↑':waterMemoryNear(player)?'Canal · N ↑':'Quartier · N ↑';
+}
+function detailedAtlasSnapshot(){
+ const live=!!gl&&!!program;
+ if(inside){
+  const room=inside.room,local=cityAtlasModule.localAtlasModel(formActive(room)?room:{...room,form:null},inside.stair?[]:stationPoints(room),inside.stair?.plan);
+  if(!local)return null;
+  let residents=[];
+  if(live&&!inside.stair&&!inspection){
+   if(typeof interiorResidents==='function')residents=interiorResidents();
+   else if(room.mallScene)residents=mallResidents(room,elapsed,player);
+   else if(inside.b.id==='museum'){const a=museumArchivist(room,player,elapsed,reducedFX);if(a)residents=[{...a,id:'museum-archivist',name:typeof archivistName==='string'?archivistName:'Archiviste',important:true}]}
+  }
+  residents=residents.map((p,i)=>({...p,id:p.id||'local-resident-'+i,name:p.name||p.role||(i===0?'Guide du lieu':'Archiviste'),important:p.important||i>0&&!room.mallScene}));
+  return {...local,scope:'room:'+inside.b.id+':'+(inside.stair?'passage:'+inside.stair.plan.zone:room.zone),title:inside.b.name+' · '+(inside.stair?'passage':room.title||room.zone),insideId:inside.b.id,player:{...player},heading,residents,live,paused:gameplayPaused(),routeEnabled:false};
+ }
+ const extent=mapExtent(),gates=stadiumGates(buildings.find(b=>b.id==='venues')).map(g=>({id:'gate:venues:'+gateDirection(g),name:'Stade · porte '+gateLabel(g),door:g.door}));
+ const extras=[{...silverMoon,kind:'landmark'},{...waterMemorySite,kind:'landmark'},{...secretPathSite,kind:'path'},{...physicsPractice,kind:'path'},...(antibesState?.active?[{...antibesSite,kind:'landmark'}]:[])];
+ const paths=[{points:Array.from({length:secretPathSession.open+1},(_,i)=>{const x=secretPathSite.startX-i*SECRET_PATH_STEP;return {x,z:secretPathCenter(x)}}),color:'#acd78f'}];
+ const features=cityAtlasModule.atlasFeatures({buildings,shoppingSites,gardenShops,landmarks:civicLandmarks,works:outdoorArtWorks,exhibitions:exhibitionSites,gates,extra:extras,draft:localDraft});
+ const regions=antibesState?.active&&mapExtent()===antibesState.validation.extent;
+ return {scope:regions?'antibes':'street',title:regions?'Culture City / Antibes':'Culture City · plan général',extent,features,districts,roads:regions?[...roads,{path:ANTIBES_TRANSITION.points.map(q=>[q.x,q.z]),width:4}]:roads,areas:[...(waterMemoryMapAreas||[]),...(regions?[{rect:ANTIBES_WORLD_RECT,color:'#766448'}]:[])],parcels:freeParcels(),paths,player:{...player},heading,target,route,residents:live&&crowdTime===elapsed?crowdPose.map(p=>({...p,name:genesisCharacter(p.id)?.name||p.name||p.role||p.id})):[],live,paused:gameplayPaused(),routeEnabled:live};
+}
+function updateDetailedAtlas(force=false){
+ if(!cityAtlas?.open())return;
+ const now=performance.now();if(!force&&now-cityAtlasAt<250)return;cityAtlasAt=now;
+ const model=detailedAtlasSnapshot();if(model)cityAtlas.update(model,now,force);
 }
 function clear(){playerLocomotion=null;entryAssist=null;if(inside)inside.portalAssist=null;jump=groundJump();keys.clear();brakePointers.clear();joystick.reset();car.speed=0;walkX=0;walkZ=0;carry=0;drag=null;cameraPointers.clear()}
 function moonNearby(){return !inside&&!driving&&Math.hypot(player.x-silverMoon.door.x,player.z-silverMoon.door.z)<7}
@@ -1723,7 +1752,7 @@ function openInspection(station){
  const subject=inspectionSubject(inside.room,station);
  if(!subject)return;
  inspection=subject;inspectionZoom=1;clear();
- if(gl&&program){const index=Number(station.id.split(':').at(-1)),m=mesh();appendRoomObject(m,inside.room.objects[index],index,inside.b.color,roomFinish(inside.b.group).light);const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){const j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i])}inspectionBounds={lo,hi};inspectionBuffer=upload(m,gl.STATIC_DRAW)}
+ if(gl&&program){const index=Number(station.id.split(':').at(-1)),m=mesh();appendRoomObject(m,inside.room.objects[index],index,inside.b.color,roomFinish(inside.b.group).light,inside.room,inside.b);const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){const j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i])}inspectionBounds={lo,hi};inspectionBuffer=upload(m,gl.STATIC_DRAW)}
  $('inspectionTitle').textContent=subject.label;
  $('inspectionText').textContent=inspectionDescription(subject.kind);
  $('inspectionZoomStatus').textContent='100 %';$('inspectionZoomIn').disabled=!gl;$('inspectionZoomOut').disabled=!gl;
@@ -1795,6 +1824,7 @@ function trapNotebookFocus(event){
  }
 }
 function setDrawer(open,view=null){
+ if(open)cityAtlas?.hide();
  if(open&&view&&Object.hasOwn(navigationViews,view))selectNavigationView(view,false);
  const panel=$('city-directory');clear();last=0;
  panel.hidden=!open;$('city-play').inert=open;
@@ -1803,6 +1833,21 @@ function setDrawer(open,view=null){
  else $('menuToggle').focus({preventScroll:true});
 }
 window.addEventListener('resize',()=>{if(!$('city-directory').hidden&&gl&&program)render()});
+async function openDetailedAtlas(fromNotebook=false){
+ if(inspection||screenActive||film||intro||moduleHost.active)return;
+ if(fromNotebook&&!$('city-directory').hidden)setDrawer(false);
+ try{
+  if(!cityAtlas){
+   cityAtlasModule=await import('./city-atlas.mjs');
+   if(cityAtlas)return;
+   cityAtlas=cityAtlasModule.mountCityAtlas({panel:$('cityAtlasPanel'),trigger:$('cityAtlasOpen'),close:$('cityAtlasClose'),canvas:$('cityAtlasCanvas'),place:$('cityAtlasPlace'),resident:$('cityAtlasResident'),follow:$('cityAtlasFollow'),people:$('cityAtlasPeople'),zoomIn:$('cityAtlasZoomIn'),zoomOut:$('cityAtlasZoomOut'),recenter:$('cityAtlasReset'),panButtons:[...$('cityAtlasPanel').querySelectorAll('[data-pan-x]')],routeButton:$('cityAtlasRoute'),summary:$('cityAtlasSummary'),status:$('cityAtlasStatus'),detail:$('cityAtlasDetail'),legend:$('cityAtlasLegend'),onRoute:routeToPlace,onClose:()=>minimap()});
+  }
+  if(cityAtlas){$('cityAtlasOpen').click();updateDetailedAtlas(true)}
+ }catch{$('renderStatus').textContent='Carte détaillée indisponible · utilise le carnet'}
+}
+$('cityAtlasOpen').onclick=()=>void openDetailedAtlas();
+$('cityAtlasNotebook').onclick=()=>void openDetailedAtlas(true);
+
 for(const details of document.querySelectorAll('.play-dock > details')){
  details.addEventListener('toggle',()=>{if(details.open)clear()});
 }

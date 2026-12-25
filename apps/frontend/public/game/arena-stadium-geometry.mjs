@@ -1,3 +1,4 @@
+import {audienceSeat} from './arena-audience.mjs';
 // Authored stadium architecture, visually metric field and continuous rounded
 // bowl. The canonical deterministic match remains in its original coordinates.
 // This display transform is strictly monotone and maps goal and field boundaries
@@ -23,7 +24,7 @@ const seatColors=[[.25,.25,.48],[.36,.29,.62],[.46,.42,.67],[.13,.22,.35],[.60,.
 // One ring uses 64 bays including four true rounded corners, no open sides.
 // Continuous treads and risers are structural, not floating seat decals.
 export function appendStadiumBowl(m,sport){
- const q=arenaWorld(sport),n=q.rows,curve=2.7,roofY=q.height;let seats=0,steps=0,crowd=0;
+ const q=arenaWorld(sport),n=q.rows,curve=2.7,roofY=q.height;let seats=0,steps=0;const audience=[];
  const strip=(a,b,c,e=0)=>{for(let i=0;i<64;i++){const j=(i+1)%64;m.quad(a[i],a[j],b[j],b[i],c,e)}};
  const shape=(offset,y)=>{const t=offset/n;return ring(q.innerX+(q.outerX-q.innerX-1.0)*t,q.innerZ+(q.outerZ-q.innerZ-1.0)*t,curve+(sport==='football'?4.1:3.5)*t,y)};
  const tierY=j=>.42+j*.55+(j>=7?.87:0),at=(x,y,z,ux,uz,nx,nz,u,v)=>[x+ux*u+nx*v,y,z+uz*u+nz*v];
@@ -59,15 +60,7 @@ export function appendStadiumBowl(m,sport){
      m.quad(P(-halfSeat,y+.15,.26),P(halfSeat,y+.15,.26),P(halfSeat,y+.53,.37),P(-halfSeat,y+.53,.37),dim(C,.78));
     }
     seats++;
-    if((i*19+h*7+j*11)%5===0){
-     const c=seatColors[(i+h+j+2)%5],head=skin[(i+h+j)%4],y0=y+.20;
-     // Sparse visibly seated visitor silhouettes (12 triangles), bounded static
-     // cost. Their feet/body remain on actual row geometry.
-     m.quad(P(-.18,y0,-.12),P(.18,y0,-.12),P(.15,y0+.35,-.10),P(-.15,y0+.35,-.10),c);
-     m.quad(P(-.18,y0,.04),P(.18,y0,.04),P(.15,y0+.35,.05),P(-.15,y0+.35,.05),dim(c,.78));
-     const top=P(0,y0+.62,-.03),bottom=P(0,y0+.38,-.03),l=P(-.12,y0+.50,-.03),r=P(.12,y0+.50,-.03),front=P(0,y0+.50,-.15),back=P(0,y0+.50,.08);
-     for(const [a,b] of [[l,front],[front,r],[r,back],[back,l]]){m.tri(top,a,b,head);m.tri(bottom,b,a,dim(head,.9));}crowd++;
-    }
+    const occupant=audienceSeat({x,y,z,ux,uz,nx,nz,row:j,bay:i,slot:h});if(occupant)audience.push(occupant);
    }
   }
   // Row-end silver nosing follows every curved bay; upper tier starts after
@@ -100,5 +93,5 @@ export function appendStadiumBowl(m,sport){
   for(const x of [-6.28,6.28])m.box(x,y,z,.22,2.5,.48,silver);
  }
  // Stadium entry and return remain the original city game controls.
- return {seats,crowd,steps,rows:n,outer:[q.outerX*2,q.outerZ*2],pitch:[q.halfX*2,q.halfZ*2],corners:4};
+ return {seats,crowd:audience.length,audience,steps,rows:n,outer:[q.outerX*2,q.outerZ*2],pitch:[q.halfX*2,q.halfZ*2],corners:4};
 }

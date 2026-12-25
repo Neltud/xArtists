@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {STREET_PRICE_MAX_AGE,parseStreetEgld,parseStreetDaily,parseStreetCulture,parseStreetArchive,createStreetInformation,streetInformationPanels,addStreetInformationMounts,streetInformationContent,streetInformationText,drawStreetInformationPanel} from '../public/game/city-street-information.mjs'
 import {validateArchive} from '../src/lib/dailyArchive.mjs'
 const now=Date.parse('2026-12-24T11:58:00Z'),at=Date.parse('2026-12-24T09:52:25Z')
@@ -43,10 +44,10 @@ test('two opposing street faces fit on the designated buildings, not in the road
  const mounts=[];addStreetInformationMounts({box(...args){mounts.push(args)}},b,c=>c);assert.equal(mounts.length,6);assert(mounts.every(a=>a[1]>2.6));
 })
 test('fetcher uses only bounded same-origin artifact GETs and throttles, network failures remove values',async()=>{
- let time=now;let offline=false;const calls=[];const docs={'../data/live_news.json':JSON.stringify(news),'./journal/index.html':journal,'../data/daily/editions.json':'[]','../data/museum_catalog_daily.json':JSON.stringify(met)};
+ let time=now;let offline=false;const calls=[];const docs={'../data/live_news.json':JSON.stringify(news),'./journal/index.html':journal,'../data/daily/editions.json':'[]','../data/museum_catalog_daily.json':JSON.stringify(met),'../data/tca/module_01_sfumato.json':readFileSync(new URL('../public/data/tca/module_01_sfumato.json',import.meta.url),'utf8')};
  const feed=createStreetInformation({now:()=>time,archiveValidator:async()=>validateArchive,request:async(url,opts)=>{calls.push(url);assert.equal(opts.method,'GET');assert.equal(opts.credentials,'omit');assert.equal(opts.redirect,'error');if(offline)throw Error('offline');return{ok:true,text:async()=>docs[url]}}});
- await feed.refresh();assert.deepEqual(calls,Object.keys(docs));assert.equal(feed.state.egld.price,2.41);await feed.refresh();assert.equal(calls.length,4);
- offline=true;time+=60001;await feed.refresh();assert.equal(calls.length,8);assert.deepEqual(feed.state,{egld:null,daily:null,archive:null,culture:null});
+ await feed.refresh();assert.deepEqual(calls,Object.keys(docs));assert.equal(feed.state.egld.price,2.41);assert.equal(feed.state.academy.minutes,25);await feed.refresh();assert.equal(calls.length,5);
+ offline=true;time+=60001;await feed.refresh();assert.equal(calls.length,10);assert.deepEqual(feed.state,{egld:null,daily:null,archive:null,culture:null,academy:null,library:null});
 })
 test('panel canvas shows the source and dated price, not fake USD price, when the data is absent',()=>{
  const drawn=[];const ctx={save(){},restore(){},fillRect(){},strokeRect(){},measureText(s){return {width:s.length*10}},fillText(s){drawn.push(s)}};
