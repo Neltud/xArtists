@@ -1,4 +1,5 @@
 import {materialColor} from './city-luxury.mjs';
+import {residentForm} from './city-resident-form.mjs';
 import {archivistExpression} from './city-archivist.mjs';
 // Original procedural character mesh, articulated in local space.
 // Low-detail NPCs and high-detail close actors share the same gait and proportions.
@@ -56,19 +57,24 @@ const profiles=Object.freeze({
  mystery:{hair:[.45,.49,.51],hairLevel:1.75,shoulder:.265,hem:.235,hemY:.72,depth:.158,base:[.105,.145,.19],trim:[.50,.75,.70]},
  architect:{hair:[.14,.11,.14],hairLevel:1.708,shoulder:.258,hem:.194,hemY:.84,depth:.15,base:[.35,.27,.39],trim:[.85,.79,.69]}
 });
-export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,detail=true,skin=[.70,.47,.34],ground=0,style='explorer',gesture='none',portraitAccent=false,bodyScale=null}){
+export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,detail=true,skin=[.70,.47,.34],ground=0,style='explorer',gesture='none',portraitAccent=false,bodyScale=null,form=null}){
  const mystery=style==='mystery';
+ // Only the ordinary street fallback supplies a fictional resident form.
+ form=mystery?null:residentForm(form?.index);
+ if(form)style=form.outfit;
  const start=m.p.length,normalStart=m.normalOverrides?.length||0,n=detail?(mystery?18:12):6
  const face=mystery?archivistExpression(seconds):null;
  if(mystery)skin=materialColor(skin,'skin');
- const profile=Object.hasOwn(profiles,style)?profiles[style]:profiles.visitor;
+ const originalProfile=Object.hasOwn(profiles,style)?profiles[style]:profiles.visitor;
+ const profile=form?{...originalProfile,shoulder:Math.max(.235,Math.min(.288,originalProfile.shoulder+form.shoulder)),hem:Math.max(.165,Math.min(.266,originalProfile.hem+form.hem)),depth:Math.max(.125,Math.min(.205,originalProfile.depth+form.depth))}:originalProfile;
  const faceWidth=mystery?.92:.95+.05*Math.sin(phase*2.7),eyeColor=[[.23,.36,.33],[.30,.20,.12],[.19,.25,.40],[.38,.29,.15]][Math.abs(Math.floor(phase*10))%4];
- const {stride,lift,oppositeLift,arm,bob:stepBob}=gait(seconds,speed,phase);
+ const {stride:baseStride,lift,oppositeLift,arm:baseArm,bob:stepBob}=gait(seconds*(form?.cadence||1),speed,phase);
+ const stride=baseStride*(form?.stride||1),arm=baseArm*(form?.arm||1);
  const bob=stepBob+(detail&&speed<.1?Math.sin(seconds*2.15+phase)*.006:0);
  const baseCloth=profile.base||shade(color,.74),baseTrim=profile.trim||shade(color,1.15);
  const cloth=mystery?materialColor([.19,.25,.30],'worsted'):portraitAccent?baseCloth.map((v,i)=>v*.38+color[i]*.62):baseCloth,trim=mystery?materialColor([.65,.53,.32],'metal'):portraitAccent?baseTrim.map((v,i)=>v*.65+color[i]*.35):baseTrim;
  const future=style==='future',vintage=style==='vintage',astral=style==='astral',eagle=style==='eagle';
- const pants=eagle?shade(cloth,.79):astral?shade(cloth,.86):vintage?[.22,.19,.175]:shade(cloth,.44),boots=eagle?[.30,.26,.23]:astral?shade(cloth,.81):vintage?[.21,.13,.09]:[.083,.076,.12],shirt=shade(cloth,.52),hair=profile.hair;
+ const pants=eagle?shade(cloth,.79):astral?shade(cloth,.86):vintage?[.22,.19,.175]:shade(cloth,.44),boots=eagle?[.30,.26,.23]:astral?shade(cloth,.81):vintage?[.21,.13,.09]:[.083,.076,.12],shirt=shade(cloth,.52),hair=form?.hairColor||profile.hair;
  const volume=(p,r,c,count=n,rings=detail?5:3)=>oval(m,p,r,c,count,rings);
  const torso=(sections,c,count=n)=>loft(m,sections.map(([y,rx,rz,z=0])=>[0,y+bob,z,rx,rz]),c,count);
  // Microfeatures use four-triangle curved patches instead of full invisible
@@ -120,6 +126,19 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
    const x=(k-5)*.018,y=1.768+Math.sin(k*.54)*.018;
    m.tri([x,y+bob,.088],[x+.013,y+.014+bob,.079],[x+.035,y-.061+bob,.107],shade(hair,.74+(k%4)*.061));
   }
+ }else if(form){
+  const hairN=detail?10:6;
+  const cap=()=>torso([[1.675,.113,.092,-.026],[1.718,.122,.113,-.020],[1.759,.103,.106,-.025],[1.793,.046,.048,-.034],[1.804,.006,.007,-.035]],hair,hairN);
+  switch(form.hair){
+   case 'close':cap();break;
+   case 'shaved':torso([[1.711,.116,.107,-.014],[1.758,.075,.077,-.017],[1.789,.008,.009,-.019]],shade(hair,.83),hairN);break;
+   case 'swept':cap();loft(m,[[-.067,1.730+bob,-.011,.052,.084],[-.054,1.792+bob,-.013,.080,.098],[.033,1.829+bob,-.014,.077,.062],[.106,1.793+bob,-.017,.026,.022]],hair,hairN);break;
+   case 'bob':torso([[1.49,.100,.071,-.055],[1.54,.148,.115,-.047],[1.675,.147,.130,-.037],[1.760,.116,.117,-.025],[1.805,.028,.037,-.023]],hair,hairN);for(const s of [-1,1])loft(m,[[s*.115,1.484+bob,-.015,.035,.057],[s*.128,1.57+bob,-.018,.034,.072],[s*.103,1.69+bob,-.017,.046,.069]],hair,hairN);break;
+   case 'crest':cap();loft(m,[[0,1.73+bob,-.009,.070,.080],[0,1.819+bob,-.018,.065,.094],[0,1.863+bob,-.038,.033,.066],[0,1.875+bob,-.050,.005,.015]],hair,hairN);break;
+   case 'braid':cap();loft(m,[[0,1.70+bob,-.107,.046,.052],[-.03,1.57+bob,-.136,.045,.045],[-.06,1.43+bob,-.135,.038,.036],[-.105,1.31+bob,-.116,.024,.026],[-.123,1.27+bob,-.111,.008,.008]],hair,hairN);if(detail)for(let k=0;k<4;k++)volume([-.03-k*.021,1.59-k*.07+bob,-.139],[.037-k*.004,.038,.035],shade(hair,.83+(k%2)*.22),6,3);break;
+   case 'waves':cap();for(const [x,y,z,rx,ry,rz] of [[-.105,1.72,-.030,.051,.080,.078],[.10,1.73,-.032,.053,.079,.075],[-.07,1.795,-.025,.057,.044,.089],[.051,1.81,-.038,.063,.049,.075]])volume([x,y+bob,z],[rx,ry,rz],hair,detail?8:6,detail?4:3);break;
+   case 'bun':cap();volume([0,1.754+bob,-.151],[.073,.076,.073],hair,detail?10:6,detail?4:3);break;
+  }
  }else torso([[h-.062,.105,.080,-.046],[h-.011,.137,.116,-.021],[h+.032,.125,.129,-.017],
   [h+.079,.086,.092,-.031],[h+.103,.009,.011,-.043]],hair);
  // Collar and front seam are fitted to the jacket rather than hovering plates.
@@ -159,7 +178,7 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
    }
   }
   facePatch(0,1.519,.116,.022,.0045,shade(skin,.91));
-  if(!astral&&!eagle&&!mystery)for(let i=0;i<9;i++){
+  if(!astral&&!eagle&&!mystery&&!form)for(let i=0;i<9;i++){
    const a=(i-4)*.24,px=Math.sin(a)*.091;
    m.tri([px,profile.hairLevel+.065+bob,.027],[px+.008,profile.hairLevel+.043+bob,.074],[px+.014,profile.hairLevel+.005+bob,.086],shade(hair,.87+(i%3)*.10));
   }
@@ -258,6 +277,27 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
    m.quad(X(.104,1.340,-.136),X(.134,1.323,-.134),X(-.086,1.150,-.148),X(-.111,1.165,-.143),trim);
   }
  }
+ // Independent clothing constructions are visible from the back and profile,
+ // not just a tint or a decal on the same jacket. Player costumes stay intact.
+ if(form){
+  if(style==='curator'){
+   torso([[.60,.188,.107],[.67,.226,.134],[.79,.215,.132]],shade(cloth,.87),detail?10:6);
+   for(const side of [-1,1])m.quad(P(side*.035,.80,-.134),P(side*.168,.80,-.120),P(side*.181,.61,-.098),P(side*.024,.61,-.113),shade(cloth,.79));
+   m.quad(P(-.12,.91,.142),P(.12,.91,.142),P(.12,.86,.143),P(-.12,.86,.143),trim);
+  }else if(style==='architect'){
+   const strap=shade(trim,.66),leather=shade(cloth,.56);
+   m.quad(P(-.175,1.34,.116),P(-.134,1.36,.119),P(.139,.91,.142),P(.102,.89,.147),strap);
+   m.quad(P(-.175,1.34,-.112),P(-.134,1.36,-.117),P(.139,.91,-.129),P(.102,.89,-.139),strap);
+   m.box(.160,.82+bob,.113,.115,.22,.11,leather);
+   m.box(.160,.996+bob,.171,.098,.037,.021,trim);
+  }else if(style==='visitor'){
+   torso([[.91,.163,.117],[.958,.192,.133],[1.015,.183,.131]],shade(cloth,.71),detail?10:6);
+   for(const side of [-1,1])m.quad(P(side*.055,1.29,.155),P(side*.128,1.32,.132),P(side*.152,1.135,.143),P(side*.061,1.115,.151),shade(cloth,1.19));
+  }else if(style==='explorer'){
+   torso([[.91,.163,.117],[.95,.190,.13],[.98,.181,.126]],shade(cloth,.58),detail?10:6);
+   for(const side of [-1,1]){m.quad(P(side*.073,1.31,-.144),P(side*.157,1.33,-.123),P(side*.125,1.08,-.138),P(side*.048,1.07,-.147),shade(cloth,1.28));m.box(side*.10,.97+bob,.137,.085,.075,.025,shade(cloth,.62));}
+  }
+ }
  for(const sign of [-1,1]){
   const offset=sign*stride,stepLift=sign===1?lift:oppositeLift;
   loft(m,[[sign*.125,.122+stepLift,offset,.063,.071],[sign*.13,.45+stepLift*.45,offset*.58,.078,.087],
@@ -285,14 +325,17 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
   m.box(0,1.122+bob,.245,.265,.009,.145,[.68,.87,.82]);
  }
  const co=Math.cos(facing),si=Math.sin(facing)
- const scaled=Array.isArray(bodyScale)&&bodyScale.length===3&&bodyScale.every(v=>Number.isFinite(v)&&v>=.86&&v<=1.12);
- const [sx,sy,sz]=scaled?bodyScale:[1,1,1];
+ const requestedScale=form?.scale||bodyScale;
+ const scaled=Array.isArray(requestedScale)&&requestedScale.length===3&&requestedScale.every(v=>Number.isFinite(v)&&v>=.86&&v<=1.12);
+ const [sx,sy,sz]=scaled?requestedScale:[1,1,1];
+ const headScales=y=>{if(!form||y<1.46+bob)return null;const t=Math.max(0,Math.min(1,(y-bob-1.46)/.15));return [form.headWidth*(form.jaw+(1-form.jaw)*t),form.headHeight,form.headDepth]};
  for(const item of (m.normalOverrides||[]).slice(normalStart))for(let i=0;i<item.normals.length;i+=3){
   let dx=item.normals[i],dy=item.normals[i+1],dz=item.normals[i+2];
-  if(scaled){dx/=sx;dy/=sy;dz/=sz;const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;item.normals[i+1]=dy}
+  const hs=headScales(m.p[item.start+i+1]);
+  if(scaled||hs){dx/=sx*(hs?.[0]||1);dy/=sy*(hs?.[1]||1);dz/=sz*(hs?.[2]||1);const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;item.normals[i+1]=dy}
   item.normals[i]=dx*co+dz*si;item.normals[i+2]=dz*co-dx*si
  }
- for(let i=start;i<m.p.length;i+=3){const dx=m.p[i]*sx,dz=m.p[i+2]*sz;m.p[i]=x+dx*co+dz*si;m.p[i+1]=ground+m.p[i+1]*sy;m.p[i+2]=z-dx*si+dz*co}
+ for(let i=start;i<m.p.length;i+=3){const hs=headScales(m.p[i+1]),dx=m.p[i]*sx*(hs?.[0]||1),dz=m.p[i+2]*sz*(hs?.[2]||1),y=hs?1.46+bob+(m.p[i+1]-1.46-bob)*hs[1]:m.p[i+1];m.p[i]=x+dx*co+dz*si;m.p[i+1]=ground+y*sy;m.p[i+2]=z-dx*si+dz*co}
  return (m.p.length-start)/9
 }
 // Ground contact disc is an approximation, not a ray-traced shadow.

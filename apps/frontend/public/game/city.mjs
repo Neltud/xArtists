@@ -41,6 +41,8 @@ import {anticipateCrossingBrake} from './city-crossing.mjs';
 import {addRecoveryRoom,clinicBuilding,clinicExit,clinicRoom,hospitalDue,impactRecovery} from './city-recovery.mjs';
 import {createStreetCrowd,museumAudience,nearestCrowdCitizen} from './city-crowd.mjs';
 import {avoidCitizenBodies} from './city-pedestrian-contact.mjs';
+import {residentForm} from './city-resident-form.mjs';
+import {portraitPalettes} from './city-genesis-palettes.mjs';
 import {createGenesisRenderer,genesisCharacter,genesisLod,genesisNearSet,genesisActiveSet,genesisRoster,genesisArtwork,genesisOriginal} from './city-genesis-npc.mjs';
 import {neighborhoodResidents,neighborhoodDialogue,neighborhoodDetailSet,neighborhoodRenderBudget,appendNeighborhoodSilhouette,PERMANENT_RESIDENTS} from './city-neighborhood-population.mjs';
 import {readNeighborhoodMemory,neighborhoodMemoryKey} from './city-resident-lore.mjs';
@@ -768,13 +770,13 @@ function drawStaticWorld(v,p){
  canvas.dataset.staticSubmittedTriangles=String(ranges===null?world.count/3:ranges.reduce((n,r)=>n+r.count/3,0));
  canvas.dataset.staticDrawRanges=String(ranges===null?1:ranges.length);
 }
-function person(m,x,z,c,moving=false,phase=0,facing=0,detail=false,speed=moving?.65:0,skin,style='explorer',gesture='none',seconds=elapsed,lift=0,portraitAccent=false,bodyScale=null){
+function person(m,x,z,c,moving=false,phase=0,facing=0,detail=false,speed=moving?.65:0,skin,style='explorer',gesture='none',seconds=elapsed,lift=0,portraitAccent=false,bodyScale=null,form=null){
  const ground=inside?.stair?connectorHeight(inside.stair.plan,x):inside?0:.15+worldGround({x,z});
  if(detail)contactShadow(m,x,z,ground,inside?mul(luxuryFinish(inside.b.group,roomFinish(inside.b.group)).floor,.64):[.11,.105,.15]);
  const isPlayer=x===player.x&&z===player.z&&style===selectedOutfit;
  const locomotion=isPlayer&&!inside?.stair&&!recovery&&!flying(flight)&&!isAirborne(jump)&&playerLocomotion?humanLocomotionPose(playerLocomotion):null;
  const flightPose=isPlayer&&!inside&&!recovery&&flying(flight)?eagleFlightPose(flight,seconds,reducedFX):null;
- const actorOptions={x,z,color:c,seconds,speed,phase,facing,detail,skin,ground:ground+lift,style,gesture,portraitAccent,bodyScale,locomotion,flightPose};
+ const actorOptions={x,z,color:c,seconds,speed,phase,facing,detail,skin,ground:ground+lift,style,gesture,portraitAccent,bodyScale,form,locomotion,flightPose};
  // The same foot-plant solver drives both authored player mesh LODs.
  // Other residents, recovery, stairs and jump retain their existing paths.
  if(isPlayer&&(locomotion||flightPose||detail&&renderScale>=.85))appendSignatureAvatar(m,{...actorOptions,detail:detail&&renderScale>=.85});
@@ -859,7 +861,10 @@ function actorMesh(hideLocalAvatar=false){genesisQueue=[];delete canvas.dataset.
     continue;
    }
   }
-  person(m,p.x,p.z,p.color,p.moving,p.phase,p.facing,detail,p.speed,p.skin,p.style,p.gesture,elapsed,0,!!p.localResident,p.bodyScale||null);
+  // Individual sculpture fallback keeps its original outfit/pose; only the
+  // unsculpted roster uses the fictional, artwork-indexed geometry variants.
+  const art=!genesis&&p.style!=='mystery'?genesisRoster(p.id):null,form=residentForm(art?.index);
+  person(m,p.x,p.z,form?portraitPalettes[art.index-1]||p.color:p.color,p.moving,p.phase,p.facing,detail,p.speed,p.skin,p.style,p.gesture,elapsed,0,!!p.localResident||!!form,p.bodyScale||null,form);
  }
  canvas.dataset.populationRendered=String(renderedLocal);
  if(!overview)addBirdFlock(m,player,elapsed,daylightTime(elapsed).hour,{reduced:reducedFX,performance:qualityMode==='performance'||renderScale<.75});
