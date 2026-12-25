@@ -20,6 +20,9 @@ function gardenReference(x,z,r){
   return r>=2.2||circle(g.x,g.z,2.4)||kiosk||fixtures.some(([cx,cz,rad])=>circle(cx,cz,rad));
  });
 }
+// The heraldic relief has a physical 1.35 × 0.25 m pedestal, centred at
+// (114.5, 82.55), in the existing Silver Moon terrace geometry.
+const crestReference=(x,z,r)=>Math.abs(x-114.5)<.675+r&&Math.abs(z-82.55)<.125+r;
 // Independent reference to the three circular sculpture plinths.
 const artReference=(x,z,r)=>[-36,-24,-12].some(cx=>(x-cx)**2+(z+98)**2<(2.1+r)**2);
 const parkReference=(x,z,r)=>x>-42-r&&x<-6+r&&z>-102-r&&z<-92+r;
@@ -41,10 +44,19 @@ test('Community expansion collision grid agrees with direct bounds and footprint
  let count=0;
  for(let x=-144;x<=144;x+=2.5)for(let z=-54;z<=80;z+=2.5)for(const r of [0,.65,2.2,9,17]){
   const expected=x<bounds.minX+r||x>bounds.maxX-r||z<bounds.minZ+r||z>bounds.maxZ-r||gardenReference(x,z,r)||streetGatherings.some(p=>Math.hypot(x-p.x,z-p.z)<1.04+r)||exhibitionSites.some(p=>(x-p.x)**2+(z-p.z)**2<(1.5+r)**2)||[...buildings,...shoppingSites,...civicLandmarks].some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.depth/2+r)||buildings.some(b=>entranceObstacles(b).some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r));
-  assert.equal(blocked(x,z,r),expected||artReference(x,z,r),`collision oracle x=${x} z=${z} r=${r}`);count++;
+  assert.equal(blocked(x,z,r),expected||artReference(x,z,r)||crestReference(x,z,r),`collision oracle x=${x} z=${z} r=${r}`);count++;
  }
  assert.equal(count,31320);
  assert(blocked(NaN,0));assert(blocked(0,NaN));assert(blocked(0,0,-1));assert(blocked(0,0,Infinity));assert.equal(districtAt(0,60).id,'community');
+});
+test('Silver Moon crest pedestal is solid, while its adjacent terrace remains walkable',()=>{
+ let count=0;
+ for(let x=112;x<=117;x+=.25)for(let z=80;z<=85;z+=.25)for(const r of [0,.65]){
+  assert.equal(blocked(x,z,r),crestReference(x,z,r),`crest x=${x} z=${z} r=${r}`);count++;
+ }
+ assert.equal(count,882);
+ assert.equal(blocked(114.5,82.55,.65),true);
+ assert.equal(blocked(109,82.55,.65),false);
 });
 test('North garden sculptures agree with separate independent collision oracle',()=>{
  let count=0;
