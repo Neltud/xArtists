@@ -315,8 +315,10 @@ async def shot(browser, root, scene):
             # Focus away from the toolbar (the game's keyboard handler ignores
             # events on buttons). This is a normal canvas click.
             await canvas.click(position={'x': 500, 'y': 230})
-            await page.wait_for_function(
-                "document.querySelector('#arena').dataset.stadiumView === 'player'")
+            # CSS attribute locator polling does not compile a JS string
+            # (the live site's script CSP correctly forbids unsafe-eval).
+            await page.locator('#arena[data-stadium-view="player"]').wait_for(
+                state='visible', timeout=15000)
             await page.locator('#arena[data-tick]:not([data-tick="0"])').wait_for(timeout=60000)
             result['athletes'] = await canvas.get_attribute('data-athletes')
             result['input'] = 'Actual player camera, start button, ArrowRight hold; AI teams, no stakes'
@@ -325,7 +327,7 @@ async def shot(browser, root, scene):
             await page.locator('#renderStatus').filter(has_text='Ville 3D locale').wait_for(timeout=90000)
             result['mode_before'] = await page.locator('#mode').inner_text()
             result['near_before'] = await page.locator('#near').inner_text()
-            result['input'] = 'Actual eye-height camera, 110px mouse orbit, 60% analog lateral joystick walk'
+            result['input'] = 'Actual eye-height camera, 110px mouse orbit, 46% analog lateral joystick walk'
         await canvas.wait_for(state='visible', timeout=15000)
         # Let the normal discovery UI's transient toast expire before
         # freezing the application clock. No CSS override or hidden HUD.
@@ -337,8 +339,8 @@ async def shot(browser, root, scene):
             # side aisle rather than walking directly into the projected HTML
             # service screen. No HUD visibility/style changes.
             await page.keyboard.press('c')
-            await page.wait_for_function(
-                "document.querySelector('#world').dataset.cameraMode === 'eyes'")
+            await page.locator('#world[data-camera-mode="eyes"]').wait_for(
+                state='visible', timeout=15000)
             box = await canvas.bounding_box()
             require(box is not None, 'Missing city canvas')
             x, y = box['x'] + box['width']*.50, box['y'] + box['height']*.78
@@ -366,7 +368,7 @@ async def shot(browser, root, scene):
             # Actual public analog joystick, with its native pointer capture.
             # V3's first 37 frames cleared 45.87% stable canvas; the 38th
             # approached a new label/terminal region after travelling 2.35m.
-            # A continuous 60% lateral stroll keeps the intended side-aisle
+            # A continuous 46% lateral stroll keeps the intended side-aisle
             # composition for the whole 2s, rather than reducing cadence,
             # stopping the camera or removing interface elements.
             stick = page.locator('#moveJoystick')
@@ -374,15 +376,15 @@ async def shot(browser, root, scene):
             thumb = await stick.locator('.joystick-thumb').bounding_box()
             require(box is not None and thumb is not None, 'Actual joystick unavailable')
             radius = max(1, (box['width']-thumb['width'])/2-4)
-            travel = .14 + .86*.60  # exact public game's joystick deadzone mapping
+            travel = .14 + .86*.46  # 46% at public indoor speed 2.35m/s
             x, y = box['x']+box['width']/2, box['y']+box['height']/2
-            result['joystick'] = {'radius_px':radius,'travel_fraction':travel,'target_magnitude':.60}
+            result['joystick'] = {'radius_px':radius,'travel_fraction':travel,'target_magnitude':.46}
             await page.mouse.move(x, y)
             await page.mouse.down()
             joystick_held = True
             await page.mouse.move(x-radius*travel, y)
-            require(await stick.evaluate("el=>el.classList.contains('joystick-active')"),
-                    'Game did not accept actual joystick pointer')
+            await page.locator('#moveJoystick.joystick-active').wait_for(
+                state='visible', timeout=5000)
         capture_started = time.monotonic()
         for i in range(COUNT):
             tick = await page.evaluate('window.__xaOfflineRecorder.step(40)')
