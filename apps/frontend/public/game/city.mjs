@@ -94,6 +94,7 @@ import {museumPremiumHall,addMuseumPremiumObject,addMuseumPremiumTerminal,addMus
 import {addMarketplaceHallObject,addMarketplaceHallTerminal,addMarketplaceHallFloorMarkers} from './city-marketplace-hall.mjs';
 import {archiveArchitecture,archiveFloor,archiveWalls,archiveFrontClosure,archiveFrontVisible,archiveObject} from './city-archives.mjs';
 import {addMaterialGalleryArchitecture,addMaterialGalleryObject} from './city-material-gallery.mjs';
+import {LAB_RELIEFOSCOPE,LAB_RELIEFOSCOPE_STATION,appendLabReliefoscope,labObjectState,moveLabObject,labObjectReading} from './city-lab-reliefoscope.mjs';
 import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs';
 import {attachJoystick} from './city-joystick.mjs';
 import {marketSymbol} from './city-market.mjs';
@@ -442,7 +443,8 @@ function dimensionRelief(m,x,y,z,width){
  face([[136,23],[93,23],[24,87],[67,87]],[.867,.839,.996],.004);
  face([[80,37],[98,55],[80,73],[62,55]],[.063,.043,.098],.008);
 }
-function appendRoomObject(m,o,i,c,light,room,b){
+function appendRoomObject(m,o,i,c,light,room,b,labState){
+   if(o.kind==='lab-reliefoscope'&&appendLabReliefoscope(m,o,labState))return;
    if(addMuseumPremiumObject(m,o,room,b)||addMarketplaceHallObject(m,o,room))return;
    if(addLibraryObject(m,o)||archiveObject(m,o)||addMaterialGalleryObject(m,o))return;
    const {x,z,w,h,d,kind}=o,base=mul(c,.7+i*.1),dark=[.13,.14,.19],glass=[.28,.75,.83],ivory=[.86,.82,.73];
@@ -936,7 +938,7 @@ function archivePilotFrame(v,p,w,h,eye,hideLocalAvatar=false){
  }});
 }
 const streetWindUniform=new Float32Array(4);
-function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeScene();const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=daylightTime(elapsed),waterNight=!inside&&!overview?waterMemoryHorizon(player):0,d=inside?1:lighting.day*(1-waterNight)+.24*waterNight,sky=inside?(inside.room.architecture?[.30,.255,.235]:[.08,.06,.12]):[.06+.39*d,.075+.44*d,.14+.43*d].map((c,i)=>c*(1-waterNight)+[.075,.115,.20][i]*waterNight);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);const sun=solarLighting(lighting.hour,!!inside);gl.uniform3fv(locations.uniforms.sunDir,sun.direction);gl.uniform3fv(locations.uniforms.sunTint,sun.tint.map((c,i)=>c*(1-waterNight)+[.70,.83,1][i]*waterNight));gl.uniform1f(locations.uniforms.waterMemoryNight,waterNight);streetWind(elapsed,!!inside||reducedFX,streetWindUniform);gl.uniform4fv(locations.uniforms.vegetationWind,streetWindUniform);const detail=qualityMode!=='performance'&&renderScale>=.75&&!overview;gl.uniform1f(locations.uniforms.detailLevel,detail?1:0);museumStone?.bind(locations.uniforms.limestoneMap,locations.uniforms.limestoneReady);streetAshlar?.bind(locations.uniforms.streetAshlarMap,locations.uniforms.streetAshlarReady);gl.uniform4fv(locations.uniforms['shadowCasters[0]'],detail&&!inspection&&!inside?.stair&&!inside?.museum?shadowCasters(buildings,inside?.room,player,streetWindUniform):new Float32Array(32));const vehicleLight=packVehicleLighting(buildings,[car,...streetTraffic.current],player,detail&&!inside&&!inspection);
+function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeScene();const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=daylightTime(elapsed),waterNight=!inside&&!overview?waterMemoryHorizon(player):0,d=inside?1:lighting.day*(1-waterNight)+.24*waterNight,sky=inside?(inside.room.architecture?[.30,.255,.235]:[.08,.06,.12]):[.06+.39*d,.075+.44*d,.14+.43*d].map((c,i)=>c*(1-waterNight)+[.075,.115,.20][i]*waterNight);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);const sun=solarLighting(lighting.hour,!!inside);gl.uniform3fv(locations.uniforms.sunDir,inspection?.labState?labObjectReading(inspection.labState).direction:sun.direction);gl.uniform3fv(locations.uniforms.sunTint,sun.tint.map((c,i)=>c*(1-waterNight)+[.70,.83,1][i]*waterNight));gl.uniform1f(locations.uniforms.waterMemoryNight,waterNight);streetWind(elapsed,!!inside||reducedFX,streetWindUniform);gl.uniform4fv(locations.uniforms.vegetationWind,streetWindUniform);const detail=qualityMode!=='performance'&&renderScale>=.75&&!overview;gl.uniform1f(locations.uniforms.detailLevel,detail?1:0);museumStone?.bind(locations.uniforms.limestoneMap,locations.uniforms.limestoneReady);streetAshlar?.bind(locations.uniforms.streetAshlarMap,locations.uniforms.streetAshlarReady);gl.uniform4fv(locations.uniforms['shadowCasters[0]'],detail&&!inspection&&!inside?.stair&&!inside?.museum?shadowCasters(buildings,inside?.room,player,streetWindUniform):new Float32Array(32));const vehicleLight=packVehicleLighting(buildings,[car,...streetTraffic.current],player,detail&&!inside&&!inspection);
  gl.uniform4fv(locations.uniforms['reflectorBounds[0]'],vehicleLight.bounds);gl.uniform4fv(locations.uniforms['reflectorFacades[0]'],vehicleLight.facades);gl.uniform4fv(locations.uniforms['trafficLights[0]'],vehicleLight.traffic);cameraZoom=approachVelocity(cameraZoom,zoom*(driving&&!inside&&!reducedFX&&car.braking?.95:1),12,cameraDt);let center,eye,eyeView=false,fov=inside?.room.architecture==='museum-corridor'?Math.PI/2.75:Math.PI/3;
  const focus=inspection&&inspectionBounds?isolatedInspectionPose(inspectionBounds,inspectionZoom,w/h):null;
  if(focus){({center,eye,fov}=focus)}
@@ -1788,15 +1790,33 @@ function openWaveObservation(fromTour=false){
  $('inspectionPanel').hidden=false;document.querySelector('.controls').inert=true;document.querySelector('.panel').inert=true;
  $('enter').disabled=true;$('worldScreen').hidden=true;$('inspectionClose').focus({preventScroll:true});
 }
+function updateLabInspectionControls(){
+ const state=inspection?.labState,controls=$('labObjectControls');controls.hidden=!state||!gl||!program;
+ if(!state)return;
+ const reading=labObjectReading(state);
+ $('labObjectStatus').textContent='Relief '+reading.angle+'° · '+reading.name+' · '+reading.hint;
+}
+function manipulateLabInspection(action){
+ if(!inspection?.labState||inspection.id!==LAB_RELIEFOSCOPE_STATION||inside?.room.id!=='lab'||inside.room.zone!=='wing'||!gl||!program)return;
+ const object=inside.room.objects[2];if(object?.kind!==LAB_RELIEFOSCOPE)return;
+ const next=moveLabObject(inspection.labState,action),m=mesh();
+ if(!appendLabReliefoscope(m,object,next))return;
+ const buffer=upload(m,gl.STATIC_DRAW),previous=inspectionBuffer;
+ const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+ for(let i=0;i<m.p.length;i++){const j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i])}
+ inspection.labState=next;inspectionBuffer=buffer;inspectionBounds={lo,hi};
+ if(previous)for(const k of ['p','c','n','mat'])gl.deleteBuffer(previous[k]);
+ updateLabInspectionControls();
+}
 function openInspection(station){
  if(isWaveStation(station?.id)){openWaveObservation();return}
  if(!inside||screenActive||opened||parentPaused||moduleHost.active||inspection)return;
  const subject=inspectionSubject(inside.room,station);
  if(!subject)return;
- inspection=subject;inspectionZoom=1;clear();
- if(gl&&program){const index=Number(station.id.split(':').at(-1)),m=mesh();appendRoomObject(m,inside.room.objects[index],index,inside.b.color,roomFinish(inside.b.group).light,inside.room,inside.b);const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){const j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i])}inspectionBounds={lo,hi};inspectionBuffer=upload(m,gl.STATIC_DRAW)}
+ inspection=subject;if(subject.kind==='lab-reliefoscope'&&subject.id===LAB_RELIEFOSCOPE_STATION)inspection.labState=labObjectState();inspectionZoom=1;clear();
+ if(gl&&program){const index=Number(station.id.split(':').at(-1)),m=mesh();appendRoomObject(m,inside.room.objects[index],index,inside.b.color,roomFinish(inside.b.group).light,inside.room,inside.b,inspection.labState);const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){const j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i])}inspectionBounds={lo,hi};inspectionBuffer=upload(m,gl.STATIC_DRAW)}
  $('inspectionTitle').textContent=subject.label;
- $('inspectionText').textContent=inspectionDescription(subject.kind);
+ $('inspectionText').textContent=inspectionDescription(subject.kind);if(inspection.labState)updateLabInspectionControls();
  $('inspectionZoomStatus').textContent='100 %';$('inspectionZoomIn').disabled=!gl;$('inspectionZoomOut').disabled=!gl;
  $('inspectionPanel').hidden=false;document.querySelector('.controls').inert=true;document.querySelector('.panel').inert=true;
  $('enter').disabled=true;$('worldScreen').hidden=true;$('inspectionClose').focus();
@@ -1804,7 +1824,7 @@ function openInspection(station){
 function closeInspection(focus=true){
  if(!inspection)return;const fromTour=inspection.fromTour;if(gl&&inspectionBuffer)for(const k of ['p','c','n','mat'])gl.deleteBuffer(inspectionBuffer[k]);inspectionBuffer=null;inspectionBounds=null;inspection=null;inspectionZoom=1;$('inspectionPanel').hidden=true;
  document.querySelector('.controls').inert=false;document.querySelector('.panel').inert=false;
- $('observationExhibit').hidden=true;$('inspectionObjectNote').hidden=false;$('inspectionZoomStatus').parentElement.hidden=false;
+ $('observationExhibit').hidden=true;$('labObjectControls').hidden=true;$('inspectionObjectNote').hidden=false;$('inspectionZoomStatus').parentElement.hidden=false;
  clear();last=0;updateHud();
  if(focus){if(fromTour){setDrawer(true);$('accessibleObservation').focus()}else $('enter').focus()}
 }
@@ -1812,6 +1832,7 @@ function adjustInspectionZoom(step){
  if(!inspection||inspection.wave||!gl)return;inspectionZoom=Math.max(.7,Math.min(1.6,Math.round((inspectionZoom+step)*100)/100));
  $('inspectionZoomStatus').textContent=Math.round(inspectionZoom*100)+' %';$('inspectionZoomIn').disabled=inspectionZoom>=1.6;$('inspectionZoomOut').disabled=inspectionZoom<=.7;
 }
+$('labObjectTurn').onclick=()=>manipulateLabInspection('turn');$('labObjectLight').onclick=()=>manipulateLabInspection('light');
 $('inspectionClose').onclick=()=>closeInspection();$('inspectionZoomIn').onclick=()=>adjustInspectionZoom(.15);$('inspectionZoomOut').onclick=()=>adjustInspectionZoom(-.15);
 function updateCameraControls(){
  $('cameraView').setAttribute('aria-pressed',String(wideView));
