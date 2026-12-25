@@ -54,3 +54,12 @@ test('shops leave exhibitions, their entrances and access roads clear',()=>{
   }
  }
 })
+
+test('book-hall adapts the canonical library service into its own small room, with no inherited geometry or station coordinates',()=>{
+ const s=shoppingSites.find(q=>q.id==='book-hall'),b=buildings.find(b=>b.id===s.service),base=roomFor(b),r=shoppingRoom(s,base);
+ assert(base.libraryScene);assert.equal(base.width*base.depth,952);
+ assert.equal(r.libraryScene,false);assert.equal(r.architecture,undefined);assert.equal(r.form,undefined);assert.equal(r.stationLocations,undefined);
+ assert(r.objects.every(o=>o.libraryRole===undefined));assert.equal(r.id,s.service);assert.equal(r.fixtures.length,4);
+ for(const p of [r.entry,r.exit,r.terminal,...stationPoints(r)])assert(!insideBlocked(r,p.x,p.z),'retail station '+JSON.stringify(p));
+ assert.deepEqual([r.width,r.depth],[s.w-.36,s.depth-.36]);assert(moduleTarget(buildings,s.service));
+});

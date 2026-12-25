@@ -10,7 +10,7 @@ export const MODULE_PURPOSE: Record<string,readonly [string,string,string,string
  market:['Parcourir les œuvres et annonces disponibles','Une acquisition nécessite une annonce vérifiée et une confirmation séparée.','Browse artworks and available listings','Acquisition requires a verified listing and separate confirmation.'],
  tours:['Préparer un parcours culturel','Les informations ne constituent pas une réservation.','Plan a cultural itinerary','Information is not a reservation.'],
  analytics:['Consulter les observations de marché','Vérifiez source, date et données manquantes.','Explore market observations','Check source, date and missing data.'],
- editions:['Découvrir les éditions artistiques','Le catalogue ne confirme pas une acquisition.','Discover artistic editions','A catalogue does not confirm an acquisition.'],
+ editions:['Consulter la bibliothèque et préparer un projet éditorial','Aucun accord ni acquisition n’est confirmé.','Explore the library and prepare a publishing proposal','No agreement or purchase is confirmed.'],
  venues:['Découvrir les événements et les espaces','Consultez les prérequis et conditions d’accès.','Discover events and venues','Check access requirements and terms.'],
  studio:['Préparer une œuvre et ses métadonnées','Un brouillon ou aperçu ne constitue ni publication IPFS ni mint.','Prepare an artwork and metadata','A draft or preview is not an IPFS publication or mint.'],
  'gallery-builder':['Composer et prévisualiser une exposition','Le brouillon local est distinct d’une exposition publiée.','Compose and preview an exhibition','A local draft is distinct from a published exhibition.'],

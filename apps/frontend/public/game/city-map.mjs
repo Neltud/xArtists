@@ -33,7 +33,7 @@ const buildingCatalog = [
   {"id": "market", "path": "/explore/market", "group": "explore", "name": "Marketplace NFT", "shape": "market", "height": 12},
   {"id": "tours", "path": "/explore/tours", "group": "explore", "name": "Office des voyages culturels", "shape": "globe", "height": 9},
   {"id": "analytics", "path": "/explore/analytics", "group": "explore", "name": "Observatoire du marché", "shape": "observatory", "height": 17},
-  {"id": "editions", "path": "/explore/editions", "group": "explore", "name": "Maison des éditions", "shape": "press", "height": 11},
+  {"id": "editions", "path": "/explore/editions", "group": "explore", "name": "Bibliothèque des civilisations · Éditions", "shape": "press", "height": 13.5},
   {"id": "venues", "path": "/explore/venues", "group": "explore", "name": "Stade des Trois Lunes", "shape": "arena", "height": 27},
   {"id": "studio", "path": "/create/studio", "group": "create", "name": "Creator Studio", "shape": "atelier", "height": 14},
   {"id": "gallery-builder", "path": "/create/gallery", "group": "create", "name": "Galerie 3D · Expositions", "shape": "museum", "height": 11},
@@ -145,7 +145,7 @@ export const roads = [
 // Each tuple is local x, world z, width, depth. Different setbacks, scales and
 // staggered rows preserve navigation while avoiding identical blocks.
 const layouts={
- explore:[[-13,-43,10,9],[1,-46,9,10],[16,-42,15,12],[-14,-19,12,12],[0,-16,9,8],[15,-21,12,11],[-12,19,9,10],[2,17,11,12],[16,21,10,9],[-146,8,128,96],[4,43,13,9]],
+ explore:[[-13,-43,10,9],[1,-46,9,10],[16,-42,15,12],[-14,-19,12,12],[0,-16,9,8],[15,-21,12,11],[-12,19,9,10],[2,17,11,12],[195,71,30,36],[-146,8,128,96],[4,43,13,9]],
  create:[[-15,-42,10,9],[0,-46,13,12],[16,-42,12,11],[-14,-18,12,10],[2,-20,10,13],[15,-17,10,8],[-4,20,14,12]],
  intelligence:[[-15,-43,9,11],[0,-46,12,10],[15,-41,10,12],[-15,-18,9,9],[0,-20,11,12],[15,-17,10,9],[-7,20,13,11]],
  finance:[[-15,-42,11,10],[0,-45,10,11],[15,-41,12,12],[-16,-19,11,9],[0,-17,10,12],[15,-21,12,10],[-15,18,12,12],[-120.5,49,33.6,28],[16,18,10,9],[0,42,11,10]],

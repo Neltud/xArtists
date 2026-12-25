@@ -1,3 +1,5 @@
+import {appendFacadeWindows} from './city-fenestration.mjs';
+import {addLibraryExterior} from './city-library.mjs';
 // Original, self-contained glTF 2.0 authoring. No imported artwork or network.
 import {materialColor,luxuryProfile} from './city-luxury.mjs';
 import {addHeritageFacade,heritageProfile} from './city-heritage.mjs';
@@ -89,56 +91,6 @@ export function facadeIdentity(b){
  const {ratio}=s,variation=1+(seed%7-3)*.035;
  const mix=(a,b)=>a.map((v,i)=>Math.min(1,Math.max(0,(v*.73+b[i]*.27)*variation)));
  return {id,stone:mix(s.stone,p.stone),trim:mix(s.trim,p.trim),glass:mix(s.glass,p.glass),wood:s.wood,ratio,variation};
-}
-// Ground-level framed bays on the actual podium plane, not floating atop
-// the recessed upper wings. They leave the central entry bay entirely clear
-// and include a sill/head and a different frame language for each building.
-function podiumFenestration(g,w,d,lang){
- const {box}=g,front=d*.461,back=-front;
- const vertical=['archive','monumental','civic','gallery','residential'].includes(lang);
- const width=w*.20,height=vertical?1.65:1.35;
- for(const side of [-1,1]){
-  const X=side*w*.295,Y=vertical?.91:1.06;
-  for(const z of [front,back]){
-   box(2,X,Y-.075,z,width+.15,height+.15,.037);
-   box(3,X,Y,z+Math.sign(z)*.026,width,height,.025);
-   box(1,X,Y-.13,z+Math.sign(z)*.016,width+.22,.075,.09);
-   if(vertical)box(2,X,Y,z+Math.sign(z)*.042,.042,height,.027);
-   else box(2,X,Y+height*.57,z+Math.sign(z)*.042,width,.055,.027);
-  }
-  // Articulated side/rear structure continues around the building.
-  const Xside=side*w*.461;
-  for(const Z of [-d*.24,d*.24]){
-   box(2,Xside,.96,Z,.033,1.56,d*.19);
-   box(3,Xside+side*.021,1.025,Z,.023,1.42,d*.165);
-   box(1,Xside+side*.019,.89,Z,.075,.07,d*.21);
-  }
- }
-}
-function podiumCharacter(g,w,d,lang){
- const {box}=g,z=d*.466;
- // distinct lower-level ornamentation, all inside the original building envelope.
- for(const s of [-1,1]){
-  const x=s*w*.33;
-  if(lang==='residential'){
-   for(const a of [-1,1])box(4,x+a*w*.105,.86,z,.115,1.76,.045);
-   box(4,x,.60,z,w*.25,.14,.12);
-  }else if(lang==='archive'){
-   for(let j=0;j<3;j++)box(2,x-s*(j-1)*w*.051,.82,z,.09,1.69,.06);
-  }else if(['workshop','industrial','research','observatory'].includes(lang)){
-   for(let j=0;j<3;j++)box(2,x,1.10+j*.53,z,w*.235,.055,.07);
-  }else if(lang==='editorial'){
-   box(1,x,2.52,z,w*.23,.17,.11);
-   box(5,x,2.73,z,w*.22,.055,.055);
-  }else if(lang==='monumental'||lang==='civic'){
-   box(1,x,.48,z,w*.23,.18,.12);
-   box(2,x,2.72,z,w*.26,.10,.08);
-  }else{
-   // gallery and market glazing light rail: no obstructed door or sign.
-   box(5,x,2.72,z,w*.24,.06,.08);
-   box(2,x,.65,z,w*.24,.12,.08);
-  }
- }
 }
 function museumPavilion(g,w,d,h){
  const {box,chamfer}=g,front=d*.49,inner=d*.36,top=h*.81;
@@ -353,14 +305,14 @@ function threeMoonsStadium(g,w,d,h){
 // columns to the actual podium wall instead of free-standing tips above it.
 // No footprint changes; reuses the triangle cost of the old side rails.
 export function podiumSupportPlan(b){
- if(!b||['museum','dao','venues'].includes(b.id)||['arena','globe','observatory','fountain','parliament','twin'].includes(b.shape))return null;
+ if(!b||['museum','dao','venues','editions'].includes(b.id)||['arena','globe','observatory','fountain','parliament','twin'].includes(b.shape))return null;
  const front=b.depth/2-.17,wall=b.depth*.46,back=wall-.10,outer=Math.min(b.depth/2-.015,Math.max(front+.11,wall+.045));
  return {front,baseY:.34,shaftY:.61,capY:3.12,capHeight:.14,beamY:3.26,beamHeight:.13,beamZ:(back+outer)/2,beamDepth:outer-back,beamSpan:b.w*.92,wall};
 }
 // Pitched and industrial roofs must sit on their actual upper structural
 // mass, not the wider podium. The lower wing already has a closed roof.
 export function pitchedRoofSupport(b){
- const kind=roofStyle(b.shape);if(!['gable','sawtooth'].includes(kind))return null;
+ const kind=roofStyle(b.shape);if(b.id==='editions'||!['gable','sawtooth'].includes(kind))return null;
  const seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),side=seed%2?1:-1;
  const wing=['villa','atelier','factory','press','billboard'].includes(b.shape);
  // The chamfered structural top is .55w/.90d (wing) or .72w/.74d (core).
@@ -368,10 +320,11 @@ export function pitchedRoofSupport(b){
  return {kind,x:wing?-side*b.w*.18:0,z:wing?0:-b.depth*.09,halfW:b.w*(wing?.24:.325),halfD:b.depth*(wing?.36:.315)};
 }
 export function signatureBuilding(b){
- if(!b||typeof b.id!=='string'||![b.w,b.depth,b.height].every(v=>Number.isFinite(v)&&v>=6)||b.height>35||(b.id==='venues'?b.w>150||b.depth>120:b.w>35||b.depth>35))throw Error('Invalid building');
+ if(!b||typeof b.id!=='string'||![b.w,b.depth,b.height].every(v=>Number.isFinite(v)&&v>=6)||b.height>35||(b.id==='venues'?b.w>150||b.depth>120:b.id==='editions'?b.w>32||b.depth>40:b.w>35||b.depth>35))throw Error('Invalid building');
  const p=luxuryProfile(b.group),identity=facadeIdentity(b),heritage=heritageProfile(b.id),blend=(a,c,k)=>a.map((v,i)=>v*(1-k)+c[i]*k),colors=[blend(identity.stone,heritage.stone,.30),p.floor,blend(identity.trim,heritage.accent,.35),identity.glass,identity.wood,[.95,.80,.52]],materials=palette.map(([name,kind,roughness,metallic],i)=>({name,kind,color:colors[i],roughness,metallic}));
  if(b.id==='dao'){materials[0]={name:'Pierre blonde du palais',kind:'limestone',color:[.83,.77,.64],roughness:.76,metallic:0};materials[4]={name:'Ardoise bleue',kind:'stone',color:[.15,.22,.29],roughness:.77,metallic:0};materials[2]={name:'Bronze doré',kind:'metal',color:[.68,.49,.25],roughness:.30,metallic:.82};}
  if(b.id==='venues'){materials[0]={name:'Travertin ivoire',kind:'limestone',color:[.88,.84,.74],roughness:.78,metallic:0};materials[1]={name:'Céramique argentée',kind:'marble',color:[.75,.80,.83],roughness:.65,metallic:0};materials[2]={name:'Bronze champagne',kind:'metal',color:[.62,.45,.26],roughness:.30,metallic:.82};materials[3]={name:'Pelouse',kind:'stone',color:[.17,.40,.22],roughness:.81,metallic:0};materials[4]={name:'Émail indigo et vitrage',kind:'glass',color:[.12,.24,.39],roughness:.24,metallic:.12};materials[5]={name:'Marquages et projecteurs',kind:'light',color:[.96,.94,.77],roughness:.14,metallic:0};}
+ if(b.id==='editions'){materials[0]={name:'Pierre bibliothèque',kind:'limestone',color:[.80,.73,.60],roughness:.76,metallic:0};materials[1]={...materials[1],color:[.94,.88,.77]};materials[2]={...materials[2],color:[.62,.49,.30]};materials[3]={...materials[3],color:[.33,.47,.50]};materials[4]={...materials[4],color:[.22,.16,.12]};}
  if(b.id==='museum') materials[0]={name:'Honed limestone',kind:'limestone',color:[.78,.72,.62],roughness:.76,metallic:0};
  // The outdoor engine uses the original packed ashlar relief on selected
  // dressed-stone facades. Dedicated palace, museum and stadium surfaces retain
@@ -380,6 +333,13 @@ export function signatureBuilding(b){
   materials[0]={...materials[0],name:'Pierre de taille · ashlar original',kind:'ashlar',roughness:.83,metallic:0};
  }
  const g=geometryBuilder(materials),{box,frustum,arch,chamfer}=g,w=b.w,d=b.depth,h=b.height,front=d/2-.17,seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),round=['arena','globe','observatory','fountain','parliament'].includes(b.shape),tower=['spire','tower','network','exchange','command'].includes(b.shape),top=h*(tower?.78:.72),family=b.group;
+ if(b.id==='editions'){
+  const id=c=>({3:2,4:3,5:4,6:5,2:1,16:0,18:0}[c.material?.[0]]??0);
+  const F=(c,v)=>{if(Math.hypot(...cross(sub(v[1],v[0]),sub(v[2],v[0])))>1e-8)g.face(id(c),v);else if(v.length===4&&Math.hypot(...cross(sub(v[2],v[0]),sub(v[3],v[0])))>1e-8)g.face(id(c),[v[0],v[2],v[3]]);};
+  // Canonical library GLB uses the authentic exterior, translated local.
+  addLibraryExterior({box(x,y,z,w,h,d,c){g.box(id(c),x,y,z,w,h,d)},quad(a,b,c,d,m){F(m,[a,b,c,d])},tri(a,b,c,m){F(m,[a,b,c])}},{...b,x:0,z:0});
+  return g;
+ }
  if(b.id==='museum'){museumPavilion(g,w,d,h);addHeritageFacade(g,b);return g;}
  // The palace has its own full bespoke Baroque order, windows and portico.
  // Do not overlay a generic pediment on its hand-authored facade.
@@ -450,31 +410,7 @@ export function signatureBuilding(b){
  }
  // Facade orders, side glazing, stone bases and light rails. No invented services.
  const lang=identity.id;
- if(!round&&b.shape!=='twin'){
-  podiumFenestration(g,w,d,lang);
-  podiumCharacter(g,w,d,lang);
- }else if(round){
-  // Low curved bronze glazing around the rotunda, leaving the central entry arc
-  // untouched. Panels follow the real elliptical drum, not floating flat windows.
-  for(const j of [0,2,4,10,12,14,16,18]){
-   const a=(j+.13)*TAU/20,b=(j+.87)*TAU/20;
-   const q=(t,Y,r)=>[w*r*Math.cos(t),Y,d*r*Math.sin(t)];
-   g.face(2,[q(b,.88,.452),q(a,.88,.452),q(a,2.52,.452),q(b,2.52,.452)]);
-   const ai=a+.055,bi=b-.055;
-   g.face(3,[q(bi,.98,.454),q(ai,.98,.454),q(ai,2.42,.454),q(bi,2.42,.454)]);
-   g.face(5,[q(bi,2.52,.455),q(ai,2.52,.455),q(ai,2.55,.455),q(bi,2.55,.455)]);
-  }
- }else{
-  // Twin structures retain two independent lower glazed lobbies.
-  for(const s of [-1,1]){
-   const x=s*w*.27,z=d*.451,span=w*.17;
-   box(2,x,.83,z,span+.16,1.79,.035);
-   box(3,x,.92,z+.02,span,1.60,.022);
-   box(2,x,.92,z+.037,.047,1.60,.021);
-   box(1,x,.73,z,span+.25,.085,.11);
-   box(5,x,2.72,z,span,.045,.065);
-  }
- }
+ appendFacadeWindows(g,b,lang);
  const colonnade=['monumental','civic','arcade','gallery','rotunda'].includes(lang),support=podiumSupportPlan(b);
  const columnCount=colonnade?6:4;
  for(let i=0;i<columnCount;i++){
@@ -488,48 +424,6 @@ export function signatureBuilding(b){
   if(colonnade)frustum(1,x,.61,localFront-.04,.135,pole,.105,10,.135,.105);
   else box(lang==='residential'?4:2,x,.61,localFront-.04,lang==='research'?.105:.16,pole,.15);
   box(2,x,y,localFront,.34,.14,.20);
- }
- // The decorative glazing is located on the real front plane of each mass.
- if(round){
-  for(let y=4.15;y+.72<top;y+=2.22)for(let j=0;j<20;j+=2){
-   const a=(j+.16)*TAU/20,b=(j+.84)*TAU/20;
-   const q=(t,Y)=>[w*.453*Math.cos(t),Y,d*.453*Math.sin(t)];
-   g.face(3,[q(b,y),q(a,y),q(a,y+.68),q(b,y+.68)]);
-  }
- }else{
-  const side=seed%2?1:-1;
-  const villa=['villa','atelier','factory','press','billboard'].includes(b.shape);
-  const wings=b.shape==='twin'?[[-w*.24,w*.33,d*.451,top*.86],[w*.24,w*.33,d*.451,top]]:
-   tower?[[-side*w*.11,w*.43,d*.361,top]]:
-   villa?[[-side*w*.18,w*.39,d*.451,top]]:[[0,w*.61,d*.281,top]];
-  for(const [x,span,z,ceiling] of wings){
-   for(let y=4.03;y+1.12<ceiling;y+=2.12){
-    const cladding= !tower&&!villa&&b.shape!=='twin'&&y<3.39+(top-3.39)*.44 ? d*.451 : z;
-    const activeSpan=cladding>z?span*.84:span,bays=lang==='archive'?3:span>5?5:3,step=activeSpan/bays;
-    box(1,x,y-.12,cladding,activeSpan+.13,.12,.17);
-    for(let i=0;i<bays;i++){
-     const px=x+(i-(bays-1)/2)*step;
-     box(2,px,y,cladding,step*.91,1.10,.07);
-     const pane=step*(lang==='archive'?.58:lang==='research'?.86:.77);
-     box(3,px,y+.08,cladding+.04,pane,.92,.026);
-     if(['editorial','industrial','workshop'].includes(lang))box(2,px,y+.53,cladding+.06,pane,.048,.025);
-     else box(2,px,y+.08,cladding+.06,.048,.92,.025);
-    }
-    if(tower)box(2,x,y+1.10,cladding+.012,activeSpan+.19,.075,.09);
-    // The street sees adjacent elevations too: two recessed bays on each exposed flank.
-    const twin=b.shape==='twin',coreW=w*(twin?.215:tower?.29:villa?.275:.36);
-    for(const flank of [-1,1]){
-     if(twin&&Math.sign(x)!==flank)continue;
-     const secondary=!twin&&!tower&&!villa&&y+1<3.39+(top-3.39)*.66;
-     const edge=secondary?flank*w*.46:x+flank*coreW;
-     const z0=secondary?-d*.18:z-d*(twin||villa?.43:tower?.39:.35);
-     for(const offset of [-.11,.12]){
-      box(2,edge+flank*.012,y,z0+d*offset,.046,.99,d*.14);
-      box(3,edge+flank*.038,y+.07,z0+d*offset,.018,.82,d*.11);
-     }
-    }
-   }
-  }
  }
  for(const side of [-1,1]){
   if(support){

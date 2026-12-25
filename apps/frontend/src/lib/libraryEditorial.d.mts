@@ -1,0 +1,10 @@
+export type LibraryBook = Readonly<{ id:string; title:string; author:string; era:string;language:string;theme:string;summary:string;source:string;href:string;access:'link_only' }>;
+export const libraryThemes: readonly string[];
+export const libraryBooks: readonly LibraryBook[];
+export const libraryPortals: readonly Readonly<{name:string;href:string;description:string}>[];
+export function searchLibrary(query?:string,theme?:string):LibraryBook[];
+export const editorialFormats: readonly string[];
+export const rightsStatuses: readonly string[];
+export type EditorialFields = {name:string;publisher:string;email:string;title:string;description:string;languages:string;format:string;rights:string;url:string};
+export type EditorialDraft = Readonly<EditorialFields & {schema:'xartists.editorial-proposal.v1'; state:'draft_not_sent';licenseGranted:false;publicListing:false}>;
+export function editorialDraft(fields:EditorialFields):{ok:true;draft:EditorialDraft}|{ok:false;error:string};

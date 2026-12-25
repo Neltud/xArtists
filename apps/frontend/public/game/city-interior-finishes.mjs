@@ -13,7 +13,7 @@ const palette={
  community:{floor:[.57,.51,.43],slab:'limestone',ceiling:[.73,.69,.60],relief:'wood',trim:[.64,.52,.33],lamp:[.97,.83,.63]}
 };
 const valid=r=>r&&[r.width,r.depth,r.height].every(Number.isFinite)&&r.width>3&&r.depth>3&&r.height>2.65;
-const authoredFloor=r=>!!(r.archiveScene||r.materialScene||r.id==='recovery-clinic');
+const authoredFloor=r=>!!(r.archiveScene||r.materialScene||r.libraryScene||r.id==='recovery-clinic');
 export const usesNewFloorFinish=r=>valid(r)&&!authoredFloor(r);
 const authoredCeiling=r=>!!(r.archiveScene||r.id==='recovery-clinic');
 const shade=(v,k)=>v.map(n=>Math.max(0,Math.min(1,n*k)));
@@ -63,7 +63,7 @@ export function ceilingVisible(room,eye,{wide=false,stair=false,inspection=false
 }
 // One plan drives coffer geometry and the actual local lighting rig.
 export function ceilingPanels(room,b){
- if(!valid(room)||authoredCeiling(room))return [];
+ if(!valid(room)||authoredCeiling(room)||room.libraryScene)return [];
  const p=interiorFinishProfile(room,b),w=room.width,d=room.depth;
  const nx=Math.min(5,Math.max(2,Math.round(w/4))),nz=Math.min(6,Math.max(2,Math.round(d/4)));
  const dx=w*.77/nx,dz=d*.77/nz,x0=-w*.385,z0=-d*.385,list=[];
@@ -76,14 +76,14 @@ export function ceilingPanels(room,b){
  return list;
 }
 export function ceilingLightFixtures(room,b){
- if(!valid(room)||authoredCeiling(room))return [];
+ if(!valid(room)||authoredCeiling(room)||room.libraryScene)return [];
  if(room.assemblyDome)return [{x:0,y:room.height-.21,z:-.7,power:1.55,kind:'oculus'}];
  const p=interiorFinishProfile(room,b),cool=p.lamp[2]>p.lamp[0]+.10;
  const power=Math.min(3.0,1.4+(room.height-4.2)*.34)*(cool?-1:1);
  return ceilingPanels(room,b).filter(q=>q.lit).map(q=>({x:q.mx,y:room.height-.29,z:q.mz,power,kind:'coffer'}));
 }
 export function addInteriorCeiling(m,room,b){
- if(!valid(room)||authoredCeiling(room))return 0;
+ if(!valid(room)||authoredCeiling(room)||room.libraryScene)return 0;
  if(room.assemblyDome)return addAssemblyDome(m,room);
  const p=interiorFinishProfile(room,b),H=room.height,w=room.width,d=room.depth;
  const points=room.form&&!room.retail&&!room.architecture?room.form.points:[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]];

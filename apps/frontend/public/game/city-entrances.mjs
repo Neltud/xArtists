@@ -91,6 +91,17 @@ function pediment(m,x,y,z,w,rise,depth,c){
   m.quad(e,d,[d[0],y-.131,z],[e[0],y-.131,z],c.stone);
  }
 }
+// Generic canopy returns into the ACTUAL podium or curved drum, not merely
+// the larger conservative collision footprint. Dedicated civic entrances
+// retain their separately authored dimensions and support geometry.
+export function entranceCanopyPlan(b){
+ const z=entrancePlane(b),w=entranceProfile(b).width+.77;
+ if(['museum','dao','venues','hatom'].includes(b.id))return {z:z-.77,d:1.66,w,dedicated:true,back:z-1.60};
+ const curved=['arena','globe','observatory','fountain','parliament'].includes(b.shape);
+ // Curved chord conservatively enters both sides of the actual 20-face drum.
+ const anchor=b.id==='editions'?b.z+b.depth/2-.16:b.z+b.depth*(curved?.385:b.shape==='twin'?.43:.46)-.04;
+ const front=z+.075;return {z:(anchor+front)/2,d:front-anchor,w,back:anchor,dedicated:false};
+}
 // Vestibule: all new reliefs sit on the established solid pockets or lintel.
 // Physical side faces, plane, leaves' travel and useful aperture remain unchanged.
 export function addEntranceFrame(m,b,{interior=false,room=null}={}){
@@ -158,8 +169,9 @@ export function addEntranceFrame(m,b,{interior=false,room=null}={}){
   for(let i=0;i<=a.sign;i++)m.box(x,h+.29+i*.075,z,w+.22-i*.17,.055,.27,c.trim);
  }
  if(!interior){
-  m.box(x,h+.18,z-.77,w+.77,.17,1.66,c.stone);
-  m.box(x,h+.16,z-.08,w-.18,.055,.12,c.lamp);
+  // Continuous overhead connector to actual structural facade.
+  const canopy=entranceCanopyPlan(b);m.box(x,h+.18,canopy.z,canopy.w,.17,canopy.d,c.stone);
+  m.box(x,h+.16,z-(canopy.dedicated?.08:.20),w-.18,.055,.12,c.lamp);
   m.box(x,.13,z-.72,w-.15,.025,1.50,c.stone);
  }
  m.box(x,.115,z,w-.1,.027,.24,c.trim);

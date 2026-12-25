@@ -141,8 +141,9 @@ export const PAGE_GUIDE: Record<
     bullets: ['Pourboire optionnel.', '≠ investissement.'],
   },
   editions: {
-    title: 'Editions',
-    bullets: ['Éditions limitées produit.'],
+    title: 'Bibliothèque et éditions',
+    bullets: ['Catalogue de références et lectures chez les sources.', 'Préparer un dossier de collaboration éditoriale à exporter.'],
+    warn: 'Aucun ouvrage n’est vendu ni réédité sans accord.',
   },
   sim: {
     title: 'Sim Lab',

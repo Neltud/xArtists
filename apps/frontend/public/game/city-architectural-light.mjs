@@ -1,3 +1,4 @@
+import {libraryLightFixtures} from './city-library.mjs';
 // Small, local light rig. Coordinates match the geometry, in metres.
 // The four brightest nearby sources fit both desktop and mobile WebGL budgets.
 import {archiveLightRows} from './city-archives-plan.mjs';
@@ -9,6 +10,7 @@ const sideList=[-1,1];
 const buildingById=new Map(buildings.map(b=>[b.id,b])),cache=new WeakMap();
 export function galleryFixtures(room,{ceiling=true}={}){
  if(!room||![room.width,room.height,room.depth].every(n=>Number.isFinite(n)&&n>=4))return [];
+ if(room.libraryScene)return ceiling?libraryLightFixtures(room):[];
  if(room.materialScene)return [-3.8,3.8].flatMap(x=>[-3.4,2.4].map(z=>({x,y:room.height-.56,z,power:1.30})));
  if(room.archiveScene)return archiveLightRows.map(z=>({x:0,y:5.60,z,power:1.35}));
  if(room.architecture==='museum-corridor'){
