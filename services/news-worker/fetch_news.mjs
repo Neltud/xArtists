@@ -135,7 +135,7 @@ function mergeItems(...lists) {
   const out = []
   for (const list of lists) {
     for (const it of list) {
-      if (!it?.title) continue
+      if (!it?.title || /unesco/i.test([it.id,it.source,it.title,it.link].join(' '))) continue
       const k = it.title.toLowerCase().slice(0, 48)
       if (seen.has(k)) continue
       seen.add(k)

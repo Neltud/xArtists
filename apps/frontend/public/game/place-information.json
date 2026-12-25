@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "reviewedOn": "2026-12-23",
+  "reviewedOn": "2026-12-25",
   "basis": "original-factual-paraphrase",
   "sources": {
     "inpi": {
@@ -11,13 +11,9 @@
       "name": "Creative Commons",
       "url": "https://creativecommons.org/share-your-work/use-remix/cc-licenses/"
     },
-    "unesco": {
-      "name": "UNESCO",
-      "url": "https://www.unesco.org/en/museums"
-    },
     "heritage": {
-      "name": "UNESCO",
-      "url": "https://www.unesco.org/fr/world-heritage"
+      "name": "Ministère de la Culture",
+      "url": "https://www.culture.gouv.fr/thematiques/monuments-sites/monuments-historiques-sites-patrimoniaux/les-monuments-historiques"
     },
     "gdelt": {
       "name": "GDELT",
@@ -90,6 +86,10 @@
     "liquid": {
       "name": "MultiversX – terminologie",
       "url": "https://docs.multiversx.com/welcome/terminology/"
+    },
+    "xartists": {
+      "name": "xArtists",
+      "url": "https://xartists.art/game/"
     }
   },
   "places": {
@@ -124,9 +124,9 @@
     "museum": {
       "titleFr": "Conserver et transmettre",
       "titleEn": "Preserve and share",
-      "source": "unesco",
-      "fr": "Un musée documente, préserve et expose le patrimoine pour le transmettre aux publics.",
-      "en": "Museums document, preserve and exhibit heritage to share it with the public."
+      "source": "xartists",
+      "fr": "Le musée de Culture City documente les œuvres, en conserve la mémoire et partage leur histoire avec les visiteurs.",
+      "en": "Culture City's museum documents artworks, preserves their memory and shares their history with visitors."
     },
     "auction": {
       "titleFr": "NFT ESDT et valeur",
@@ -150,11 +150,11 @@
       "en": "Buying a digital item must not be confused with permission to reuse a protected work."
     },
     "tours": {
-      "titleFr": "Patrimoine mondial",
-      "titleEn": "World heritage",
+      "titleFr": "Préserver le patrimoine",
+      "titleEn": "Preserve heritage",
       "source": "heritage",
-      "fr": "La convention de 1972 vise à préserver des sites culturels et naturels reconnus pour leur valeur exceptionnelle.",
-      "en": "The 1972 convention aims to preserve cultural and natural sites with exceptional value."
+      "fr": "La protection des monuments historiques contribue à conserver et transmettre des lieux et objets d’intérêt historique ou artistique.",
+      "en": "Historic monument protection helps preserve and share places and objects of historical or artistic interest."
     },
     "analytics": {
       "titleFr": "Lire la volatilité",
@@ -208,9 +208,9 @@
     "academy": {
       "titleFr": "Apprendre par les collections",
       "titleEn": "Learn from collections",
-      "source": "unesco",
-      "fr": "Les collections et leurs documentations soutiennent la recherche, la médiation et la transmission culturelle.",
-      "en": "Collections and their documentation support research, interpretation and cultural learning."
+      "source": "xartists",
+      "fr": "À l’Académie, les collections et leurs dossiers servent à comprendre les œuvres, leur contexte et leurs techniques.",
+      "en": "At the Academy, collections and their records help explain artworks, their context and techniques."
     },
     "ads": {
       "titleFr": "Publicité et profils",
@@ -418,9 +418,9 @@
     "collective-gallery": {
       "titleFr": "Collections participatives",
       "titleEn": "Participatory collections",
-      "source": "unesco",
-      "fr": "Les musées peuvent associer les communautés à la transmission et à l’interprétation du patrimoine.",
-      "en": "Museums can involve communities in sharing and interpreting heritage."
+      "source": "xartists",
+      "fr": "La galerie communautaire présente les créations et leurs histoires. Chaque participant contribue à la mémoire artistique commune.",
+      "en": "The community gallery presents creations and their stories. Participants contribute to a shared artistic memory."
     },
     "makers-house": {
       "titleFr": "Partager sa création",

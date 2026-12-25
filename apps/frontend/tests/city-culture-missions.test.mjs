@@ -9,7 +9,7 @@ import {freshTreasure,earnKey,claimChest} from '../public/game/city-treasure.mjs
 const ids=buildings.map(({id})=>id);
 const route=learningRoutes.find(({id})=>id==='culture-generale');
 test('seven sourced local missions each have a real building, distinct question, explanation and clues',()=>{
- const verified=new Set(['www.unesco.org','www.metmuseum.org','whc.unesco.org','www.loc.gov','www.britishmuseum.org','www.nasa.gov']);
+ const verified=new Set(['asia.si.edu','www.metmuseum.org','pontdugard.fr','www.loc.gov','www.britishmuseum.org','www.nasa.gov']);
  assert.deepEqual(new Set(route.stops),new Set(Object.keys(culturalMissions)));assert.equal(route.stops.length,7);
  const cards=Object.values(culturalMissions);
  assert.equal(new Set(cards.map(q=>q.question)).size,7);
@@ -40,3 +40,5 @@ test('the existing same-ID puzzle key and chest can still be earned only once',(
  assert(earnKey(t,'studio',q,q.correct));assert(!earnKey(t,'studio',q,q.correct));
  assert(claimChest(t,'studio'));assert(!claimChest(t,'studio'));
 });
+
+test('les missions excluent les affiliations non autorisées',()=>assert.doesNotMatch(JSON.stringify(culturalMissions),/unesco/i));

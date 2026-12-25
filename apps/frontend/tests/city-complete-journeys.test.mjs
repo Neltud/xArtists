@@ -16,12 +16,12 @@ test('six introductory paths retain all five original routes and the new seven-s
  ];
  const cultureStops=['tours','history','editions','studio','academy','gallery-builder','command'];
  const cultureSources={
-  tours:'https://www.unesco.org/en/silk-roads/about-silk-roads',
+  tours:'https://asia.si.edu/glossary/silk-road/',
   history:'https://www.britishmuseum.org/sites/default/files/2024-06/Museum_explorers_Ancient_Egypt.pdf#page=9',
   editions:'https://www.loc.gov/exhibits/bibles/the-gutenberg-bible.html',
   studio:'https://www.metmuseum.org/art/collection/search/286656',
   academy:'https://www.metmuseum.org/essays/geometric-patterns-in-islamic-art',
-  'gallery-builder':'https://whc.unesco.org/fr/list/344/',
+  'gallery-builder':'https://pontdugard.fr/fr/decouvrir/histoire',
   command:'https://www.nasa.gov/missions/apollo/apollo-11-mission-overview/',
  };
  assert.equal(learningRoutes.length,6);
