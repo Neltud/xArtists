@@ -1,35 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-24T18:20:14.768Z",
+  "updatedAt": "2026-12-25T09:55:14.672Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798136414127",
-      "timestamp": "18:20",
+      "id": "egld-1798192514148",
+      "timestamp": "09:55",
       "source": "EGLD",
-      "title": "Cotation publique · $2.47 (API MultiversX economics)",
+      "title": "Cotation publique · $2.51 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1798133514000",
+      "id": "rss-CoinTelegraph-0-1798188247000",
+      "timestamp": "08:44",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin ETFs draw $282M on Christmas Eve, reversing weekly outflows",
+      "link": "https://cointelegraph.com/news/bitcoin-etfs-281m-christmas-reverse-weekly-losses?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798178400000",
+      "timestamp": "06:00",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798163340000",
+      "timestamp": "01:49",
+      "source": "CoinTelegraph",
+      "title": "6 of the biggest crypto security questions this year",
+      "link": "https://cointelegraph.com/magazine/6-of-the-biggest-crypto-security-questions-this-year?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1798135200000",
+      "timestamp": "18:00",
+      "source": "CoinTelegraph",
+      "title": "AI advances put banks’ quantum security plans on a 2027 fast track: Danny Ryan",
+      "link": "https://cointelegraph.com/magazine/ai-advances-banks-quantum-security-plans-2027-fast-track-danny-ryan?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1798133514000",
       "timestamp": "17:31",
       "source": "CoinTelegraph",
       "title": "Butter Network urges users to revoke token approvals as exploit losses top $3 million",
       "link": "https://cointelegraph.com/news/butter-network-urges-users-to-revoke-token-approvals-as-exploit-losses-top-3-million?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1798129560000",
+      "id": "rss-CoinTelegraph-5-1798129560000",
       "timestamp": "16:26",
       "source": "CoinTelegraph",
       "title": "Bitcoin nears $50K as global tensions ease, but Christmas rally faces risks",
       "link": "https://cointelegraph.com/markets/bitcoin-nears-50k-as-global-tensions-ease-but-christmas-rally-faces-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1798118701000",
-      "timestamp": "13:25",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+      "id": "rss-CoinDesk-0-1798181119000",
+      "timestamp": "06:45",
+      "source": "CoinDesk",
+      "title": "China moves to ban building, selling and even storing bitcoin mining machines",
+      "link": "https://www.coindesk.com/tech/2026/12/25/china-moves-to-ban-building-selling-and-even-storing-bitcoin-mining-machines"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798179141000",
+      "timestamp": "06:12",
+      "source": "CoinDesk",
+      "title": "Bitcoin climbs toward $50,000 as oil slides and tech stocks bounce",
+      "link": "https://www.coindesk.com/markets/2026/12/25/bitcoin-climbs-toward-usd50-000-as-oil-slides-and-tech-stocks-bounce"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798118263000",
+      "timestamp": "13:17",
+      "source": "CoinDesk",
+      "title": "Live updates: Bitcoin fails to reach $50,000 after earlier push",
+      "link": "https://www.coindesk.com/tech/2026/12/24/live-updates-bitcoin-makes-christmas-push-for-usd50-000"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798098072000",
+      "timestamp": "07:41",
+      "source": "CoinDesk",
+      "title": "Bitcoin coils in a 'tight triangle' after its plunge from $60,000. Here's what happens next",
+      "link": "https://www.coindesk.com/markets/2026/12/24/bitcoin-coils-in-a-tight-triangle-after-its-plunge-from-usd60-000-here-s-what-happens-next"
+    },
+    {
+      "id": "egld-1798136414127",
+      "timestamp": "18:20",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.47 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-3-1798115056000",
@@ -51,13 +107,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin, Asian stocks find Christmas cheer in US-China trade truce",
       "link": "https://cointelegraph.com/markets/bitcoin-asian-stocks-christmas-cheer-us-china-trade-truce?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1798098072000",
-      "timestamp": "07:41",
-      "source": "CoinDesk",
-      "title": "Bitcoin coils in a 'tight triangle' after its plunge from $60,000. Here's what happens next",
-      "link": "https://www.coindesk.com/markets/2026/12/24/bitcoin-coils-in-a-tight-triangle-after-its-plunge-from-usd60-000-here-s-what-happens-next"
     },
     {
       "id": "rss-CoinDesk-1-1798092738000",
@@ -149,55 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin trades near $47K as US inflation fuels rate hike expectations",
       "link": "https://cointelegraph.com/markets/bitcoin-holds-gains-us-core-us-inflation-rises?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1798046091000",
-      "timestamp": "17:14",
-      "source": "CoinTelegraph",
-      "title": "OCC weighs easing stablecoin rules ahead of GENIUS Act rollout",
-      "link": "https://cointelegraph.com/news/occ-weighs-easing-stablecoin-requirements-genius-act-rollout?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798027741000",
-      "timestamp": "12:09",
-      "source": "CoinDesk",
-      "title": "XRP falls 19% in a month as sellers keep the upper hand on Binance",
-      "link": "https://www.coindesk.com/markets/2026/12/23/xrp-falls-19-in-a-month-as-sellers-keep-the-upper-hand-on-binance"
-    },
-    {
-      "id": "rss-CoinDesk-2-1798023930000",
-      "timestamp": "11:05",
-      "source": "CoinDesk",
-      "title": "Bitcoin traders cling to hedges down to $35,000 as $10.6 billion expiry nears",
-      "link": "https://www.coindesk.com/markets/2026/12/23/bitcoin-traders-cling-to-hedges-down-to-usd35-000-as-usd10-6-billion-expiry-nears"
-    },
-    {
-      "id": "rss-CoinDesk-3-1798008182000",
-      "timestamp": "06:43",
-      "source": "CoinDesk",
-      "title": "Inside Claude's review of bitcoin's quantum defenses and the gaps it found",
-      "link": "https://www.coindesk.com/tech/2026/12/23/anthropic-s-claude-flags-gaps-in-bitcoin-s-plan-to-guard-against-quantum-computers"
-    },
-    {
-      "id": "egld-1798051289895",
-      "timestamp": "18:41",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.39 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1798030494000",
-      "timestamp": "12:54",
-      "source": "CoinTelegraph",
-      "title": "UAE investor exits 49% WLFI stake ahead of US probes: Report",
-      "link": "https://cointelegraph.com/news/uae-investor-exit-world-liberty-stake-us-probes?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798029044000",
-      "timestamp": "12:30",
-      "source": "CoinTelegraph",
-      "title": "Ethereum devs back PQ Orbit for post-quantum consensus upgrade",
-      "link": "https://cointelegraph.com/news/ethereum-devs-pq-orbit-post-quantum-consensus-upgrade?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
