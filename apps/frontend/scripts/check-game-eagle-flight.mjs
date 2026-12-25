@@ -41,7 +41,9 @@ export async function checkEagleFlight(browser,origin){
    if(!mobile){
     await activate('#wardrobeOpen');await activate('#equipmentBrowse');
     await page.locator('#serviceDialog').waitFor({state:'visible'});
-    assert.equal(await page.locator('#serviceFrame').getAttribute('src'),'/marketplace/?view=immersive&network=multiversx#xa-market-live-shelf');
+    // The real market route is canonical; the legacy /marketplace is only an alias.
+    assert.equal(await page.locator('#serviceFrame').getAttribute('src'),'/explore/market/?view=immersive&network=multiversx#xa-market-live-shelf');
+    assert.equal(await page.locator('#serviceClassic').getAttribute('href'),'/explore/market/?view=page&network=multiversx#xa-market-live-shelf');
     await activate('#serviceClose');await page.locator('#serviceDialog').waitFor({state:'hidden'});
    }
    assert.deepEqual(errors,[]);
