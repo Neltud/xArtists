@@ -3,14 +3,16 @@ import {recordInput,buildMatchProof,hashMatchProof} from './arena-proof.mjs';
 import {createArenaRenderer} from './arena-render.mjs';
 const $=id=>document.getElementById(id);
 $('cityBack').hidden=window.parent!==window;
-let sport='football',fixture=0,match=createMatch(sport,20261222,FIXTURES[0]),table=emptyTable(),running=false,playing=false,wide=false,recorded=false,renderer=null,last=0,carry=0,lastPaint=0;
+let sport='football',fixture=0,match=createMatch(sport,20261222,FIXTURES[0]),table=emptyTable(),running=false,playing=false,wide=false,stand=-1,recorded=false,renderer=null,last=0,carry=0,lastPaint=0;
 let inputLog=[];
 const held=new Set(),touch=new Map(),commands={pass:false,shoot:false};
 const dir={arrowup:'up',z:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',q:'left',a:'left',arrowright:'right',d:'right'};
 function css(c){return 'rgb('+c.map(v=>Math.round(v*255)).join(',')+')'}
 try{renderer=createArenaRenderer($('arena'))}catch{$('arena').hidden=true;$('fallback').hidden=false}
 function resetInput(){held.clear();touch.clear();commands.pass=commands.shoot=false}
+function standHud(){const labels=['Nord','Est','Sud','Ouest'];$('standView').disabled=playing||!renderer;$('standView').setAttribute('aria-pressed',String(stand>=0));$('standView').textContent=stand>=0?'Tribune · '+labels[stand]:'Visiter les tribunes';$('stadiumScale').textContent=(sport==='football'?'Terrain visuel 105 × 68 m · match local 6 contre 6':'Terrain 28 × 16 m · match local 5 contre 5')+(renderer?' · 4 vues des tribunes.':' · vue tactique.');}
 function newMatch(){
+ stand=-1;standHud();
  match=createMatch(sport,20261222+fixture*39,FIXTURES[fixture]);recorded=false;running=false;carry=0;inputLog=[];$('proof').disabled=true;$('proofStatus').textContent='Disponible à la fin du match. Aucun enregistrement réseau. Ne constitue pas une attestation de consensus.';resetInput();$('start').textContent='Démarrer';$('start').disabled=false;$('next').disabled=true;draw();hud();
 }
 function updateTable(){
@@ -33,12 +35,13 @@ function fallback(){
  for(const a of match.players){const [x,y]=p(a.x,a.z);g.fillStyle=css(TEAMS[match.clubs[a.team]].color);g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fill()}
  const [x,y]=p(match.ball.x,match.ball.z);g.fillStyle='#ffecac';g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.fill();if(playing){const a=controlledPlayer(match);if(a){const [u,v]=p(a.x,a.z);g.strokeStyle='#ffecac';g.beginPath();g.arc(u,v,14,0,Math.PI*2);g.stroke()}}
 }
-function draw(){if(renderer){try{renderer.frame(match,playing,wide);return}catch{renderer=null;$('arena').hidden=true;$('fallback').hidden=false}}fallback()}
+function draw(){if(renderer){try{renderer.frame(match,playing,wide,stand);return}catch{renderer=null;$('arena').hidden=true;$('fallback').hidden=false;standHud()}}fallback()}
 $('sport').onchange=()=>{sport=Object.hasOwn(SPORTS,$('sport').value)?$('sport').value:'football';fixture=0;table=emptyTable();updateTable();newMatch()};
 $('start').onclick=()=>{if(match.finished)return;running=!running;$('start').textContent=running?'Pause':'Reprendre';if(!running)resetInput()};
 $('next').onclick=()=>{if(!match.finished||fixture+1>=FIXTURES.length)return;fixture++;newMatch()};
-$('mode').onclick=()=>{playing=!playing;$('mode').textContent=playing?'Joueur':'Spectateur';$('mode').setAttribute('aria-pressed',String(playing));$('controls').hidden=!playing;resetInput();draw()};
-$('camera').onclick=()=>{wide=!wide;$('camera').setAttribute('aria-pressed',String(wide));$('camera').textContent=wide?'Vue cinéma':'Vue large';draw()};
+$('mode').onclick=()=>{playing=!playing;stand=-1;standHud();$('mode').textContent=playing?'Joueur':'Spectateur';$('mode').setAttribute('aria-pressed',String(playing));$('controls').hidden=!playing;resetInput();draw()};
+$('standView').onclick=()=>{if(!renderer||playing)return;stand=stand===3?-1:stand+1;standHud();draw()};
+$('camera').onclick=()=>{stand=-1;standHud();wide=!wide;$('camera').setAttribute('aria-pressed',String(wide));$('camera').textContent=wide?'Vue cinéma':'Vue large';draw()};
 $('pass').onclick=()=>{if(playing&&running)commands.pass=true};$('shoot').onclick=()=>{if(playing&&running)commands.shoot=true};
 window.addEventListener('keydown',e=>{if(!playing||!running||e.ctrlKey||e.altKey||e.metaKey||/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(dir[k]){e.preventDefault();held.add(k)}else if(k==='p'||k===' '){e.preventDefault();if(!e.repeat)commands[k==='p'?'pass':'shoot']=true}});
 window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));window.addEventListener('blur',resetInput);

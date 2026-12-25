@@ -56,3 +56,26 @@ test('basketball fixtures produce attempts for both teams without a fixed winner
  }
  assert(results.includes(-1)&&results.includes(0)&&results.includes(1));
 });
+
+import {arenaWorld,arenaDisplay,appendStadiumBowl} from '../public/game/arena-stadium-geometry.mjs';
+test('metrically authored complete stadium bowl leaves pitch physically unobstructed and preserves original scoring map',()=>{
+ for(const sport of Object.keys(SPORTS)){
+  const spec=SPORTS[sport],world=arenaWorld(sport),g=buildArenaGeometry(sport),b=g.bowl;
+  assert.deepEqual(b.pitch,sport==='football'?[105,68]:[28,16]);assert.equal(b.corners,4);assert(b.rows>=10&&b.seats>1000&&b.steps>150&&b.crowd>200);
+  assert(b.outer[0]<=128&&b.outer[1]<=96);assert(g.triangles<55000);
+  for(const [x,z] of [[spec.halfX,spec.halfZ],[-spec.halfX,-spec.halfZ],[spec.halfX,spec.goal],[-spec.halfX,-spec.goal]]){
+   const mapped=arenaDisplay(sport,x,z);assert(Math.abs(Math.abs(mapped.x)-world.halfX)<1e-8);assert(Math.abs(Math.abs(mapped.z)-(Math.abs(z)===spec.goal?world.goal:world.halfZ))<1e-8);
+  }
+  let last=-Infinity;for(let z=-spec.halfZ;z<=spec.halfZ;z+=.05){const p=arenaDisplay(sport,0,z);assert(p.z>last);last=p.z;}
+  // Record the actual surfaces, not source comments or a second layout.
+  const quads=[],tris=[],mesh={quad(...a){quads.push(a.slice(0,4))},tri(...a){tris.push(a.slice(0,3))},beam(){},box(){}};const meta=appendStadiumBowl(mesh,sport);assert.deepEqual(meta,b);
+  const vertices=[...quads,...tris].flat();assert(vertices.every(p=>p.every(Number.isFinite)));assert(vertices.every(([x,y,z])=>Math.abs(x)<=world.outerX+.001&&Math.abs(z)<=world.outerZ+.001&&y<=world.height+.001));
+  // No seating/risers/roof above turf, including the actual four corners.
+  assert(vertices.every(([x,y,z])=>y<=.15||Math.abs(x)>=world.halfX-.01||Math.abs(z)>=world.halfZ-.01));
+  const first=quads.filter(q=>q.every(p=>Math.abs(p[1]-.42)<1e-8));assert(first.length>=64);
+  for(const side of [-1,1])for(const axis of [0,2])assert(first.some(q=>q.every(p=>side*p[axis]>(axis===0?world.innerX-.1:world.innerZ-.1))));
+  // Actual non-axis-aligned corner panels on all four quadrants, not four
+  // straight bleacher boxes. At least four rounded bays per corner.
+  for(const sx of [-1,1])for(const sz of [-1,1])assert(first.filter(q=>q.every(p=>sx*p[0]>world.innerX-4.1&&sz*p[2]>world.innerZ-4.1)&&Math.abs(q[1][0]-q[0][0])>.01&&Math.abs(q[1][2]-q[0][2])>.01).length>=4);
+ }
+});

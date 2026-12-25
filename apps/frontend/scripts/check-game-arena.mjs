@@ -10,6 +10,16 @@ export async function checkGameArena(browser,origin){
    await page.goto(origin+'/game/arena.html',{waitUntil:'domcontentloaded'});
    await page.locator('#arena[data-render="webgl"]').waitFor({timeout:60000});await page.locator('#sport').selectOption(sport);
    assert.equal(await page.locator('#arena').getAttribute('data-athletes'),sport==='football'?'12':'10');
+   const stadium=page.locator('#arena');assert.equal(await stadium.getAttribute('data-stadium-pitch'),sport==='football'?'105×68':'28×16');assert.equal(await stadium.getAttribute('data-stadium-rows'),sport==='football'?'12':'10');assert(Number(await stadium.getAttribute('data-stadium-seats'))>1000);
+   for(const direction of ['north','east','south','west','overview']){await page.locator('#standView').click();assert.equal(await stadium.getAttribute('data-stadium-view'),direction);assert.equal(await stadium.getAttribute('data-tick'),'0');}
+   assert.equal(await stadium.evaluate(c=>c.getContext('webgl').getError()),0);
+   if(!mobile){
+    await page.locator('#mode').click();await page.locator('#start').click();await stadium.click();
+    const before=await stadium.evaluate(c=>({id:Number(c.dataset.playerId),x:Number(c.dataset.playerX)}));assert(Number.isFinite(before.x));
+    await page.keyboard.down('ArrowRight');try{await page.waitForFunction(p=>{const c=document.getElementById('arena');return Number(c.dataset.playerId)===p.id&&Number(c.dataset.playerX)>p.x+.25},before,{timeout:20000})}finally{await page.keyboard.up('ArrowRight')}
+    await page.locator('#start').click();await page.locator('#mode').click();await page.locator('#sport').selectOption('basketball');await page.locator('#sport').selectOption('football');assert.equal(await stadium.getAttribute('data-tick'),'0');
+    console.log('PASS stadium football keyboard controls actual selected player and resets match');
+   }
    await page.locator('#start').click();await page.locator('#arena[data-tick]:not([data-tick="0"])').waitFor({state:'attached',timeout:30000});
    if(!mobile)await page.locator('#arena[data-score]:not([data-score="0:0"])').waitFor({state:'attached',timeout:60000});
    else{await page.locator('#mode').tap();assert.equal(await page.locator('#mode').getAttribute('aria-pressed'),'true');await page.locator('#shoot').tap();}
