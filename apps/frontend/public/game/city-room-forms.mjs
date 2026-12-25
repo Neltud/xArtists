@@ -139,7 +139,7 @@ export function addRoomForm(m,room,wall,floor,trim,light,materialColor){
 // Side-wall portions already drawn in addRoomForm remain untouched. Door
 // apertures use the real local portal x positions, leaving the full threshold.
 export function addRoomEnclosure(m,room,wall,trim,materialColor){
- if(addMarketplaceHallEnclosure(m,room))return 1;
+ const marketCount=addMarketplaceHallEnclosure(m,room);if(marketCount)return marketCount;
  const f=room.form;if(!f||room.retail||room.architecture)return 0;
  const p=f.points,seed=f.seed,H=room.height,heritage=heritageProfile(room.id);
  wall=materialColor(wall.map((v,i)=>v*.52+heritage.stone[i]*.48),'limestone');
