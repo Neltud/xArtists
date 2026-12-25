@@ -1,0 +1,40 @@
+name: Capture authentic xArtists offline library take (read-only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/capture-xartists-game-tour.yml'
+      - 'apps/frontend/scripts/capture-xartists-game-tour.py'
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      EXPECTED_PUBLIC_SHA: '8b1bde48cda973b697a05b464f42e6fda61afed4'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing workflow's pinned recorder
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          command -v ffmpeg
+          command -v ffprobe
+      - name: Render 50 actual library WebGL frames, identical offline quality gate
+        run: python apps/frontend/scripts/capture-xartists-game-tour.py --expected-sha "$EXPECTED_PUBLIC_SHA" --library
+      - name: Upload real frames, accepted clips and proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xartists-game-tour-offline-library
+          path: xartists-game-tour/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
