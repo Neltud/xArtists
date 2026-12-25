@@ -7,6 +7,9 @@ import {sculptSillageFace,isSillageSculptSource} from "./city-genesis-sillage.mj
 import {sculptAstreFace,isAstreSculptSource} from "./city-genesis-astre.mjs";
 import {sculptSylve360} from './city-genesis-sylve360.mjs';
 import {sculptNacreCouture,isNacreCoutureSource} from './city-genesis-nacre-couture.mjs';
+import {sculptIvoire,isIvoireSculptSource} from './city-genesis-ivoire.mjs';
+import {sculptStreetHead,isStreetSculptSource} from './city-genesis-street-sculpt.mjs';
+import {sculptStreetFinal,isStreetFinalSource} from './city-genesis-street-final.mjs';
 import {sculptGenesisLot1Face,isGenesisLot1Source} from "./city-genesis-lot1.mjs";
 const DEFINITIONS=Object.freeze({
  'social-0':{index:2,id:'XA-0002',name:'Ivoire',story:"Dans Culture City, je dessine des tenues et compose des lignes de cuivre et d’ivoire.",motifs:'Coiffure balayée cuivre, ivoire et noir ; chevrons.',destination:'studio'},
@@ -93,6 +96,9 @@ export function decodeGenesisPack(buffer,id){
   for(const x of frames)if(!Number.isFinite(x)||Math.abs(x)>8)throw Error('Genesis transform');
   clips[key]={frames,count:clip.count,duration:clip.duration};
  }
+ if(isStreetFinalSource(meta))for(const key of ['near','far'])lods[key]=sculptStreetFinal(id,lods[key],key==='near');
+ if(isStreetSculptSource(meta))for(const key of ['near','far'])lods[key]=sculptStreetHead(id,lods[key],key==='near');
+ if(isIvoireSculptSource(meta))for(const key of ['near','far'])lods[key]=sculptIvoire(lods[key],key==='near');
  if(isSillageSculptSource(meta))for(const key of ['near','far'])lods[key]=sculptSillageFace(lods[key],key==='near');
  if(isAstreSculptSource(meta))for(const key of ['near','far'])lods[key]=sculptAstreFace(lods[key],key==='near');
  if(isGenesisLot1Source(meta))for(const key of ['near','far']){lods[key]=sculptGenesisLot1Face(id,lods[key],key==='near');if(id===136)lods[key]=sculptSylve360(lods[key],key==='near');if(key==='near'&&isNacreCoutureSource(meta))lods[key]=sculptNacreCouture(lods[key],true);}
