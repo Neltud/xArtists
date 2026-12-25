@@ -255,16 +255,47 @@ function threeMoonsStadium(g,w,d,h){
  for(let i=1;i<decks.length;i++)ring(i%2?4:1,...decks[i-1],...decks[i],24);
  // Continuous plinth and set-back indigo glazing, behind real stone piers
  // and arcade spandrels. The upper concourse runs round the full building.
- ring(0,X,Z,.25,X,Z,.85);ring(4,X-.50,Z-.50,.85,X-.50,Z-.50,20.7);
+ // Four real facade apertures share the existing cardinal door axis.
+ // Cut the plinth and opaque glazing at each straight face midpoint,
+ // rather than painting a door over a continuous closed ring.
+ const gateHalf=2.8,gateHead=3.9;
+ const gateRing=(mat,rx,rz,y0,y1)=>{
+  const mix=(A,B,t,y)=>[A[0]+(B[0]-A[0])*t,y,A[2]+(B[2]-A[2])*t];
+  for(let i=0;i<48;i++){
+   const A=pt(i,rx,rz,0),B=pt(i+1,rx,rz,0),j=i%12,L=Math.hypot(B[0]-A[0],B[2]-A[2]);
+   const a=j===5?gateHalf/L:0,b=j===4?1-gateHalf/L:1;
+   const panel=(s,t,lo,hi)=>face(mat,[mix(A,B,t,lo),mix(A,B,s,lo),mix(A,B,s,hi),mix(A,B,t,hi)]);
+   if(j===4||j===5){panel(a,b,y0,Math.min(y1,gateHead));if(y1>gateHead)panel(0,1,gateHead,y1);}
+   else panel(0,1,y0,y1);
+  }
+ };
+ gateRing(0,X,Z,.25,.85);gateRing(4,X-.50,Z-.50,.85,20.7);
  for(let i=0;i<48;i++){
   const A=pt(i,X,Z,0),B=pt(i+1,X,Z,0),q=(t,y,outer=1)=>[(A[0]+(B[0]-A[0])*t)*outer,y,(A[2]+(B[2]-A[2])*t)*outer];
   // The wide central south entrance has its own connected monumental arch.
   if(i<15||i>18){
-   face(0,[q(0,.85),q(.15,.85),q(.15,12.2),q(0,12.2)]);
-   face(0,[q(.85,.85),q(1,.85),q(1,12.2),q(.85,12.2)]);
+   const left=i%12===5?gateHead:.85,right=i%12===4?gateHead:.85;
+   face(0,[q(0,left),q(.15,left),q(.15,12.2),q(0,12.2)]);
+   face(0,[q(.85,right),q(1,right),q(1,12.2),q(.85,12.2)]);
    for(let j=0;j<5;j++){const a=j*Math.PI/5,b=(j+1)*Math.PI/5,P=t=>.5+.35*Math.cos(t),Y=t=>7.8+3.35*Math.sin(t);face(0,[q(P(b),Y(b)),q(P(a),Y(a)),q(P(a),12.2),q(P(b),12.2)])}
   }
   face(0,[q(.455,12.2),q(.545,12.2),q(.545,20.4),q(.455,20.4)]);
+ }
+ // Visible recessed vestibules, with load-bearing side piers and a
+ // differently proportioned stone header on the three secondary facades.
+ // Every solid is inside the existing model/collision envelope. The south
+ // retains its monumental triple arch; all four approach pockets are intact.
+ for(const [nx,nz,header] of [[0,1,0],[0,-1,4.65],[1,0,4.35],[-1,0,4.95]]){
+  const R=(nx?w/2:d/2)-.08,P=(u,y,v)=>[u*nz+v*nx,y,-u*nx+v*nz];
+  const B=(u,y,v,W,H,D,mat)=>{const a=P(u,y,v);box(mat,...a,nx?D:W,H,nx?W:D)};
+  for(const s of [-1,1]){const wall=[P(s*gateHalf,.26,R),P(s*gateHalf,.26,R-1.42),P(s*gateHalf,gateHead,R-1.42),P(s*gateHalf,gateHead,R)];face(0,s<0?wall:wall.reverse());}
+  face(1,[P(-gateHalf,gateHead,R-1.42),P(gateHalf,gateHead,R-1.42),P(gateHalf,gateHead,R),P(-gateHalf,gateHead,R)]);
+  if(header){
+   for(const s of [-1,1])B(s*3.28,.25,R-.58,.96,header-.25,1.08,0);
+   B(0,header,R-.58,7.52,.37,1.08,0);
+   // A narrow champagne-metal frieze, on the actual stone lintel.
+   face(2,[P(-3.52,header+.22,R-.034),P(3.52,header+.22,R-.034),P(3.52,header+.32,R-.034),P(-3.52,header+.32,R-.034)]);
+  }
  }
  ring(1,X,Z,12.2,X,Z,12.65);ring(5,X,Z,20.4,X,Z,20.56);
  // Sweeping roof shell: elevated silver ribs, a deep continuous canopy,
@@ -273,7 +304,8 @@ function threeMoonsStadium(g,w,d,h){
  for(let i=0;i<48;i++){
   const j=i+1,O=k=>pt(k,X+.12,Z+.12,roofY(k)),I=k=>pt(k,X-5.8,Z-5.0,roofY(k)-.54),G=k=>pt(k,X-.30,Z-.30,20.56);
   face(1,[O(i),O(j),I(j),I(i)]);
-  face(1,[G(i),O(i),O(j)]);
+  // Complete the opaque outer fascia to the next structural bay.
+  face(1,[G(i),O(i),O(j),G(j)]);
   face(2,[I(i),I(j),pt(j,X-5.8,Z-5.0,roofY(j)-.70),pt(i,X-5.8,Z-5.0,roofY(i)-.70)]);
  }
  // Grand south gate spans 46m: three masonry arches and a readable name
