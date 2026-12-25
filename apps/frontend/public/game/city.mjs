@@ -381,7 +381,11 @@ function enterShopping(site){
  if(flying(flight)||!site||inside||driving)return false;
  const service=buildings.find(b=>b.id===site.service);if(!service)return false;
  if(target?.shop&&target.id===site.id){target=null;refreshRoute(true)}
- enterInterior({...service,name:site.name,color:site.color},'hall',{...site.door},site);if(inside?.room.mallScene){mallNavigation(true);updateHud();}return true;
+ enterInterior({...service,name:site.name,color:site.color},'hall',{...site.door},site);if(inside?.room.mallScene){mallNavigation(true);updateHud();
+  // Publish and draw the accepted atrium position with the new HUD. A slow
+  // WebGL frame must not leave the visible mini-map on the previous street.
+  minimap();
+ }return true;
 }
 function wakeAtHospital(){
  recovery=null;roadCondition={...roadCondition,person:100};roadHit=null;
@@ -410,8 +414,8 @@ function leaveInterior(walking=false){
  if(walking){const access=inside.access||inside.b,r=inside.b.id==='market'?marketEntryReturn(inside.b):entranceReturn(access),offset=gateVector(access,Math.max(-.55,Math.min(.55,player.x)),0);Object.assign(player,{x:r.x+offset.x,z:r.z+offset.z});if(access.gate){yaw+=gateYaw(access);heading+=gateYaw(access);const v=gateVector(access,walkX,walkZ);walkX=v.x;walkZ=v.z;}if(inside.b.id==='market'){marketEntryOpen=1;marketEntryRequested=true;}else{entranceStates.set(gateKey(access),1);entranceDirty=true;}}else{Object.assign(player,inside.returnPos);yaw=inside.yaw;}overview=inside.overview;
  if(gl&&interiorBuffer){gl.deleteBuffer(interiorBuffer.p);gl.deleteBuffer(interiorBuffer.c);gl.deleteBuffer(interiorBuffer.n);gl.deleteBuffer(interiorBuffer.mat)}
  if(gl&&museumDoorBuffer)for(const k of ['p','c','n','mat'])gl.deleteBuffer(museumDoorBuffer[k]);
- const recovered=inside.b.id==='recovery-clinic';
- inside=null;mallNav=[];mallOrigin=null;lookElevation=null;interiorBuffer=null;museumDoorBuffer=null;activeQuest=null;updateJournal();syncPlace(null);refreshRoute(true);saveCheckpoint();$('overview').disabled=false;$('vehicle').disabled=false;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls();$('leaveBuilding').hidden=true;if(!walking)clear();else jump=groundJump();updateHud();if(recovered)showDiscovery('Sortie de l’hôpital · progression conservée');
+ const recovered=inside.b.id==='recovery-clinic',leftMall=!!inside.room.mallScene;
+ inside=null;mallNav=[];mallOrigin=null;lookElevation=null;interiorBuffer=null;museumDoorBuffer=null;activeQuest=null;updateJournal();syncPlace(null);refreshRoute(true);saveCheckpoint();$('overview').disabled=false;$('vehicle').disabled=false;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls();$('leaveBuilding').hidden=true;if(!walking)clear();else jump=groundJump();updateHud();if(leftMall)minimap();if(recovered)showDiscovery('Sortie de l’hôpital · progression conservée');
 }
 
 const dir={arrowup:[0,-1],z:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],q:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};

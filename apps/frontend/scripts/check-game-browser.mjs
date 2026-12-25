@@ -889,7 +889,7 @@ try{
     await wait(page,'#district','Galerie des Horizons');await wait(page,'#mode','RDC · Atrium marchand')
     assert.equal(await page.locator('#district').textContent(),'Galerie des Horizons')
     assert.equal(await page.locator('#mode').textContent(),'RDC · Atrium marchand')
-    // HUD updates immediately on entry; map coordinates arrive on the next real render.
+    // HUD and both maps must reflect the accepted position even before the next WebGL frame.
     await page.locator('#map[data-local-zone="hall"]').waitFor({state:'attached',timeout:20000})
     const arrival=await page.locator('#map').evaluate(m=>({zone:m.dataset.localZone,x:Number(m.dataset.localX),z:Number(m.dataset.localZ)}))
     assert.equal(arrival.zone,'hall');assert(Math.abs(arrival.x)<.1&&Math.abs(arrival.z-15.8)<.1,'Mall entrance must arrive in its physical atrium: '+JSON.stringify(arrival))
@@ -897,7 +897,13 @@ try{
    assert(await page.locator('#leaveBuilding').isVisible())
    assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
    await page.locator('#leaveBuilding').click()
-   await wait(page,'#near',shop.name);assert.deepEqual(errors,[]);await page.close()
+   await wait(page,'#near',shop.name);
+   if(shop.id==='stage-hall'){
+    assert.equal(await page.locator('#map').getAttribute('data-local-zone'),null,'Leaving the atrium must clear its local coordinates');
+    assert.equal(await page.locator('#map').getAttribute('data-presentation'),'street');
+    assert.equal(await page.locator('#miniMapPanel').isVisible(),true);
+   }
+   assert.deepEqual(errors,[]);await page.close()
   }
  }finally{await shopContext.close()}
  console.log('PASS four walk-in shops, walking threshold, return to street and WebGL')
