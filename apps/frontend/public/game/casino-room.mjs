@@ -1,11 +1,11 @@
 import {buildCasinoRoom} from './casino-room-geometry.mjs';
-import {createCasinoRenderer} from './casino-room-renderer.mjs';
+import {createCasinoRenderer,paintCasinoScreen} from './casino-room-renderer.mjs';
 import {MACHINES,initialSlotState,spinMachine} from './slot-engine.mjs';
 
 export const casinoSpawn=Object.freeze({x:0,z:5.15});
 const radius=.32;
 export function isCasinoBlocked(room,x,z){
- if(!Number.isFinite(x)||!Number.isFinite(z)||x<-5.65||x>5.65||z<-8.65||z>6.58)return true;
+ if(!Number.isFinite(x)||!Number.isFinite(z)||x<room.bounds.minX||x>room.bounds.maxX||z<room.bounds.minZ||z>room.bounds.maxZ)return true;
  return room.colliders.some(o=>Math.abs(x-o.x)<o.w/2+radius&&Math.abs(z-o.z)<o.d/2+radius);
 }
 export function stepCasino(room,from,dx,dz){
@@ -52,34 +52,21 @@ function launchCasino(){
  const player={...casinoSpawn};let yaw=0,pitch=.014,moveTime=0;
  const keys=new Set(),pointers=new Map(),paintings=new Map();let look=null;
  const names=['primordial','lune-argent','atelier-neon'],colors=['#efd094','#b6d2fb','#a9e3be'];
- const glyphs=[['◈','◆','✹','▲','◇'],['☾','◐','✦','♜','✧'],['△','◉','╱','▪','✶']];
  function setStatus(s){if(status.textContent!==s)status.textContent=s}
  function drawScreen(id,{grid=null,lines=[],active=-1,revealed=3}={}){
-  const i=names.indexOf(id),machine=MACHINES[id],col=colors[i],base=paintings.get(id)||document.createElement('canvas');
+  const cabinet=room.cabinets.find(c=>c.id===id),i=names.indexOf(cabinet?.machineId),machine=MACHINES[cabinet?.machineId],col=colors[i],base=paintings.get(id)||document.createElement('canvas');
   base.width=480;base.height=252;
-  const g=base.getContext('2d');const fill=(x,y,w,h,t)=>{g.fillStyle=t;g.fillRect(x,y,w,h)};
-  fill(0,0,480,252,'#131019');fill(8,8,464,236,'#211b25');fill(8,8,464,4,col);
-  g.fillStyle=col;g.font='600 25px system-ui';g.fillText(machine.name,23,43);
-  const win=new Set(lines.flat()),cells=grid||Array.from({length:9},(_,j)=>machine.symbols[(j+j%3)%5]);
-  for(let j=0;j<9;j++){
-   const x=23+j%3*148,y=57+Math.floor(j/3)*53;
-   fill(x,y,134,45,win.has(j)?'#5b5347':active===j%3?'#3b3041':'#302733');
-   if(win.has(j))fill(x,y+43,134,2,col);
-   if(j%3>=revealed){fill(x+14,y+20,104,4,col+'55');continue;}
-   g.fillStyle=col;g.font='25px Georgia';g.fillText(glyphs[i][machine.symbols.indexOf(cells[j])],x+9,y+29);
-   g.fillStyle='#eee4dc';g.font='13px system-ui';g.fillText(cells[j],x+39,y+28);
-  }
-  g.fillStyle='#c2b5bf';g.font='14px system-ui';g.fillText('DEMONSTRATION GRATUITE',23,234);
+  paintCasinoScreen(base.getContext('2d'),machine,col,{grid,lines,active,revealed});
   paintings.set(id,base);renderer.paint(id,base);dirty=true;
  }
  function update(){
   const next=aimCasinoCabinet(room,player,yaw,pitch);
   if(target?.id!==next?.id){
    target=next;
-   if(!busy)setStatus(target?(state.credits?'Face à '+MACHINES[target.id].name+'.':'Crédits épuisés. Réinitialise la démo.'):'Approche une machine.');
+   if(!busy)setStatus(target?(state.credits?'Face à '+MACHINES[target.machineId].name+'.':'Crédits épuisés. Réinitialise la démo.'):'Approche une machine.');
   }
   spin.disabled=busy||!target||!state.credits;
-  spin.textContent=target?'Lancer · '+MACHINES[target.id].name:'Lancer';
+  spin.textContent=target?'Lancer · '+MACHINES[target.machineId].name:'Lancer';
   output.value=String(state.credits);
  }
  function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{}}
@@ -91,7 +78,7 @@ function launchCasino(){
  }
  function run(){
   if(spin.disabled||busy||!target)return;
-  const id=target.id,result=spinMachine(id,state);busy=true;tap();update();setStatus('Tirage…');
+  const id=target.id,result=spinMachine(target.machineId,state);busy=true;tap();update();setStatus('Tirage…');
   const finish=()=>{
    if(!renderer)return;
    state={credits:result.credits};save();drawScreen(id,{grid:result.grid,lines:result.winningLines});
@@ -112,7 +99,7 @@ function launchCasino(){
  }
  try{renderer=createCasinoRenderer(canvas,room);}
  catch{fallback();return;}
- for(const name of names)drawScreen(name);
+ for(const cabinet of room.cabinets)drawScreen(cabinet.id);
  update();
  const bindings={arrowup:'forward',w:'forward',z:'forward',arrowdown:'back',s:'back',arrowleft:'left',a:'left',q:'left',arrowright:'right',d:'right'};
  window.addEventListener('keydown',e=>{
