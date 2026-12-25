@@ -5,8 +5,8 @@ import {findRoute} from '../public/game/city-motion.mjs';
 import {quests,journeyStatus,freshProgress} from '../public/game/city-life.mjs';
 import {learningRoutes,guidanceText,mapPresentation} from '../public/game/city-orientation.mjs';
 
-test('five learning routes start at a distinct, walkable place and each stop has a quiz',()=>{
- assert.deepEqual(learningRoutes.map(j=>j.title),['Art et culture','Création','Crypto','Tech et IA','Finance']);
+test('six learning routes start at a distinct, walkable place and each stop has a quiz',()=>{
+ assert.deepEqual(learningRoutes.map(j=>j.title),['Art et culture','Création','Crypto','Tech et IA','Finance','Arts, techniques et civilisations']);
  const starts=new Set();
  for(const path of learningRoutes){
   const first=journeyStatus(path,freshProgress()).next;
@@ -19,7 +19,7 @@ test('five learning routes start at a distinct, walkable place and each stop has
    origin=b.door;
   }
  }
- assert.equal(starts.size,5);
+ assert.equal(starts.size,6);
 });
 test('directions stay readable and no path or an interior does not imply teleportation',()=>{
  const target={id:'museum',name:'Musée xArtists'};
