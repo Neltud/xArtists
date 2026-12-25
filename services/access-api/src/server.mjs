@@ -25,6 +25,7 @@ import { stripeSandboxConfig } from './stripeCheckout.mjs'
 import { resolveAccessLevel, issueAccessToken, verifyJwt } from './verifyAccess.mjs'
 import { createChallenge, verifySignedChallenge, requireSiwx, erdToPubkey } from './siwx.mjs'
 import { createSimpleIntentService } from './liaSimple.mjs'
+import { checkBlackArtPassRental } from './blackArtPassRental.mjs'
 import { moonpayConfig, signMoonpayUrl } from './moonpay.mjs'
 import { connectorCapabilities } from './connectorCapabilities.mjs'
 import { createMoonpayRateLimiter } from './moonpayRateLimit.mjs'
@@ -80,6 +81,7 @@ const MOONPAY = moonpayConfig()
 const PAYBOX = payboxConfig()
 const MINT_CFG = mintDispatchConfig()
 const moonpayLimiter = createMoonpayRateLimiter()
+const rentalEligibilityLimiter = createMoonpayRateLimiter({maxPerNetwork:12,maxPerOrigin:120})
 
 const PACK_CATALOG = {
   pulse: { id: 'pulse', name: 'Pulse Pack (Gold)', price_eur: 110, price_cents: 11000 },
@@ -241,6 +243,29 @@ async function handleRequest(req, res) {
     }
     const result=genesisPreview({pack:u.searchParams.get('pack'),network:u.searchParams.get('network'),asset:u.searchParams.get('asset')})
     json(res,result.ok?200:400,result);return
+  }
+  // Read-only pass eligibility. No persisted reservation or payment authority.
+  if (pth === '/v1/rental/eligibility') {
+    if (req.method !== 'POST') { json(res,405,{ok:false,error:'method_not_allowed'}); return }
+    if (u.search) { json(res,400,{ok:false,error:'query_not_supported'}); return }
+    if (!liaSimpleOriginAllowed(String(req.headers.origin || ''))) {
+      json(res,403,{ok:false,error:'origin_not_allowed'}); return
+    }
+    if (!/^application\/json(?:\s*;|$)/i.test(String(req.headers['content-type'] || ''))) {
+      json(res,415,{ok:false,error:'json_required'}); return
+    }
+    const enabled = process.env.BLACK_ART_PASS_RENTAL_ELIGIBILITY_ENABLED === '1'
+    if (!enabled) { json(res,503,{ok:false,error:'rental_eligibility_disabled'}); return }
+    if (!rentalEligibilityLimiter.allow({network:req.socket?.remoteAddress,origin:req.headers.origin})) {
+      json(res,429,{ok:false,error:'rate_limit'}); return
+    }
+    const { body } = await readRawAndBody(req)
+    const out = await checkBlackArtPassRental({
+      enabled, siwxRequired:requireSiwx(), jwtSecret:JWT_SECRET,
+      authorization:req.headers.authorization, body,
+    })
+    json(res,out.status,out.body)
+    return
   }
   if (pth === '/v1/commercial/catalog') {
     if(req.method!=='GET'){json(res,405,{ok:false,error:'method_not_allowed'});return}

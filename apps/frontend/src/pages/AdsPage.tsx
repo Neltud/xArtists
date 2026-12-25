@@ -3,6 +3,7 @@
  * Never instruct users to send a manual EGLD transfer for an unverified slot.
  */
 import { Link } from 'react-router-dom'
+import RentalEligibilityCard from '../components/RentalEligibilityCard'
 
 const SLOTS = [
   { id: 'home_hero', label: 'Accueil · format héro', format: '1200 × 400' },
@@ -28,6 +29,8 @@ export default function AdsPage() {
         paiements ne sont pas ouverts. Ne transférez pas d’EGLD ni de tokens pour
         réserver un emplacement. Aucun tarif ou droit de diffusion n’est garanti.
       </p>
+
+      <RentalEligibilityCard placement="advertising"/>
 
       <section aria-labelledby="visibility-preview-title" className="space-y-4">
         <div className="space-y-2">
