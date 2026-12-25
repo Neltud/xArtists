@@ -1,4 +1,4 @@
-// Fourteen original artist-authorized Genesis characters. Same collision anchors and
+// Sixteen original artist-authorized Genesis characters. Same collision anchors and
 // gameplay residents as before; only the visual renderer and art dialogue change.
 // Static, bounded GPU asset format generated from the actual rigged GLBs.
 import {streetGatherings} from "./city-street-gatherings.mjs";
@@ -20,6 +20,8 @@ const DEFINITIONS=Object.freeze({
  'social-5':{index:7,id:'XA-0007',name:'Tresse',story:"Dans Culture City, j’aime les rencontres entre art et mode. Je dessine les compositions asymétriques dans mon carnet.",motifs:'Tresse dorée sculptée, coiffe noire, motifs ivoire et graphiques.',destination:'studio'},
  'social-6':{index:8,id:'XA-0008',name:'Liseré',story:"Dans Culture City, je dessine des silhouettes à partir d’ombres, de lignes et d’ornements.",motifs:'Halo ivoire discontinu, marques d’encre et rosette rouge.',destination:'gallery-builder'},
  'social-7':{index:9,id:'XA-0009',name:'Onde',story:"Dans Culture City, j’explore les relations entre les couleurs et les rythmes de la ville.",motifs:'Boucles cuivrées et turquoise, marques noires, franges claires.',destination:'venues'},
+ 'social-8':{index:10,id:'XA-0010',name:'Alizé',story:"Dans Culture City, j’étudie la lumière des matières et les contrastes de l’encre.",motifs:'Coiffure noire et ivoire, fleur cyan, parure et manteau contrastés.',destination:'studio'},
+ 'social-10':{index:12,id:'XA-0012',name:'Écume',story:"Dans Culture City, j’observe les spirales et les formes de l’eau dans les arts.",motifs:'Spirales noires et turquoise, regard sombre, ivoire et reflets bleus.',destination:'museum'},
  'museum-guest-a':{index:32,id:'XA-0032',name:'Astre',story:"Dans Culture City, je suis une guide des lumières. Mon disque solaire et mes mèches bleues viennent du dessin d’origine.",motifs:'Halo bleu, disque solaire, traits d’encre.'},
  'museum-guest-b':{index:37,id:'XA-0037',name:'Braise',story:"Dans Culture City, j’assemble les signes et les couleurs du ciel dans mes carnets. Ma couronne de rameaux s’inspire du dessin d’origine.",motifs:'Rameaux noirs, accents or et rouge, silhouette porcelaine.'},
  'museum-guest-c':{index:136,id:'XA-0136',name:'Sylve',story:"Dans Culture City, je recueille les histoires du jardin. Ma coiffe verte et mes boucles sont inspirées du dessin d’origine.",motifs:'Boucles noires, coiffe verte, rose et turquoise.'},
@@ -29,9 +31,9 @@ const DEFINITIONS=Object.freeze({
 });
 export const genesisCharacter=id=>DEFINITIONS[id]??null;
 export const genesisIds=Object.freeze(Object.keys(DEFINITIONS));
-const imports={2:()=>import('./art/genesis-npc/xa-0002.mjs'),3:()=>import('./art/genesis-npc/xa-0003.mjs'),4:()=>import('./art/genesis-npc/xa-0004.mjs'),5:()=>import('./art/genesis-npc/xa-0005.mjs'),6:()=>import('./art/genesis-npc/xa-0006.mjs'),7:()=>import('./art/genesis-npc/xa-0007.mjs'),8:()=>import('./art/genesis-npc/xa-0008.mjs'),9:()=>import('./art/genesis-npc/xa-0009.mjs'),32:()=>import('./art/genesis-npc/xa-0032.mjs'),37:()=>import('./art/genesis-npc/xa-0037.mjs'),54:()=>import('./art/genesis-npc/xa-0054.mjs'),95:()=>import('./art/genesis-npc/xa-0095.mjs'),136:()=>import('./art/genesis-npc/xa-0136.mjs'),176:()=>import('./art/genesis-npc/xa-0176.mjs')};
+const imports={2:()=>import('./art/genesis-npc/xa-0002.mjs'),3:()=>import('./art/genesis-npc/xa-0003.mjs'),4:()=>import('./art/genesis-npc/xa-0004.mjs'),5:()=>import('./art/genesis-npc/xa-0005.mjs'),6:()=>import('./art/genesis-npc/xa-0006.mjs'),7:()=>import('./art/genesis-npc/xa-0007.mjs'),8:()=>import('./art/genesis-npc/xa-0008.mjs'),9:()=>import('./art/genesis-npc/xa-0009.mjs'),10:()=>import('./art/genesis-npc/xa-0010.mjs'),12:()=>import('./art/genesis-npc/xa-0012.mjs'),32:()=>import('./art/genesis-npc/xa-0032.mjs'),37:()=>import('./art/genesis-npc/xa-0037.mjs'),54:()=>import('./art/genesis-npc/xa-0054.mjs'),95:()=>import('./art/genesis-npc/xa-0095.mjs'),136:()=>import('./art/genesis-npc/xa-0136.mjs'),176:()=>import('./art/genesis-npc/xa-0176.mjs')};
 // Assign artwork to every ordinary street resident, without pretending that
-// the other 277 have the fourteen finished anatomical meshes. Visitors rotate daily.
+// the remaining nonindividualized residents have finished anatomical meshes. Visitors rotate daily.
 const fixedRoster=Object.freeze({
  'mystery-archivist':1,
  ...Object.fromEntries(Array.from({length:14},(_,i)=>['social-'+i,i+2])),

@@ -15,7 +15,7 @@ test('288 permanent city residents have unique actual portrait identities, with 
  const museum=buildings.find(b=>b.id==='museum'),old=[...streetPopulation(0),...gatheringResidents(0,blocked),...museumAudience(museum.door,0,blocked)],locals=neighborhoodResidents(0);
  assert.equal(old.length,48);assert.equal(locals.length,240);
  const all=[...old,...locals];assert.equal(new Set(all.map(p=>p.id)).size,288);
- for(let day=0;day<20;day++){const portraits=all.map(p=>genesisRoster(p.id,day));assert(portraits.every(Boolean));assert.equal(new Set(portraits.map(p=>p.index)).size,288);assert.equal(portraits.filter(p=>p.sculpted).length,14)}
+ for(let day=0;day<20;day++){const portraits=all.map(p=>genesisRoster(p.id,day));assert(portraits.every(Boolean));assert.equal(new Set(portraits.map(p=>p.index)).size,288);assert.equal(portraits.filter(p=>p.sculpted).length,16)}
  for(const b of buildings)assert.equal(locals.filter(p=>p.place===b.id).length,5);
  for(const p of locals){assert.deepEqual(p.color,portraitPalettes[p.artIndex-1]);assert.equal(neighborhoodDialogue(p).destination,p.place);assert.equal(genesisRoster(p.id).sculpted,false)}
 });
