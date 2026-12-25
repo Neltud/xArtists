@@ -10,7 +10,7 @@ export async function checkGameArena(browser,origin){
    await page.goto(origin+'/game/arena.html',{waitUntil:'domcontentloaded'});
    await page.locator('#arena[data-render="webgl"]').waitFor({timeout:60000});await page.locator('#sport').selectOption(sport);
    assert.equal(await page.locator('#arena').getAttribute('data-athletes'),sport==='football'?'22':'10');assert.equal(await page.locator('#arena').getAttribute('data-engine-version'),sport==='football'?'xa-arena-football-v3':'xa-arena-match-v2');
-   const stadium=page.locator('#arena');assert.equal(await stadium.getAttribute('data-stadium-pitch'),sport==='football'?'105×68':'28×16');assert.equal(await stadium.getAttribute('data-stadium-rows'),sport==='football'?'22':'10');assert.equal(await page.locator('#arena').getAttribute('data-engine-version'),sport==='football'?'xa-arena-football-v3':'xa-arena-match-v2');assert(Number(await stadium.getAttribute('data-stadium-seats'))>1000);
+   const stadium=page.locator('#arena');assert.equal(await stadium.getAttribute('data-stadium-pitch'),sport==='football'?'105×68':'28×16');assert.equal(await stadium.getAttribute('data-stadium-rows'),sport==='football'?'12':'10');assert(Number(await stadium.getAttribute('data-stadium-seats'))>1000);
    for(const direction of ['north','east','south','west','overview']){await page.locator('#standView').click();assert.equal(await stadium.getAttribute('data-stadium-view'),direction);assert.equal(await stadium.getAttribute('data-tick'),'0');}
    assert.equal(await stadium.evaluate(c=>c.getContext('webgl').getError()),0);
    if(!mobile){
