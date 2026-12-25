@@ -1,5 +1,6 @@
 import {drawMarketPanel,marketSymbol,marketStatus} from './city-market.mjs';
 import {drawArtPanel,activeArtRow} from './city-art-wall.mjs';
+import {drawNeltudPanel} from './city-neltud-exhibits.mjs';
 import {drawStreetInformationPanel,streetInformationText} from './city-street-information.mjs';
 
 // Each screen occupies a world-space rectangle with its front facing +Z.
@@ -46,6 +47,15 @@ export function createMarketScreens(gl){
    for(const [name,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,name,value);
    if(surface.height!==256)surface.height=256;drawStreetInformationPanel(ctx,panel.content);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface);
+   textures.set(symbol,{texture,key});return texture;
+  }
+  if(panel.catalog){
+   const ready=!!(panel.image?.complete&&panel.image.naturalWidth>0),key=['neltud',panel.state,panel.row?.identifier,ready].join(':');
+   const current=textures.get(symbol);if(current?.key===key)return current.texture;
+   const texture=current?.texture||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
+   for(const [name,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,name,value);
+   surface.height=512;drawNeltudPanel(ctx,panel.row,panel.image,panel.state);
+   try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface)}catch{surface.height=512;drawNeltudPanel(ctx,panel.row,null,panel.state);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface)}
    textures.set(symbol,{texture,key});return texture;
   }
   if(panel.art){

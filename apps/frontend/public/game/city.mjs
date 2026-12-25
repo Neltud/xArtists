@@ -59,6 +59,7 @@ import {museumPortalForStep} from './city-museum-doors.mjs';
 import {innerDoorKey,innerDoorNear,innerDoorFrame,innerDoorOpening,innerDoorStep,innerDoorArrival,addInnerDoorFrame,addInnerDoorLeaves} from './city-inner-doors.mjs';
 import {museumWorld,toMuseum,fromMuseum,connectorHeight,connectorWalkable,connectorMove,connectorLanding,appendMuseumMesh,addMuseumConnectors} from './city-museum-world.mjs';
 import {artWallFrames,activeArtRow,selectArtRows,budgetRows,ART_AGE_MS} from './city-art-wall.mjs';
+import {createNeltudExhibition} from './city-neltud-exhibits.mjs';
 import {vendingCopy} from './city-vending-paper.mjs';
 import {appendSignatureAvatar} from './city-signature-rig.mjs';
 import {HUMAN_WALK_SPEED,HUMAN_RUN_SPEED,HUMAN_STAIR_SPEED,HUMAN_ASSIST_SPEED,HUMAN_MOTION_EPS,pedestrianVelocity,acceptedPedestrianVelocity,pedestrianTurn,createHumanLocomotion,stepHumanLocomotion,humanLocomotionPose} from './city-human-locomotion.mjs';
@@ -170,6 +171,7 @@ let carry=0,walkX=0,walkZ=0,heading=0,cameraDt=0,qualityMode='auto',renderScale=
 let marketScreens=null,ambience=null,audioAt=-1,genesisRenderer=null,genesisQueue=[];
 const luxuryLandmarks=urbanLandmarks(districts,bounds);
 let artWallRows=[],artWallImages=new Map(),artWallState='idle',lastArtRead=0,artDialogSignature='',artExpiryTimer=0,artTrigger='artWallButton';
+const neltudExhibits=createNeltudExhibition({onBuy:row=>openCityCommerce('buy',artTrigger,row)});
 function updateArtDialog(){
  const fresh=artWallRows.filter(row=>activeArtRow(row));artDialogSignature=fresh.map(row=>row.listingId).join(',');
  clearTimeout(artExpiryTimer);artExpiryTimer=0;
@@ -199,7 +201,7 @@ async function refreshArtWall(){
 }
 function openArtDialog(trigger){
  if($('artWallDialog').open||moduleHost.active||screenActive||inspection||opened||parentPaused||inside?.stair||driving||flying(flight)||recovery)return false;
- artTrigger=trigger;clear();$('artWallDialog').showModal();updateArtDialog();
+ artTrigger=trigger;clear();$('artWallDialog').showModal();updateArtDialog();neltudExhibits.open(inside?.room.id||'market');
  if(artWallState==='idle'||!artWallRows.some(row=>activeArtRow(row)))void refreshArtWall();
  return true;
 }
@@ -231,11 +233,13 @@ function updateMarketReadout(panels){
  if(readout.textContent!==text)readout.textContent=text;
 }
 function drawMarketScreens(v,p,eye){
+ neltudExhibits.sync(inside?.room.id);
  if(!marketScreens||screenActive||inspection){updateMarketReadout([]);updateStreetInformation([]);canvas.dataset.streetPanelCount='0';canvas.dataset.interiorPanelCount='0';return;}
  const places=inside?[inside.b]:buildings.filter(b=>Math.hypot(b.x-player.x,b.z-player.z)<45);
  const panels=places.flatMap(b=>{const symbol=marketSymbol(b),rect=inside?interiorScreen(b,inside.room):facadeScreen(b);return symbol&&rect?[{symbol,rect,buildingId:b.id}]:[]});
  updateMarketReadout(panels);
- const art=inside?artWallFrames(inside.room).map((rect,i)=>({symbol:'art-'+i,rect,art:true,row:artWallRows[i],image:artWallImages.get(artWallRows[i]?.listingId),state:artWallState})):[];
+ const exhibitRows=neltudExhibits.wallRows();
+ const art=inside?artWallFrames(inside.room).map((rect,i)=>inside.b.id==='market'?({symbol:'art-'+i,rect,art:true,row:artWallRows[i],image:artWallImages.get(artWallRows[i]?.listingId),state:artWallState}):({symbol:'art-'+i,rect,catalog:true,row:exhibitRows[i],image:neltudExhibits.imageFor(exhibitRows[i]),state:neltudExhibits.state()})):[];
  const interiorData=inside?interiorInformationPanel(inside.b,inside.room):null;
  const street=inside?(interiorData?[interiorData]:[]):streetInformationPanels(places,player);
  if(street.length)void streetInformation.refresh();
@@ -2081,7 +2085,7 @@ function openVendingDossier(trigger){if($('vendingDialog').open)return false;ven
 $('artVending').onclick=()=>openVendingDossier('artVending');
 $('vendingClose').onclick=()=>$('vendingDialog').close();
 $('vendingDialog').addEventListener('close',()=>{clear();last=0;const back=$(vendingTrigger);if(back&&!back.hidden)back.focus({preventScroll:true})});
-$('artWallDialog').addEventListener('close',()=>{clearTimeout(artExpiryTimer);artExpiryTimer=0;clear();last=0;if(!moduleHost.active)$(artTrigger).focus({preventScroll:true})});
+$('artWallDialog').addEventListener('close',()=>{neltudExhibits.close();clearTimeout(artExpiryTimer);artExpiryTimer=0;clear();last=0;if(!moduleHost.active)$(artTrigger).focus({preventScroll:true})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('artWallDialog').open)updateArtDialog()});
 
 refreshRelics=mountRelics(buildings,()=>progress.visited,b=>{

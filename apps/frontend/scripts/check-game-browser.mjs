@@ -32,7 +32,7 @@ import {checkWaterMemory,checkWaterMemoryStreet} from './check-game-water-memory
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {approachTerminal} from './check-game-terminal-approach.mjs'
-import {walkRoomAxis} from './check-game-room-walk.mjs'
+import {walkRoomAxis,walkMuseumHallAxis,sampleSoftwareFrameBudget,walkShopThreshold} from './check-game-room-walk.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
@@ -391,8 +391,9 @@ try{
   assert.fail('Museum route did not reach '+(zone||axis+'='+goal)+' from '+JSON.stringify(p))
  }
  const [lower,upper]=upperLink.vestibules
- await walkMuseum(lower.z,'z')
- await walkMuseum(lower.x,'x');
+ const museumFrameBudget=await sampleSoftwareFrameBudget(page)
+ await walkMuseumHallAxis(page,readMuseum,'z',lower.z,museumFrameBudget)
+ await walkMuseumHallAxis(page,readMuseum,'x',lower.x,museumFrameBudget);
  await wait(page,'#near','Franchir');
  assert.equal((await readMuseum()).zone,'hall');
  await walkMuseum(upper.x,'x','passage:upper')
@@ -875,7 +876,12 @@ try{
     assert((await page.locator('#waypoint').textContent()).includes(shop.name))
     assert(await page.locator('#city-directory').isHidden())
    }
-   if(i===0){await page.keyboard.down('w');try{await wait(page,'#mode','Intérieur')}finally{await page.keyboard.up('w')}}
+   if(i===0){
+    const threshold=shop.z+shop.depth/2+.92
+    const frameBudget=await sampleSoftwareFrameBudget(page)
+    await walkShopThreshold(page,spawn.z-threshold,frameBudget)
+    await wait(page,'#mode','Intérieur')
+   }
    else await page.locator('#enter').click()
    await wait(page,'#district',shop.name);await wait(page,'#mode','Intérieur')
    assert(await page.locator('#leaveBuilding').isVisible())
