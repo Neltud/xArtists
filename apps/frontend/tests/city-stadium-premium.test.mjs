@@ -7,7 +7,7 @@ import {wallPanel} from '../public/game/city-art.mjs';
 import {entrancePlane,entranceDimensions} from '../public/game/city-entrance-layout.mjs';
 test('the metropolitan landmark keeps the 48-asset registry and safe approach',()=>{
  const b=buildings.find(b=>b.id==='venues'),g=signatureBuilding(b);
- assert.equal(buildings.length,48);assert.equal(g.parts.reduce((n,p)=>n+p.i.length/3,0),1924);
+ assert.equal(buildings.length,48);assert.equal(g.parts.reduce((n,p)=>n+p.i.length/3,0),2126);
  assert.equal(b.w,128);assert.equal(b.depth,96);assert.equal(b.height,27);
  assert.deepEqual(b.door,{x:-258,z:58.4});
  assert(roads.some(r=>r.id==='stadium-approach'));
@@ -50,4 +50,42 @@ import {stadiumFans,stadiumFanDialogue} from '../public/game/city-stadium-place.
 test('stadium plaza hosts 12 stable moving visitors outside the central walking lane',()=>{
  const b=buildings.find(b=>b.id==='venues');
  for(let t=0;t<45;t+=.25){const a=stadiumFans(b,t,blocked),c=stadiumFans(b,t+.25,blocked);assert.equal(a.length,12);assert.deepEqual(a,stadiumFans(b,t,blocked));for(let i=0;i<a.length;i++){assert(Math.abs(a[i].x-b.x)>9);assert(!blocked(a[i].x,a[i].z,.65));assert(Math.hypot(a[i].x-c[i].x,a[i].z-c[i].z)<.12);assert.equal(stadiumFanDialogue(a[i]).destination,'venues');}}
+});
+
+// Intersect the actual exported indexed mesh, not a duplicate map or nominal
+// aperture. The short rays sample the visible vestibule beyond the existing
+// doorway; walk/transition gates have their own physical regression tests.
+const minus=(a,b)=>a.map((v,i)=>v-b[i]);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
+const triangles=g=>g.parts.flatMap(p=>Array.from({length:p.i.length/3},(_,i)=>p.i.slice(i*3,i*3+3).map(j=>p.p.slice(j*3,j*3+3))));
+function rayHit(origin,dir,t,limit){
+ const [a,b,c]=t,e=minus(b,a),f=minus(c,a),h=cross(dir,f),det=dot(e,h);
+ if(Math.abs(det)<1e-8)return false;
+ const s=minus(origin,a),u=dot(s,h)/det;if(u< -1e-8||u>1+1e-8)return false;
+ const q=cross(s,e),v=dot(dir,q)/det;if(v< -1e-8||u+v>1+1e-8)return false;
+ const d=dot(f,q)/det;return d>=0&&d<=limit;
+}
+test('all four cardinal facade openings are genuinely clear and structurally bounded, with a complete roof fascia',()=>{
+ const b=buildings.find(b=>b.id==='venues'),g=signatureBuilding(b),tris=triangles(g);
+ let open=0,supported=0;
+ for(const [nx,nz] of [[0,1],[0,-1],[1,0],[-1,0]]){
+  const R=nx?b.w/2:b.depth/2,dir=[-nx,0,-nz],point=(u,y)=>[u*nz+(R+.2)*nx,y,-u*nx+(R+.2)*nz];
+  for(const u of [-1.25,-.6,0,.6,1.25])for(const y of [.5,1.4,2.4,3.3]){
+   assert(!tris.some(t=>rayHit(point(u,y),dir,t,1.6)),`cardinal aperture ${nx},${nz},${u},${y}`);open++;
+  }
+  for(const u of [-3.5,3.5])for(const y of [.5,1.4,2.4,3.3]){
+   assert(tris.some(t=>rayHit(point(u,y),dir,t,1.6)),`solid reveal ${nx},${nz},${u},${y}`);supported++;
+  }
+ }
+ assert.equal(open,80);assert.equal(supported,32);
+ // The outer canopy has 48 connected quads; before it was only 48
+ // triangles, leaving half of every upper cladding panel visually open.
+ const fascia=tris.filter(t=>{const y=t.map(p=>p[1]);return Math.abs(Math.min(...y)-20.56)<1e-6&&Math.max(...y)>22.6&&Math.max(...y)<24});
+ assert.equal(fascia.length,96);
+ const edges=new Map(),key=p=>p.map(v=>v.toFixed(5)).join(',');
+ for(const t of fascia){assert(Math.hypot(...cross(minus(t[1],t[0]),minus(t[2],t[0])))>1e-5);for(let i=0;i<3;i++){const id=[key(t[i]),key(t[(i+1)%3])].sort().join('|');edges.set(id,(edges.get(id)||0)+1);}}
+ assert.equal([...edges.values()].filter(n=>n===2).length,96);assert.equal([...edges.values()].filter(n=>n===1).length,96);assert([...edges.values()].every(n=>n<=2));
+ assert(tris.every(t=>t.flat().every(Number.isFinite)&&t.every(([x,y,z])=>Math.abs(x)<=b.w/2&&Math.abs(z)<=b.depth/2&&y>=0&&y<=b.height)));
+ console.log('actual facade rays clear/support, complete fascia triangles',open,supported,fascia.length);
 });
