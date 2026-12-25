@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {roomAxisTimeout,walkRoomAxis,walkMuseumHallAxis,softwareFrameBudget,shopThresholdTimeout,walkShopThreshold} from '../scripts/check-game-room-walk.mjs'
-import {HUMAN_WALK_SPEED,HUMAN_INDOOR_SPEED} from '../public/game/city-human-locomotion.mjs'
+import {advanceClock,STEP} from '../public/game/city-performance.mjs'
+import {HUMAN_WALK_SPEED,HUMAN_INDOOR_SPEED,pedestrianVelocity,acceptedPedestrianVelocity} from '../public/game/city-human-locomotion.mjs'
 
 // Independent expected wall envelope: 100ms simulation per rendered frame,
 // .4s acceleration/braking allowance and ten spare frames.
@@ -18,19 +19,37 @@ test('room axis budget scales with authored metres and stays capped',()=>{
  assert.equal(roomAxisTimeout(1000),120000)
 })
 
-function fixture({stationary=false,tail=0,step=.17,frameMs=100,start={x:0,z:6.7}}={}){
- let now=0,p={...start},held=null,previous=null,settles=0
+function fixture({stationary=false,tail=0,step=null,frameMs=100,start={x:0,z:6.7}}={}){
+ let now=0,p={...start},held=null,previous=null,settles=0,v={x:0,z:0},carry=0
  const log=[],advance=key=>{
-  if(stationary||!key)return
-  if(key==='ArrowLeft')p.x-=step
-  if(key==='ArrowRight')p.x+=step
-  if(key==='ArrowUp')p.z-=step
-  if(key==='ArrowDown')p.z+=step
+  const clock=advanceClock(now+1,now+frameMs+1,carry);carry=clock.carry;now+=frameMs
+  if(stationary)return
+  if(step!==null){ // Explicitly scripted overshoot fixture, not our normal walking model.
+   if(key==='ArrowLeft')p.x-=step
+   if(key==='ArrowRight')p.x+=step
+   if(key==='ArrowUp')p.z-=step
+   if(key==='ArrowDown')p.z+=step
+   return
+  }
+  // Use the production fixed-step clock and accepted velocity; a 3.6s
+  // software frame still advances at most .1s, with actual acceleration.
+  const x=Number(key==='ArrowRight')-Number(key==='ArrowLeft'),z=Number(key==='ArrowDown')-Number(key==='ArrowUp')
+  for(let i=0;i<clock.steps;i++){
+   const n=pedestrianVelocity(v.x,v.z,x*HUMAN_INDOOR_SPEED,z*HUMAN_INDOOR_SPEED,STEP)
+   const q={x:p.x+n.x*STEP,z:p.z+n.z*STEP};v=acceptedPedestrianVelocity(n.x,n.z,p,q,STEP);p=q
+  }
  }
  const page={
   keyboard:{async down(key){assert.equal(held,null);held=key;log.push(['down',key])},async up(key){assert.equal(held,key);previous=key;held=null;log.push(['up',key])}},
-  async waitForTimeout(ms){assert.equal(ms,100);now+=frameMs;advance(held)},
-  async evaluate(){assert.equal(held,null,'brake only after key release');settles++;now+=400;if(tail&&settles===1){const orig=step;if(previous==='ArrowLeft')p.x-=tail;if(previous==='ArrowRight')p.x+=tail;if(previous==='ArrowUp')p.z-=tail;if(previous==='ArrowDown')p.z+=tail;}return .4}
+  async waitForTimeout(ms){assert.equal(ms,100);advance(held)},
+  async evaluate(_,wallMs){assert.equal(held,null,'brake only after key release');settles++
+   if(step!==null){now+=400;if(tail&&settles===1){if(previous==='ArrowLeft')p.x-=tail;if(previous==='ArrowRight')p.x+=tail;if(previous==='ArrowUp')p.z-=tail;if(previous==='ArrowDown')p.z+=tail;}return .4}
+   // One initial callback plus four 100ms simulation intervals, e.g.
+   // 18s at 3.6s/frame. Respect the real settle watchdog.
+   const start=now;advance(null);let simulated=0
+   while(simulated<.4&&now-start<wallMs){advance(null);simulated+=Math.min(.1,frameMs/1000)}
+   return simulated
+  }
  }
  return {page,read:async()=>({...p}),now:()=>now,log,settles:()=>settles}
 }
@@ -91,7 +110,9 @@ test('short shop threshold budget scales with measured frame time and stays boun
  assert.equal(shopThresholdTimeout(.58,1600),30000)
  assert.equal(shopThresholdTimeout(.58,2500),expectedShop(.58,2500))
  assert(shopThresholdTimeout(.58,2500)>shopThresholdTimeout(.58,1600))
- assert.equal(shopThresholdTimeout(2,4000),90000)
+ assert.equal(shopThresholdTimeout(2,4000),expectedShop(2,4000))
+ assert(shopThresholdTimeout(2,4000)<=90000)
+ assert.equal(shopThresholdTimeout(1000,4000),90000)
 })
 test('shop threshold holds real input until interior and releases on both success and stall',async()=>{
  for(const reason of ['inside','20s frame stall','2.5s simulated movement without entrance']){
