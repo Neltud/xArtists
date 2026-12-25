@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {buildings} from '../public/game/city-map.mjs'
-import {navigationRows,navigationTheme,navigationThemes,navigationDistanceLabel} from '../public/game/city-navigation-menu.mjs'
+import {navigationRows,navigationTheme,navigationThemes,navigationDistanceLabel,notebookControlScroll} from '../public/game/city-navigation-menu.mjs'
 const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8')
 const html=readFileSync(new URL('../public/game/index.html',import.meta.url),'utf8')
 const css=readFileSync(new URL('../public/game/city-interface.css',import.meta.url),'utf8')
@@ -64,3 +64,19 @@ test('same modal, one map, existing wallet and route controls, accessible M/Esca
  assert.match(source,/setDrawer\(true,'map'\)/);assert.match(source,/trapNotebookFocus\(e\)/);assert.match(source,/\$\('city-play'\)\.inert=open/)
  assert.match(css,/data-navigation-view=map/);assert.match(source,/function routeToDiscovered\(b\)\{if\(progress\.visited\.includes\(b\.id\)\)routeToPlace\(b\)\}/)
 })
+
+test('journey shortcut keeps the actual focused select inside the reserved pane, below its sticky header',()=>{
+ // Real browser baseline at 320×568: focus exists but select is cut off below the drawer.
+ const phone={scrollTop:1404,maxScroll:3000,controlTop:548.64,controlBottom:593.64,panelTop:329.45,panelBottom:568,headerBottom:461.34};
+ const next=notebookControlScroll(phone),delta=next-phone.scrollTop;
+ assert(next>phone.scrollTop);assert(phone.controlTop-delta>=phone.headerBottom+8);
+ assert(phone.controlBottom-delta<=phone.panelBottom-8);
+ // A control already visible stays put; the document and camera are untouched.
+ const visible={...phone,controlTop:490,controlBottom:535};
+ assert.equal(notebookControlScroll(visible),phone.scrollTop);
+ assert.equal(notebookControlScroll({...phone,maxScroll:1420}),1420);
+ assert.match(source,/panel\.scrollTop=notebookControlScroll/);
+ assert.match(source,/control\.focus\(\{preventScroll:true\}\)/);
+ assert.match(css,/@media\(min-width:550px\).*orientation:landscape\)/);
+ assert.match(css,/grid-template-columns:minmax\(0,1fr\) minmax\(230px,min\(43vw,300px\)\)/);
+});

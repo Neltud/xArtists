@@ -215,3 +215,12 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
 .hud-actions #filmOpen[hidden]{display:none!important}
 
 .antibes-source{margin:8px 0}.antibes-source img{display:block;width:100%;max-height:42vh;object-fit:contain;background:#15191d}.antibes-source figcaption{font-size:.8rem;color:#c7c5c1}
+
+/* Low landscape: a 42dvh sheet can be smaller than its sticky heading and a
+   44px journey control. Reserve a side pane instead, leaving the view beside it. */
+@media(min-width:550px) and (max-width:700px) and (max-height:500px) and (orientation:landscape){
+ .layout:has(>#city-directory:not([hidden])),.page-embed .layout:has(>#city-directory:not([hidden])){
+  grid-template-columns:minmax(0,1fr) minmax(230px,min(43vw,300px));
+  grid-template-rows:minmax(0,1fr);
+ }
+}

@@ -54,7 +54,7 @@ import {entrySign} from './city-entry.mjs';
 import {approachEntrance,nearEntrance,entranceAligned,entranceAssistPoint,entranceOpening,entranceStep,entranceReturn,hallExitStep,addEntranceFrame,addEntranceLeaves} from './city-entrances.mjs';
 import {marketEntryAligned,marketEntryOpening,marketEntryReturn,marketEntryStep,addMarketEntry} from './city-market-entry.mjs';
 import {learningRoutes,completeLearningRoutes,allLearningRoutes,routeFromPage,journeyStepState,initialJourneyStop,guidanceText,districtDisplay,mapPresentation} from './city-orientation.mjs';
-import {navigationViews,navigationThemes,navigationRows,navigationDistanceLabel} from './city-navigation-menu.mjs';
+import {navigationViews,navigationThemes,navigationRows,navigationDistanceLabel,notebookControlScroll} from './city-navigation-menu.mjs';
 import {silverMoon,addSilverMoon} from './city-silver-moon.mjs';
 import {waterMemorySite,waterMemoryLocal,waterMemoryNear,waterMemoryInView,waterMemoryGround,waterMemoryHorizon,waterMemoryFraming,waterMemoryBridgeFraming,waterMemoryMapAreas,waterMemoryBookNear,appendWaterMemoryModel,appendWaterMemoryFallback,appendWaterMemoryAccess} from './city-water-memory.mjs';
 import {museumPortalForStep} from './city-museum-doors.mjs';
@@ -1958,7 +1958,12 @@ $('journeySelect').addEventListener('change',()=>{
  if(!activeJourney&&guidedJourney){storeGuidedJourney(null);target=null;refreshRoute(true);updateHud()}
  updateJournal();
 });
-$('notebookRoutes').onclick=()=>{$('cityJourneys').scrollIntoView({block:'start'});$('journeySelect').focus({preventScroll:true})};
+$('notebookRoutes').onclick=()=>{
+ const panel=$('city-directory'),control=$('journeySelect'),header=panel.querySelector('.drawer-head');
+ const p=panel.getBoundingClientRect(),c=control.getBoundingClientRect(),h=header?.getBoundingClientRect();
+ panel.scrollTop=notebookControlScroll({scrollTop:panel.scrollTop,maxScroll:Math.max(0,panel.scrollHeight-panel.clientHeight),controlTop:c.top,controlBottom:c.bottom,panelTop:p.top,panelBottom:p.bottom,headerBottom:h?.bottom??p.top});
+ control.focus({preventScroll:true});
+};
 let selectedParcel=null,parcelTrigger=null;
 function routeToParcel(p){
  if(!p||!gl||!program){showDiscovery('Parcelle : utilise la conception gratuite si WebGL est indisponible.');return false}
