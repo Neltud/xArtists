@@ -2,7 +2,7 @@
 // displacement advances a step. Grounded ankles have explicit world anchors;
 // an obstructed capsule cannot walk in place or slide a planted foot.
 // No root motion is applied to gameplay and no skeleton/contact is a collider.
-export const HUMAN_WALK_SPEED=2.2,HUMAN_INDOOR_SPEED=1.85,HUMAN_RUN_SPEED=4.2,HUMAN_STAIR_SPEED=1.4,HUMAN_ASSIST_SPEED=2.2,HUMAN_MOTION_EPS=.001;
+export const HUMAN_WALK_SPEED=2.85,HUMAN_INDOOR_SPEED=2.35,HUMAN_RUN_SPEED=4.5,HUMAN_STAIR_SPEED=1.4,HUMAN_ASSIST_SPEED=2.85,HUMAN_MOTION_EPS=.001;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const angleDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const finite=(v,f=0)=>Number.isFinite(v)?v:f;
@@ -12,7 +12,7 @@ const valid=p=>p&&[p.x,p.z,p.facing].every(Number.isFinite);
 export function pedestrianVelocity(vx,vz,tx,tz,dt){
  vx=finite(vx);vz=finite(vz);tx=finite(tx);tz=finite(tz);dt=clamp(finite(dt),0,.05);
  const prior=Math.hypot(vx,vz),target=Math.hypot(tx,tz),delta=Math.hypot(tx-vx,tz-vz);
- const braking=target<prior||vx*tx+vz*tz<0,limit=(braking?6.0:4.5)*dt;
+ const braking=target<prior||vx*tx+vz*tz<0,limit=(braking?8.5:6.5)*dt;
  if(delta<=limit||delta<1e-8)return {x:tx,z:tz};
  return {x:vx+(tx-vx)*limit/delta,z:vz+(tz-vz)*limit/delta};
 }
@@ -86,7 +86,14 @@ export function stepHumanLocomotion(previous,p,dt,scope='world'){
   speed:mix(prior.speed,speed,1-Math.exp(-9*dt)),distance:prior.distance+travel};
  if(moving){
   if(!s.swing||s.swing.settle){const i=s.swing?.index??s.next;s.swing=startMovingSwing(s,root,i,Math.max(speed,s.speed),dx,dz);}
-  const sw=s.swing;sw.stepDistance+=travel;sw.q=clamp(sw.stepDistance/sw.length,0,1);
+  const sw=s.swing;sw.stepDistance+=travel;
+  // Steering changes the support leg's usable reach mid-stride. Land the
+  // free foot earlier if a turn consumes that reach; the planted ankle
+  // remains fixed and never slides to disguise an overlong step.
+  const reach=clamp(.41+.035*(Math.max(speed,s.speed)-1.7),.38,.49);
+  const remaining=Math.max(0,supportTravel(s,sw.index,root,dx,dz,reach));
+  sw.length=Math.min(sw.length,Math.max(.12,sw.stepDistance+remaining));
+  sw.q=clamp(sw.stepDistance/sw.length,0,1);
   sw.target=swingTarget(root,sw.index,speed,sw,dx,dz);
   s.feet[sw.index]=sampleSwing(sw);
   const stance=s.feet[1-sw.index];stance.planted=true;stance.lift=0;stance.pitch=stancePitch(sw.q,s.speed);
