@@ -9,15 +9,18 @@ import { verifyPagesArtifact } from '../scripts/verify-pages-artifact.mjs'
 
 const SHA = 'a'.repeat(40)
 const VERSION = '0.129.1'
+const NELTUD_CATALOG='art/neltud-catalog-v1.mjs'
+const NELTUD_PREVIEWS=['87','91','96','97','98'].map(n=>'art/neltud/NFTUDURI-2990b6-'+n+'.jpg')
 const ROUTES = ['/workspace/wallet','/explore/daily','/explore/tours','/', '/auction', '/marketplace', '/tro/sale', '/finance/tro/sale', '/offres', '/offers', '/create/studio', '/create/nft-factory']
 
 function copyGame(f){
   const game=new URL('../public/game/',import.meta.url)
   const modules=readdirSync(game).filter(name=>name.endsWith('.mjs'))
   const portraits=readdirSync(new URL('art/genesis-npc/',game)).filter(n=>/^(?:xa-\d{4}|roster-\d+)\.mjs$/.test(n)).map(n=>'art/genesis-npc/'+n)
-  for(const name of [...modules,'art/blason-tuduri.svg',...portraits,'index.html','arcade.html','arena.html','arena.css','race.html','race.css','studio.html','city-polish.css','city-interface.css','place-information.json']){
+  for(const name of [...modules,'art/blason-tuduri.svg',...portraits,NELTUD_CATALOG,'index.html','arcade.html','arena.html','arena.css','race.html','race.css','studio.html','city-polish.css','city-interface.css','place-information.json']){
     f.write('game/'+name,readFileSync(new URL(name,game),'utf8'))
   }
+  for(const name of NELTUD_PREVIEWS)f.write('game/'+name,readFileSync(new URL(name,game)))
   for(const name of ['xartists-fonts.css','manrope-regular.ttf','manrope-bold.ttf','space-grotesk-bold.ttf','manrope-OFL.txt','space-grotesk-OFL.txt']){
     f.write('fonts/'+name,readFileSync(new URL('../public/fonts/'+name,import.meta.url)))
   }
@@ -206,3 +209,26 @@ test('standalone game refuses missing realistic road geometry module',t=>{const 
 test('standalone game refuses the missing original material gallery geometry',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/city-material-gallery.mjs'));assert.throws(()=>f.verify({requireGame:true}),/city-material-gallery/);});
 
 test('standalone game refuses missing Archives PBR secondary renderer',t=>{const f=fixture(t);copyGame(f);rmSync(join(f.root,'game/realism/archives-renderer.mjs'));assert.throws(()=>f.verify({requireGame:true}),/archives-renderer/);});
+
+// The real build verifier must reject missing or swapped nested previews,
+// not only notice the missing import of the data-only catalogue module.
+test('standalone game refuses the missing Neltud creator catalogue and any of its five authorized previews',t=>{
+ const f=fixture(t),game=new URL('../public/game/',import.meta.url);copyGame(f);assert(f.verify({requireGame:true}).game_assets_checked>0);
+ rmSync(join(f.root,'game',NELTUD_CATALOG));assert.throws(()=>f.verify({requireGame:true}),/neltud-catalog-v1/);
+ f.write('game/'+NELTUD_CATALOG,readFileSync(new URL(NELTUD_CATALOG,game),'utf8'));
+ for(const name of NELTUD_PREVIEWS){rmSync(join(f.root,'game',name));assert.throws(()=>f.verify({requireGame:true}),new RegExp(name.split('/').at(-1).replace('.', '\\.')));f.write('game/'+name,readFileSync(new URL(name,game)))}
+ assert(f.verify({requireGame:true}).game_assets_checked>0);
+});
+
+test('standalone game verifies Neltud preview SHA, exact NFT path and data-only export without evaluating JS',t=>{
+ const f=fixture(t),game=new URL('../public/game/',import.meta.url);copyGame(f);
+ const name=NELTUD_PREVIEWS[0],bytes=readFileSync(new URL(name,game));const damaged=Buffer.from(bytes);damaged[damaged.length-8]^=1;
+ f.write('game/'+name,damaged);assert.throws(()=>f.verify({requireGame:true}),/Neltud preview SHA-256 mismatch: NFTUDURI-2990b6-87/);f.write('game/'+name,bytes);
+ const source=readFileSync(new URL(NELTUD_CATALOG,game),'utf8'),m=JSON.parse(source.slice(source.indexOf('export default ')+15).trim().slice(0,-1)),local=m.fields.indexOf('localThumbnail'),sha=m.fields.indexOf('localThumbnailSha256');
+ const row=m.rows.find(r=>r[local]==='./'+name),original=[row[local],row[sha]];
+ const write=()=>f.write('game/'+NELTUD_CATALOG,'export default '+JSON.stringify(m)+';');
+ row[local]='./'+NELTUD_PREVIEWS[1];write();assert.throws(()=>f.verify({requireGame:true}),/Invalid Neltud preview binding: NFTUDURI-2990b6-87/);
+ row[local]='';row[sha]='';write();assert.throws(()=>f.verify({requireGame:true}),/Missing authorized Neltud preview reference: NFTUDURI-2990b6-87/);
+ row[local]=original[0];row[sha]=original[1];write();assert(f.verify({requireGame:true}).game_assets_checked>0);
+ f.write('game/'+NELTUD_CATALOG,source+'throw new Error("must not execute");');assert.throws(()=>f.verify({requireGame:true}),/Invalid Neltud catalogue data-only export/);
+});

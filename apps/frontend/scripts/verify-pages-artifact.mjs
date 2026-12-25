@@ -1,10 +1,47 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync, statSync, existsSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const BASE = '/'
 const REQUIRED_ROUTES = ['/', '/marketplace', '/auction', '/tro/sale', '/finance/tro/sale', '/offres', '/offers', '/create/studio', '/create/nft-factory']
+const NELTUD_CATALOG='art/neltud-catalog-v1.mjs'
+// Preserve the five already verified, artist-authorized catalogue previews.
+// A future catalogue may add more; each additional local reference must
+// satisfy exactly the same NFT binding and digest check.
+const NELTUD_REQUIRED_PREVIEWS=['87','91','96','97','98'].map(n=>'NFTUDURI-2990b6-'+n)
+function verifyNeltudPreviews(file,checked){
+  const path=file('game/'+NELTUD_CATALOG)
+  assert(statSync(path).size<=1024*1024,'Neltud catalogue exceeds static manifest budget')
+  // The committed module is a data-only JSON export. Parse JSON, never
+  // import/evaluate arbitrary JavaScript from an upload artifact.
+  const source=readFileSync(path,'utf8'),match=source.match(/^\s*(?:\/\/[^\r\n]*\r?\n\s*)*export default (\{[\s\S]*\});\s*$/)
+  assert(match,'Invalid Neltud catalogue data-only export')
+  const m=JSON.parse(match[1]);
+  assert(m?.schema==='xartists-neltud-exhibits/v1'&&m.wallet==='erd1mmh2j5y8esv2tmmyeau3hr4xa2u2te3zc3j9wumn3v5vm8uvsczqnucj5l'&&m.username==='neltud.elrond'&&Array.isArray(m.fields)&&new Set(m.fields).size===m.fields.length&&Array.isArray(m.collections)&&Array.isArray(m.rows)&&m.rows.length===m.count&&m.rows.length<=10000,'Invalid Neltud catalogue identity')
+  const fields=['collectionIndex','nonce','artistEvidence','localThumbnail','localThumbnailSha256','fileType']
+  const index=Object.fromEntries(fields.map(k=>[k,m.fields.indexOf(k)]))
+  assert(Object.values(index).every(i=>i>=0),'Missing Neltud preview manifest fields')
+  const found=new Set()
+  for(const row of m.rows){
+    assert(Array.isArray(row)&&row.length===m.fields.length,'Invalid Neltud catalogue row')
+    const local=row[index.localThumbnail],sha=row[index.localThumbnailSha256]
+    if(local===''&&sha==='')continue
+    const collection=m.collections[row[index.collectionIndex]]?.[0],nonce=row[index.nonce]
+    assert(typeof collection==='string'&&/^[A-Z0-9]{3,20}-[a-f0-9]{6}$/.test(collection)&&Number.isSafeInteger(nonce)&&nonce>0,'Invalid Neltud preview token')
+    const suffix=nonce.toString(16),id=collection+'-'+(suffix.length%2?'0'+suffix:suffix)
+    const name='art/neltud/'+id+'.jpg'
+    assert(local==='./'+name&&typeof sha==='string'&&/^[a-f0-9]{64}$/.test(sha)&&['declared-nelson','catalogued-nelson'].includes(row[index.artistEvidence])&&/^image\/(?:jpeg|png)$/.test(row[index.fileType])&&!found.has(id),'Invalid Neltud preview binding: '+id)
+    const image=file('game/'+name)
+    assert(statSync(image).size<=512*1024,'Neltud preview exceeds thumbnail budget: '+id)
+    const bytes=readFileSync(image)
+    assert(bytes.length>3&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255,'Invalid Neltud JPEG preview: '+id)
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),sha,'Neltud preview SHA-256 mismatch: '+id)
+    found.add(id);checked.add(name)
+  }
+  for(const id of NELTUD_REQUIRED_PREVIEWS)assert(found.has(id),'Missing authorized Neltud preview reference: '+id)
+}
 
 /** Verify the final upload directory, including Vite's lazy JS/CSS dependency graph. */
 export function verifyPagesArtifact({ directory, expectedSha, releaseVersion, requireGame = false }) {
@@ -91,7 +128,7 @@ export function verifyPagesArtifact({ directory, expectedSha, releaseVersion, re
       if (match[2].startsWith(BASE + 'assets/')) asset(match[2].slice(BASE.length))
     }
   }
-  const gameFiles=['art/blason-tuduri.svg','index.html','arcade.html','arena.html','arena.css','arena-ui.mjs','arena-match.mjs','arena-proof.mjs','arena-render.mjs','race.html','race.css','race-ui.mjs','race-simulation.mjs','race-render.mjs','studio.html','city.mjs','city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs','room.mjs','ai-architect.mjs','city-camera.mjs','city-character.mjs','city-inspection.mjs','city-interior-design.mjs','city-museum-architecture.mjs','city-museum-world.mjs','city-place-info.mjs','place-information.json','city-silver-moon.mjs','city-museum-doors.mjs','city-assets.mjs','city-polish.css','city-interface.css','city-market.mjs','city-market-screen.mjs','city-rooms.mjs','city-treasure.mjs','city-art-wall.mjs','city-luxury.mjs','city-signature.mjs','city-stadium-place.mjs','city-signature-rig.mjs','city-signature-stairs.mjs','verified-marketplace.mjs'];
+  const gameFiles=['art/blason-tuduri.svg','index.html','arcade.html','arena.html','arena.css','arena-ui.mjs','arena-match.mjs','arena-proof.mjs','arena-render.mjs','race.html','race.css','race-ui.mjs','race-simulation.mjs','race-render.mjs','studio.html','city.mjs','city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs','room.mjs','ai-architect.mjs','city-camera.mjs','city-character.mjs','city-inspection.mjs','city-interior-design.mjs','city-museum-architecture.mjs','city-museum-world.mjs','city-place-info.mjs','place-information.json','city-silver-moon.mjs','city-museum-doors.mjs','city-assets.mjs','city-polish.css','city-interface.css','city-market.mjs','city-market-screen.mjs','city-rooms.mjs','city-treasure.mjs','city-art-wall.mjs','city-neltud-exhibits.mjs',NELTUD_CATALOG,'city-luxury.mjs','city-signature.mjs','city-stadium-place.mjs','city-signature-rig.mjs','city-signature-stairs.mjs','verified-marketplace.mjs'];
   const checkedGameFiles=new Set(gameFiles)
   if(requireGame){
     for(const name of gameFiles)file('game/'+name);
@@ -115,6 +152,7 @@ export function verifyPagesArtifact({ directory, expectedSha, releaseVersion, re
         checkedGameFiles.add(folder+match[1])
       }
     }
+    verifyNeltudPreviews(file,checkedGameFiles);
     const engine=readFileSync(file('game/city.mjs'),'utf8');
     for(const dependency of ['city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs','city-place-info.mjs'])assert(engine.includes('./'+dependency),'Missing game engine import: '+dependency);
   }
