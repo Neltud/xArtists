@@ -8,6 +8,7 @@ export const learningRoutes=Object.freeze([
  route('crypto','Crypto','Comprends ce que protège une clé, ce que représente un NFT et comment une DAO prend ses décisions. Aucun portefeuille requis.',['wallet','nft-factory','dao']),
  route('tech','Tech et IA','Découvre comment on reconstitue un objet en 3D, puis apprends à vérifier une réponse d’IA.',['twin','lab','lia']),
  route('finance','Finance','Comprends le pouvoir d’achat et compare un scénario simulé à de vraies observations. Ni cotation ni transaction.',['analytics','simulation','daily']),
+ route('culture-generale','Arts, techniques et civilisations','Sept escales : de la carte des routes de la soie au centre de contrôle d’Apollo 11. Cherche un indice à chaque terminal.',['tours','history','editions','studio','academy','gallery-builder','command']),
 ]);
 // Keep five short learning introductions, plus the same nine canonical
 // service journeys also shown on the dApp pages. IDs cannot collide.

@@ -1205,9 +1205,13 @@ function open(b,quizOnly=false){
  $('artEditor').hidden=!!inside||driving||!canPaint(b,player);$('tagText').value=wallArt[b.id]?.text||'';$('tagColor').value=wallArt[b.id]?.color||'violet';$('tagFeedback').textContent='';
  $('visitInterior').hidden=!!inside;$('serviceOpen').hidden=!inside;$('serviceOpen').textContent=pageEmbed?'Utiliser le service de cette page':'Utiliser le terminal dans le lieu';$('portalText').textContent=guide?'À faire ici : '+guide.action+'. '+guide.limit+' Terminal · aucune transaction automatique.':inside?inside.room.desk+' · Accède au module sans transaction automatique.':'Entre dans le bâtiment en 3D ou ouvre le module xArtists.';
  const q=inside?inside.room.quest:null;activeQuest=q?b.id:null;$('quest').hidden=!q;$('questAnswers').replaceChildren();$('questFeedback').textContent='';
+ const clue=$('questClue'),source=$('questSource');
+ clue.hidden=!q?.clue;clue.textContent=q?.clue?q.theme+' · Indice : '+q.clue:'';
+ source.hidden=true;source.removeAttribute('href');source.textContent='';
+ const revealSource=()=>{if(q?.source){source.href=q.source.href;source.textContent='Source : '+q.source.label;source.hidden=false}};
  if(q){$('questTitle').textContent=q.title;$('questQuestion').textContent=q.question;
- if(progress.solved.includes(b.id))$('questFeedback').textContent='Mission accomplie. '+q.explanation;
- else q.answers.forEach((text,i)=>{const a=document.createElement('button');a.type='button';a.textContent=text;a.onclick=()=>{if(answer(progress,b.id,i)){save();if(guidedJourney&&target?.id===b.id){target=nextJourneyPlace(guidedJourney);refreshRoute(true);if((!gl||!program)&&target)$('accessiblePlace').value=target.id}updateJournal();$('questFeedback').textContent='+100 XP · '+q.explanation;$('questAnswers').replaceChildren();updateHud()}else $('questFeedback').textContent='Essaie une autre réponse.'};$('questAnswers').append(a)})}
+ if(progress.solved.includes(b.id)){$('questFeedback').textContent='Mission accomplie. '+q.explanation;revealSource()}
+ else q.answers.forEach((text,i)=>{const a=document.createElement('button');a.type='button';a.textContent=text;a.onclick=()=>{if(answer(progress,b.id,i)){save();if(guidedJourney&&target?.id===b.id){target=nextJourneyPlace(guidedJourney);refreshRoute(true);if((!gl||!program)&&target)$('accessiblePlace').value=target.id}updateJournal();$('questFeedback').textContent='+100 XP · '+q.explanation;revealSource();$('questAnswers').replaceChildren();updateHud()}else $('questFeedback').textContent='Essaie une autre réponse.'};$('questAnswers').append(a)})}
  $('moduleLink').hidden=quizOnly||!inside;
  if(quizOnly){for(const id of ['serviceOpen','towerJournalOpen','towerVaultOpen','architectLink','arcadeLink','casinoLink','arenaLink'])$(id).hidden=true;$('portalText').textContent='Mission de culture générale · gratuite, sans compte.'}
  $('portal').showModal();
