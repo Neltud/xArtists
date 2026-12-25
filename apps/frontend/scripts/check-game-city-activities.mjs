@@ -10,7 +10,6 @@ export async function checkCityActivities(browser,origin){
  try{
   await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
   const page=await context.newPage(),errors=[]
-  await page.addInitScript(()=>{if(location.pathname.endsWith('/casino-room.html')) Math.random=()=>.4})
   page.on('pageerror',error=>errors.push(error.message))
   const activity=page.frameLocator('#serviceFrame')
   await page.goto(origin+'/game/?place=venues',{waitUntil:'domcontentloaded'})
@@ -38,22 +37,28 @@ export async function checkCityActivities(browser,origin){
   await page.locator('#notebookPlayCasino').tap()
   await activity.locator('#roomCanvas[data-ready="true"]').waitFor({timeout:30000})
  await activity.locator('#roomCanvas').focus()
-  await wait(activity,'#roomCredits','30')
+  await wait(activity,'#roomCredits','0')
   assert(await activity.locator('#roomSpin').isDisabled())
   await page.keyboard.down('ArrowUp')
   try{await wait(activity,'#roomStatus','Face à Lune d’argent')}finally{await page.keyboard.up('ArrowUp')}
-  await activity.locator('#roomSpin').tap()
-  await wait(activity,'#roomStatus','+12 crédits fictifs')
-  await wait(activity,'#roomCredits','41')
+  assert.match(await activity.locator('#roomRules').textContent(),/Cinq symboles identiques/)
+  // Fixed educational examples, no RNG override or financial amount.
+  for(const [i,points] of [0,1,2,3].entries()){
+   await activity.locator('#roomSpin').tap()
+   await wait(activity,'#roomStatus','Exemple '+(i+1)+'/4')
+   assert.equal(await activity.locator('#roomCredits').textContent(),String(points))
+   assert.equal(await activity.locator('#roomBonus').isVisible(),i===3)
+  }
+  assert(await activity.locator('#roomSpin').isDisabled())
   assert.equal(await activity.locator('#roomSound').getAttribute('aria-pressed'),'false')
   await activity.locator('#roomReset').tap()
-  await wait(activity,'#roomCredits','30')
+  await wait(activity,'#roomCredits','0')
   await page.locator('#serviceClose').tap()
   await page.locator('#city-directory').waitFor()
   await waitForRead(()=>focusIs(page,'#notebookPlayCasino'),Boolean,{label:'focus returned to machine salon'})
   assert.equal(page.url(),arcadeUrl)
   await wait(page,'#progress','10 XP')
-  console.log('PASS first-person casino, walk to physical cabinet, manual spin, city XP ledger and return focus')
+  console.log('PASS first-person casino, walk to physical cabinet, four finite reel examples, city XP ledger and return focus')
 
   await page.goto(origin+'/game/?place=makers-house',{waitUntil:'domcontentloaded'})
   await wait(page,'#renderStatus','Ville 3D locale')
