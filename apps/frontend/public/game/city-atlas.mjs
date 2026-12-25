@@ -34,7 +34,7 @@ export function atlasFeatures({buildings=[],shoppingSites=[],gardenShops=[],land
  for(const a of landmarks)add(a,'landmark');
  for(const w of [...works,...exhibitions])add(w,'art');
  for(const g of gates)add({...g,name:g.name||g.label||'Accès du stade'},'gate',g.door);
- for(const item of extra)add(item,item.kind||'path',finite(item)?item:item.door);
+ for(const item of extra)add(item,item.kind||'path',finite(item)?item:item.door,item.route===true);
  if(draft)add(draft,'local');
  return rows;
 }

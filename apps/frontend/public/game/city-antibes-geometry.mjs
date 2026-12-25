@@ -4,6 +4,7 @@
 // after checking site overlap. Furniture outside walking surfaces only.
 import {ANTIBES, ANTIBES_STAIR_START, ANTIBES_STAIR_END, ANTIBES_STEP_COUNT, ANTIBES_STEP_RUN, ANTIBES_RISER, ANTIBES_RISE, antibesGroundAt, antibesTransform} from './city-antibes.mjs';
 import {materialColor} from './city-luxury.mjs';
+import {addPromenadeLocal} from './city-antibes-promenade.mjs';
 const M=materialColor, stone=M([.69,.61,.49],'stone'), pale=M([.81,.75,.64],'stone'), trim=M([.91,.82,.68],'stone'), dark=M([.35,.30,.23],'stone'), road=M([.59,.55,.49],'paving'), joint=M([.33,.32,.28],'stone'), iron=M([.19,.20,.19],'metal'), bronze=M([.43,.30,.16],'metal'), glass=M([.83,.65,.38],'light'), roof=M([.51,.25,.16],'stone'), blue=M([.29,.41,.42],'wood');
 const f=(i,j)=>((Math.imul(i+31,73856093)^Math.imul(j+71,19349663))>>>0)%17/16;
 const tint=(v,s)=>M([v[0]*s,v[1]*s,v[2]*s],'stone');
@@ -138,7 +139,7 @@ function centralGround(m,detail){
  slab(m,-3.4,-59,8.4,-48,ANTIBES_RISE,joint,-.12);if(detail)paved(m,-3.4,-59,8.4,-48,()=>ANTIBES_RISE,71);
  ramp(m,detail);
 }
-export function addAntibesLocal(m,{detail=true}={}){
+export function addAntibesLocal(m,{detail=true,promenade=null}={}){
  centralGround(m,detail);
  // Distinct blocks on each side, rising with the street instead of facades
  // glued onto a flat road. Central carved passage references the drawing.
@@ -159,11 +160,16 @@ export function addAntibesLocal(m,{detail=true}={}){
  // invisible collision. Lower entry left edge open only at z=5.
  for(const [z0,z1,base] of [[0,5,0],[-59,-48,ANTIBES_RISE]]){
   m.box(-3.58,base,(z0+z1)/2,.32,.94,z1-z0,pale);
-  m.box(8.58,base,(z0+z1)/2,.32,.94,z1-z0,pale);
+  if(z0===-59&&promenade?.open){
+   // Cut only the real 4m passage in the upper parapet after the UTC gate.
+   m.box(8.58,base,(-59-56)/2,.32,.94,3,pale);
+   m.box(8.58,base,(-52-48)/2,.32,.94,4,pale);
+  }else m.box(8.58,base,(z0+z1)/2,.32,.94,z1-z0,pale);
  }
  m.box(2.5,ANTIBES_RISE,-59.18,12.0,1.1,.36,pale);m.box(2.5,ANTIBES_RISE+1.1,-59.18,12.0,.13,.43,trim);
  // Cartel mount adjacent to walking position; text/UI provided by registry.
  m.box(-3.65,0,2,.19,1.5,.20,bronze);m.box(-3.65,1.30,2,.16,.46,1.04,pale);
+ addPromenadeLocal(m,promenade,{detail});
 }
 // Rotation-safe adapter. Local box geometry becomes world quads, preserving
 // material descriptor and orientation, rather than rotated axis-aligned boxes.

@@ -5,6 +5,7 @@ import {secretPathSite,secretPathCenter,secretPathDay,secretPathBlocked,SECRET_P
 import {slideMove} from './city-collision.mjs';
 import {ANTIBES_OFFSET_SEAM,ANTIBES_TRANSITION,transitionContains,transitionTouches,transitionBounds} from './city-antibes-transition.mjs';
 import {auditAntibesClearance} from './city-antibes-clearance.mjs';
+import {promenadeDay,promenadeTouches,promenadeClear,promenadeLocalGround,promenadeFullWorldRect,promenadeWorldRects} from './city-antibes-promenade.mjs';
 const EPS=1e-6,baseActorHeight=.15;
 export const ANTIBES_LAYOUT_REVISION='antibes-art-northwest-transition-v2';
 export const ANTIBES_SOURCE_ID=Object.freeze({nft:'NFTUDURI-2990b6-91',artist:'Nelson Tuduri',year:2021,scanSha256:'3f93a2ecc8c228053c53c753417a3f06c05cb4615b0b9b03c46903d7f734958f'});
@@ -27,6 +28,7 @@ function footprint(){
  return Object.freeze([Math.min(...pts.map(q=>q.x)),Math.min(...pts.map(q=>q.z)),Math.max(...pts.map(q=>q.x)),Math.max(...pts.map(q=>q.z))]);
 }
 export const ANTIBES_WORLD_RECT=footprint();
+export const PROMENADE_WORLD_RECT=promenadeFullWorldRect(ANTIBES_WORLD_PLACEMENT);
 export const ANTIBES_WORLD_ENTRY=Object.freeze(antibesTransform(ANTIBES.entry,ANTIBES_WORLD_PLACEMENT));
 export const ANTIBES_WORLD_SEAM=Object.freeze({x:seamX,z:seamZ,y:ANTIBES_WORLD_PLACEMENT.y,halfWidth:2.2});
 // Known intersections in the inspected exact city source: these scenic
@@ -68,13 +70,20 @@ export function validateAntibesPlacement({bounds,parcels,roads,extraProtected=[]
   const q=antibesUntransform({x:seamX-.8,z:seamZ+lateral},ANTIBES_WORLD_PLACEMENT);
   check(!antibesBlocked(q.x,q.z,.65,{connected:true}),'blocked destination seam');
  }
- const token=Object.freeze({source:ANTIBES_SOURCE_ID,base:Object.freeze(base),worldRect:world,extent:Object.freeze(union(union(base,world),transitionBounds())),seam:ANTIBES_WORLD_SEAM,entry:ANTIBES_WORLD_ENTRY,returnPoint:ANTIBES_RETURN,sceneryAudit:audit});
+ // Include the actual rails/planting envelope, not just playable paving.
+ const pm=PROMENADE_WORLD_RECT.map((n,i)=>n+(i<2?-1.2:1.2));
+ const promenadeAudit=auditAntibesClearance(pm,bounds,waterGroups,zones);
+ // A later expansion obstruction closes only that extension, never the
+ // validated Antibes artwork or its existing stair/ramp.
+ const token=Object.freeze({source:ANTIBES_SOURCE_ID,base:Object.freeze(base),worldRect:world,extent:Object.freeze(union(union(base,world),transitionBounds())),seam:ANTIBES_WORLD_SEAM,entry:ANTIBES_WORLD_ENTRY,returnPoint:ANTIBES_RETURN,sceneryAudit:audit,promenadeAudit});
  validated.add(token);return token;
 }
 export function createAntibesSession(validation,{date=new Date(),terrainReady=false,sceneryClear=false}={}){
  check(validated.has(validation),'unvalidated placement');
  const predecessor=secretPathDay(date),installed=terrainReady===true;
- const state=Object.freeze({validation,installed,active:installed&&sceneryClear===true&&predecessor.open===SECRET_PATH_SEGMENTS&&Math.abs(predecessor.endX-sourceX)<EPS,predecessor,revision:ANTIBES_LAYOUT_REVISION+':'+predecessor.open+':'+Number(installed)+':'+Number(sceneryClear===true)});
+ const active=installed&&sceneryClear===true&&predecessor.open===SECRET_PATH_SEGMENTS&&Math.abs(predecessor.endX-sourceX)<EPS;
+ const promenade=promenadeDay(predecessor.date,active&&validation.promenadeAudit.ok),extent=Object.freeze(promenadeWorldRects(promenade,ANTIBES_WORLD_PLACEMENT).reduce(union,validation.extent));
+ const state=Object.freeze({validation,installed,active,predecessor,promenade,extent,revision:ANTIBES_LAYOUT_REVISION+':'+predecessor.open+':'+Number(installed)+':'+Number(sceneryClear===true)});
  sessions.add(state);return state;
 }
 // Null means the legacy city collision still owns the query. A loaded,
@@ -83,8 +92,9 @@ export function createAntibesSession(validation,{date=new Date(),terrainReady=fa
 export function antibesCollisionOverride(p,r,state,mode='pedestrian'){
  if(!sessions.has(state)||!valid(p,r)||!['pedestrian','vehicle','flight'].includes(mode))return true;
  if(!state.installed)return null;
+ const local=antibesUntransform(p,ANTIBES_WORLD_PLACEMENT),branch=promenadeTouches(local.x,local.z,r);
  const corridor=transitionTouches(p,r),site=touches(ANTIBES_WORLD_RECT,p,r);
- if(!site&&!corridor)return null;
+ if(!site&&!corridor&&!branch)return null;
  // Keep the already-authored predecessor visible/playable until new terrain is ready.
  if(!state.active&&p.x>=sourceX&&p.x<=secretPathSite.rect[2]&&p.z>=secretPathSite.rect[1]&&p.z<=secretPathSite.rect[3])return null;
  if(!state.active||mode!=='pedestrian')return true;
@@ -92,8 +102,8 @@ export function antibesCollisionOverride(p,r,state,mode='pedestrian'){
  // The predecessor and connector overlap at the old ground seam: union
  // both actual surfaces, rather than installing an invisible cap wall.
  if(corridor&&p.x>=sourceX&&p.x<=secretPathSite.rect[2]&&p.z>=secretPathSite.rect[1]&&p.z<=secretPathSite.rect[3])return null;
+ if(branch&&promenadeClear(local.x,local.z,r,state.promenade))return false;
  if(!site)return true;
- const local=antibesUntransform(p,ANTIBES_WORLD_PLACEMENT);
  return antibesBlocked(local.x,local.z,r,{connected:true});
 }
 export function antibesWorldBlocked(p,r,state,mode,baseBlocked){
@@ -110,7 +120,8 @@ export function moveAntibesWorld(p,dx,dz,r,state,baseBlocked){
 export function antibesWorldGround(p,state){
  if(!sessions.has(state)||!state.active||!valid(p,0))return null;
  if(transitionContains(p,0))return Object.freeze({groundY:ANTIBES_TRANSITION.ground,cameraOffset:ANTIBES_TRANSITION.ground-baseActorHeight});
- const local=antibesUntransform(p,ANTIBES_WORLD_PLACEMENT);
+ const local=antibesUntransform(p,ANTIBES_WORLD_PLACEMENT),raised=promenadeLocalGround(local.x,local.z,state.promenade);
+ if(raised!==null){const y=ANTIBES_WORLD_PLACEMENT.y+raised;return Object.freeze({groundY:y,cameraOffset:y-baseActorHeight});}
  if(!antibesEntrySeam(local.x,local.z,.65)&&antibesBlocked(local.x,local.z,0,{connected:true}))return null;
  const ground=antibesGroundAt(local.x,local.z);
  if(ground===null&&!antibesEntrySeam(local.x,local.z,.65))return null;
@@ -135,7 +146,7 @@ export function antibesWorldRoute(state,{accessible=false,reverse=false}={}){
 export function createAntibesCheckpoint(p,state){
  if(!sessions.has(state)||!state.active||!valid(p,.65)||antibesCollisionOverride(p,.65,state)!==false)return null;
  const local=antibesUntransform(p,ANTIBES_WORLD_PLACEMENT);
- const kind=transitionContains(p,.65)?'connector':'antibes';if(kind==='antibes'&&antibesGroundAt(local.x,local.z)===null)return null;
+ const kind=transitionContains(p,.65)?'connector':promenadeLocalGround(local.x,local.z,state.promenade)!==null?'promenade':'antibes';if(kind==='antibes'&&antibesGroundAt(local.x,local.z)===null)return null;
  return {source:ANTIBES_SOURCE_ID.nft,revision:ANTIBES_LAYOUT_REVISION,kind,local:{x:local.x,z:local.z},legacyReturn:{...ANTIBES_RETURN}};
 }
 export function restoreAntibesCheckpoint(saved,state,baseBlocked){
@@ -143,7 +154,7 @@ export function restoreAntibesCheckpoint(saved,state,baseBlocked){
  if(typeof baseBlocked!=='function'||baseBlocked(ANTIBES_RETURN.x,ANTIBES_RETURN.z,.65))return null;
  if(!sessions.has(state)||!state.active||saved?.source!==ANTIBES_SOURCE_ID.nft||saved?.revision!==ANTIBES_LAYOUT_REVISION||!valid(saved.local,.65))return fallback;
  const local=saved.local,p=antibesTransform(local,ANTIBES_WORLD_PLACEMENT);
- if(antibesCollisionOverride(p,.65,state)!==false||!['connector','antibes'].includes(saved.kind)||(saved.kind==='connector'?!transitionContains(p,.65):antibesGroundAt(local.x,local.z)===null))return fallback;
+ if(antibesCollisionOverride(p,.65,state)!==false||!['connector','antibes','promenade'].includes(saved.kind)||(saved.kind==='connector'?!transitionContains(p,.65):saved.kind==='promenade'?promenadeLocalGround(local.x,local.z,state.promenade)===null:antibesGroundAt(local.x,local.z)===null))return fallback;
  const ground=antibesWorldGround(p,state);
  return ground?{player:{x:p.x,z:p.z},groundY:ground.groundY,territory:true}:fallback;
 }
