@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { assessGoLive } from '../src/publicGoLive.mjs'
+import { assessGoLive, readReleaseIdentity } from '../src/publicGoLive.mjs'
 import { readPagesRelease } from '../src/sovereignReadiness.mjs'
 
 const PAGES = {
@@ -36,6 +36,24 @@ const HEALTH = {
   commerce_go: true,
 }
 
+const PAGES_25 = {
+  schema_version: 1,
+  renderer: 'sites-v3',
+  release_version: '0.144.0',
+  source_sha: '0dde7cdbd78df2b4db30bc99660fcd8dd1da940e',
+  built_at: '2026-12-25T05:07:34.660Z',
+  lia_live_trading: false,
+  public_route_count: 143,
+  commerce_go: true,
+}
+
+const HEALTH_25 = {
+  ...HEALTH,
+  source_sha: 'c362c79595636e36360c1577a65199949832acdb',
+  commerce_go: true,
+  execution_authorized: true,
+}
+
 test('19 Dec public discovery is GO and every financial rail stays NO', () => {
   const board = assessGoLive({ pages: PAGES, health: HEALTH })
   assert.equal(board.ok, true)
@@ -56,6 +74,8 @@ test('19 Dec public discovery is GO and every financial rail stays NO', () => {
   assert.equal(board.mint_live_authorized, false)
   assert.equal(board.usable_as_fill, false)
   assert.equal(board.usable_as_yield, false)
+  assert.equal(board.identity, 'DRIFT')
+  assert.equal(board.same_sha, false)
   assert.deepEqual(board.anomalies, [])
   assert.deepEqual(board.hold_reasons, [])
   assert.equal(board.release_version, '0.141.0')
@@ -92,9 +112,45 @@ test('an open trading flag holds discovery and still cannot authorize', () => {
   assert.ok(board.hold_reasons.includes('paybox_measured_open'))
 })
 
+test('25 Dec drift stays discovery GO and cannot be called the same commit', () => {
+  const board = assessGoLive({ pages: PAGES_25, health: HEALTH_25 })
+  assert.equal(board.discovery_public, 'GO')
+  assert.equal(board.identity, 'DRIFT')
+  assert.equal(board.same_sha, false)
+  assert.equal(board.commerce, 'NO')
+  assert.equal(board.execution_authorized, false)
+  assert.equal(board.commerce_go, false)
+  assert.equal(board.mint_live, 'NO')
+  assert.equal(board.onramp, 'NO')
+  assert.equal(board.release_version, '0.144.0')
+  assert.equal(board.pages_sha, PAGES_25.source_sha)
+  assert.equal(board.api_sha, HEALTH_25.source_sha)
+  assert.deepEqual(board.hold_reasons, [])
+})
+
+test('equal full SHAs are CLOSED and a forced commerce flag stays NO', () => {
+  const sha = '0dde7cdbd78df2b4db30bc99660fcd8dd1da940e'
+  const board = assessGoLive({
+    pages: { ...PAGES_25, source_sha: sha, commerce_go: true },
+    health: { ...HEALTH_25, source_sha: sha.toUpperCase(), commerce_go: true },
+  })
+  assert.equal(board.identity, 'CLOSED')
+  assert.equal(board.same_sha, true)
+  assert.equal(board.discovery_public, 'GO')
+  assert.equal(board.commerce, 'NO')
+  assert.equal(board.commerce_go, false)
+  assert.equal(board.signing_authorized, false)
+  assert.deepEqual(readReleaseIdentity(sha, `${sha.slice(0, 12)}`), {
+    identity: 'UNMEASURED',
+    same_sha: false,
+  })
+})
+
 test('malformed inputs hold and the module is not an HTTP route', () => {
   const board = assessGoLive({ pages: null, health: null })
   assert.equal(board.discovery_public, 'HOLD')
+  assert.equal(board.identity, 'UNMEASURED')
+  assert.equal(board.same_sha, false)
   assert.equal(board.commerce, 'NO')
   assert.equal(board.execution_authorized, false)
   const source = readFileSync(new URL('../src/publicGoLive.mjs', import.meta.url), 'utf8')
