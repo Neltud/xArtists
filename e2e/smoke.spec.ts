@@ -21,15 +21,65 @@ async function visitPublishedGameHome(page: Page) {
   await expect(page.locator('#renderStatus')).toContainText(/Ville 3D locale|WebGL indisponible/);
 }
 
+
+// The new journal starts on Découverts, not the map. Exercise the visible
+// Explorer action and prove that planning a route does not unlock a service.
+// On hosts without WebGL the explicit accessible visit selector is the
+// supported alternative; renderer readiness is still checked above.
+async function exercisePublishedExplorer(page: Page) {
+  await visitPublishedGameHome(page);
+  const menu = page.locator('#city-directory');
+  if (!(await menu.isVisible())) await page.locator('#menuToggle').click();
+  await expect(menu).toBeVisible();
+  await expect(menu).toHaveAttribute('data-navigation-view', 'notebook');
+  await expect(page.locator('#mapTitle')).toBeHidden();
+  const find = page.locator('#notebookFind');
+  await expect(find).toBeVisible();
+  await find.click();
+  await expect(menu).toHaveAttribute('data-navigation-view', 'map');
+  await expect(page.locator('#mapTitle')).toBeVisible();
+  await expect(page.locator('#search')).toBeVisible();
+  await expect(page.locator('#directory li[data-place-id]')).toHaveCount(48);
+  await page.locator('#navigationAvailability').selectOption('undiscovered');
+  await page.locator('#search').fill('academie sfumato');
+  const row = page.locator('#directory li[data-place-id="academy"]');
+  await expect(page.locator('#directory li[data-place-id]')).toHaveCount(1);
+  await expect(row).toHaveAttribute('data-discovered', 'false');
+  await expect(row.locator('.notebook-place')).toHaveCount(0);
+  await expect(row).toContainText('service verrouillé');
+  const before = page.url();
+  const progress = await page.locator('#progress').textContent();
+  const status = await page.locator('#renderStatus').textContent();
+  if (status?.includes('Ville 3D locale')) {
+    await row.getByRole('button', { name: 'Itinéraire vers Académie Sfumato', exact: true }).click();
+    await expect(menu).toBeHidden();
+    await expect(page.locator('#navigationCue')).toContainText('Académie Sfumato');
+    await page.locator('#menuToggle').click();
+    await expect(row).toHaveAttribute('data-route-current', 'true');
+  } else {
+    expect(status).toContain('WebGL indisponible');
+    await row.getByRole('button', { name: 'Visite accessible : Académie Sfumato', exact: true }).click();
+    await expect(page.locator('#accessiblePlace')).toHaveValue('academy');
+    await expect(page.locator('#accessibleTour')).toHaveAttribute('open', '');
+    await expect(menu).toBeVisible();
+  }
+  expect(page.url()).toBe(before);
+  await expect(page.locator('#progress')).toHaveText(progress ?? '');
+  await expect(page.locator('#serviceDialog')).toBeHidden();
+}
+
 test.describe('xArtists published Pages — no wallet or transactions', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('home enters Culture City and its pre-visit menu can be opened', async ({ page }) => {
-    await visitPublishedGameHome(page);
-    const menu = page.locator('#city-directory');
-    if (!(await menu.isVisible())) await page.locator('#menuToggle').click();
-    await expect(menu).toBeVisible();
-    await expect(page.locator('#mapTitle')).toBeVisible();
+  test('home enters Culture City and its pre-visit menu opens Explorer', async ({ page }) => {
+    await exercisePublishedExplorer(page);
+  });
+
+  test.describe('mobile guest menu', () => {
+    test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    test('Explorer search and destination work without a wallet', async ({ page }) => {
+      await exercisePublishedExplorer(page);
+    });
   });
 
   test('explicit classic home still renders the application shell', async ({ page }) => {
