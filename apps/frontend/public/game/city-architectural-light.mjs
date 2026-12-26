@@ -1,3 +1,4 @@
+import {lunarLightFixtures} from './city-lunar-room.mjs';
 import {mallLightFixtures} from './city-mall.mjs';
 import {libraryLightFixtures} from './city-library.mjs';
 // Small, local light rig. Coordinates match the geometry, in metres.
@@ -11,6 +12,7 @@ const sideList=[-1,1];
 const buildingById=new Map(buildings.map(b=>[b.id,b])),cache=new WeakMap();
 export function galleryFixtures(room,{ceiling=true}={}){
  if(!room||![room.width,room.height,room.depth].every(n=>Number.isFinite(n)&&n>=4))return [];
+ if(room.lunarScene)return lunarLightFixtures(room,ceiling);
  if(room.mallScene)return ceiling?mallLightFixtures(room):[];
  if(room.libraryScene)return ceiling?libraryLightFixtures(room):[];
  if(room.materialScene)return [-3.8,3.8].flatMap(x=>[-3.4,2.4].map(z=>({x,y:room.height-.56,z,power:1.30})));
