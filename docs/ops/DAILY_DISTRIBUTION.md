@@ -16,3 +16,19 @@ The first-party media path is a proposal pending review and deployment. It does 
 ## Catalogue des concepts du 1 au 23 décembre 2026
 
 Le carnet artistique est une collection distincte publiable en tant que concepts, à partir des titres et intentions du journal quotidien xArtists DAILY. Il ne contient pas les données documentaires dont les droits/horodatages sont non vérifiés, ni image prétendument finale, prix, CID, mint ou statut NFT. Les cartes ont une date de conception (pas une date de publication éditoriale). Les visuels des cartels typographiques ne sont pas des œuvres finales. L'archive `editions.json` et le script de préflight social restent inchangés : une carte de concept n'est jamais admissible à leur place.
+
+## Registre de pistes documentaires (audit du 13 décembre 2026)
+
+Le registre suivant consolide les pistes de politique de licence de la branche #738. Il ne valide aucun article, image, chantier, partenariat ni droit de redistribution actuel. Avant utilisation, revérifier la politique en vigueur, le crédit et la licence de l'élément précis, les exceptions, la temporalité de publication originale en UTC et le périmètre commercial. Dédupliquer les miroirs par origine réelle des données, pas par domaine ou langue.
+
+| Origine candidate | Documentation primaire à revérifier |
+| --- | --- |
+| Eurostat (EU-EUROSTAT) | https://ec.europa.eu/eurostat/help/copyright-notice |
+| Statistique Canada (CA-STATCAN) | https://www.statcan.gc.ca/en/terms-conditions/open-licence |
+| Office for National Statistics (UK-ONS) | https://www.ons.gov.uk/help/terms-conditions |
+| Statbel (BE-STATBEL) | https://statbel.fgov.be/en/cc-40 |
+| Banque mondiale (WB) | https://data.worldbank.org/summary-terms-of-use |
+
+Le registre est propre à l'édition DAILY ; il n'étend pas la liste de sources commerciales xOrus autorisées, ni ne prouve de relation avec ces organismes. Tout document ou média provenant d'un tiers qui n'est pas clairement couvert reste exclu. Ne pas substituer une licence de données à celle de la photographie ou de l'illustration associée.
+
+Pour toute édition historique retrouvée sans preuve contemporaine, conserver le concept artistique daté séparément ; ne pas rétrodater sa publication et ne pas assouplir le validateur. Une revue automatisée de structure n'est pas la revue éditoriale indépendante : conserver l'approbation du texte bilingue exact, des droits par élément, de la provenance de l'œuvre originale et de l'empreinte du JPEG effectivement publié. Ce registre n'autorise aucun déploiement d'édition ni envoi social.

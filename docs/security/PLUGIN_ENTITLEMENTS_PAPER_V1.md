@@ -4,7 +4,7 @@ Status: **code-review candidate; OFF**. This is not a live paid download, wallet
 
 ## Threat boundary
 
-The current public XA World Rights PR #415 bundles an MIT-licensed ZIP. It cannot be described as a paid-only proprietary plugin. Issue #416 requires independent authorship/licence review, a chosen legal distribution model, and product terms. This server-side module alone **does not** override MIT permissions or prevent redistribution.
+The historical XA World Rights PR #415 distributed an MIT-licensed ZIP; legitimate recipients retain those grants. The current scoped package notice describes a source-available public preview and separate commercial software. The repository root is MIT, so a code-by-code authorship, contribution and dependency review is still required; changing a notice or removing a ZIP does not revoke prior grants. See the [commercial release gate](../../packages/xa-world-rights/COMMERCIAL_RELEASE_NO_GO.md). Issue #416 remains open until an independently reviewed licence and distribution model, terms, authenticated entitlement, owner-exemption policy and actual paid delivery are verified. This server-side module alone **does not** establish legal ownership, override historical MIT permissions or prevent redistribution.
 
 The `checkPluginEntitlement` function in `services/access-api/src/pluginEntitlements.mjs` is a pure access-decision primitive. It defaults to `enabled=false`. To even evaluate a paid grant, the future trusted service must supply:
 1. a **server-authenticated subject** from a verified account session / wallet challenge, never a browser-supplied wallet address;
