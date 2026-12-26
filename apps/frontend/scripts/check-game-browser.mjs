@@ -101,7 +101,7 @@ try{
    id=requestAnimationFrame(frame);
   }))
  }
- const summarizeVehicleFrames=(samples,enabled)=>{const eligible=samples.filter(s=>Number.isFinite(s.ms)&&s.ms>0&&(enabled?s.heroCount>=1&&s.heroCount<=2:s.heroCount===0)).map(s=>s.ms).sort((a,b)=>a-b);return {samples,eligible:eligible.length,p50Ms:eligible.length?eligible[Math.floor((eligible.length-1)*.5)]:null,p95Ms:eligible.length?eligible[Math.ceil(eligible.length*.95)-1]:null}};
+ const summarizeVehicleFrames=(samples,enabled)=>{const eligible=samples.filter(s=>Number.isFinite(s.ms)&&s.ms>0&&(enabled?s.heroCount===1:s.heroCount===0)).map(s=>s.ms).sort((a,b)=>a-b);return {samples,eligible:eligible.length,p50Ms:eligible.length?eligible[Math.floor((eligible.length-1)*.5)]:null,p95Ms:eligible.length?eligible[Math.ceil(eligible.length*.95)-1]:null}};
  async function compareVehicleFrames(browser){
   async function measure(enabled){
    const context=await browser.newContext({viewport:{width:1440,height:1000}});
@@ -109,7 +109,7 @@ try{
     await context.route('**/*',route=>{const url=route.request().url();if(!url.startsWith(origin+'/'))return route.abort();if(!enabled&&url===origin+'/game/city-vehicle-hero.mjs')return route.fulfill({contentType:'text/javascript',body:"export const heroVehicleTargets=()=>new Set();export const vehicleHeroMesh=()=>{throw new Error('disabled for benchmark')};"});return route.continue()});
     const test=await context.newPage();await test.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(test,'#renderStatus','Ville 3D locale');
     await test.locator('.play-more > summary').click();await test.locator('#qualityMode').selectOption('quality');await wait(test,'#qualityStatus','100 %');
-    await test.locator(enabled?'#world[data-hero-vehicles="1"],#world[data-hero-vehicles="2"]':'#world[data-hero-vehicles="0"]').waitFor({state:'attached',timeout:30000});
+    await test.locator(enabled?'#world[data-hero-vehicles="1"]':'#world[data-hero-vehicles="0"]').waitFor({state:'attached',timeout:30000});
     return summarizeVehicleFrames(await sampleVehicleFrames(test),enabled);
    }finally{await context.close()}
   }
@@ -131,15 +131,15 @@ try{
  assert.equal(await page.locator('#city-directory').isVisible(),false)
  assert.equal(await page.locator('.xa-app').count(),0)
  assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2))
- // Actual exterior frame: explicit quality selects at most two near-camera meshes.
+ // Actual exterior frame: explicit quality selects at most one near-camera meshes.
  await page.locator('.play-more > summary').click();await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %');
  await page.locator('#world[data-hero-vehicles="0"]').waitFor({state:'attached',timeout:30000});
  await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %');
- await page.locator('#world[data-hero-vehicles="1"],#world[data-hero-vehicles="2"]').waitFor({state:'attached',timeout:30000});
+ await page.locator('#world[data-hero-vehicles="1"]').waitFor({state:'attached',timeout:30000});
  assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0);
  await page.locator('#world').screenshot({path:'vehicle-review-desktop.png'});
  await page.locator('#qualityMode').selectOption('auto');await page.locator('.play-more > summary').click();
- console.log('PASS actual desktop WebGL vehicle hero LOD: explicit quality, at most two, performance zero');
+ console.log('PASS actual desktop WebGL vehicle hero LOD: explicit quality, at most one, performance zero');
  await page.goto(origin+'/?view=page',{waitUntil:'domcontentloaded'})
  await page.locator('.xa-first-hero').waitFor({state:'visible'})
  console.log('PASS root enters fullscreen game; classic home remains explicit')
@@ -782,7 +782,7 @@ try{
  await m.locator('.play-more > summary').tap();await m.locator('#qualityMode').selectOption('performance');await wait(m,'#qualityStatus','65 %');
  await m.locator('#world[data-hero-vehicles="0"]').waitFor({state:'attached',timeout:30000});
  await m.locator('#qualityMode').selectOption('quality');await wait(m,'#qualityStatus','100 %');
- await m.locator('#world[data-hero-vehicles="1"],#world[data-hero-vehicles="2"]').waitFor({state:'attached',timeout:30000});
+ await m.locator('#world[data-hero-vehicles="1"]').waitFor({state:'attached',timeout:30000});
  assert.equal(await m.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0);
  await m.locator('#world').screenshot({path:'vehicle-review-mobile.png'});
  await m.locator('#qualityMode').selectOption('auto');await m.locator('.play-more > summary').tap();

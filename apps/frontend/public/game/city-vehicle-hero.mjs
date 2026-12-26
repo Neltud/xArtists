@@ -1,6 +1,6 @@
 // Original near-camera fleet bodywork. Render-only, no traffic or collision mutation.
 import {materialColor} from './city-luxury.mjs';
-export const HERO_LIMIT=2,HERO_RANGE=9,HERO_TRIANGLE_LIMIT=2100;
+export const HERO_LIMIT=1,HERO_RANGE=9,HERO_TRIANGLE_LIMIT=2100;
 const M=materialColor,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const black=M([.028,.034,.039],'stone'),tire=M([.048,.052,.054],'stone'),rubber=M([.078,.081,.083],'stone'),rim=M([.55,.59,.63],'metal'),hub=M([.19,.21,.23],'metal');
 const glass=M([.045,.086,.12],'glass'),rearGlass=M([.039,.068,.091],'glass'),head=M([.85,.94,1],'light'),tail=M([.78,.036,.055],'light'),brake=M([1,.10,.12],'light'),turn=M([1,.51,.04],'light');
@@ -14,7 +14,7 @@ const STYLES={
  utility:{body:B.map(([z,w,y])=>[z,Math.min(1.035,w+.09*Math.max(0,(Math.abs(z)-1.35)/.50)),y+.075]),cabin:[[-.84,.77,.85],[-.61,.76,1.13],[-.38,.735,1.44],[-.14,.72,1.56],[.28,.72,1.59],[.64,.72,1.58],[.95,.75,1.47],[1.18,.79,.94]],tail:1.845}
 };
 function styleOf(v,utility){return utility?'utility':Number.isInteger(v.id)&&v.id%3===2?'hatch':'touring'}
-/** At most two extra meshes; distance and quality gated independently of gameplay. */
+/** At most one extra mesh; distance and quality gated independently of gameplay. */
 export function heroVehicleTargets(car,traffic,player,enabled){if(!enabled||![player?.x,player?.z].every(Number.isFinite))return new Set();return new Set([car,...(Array.isArray(traffic)?traffic:[])].filter(v=>v&&Number.isFinite(v.x)&&Number.isFinite(v.z)).map(v=>({v,d:Math.hypot(v.x-player.x,v.z-player.z)})).filter(x=>x.d<=HERO_RANGE).sort((a,b)=>a.d-b.d).slice(0,HERO_LIMIT).map(x=>x.v));}
 const sub=(a,b)=>a.map((x,i)=>x-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=n=>{const d=Math.hypot(...n)||1;return n.map(v=>v/d)};
 function compile(style){
