@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {recoverCityPurchase} from '../../lib/marketplacePurchaseReceipt.mjs'
+import {recoverCityPurchase,marketplaceReceiptExplorerUrl,marketplaceReceiptMessage} from '../../lib/marketplacePurchaseReceipt.mjs'
 
 export default function CityPurchase({address,fr}:{address:string;fr:boolean}){
  const [hash,setHash]=useState('')
@@ -17,9 +17,7 @@ export default function CityPurchase({address,fr}:{address:string;fr:boolean}){
    if(result.status==='verified'&&result.identifier){
     setBadge(result.identifier)
     setNotice((fr?'Transfert et possession vérifiés · annonce nº ':'Transfer and holding verified · listing #')+result.listingId)
-   }else if(result.status==='pending')setNotice(fr?'Transaction en attente. Réessaie plus tard.':'Pending. Check again later.')
-   else if(result.status==='unavailable')setNotice(fr?'Service indisponible. Réessaie plus tard.':'Service unavailable. Try again later.')
-   else setNotice(fr?'Achat ou possession non confirmé pour ce wallet.':'Purchase or holding unconfirmed for this wallet.')
+   }else setNotice(marketplaceReceiptMessage(result.status,fr))
   }catch{if(seq===sequence.current)setNotice(fr?'Vérification indisponible.':'Verification unavailable.')}
   finally{if(seq===sequence.current)setBusy(false)}
  }
@@ -35,9 +33,10 @@ export default function CityPurchase({address,fr}:{address:string;fr:boolean}){
   <input style={{display:"block",width:"100%",marginBlock:"0.6rem",padding:"0.65rem"}} id="city-purchase-hash" value={hash} autoComplete="off" spellCheck={false} onChange={e=>{
     sequence.current++;setBusy(false);setNotice('');setBadge('');setHash(e.target.value.trim())
   }}/>
-  <button type="button" className="xa-button secondary" disabled={busy||!/^[a-f0-9]{64}$/i.test(hash)} onClick={()=>void verify()}>
+  <button type="button" className="xa-button secondary" disabled={busy||!marketplaceReceiptExplorerUrl(hash)} onClick={()=>void verify()}>
    {busy?'…':fr?'Vérifier mon achat':'Verify purchase'}
   </button>
+  {marketplaceReceiptExplorerUrl(hash)&&<p><a href={marketplaceReceiptExplorerUrl(hash)!} target="_blank" rel="noopener noreferrer">{fr?'Consulter ce hash sur Explorer (sans preuve de règlement)':'Inspect this hash on Explorer (not settlement proof)'} ↗</a></p>}
   <p role="status">{notice}</p>
   {badge&&<div><strong>{badge}</strong>
    <p>{fr?'Insigne décoratif dans l’Arsenal pour cet onglet. Aucun bonus ni transfert.':'Cosmetic Arsenal badge for this tab. No bonus or transfer.'}</p>
