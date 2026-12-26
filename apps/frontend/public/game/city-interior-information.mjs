@@ -1,7 +1,7 @@
 import {streetInformationKind,streetInformationContent} from './city-street-information.mjs';
 
 const headings=Object.freeze({
- trading:'BOURSE / RELEVÉ',wallet:'WALLET / REPÈRES',status:'RÉSEAU / RELEVÉ',liquidity:'LIQUIDITÉ / REPÈRES',
+ wallet:'WALLET / REPÈRES',status:'RÉSEAU / RELEVÉ',liquidity:'LIQUIDITÉ / REPÈRES',
  daily:'xARTISTS DAILY / ÉDITIONS',editions:'BIBLIOTHÈQUE / LECTURES',guide:'ACCUEIL / JOURNAL xORUS',
  ads:'MÉDIAS / JOURNAL xORUS',lia:'xORUS / JOURNAL PAPER',museum:'MUSÉE / CATALOGUE',
  academy:'ACADÉMIE / SFUMATO','collective-gallery':'GALERIE / CATALOGUE'
@@ -14,7 +14,8 @@ const validObject=o=>o&&[o.x,o.z,o.w,o.h,o.d].every(Number.isFinite)&&o.w>=1.5&&
 // Reuse a real side display first. Where the only screen is behind the terminal,
 // mount a small data plate on an existing side counter or cabinet; no floor prop.
 export function interiorInformationPanel(b,room){
- const kind=b?.id==='editions'&&room?.libraryScene?'library':streetInformationKind(b);
+ // Bourse hall is the educational exchange terminal, not the outdoor price sign.
+ const kind=b?.id==='trading'?'exchange':b?.id==='editions'&&room?.libraryScene?'library':streetInformationKind(b);
  if(!kind||!room||room.id!==b.id||room.zone!=='hall'||room.retail||room.archiveScene||room.materialScene)return null;
  const candidates=(room.objects||[]).filter(validObject),side=o=>Math.abs(o.x)>=3.4;
  const secondary=candidates.find(o=>side(o)&&displayKinds.has(o.kind));
@@ -55,6 +56,12 @@ export function addInteriorInformationMount(mesh,b,room,materialColor){
  mesh.box(r.x,r.y-.025,r.z-.045,r.w+.05,r.h+.05,.08,dark);
 }
 export function interiorInformationContent(panel,data,now=Date.now()){
+ if(panel.buildingId==='trading'&&panel.street==='exchange'){
+  // No quote, pool, route or wallet state is consumed here, even if the
+  // separate publicly attributed price observation is present outside.
+  return {heading:'xARTISTS EXCHANGE',lines:['Routes en recherche','Swap / pont / prêt distincts','Aucune transaction disponible'],
+   caption:'MultiversX · autres réseaux en étude',source:'Lecture seule · aucune cotation d’échange',tone:'#79dbcf'};
+ }
  const base=streetInformationContent(panel.street,data,now);
  return {...base,heading:headings[panel.buildingId]||base.heading,price:panel.street==='prices'};
 }

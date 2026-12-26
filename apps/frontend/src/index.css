@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
 @import './styles/soul-tokens.css';
 
 @tailwind base;
@@ -22,7 +21,7 @@ body,
 
 body {
   margin: 0;
-  font-family: 'Inter', 'DM Sans', system-ui, sans-serif;
+  font-family: var(--xa-font-body, Manrope, system-ui, sans-serif);
   background: var(--xa-bg);
   color: var(--xa-text);
   -webkit-font-smoothing: antialiased;
@@ -98,7 +97,7 @@ body:has(.museum-immersive-shell) .music-player-toggle {
     color: var(--xa-accent);
   }
   .section-title {
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--xa-font-display, "Space Grotesk", Manrope, system-ui, sans-serif);
     @apply text-2xl sm:text-3xl font-extrabold tracking-tight;
     color: var(--xa-text);
     letter-spacing: -0.03em;
@@ -134,12 +133,12 @@ body:has(.museum-immersive-shell) .music-player-toggle {
     @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border;
   }
   .display {
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--xa-font-display, "Space Grotesk", Manrope, system-ui, sans-serif);
     @apply font-extrabold tracking-tight;
     letter-spacing: -0.03em;
   }
   .mono {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   }
   .tabular-nums {
     font-variant-numeric: tabular-nums;
@@ -316,7 +315,7 @@ body:has(.museum-immersive-shell) .music-player-toggle {
 }
 
 .font-tech {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--xa-font-body, Manrope, system-ui, sans-serif);
   letter-spacing: 0.02em;
 }
 
