@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-26T00:55:28.277Z",
+  "updatedAt": "2026-12-26T09:27:41.279Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798246527616",
-      "timestamp": "00:55",
+      "id": "egld-1798277260735",
+      "timestamp": "09:27",
       "source": "EGLD",
-      "title": "Cotation publique · $2.52 (API MultiversX economics)",
+      "title": "Cotation publique · $2.50 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
@@ -53,25 +53,39 @@
       "link": "https://cointelegraph.com/markets/bitcoin-taps-50k-first-time-two-weeks-btc-price-santa-rally-holds?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinDesk-0-1798218000000",
+      "id": "rss-CoinDesk-0-1798250400000",
+      "timestamp": "02:00",
+      "source": "CoinDesk",
+      "title": "Japan’s biggest power company sold its bitcoin miner business. An onsen may give it a second life.",
+      "link": "https://www.coindesk.com/tech/2026/12/26/japan-s-biggest-power-company-sold-its-bitcoin-miner-business-an-onsen-may-give-it-a-second-life"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798218000000",
       "timestamp": "17:00",
       "source": "CoinDesk",
       "title": "Inside Venice, bitcoin pioneer Erik Voorhees’ $1 billion private AI company",
       "link": "https://www.coindesk.com/business/2026/12/25/inside-venice-bitcoin-pioneer-erik-voorhees-usd1-billion-private-ai-company"
     },
     {
-      "id": "rss-CoinDesk-1-1798210800000",
+      "id": "rss-CoinDesk-2-1798210800000",
       "timestamp": "15:00",
       "source": "CoinDesk",
       "title": "It’s time to update the store-of-value definition in the age of AI and hacking",
       "link": "https://www.coindesk.com/opinion/2026/12/25/it-s-time-to-update-the-store-of-value-definition-in-the-age-of-ai-and-hacking"
     },
     {
-      "id": "rss-CoinDesk-2-1798208670000",
+      "id": "rss-CoinDesk-3-1798208670000",
       "timestamp": "14:24",
       "source": "CoinDesk",
       "title": "Coinbase exploited for more than $80 million through deposit-processing bug",
       "link": "https://www.coindesk.com/business/2026/12/25/coinbase-exploited-for-usd80-million"
+    },
+    {
+      "id": "egld-1798246527616",
+      "timestamp": "00:55",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.52 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinDesk-3-1798203600000",
@@ -184,20 +198,6 @@
       "source": "EGLD",
       "title": "Cotation publique · $2.47 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1798115056000",
-      "timestamp": "12:24",
-      "source": "CoinTelegraph",
-      "title": "Russia’s largest bank Sberbank rolls out crypto trading",
-      "link": "https://cointelegraph.com/news/russia-sberbank-bitcoin-trading-live?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798109782000",
-      "timestamp": "10:56",
-      "source": "CoinTelegraph",
-      "title": "US Treasury finalizes rules for state oversight of stablecoins",
-      "link": "https://cointelegraph.com/news/treasurys-genius-act-rule-stablecoin-issuers-10b-state-oversight?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
