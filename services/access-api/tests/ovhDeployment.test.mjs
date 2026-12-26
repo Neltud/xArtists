@@ -30,7 +30,7 @@ test('public edge exposes HTTPS, not the Access API port',()=>{
 })
 
 test('a parallel probe cannot enable financial, IPFS or trading actions',()=>{
-  for(const flag of ['MINT_LIVE_ENABLED',
+  for(const flag of ['MINT_DISPATCH_ENABLED','MINT_OIDC_PULL_ENABLED','MINT_LIVE_ENABLED',
     'STUDIO_GLB_UPLOAD_ENABLED','STRIPE_LIVE_CHECKOUT_ENABLED',
     'PAYBOX_CHECKOUT_ENABLED','LIA_LIVE_TRADING']){
     assert.ok(compose.includes(flag+': "0"'),flag)
@@ -39,6 +39,10 @@ test('a parallel probe cannot enable financial, IPFS or trading actions',()=>{
   assert.match(env,/^CREATOR_MEDIA_UPLOAD_ENABLED=0$/m)
   assert.match(guide,/007 \(audio MIME\)/)
   assert.match(compose,/MINT_DRY_RUN: "1"/)
+  for(const flag of ['MINT_DISPATCH_ENABLED','MINT_OIDC_PULL_ENABLED']){
+    assert.equal(compose.match(new RegExp('^\\s*'+flag+':\\s*[^\\n]*$','gm'))?.length,1,flag+' must have exactly one Compose override')
+    assert.match(env,new RegExp('^'+flag+'=0$','m'))
+  }
   assert.match(env,/^DATABASE_URL=\s*$/m)
   assert.match(env,/^ACCESS_JWT_SECRET=\s*$/m)
   assert.doesNotMatch(env,/sk_live_|whsec_|Bearer\s|erd1[a-z0-9]{58}/)
