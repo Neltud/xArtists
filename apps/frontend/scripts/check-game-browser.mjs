@@ -101,6 +101,15 @@ try{
  assert.equal(await page.locator('#city-directory').isVisible(),false)
  assert.equal(await page.locator('.xa-app').count(),0)
  assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2))
+ // Actual exterior frame: explicit quality selects at most two near-camera meshes.
+ await page.locator('.play-more > summary').click();await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %');
+ await page.locator('#world[data-hero-vehicles="0"]').waitFor({state:'attached',timeout:30000});
+ await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %');
+ await page.locator('#world[data-hero-vehicles="1"],#world[data-hero-vehicles="2"]').waitFor({state:'attached',timeout:30000});
+ assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0);
+ await page.locator('#world').screenshot({path:'vehicle-review-desktop.png'});
+ await page.locator('#qualityMode').selectOption('auto');await page.locator('.play-more > summary').click();
+ console.log('PASS actual desktop WebGL vehicle hero LOD: explicit quality, at most two, performance zero');
  await page.goto(origin+'/?view=page',{waitUntil:'domcontentloaded'})
  await page.locator('.xa-first-hero').waitFor({state:'visible'})
  console.log('PASS root enters fullscreen game; classic home remains explicit')
@@ -740,6 +749,14 @@ try{
  await startJoystick(.25,-.55)
  try{await wait(m,'#mode',/Véhicule · [1-9]\d* km\/h/)}finally{await endJoystick('touchCancel')}
  await wait(m,'#mode','Véhicule · 0 km/h')
+ await m.locator('.play-more > summary').tap();await m.locator('#qualityMode').selectOption('performance');await wait(m,'#qualityStatus','65 %');
+ await m.locator('#world[data-hero-vehicles="0"]').waitFor({state:'attached',timeout:30000});
+ await m.locator('#qualityMode').selectOption('quality');await wait(m,'#qualityStatus','100 %');
+ await m.locator('#world[data-hero-vehicles="1"],#world[data-hero-vehicles="2"]').waitFor({state:'attached',timeout:30000});
+ assert.equal(await m.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0);
+ await m.locator('#world').screenshot({path:'vehicle-review-mobile.png'});
+ await m.locator('#qualityMode').selectOption('auto');await m.locator('.play-more > summary').tap();
+ console.log('PASS actual touch driving hero LOD on mobile, quality explicit and performance unchanged');
  assert.deepEqual(mobileErrors,[])
  console.log('PASS touch joystick moves the player, accelerates the car and recenters after release and cancellation')
  await mobile.close()
