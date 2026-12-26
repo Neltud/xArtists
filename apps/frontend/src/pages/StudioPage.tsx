@@ -216,7 +216,6 @@ export default function StudioPage() {
           {xaRender('Atelier des offres · Budget et plan sur 30 jours (FR) ↗')}
         </a>
       </header>
-      <ArtDistributionWorkspace fr={String(locale).startsWith('fr')} />
       <section id="xa-studio-mint" className="card xa-studio-workflow xa-studio-mint">
         <div hidden={Boolean(receipt)}>
           <ol className="xa-studio-journey" aria-label={xaLocalize('Votre parcours de création')}>
@@ -404,6 +403,7 @@ export default function StudioPage() {
       </section>
 
       <div className="xa-studio-options">
+        <ArtDistributionWorkspace fr={String(locale).startsWith('fr')} />
         <details className="xa-studio-disclosure">
           <summary>{xaRender('Tarifs de création NFT')}</summary>
           <div className="xa-studio-stage">
