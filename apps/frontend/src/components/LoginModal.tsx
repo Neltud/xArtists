@@ -7,7 +7,8 @@ import {localizeChild as xaLocalize, renderChild as xaRender, usePhraseLocale as
 import {mainnetLocationAllowed,MAINNET_ONLY} from '../lib/liveNetwork.mjs'
 import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { useWallet } from '../context/WalletContext'
+import { useWallet, LIA_WALLET } from '../context/WalletContext'
+import {activateV5Provider,cancelV5Activation} from '../providers/sdkV5Runtime'
 import { loginWithXPortalMainnet, cancelXPortalLogin } from '../lib/xportalWc'
 import { OPEN_CONNECT_EVENT } from '../lib/walletEvents'
 import { useI18n } from '../i18n/I18nContext'
@@ -67,6 +68,7 @@ export default function LoginModal({ open: controlledOpen, onClose, onConnected 
     // Closing/retrying must never silently accept a late WalletConnect approval.
     attempt.current++
     cancelXPortalLogin()
+    cancelV5Activation()
     setBusy(false)
     setWcUri(null)
     setError('Connexion annulée. Tu peux relancer xPortal.')
@@ -107,6 +109,7 @@ export default function LoginModal({ open: controlledOpen, onClose, onConnected 
   }
 
   const runExtension = async () => {
+    const id=++attempt.current
     setBusy(true)
     setError('')
     try {
@@ -116,6 +119,10 @@ export default function LoginModal({ open: controlledOpen, onClose, onConnected 
         return
       }
       const addr = await w.elrondWallet.getAddress()
+      if(id!==attempt.current)return
+      if(String(addr).trim().toLowerCase()===LIA_WALLET.toLowerCase())throw Error('Wallet protocole LIA interdit.')
+      await activateV5Provider('extension',String(addr).trim())
+      if(id!==attempt.current)return
       const r = connect(String(addr).trim(), 'defi_wallet')
       if (!r.ok) setError(r.error || 'Échec')
       else {

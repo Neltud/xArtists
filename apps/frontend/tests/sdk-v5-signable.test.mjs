@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {Address,Transaction} from '@multiversx/sdk-core';
+import {loadSource} from './load-source.mjs';
+const {sdkV5Signables:make,sdkV5ExpectedWire:snapshot,sdkV5CheckSignedBatch:check}=loadSource('src/lib/sdkV5Signable.ts');
+const a=Address.newFromHex('11'.repeat(32)).toBech32(),b=Address.newFromHex('22'.repeat(32)).toBech32();
+const draft={receiver:b,value:'1234567890123456789',gasLimit:'12000000',chainID:'1',data:'ESDTNFTTransfer@01'};
+const signed=tx=>{tx.signature=new Uint8Array(64).fill(1);return tx};
+test('real SDK v15 conversion preserves exact atomic amount, nonce, payload and chain',()=>{const txs=make([draft,{...draft,nonce:6}],a,5);assert.ok(txs.every(t=>t instanceof Transaction));const [one,two]=txs.map(t=>t.toPlainObject());assert.equal(one.value,draft.value);assert.equal(one.sender,a);assert.equal(one.receiver,b);assert.equal(one.chainID,'1');assert.equal(one.nonce,5);assert.equal(two.nonce,6);assert.equal(Buffer.from(one.data,'base64').toString(),draft.data);});
+test('invalid nonce, chain, address checksum and mismatching sender blocked',()=>{for(const t of [{...draft,nonce:9},{...draft,chainID:'D'},{...draft,receiver:'erd1'+'a'.repeat(58)},{...draft,sender:b}])assert.throws(()=>make([t],a,5));assert.throws(()=>make([draft],a,Number.MAX_SAFE_INTEGER+1));});
+test('signed batch compares immutable snapshot, missing or partial signature blocked',()=>{const txs=make([draft,draft],a,5),before=snapshot(txs);assert.throws(()=>check(txs,before));assert.throws(()=>check([signed(txs[0])],before));signed(txs[1]);assert.equal(check(txs,before).length,2);txs[0].value=1n;assert.throws(()=>check(txs,before));});
+test('wallet mutation of nonce, receiver, payload or network blocked even with signature',()=>{for (const mutate of [t=>t.nonce=99n,t=>t.receiver=Address.newFromBech32(a),t=>t.data=new Uint8Array([0]),t=>t.chainID='T']){const batch=make([draft],a,5),before=snapshot(batch);mutate(batch[0]);signed(batch[0]);assert.throws(()=>check(batch,before));}});
