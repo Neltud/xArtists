@@ -101,6 +101,7 @@ import {addMarketplaceHallObject,addMarketplaceHallTerminal,addMarketplaceHallFl
 import {archiveArchitecture,archiveFloor,archiveWalls,archiveFrontClosure,archiveFrontVisible,archiveObject} from './city-archives.mjs';
 import {addMaterialGalleryArchitecture,addMaterialGalleryObject} from './city-material-gallery.mjs';
 import {LAB_RELIEFOSCOPE,LAB_RELIEFOSCOPE_STATION,appendLabReliefoscope,labObjectState,moveLabObject,labObjectReading} from './city-lab-reliefoscope.mjs';
+import {EAGLE_MAQUETTE,EAGLE_MAQUETTE_STATION,appendEagleMaquette,eagleMaquetteState,moveEagleMaquette,eagleMaquetteReading} from './city-lab-eagle-maquette.mjs';
 import {appendCityAsset,cityAssetForKind,cityAssetScale} from './city-assets.mjs';
 import {attachJoystick} from './city-joystick.mjs';
 import {marketSymbol} from './city-market.mjs';
@@ -469,7 +470,8 @@ function dimensionRelief(m,x,y,z,width){
  face([[136,23],[93,23],[24,87],[67,87]],[.867,.839,.996],.004);
  face([[80,37],[98,55],[80,73],[62,55]],[.063,.043,.098],.008);
 }
-function appendRoomObject(m,o,i,c,light,room,b,labState){
+function appendRoomObject(m,o,i,c,light,room,b,labState,maquetteState){
+   if(o.kind==='lab-eagle-maquette'&&appendEagleMaquette(m,o,maquetteState))return;
    if(room?.lunarScene&&lunarObject(m,o,room))return;
    if(o.kind==='lab-reliefoscope'&&appendLabReliefoscope(m,o,labState))return;
    if(addMuseumPremiumObject(m,o,room,b)||addMarketplaceHallObject(m,o,room))return;
@@ -1847,15 +1849,38 @@ function manipulateLabInspection(action){
  if(previous)for(const k of ['p','c','n','mat'])gl.deleteBuffer(previous[k]);
  updateLabInspectionControls();
 }
+function updateEagleMaquetteControls(){
+ const state=inspection?.maquetteState,controls=$('eagleMaquetteControls');controls.hidden=!state;
+ if(!state)return;
+ const info=eagleMaquetteReading(state);
+ $('eagleMaquetteExplode').disabled=!gl||!program;$('eagleMaquetteTurn').disabled=!gl||!program;
+ $('eagleMaquetteExplode').setAttribute('aria-pressed',String(info.expanded));
+ $('eagleMaquetteExplode').textContent=info.expanded?'Vue assemblée':'Vue éclatée';
+ $('eagleMaquetteStatus').textContent=info.view+' · '+info.angle+'°';
+ $('eagleMaquettePartLabel').textContent=info.name+' · '+info.family;
+ $('eagleMaquetteConcept').textContent=info.concept;
+}
+function manipulateEagleMaquette(action){
+ if(!inspection?.maquetteState||inspection.id!==EAGLE_MAQUETTE_STATION||inside?.room.id!=='lab'||inside.room.zone!=='upper')return;
+ const object=inside.room.objects[1];if(object?.kind!==EAGLE_MAQUETTE)return;
+ const next=moveEagleMaquette(inspection.maquetteState,action);
+ if(!gl||!program){if(action==='part'){inspection.maquetteState=next;updateEagleMaquetteControls()}return;}
+ const m=mesh();if(!appendEagleMaquette(m,object,next))return;
+ const buffer=upload(m,gl.STATIC_DRAW),previous=inspectionBuffer,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+ for(let i=0;i<m.p.length;i++){const j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i])}
+ inspection.maquetteState=next;inspectionBuffer=buffer;inspectionBounds={lo,hi};
+ if(previous)for(const k of ['p','c','n','mat'])gl.deleteBuffer(previous[k]);
+ updateEagleMaquetteControls();
+}
 function openInspection(station){
  if(isWaveStation(station?.id)){openWaveObservation();return}
  if(!inside||screenActive||opened||parentPaused||moduleHost.active||inspection)return;
  const subject=inspectionSubject(inside.room,station);
  if(!subject)return;
- inspection=subject;if(subject.kind==='lab-reliefoscope'&&subject.id===LAB_RELIEFOSCOPE_STATION)inspection.labState=labObjectState();inspectionZoom=1;clear();
- if(gl&&program){const index=Number(station.id.split(':').at(-1)),m=mesh();appendRoomObject(m,inside.room.objects[index],index,inside.b.color,roomFinish(inside.b.group).light,inside.room,inside.b,inspection.labState);const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){const j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i])}inspectionBounds={lo,hi};inspectionBuffer=upload(m,gl.STATIC_DRAW)}
+ inspection=subject;if(subject.kind==='lab-reliefoscope'&&subject.id===LAB_RELIEFOSCOPE_STATION)inspection.labState=labObjectState();if(subject.kind==='lab-eagle-maquette'&&subject.id===EAGLE_MAQUETTE_STATION)inspection.maquetteState=eagleMaquetteState();inspectionZoom=1;clear();
+ if(gl&&program){const index=Number(station.id.split(':').at(-1)),m=mesh();appendRoomObject(m,inside.room.objects[index],index,inside.b.color,roomFinish(inside.b.group).light,inside.room,inside.b,inspection.labState,inspection.maquetteState);const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){const j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i])}inspectionBounds={lo,hi};inspectionBuffer=upload(m,gl.STATIC_DRAW)}
  $('inspectionTitle').textContent=subject.label;
- $('inspectionText').textContent=inspectionDescription(subject.kind);if(inspection.labState)updateLabInspectionControls();
+ $('inspectionText').textContent=inspectionDescription(subject.kind);if(inspection.labState)updateLabInspectionControls();if(inspection.maquetteState)updateEagleMaquetteControls();
  $('inspectionZoomStatus').textContent='100 %';$('inspectionZoomIn').disabled=!gl;$('inspectionZoomOut').disabled=!gl;
  $('inspectionPanel').hidden=false;document.querySelector('.controls').inert=true;document.querySelector('.panel').inert=true;
  $('enter').disabled=true;$('worldScreen').hidden=true;$('inspectionClose').focus();
@@ -1863,7 +1888,7 @@ function openInspection(station){
 function closeInspection(focus=true){
  if(!inspection)return;const fromTour=inspection.fromTour;if(gl&&inspectionBuffer)for(const k of ['p','c','n','mat'])gl.deleteBuffer(inspectionBuffer[k]);inspectionBuffer=null;inspectionBounds=null;inspection=null;inspectionZoom=1;$('inspectionPanel').hidden=true;
  document.querySelector('.controls').inert=false;document.querySelector('.panel').inert=false;
- $('observationExhibit').hidden=true;$('labObjectControls').hidden=true;$('inspectionObjectNote').hidden=false;$('inspectionZoomStatus').parentElement.hidden=false;
+ $('observationExhibit').hidden=true;$('labObjectControls').hidden=true;$('eagleMaquetteControls').hidden=true;$('inspectionObjectNote').hidden=false;$('inspectionZoomStatus').parentElement.hidden=false;
  clear();last=0;updateHud();
  if(focus){if(fromTour){setDrawer(true);$('accessibleObservation').focus()}else $('enter').focus()}
 }
@@ -1871,6 +1896,7 @@ function adjustInspectionZoom(step){
  if(!inspection||inspection.wave||!gl)return;inspectionZoom=Math.max(.7,Math.min(1.6,Math.round((inspectionZoom+step)*100)/100));
  $('inspectionZoomStatus').textContent=Math.round(inspectionZoom*100)+' %';$('inspectionZoomIn').disabled=inspectionZoom>=1.6;$('inspectionZoomOut').disabled=inspectionZoom<=.7;
 }
+$('eagleMaquetteTurn').onclick=()=>manipulateEagleMaquette('turn');$('eagleMaquetteExplode').onclick=()=>manipulateEagleMaquette('explode');$('eagleMaquettePart').onclick=()=>manipulateEagleMaquette('part');
 $('labObjectTurn').onclick=()=>manipulateLabInspection('turn');$('labObjectLight').onclick=()=>manipulateLabInspection('light');
 $('inspectionClose').onclick=()=>closeInspection();$('inspectionZoomIn').onclick=()=>adjustInspectionZoom(.15);$('inspectionZoomOut').onclick=()=>adjustInspectionZoom(-.15);
 function updateCameraControls(){

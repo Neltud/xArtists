@@ -13,6 +13,7 @@ export function inspectionSubject(room,station){
  return {id:station.id,label:station.label,kind:object.kind,center:[object.x,asset?object.h+.08+scale*.48:Math.max(.5,object.h*.72),object.z],size:asset?scale:Math.max(object.w,object.h,object.d)}
 }
 const descriptions=Object.freeze({
+ 'lab-eagle-maquette':'R-01 · Maquette artistique numérique non opérationnelle. Explore les formes assemblées et éclatées, les matériaux représentés et les concepts de poids, portance, traînée et énergie. Aucun appareil fabriqué ou apte au vol, aucune performance démontrée ni plan de construction.',
  'lab-reliefoscope':'LUMEN-01 : tourne un relief original de 45° et compare trois éclairages. Le banc est un prototype pédagogique numérique, sans appareil fabriqué, mesure calibrée, scan métrique ou NFT.',
  'material-confluence':'Sculpture originale de médiation : le marbre poli révèle veines et lumière, mais la taille doit préserver les zones fines. Ce volume est une création fictive du jeu.',
  'material-prism':'Étude originale de facettes : les angles et surfaces polies modifient la perception des couleurs. Le matériau du jeu est une approximation visuelle, pas une mesure optique.',
