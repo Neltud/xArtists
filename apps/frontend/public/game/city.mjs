@@ -75,6 +75,7 @@ import {createNeltudExhibition} from './city-neltud-exhibits.mjs';
 import {vendingCopy} from './city-vending-paper.mjs';
 import {appendSignatureAvatar} from './city-signature-rig.mjs';
 import {HUMAN_WALK_SPEED,HUMAN_INDOOR_SPEED,HUMAN_RUN_SPEED,HUMAN_STAIR_SPEED,HUMAN_ASSIST_SPEED,HUMAN_MOTION_EPS,pedestrianVelocity,acceptedPedestrianVelocity,pedestrianTurn,createHumanLocomotion,stepHumanLocomotion,humanLocomotionPose} from './city-human-locomotion.mjs';
+import {acceptedFootfall} from './city-footfall.mjs';
 import {materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience} from './city-luxury.mjs';
 import {appendSignatureBuilding} from './city-signature.mjs';
 import {addHatomArchitecture} from './city-hatom-architecture.mjs';
@@ -1661,7 +1662,9 @@ function frame(now){
     // Foot state is updated from *accepted* position; never the requested velocity.
     if(inside?.stair||recovery||isAirborne(jump))playerLocomotion=null;
     else{if(!playerLocomotion)playerLocomotion=createHumanLocomotion(origin,scope);
-     playerLocomotion=stepHumanLocomotion(playerLocomotion,{x:player.x,z:player.z,facing:avatarFacing(heading)},STEP,footScope());}
+     const previousFeet=playerLocomotion;
+     playerLocomotion=stepHumanLocomotion(previousFeet,{x:player.x,z:player.z,facing:avatarFacing(heading)},STEP,footScope());
+     if(ambience&&!document.hidden){const contact=acceptedFootfall(previousFeet,playerLocomotion);if(contact)ambience.footstep(contact,!!inside)}}
    }
   }
   refreshRoute();if(elapsed-lastSave>3){lastSave=elapsed;saveCheckpoint()}
