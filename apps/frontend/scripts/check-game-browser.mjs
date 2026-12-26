@@ -258,9 +258,10 @@ try{
    await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %')
    const size=await page.locator('#world').evaluate(c=>({w:c.width,h:c.height}));assert(size.w<=1920&&size.h<=1200)
    await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %')
-   assert.equal(await page.locator('#ambientToggle').getAttribute('aria-pressed'),'false')
+   assert.equal(await page.locator('#ambientToggle').getAttribute('aria-pressed'),'true')
+   await wait(page,'#ambientToggle','Ambiance sonore · activée')
    assert.equal(await page.locator('#world').evaluate(canvas=>canvas.getContext('webgl')?.getError()??-1),0)
-   await page.locator('#qualityMode').selectOption('auto');console.log('PASS graphics presets, luxury shader and bounded render size; ambient sound starts muted')
+   await page.locator('#qualityMode').selectOption('auto');console.log('PASS graphics presets, luxury shader and bounded render size; ambient sound starts after a trusted gesture')
    const traffic=page.locator('#trafficMode');
    assert.deepEqual(await traffic.locator('option').evaluateAll(options=>options.map(o=>o.value)),['auto','calm','normal','dense']);
    await traffic.selectOption('dense');
