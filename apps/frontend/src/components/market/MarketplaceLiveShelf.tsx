@@ -8,7 +8,7 @@ import {useSendTransaction} from '../../hooks/useSendTransaction'
 import {getXPortalSession} from '../../lib/xportalWc'
 import {requestOpenConnect} from '../../lib/walletEvents'
 import {addressHex,listingIdHex,readLiveMarketplaceListings,readVerifiedListing,type VerifiedMarketplaceQuote} from '../../lib/verifiedMarketplaceBuy.mjs'
-import {verifyLiveListingReceipt} from '../../lib/marketplacePurchaseReceipt.mjs'
+import {verifyLiveListingReceipt,marketplaceReceiptExplorerUrl,marketplaceReceiptMessage} from '../../lib/marketplacePurchaseReceipt.mjs'
 import {DISPLAY_QUOTE_AGE_MS} from '../../lib/marketplaceDisplayQuotes.mjs'
 
 /** One explicit wallet-signed purchase at a time; no automatic orders or custody. */
@@ -78,11 +78,11 @@ export default function MarketplaceLiveShelf({onList,onQuotes}:{onList:()=>void;
    }finally{if(attempt.current===token){attempt.current=null;if(current.current.mounted)setPending(null)}}
  }
  const check=async()=>{
-   if(!receipt||receipt.address!==address||!hash||checking)return
-   const seq=++receiptSequence.current;setChecking(true)
+   if(!receipt||receipt.address!==address||!marketplaceReceiptExplorerUrl(hash)||checking)return
+   const seq=++receiptSequence.current;setChecking(true);setStatus('')
    try{const result=await verifyLiveListingReceipt({hash,address,quote:receipt.quote})
      if(seq!==receiptSequence.current)return
-     setStatus(result.status==='verified'?(fr?'Achat et transfert NFT vérifiés sur la blockchain.':'Purchase and NFT transfer verified on-chain.'):(fr?'Livraison non encore attestée : ':'Delivery not yet verified: ')+result.status)
+     setStatus(marketplaceReceiptMessage(result.status,fr))
    }catch{if(seq===receiptSequence.current)setStatus(fr?'Reçu indisponible.':'Receipt unavailable.')}
    finally{if(seq===receiptSequence.current)setChecking(false)}
  }
@@ -106,7 +106,7 @@ export default function MarketplaceLiveShelf({onList,onQuotes}:{onList:()=>void;
    {nextFrom!==null&&<button type="button" className="xa-button secondary" disabled={loading||pending!==null||bidBusy} onClick={()=>void refresh(nextFrom)}>{fr?'Voir les annonces précédentes':'Load earlier listings'}</button>}
    {status&&<p role="status">{status}</p>}
    {bidBusy&&<p role="status">{fr?'Vérification ou demande wallet d’enchère en cours.':'Bid verification or wallet request in progress.'}</p>}
-   {receipt&&receipt.address===address&&<div className="xa-market-live-receipt"><label htmlFor="xa-live-sale-hash">{fr?'Hash de la transaction':'Transaction hash'}</label><input id="xa-live-sale-hash" value={hash} maxLength={64} onChange={e=>{receiptSequence.current++;setChecking(false);setHash(e.target.value.trim())}}/><button type="button" className="xa-button secondary" disabled={!hash||checking} onClick={()=>void check()}>{fr?'Vérifier la réception NFT':'Verify NFT receipt'}</button></div>}
+   {receipt&&receipt.address===address&&<div className="xa-market-live-receipt"><label htmlFor="xa-live-sale-hash">{fr?'Hash de la transaction':'Transaction hash'}</label><input id="xa-live-sale-hash" value={hash} maxLength={64} onChange={e=>{receiptSequence.current++;setChecking(false);setStatus('');setHash(e.target.value.trim())}}/><button type="button" className="xa-button secondary" disabled={!marketplaceReceiptExplorerUrl(hash)||checking} onClick={()=>void check()}>{fr?'Vérifier la réception NFT':'Verify NFT receipt'}</button>{marketplaceReceiptExplorerUrl(hash)&&<a href={marketplaceReceiptExplorerUrl(hash)!} target="_blank" rel="noopener noreferrer">{fr?'Consulter ce hash sur Explorer (sans preuve de règlement)':'Inspect this hash on Explorer (not settlement proof)'} ↗</a>}</div>}
    <div id="city-purchase">
     {connected&&address&&walletHex&&!isLiaAddress?<CityPurchase key={address} address={address} fr={fr}/>:
       !connected&&<button type="button" className="xa-button secondary" onClick={requestOpenConnect}>{fr?'Connecter pour retrouver un achat':'Connect to recover a purchase'}</button>}

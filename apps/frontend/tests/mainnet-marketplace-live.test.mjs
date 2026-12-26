@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {VERIFIED_MARKET_SALE as market,readVerifiedListing,readLiveMarketplaceListings,listingIdHex,listingIdsFromEvents} from '../src/lib/verifiedMarketplaceBuy.mjs'
-import {recoverCityPurchase,verifyLiveListingReceipt,verifySellerListingReceipt} from '../src/lib/marketplacePurchaseReceipt.mjs'
+import {recoverCityPurchase,verifyLiveListingReceipt,verifySellerListingReceipt,marketplaceReceiptExplorerUrl,marketplaceReceiptMessage} from '../src/lib/marketplacePurchaseReceipt.mjs'
 const token='ART-abcdef',identifier=token+'-01',price='250000000000000001'
 const uint=(n,size)=>{const b=Buffer.alloc(size);let v=BigInt(n);for(let i=size-1;i>=0;i--){b[i]=Number(v&255n);v>>=8n}return b}
 function fixture(active=true,sellerBytes=Buffer.alloc(32,1)){const t=Buffer.from(token),p=uint(price,8);return Buffer.concat([sellerBytes,uint(t.length,4),t,uint(1,8),uint(p.length,4),p,uint(200,2),Buffer.alloc(32),uint(active?1:0,1)]).toString('base64')}
@@ -137,4 +138,55 @@ test('refresh cancels during body parse, rejects late market response and does n
  await assert.rejects(readLiveMarketplaceListings({signal:outer.signal,request:async()=>{calls++}}),
    /marketplace_live_listing_unavailable/)
  assert.equal(calls,0)
+})
+
+test('native purchase status is scoped to the exact wallet, action, hash and network even when pending or failed',async()=>{
+ const address='erd1'+'q'.repeat(58),hash='a'.repeat(64),quote=await readVerifiedListing(1,rpc())
+ const base={txHash:hash,status:'pending',sender:address,receiver:market.marketplace,value:price,data:'buyNft@01'}
+ for(const status of ['pending','fail']){
+  for(const [changes,expected] of [
+   [{},status==='fail'?'failed':'pending'],[{sender:'wrong'},'mismatch'],[{receiver:'wrong'},'mismatch'],
+   [{txHash:'wrong'},'mismatch'],[{chainID:'D'},'mismatch'],[{value:'0'},'mismatch'],
+   [{data:'placeBid@01'},'mismatch'],[{data:'buyNft@02'},'mismatch'],
+  ]){
+   let reads=0
+   const request=async(url,options)=>{
+    reads++;assert.equal(options.method,'GET');assert.match(url,/transactions/)
+    return response({...base,status,...changes})
+   }
+   assert.equal((await verifyLiveListingReceipt({hash,address,quote,request})).status,expected)
+   // Historical recovery accepts a different genuine purchase ID, not another action.
+   const historicalExpected=changes.data==='buyNft@02'?(status==='fail'?'failed':'pending'):expected
+   assert.equal((await recoverCityPurchase({hash,address,request})).status,historicalExpected)
+   assert.equal(reads,2)
+  }
+ }
+})
+
+test('Explorer receipt URL only accepts exact hashes and never implies proof; statuses are clear and bilingual',()=>{
+ const hash='A'.repeat(64)
+ assert.equal(marketplaceReceiptExplorerUrl(hash),'https://explorer.multiversx.com/transactions/'+'a'.repeat(64))
+ for(const invalid of ['',null,'0x'+hash,hash+'0',hash+'?x=1',hash.slice(1),'javascript:alert(1)'])assert.equal(marketplaceReceiptExplorerUrl(invalid),null)
+ for(const fr of [true,false]){
+  const states=['invalid','unavailable','pending','failed','mismatch','delivery_unverified','verified']
+  const messages=states.map(state=>marketplaceReceiptMessage(state,fr))
+  assert.equal(new Set(messages).size,states.length)
+  assert.ok(messages.every(message=>typeof message==='string'&&message.length>20))
+  assert.equal(marketplaceReceiptMessage('other',fr),marketplaceReceiptMessage('unavailable',fr))
+ }
+ assert.match(marketplaceReceiptMessage('pending',true),/Aucun achat confirmé/)
+ assert.match(marketplaceReceiptMessage('delivery_unverified',true),/Ne réessaie pas le paiement/)
+ assert.match(marketplaceReceiptMessage('verified',true),/possession actuelle vérifiés/)
+})
+
+test('receipt UI never preserves a prior purchase proof when the candidate hash changes',()=>{
+ const shelf=readFileSync(new URL('../src/components/market/MarketplaceLiveShelf.tsx',import.meta.url),'utf8')
+ const recovery=readFileSync(new URL('../src/components/market/CityPurchase.tsx',import.meta.url),'utf8')
+ assert.match(shelf,/receiptSequence.current\+\+;setChecking\(false\);setStatus\(''\);setHash/)
+ assert.match(shelf,/disabled=\{!marketplaceReceiptExplorerUrl\(hash\)\|\|checking\}/)
+ assert.match(recovery,/sequence.current\+\+;setBusy\(false\);setNotice\(''\);setBadge\(''\);setHash/)
+ assert.match(recovery,/disabled=\{busy\|\|!marketplaceReceiptExplorerUrl\(hash\)\}/)
+ assert.match(shelf,/marketplaceReceiptMessage\(result.status,fr\)/)
+ assert.match(recovery,/marketplaceReceiptMessage\(result.status,fr\)/)
+ assert.doesNotMatch(recovery,/useSendTransaction|useMarketplaceTx|placeBid|acceptBid/)
 })
