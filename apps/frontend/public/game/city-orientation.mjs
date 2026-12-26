@@ -9,8 +9,9 @@ export const learningRoutes=Object.freeze([
  route('tech','Tech et IA','Découvre comment on reconstitue un objet en 3D, puis apprends à vérifier une réponse d’IA.',['twin','lab','lia']),
  route('finance','Finance','Comprends le pouvoir d’achat et compare un scénario simulé à de vraies observations. Ni cotation ni transaction.',['analytics','simulation','daily']),
  route('culture-generale','Arts, techniques et civilisations','Sept escales : de la carte des routes de la soie au centre de contrôle d’Apollo 11. Cherche un indice à chaque terminal.',['tours','history','editions','studio','academy','gallery-builder','command']),
+ route('xbtc','XBTC · Les trois encres','Résous les quiz de la simulation, du portefeuille et du musée. Chaque réponse juste révèle une couche de l’estampe. Reviens ici pour choisir son cartel.',['simulation','wallet','museum']),
 ]);
-// Keep five short learning introductions, plus the same nine canonical
+// Keep seven learning introductions, plus the same nine canonical
 // service journeys also shown on the dApp pages. IDs cannot collide.
 export const completeLearningRoutes=Object.freeze(journeys.map(j=>route('parcours-'+j.id,j.title,'Parcours complet · visite chaque lieu et réponds à son quiz. Les services conservent leurs propres conditions d’accès.',j.stops)));
 export const allLearningRoutes=Object.freeze([...learningRoutes,...completeLearningRoutes]);

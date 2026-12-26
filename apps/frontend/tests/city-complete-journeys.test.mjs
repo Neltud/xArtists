@@ -6,7 +6,7 @@ import {learningRoutes,completeLearningRoutes,allLearningRoutes,routeFromPage,jo
 import {buildings} from '../public/game/city-map.mjs';
 import {quests,freshProgress,journeyStatus} from '../public/game/city-life.mjs';
 import {pageJourneyLinks} from '../public/game/city-page-journeys.mjs';
-test('six introductory paths retain all five original routes and the new seven-stop culture route; nine canonical journeys cover all 48 buildings',()=>{
+test('seven introductory paths retain all five original routes and the culture and XBTC routes; nine canonical journeys cover all 48 buildings',()=>{
  const original=[
   ['collectionneur',['museum','maison','editions','venues']],
   ['artiste',['studio','world-rights','gallery-builder','collective-gallery']],
@@ -24,8 +24,8 @@ test('six introductory paths retain all five original routes and the new seven-s
   'gallery-builder':'https://pontdugard.fr/fr/decouvrir/histoire',
   command:'https://www.nasa.gov/missions/apollo/apollo-11-mission-overview/',
  };
- assert.equal(learningRoutes.length,6);
- assert.deepEqual(learningRoutes.map(j=>[j.id,j.stops]),[...original,['culture-generale',cultureStops]]);
+ assert.equal(learningRoutes.length,7);
+ assert.deepEqual(learningRoutes.map(j=>[j.id,j.stops]),[...original,['culture-generale',cultureStops],['xbtc',['simulation','wallet','museum']]]);
  const culture=learningRoutes.find(j=>j.id==='culture-generale');
  assert.equal(culture.title,'Arts, techniques et civilisations');assert.equal(culture.stops.length,7);
  assert.deepEqual(new Set(Object.keys(culturalMissions)),new Set(cultureStops));
@@ -37,7 +37,7 @@ test('six introductory paths retain all five original routes and the new seven-s
  assert.deepEqual(journeys.map(j=>j.id),canonicalIds);
  assert.equal(completeLearningRoutes.length,9);
  assert.deepEqual(completeLearningRoutes.map(j=>j.id),canonicalIds.map(id=>'parcours-'+id));
- assert.equal(allLearningRoutes.length,15);assert.equal(new Set(allLearningRoutes.map(j=>j.id)).size,15);
+ assert.equal(allLearningRoutes.length,16);assert.equal(new Set(allLearningRoutes.map(j=>j.id)).size,16);
  assert.equal(buildings.length,48);assert.equal(new Set(buildings.map(b=>b.id)).size,48);
  assert.deepEqual(new Set(completeLearningRoutes.flatMap(j=>j.stops)),new Set(buildings.map(b=>b.id)));
  for(const complete of completeLearningRoutes){const canonical=journeys.find(j=>'parcours-'+j.id===complete.id);assert.deepEqual(complete.stops,canonical.stops);for(const id of complete.stops)assert(Object.hasOwn(quests,id),id);assert.equal(journeyStatus(complete,freshProgress()).done,0)}

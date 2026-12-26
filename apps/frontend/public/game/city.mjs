@@ -1,3 +1,4 @@
+import {renderPrint} from './city-xbtc.mjs';
 import {mallStop,mallPath,mallDossier,mallVisitMemory} from './city-mall-wayfinding.mjs';
 import {mallUnits,MALL_STATUS,mallNearUnit,mallUnitAt,mallInForum,mallResidents,addMallArchitecture,addMallVault} from './city-mall.mjs';
 import {addLibraryArchitecture,addLibraryVault,addLibraryObject,addLibraryExterior} from './city-library.mjs';
@@ -1220,6 +1221,7 @@ function refreshArtxLedger(){
 let journeyStepSignature='';
 function updateJournal(){
  const j=allLearningRoutes.find(j=>j.id===activeJourney),s=j&&journeyStatus(j,progress);
+ renderPrint(j,progress);
  $('journeyLesson').textContent=j?.lesson||'Chaque parcours indique un premier lieu. Tu peux aussi explorer librement.';
  $('journeyProgress').textContent=s?(s.done+'/'+s.total+' missions'+(s.next?' · prochain lieu : '+buildings.find(b=>b.id===s.next).name:' · parcours terminé')):'';
  $('journeyProgress').hidden=!s;$('journeyNext').disabled=!s?.next;
