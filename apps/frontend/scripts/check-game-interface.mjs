@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
+import {setTimeout as delay} from 'node:timers/promises';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
@@ -73,26 +74,41 @@ export async function checkGameFootfall(browser,origin){
   return {loops:p.records.filter(r=>r.loop),steps:p.records.filter(r=>!r.loop),contexts:[...p.contexts].map(c=>({state:c.state,time:c.currentTime}))};
  });
  const position=()=>page.locator('#map').evaluate(e=>({x:Number(e.dataset.localX),z:Number(e.dataset.localZ),zone:e.dataset.localZone}));
+ // The game's CSP deliberately disallows unsafe-eval. Playwright's
+ // waitForFunction invokes an eval-based predicate inside this CSP, so keep
+ // predicate polling in Node and fetch only real browser observations.
+ const until=async(label,check,timeout=30000)=>{
+  const deadline=performance.now()+timeout;
+  do{
+   if(await check())return;
+   await delay(50);
+  }while(performance.now()<deadline);
+  assert.fail('Timed out waiting for '+label);
+ };
  const travel=async(key,from,minimum,stepCount=0)=>{
   await page.keyboard.down(key);
   try{
-   await page.waitForFunction(({from,minimum,stepCount})=>{
-    const d=document.getElementById('map').dataset,x=Number(d.localX),z=Number(d.localZ);
-    return d.localZone===from.zone&&Math.hypot(x-from.x,z-from.z)>=minimum&&window.__testFootfall.records.filter(r=>!r.loop).length>=stepCount;
-   },{from,minimum,stepCount},{timeout:65000});
+   await until('accepted movement and native step starts',async()=>{
+    const p=await position();
+    return p.zone===from.zone&&Math.hypot(p.x-from.x,p.z-from.z)>=minimum&&(await sound()).steps.length>=stepCount;
+   },65000);
   }finally{await page.keyboard.up(key)}
  };
  const settled=async()=>{
   // At least six *actual* browser rAF samples and 500 ms of stable local
   // position, so a held/stale DOM value on a slow runner cannot masquerade
-  // as movement or an idle interval.
-  await page.evaluate(()=>{window.__testFootfall.rest=null});
-  await page.waitForFunction(()=>{
-   const d=document.getElementById('map').dataset,x=Number(d.localX),z=Number(d.localZ),p=window.__testFootfall,now=performance.now(),a=p.rest;
-   if(!Number.isFinite(x)||!Number.isFinite(z)||!d.localZone)return false;
-   if(!a||a.zone!==d.localZone||Math.hypot(x-a.x,z-a.z)>.002){p.rest={x,z,zone:d.localZone,at:now,frames:1};return false}
-   a.frames++;return a.frames>=6&&now-a.at>=500;
-  },undefined,{timeout:45000});
+  // as movement or an idle interval. The browser only supplies observations;
+  // the stability predicate and its state live here in Node.
+  let rest=null;
+  await until('six stable animation-frame observations across 500 ms',async()=>{
+   const p=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(now=>{
+    const d=document.getElementById('map').dataset;
+    resolve({x:Number(d.localX),z:Number(d.localZ),zone:d.localZone,now});
+   })));
+   if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||!p.zone)return false;
+   if(!rest||rest.zone!==p.zone||Math.hypot(p.x-rest.x,p.z-rest.z)>.002){rest={...p,frames:1};return false}
+   rest.frames++;return rest.frames>=6&&p.now-rest.now>=500;
+  },45000);
  };
  try{
   await page.goto(origin+'/game/?place=editions',{waitUntil:'domcontentloaded'});
@@ -102,8 +118,8 @@ export async function checkGameFootfall(browser,origin){
   await tools.click();assert.equal(await toggle.getAttribute('aria-pressed'),'false');
   assert.deepEqual(await sound(),{loops:[],steps:[],contexts:[]},'sound must not autoplay');
   await toggle.click();
-  await page.waitForFunction(()=>document.getElementById('ambientToggle').getAttribute('aria-pressed')==='true'&&
-   [...window.__testFootfall.contexts].some(c=>c.state==='running'));
+  await until('native AudioContext running after opt-in',async()=>
+   await toggle.getAttribute('aria-pressed')==='true'&&(await sound()).contexts.some(c=>c.state==='running'));
   let actual=await sound();assert.equal(actual.loops.length,1);assert.equal(actual.contexts.length,1);assert.equal(actual.contexts[0].state,'running');
   await tools.click();await settled();
   assert.equal((await sound()).steps.length,0,'no native footfalls while idle after opt-in');
@@ -111,12 +127,14 @@ export async function checkGameFootfall(browser,origin){
   const end=await position();assert.equal(end.zone,start.zone);assert(Math.hypot(end.x-start.x,end.z-start.z)>=1.55);
   actual=await sound();assert(actual.steps.length>=2&&actual.steps.every(x=>x.state==='running'&&x.duration>.18&&x.duration<=.191&&Number.isFinite(x.at)),'require real indoor step-buffer starts');
   const count=actual.steps.length,time=actual.contexts[0].time;
-  await page.waitForFunction(t=>[...window.__testFootfall.contexts][0].currentTime>=t+.35,time,{timeout:10000});
+  await until('native audio clock advances while at rest',async()=>(await sound()).contexts[0]?.time>=time+.35,10000);
   assert.equal((await sound()).steps.length,count,'no additional footfalls after accepted walking stops');
   assert((await sound()).steps.some(x=>x.ended),'require a real completed one-shot audio source');
   await tools.click();await toggle.click();
-  await page.waitForFunction(()=>document.getElementById('ambientToggle').getAttribute('aria-pressed')==='false'&&
-   [...window.__testFootfall.contexts].every(c=>c.state==='closed'));
+  await until('native AudioContext closed after mute',async()=>{
+   const {contexts}=await sound();
+   return await toggle.getAttribute('aria-pressed')==='false'&&contexts.length===1&&contexts.every(c=>c.state==='closed');
+  });
   await tools.click();
   const mutedStart=await position();await travel('ArrowDown',mutedStart,.85,0);await settled();
   assert.equal((await sound()).steps.length,count,'accepted movement while muted must not schedule new sound');
