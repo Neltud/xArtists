@@ -152,7 +152,8 @@ try{
     const frame=await canvas.evaluate(c=>({triangles:Number(c.dataset.staticWorldTriangles),glError:c.getContext('webgl')?.getError()??-1}));
     assert(frame.triangles>1000&&frame.glError===0);
     const output='facade-review-'+label+'-'+(enabled?'candidate':'baseline')+'.png';
-    await page.screenshot({path:output,clip});
+    const facadePng=await page.screenshot({path:output,clip,timeout:90000});
+    assert(facadePng.length>10000&&facadePng.readUInt32BE(16)>=300&&facadePng.readUInt32BE(20)>=300,'real facade PNG required');
     const timing=await page.evaluate(()=>new Promise(resolve=>{
      let last=null,id=0,done=false;const samples=[];
      const finish=()=>{if(done)return;done=true;cancelAnimationFrame(id);clearTimeout(timer);resolve(samples)};
@@ -189,7 +190,16 @@ try{
  await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %');
  await page.locator('#world[data-hero-vehicles="1"]').waitFor({state:'attached',timeout:30000});
  assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0);
- await page.locator('#world').screenshot({path:'vehicle-review-desktop.png'});
+ // SwiftShader can stall locator screenshot's animation-frame stability wait.
+ // The canvas is already visible in a fixed viewport; capture its actual
+ // measured rectangle without waiting for a second element-stability frame.
+ const vehicleCanvas=page.locator('#world');assert(await vehicleCanvas.isVisible());
+ const vehicleClip=await vehicleCanvas.boundingBox(),vehicleViewport=page.viewportSize();
+ assert(vehicleClip&&vehicleViewport&&vehicleClip.width>=1400&&vehicleClip.height>=450&&
+  vehicleClip.x>=0&&vehicleClip.y>=0&&vehicleClip.x+vehicleClip.width<=vehicleViewport.width+1&&
+  vehicleClip.y+vehicleClip.height<=vehicleViewport.height+1,'desktop vehicle canvas must be fully in view');
+ const vehiclePng=await page.screenshot({path:'vehicle-review-desktop.png',clip:vehicleClip,timeout:90000});
+ assert(vehiclePng.length>10000&&vehiclePng.readUInt32BE(16)>=1400&&vehiclePng.readUInt32BE(20)>=450,'real desktop vehicle PNG required');
  await page.locator('#qualityMode').selectOption('auto');await page.locator('.play-more > summary').click();
  console.log('PASS actual desktop WebGL vehicle hero LOD: explicit quality, at most one, performance zero');
  await page.goto(origin+'/?view=page',{waitUntil:'domcontentloaded'})

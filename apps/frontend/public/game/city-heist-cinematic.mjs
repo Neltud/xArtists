@@ -20,13 +20,18 @@ export function heistCinematicPose(seconds,{trading,museum,tradingRoom,museumRoo
  const street=heistWalkPath({id:'walk'},trading),a=street[0],b=street[1];
  if(space==='street'){
   if(t<18){
-   const k=eased(0,18,t),descend=eased(0,10,t),p=vec(a.x,1.35,a.z);
+   const descend=eased(0,10,t),p=vec(a.x,1.35,a.z);
    orb=cinematicOrbCue(t/18,{start:vec(a.x,12.5,a.z),target:p,reducedMotion});
    actor={x:a.x,z:a.z,facing:Math.PI*eased(15.7,18,t),moving:false,speed:0,reveal:orb.actorReveal};
    // Aerial descent begins with a forgiving oblique view, then smoothly
    // arcs from the front to the over-shoulder path. No abrupt camera cut.
-   eye=blend(vec(a.x+4.0,15.2,a.z+2.7),vec(a.x+2.6,2.9,a.z+2.8),reducedMotion?1:k);
-   center=blend(vec(a.x,10.5,a.z),vec(a.x,1.15,a.z),reducedMotion?1:descend);
+   // Approach from across the actual boulevard, then descend through the
+   // open east-side corridor. The final pose is unchanged at the walk join.
+   const glide=eased(0,8.5,t),landing=eased(8.5,18,t);
+   const overhead=blend(vec(a.x+8,29,a.z+65),vec(a.x+8,20,a.z+2.8),glide);
+   eye=reducedMotion?vec(a.x+2.6,2.9,a.z+2.8):blend(overhead,vec(a.x+2.6,2.9,a.z+2.8),landing);
+   const boulevardLook=vec(a.x+4,3.8,a.z+28),orbLook=blend(vec(a.x,10.5,a.z),vec(a.x,1.15,a.z),descend);
+   center=reducedMotion?vec(a.x,1.15,a.z):blend(boulevardLook,orbLook,eased(2.6,8.5,t));
   }else{
    const p=sampleHeistWalk(street,local,shot.duration);actor={...p,facing:Math.PI,moving:p.speed>0,reveal:1};
    eye=vec(p.x+2.6*(1-q*.48),2.9-q*.45,p.z+2.8-q*.4);center=vec(p.x,1.15,p.z);
