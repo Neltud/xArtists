@@ -28,9 +28,10 @@ export function heistCinematicPose(seconds,{trading,museum,tradingRoom,museumRoo
    // Approach from across the actual boulevard, then descend through the
    // open east-side corridor. The final pose is unchanged at the walk join.
    const glide=eased(0,8.5,t),landing=eased(8.5,18,t);
-   const overhead=blend(vec(a.x+8,29,a.z+41),vec(a.x+8,20,a.z+2.8),glide);
+   const overhead=blend(vec(a.x+8,29,a.z+65),vec(a.x+8,20,a.z+2.8),glide);
    eye=reducedMotion?vec(a.x+2.6,2.9,a.z+2.8):blend(overhead,vec(a.x+2.6,2.9,a.z+2.8),landing);
-   center=blend(vec(a.x,10.5,a.z),vec(a.x,1.15,a.z),reducedMotion?1:descend);
+   const boulevardLook=vec(a.x+4,3.8,a.z+28),orbLook=blend(vec(a.x,10.5,a.z),vec(a.x,1.15,a.z),descend);
+   center=reducedMotion?vec(a.x,1.15,a.z):blend(boulevardLook,orbLook,eased(2.6,8.5,t));
   }else{
    const p=sampleHeistWalk(street,local,shot.duration);actor={...p,facing:Math.PI,moving:p.speed>0,reveal:1};
    eye=vec(p.x+2.6*(1-q*.48),2.9-q*.45,p.z+2.8-q*.4);center=vec(p.x,1.15,p.z);
