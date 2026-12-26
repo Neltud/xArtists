@@ -2,6 +2,7 @@
  * xArtists LIA P0: structured BUY_PACK -> Rule1 read-only quote -> explicit paper simulation.
  * No NLP, intent mandate/signature, payment, NFT, relayer, wallet transfer or live branch.
  * Each process owns a bounded non-durable journal; stdout audit is observational only.
+ * Pending quote preparations reserve capacity before awaiting the read-only provider.
  */
 import { randomUUID, createHash } from 'node:crypto'
 
@@ -40,6 +41,7 @@ export function createSimpleIntentService({
   }
   const records = new Map()
   const quotas = new Map()
+  let inFlight = 0
   const now = () => {
     const value = clock()
     if (!Number.isSafeInteger(value) || value < 0) throw fail('simple_intent_clock_invalid', 503)
@@ -69,11 +71,20 @@ export function createSimpleIntentService({
     const row = quotas.get(address)
     if (!row) {
       if (quotas.size >= maxRecords) throw fail('paper_capacity_reached', 429)
-      quotas.set(address, { count: 1, startedMs: t })
-    } else {
-      if (row.count >= maxPreparationsPerHour) throw fail('paper_rate_limit', 429)
-      row.count++
+      const created = { count: 1, startedMs: t }
+      quotas.set(address, created)
+      return created
     }
+    if (row.count >= maxPreparationsPerHour) throw fail('paper_rate_limit', 429)
+    row.count++
+    return row
+  }
+  function releaseQuota(address, taken) {
+    // Cleanup may have replaced an expired quota row while a quote was pending.
+    // Never decrement the new window for failure belonging to the old one.
+    if (quotas.get(address) !== taken) return
+    taken.count--
+    if (taken.count === 0) quotas.delete(address)
   }
   async function prepare(intent, actor) {
     const user = actorAddress(actor)
@@ -85,46 +96,54 @@ export function createSimpleIntentService({
     }
     const t = now()
     cleanup(t)
-    if (records.size >= maxRecords) throw fail('paper_capacity_reached', 429)
-    quota(user, t)
-    let quote
+    if (records.size + inFlight >= maxRecords) throw fail('paper_capacity_reached', 429)
+    const quotaTaken = quota(user, t)
+    inFlight++
     try {
-      quote = await quoteProvider({ packTier: intent.packTier, nowMs: t })
-    } catch { throw fail('rule1_quote_unavailable', 503) }
-    checkGuardian()
-    const finished = now()
-    // The existing xArtists Rule1 source returns a 12-min legacy quote. This P0
-    // intentionally shortens the confirmation lifetime to <=30 s.
-    if (finished < t || finished >= t + QUOTE_TTL ||
-        !plain(quote) || quote.ok !== true || quote.schema !== 'xartists.pack_quote.v1' ||
-        quote.pack_id !== intent.packTier || quote.currency !== 'EUR' ||
-        quote.amount_cents !== Number(intent.amountEur) * 100 ||
-        quote.amount_eur !== Number(intent.amountEur) || quote.margin_internal !== 0.04 ||
-        quote.tolerance_eur !== 0.02 || !Number.isFinite(quote.rounding_gap_eur) ||
-        quote.rounding_gap_eur < 0 || quote.rounding_gap_eur > 0.02 ||
-        !Number.isFinite(quote.amount_egld) || quote.amount_egld <= 0 ||
-        !Number.isFinite(quote.rate_eur_per_egld) || quote.rate_eur_per_egld <= 0 ||
-        quote.rails?.buyer?.includes('eur_paybox') !== true ||
-        quote.rails?.buyer?.includes('egld_multiversx') !== true ||
-        !Number.isFinite(Date.parse(quote.expires_at)) || Date.parse(quote.expires_at) <= finished) {
-      throw fail('rule1_quote_invalid_or_expired', 503)
-    }
-    const id = randomUUID(), quoteId = randomUUID()
-    const expiresAtMs = Math.min(t + QUOTE_TTL, Date.parse(quote.expires_at))
-    const resultQuote = Object.freeze({
-      id: quoteId, packTier: intent.packTier, asset: 'EUR',
-      amountEur: intent.amountEur, amountCents: quote.amount_cents,
-      estimatedEgld: String(quote.amount_egld),
-      rateEurPerEgld: String(quote.rate_eur_per_egld),
-      rule: 'Rule1', balanceChecked: false, gasChecked: false,
-      payable: false, issuedAtMs: t, expiresAtMs,
-    })
-    records.set(id, { id, user, quote: resultQuote, expiresAtMs, state: 'ready', receipt: null })
-    return {
-      ok: true, status: 'ready', mode: 'paper', paperMode: true,
-      requiresConfirmation: true, confirmationId: id, quote: resultQuote,
-      plan: { action: 'BUY_PACK', tier: intent.packTier, quoteId, mode: 'paper',
-        recipient: user, paymentSubmitted: false, nftMinted: false },
+      let quote
+      try {
+        quote = await quoteProvider({ packTier: intent.packTier, nowMs: t })
+      } catch { throw fail('rule1_quote_unavailable', 503) }
+      checkGuardian()
+      const finished = now()
+      // The existing xArtists Rule1 source returns a 12-min legacy quote. This P0
+      // intentionally shortens the confirmation lifetime to <=30 s.
+      if (finished < t || finished >= t + QUOTE_TTL ||
+          !plain(quote) || quote.ok !== true || quote.schema !== 'xartists.pack_quote.v1' ||
+          quote.pack_id !== intent.packTier || quote.currency !== 'EUR' ||
+          quote.amount_cents !== Number(intent.amountEur) * 100 ||
+          quote.amount_eur !== Number(intent.amountEur) || quote.margin_internal !== 0.04 ||
+          quote.tolerance_eur !== 0.02 || !Number.isFinite(quote.rounding_gap_eur) ||
+          quote.rounding_gap_eur < 0 || quote.rounding_gap_eur > 0.02 ||
+          !Number.isFinite(quote.amount_egld) || quote.amount_egld <= 0 ||
+          !Number.isFinite(quote.rate_eur_per_egld) || quote.rate_eur_per_egld <= 0 ||
+          quote.rails?.buyer?.includes('eur_paybox') !== true ||
+          quote.rails?.buyer?.includes('egld_multiversx') !== true ||
+          !Number.isFinite(Date.parse(quote.expires_at)) || Date.parse(quote.expires_at) <= finished) {
+        throw fail('rule1_quote_invalid_or_expired', 503)
+      }
+      const id = randomUUID(), quoteId = randomUUID()
+      const expiresAtMs = Math.min(t + QUOTE_TTL, Date.parse(quote.expires_at))
+      const resultQuote = Object.freeze({
+        id: quoteId, packTier: intent.packTier, asset: 'EUR',
+        amountEur: intent.amountEur, amountCents: quote.amount_cents,
+        estimatedEgld: String(quote.amount_egld),
+        rateEurPerEgld: String(quote.rate_eur_per_egld),
+        rule: 'Rule1', balanceChecked: false, gasChecked: false,
+        payable: false, issuedAtMs: t, expiresAtMs,
+      })
+      records.set(id, { id, user, quote: resultQuote, expiresAtMs, state: 'ready', receipt: null })
+      return {
+        ok: true, status: 'ready', mode: 'paper', paperMode: true,
+        requiresConfirmation: true, confirmationId: id, quote: resultQuote,
+        plan: { action: 'BUY_PACK', tier: intent.packTier, quoteId, mode: 'paper',
+          recipient: user, paymentSubmitted: false, nftMinted: false },
+      }
+    } catch (e) {
+      releaseQuota(user, quotaTaken)
+      throw e
+    } finally {
+      inFlight--
     }
   }
   function confirm(confirmationId, actor) {

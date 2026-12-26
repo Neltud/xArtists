@@ -177,3 +177,72 @@ test('audit logger fails: no false paper success or retry', async () => {
   assert.throws(() => service.confirm(ready.confirmationId, { userAddress: A }), e => e.code === 'paper_audit_unavailable')
   assert.throws(() => service.confirm(ready.confirmationId, { userAddress: A }), e => e.code === 'confirmation_not_available')
 })
+
+test('paper capacity reserves a slot before asynchronous quotes resolve', async () => {
+  let release
+  const deferred = new Promise(resolve => { release = resolve })
+  let calls = 0
+  const { service, logs } = setup({
+    maxRecords: 1, maxPreparationsPerHour: 10,
+    quoteProvider: async ({ packTier, nowMs }) => {
+      calls++
+      await deferred
+      return buildPackQuote({ pack_id: packTier, rate_eur_per_egld: 10, now: nowMs })
+    },
+  })
+  const requests = Promise.allSettled([
+    service.prepare(pack(), { userAddress: A }),
+    service.prepare(pack(), { userAddress: A }),
+    service.prepare({ ...pack(), userAddress: B }, { userAddress: B }),
+  ])
+  release()
+  const results = await requests
+  assert.equal(calls, 1)
+  assert.equal(results.filter(x => x.status === 'fulfilled').length, 1)
+  const rejected = results.filter(x => x.status === 'rejected')
+  assert.equal(rejected.length, 2)
+  assert.ok(rejected.every(x => x.reason.code === 'paper_capacity_reached'))
+  assert.equal(results[0].value.quote.payable, false)
+  assert.equal(results[0].value.plan.paymentSubmitted, false)
+  assert.equal(logs.length, 0)
+})
+
+test('quote rejection and invalid quote release only their reserved slot and quota', async () => {
+  let step = 0
+  const { service } = setup({
+    maxRecords: 1, maxPreparationsPerHour: 1,
+    quoteProvider: async ({ packTier, nowMs }) => {
+      step++
+      if (step === 1) throw new Error('offline')
+      if (step === 2) return { ok: false }
+      return buildPackQuote({ pack_id: packTier, rate_eur_per_egld: 10, now: nowMs })
+    },
+  })
+  await expectReject(() => service.prepare(pack(), { userAddress: A }), 'rule1_quote_unavailable')
+  await expectReject(() => service.prepare(pack(), { userAddress: A }), 'rule1_quote_invalid_or_expired')
+  const ready = await service.prepare(pack(), { userAddress: A })
+  assert.equal(ready.quote.payable, false)
+  assert.equal(step, 3)
+})
+
+test('a late failed quote cannot decrement a newer quota window', async () => {
+  let rejectOld
+  let calls = 0
+  const late = new Promise((_, reject) => { rejectOld = reject })
+  const { service, setClock } = setup({
+    maxRecords: 3, maxPreparationsPerHour: 1,
+    quoteProvider: async ({ packTier, nowMs }) => {
+      calls++
+      if (calls === 1) return late
+      return buildPackQuote({ pack_id: packTier, rate_eur_per_egld: 10, now: nowMs })
+    },
+  })
+  const first = service.prepare(pack(), { userAddress: A })
+  const result = Promise.allSettled([first])
+  setClock(1_000_000 + 3_600_001)
+  await service.prepare(pack(), { userAddress: A })
+  rejectOld(new Error('late failure'))
+  assert.equal((await result)[0].reason.code, 'rule1_quote_unavailable')
+  await expectReject(() => service.prepare(pack(), { userAddress: A }), 'paper_rate_limit')
+  assert.equal(calls, 2)
+})
