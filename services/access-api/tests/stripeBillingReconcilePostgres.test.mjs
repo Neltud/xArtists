@@ -4,7 +4,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {createHmac} from 'node:crypto'
+import {createHmac,createHash} from 'node:crypto'
+import {createXorusPrivateDelivery} from '../src/xorusPrivateDelivery.mjs'
+import {previewCommercialOffer} from '../src/commercialRails.mjs'
 import {createStripeBillingSandboxReconciler} from '../src/stripeBillingReconcile.mjs'
 
 const db=process.env.TEST_XA_BILLING_DATABASE_URL||''
@@ -39,6 +41,29 @@ const signed=(id,type,obj,created=Math.floor(clock/1000))=>{
     webhookSecret:secret}
 }
 const pay=(id='evt_paidfirst001',created)=>signed(id,'invoice.paid',invoice,created)
+// The test-only adapter below does not exist in production. It projects
+// only the exact account/Price binding and a reconciled paid test receipt.
+const authorizePulseFixture=(pool,subscription,expectedPrice)=>async({subject,subjectKind,offer,scope})=>{
+  if(subjectKind!=='email'||offer!=='pulse'||scope!=='analysis:markets')return null
+  const {rows:[row]}=await pool.query(`
+    SELECT s.status,s.refunded,s.canceled_at,s.period_end,s.provider_verified_at,
+           r.event_id
+    FROM xa_fiat_subscriptions s
+    JOIN xa_stripe_billing_bindings b ON b.subscription_id=s.provider_subscription_id
+    JOIN xa_stripe_billing_receipts r ON r.subscription_id=b.subscription_id
+    WHERE b.subscription_id=$1 AND s.user_id=$2 AND b.account_id=s.user_id
+      AND s.provider='stripe' AND b.provider='stripe' AND b.stripe_mode='test'
+      AND b.plan='fiat_379' AND b.amount_cents=379 AND b.currency='eur'
+      AND b.interval_unit='month' AND b.price_id=$3 AND NOT b.terminal
+      AND r.outcome='paid_test_ledger'
+    ORDER BY r.event_created DESC LIMIT 1`,[subscription,subject,expectedPrice])
+  if(!row||row.status!=='active'||row.refunded||row.canceled_at)return null
+  return {grantId:'xag_offline_pulse_379',subject,subjectKind,offer,scope,status:'active',
+    issuedAt:clock-1000,expiresAt:+row.period_end,ledgerCheckedAt:+row.provider_verified_at,
+    quotaRemaining:1,quotaResetAt:+row.period_end,
+    evidence:{kind:'verified_psp_subscription',verified:true,checkedAt:+row.provider_verified_at,
+      eventId:row.event_id,settlement:'verified',billingStatus:'active'}}
+}
 const read=async(pool)=>({
   subscription:(await pool.query(
     'SELECT status,refunded,canceled_at,period_end FROM xa_fiat_subscriptions WHERE provider_subscription_id=$1',[sub]
@@ -305,5 +330,78 @@ test('Real PostgreSQL FK and price checks prevent arbitrary subscription or unsa
         'sub_unknown5555',A,'cus_testcustomer01','price_testmonthly01',
       ])
     await assert.rejects(missing(),err=>err.code==='23503')
+  }finally{await pool.end()}
+})
+
+test('Pulse 3.79 EUR/month: verified test invoice permits only Pulse, refund removes access', {
+  skip:!permitted&&'Requires disposable localhost PostgreSQL xartists_billing_probe with opt-in',
+},async()=>{
+  const pg=(await import('pg')).default
+  const pool=new pg.Pool({connectionString:db,ssl:false,max:4})
+  const exec=sql=>pool.query(readFileSync(new URL(sql,import.meta.url),'utf8'))
+  try{
+    await exec('../migrations/20261109_xa_accounts_v1.sql')
+    await exec('../migrations/20261113_xa_stripe_billing_reconcile_sandbox.sql')
+    await exec('../migrations/20261113_xa_stripe_billing_incident_hold_sandbox.sql')
+    await pool.query('INSERT INTO xa_user_accounts(id) VALUES($1),($2) ON CONFLICT DO NOTHING',[A,B])
+    const subscription='sub_pulsepilot379', priceId='price_pulsepilot379'
+    const paymentIntent='pi_pulsepilot379'
+    await pool.query(`INSERT INTO xa_fiat_subscriptions
+      (id,user_id,provider,provider_subscription_id,status,period_end,provider_verified_at)
+      VALUES(gen_random_uuid(),$1,'stripe',$2,'incomplete',$3,$4)`,[A,subscription,new Date(monthEnd*1000),new Date(clock)])
+    await pool.query(`INSERT INTO xa_stripe_billing_bindings
+      (subscription_id,account_id,customer_id,price_id,plan,amount_cents)
+      VALUES($1,$2,$3,$4,'fiat_379',379)`,[subscription,A,customer,priceId])
+    const billing=createStripeBillingSandboxReconciler({pool,clock:()=>clock,enabled:true})
+    const payload={schema:'xorus_private_analysis/v1',offer:'pulse',scope:'analysis:markets',
+      title:'Pulse (fixture)',summary:'Rapport fictif, non commercial.',stance:'ABSTAIN',
+      source_ts:new Date(clock-2000).toISOString(),generated_at:new Date(clock-1000).toISOString(),
+      findings:[],risks:[],scenarios:[],limitations:[],raw_data_included:false,executable:false}
+    const reportId=createHash('sha256').update(JSON.stringify(Object.fromEntries(
+      Object.keys(payload).sort().map(key=>[key,payload[key]])))).digest('hex')
+    const metadata={reportId,offer:'pulse',scope:'analysis:markets',kind:'derived_xartists_analysis',
+      visibility:'private',status:'ready',rawDataIncluded:false,commercialUsageApproved:true,
+      sourceTs:clock-2000,generatedAt:clock-1000,expiresAt:clock+60000}
+    const actorToken=(id)=>id.repeat(80)+'.'+'b'.repeat(80)+'.'+'c'.repeat(80)
+    let reads=0
+    const delivery=createXorusPrivateDelivery({enabled:true,commercialUsageRightsVerified:true,clock:()=>clock,
+      verifyAccount:async token=>{
+        const subject=token===actorToken('a')?A:token===actorToken('b')?B:null
+        return subject?{kind:'email',verified:true,proof:'verified_email_session',subject}:null
+      },
+      repo:{lookupGrant:authorizePulseFixture(pool,subscription,priceId),
+        lookupReport:async({offer})=>offer==='pulse'?metadata:null,
+        lookupContent:async()=>payload,
+        reserveQuota:async({grantId})=>{reads++;return {grantId,reserved:true,remaining:0}}}})
+    const readPilot=(id='a',offer='pulse')=>delivery.read({reportId,offer,authorization:'Bearer '+actorToken(id)})
+    const pilotInvoice={...invoice,id:'in_pulsepilot379',subscription,payment_intent:paymentIntent,amount_paid:379,
+      lines:{has_more:false,data:[{price:{id:priceId},period:{start:monthStart,end:monthEnd}}]}}
+    assert.equal((await readPilot()).status,403)
+    for(const provider of ['paybox','moonpay']){
+      const candidate=previewCommercialOffer({sku:'fiat_379',provider})
+      assert.equal(candidate.can_pay,false)
+      assert.equal(candidate.can_grant_entitlement,false)
+    }
+    const underpaid=await billing.reconcile(signed('evt_pulseunderpaid379','invoice.paid',{...pilotInvoice,amount_paid:378}))
+    assert.equal(underpaid.ok,false)
+    assert.equal((await readPilot()).status,403)
+    const paid=signed('evt_pulsepilotpaid379','invoice.paid',pilotInvoice)
+    const settled=await billing.reconcile(paid)
+    assert.equal(settled.outcome,'paid_test_ledger');safety(settled)
+    assert.equal((await billing.reconcile(paid)).duplicate,true)
+    assert.equal((await readPilot('x')).status,401)
+    assert.equal((await readPilot('b')).status,403)
+    assert.equal((await readPilot('a','yield')).status,404)
+    assert.equal((await readPilot('a','sentinel')).status,404)
+    const delivered=await readPilot()
+    assert.equal(delivered.status,200)
+    assert.deepEqual(delivered.body.report,payload)
+    const refund=await billing.reconcile(signed('evt_pulserefund379','charge.refunded',{
+      object:'charge',livemode:false,customer,currency:'eur',payment_intent:paymentIntent,
+      amount:379,amount_refunded:379,refunded:true,
+    }))
+    assert.equal(refund.ok,true);safety(refund)
+    assert.equal((await readPilot()).status,403)
+    assert.equal(reads,1)
   }finally{await pool.end()}
 })

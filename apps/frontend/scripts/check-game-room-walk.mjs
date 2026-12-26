@@ -9,6 +9,9 @@ const PROGRESS=.05
 const STALL_MS=18000
 const SIM_FRAME_SECONDS=.1
 const SOFTWARE_FRAME_MS=1600
+const FINE_DISTANCE=.95
+const FINE_MAGNITUDE=.25
+const FINE_FRAME_ALLOWANCE=20
 export function roomAxisTimeout(metres,{tolerance=TOLERANCE,frameBudgetMs=SOFTWARE_FRAME_MS,maxTimeoutMs=120000}={}){
  assert(Number.isFinite(metres)&&metres>=0,'invalid walk distance')
  const travel=Math.max(0,metres-tolerance)
@@ -37,17 +40,40 @@ async function settleAfterKeyUp(page,wallMs=15000){
 }
 
 export async function walkRoomAxis(page,read,axis,goal,options={}){
- const {tolerance=TOLERANCE,settleTimeoutMs=15000}=options
+ const {tolerance=TOLERANCE,settleTimeoutMs=15000,fineAnalog=false}=options
  assert(axis==='x'||axis==='z','invalid room walk axis')
  assert(Number.isFinite(goal),'invalid room walk goal')
  const initialDeadline=Date.now()+STALL_MS
  let position=await read()
  while(!position&&Date.now()<initialDeadline){await page.waitForTimeout(100);position=await read()}
  assert(position&&Number.isFinite(position[axis]),'Room navigation telemetry unavailable')
- const timeout=roomAxisTimeout(Math.abs(goal-position[axis]),options)
+ const baseTimeout=roomAxisTimeout(Math.abs(goal-position[axis]),options)
+ // Fine approach is only enabled for the narrow museum X alignment. The
+ // bounded extra frame allowance pays for slower real joystick motion + braking.
+ const timeout=fineAnalog?Math.min(options.maxTimeoutMs??120000,
+  baseTimeout+FINE_FRAME_ALLOWANCE*(options.frameBudgetMs??SOFTWARE_FRAME_MS)):baseTimeout
  const deadline=Date.now()+timeout
- let best=Infinity,progressAt=Date.now(),held=null
- const release=async()=>{if(held){const key=held;held=null;await page.keyboard.up(key)}}
+ let best=Infinity,progressAt=Date.now(),held=null,joystickHeld=false,fine=false,fineSign=0
+ const release=async()=>{
+  if(held){const key=held;held=null;await page.keyboard.up(key)}
+  if(joystickHeld){joystickHeld=false;fineSign=0;await page.mouse.up()}
+ }
+ const settle=async()=>{
+  const started=Date.now()
+  await settleAfterKeyUp(page,settleTimeoutMs)
+  // Braking is deliberately released input, not a held-input stall.
+  // Keep the original overall deadline and 18s active-motion watchdog.
+  if(fineAnalog)progressAt+=Date.now()-started
+ }
+ const moveFine=async sign=>{
+  const stick=page.locator('#moveJoystick'),box=await stick.boundingBox(),thumb=await stick.locator('.joystick-thumb').boundingBox()
+  assert(box&&thumb,'Fine museum approach joystick unavailable')
+  const radius=Math.max(1,(box.width-thumb.width)/2-4),travel=.14+.86*FINE_MAGNITUDE
+  const x=box.x+box.width/2,y=box.y+box.height/2
+  await page.mouse.move(x,y);await page.mouse.down();joystickHeld=true;fineSign=sign
+  await page.mouse.move(x+(axis==='x'?sign*radius*travel:0),y+(axis==='z'?sign*radius*travel:0))
+  await page.locator('#moveJoystick.joystick-active').waitFor({state:'visible',timeout:5000})
+ }
  try{
   while(Date.now()<deadline){
    position=await read()
@@ -55,9 +81,9 @@ export async function walkRoomAxis(page,read,axis,goal,options={}){
    const error=goal-position[axis],distance=Math.abs(error)
    assert(Number.isFinite(distance),'invalid actual room position')
    if(distance<tolerance){
-    if(held){
+    if(held||joystickHeld){
      await release()
-     await settleAfterKeyUp(page,settleTimeoutMs)
+     await settle()
      position=await read()
      // Brake on the real floor before beginning the next, perpendicular
      // route segment. If inertia overshot, correct with actual input.
@@ -65,10 +91,21 @@ export async function walkRoomAxis(page,read,axis,goal,options={}){
     }
     return position
    }
+   if(fineAnalog&&!fine&&distance<=FINE_DISTANCE){
+    // Full 2.35m/s key release can roll ~0.32m, greater than the
+    // museum's 0.18m X tolerance. Brake BEFORE the final approach.
+    await release();await settle()
+    fine=true;best=Infinity;progressAt=Date.now()
+    continue
+   }
    if(distance<best-PROGRESS){best=distance;progressAt=Date.now()}
    assert(Date.now()-progressAt<STALL_MS,'Room movement stalled toward '+axis+'='+goal+' from '+JSON.stringify(position))
    const key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown')
-   if(held!==key){
+   if(fine){
+    const sign=Math.sign(error)
+    if(joystickHeld&&fineSign!==sign){await release();await settle();continue}
+    if(!joystickHeld)await moveFine(sign)
+   }else if(held!==key){
     await release()
     await page.keyboard.down(key);held=key
    }
@@ -109,7 +146,7 @@ export async function walkMuseumHallAxis(page,read,axis,goal,frameBudgetMs){
  // The old fixed 90s budget could expire while the player was still
  // progressing on a clear 13.6m hall aisle. Keep the 18s stall watchdog,
  // original coordinate tolerances, and a hard six-minute ceiling.
- return walkRoomAxis(page,read,axis,goal,{tolerance,frameBudgetMs,maxTimeoutMs:360000,settleTimeoutMs:30000})
+ return walkRoomAxis(page,read,axis,goal,{tolerance,frameBudgetMs,maxTimeoutMs:360000,settleTimeoutMs:30000,fineAnalog:axis==='x'})
 }
 
 // A short street threshold should require far less than 2.5 seconds of
