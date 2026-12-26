@@ -8,6 +8,7 @@ import { useStudioMintTx } from '../hooks/useStudioMintTx'
 import { requestOpenConnect } from '../lib/walletEvents'
 import { canListOwnedNft, canBuyAgent } from '../config/scStatus'
 import PhysicalNftCertifier from '../components/PhysicalNftCertifier'
+import ArtDistributionWorkspace from '../components/studio/ArtDistributionWorkspace'
 import CreatorMediaUpload from '../components/CreatorMediaUpload'
 import StudioPublishedEditionImport from '../components/studio/StudioPublishedEditionImport'
 import StudioVisualWorkspace,{readStudioDraft} from '../components/studio/StudioVisualWorkspace'
@@ -215,6 +216,7 @@ export default function StudioPage() {
           {xaRender('Atelier des offres · Budget et plan sur 30 jours (FR) ↗')}
         </a>
       </header>
+      <ArtDistributionWorkspace fr={String(locale).startsWith('fr')} />
       <section id="xa-studio-mint" className="card xa-studio-workflow xa-studio-mint">
         <div hidden={Boolean(receipt)}>
           <ol className="xa-studio-journey" aria-label={xaLocalize('Votre parcours de création')}>
