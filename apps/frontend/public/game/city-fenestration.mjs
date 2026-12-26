@@ -83,7 +83,16 @@ export function facadeBayPlan(b,lang){
 }
 // 3D ring: outer returns from masonry to casing, casing front, inner returns
 // down to the pane. No hidden overlapping solid frame boxes. Compact geometry.
-export function appendFramedBay(g,q){
+// Render-only deterministic appearance. A single value is shared by every
+// triangle of the pane, so the two triangles cannot disagree at a diagonal.
+export function paneFinishFor(id,q){
+ const key=[id,q.face,q.stage,q.x.toFixed(3),q.z.toFixed(3),q.y.toFixed(3),q.nx.toFixed(3),q.nz.toFixed(3)].join('|');
+ let h=2166136261;for(let i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+ h^=h>>>16;h=Math.imul(h,0x7feb352d)>>>0;h^=h>>>15;h=Math.imul(h,0x846ca68b)>>>0;h^=h>>>16;
+ const seed=(h>>>0)/4294967295;
+ return Object.freeze({seed,roughness:.13+.12*seed});
+}
+export function appendFramedBay(g,q,id='facade'){
  const {w,h,y,lang}=q,th=Math.min(.085,w*.14,h*.11),depth=q.stage==='podium'?.115:.078,paneDepth=.016;
  const shape=(W,H,offset)=>q.arched?
   [[-W/2,offset],[W/2,offset],[W/2,offset+H*.75],[W*.26,offset+H*.94],[0,offset+H],[-W*.26,offset+H*.94],[-W/2,offset+H*.75]]:
@@ -95,7 +104,11 @@ export function appendFramedBay(g,q){
  for(let i=0;i<a.length;i++){const j=(i+1)%a.length;
   g.face(casing,[a[i],a[j],b[j],b[i]]);g.face(casing,[b[i],b[j],c[j],c[i]]);g.face(2,[c[i],c[j],d[j],d[i]]);
  }
+ // The first fan vertex is shared by all triangles in this pane.
+ // Leave the actual exported geometry and glTF palette untouched.
+ const part=g.parts[3],first=part.p.length/3;
  g.face(3,d,[q.nx,0,q.nz]);
+ (part.paneFinishes??=new Map()).set(first,paneFinishFor(id,q));
  const band=(u0,v0,u1,v1)=>{const a=P(u0,v0,paneDepth+.004),b=P(u1,v0,paneDepth+.004),c=P(u1,v1,paneDepth+.004),d=P(u0,v1,paneDepth+.004),e=P(u0,v0,paneDepth+.036),f=P(u1,v0,paneDepth+.036),j=P(u1,v1,paneDepth+.036),k=P(u0,v1,paneDepth+.036);g.face(2,[e,f,j,k]);g.face(2,[a,e,k,d]);g.face(2,[f,b,c,j]);};
  const mullion=q.stage==='podium'||q.face==='front'||(q.face==='drum'&&q.nx>0);
  if(mullion&&q.mullion==='transom')band(-w/2,h*.54,w/2,h*.54+.043);
@@ -107,4 +120,4 @@ export function appendFramedBay(g,q){
   g.face(1,[P(l,Y,z),P(r,Y,z),P(r,Y+.043,z),P(l,Y+.043,z)]);
  }
 }
-export function appendFacadeWindows(g,b,lang){const plan=facadeBayPlan(b,lang);for(const q of plan)appendFramedBay(g,q);return plan.length;}
+export function appendFacadeWindows(g,b,lang){const plan=facadeBayPlan(b,lang);for(const q of plan)appendFramedBay(g,q,b.id);return plan.length;}

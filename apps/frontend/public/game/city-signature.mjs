@@ -1,7 +1,7 @@
 import {appendFacadeWindows} from './city-fenestration.mjs';
 import {addLibraryExterior} from './city-library.mjs';
 // Original, self-contained glTF 2.0 authoring. No imported artwork or network.
-import {materialColor,luxuryProfile} from './city-luxury.mjs';
+import {materialColor,architecturalGlassColor,luxuryProfile} from './city-luxury.mjs';
 import {addHeritageFacade,heritageProfile} from './city-heritage.mjs';
 export const signatureFamilies=Object.freeze({
  explore:'Mediterranean arcade',create:'East Asian inspired eaves',intelligence:'Geometric observatory',
@@ -487,10 +487,11 @@ export function appendSignatureBuilding(mesh,b){
  const g=signatureBuilding(b),start=mesh.p.length,normals=[];
  for(let j=0;j<g.parts.length;j++){
   const part=g.parts[j],mat=g.materials[j],color=materialColor(mat.color,mat.kind);
+  const paneColors=mat.kind==='glass'&&part.paneFinishes?new Map([...part.paneFinishes].map(([i,v])=>[i,architecturalGlassColor(mat.color,v)])):null;
   for(let k=0;k<part.i.length;k+=3){
    const ids=part.i.slice(k,k+3).map(i=>i*3);
    const v=ids.map(i=>[part.p[i]+b.x,part.p[i+1],part.p[i+2]+b.z]);
-   mesh.tri(v[0],v[1],v[2],color);
+   mesh.tri(v[0],v[1],v[2],paneColors?.get(part.i[k])||color);
    for(const i of ids)normals.push(...part.n.slice(i,i+3));
   }
  }

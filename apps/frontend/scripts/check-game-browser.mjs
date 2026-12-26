@@ -37,7 +37,7 @@ import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
-const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-mobile','core-services','expansion','vehicle-timing'].includes(scenario),'Unknown ART HUNTER test scenario')
+const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-mobile','core-services','expansion','vehicle-timing','facade-review'].includes(scenario),'Unknown ART HUNTER test scenario')
 const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf'}
 const server=createServer(async(req,res)=>{
  try{
@@ -118,6 +118,58 @@ try{
   await writeFile('vehicle-frame-timings.json',JSON.stringify(proof,null,2));console.log('VEHICLE FRAME PROOF '+JSON.stringify(proof));
   assert(old.eligible>=3&&hero.eligible>=3,'insufficient real rendered frame samples');
  }
+ // Test-only fixed solar time + same camera. Baseline disables only the
+ // new pane material selection. The true renderer and geometry stay intact.
+ async function reviewFacadeGlass(browser){
+  const evidence=[];
+  for(const [label,seconds] of [['noon',60],['night',180]])for(const enabled of [false,true]){
+   const context=await browser.newContext({viewport:{width:1440,height:1000}});
+   let changedClock=false,changedMaterial=enabled;
+   try{
+    await context.route('**/*',async route=>{
+     const url=route.request().url();
+     if(!url.startsWith(origin+'/'))return route.abort();
+     if(url===origin+'/game/city-life.mjs'){
+      const source=await (await route.fetch()).text(),needle='export function cityLight(seconds){const phase=';
+      assert(source.includes(needle));changedClock=true;
+      return route.fulfill({contentType:'text/javascript',body:source.replace(needle,'export function cityLight(seconds){seconds='+seconds+';const phase=')});
+     }
+     if(!enabled&&url===origin+'/game/city-signature.mjs'){
+      const source=await (await route.fetch()).text(),needle='mesh.tri(v[0],v[1],v[2],paneColors?.get(part.i[k])||color);';
+      assert(source.includes(needle));changedMaterial=true;
+      return route.fulfill({contentType:'text/javascript',body:source.replace(needle,'mesh.tri(v[0],v[1],v[2],color);')});
+     }
+     return route.continue();
+    });
+    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale');
+    await page.locator('.play-more > summary').click();await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %');
+    await page.locator('.play-more > summary').click();
+    await page.locator('#world[data-static-world-triangles]').waitFor({state:'attached',timeout:30000});
+    assert(changedClock&&changedMaterial,'expected review module interception did not run');
+    const canvas=page.locator('#world'),clip=await canvas.boundingBox();
+    assert(clip&&clip.width>=300&&clip.height>=300);
+    const frame=await canvas.evaluate(c=>({triangles:Number(c.dataset.staticWorldTriangles),glError:c.getContext('webgl')?.getError()??-1}));
+    assert(frame.triangles>1000&&frame.glError===0);
+    const output='facade-review-'+label+'-'+(enabled?'candidate':'baseline')+'.png';
+    await page.screenshot({path:output,clip});
+    const timing=await page.evaluate(()=>new Promise(resolve=>{
+     let last=null,id=0,done=false;const samples=[];
+     const finish=()=>{if(done)return;done=true;cancelAnimationFrame(id);clearTimeout(timer);resolve(samples)};
+     const timer=setTimeout(finish,24000);
+     const cb=now=>{if(last!==null)samples.push(now-last);last=now;if(samples.length>=12)finish();else id=requestAnimationFrame(cb)};
+     id=requestAnimationFrame(cb);
+    }));
+    assert(timing.length>=3&&timing.every(t=>Number.isFinite(t)&&t>0));assert.deepEqual(errors,[]);
+    const asc=timing.slice().sort((a,b)=>a-b);
+    evidence.push({label,enabled,output,triangles:frame.triangles,ms:timing,p50Ms:(asc[Math.floor((asc.length-1)/2)]+asc[Math.floor(asc.length/2)])/2,p95Ms:asc[Math.ceil(asc.length*.95)-1]});
+   }finally{await context.close()}
+  }
+  assert(evidence.length===4&&evidence.every(v=>v.triangles===evidence[0].triangles),'geometry changed during review');
+  const proof={renderer:'Chromium SwiftShader software only; not hardware FPS',mode:'quality 100%',testOnlyFixedSolarTime:true,evidence};
+  await writeFile('facade-review-proof.json',JSON.stringify(proof,null,2));console.log('FACADE REVIEW '+JSON.stringify(proof));
+ }
+ if(scenario==='facade-review')await reviewFacadeGlass(browser);
  // Run vehicle timing in its own browser process, not before the spatial smoke.
  if(scenario==='vehicle-timing')await compareVehicleFrames(browser);
  if(['all','core','core-desktop'].includes(scenario)){
