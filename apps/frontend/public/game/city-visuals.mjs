@@ -39,7 +39,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform float waterMemoryNight;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform float waterMemoryNight;uniform vec4 skyWeather;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 // Continuous, world-aligned material patterns, with low-order noise only.
 // No new textures, downloads, derivatives, time-dependent flicker or geometry.
@@ -195,6 +195,18 @@ void main(){
   float sun=max(0.,dot(ray,normalize(sunDir)));
   air+=sunTint*(pow(sun,60.)*.10+pow(sun,1600.)*.65)*daylight;
   if(daylight<.24&&detailLevel>.5){float star=hash(floor(ray*320.));air+=vec3(.7,.78,1.)*step(.998,star)*smoothstep(.15,.55,elevation)*(.24-daylight);}
+  // Distant, gently drifting cloud layers. No added geometry or texture fetch.
+  if(skyWeather.x>.001){
+   vec2 cloudPlane=ray.xz/(.30+max(0.,ray.y))*2.5+skyWeather.zw;
+   float cloudNoise=materialNoise(cloudPlane)*.70;
+   if(detailLevel>.5)cloudNoise+=materialNoise(cloudPlane*2.7+vec2(4.,8.))*.30;
+   else cloudNoise+=.15;
+   float threshold=mix(.76,.25,skyWeather.x);
+   float cover=smoothstep(threshold-.07,threshold+.12,cloudNoise)*smoothstep(.015,.15,ray.y);
+   vec3 cloudLight=mix(vec3(.085,.105,.17),vec3(.69,.73,.77),daylight);
+   cloudLight+=sunTint*.15*pow(sun,8.)*daylight;
+   air=mix(air,cloudLight,cover*.88);
+  }
   // Local blue-hour art direction, blended into the existing sky dome.
   float lunar=(1.-smoothstep(27.,48.,length(eyePos.xz-vec2(109.,80.))))*smoothstep(.20,.75,ray.z);
   if(lunar>.001){
@@ -368,6 +380,7 @@ void main(){
  lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));
  vec3 mapped=lit/(vec3(.69)+lit*.42);
  float distanceFog=fog*fog*(1.-interior*.86);
+ distanceFog=clamp(distanceFog+skyWeather.y*fog*(1.-interior),0.,.86);
  vec3 airlight=mix(sky,sky*.89+vec3(.048,.053,.065),1.-interior);
  gl_FragColor=vec4(mix(clamp(mapped,0.,1.),airlight,distanceFog),1.);
 }`;
