@@ -44,6 +44,18 @@ export async function checkInteriorInformation(browser,origin,{capture=async()=>
     const frame=page.frameLocator('#serviceFrame');
     const card=frame.locator('#xa-exchange-overview');
     await card.waitFor({state:'visible'});
+    // The embedded React service uses the same licensed local fonts as the
+    // game. Check loaded faces and the actual visible text, not font names
+    // alone. The external-request assertion below remains strict.
+    const typography=await card.evaluate(async el=>{
+     const doc=el.ownerDocument;await doc.fonts.ready;
+     return {loaded:[...doc.fonts].filter(f=>f.status==='loaded').map(f=>f.family),
+      body:doc.defaultView.getComputedStyle(el.querySelector('[role=status]')).fontFamily,
+      heading:doc.defaultView.getComputedStyle(el.querySelector('#xa-exchange-title')).fontFamily,
+      headingWeight:doc.defaultView.getComputedStyle(el.querySelector('#xa-exchange-title')).fontWeight};
+    });
+    assert(typography.loaded.includes('Manrope')&&typography.body.startsWith('Manrope'),'Bourse body must use loaded local Manrope');
+    assert(typography.loaded.includes('Space Grotesk')&&typography.heading.includes('Space Grotesk')&&Number(typography.headingWeight)>=600,'Bourse heading must use loaded local Space Grotesk');
     assert.match(await card.textContent(),/RECHERCHE · lecture seule · aucune transaction disponible/);
     assert.equal(await card.locator('form,input,button').count(),0);
     const bridge=card.locator('[data-exchange-operation="bridge"]');
