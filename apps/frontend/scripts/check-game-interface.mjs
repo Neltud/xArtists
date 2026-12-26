@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
+import {setTimeout as delay} from 'node:timers/promises';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
@@ -48,6 +49,98 @@ export async function checkGameInterface(browser,origin){
    console.log('PASS readable self-hosted fonts, game-first HUD, separate drawer',width,result.height.toFixed(2));
   }finally{await ctx.close()}
  }
+ await checkGameFootfall(browser,origin);
+}
+export async function checkGameFootfall(browser,origin){
+ // Observe native one-shot scheduling in the test browser only. The wrapper
+ // always calls the original Web Audio method first; no mocked context, no
+ // game-state injection or production telemetry is used.
+ const ctx=await browser.newContext({viewport:{width:1200,height:900},deviceScaleFactor:1});
+ await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+ await ctx.addInitScript(()=>{
+  const nativeStart=AudioBufferSourceNode.prototype.start;
+  const records=[],contexts=new Set();
+  Object.defineProperty(window,'__testFootfall',{value:{records,contexts}});
+  AudioBufferSourceNode.prototype.start=function(...args){
+   const result=nativeStart.apply(this,args);
+   const record={loop:this.loop,duration:this.buffer?.duration??0,state:this.context.state,at:this.context.currentTime,ended:false};
+   records.push(record);contexts.add(this.context);this.addEventListener('ended',()=>{record.ended=true},{once:true});
+   return result;
+  };
+ });
+ const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const sound=()=>page.evaluate(()=>{
+  const p=window.__testFootfall;
+  return {loops:p.records.filter(r=>r.loop),steps:p.records.filter(r=>!r.loop),contexts:[...p.contexts].map(c=>({state:c.state,time:c.currentTime}))};
+ });
+ const position=()=>page.locator('#map').evaluate(e=>({x:Number(e.dataset.localX),z:Number(e.dataset.localZ),zone:e.dataset.localZone}));
+ // The game's CSP deliberately disallows unsafe-eval. Playwright's
+ // waitForFunction invokes an eval-based predicate inside this CSP, so keep
+ // predicate polling in Node and fetch only real browser observations.
+ const until=async(label,check,timeout=30000)=>{
+  const deadline=performance.now()+timeout;
+  do{
+   if(await check())return;
+   await delay(50);
+  }while(performance.now()<deadline);
+  assert.fail('Timed out waiting for '+label);
+ };
+ const travel=async(key,from,minimum,stepCount=0)=>{
+  await page.keyboard.down(key);
+  try{
+   await until('accepted movement and native step starts',async()=>{
+    const p=await position();
+    return p.zone===from.zone&&Math.hypot(p.x-from.x,p.z-from.z)>=minimum&&(await sound()).steps.length>=stepCount;
+   },65000);
+  }finally{await page.keyboard.up(key)}
+ };
+ const settled=async()=>{
+  // At least six *actual* browser rAF samples and 500 ms of stable local
+  // position, so a held/stale DOM value on a slow runner cannot masquerade
+  // as movement or an idle interval. The browser only supplies observations;
+  // the stability predicate and its state live here in Node.
+  let rest=null;
+  await until('six stable animation-frame observations across 500 ms',async()=>{
+   const p=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(now=>{
+    const d=document.getElementById('map').dataset;
+    resolve({x:Number(d.localX),z:Number(d.localZ),zone:d.localZone,now});
+   })));
+   if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||!p.zone)return false;
+   if(!rest||rest.zone!==p.zone||Math.hypot(p.x-rest.x,p.z-rest.z)>.002){rest={...p,frames:1};return false}
+   rest.frames++;return rest.frames>=6&&p.now-rest.now>=500;
+  },45000);
+ };
+ try{
+  await page.goto(origin+'/game/?place=editions',{waitUntil:'domcontentloaded'});
+  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
+  const firstPosition=await position();assert.equal(firstPosition.zone,'hall');assert(Number.isFinite(firstPosition.x)&&Number.isFinite(firstPosition.z));
+  const tools=page.locator('.play-more>summary'),toggle=page.locator('#ambientToggle');
+  await tools.click();assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+  assert.deepEqual(await sound(),{loops:[],steps:[],contexts:[]},'sound must not autoplay');
+  await toggle.click();
+  await until('native AudioContext running after opt-in',async()=>
+   await toggle.getAttribute('aria-pressed')==='true'&&(await sound()).contexts.some(c=>c.state==='running'));
+  let actual=await sound();assert.equal(actual.loops.length,1);assert.equal(actual.contexts.length,1);assert.equal(actual.contexts[0].state,'running');
+  await tools.click();await settled();
+  assert.equal((await sound()).steps.length,0,'no native footfalls while idle after opt-in');
+  const start=await position();await travel('ArrowUp',start,1.55,2);await settled();
+  const end=await position();assert.equal(end.zone,start.zone);assert(Math.hypot(end.x-start.x,end.z-start.z)>=1.55);
+  actual=await sound();assert(actual.steps.length>=2&&actual.steps.every(x=>x.state==='running'&&x.duration>.18&&x.duration<=.191&&Number.isFinite(x.at)),'require real indoor step-buffer starts');
+  const count=actual.steps.length,time=actual.contexts[0].time;
+  await until('native audio clock advances while at rest',async()=>(await sound()).contexts[0]?.time>=time+.35,10000);
+  assert.equal((await sound()).steps.length,count,'no additional footfalls after accepted walking stops');
+  assert((await sound()).steps.some(x=>x.ended),'require a real completed one-shot audio source');
+  await tools.click();await toggle.click();
+  await until('native AudioContext closed after mute',async()=>{
+   const {contexts}=await sound();
+   return await toggle.getAttribute('aria-pressed')==='false'&&contexts.length===1&&contexts.every(c=>c.state==='closed');
+  });
+  await tools.click();
+  const mutedStart=await position();await travel('ArrowDown',mutedStart,.85,0);await settled();
+  assert.equal((await sound()).steps.length,count,'accepted movement while muted must not schedule new sound');
+  assert.deepEqual(errors,[]);
+  console.log('PASS native optional footfalls, accepted library walking, idle and mute',count);
+ }finally{await ctx.close()}
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href),root=resolve(process.argv[2]||'dist');
