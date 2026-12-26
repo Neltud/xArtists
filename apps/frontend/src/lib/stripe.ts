@@ -1,10 +1,7 @@
 /**
- * Stripe card payments (Access Packs Model C).
- * Secret key NEVER in frontend — only publishable key + backend session URL.
- *
- * Flow (fail-closed):
- * 1) POST {VITE_ACCESS_API_BASE}/v1/checkout/session → redirect to session.url
- * 2) Else unavailable — no Payment Link / paper silent path for card.
+ * Legacy Stripe card checkout for Genesis NFT packs is retired.
+ * EUR service subscriptions use their own separately gated billing path.
+ * API configuration and a publishable key do not certify a payment or mint.
  */
 
 import type { PackId } from '../config/agentPacks'
@@ -33,9 +30,8 @@ export function getStripePublishableKey(): string | undefined {
 }
 
 export function isStripeConfigured(): boolean {
-  // Fail-closed: Payment Links alone are NOT enough (no server reconciliation).
-  // Stripe only if API can create a session that the backend can confirm.
-  return Boolean(getAccessApiBase())
+  // Legacy pack checkout is closed independently of backend configuration.
+  return false
 }
 
 /** Optional per-pack Payment Links from Stripe Dashboard — not used for checkout (fail-closed). */
@@ -61,56 +57,17 @@ export function buildPackCancelUrl(origin = window.location.origin): string {
   return `${origin}${base}#/my-packs?cancelled=1`
 }
 
-/** Create Checkout Session via backend; returns hosted URL. */
+/** Legacy contract kept for callers, but never sends a checkout request. */
 export async function createStripeCheckoutSession(
-  body: StripeCheckoutSessionRequest
+  _body: StripeCheckoutSessionRequest
 ): Promise<StripeCheckoutSessionResponse> {
-  const api = getAccessApiBase()
-  if (!api) throw new Error('VITE_ACCESS_API_BASE manquant')
-
-  const payload = {
-    ...body,
-    success_url: body.success_url || buildPackSuccessUrl(body.pack_id),
-    cancel_url: body.cancel_url || buildPackCancelUrl(),
-    currency: body.currency || 'eur',
-    provider: 'stripe',
-    mode: 'payment',
-  }
-
-  const r = await fetch(`${api}/v1/checkout/session`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  })
-  if (!r.ok) {
-    const text = await r.text().catch(() => '')
-    throw new Error(`Stripe session HTTP ${r.status}${text ? `: ${text.slice(0, 120)}` : ''}`)
-  }
-  return (await r.json()) as StripeCheckoutSessionResponse
+  throw new Error('stripe_legacy_pack_checkout_disabled')
 }
 
-/**
- * Démarre Stripe : session API uniquement (fail-closed).
- * Pas de Payment Link sans confirmation serveur · pas de paper silencieux.
- */
-export async function startStripeCardPayment(opts: {
+/** Legacy contract kept for callers, but never redirects. */
+export async function startStripeCardPayment(_opts: {
   packId: PackId
   buyerAddress: string
 }): Promise<'redirect' | 'unavailable'> {
-  const api = getAccessApiBase()
-  if (!api) return 'unavailable'
-  try {
-    const session = await createStripeCheckoutSession({
-      pack_id: opts.packId,
-      buyer_address: opts.buyerAddress,
-      success_url: buildPackSuccessUrl(opts.packId),
-    })
-    if (session.url) {
-      window.location.href = session.url
-      return 'redirect'
-    }
-  } catch {
-    return 'unavailable'
-  }
   return 'unavailable'
 }

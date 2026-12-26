@@ -1,14 +1,12 @@
 /**
  * Orchestrateur checkout packs — Stripe + Paybox + paper.
- * Fail-closed: Stripe without server session = unavailable.
+ * Legacy Stripe Genesis pack checkout is unavailable.
  */
 
 import type { PackId } from '../config/agentPacks'
 import {
   startStripeCardPayment,
   isStripeConfigured,
-  getAccessApiBase,
-  getStripePaymentLink,
 } from './stripe'
 import { startPayboxCardPayment, isPayboxConfigured } from './paybox'
 import { ensureAccessToken, getAccessToken } from './accessSession'
@@ -97,8 +95,7 @@ export async function startPackPayment(opts: {
 }
 
 export function stripeStatusHint(): string {
-  if (getAccessApiBase()) return 'API'
-  return 'off'
+  return isStripeConfigured() ? 'API' : 'off'
 }
 
 export function payboxStatusHint(): string {
