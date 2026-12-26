@@ -54,6 +54,7 @@ import {readAcademyMemory,academyMemoryKey,academyResident} from './city-academy
 import {createAcademyNpcDialogue} from './city-academy-npc-ui.mjs';
 import {openLimestoneTexture,openStreetAshlarTexture} from './city-material-texture.mjs';
 import {vehicleMesh} from './city-vehicles.mjs';
+import {heroVehicleTargets,vehicleHeroMesh} from './city-vehicle-hero.mjs';
 import {packVehicleLighting} from './city-vehicle-lighting.mjs';
 import {addLocalActivityBlock,culturalActivityLedger} from './city-ledger.mjs';
 import {readMysteryMemory,residentResponse} from './city-ambient-life.mjs';
@@ -931,12 +932,14 @@ if(!driving){
 
  for(const b of buildings)if(wallArt[b.id]&&(overview||Math.hypot(b.x-player.x,b.z-player.z)<65))paintMesh(m,b,wallArt[b.id]);
  const vehicleDetail=qualityMode!=='performance'&&renderScale>=.78&&!overview;
- vehicleMesh(m,car,mul([.34,.27,.54],.54+roadCondition.car*.0046),{detail:vehicleDetail,braking:driving&&car.braking,signal:driving?car.signal:0,blink:Math.floor(elapsed*2.5)%2===0});
+ const heroVehicles=heroVehicleTargets(car,streetTraffic.current,player,qualityMode==='quality'&&renderScale>=.9&&!overview);
+ canvas.dataset.heroVehicles=String(heroVehicles.size);
+ (heroVehicles.has(car)?vehicleHeroMesh:vehicleMesh)(m,car,mul([.34,.27,.54],.54+roadCondition.car*.0046),{detail:vehicleDetail,braking:driving&&car.braking,signal:driving?car.signal:0,blink:Math.floor(elapsed*2.5)%2===0});
  if(roadHit){const age=elapsed-roadHit.at;
   if(age<.4){const radius=.32+age*.9*(roadHit.severity??1);m.prism(roadHit.x,.045,roadHit.z,radius,.022,[.89,.50,.23],12,radius)}
   if(!reducedFX)for(const p of impactParticles(age,qualityMode==='performance'?4:9,roadHit.severity??1))m.prism(roadHit.x+p.x,p.y,roadHit.z+p.z,p.size,.08,[.96,.68,.34],4,.025);
  }
- for(const t of streetTraffic.current){const distance=Math.hypot(t.x-player.x,t.z-player.z);if(overview||distance<65)vehicleMesh(m,t,t.color,{detail:vehicleDetail&&distance<22,utility:t.id%3===1,braking:streetTraffic.braking(t.id),signal:streetTraffic.signal(t.id),blink:Math.floor(elapsed*2.5)%2===0});}
+ for(const t of streetTraffic.current){const distance=Math.hypot(t.x-player.x,t.z-player.z);if(overview||distance<65)(heroVehicles.has(t)?vehicleHeroMesh:vehicleMesh)(m,t,t.color,{detail:vehicleDetail&&distance<22,utility:t.id%3===1,braking:streetTraffic.braking(t.id),signal:streetTraffic.signal(t.id),blink:Math.floor(elapsed*2.5)%2===0});}
  if(target&&!overview&&!flying(flight))(streetRouteGuide??=createStreetRouteGuide())(m,route,player,{driving,solid:blocked,ground:worldGround,color:materialColor([.72,.92,.44],'light')});
  if(target&&!(target.id===waterMemorySite.id&&waterMemoryNear(player))&&!(target.id===secretPathSite.id&&(secretPathNear(player)||secretPathCartelNear(player))))m.prism(target.door.x,.25+waterMemoryGround(target.door),target.door.z,.55,2.8,[.86,1,.48],5,.05); addFountainEffects(m,luxuryLandmarks,player,elapsed,reducedFX,qualityMode==='performance'||renderScale<.75);
 return m}
