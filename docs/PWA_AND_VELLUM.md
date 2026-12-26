@@ -11,15 +11,15 @@ Ce n’est **pas** une app App Store / Play Store native, mais une **Progressive
 
 ### Android (Chrome)
 
-1. Ouvre https://neltud.github.io/xArtists
-2. Menu ⋮ → **Installer l’application** / **Ajouter à l’écran d’accueil**
-3. Ou bandeau **Installer xArtists** dans l’app
+1. Ouvre https://xartists.art/game/
+2. Menu ⋮ → **Installer et créer un raccourci** → **Installer** (ou **Ajouter à l’écran d’accueil**, selon la version).
+3. Rouvre xArtists depuis l’icône ; joue sans compte. Le raccourci **Jouer** apparaît sur les systèmes compatibles.
 
 ### iPhone (Safari)
 
-1. Ouvre le site dans **Safari** (pas Chrome)
+1. Ouvre https://xartists.art/game/ dans **Safari**.
 2. Bouton **Partager** → **Sur l’écran d’accueil**
-3. Confirme **Ajouter**
+3. Active **Ouvrir comme app web**, si proposé, et confirme **Ajouter**.
 
 ### Technique repo
 
@@ -28,17 +28,20 @@ Ce n’est **pas** une app App Store / Play Store native, mais une **Progressive
 * `apps/frontend/src/pwa/registerSW.ts`
 * `apps/frontend/src/components/PwaInstallBanner.tsx`
 
-Après deploy frontend : recharger une fois, puis installer.
+Le jeu et l’application utilisent le même service worker, sans rechargement forcé.
+
+Sources : [Chrome Android](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=fr), [Safari iPhone](https://support.apple.com/fr-fr/guide/iphone/iphea86e5236/ios).
 
 ### Limites
 
-* Wallet : xPortal / WalletConnect dans le navigateur intégré
+* Le jeu et les modules nécessitent une connexion. Le cache ne garantit pas de jeu hors ligne.
+* Une session invité ne nécessite pas de wallet. La progression locale et la signature en mode installé doivent être vérifiées sur les vrais appareils ; utiliser le navigateur normal ou xPortal pour les signatures non confirmées.
 * Notifications push : optionnel plus tard
 * Pour une vraie app stores : Capacitor/React Native (phase 2)
 
 ***
 
-## 2. Nœuds Vellum à intégrer
+## 2. Archive historique — nœuds Vellum (non exécutés)
 
 **Code :** `lia/vellum/nodes_trailing_cycle.py`
 

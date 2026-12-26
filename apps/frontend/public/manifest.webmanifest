@@ -42,6 +42,17 @@
   ],
   "shortcuts": [
     {
+      "name": "Jouer",
+      "short_name": "Jouer",
+      "url": "/game/",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png?v=x-dimension",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Explore",
       "url": "/explore/",
       "icons": [
