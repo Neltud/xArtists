@@ -3,7 +3,7 @@ import {addRetailShop} from './city-retail.mjs';
 import {gardenSites,gardenShops} from './city-map.mjs';
 import {foliageOffset} from './city-street-polish.mjs';
 import {createFootfallAudio} from './city-footfall.mjs';
-export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8,sky:9,asphalt:14,paving:15,limestone:16,carPaint:17,plaster:18,skin:19,worsted:20,foliage:21,ashlar:22});
+export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8,sky:9,asphalt:14,paving:15,limestone:16,carPaint:17,plaster:18,skin:19,worsted:20,foliage:21,ashlar:22,architecturalGlass:23});
 const profiles={
  explore:{stone:[.78,.65,.53],trim:[.70,.57,.36],glass:[.19,.28,.37],floor:[.71,.69,.65],wall:[.43,.40,.36],style:'palazzo'},
  create:{stone:[.49,.38,.34],trim:[.62,.65,.68],glass:[.17,.29,.34],floor:[.47,.45,.42],wall:[.29,.31,.34],style:'atelier'},
@@ -16,12 +16,18 @@ export function luxuryProfile(group){return profiles[group]||profiles.workspace}
 export function materialColor(rgb,kind='stone',{anchor=1.8,weight=1}={}){
  const c=rgb.slice(0,3).map(v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:0)));
  const id=MATERIAL[kind]||0;
- const props={1:[.77,0],2:[.27,.05],3:[.30,.82],4:[.12,.12],5:[.62,0],6:[.55,0],7:[.89,0],8:[.19,.08],9:[1,0],14:[.53,0],15:[.72,0],16:[.76,0],17:[.38,.11],18:[.88,0],19:[.66,0],20:[.92,0],21:[1.8,1],22:[.83,0]}[id]||[.78,0];
+ const props={1:[.77,0],2:[.27,.05],3:[.30,.82],4:[.12,.12],5:[.62,0],6:[.55,0],7:[.89,0],8:[.19,.08],9:[1,0],14:[.53,0],15:[.72,0],16:[.76,0],17:[.38,.11],18:[.88,0],19:[.66,0],20:[.92,0],21:[1.8,1],22:[.83,0],23:[.18,.5]}[id]||[.78,0];
  return Object.assign(c,{material:id===MATERIAL.foliage?[id,anchor,weight]:[id,...props]});
 }
 // Foliage material stores root height and bend weight instead of PBR y/z; the shader restores roughness and metalness.
 export function foliageColor(rgb,anchor=1.8,weight=1){
  return materialColor(rgb,'foliage',{anchor,weight});
+}
+// The architectural glass channel stores pane roughness and a stable visual
+// seed, not metallicity or actual building occupancy. Only the facade mesh uses it.
+export function architecturalGlassColor(rgb,pane){
+ const c=materialColor(rgb,'architecturalGlass');
+ return Object.assign(c,{material:[MATERIAL.architecturalGlass,Math.max(.13,Math.min(.25,pane?.roughness??.18)),Math.max(0,Math.min(1,pane?.seed??.5))]});
 }
 export function scaleMaterial(rgb,k){const c=rgb.map(v=>Math.max(0,Math.min(1,v*k)));return rgb.material?Object.assign(c,{material:rgb.material}):c}
 const tint=(c,k)=>c.map(v=>Math.max(0,Math.min(1,v*k)));

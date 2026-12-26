@@ -233,6 +233,8 @@ void main(){
  float roughness=mix(.78,.32,metallic),kind=surface.x;
  if(kind>.5){roughness=surface.y;metallic=surface.z;}
  float foliage=step(20.5,kind)*(1.-step(21.5,kind));
+ float facadeGlass=step(22.5,kind)*(1.-step(23.5,kind));
+ if(facadeGlass>.5){metallic=.08;if(detailLevel<.5){roughness=.12;metallic=.12;}}
  if(foliage>.5){roughness=.87;metallic=0.;}
  float streetWear=0.;
  if(detailLevel>.5){
@@ -370,7 +372,24 @@ void main(){
  }
  // Reflected dusk light lifts street silhouettes without washing out interiors.
  lit+=base*vec3(.055,.078,.115)*(1.-daylight)*(1.-interior);
- if(kind>3.5&&kind<4.5){vec3 reflected=reflect(-viewDir,n);float horizon=smoothstep(-.28,.55,reflected.y);lit+=mix(vec3(.12,.13,.16),sky+.12,horizon)*(.16+.48*pow(1.-ndv,3.));lit+=vec3(.35,.25,.12)*(.16*(1.-daylight));}
+ if(facadeGlass>.5&&detailLevel>.5&&interior<.5){
+  // A bounded architectural pane model: sky/ground environment at grazing
+  // angles and a stable simulated warm interior at dusk. Not a real occupant,
+  // ray tracing or a transparent aperture. No ray-box loops or extra textures.
+  vec3 reflected=reflect(-viewDir,n);
+  float horizon=smoothstep(-.12,.36,reflected.y);
+  vec3 reflectedSky=mix(vec3(.15,.16,.17),sky*.95+vec3(.17,.18,.20),horizon);
+  float fresnelPane=.21+.66*pow(1.-ndv,4.);
+  float night=1.-smoothstep(.25,.62,daylight);
+  float warm=step(.58,surface.z);
+  vec3 glow=mix(vec3(.92,.56,.24),vec3(.69,.79,.87),step(.90,surface.z));
+  vec3 behindGlass=base*.42+vec3(.025,.034,.04)+glow*warm*night*(.29+.18*surface.z);
+  lit=mix(behindGlass,reflectedSky,fresnelPane)+spec*sunTint*.20*ndl*daylight;
+ }else if((kind>3.5&&kind<4.5)||facadeGlass>.5){
+  vec3 reflected=reflect(-viewDir,n);float horizon=smoothstep(-.28,.55,reflected.y);
+  lit+=mix(vec3(.12,.13,.16),sky+.12,horizon)*(.16+.48*pow(1.-ndv,3.));
+  lit+=vec3(.35,.25,.12)*(.16*(1.-daylight));
+ }
  if(kind>7.5&&kind<8.5){float ripple=.5+.5*sin(worldPos.x*17.+worldPos.z*11.);lit+=mix(vec3(.035,.12,.17),sky*.65,ripple)*(.22+.34*pow(1.-ndv,4.));}
  if(kind>5.5&&kind<6.5)lit+=color*(.40+.42*(1.-daylight));
  if(kind>10.5&&kind<11.5)lit+=base*(.20+.13*fill)*vec3(.78,.87,1.);
