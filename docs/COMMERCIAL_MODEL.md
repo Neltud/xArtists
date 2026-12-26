@@ -2,14 +2,31 @@
 hidden: false
 ---
 
-# Modèle commercial xArtists — préparation, ventes suspendues
+# Modèle commercial xArtists — marketplace NFT et offres distinctes
 
 Cet état documentaire remplace les directives opérationnelles du 2 novembre 2026.
 Les objectifs commerciaux ne constituent ni une autorisation de paiement, ni une
 certification serveur, ni une preuve on-chain de livraison. LIA/Chorus reste
 paper-only et non exécutable. Aucun changement de flag n'est demandé ici.
 
-## Deux familles indépendantes
+## Marketplace NFT MultiversX mainnet — produit distinct
+
+La marketplace NFT est indépendante des packs Genesis, abonnements EUR et
+du projet d'échange multichaîne xArtists Exchange (#875). Le contrôle public
+du 26 décembre 2026 a vérifié le contrat marketplace payable et son codeHash
+approuvé, ainsi que le build public qui active la vérification de ce contrat.
+Le contrat a des transactions historiques réussies de listing, achat NFT et
+dépôt d'enchère. Exemples vérifiés : [listing](https://explorer.multiversx.com/transactions/a934b55ec5fd3746ce70cf872c42ad2344bebb159fa5f4864ccf359d9e655cdb),
+[achat avec transfert NFT](https://explorer.multiversx.com/transactions/e87a51092a673e5207c254a200ddc2f407b0c5130c6759bdae158d6870ac7268),
+[dépôt d'enchère](https://explorer.multiversx.com/transactions/02b3497187f70d6435060216cbac18b4b34f7bde71b8f148e3dccd8a5f7cde89).
+L'acceptation et le retrait d'enchère figurent dans le parcours de signature
+utilisateur, mais leur règlement n'a pas été attesté dans l'échantillon
+indexé. Vérifier la disponibilité, les données et le prix au moment de
+l'opération, et laisser le détenteur signer lui-même. La salle
+d'enchères physiques en EUR, le checkout fiat et le mint automatique restent
+distincts et fermés ; ces verrous ne ferment pas la marketplace NFT.
+
+## Deux familles d'offres en préparation
 
 | Offre | Modèle | Droits | État |
 |-------|--------|--------|------|
