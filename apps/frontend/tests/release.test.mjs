@@ -122,7 +122,7 @@ test('legacy preflight denies even apparently valid sources after trading retire
 })
 
 test('MoonPay never falls back to unsigned URLs or changes the requested wallet', async () => {
-  const config = { VITE_MOONPAY_API_KEY: 'pk_test_ReleaseFixture123', VITE_ACCESS_API_BASE: 'https://payments.example/api' }
+  const config = { VITE_MOONPAY_WIDGET_ENABLED:'1', VITE_MOONPAY_API_KEY: 'pk_test_ReleaseFixture123', VITE_ACCESS_API_BASE: 'https://payments.example/api' }
   const moonpay = loadSource('src/lib/moonpay.ts', config)
   const prior = globalThis.fetch
   const walletAddress = 'erd1' + 'q'.repeat(58)
@@ -132,9 +132,14 @@ test('MoonPay never falls back to unsigned URLs or changes the requested wallet'
     globalThis.fetch = async () => ({ ok: true, json: async () => ({ url: 'https://attacker.example/' }) })
     await assert.rejects(moonpay.getMoonPayCheckoutUrl({ walletAddress }))
     globalThis.fetch = async (_, options) => ({ ok: true, json: async () => ({ url: JSON.parse(options.body).url + '&signature=' + encodeURIComponent('a'.repeat(43) + '=') }) })
+    await assert.rejects(moonpay.getMoonPayCheckoutUrl({ walletAddress }), /non vérifiable/)
+    globalThis.fetch = async (_, options) => ({ ok: true, json: async () => ({ url: JSON.parse(options.body).url + '&allowedIpAddress=' + encodeURIComponent('b'.repeat(43) + '=') + '&signature=' + encodeURIComponent('a'.repeat(43) + '=') }) })
     const url = await moonpay.getMoonPayCheckoutUrl({ walletAddress, paymentMethod: 'google_pay', baseCurrencyAmount: '50' })
     assert.equal(new URL(url).searchParams.get('walletAddress'), walletAddress)
     assert.equal(new URL(url).searchParams.get('paymentMethod'), 'google_pay')
+    assert(new URL(url).searchParams.has('allowedIpAddress'))
+    assert.equal(loadSource('src/lib/moonpay.ts', { ...config, VITE_MOONPAY_WIDGET_ENABLED:'0' }).isMoonPayConfigured(),false)
+    assert.equal(loadSource('src/lib/moonpay.ts', { ...config, VITE_MOONPAY_API_KEY:'pk_live_ReleaseFixture123' }).isMoonPayConfigured(),false)
     assert.equal(moonpay.isMoonpayLive(), false)
     assert.equal(moonpay.isMoonPaySandbox(), true)
     await assert.rejects(moonpay.getMoonPayCheckoutUrl({ currencyCode: 'TRO' }))

@@ -8,7 +8,8 @@ export async function startServer(extraEnv = {}) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'access-http-'))
   const child = spawn(process.execPath, [new URL('../src/server.mjs', import.meta.url).pathname], {
     env: { ...process.env, PORT: '0', CORS_ORIGIN: 'https://neltud.github.io',
-      MOONPAY_PUBLIC_KEY: '', MOONPAY_SECRET_KEY: '', STRIPE_SECRET_KEY: '',
+      MOONPAY_PUBLIC_KEY: '', MOONPAY_SECRET_KEY: '', MOONPAY_WIDGET_ENABLED:'0', MOONPAY_LIVE_ENABLED:'0',
+      MOONPAY_IP_SOURCE:'off', MOONPAY_TRUSTED_PROXY_IPS:'', STRIPE_SECRET_KEY: '',
       ACCESS_JWT_SECRET: '', JWT_SECRET: '', REQUIRE_SIWX: '1',
       PAYBOX_SITE: '', PAYBOX_RANG: '', PAYBOX_HMAC_KEY: '', PAYBOX_IDENTIFIANT: '',
       PAYBOX_ID: '', PAYBOX_ENV: 'preprod', PAYBOX_PUBKEY_PEM: '', PAYBOX_PUBKEY_PATH: '',

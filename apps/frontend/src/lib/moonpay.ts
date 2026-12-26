@@ -1,4 +1,5 @@
 /** MoonPay EGLD on-ramp. Public key in Vite; HMAC secret only in Access API. */
+import { isBoundMoonPayResponse } from './moonpaySignedUrl.mjs'
 const BUY_BASE_PROD = 'https://buy.moonpay.com'
 const BUY_BASE_SANDBOX = 'https://buy-sandbox.moonpay.com'
 
@@ -31,7 +32,9 @@ function getSigningApi(): string {
 }
 
 export function isMoonPayConfigured(): boolean {
-  return /^pk_(test|live)_[A-Za-z0-9_-]{8,}$/.test(getMoonPayApiKey()) && Boolean(getSigningApi())
+  const key = getMoonPayApiKey()
+  return import.meta.env.VITE_MOONPAY_WIDGET_ENABLED === '1' && /^pk_(test|live)_[A-Za-z0-9_-]{8,}$/.test(key) &&
+    (!key.startsWith('pk_live_') || import.meta.env.VITE_MOONPAY_LIVE_ENABLED === '1') && Boolean(getSigningApi())
 }
 
 export function isMoonPaySandbox(): boolean {
@@ -79,10 +82,7 @@ export async function getMoonPayCheckoutUrl(params: MoonPayBuyParams = {}): Prom
     })
     if (!response.ok) throw new Error('MoonPay indisponible. Aucun paiement n’a été lancé.')
     const body = await response.json() as { url?: unknown }
-    const prefix = `${unsigned}&signature=`
-    if (typeof body.url !== 'string' || !body.url.startsWith(prefix) ||
-      !/^[A-Za-z0-9%]+$/.test(body.url.slice(prefix.length)) ||
-      !/^[A-Za-z0-9+/]{43}=$/.test(decodeURIComponent(body.url.slice(prefix.length)))) {
+    if (!isBoundMoonPayResponse(unsigned, body.url)) {
       throw new Error('Lien de paiement non vérifiable. Aucun paiement n’a été lancé.')
     }
     return body.url
