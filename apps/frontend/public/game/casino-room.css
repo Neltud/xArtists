@@ -17,3 +17,5 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 footer button{min-height:44px;font-size:inherit}footer a{margin-left:auto;min-height:44px;display:inline-flex;align-items:center}
 @media(min-width:850px) and (pointer:fine){.movement{display:none}}
 @media(max-width:600px){.viewport{aspect-ratio:5/4}h1{font-size:18px}header{gap:7px}footer{gap:6px}.dock{gap:6px}}
+
+.room-reading{display:grid;gap:4px;padding:8px 10px;margin-top:5px;border:1px solid #62596c;border-radius:10px;background:#1a1720;font-size:.78rem;color:#d9d0dc}.room-reading #roomProgress{font-weight:700;color:#e8c99e}.room-reading #roomBonus{border-left:2px solid #bba178;padding:4px 8px;color:#efe2cf;background:#29232a;animation:demo-bonus .35s ease-out both}@keyframes demo-bonus{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.room-reading #roomBonus{animation:none}}

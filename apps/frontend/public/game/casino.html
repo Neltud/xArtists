@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="./casino.css"></head><body>
 <main data-machine="primordial">
 <header class="top"><div><p class="eyebrow">Pavillon des événements · xArtists</p><h1>Salon des machines</h1></div><a href="./" data-standalone-return>Retour à la ville</a></header>
-<p class="notice"><strong>Jeu gratuit.</strong> Crédits fictifs, sans valeur et non transférables. Aucun dépôt, retrait, lot ou portefeuille.</p>
+<p class="notice"><strong>Démonstration gratuite.</strong> Quatre exemples déterministes par machine, sans hasard ni mise. Points de lecture fictifs, sans valeur et non transférables. Aucun dépôt, retrait, lot ou portefeuille.</p>
 <div class="layout"><aside class="selector" aria-label="Choisir une machine">
  <p class="eyebrow label">Trois machines</p>
  <button type="button" class="machine" data-id="primordial" aria-pressed="true"><span>01</span><strong>Primordial</strong><small>Fossiles et matières minérales</small></button>
@@ -13,12 +13,13 @@
  <button type="button" class="machine" data-id="atelier-neon" aria-pressed="false"><span>03</span><strong>Atelier néon</strong><small>Chromes, pigments et lumière</small></button>
 </aside>
 <section class="cabinet" aria-labelledby="slotName">
- <div class="cabinet-head"><div><p class="eyebrow">Machine de démonstration</p><h2 id="slotName">Primordial</h2></div><div class="balance"><output id="slotCredits">30</output><span>crédits fictifs</span></div></div>
- <ol id="slotGrid" class="reels" aria-label="Grille des neuf symboles"></ol>
- <p class="result" id="slotResult" role="status">Prêt.</p>
- <div class="controls"><button type="button" class="spin" id="slotSpin">Lancer les rouleaux <span>−1 crédit</span></button><button type="button" id="slotSound" aria-pressed="false">Son coupé</button></div>
- <details class="rules"><summary>Quelles lignes comptent ?</summary><p id="slotRules"></p><p>Trois symboles identiques sur une ligne active donnent 4 crédits. Les crédits ne sortent jamais du jeu.</p></details>
- <button type="button" id="slotReset" class="reset">Réinitialiser la démo</button>
+ <div class="cabinet-head"><div><p class="eyebrow">Machine de démonstration</p><h2 id="slotName">Primordial</h2><p id="slotProgress">0/4 exemples consultés</p></div><div class="balance"><output id="slotCredits">0</output><span>points fictifs</span></div></div>
+ <div class="reel-shell"><ol id="slotGrid" class="reels" aria-label="Grille de quinze symboles sur cinq rouleaux"></ol><svg id="slotPaylines" viewBox="0 0 500 300" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+ <p class="result" id="slotResult" role="status">Exemples fixes · aucun pari.</p>
+ <p id="slotBonus" class="demo-bonus" hidden>Illustration bonus · cinq symboles spéciaux alignés. Aucun gain.</p>
+ <div class="controls"><button type="button" class="spin" id="slotSpin">Voir exemple 1/4</button><button type="button" id="slotSound" aria-pressed="false">Son coupé</button></div>
+ <div class="rules"><strong>Comment lire les rouleaux ?</strong><p id="slotRules"></p><p>La séquence est fixée à l'avance : symboles variés, ligne du milieu, autre ligne, illustration bonus. Aucun point à dépenser, aucune probabilité de gain ni récompense réelle.</p></div>
+ <button type="button" id="slotReset" class="reset">Revoir les exemples depuis le début</button>
 </section>
 </div></main><script src="./feature-return.js" defer></script><script type="module" src="./casino.mjs"></script>
 </body></html>

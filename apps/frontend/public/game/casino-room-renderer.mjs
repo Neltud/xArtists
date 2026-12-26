@@ -102,6 +102,44 @@ export function paintCasinoScreen(g,machine,col,{grid=null,lines=[],active=-1,re
  }
  g.fillStyle='#c2b5bf';g.font='600 13px system-ui';g.fillText('DÉMO GRATUITE · CRÉDITS FICTIFS',23,234);
 }
+// Five real ordered reel windows in the physical cabinet texture. Rounded
+// cylinders are suggested with static curvature shading; the final grid
+// and paylines always come from the deterministic demonstration engine.
+export function paintCasinoDemoScreen(g,machine,col,{grid,winningLines=[],revealed=5,bonus=false,progress='Exemples fixes'}={}){
+ const fill=(x,y,w,h,t)=>{g.fillStyle=t;g.fillRect(x,y,w,h)};
+ fill(0,0,480,252,'#131019');fill(7,7,466,238,'#211b25');fill(7,7,466,3,col);
+ g.strokeStyle=col;g.lineWidth=1;g.strokeRect(12,12,456,228);
+ g.fillStyle=col;g.font='600 23px system-ui';g.fillText(machine.name,22,39);
+ g.fillStyle='#eee4dc';g.font='600 12px system-ui';g.fillText(progress,282,37,177);
+ const win=new Set(winningLines.flatMap(l=>l.cells)),left=21,top=47,pitchX=88,pitchY=47,w=83,h=43;
+ for(let c=0;c<5;c++){
+  const x=left+c*pitchX;fill(x,top-2,w,143,'#100e14');
+  for(let r=0;r<3;r++){
+   const j=r*5+c,y=top+r*pitchY;
+   if(typeof g.createLinearGradient==='function'){
+    const grad=g.createLinearGradient(x,y,x,y+h);grad.addColorStop(0,'#1c1720');grad.addColorStop(.38,win.has(j)?'#655c4d':'#4a424a');grad.addColorStop(1,'#211c25');fill(x+2,y,w-4,h,grad);
+   }else fill(x+2,y,w-4,h,win.has(j)?'#5b5347':'#302733');
+   g.strokeStyle=c<revealed?'#887762':'#544552';g.strokeRect(x+2.5,y+.5,w-5,h-1);
+  }
+  fill(x+w-2,top-2,2,143,'#b3a28c');
+ }
+ // Always draw the declared paylines; only the fully settled matched
+ // lines get a stronger outline. They never alter or predict a result.
+ for(const line of machine.lines){
+  const matched=winningLines.some(l=>l.name===line.name);
+  g.strokeStyle=matched?col:'#9f938f88';g.lineWidth=matched?2.3:1;
+  g.beginPath();for(const [i,j] of line.cells.entries()){const x=left+(j%5)*pitchX+w/2,y=top+Math.floor(j/5)*pitchY+h/2;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+ }
+ for(let j=0;j<15;j++){
+  const x=left+j%5*pitchX,y=top+Math.floor(j/5)*pitchY,symbol=grid[j];
+  if(win.has(j))fill(x+3,y+h-3,w-6,2,col);
+  fill(x+12,y+4,w-24,30,'#201b24bb');paintSymbol(g,x+w/2,y+15,symbol,col);
+  g.fillStyle='#f0e7dc';g.font='11px system-ui';g.textAlign='center';g.fillText(symbol,x+w/2,y+36,w-8);
+ }
+ g.textAlign='left';g.fillStyle=bonus?col:'#ded2c8';g.font='600 12px system-ui';
+ g.fillText(bonus?'ILLUSTRATION BONUS · AUCUN GAIN':'LIGNES · '+machine.lines.map(l=>l.name).join(' / '),21,202,438);
+ g.fillStyle='#c2b5bf';g.font='600 12px system-ui';g.fillText('EXEMPLES FIXES · POINTS FICTIFS SANS VALEUR',21,231,438);
+}
 function compile(gl,type,src){
  const shader=gl.createShader(type);if(!shader)throw Error('shader');
  gl.shaderSource(shader,src);gl.compileShader(shader);
