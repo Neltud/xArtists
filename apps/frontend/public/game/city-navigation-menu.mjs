@@ -6,15 +6,26 @@ const art=new Set(['maison','daily','museum','auction','rwa','market','editions'
 const techniques=new Set(['analytics','nft-factory','twin','lia','agents','command','lightning','lab','simulation','entities','burnify','makers-house']);
 const civilisations=new Set(['world-rights','tours','academy','dao','identity','history','legal','guide','civic-hall']);
 export const navigationTheme=b=>art.has(b?.id)?'art':techniques.has(b?.id)?'techniques':civilisations.has(b?.id)?'civilisations':'services';
-export const navigationViews=Object.freeze({map:'Carte',notebook:'Carnet',services:'Wallet et services'});
+export const navigationViews=Object.freeze({map:'Explorer',notebook:'Découverts',services:'Services'});
+export const navigationAvailability=Object.freeze({all:'Tous les lieux',undiscovered:'À découvrir',discovered:'Déjà visités'});
+// Search vocabulary describes existing districts, not an entitlement to
+// a financial service or access to an undiscovered building.
+const groupWords=Object.freeze({
+ explore:'arts culture exposition collection patrimoine musée',
+ create:'création artiste atelier dessin formation nft',
+ intelligence:'ia intelligence artificielle données technologie tech recherche',
+ finance:'finance crypto cryptomonnaie multiversx egld token defi',
+ workspace:'compte portefeuille wallet services identité',
+ community:'communauté quartier collectif gouvernance'
+});
 export const normalizeNavigationSearch=value=>String(value??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
-export function navigationRows(buildings,{visited=[],view='notebook',theme='all',group='all',query='',position=null,insideId=null}={}){
+export function navigationRows(buildings,{visited=[],view='notebook',theme='all',group='all',availability='all',query='',position=null,insideId=null}={}){
  const safeView=Object.hasOwn(navigationViews,view)?view:'notebook',seen=new Set(Array.isArray(visited)?visited:[]),terms=normalizeNavigationSearch(query).split(/\s+/).filter(Boolean);
- const rows=[];
+ const status=safeView==='map'&&Object.hasOwn(navigationAvailability,availability)?availability:'all',rows=[];
  for(const b of Array.isArray(buildings)?buildings:[]){
   const discovered=seen.has(b.id),category=navigationTheme(b);
-  if(safeView!=='map'&&!discovered||theme!=='all'&&category!==theme||group!=='all'&&b.group!==group)continue;
-  const text=normalizeNavigationSearch([b.name,b.id.replace(/-/g,' '),b.group,navigationThemes[category]].join(' '));
+  if(safeView!=='map'&&!discovered||theme!=='all'&&category!==theme||group!=='all'&&b.group!==group||status==='discovered'&&!discovered||status==='undiscovered'&&discovered)continue;
+  const text=normalizeNavigationSearch([b.name,b.id.replace(/-/g,' '),b.group,navigationThemes[category],groupWords[b.group]||''].join(' '));
   if(!terms.every(q=>text.includes(q)))continue;
   const here=insideId===b.id;
   const distance=here?0:position&&[position.x,position.z,b.door.x,b.door.z].every(Number.isFinite)?Math.round(Math.hypot(position.x-b.door.x,position.z-b.door.z)):null;

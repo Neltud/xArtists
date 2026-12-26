@@ -2111,25 +2111,31 @@ let refreshRelics,refreshShops;
 let navigationView='notebook',navigationCategory='all';
 function selectNavigationView(view,refresh=true){
  if(!Object.hasOwn(navigationViews,view))return;
- if(navigationView!==view){navigationView=view;navigationCategory='all';$('filter').value='all'}
+ if(navigationView!==view){navigationView=view;navigationCategory='all';$('filter').value='all';$('navigationAvailability').value='all'}
  $('city-directory').dataset.navigationView=navigationView;
  for(const button of document.querySelectorAll('[data-notebook-view]'))button.setAttribute('aria-pressed',String(button.dataset.notebookView===navigationView));
  if(refresh)directory();
 }
 function directory(){
  refreshRelics?.();refreshShops?.();refreshArtxLedger();
- const group=$('filter').value,q=$('search').value,list=$('directory');
+ const group=$('filter').value,q=$('search').value,availability=$('navigationAvailability').value,list=$('directory');
  const discovered=buildings.filter(b=>progress.visited.includes(b.id));
- const matches=navigationRows(buildings,{visited:progress.visited,view:navigationView,theme:navigationCategory,group,query:q,position:inside?.returnPos||player,insideId:inside?.b.id});
+ const matches=navigationRows(buildings,{visited:progress.visited,view:navigationView,theme:navigationCategory,group,availability,query:q,position:inside?.returnPos||player,insideId:inside?.b.id});
  $('clearRoute').hidden=!target;
  $('city-directory').dataset.navigationView=navigationView;
  for(const button of document.querySelectorAll('[data-notebook-theme]'))button.setAttribute('aria-pressed',String(button.dataset.notebookTheme===navigationCategory));
- $('notebookPlacesTitle').textContent=navigationView==='map'?'Toutes les destinations':navigationView==='services'?'Services des lieux découverts':'Lieux découverts';
+ $('notebookPlacesTitle').textContent=navigationView==='map'?'Explorer les lieux':navigationView==='services'?'Services des lieux visités':'Lieux découverts';
+ const here=inside?.b.name||(onAntibes()?antibesSite.name:(districtDisplay[districtAt(player.x,player.z).id]||districtAt(player.x,player.z).name));
+ $('notebookLocation').textContent='Tu es ici · '+here;
  $('firstJourney').hidden=discovered.length>0;
- $('notebookFilters').hidden=false;
+ $('notebookFilters').hidden=false;$('notebookAvailabilityRow').hidden=navigationView!=='map';
+ $('notebookClearFilters').hidden=!String(q).trim()&&group==='all'&&navigationCategory==='all'&&(navigationView!=='map'||availability==='all');
  $('directoryEmpty').hidden=matches.length>0;
- $('directoryEmpty').textContent=navigationView==='map'?'Aucune destination ne correspond à cette recherche.':discovered.length?'Aucun lieu découvert ne correspond à cette recherche.':'Ton carnet est vide. Ouvre Carte pour voir toutes les destinations.';
- $('navigationSummary').textContent=matches.length+' repère'+(matches.length===1?'':'s')+' · '+(navigationView==='map'?'À découvrir : service verrouillé, itinéraire libre.':'Visite d’abord un lieu pour accéder à son service.')+(inside?' Distances estimées depuis la sortie.':' Distances à vol d’oiseau.');
+ $('notebookExploreAll').hidden=matches.length>0;
+ $('notebookExploreAll').textContent='Voir les '+buildings.length+' lieux';
+ $('directoryEmpty').textContent=navigationView==='map'?'Aucune destination ne correspond à cette recherche.':discovered.length?'Aucun lieu visité ne correspond à cette recherche.':'Aucun lieu visité. Explore la carte : le trajet reste libre.';
+ const visitedMatches=matches.filter(r=>r.discovered).length;
+ $('navigationSummary').textContent=matches.length+' lieu'+(matches.length===1?'':'x')+' · '+(navigationView==='map'?visitedMatches+' visité(s), '+(matches.length-visitedMatches)+' à découvrir. Un itinéraire ne déverrouille pas un service.':'Services des lieux déjà visités.')+(inside?' Distances depuis la sortie.':' Distances à vol d’oiseau.');
  $('count').textContent=discovered.length+' / '+buildings.length;
  $('towerNotebook').hidden=!progress.visited.includes('lia');
  $('notebookStudio').hidden=!progress.visited.includes('makers-house');
@@ -2148,7 +2154,7 @@ function directory(){
   row.dataset.placeId=b.id;row.dataset.discovered=String(unlocked);row.dataset.routeCurrent=String(target?.id===b.id);
   name.textContent=b.name;
   const detail=document.createElement('small');detail.className='notebook-distance';
-  detail.textContent=navigationThemes[category]+' · '+navigationDistanceLabel(distance,{here,inside:!!inside});
+  detail.textContent=navigationThemes[category]+' · '+navigationDistanceLabel(distance,{here,inside:!!inside})+(unlocked?' · Visité':'');
   name.append(detail);
   if(unlocked){
    const button=document.createElement('button'),action=document.createElement('span');
@@ -2173,6 +2179,13 @@ for(const button of document.querySelectorAll('[data-notebook-theme]'))button.ad
  const theme=button.dataset.notebookTheme;if(!Object.hasOwn(navigationThemes,theme))return;
  navigationCategory=theme;directory();
 });
+function clearNavigationFilters(){
+ navigationCategory='all';$('filter').value='all';$('search').value='';$('navigationAvailability').value='all';
+}
+$('notebookClearFilters').onclick=()=>{clearNavigationFilters();directory();focusNotebookControl($('search'))};
+$('notebookFind').onclick=()=>{selectNavigationView('map');focusNotebookControl($('search'))};
+$('notebookExploreAll').onclick=()=>{clearNavigationFilters();selectNavigationView('map');focusNotebookControl($('search'))};
+$('navigationAvailability').addEventListener('change',directory);
 for(const b of buildings){
  const option=document.createElement('option');option.value=b.id;option.textContent=b.name;
  $('accessiblePlace').append(option);
@@ -2183,7 +2196,7 @@ $('accessibleVisit').onclick=()=>{
  if(!b||flying(flight))return;
  if(inside&&inside.b.id!==b.id)leaveInterior();
  if(!inside&&!flying(flight)){Object.assign(player,b.door);enterInterior(b)}
- $('search').value='';$('filter').value='all';navigationCategory='all';selectNavigationView('notebook');
+ clearNavigationFilters();selectNavigationView('notebook');
  $('notebook-'+b.id)?.focus();
 };
 $('accessibleObservation').onclick=()=>{if(!$('accessibleObservation').hidden&&!$('city-directory').hidden)openWaveObservation(true)};
@@ -2200,12 +2213,13 @@ $('journeySelect').addEventListener('change',()=>{
  if(!activeJourney&&guidedJourney){storeGuidedJourney(null);target=null;refreshRoute(true);updateHud()}
  updateJournal();
 });
-$('notebookRoutes').onclick=()=>{
- const panel=$('city-directory'),control=$('journeySelect'),header=panel.querySelector('.drawer-head');
+function focusNotebookControl(control){
+ const panel=$('city-directory'),header=panel.querySelector('.drawer-head');
  const p=panel.getBoundingClientRect(),c=control.getBoundingClientRect(),h=header?.getBoundingClientRect();
  panel.scrollTop=notebookControlScroll({scrollTop:panel.scrollTop,maxScroll:Math.max(0,panel.scrollHeight-panel.clientHeight),controlTop:c.top,controlBottom:c.bottom,panelTop:p.top,panelBottom:p.bottom,headerBottom:h?.bottom??p.top});
  control.focus({preventScroll:true});
-};
+}
+$('notebookRoutes').onclick=()=>focusNotebookControl($('journeySelect'));
 let selectedParcel=null,parcelTrigger=null;
 function routeToParcel(p){
  if(!p||!gl||!program){showDiscovery('Parcelle : utilise la conception gratuite si WebGL est indisponible.');return false}

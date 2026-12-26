@@ -1,13 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {buildings} from '../public/game/city-map.mjs'
+import {runInNewContext} from 'node:vm'
+import {districtDisplay} from '../public/game/city-orientation.mjs'
+import {buildings,districtAt} from '../public/game/city-map.mjs'
 import {lunarTowers,isLunarTower} from '../public/game/city-lunar-access.mjs'
 import {antibesSite,isAntibesTarget,promenadeTarget,validateAntibesRuntime} from '../public/game/city-antibes-runtime.mjs'
 import {createAntibesSession} from '../public/game/city-antibes-placement.mjs'
 import {PROMENADE_ID} from '../public/game/city-antibes-promenade.mjs'
 import {waterMeshGroups} from '../public/game/city-water-memory-pack.mjs'
-import {navigationRows,navigationTheme,navigationThemes,navigationDistanceLabel,notebookControlScroll} from '../public/game/city-navigation-menu.mjs'
+import {navigationRows,navigationTheme,navigationThemes,navigationAvailability,navigationDistanceLabel,notebookControlScroll} from '../public/game/city-navigation-menu.mjs'
 const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8')
 const html=readFileSync(new URL('../public/game/index.html',import.meta.url),'utf8')
 const css=readFileSync(new URL('../public/game/city-interface.css',import.meta.url),'utf8')
@@ -124,4 +126,55 @@ test('journey shortcut keeps the actual focused select inside the reserved pane,
  assert.match(source,/control\.focus\(\{preventScroll:true\}\)/);
  assert.match(css,/@media\(min-width:550px\).*orientation:landscape\)/);
  assert.match(css,/grid-template-columns:minmax\(0,1fr\) minmax\(230px,min\(43vw,300px\)\)/);
+});
+
+test('Explorer filters actual visit state and common domains without revealing a locked service',()=>{
+ const visited=['museum','wallet'];
+ const all=navigationRows(buildings,{view:'map',visited}),locked=navigationRows(buildings,{view:'map',visited,availability:'undiscovered'}),found=navigationRows(buildings,{view:'map',visited,availability:'discovered'});
+ assert.equal(all.length,48);assert.equal(locked.length,46);assert.equal(found.length,2);
+ assert(locked.every(r=>!r.discovered));assert(found.every(r=>r.discovered));assert.equal(new Set([...locked,...found].map(r=>r.building.id)).size,48);
+ for(const view of ['notebook','services'])assert(navigationRows(buildings,{view,visited,availability:'undiscovered'}).every(r=>r.discovered),'visit gate never relaxed outside map');
+ assert.deepEqual(Object.keys(navigationAvailability),['all','undiscovered','discovered']);
+ const crypto=navigationRows(buildings,{view:'map',query:'crypto',availability:'undiscovered',visited});
+ assert(crypto.some(r=>r.building.group==='finance'));assert(crypto.every(r=>!r.discovered));
+ assert(navigationRows(buildings,{view:'map',query:'portefeuille'}).some(r=>r.building.id==='wallet'));
+ assert(navigationRows(buildings,{view:'map',query:'intelligence artificielle'}).some(r=>r.building.group==='intelligence'));
+ assert.equal(navigationRows(buildings,{view:'map',query:'academie sfumato',availability:'undiscovered',visited})[0].building.id,'academy');
+ assert.equal(navigationRows(buildings,{view:'services',query:'academie sfumato',visited}).length,0);
+});
+test('module choice is first primary content and shortcut focuses the real search; no additional classic page or service grant',()=>{
+ for(const id of ['notebookContext','notebookLocation','notebookFind','notebookExploreAll','navigationAvailability','notebookClearFilters'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+ assert(html.indexOf('id="notebookContext"')<html.indexOf('id="cityMapSection"'));
+ assert(html.indexOf('id="directory"')<html.indexOf('class="xa-pass"'));
+ assert(html.indexOf('id="directory"')<html.indexOf('id="playerProgressPanel"'));
+ assert(html.indexOf('id="directory"')<html.indexOf('id="cityShops"'));
+ assert.match(source,/\$\('notebookFind'\)\.onclick=\(\)=>\{selectNavigationView\('map'\);focusNotebookControl\(\$\('search'\)\)\}/);
+ assert.match(source,/\$\('notebookExploreAll'\)\.onclick=\(\)=>\{clearNavigationFilters\(\);selectNavigationView\('map'\);focusNotebookControl\(\$\('search'\)\)\}/);
+ assert.match(source,/routeButton\.onclick=\(\)=>unlocked\?routeToDiscovered\(b\):routeToPlace\(b\)/);
+ assert.match(source,/À découvrir · service verrouillé/);assert.match(source,/\(unlocked\?' · Visité':''\)/);
+ assert.match(css,/data-navigation-view=notebook.*#cityMapSection/);
+ assert.match(css,/data-navigation-view=services\]>.city-route-strip\{display:flex\}/);
+});
+
+test('actual directory renders locked and visited rows differently, with one canonical route action and no automatic visit',()=>{
+ const start=source.indexOf('function directory(){'),end=source.indexOf("\nfor(const button of document.querySelectorAll('[data-notebook-view]'))",start);
+ assert(start>=0&&end>start);const code=source.slice(start,end),calls=[],nodes=new Map();
+ function element(tag){return {tag,value:'',hidden:false,disabled:false,dataset:{},attrs:{},children:[],textContent:'',append(...children){this.children.push(...children)},replaceChildren(...children){this.children=children},setAttribute(k,v){this.attrs[k]=v}}}
+ function $(id){if(!nodes.has(id))nodes.set(id,element('mock'));return nodes.get(id)}
+ $('filter').value='all';$('search').value='academie sfumato';$('navigationAvailability').value='undiscovered';
+ const ctx={$,document:{querySelectorAll:()=>[],createElement:element},refreshRelics:null,refreshShops:null,refreshArtxLedger:()=>{},progress:{visited:['museum']},buildings,navigationRows,navigationThemes,
+  navigationCategory:'all',navigationView:'map',inside:null,player:{x:0,z:0},target:null,onAntibes:()=>false,antibesSite,districtAt,districtDisplay,
+  gl:true,program:true,intelligenceResident:()=>null,waveCompleted:false,guidanceFor:()=>null,navigationDistanceLabel,
+  routeToPlace:b=>calls.push(['route',b]),routeToDiscovered:b=>calls.push(['visited-route',b]),openDiscoveredService:b=>calls.push(['service',b]),stadiumGates:()=>[]};
+ const directory=()=>runInNewContext(code+'\ndirectory()',ctx);
+ directory();let rows=$('directory').children;
+ assert.equal(rows.length,1);assert.equal(rows[0].dataset.placeId,'academy');assert.equal(rows[0].dataset.discovered,'false');
+ assert.equal(rows[0].children[0].className,'notebook-locked');assert.equal(rows[0].children[1].attrs['aria-label'],'Itinéraire vers Académie Sfumato');
+ assert(!rows[0].children.some(n=>n.className==='notebook-place'));assert.equal($('notebookAvailabilityRow').hidden,false);assert.equal($('notebookExploreAll').hidden,true);
+ rows[0].children[1].onclick();assert.deepEqual(calls,[['route',buildings.find(b=>b.id==='academy')]]);assert.deepEqual(ctx.progress.visited,['museum']);
+ ctx.navigationView='services';directory();assert.equal($('directory').children.length,0);assert.equal($('notebookExploreAll').hidden,false);assert.equal($('notebookAvailabilityRow').hidden,true);
+ ctx.navigationView='notebook';$('search').value='musee';ctx.inside={b:museum,returnPos:museum.door,room:{quest:null}};
+ directory();rows=$('directory').children;assert.equal(rows.length,1);assert.equal(rows[0].dataset.discovered,'true');assert.equal(rows[0].children[0].className,'notebook-place');assert(rows[0].children[1].disabled);
+ assert.equal($('notebookLocation').textContent,'Tu es ici · '+museum.name);
+ assert.equal(calls.length,1,'merely rendering a visited or locked row never opens a service');
 });
