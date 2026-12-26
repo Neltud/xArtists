@@ -199,6 +199,39 @@ export async function readVerifiedListing(id,{request=fetch}={}){
  if(!quote)fail()
  return quote
 }
+/** Exact Bid ABI of the verified mainnet Marketplace: ManagedAddress + nested BigUint.
+ * Empty/default is a zero bidder and zero BigUint. Unknown data is never “no bid”.
+ */
+export function decodeMarketplaceBid(data){
+ try{
+   const b=bytes(data)
+   if(b.length<36||b.length>68)return null
+   const bidderHex=hex(b.slice(0,32)),zero=/^0{64}$/.test(bidderHex)
+   const len=b.slice(32,36).reduce((v,x)=>v*256+x,0)
+   if(len>32||b.length!==36+len||(len>0&&b[36]===0))return null
+   const amount=b.slice(36).reduce((v,x)=>(v<<8n)+BigInt(x),0n)
+   if(zero!==(amount===0n))return null
+   if(zero)return Object.freeze({bidderHex:null,amountAtomic:'0',amountEgld:'0'})
+   const fraction=(amount%1000000000000000000n).toString().padStart(18,'0').replace(/0+$/,'')
+   return Object.freeze({bidderHex,amountAtomic:amount.toString(),
+     amountEgld:(amount/1000000000000000000n).toString()+(fraction?'.'+fraction:'')})
+ }catch{return null}
+}
+/** Read-only view. A known, active listing (including exact escrow/fee/contract)
+ * and one well-formed current bid must BOTH verify. No financial operation.
+ */
+export async function readVerifiedMarketplaceBid(id,{request=fetch,signal}={}){
+ const arg=listingIdHex(id)
+ const context=await liveMarketContext(request,signal)
+ const [raw,bidRaw]=await Promise.all([
+   view(request,'getListing',[arg],signal),view(request,'getBid',[arg],signal),
+ ])
+ const quote=raw.length===1?quoteFromListing(decodeMarketplaceListing(raw[0],id),context.nfts,context.feeBps):null
+ const bid=bidRaw.length===1?decodeMarketplaceBid(bidRaw[0]):null
+ if(!quote||!bid||signal?.aborted)fail()
+ return Object.freeze({quote,bid,checkedAt:Date.now()})
+}
+
 /** Listing event is discovery only. Every returned ID requires a fresh contract view. */
 export function listingIdsFromEvents(transactions){
  if(!Array.isArray(transactions))fail()

@@ -1,4 +1,5 @@
 import CityPurchase from './CityPurchase'
+import MarketplaceNativeBid from './MarketplaceNativeBid'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {useSearchParams} from 'react-router-dom'
 import {useWallet} from '../../context/WalletContext'
@@ -28,6 +29,8 @@ export default function MarketplaceLiveShelf({onList,onQuotes}:{onList:()=>void;
  useEffect(()=>{const timer=window.setInterval(()=>setQuoteNow(Date.now()),5000);return()=>window.clearInterval(timer)},[])
  const [nextFrom,setNextFrom]=useState<number|null>(null)
  const [pending,setPending]=useState<number|null>(null),[status,setStatus]=useState(''),[receipt,setReceipt]=useState<{quote:VerifiedMarketplaceQuote;address:string;hash:string}|null>(null)
+ const [bidListing,setBidListing]=useState<number|null>(null),[bidBusy,setBidBusy]=useState(false)
+ useEffect(()=>{if(bidListing!==null&&!loading&&!freshRows.some(row=>row.listingId===bidListing)){setBidListing(null)}},[bidListing,loading,freshRows])
  const [hash,setHash]=useState(''),[checking,setChecking]=useState(false)
  const current=useRef({address,connected,method,canAttemptSign,isLiaAddress,generation:0,mounted:false})
  const now=current.current
@@ -51,7 +54,7 @@ export default function MarketplaceLiveShelf({onList,onQuotes}:{onList:()=>void;
  const walletHex=addressHex(address)
  const buy=async(quote:VerifiedMarketplaceQuote)=>{
    if(Date.now()-quote.checkedAt>DISPLAY_QUOTE_AGE_MS||quote.checkedAt>Date.now()){void refresh();return}
-   if(attempt.current||!connected||!canAttemptSign||isLiaAddress||!walletHex||quote.sellerHex===walletHex)return
+   if(attempt.current||bidListing!==null||bidBusy||!connected||!canAttemptSign||isLiaAddress||!walletHex||quote.sellerHex===walletHex)return
    const token=Symbol(),generation=current.current.generation
    attempt.current=token;setPending(quote.listingId);setStatus('');setReceipt(null);setHash('')
    const stillCurrent=()=>current.current.mounted&&current.current.generation===generation&&attempt.current===token
@@ -84,25 +87,30 @@ export default function MarketplaceLiveShelf({onList,onQuotes}:{onList:()=>void;
    finally{if(seq===receiptSequence.current)setChecking(false)}
  }
  return <section className="xa-market-live-shelf" aria-label={fr?'Annonces vérifiées sur la blockchain':'On-chain verified listings'} id="xa-market-live-shelf" data-testid="market-live-shelf">
-   <div className="xa-market-live-heading"><div><p>MultiversX · Mainnet</p><h2>{fr?'Annonces vérifiées':'Verified listings'}</h2></div><button type="button" className="xa-button secondary" disabled={loading||pending!==null} onClick={()=>void refresh()}>{fr?'Actualiser':'Refresh'}</button></div>
+   <div className="xa-market-live-heading"><div><p>MultiversX · Mainnet</p><h2>{fr?'Annonces vérifiées':'Verified listings'}</h2></div><button type="button" className="xa-button secondary" disabled={loading||pending!==null||bidBusy} onClick={()=>void refresh()}>{fr?'Actualiser':'Refresh'}</button></div>
    <p role="note">{fr?'Ce rayon vérifie les annonces du contrat. Le catalogue général ci-dessous utilise un inventaire distinct ; le prix et la disponibilité sont revérifiés avant toute signature.':'This shelf checks contract listings. The general catalogue below uses a separate inventory; price and availability are checked again before signing.'}</p>
    {selection!==null&&<div>
      <p role="status">{!loading&&!error&&!freshRows.length
        ?(fr?'Cette annonce de Culture City n’est plus vérifiable dans ce rayon.':'This Culture City listing could not be verified here.')
        :(fr?'Sélection de Culture City · vérifie le prix actuel en EGLD.':'Culture City selection · check the current EGLD price.')}</p>
-     <button type="button" className="xa-button secondary" disabled={pending!==null} onClick={clearSelection}>{fr?'Toutes les annonces':'All listings'}</button>
+     <button type="button" className="xa-button secondary" disabled={pending!==null||bidBusy} onClick={clearSelection}>{fr?'Toutes les annonces':'All listings'}</button>
    </div>}
    {loading?<p role="status">{fr?'Vérification des dépôts et annonces…':'Checking escrow and listings…'}</p>:error?<p role="status">{fr?'Marché momentanément non vérifiable. Aucun achat autorisé.':'Market unavailable. No purchase authorized.'}</p>:selection!==null&&!freshRows.length?null:freshRows.length===0?<p role="status">{rows.length>0?(fr?'Vérification expirée. Actualisez les annonces.':'Listing verification expired. Refresh listings.'):(fr?'Aucune annonce vérifiée disponible pour le moment.':'No verified listing is currently available.')}</p>:
    <div className="xa-market-live-items">{freshRows.map(row=><article key={row.listingId}>{row.image&&<img src={row.image} alt={row.title||row.identifier} loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}<h3>{row.title||row.identifier}</h3><a target="_blank" rel="noopener noreferrer" href={'https://explorer.multiversx.com/nfts/'+row.identifier}>{row.identifier} ↗</a><strong>{row.priceEgld} EGLD</strong><small>#{row.listingId} · {fr?'Frais réseau en sus':'Network fees extra'}</small>
-   {!connected?<button type="button" className="xa-button primary" onClick={requestOpenConnect}>{fr?'Connecter pour acheter':'Connect to buy'}</button>:<button type="button" className="xa-button primary" disabled={pending!==null||!canAttemptSign||isLiaAddress||!walletHex||row.sellerHex===walletHex} onClick={()=>void buy(row)}>{pending===row.listingId?(fr?'Vérification…':'Checking…'):row.sellerHex===walletHex?(fr?'Ton annonce':'Your listing'):(fr?'Acheter ':'Buy ')+row.priceEgld+' EGLD'}</button>}</article>)}</div>}
+   {!connected?<button type="button" className="xa-button primary" onClick={requestOpenConnect}>{fr?'Connecter pour acheter':'Connect to buy'}</button>:<button type="button" className="xa-button primary" disabled={pending!==null||bidListing!==null||bidBusy||!canAttemptSign||isLiaAddress||!walletHex||row.sellerHex===walletHex} onClick={()=>void buy(row)}>{pending===row.listingId?(fr?'Vérification…':'Checking…'):row.sellerHex===walletHex?(fr?'Ton annonce':'Your listing'):(fr?'Acheter ':'Buy ')+row.priceEgld+' EGLD'}</button>}
+   <button type="button" className="xa-button secondary" aria-expanded={bidListing===row.listingId}
+     aria-controls={'xa-native-bid-panel-'+row.listingId} disabled={pending!==null||bidBusy}
+     onClick={()=>setBidListing(current=>current===row.listingId?null:row.listingId)}>{fr?'Enchères NFT · EGLD':'NFT bids · EGLD'}</button>
+   {bidListing===row.listingId&&<MarketplaceNativeBid key={row.listingId} quote={row} fr={fr} blocked={pending!==null} onBusyChange={setBidBusy}/>}</article>)}</div>}
    {limited&&<small>{fr?'Inventaire partiel : certaines annonces peuvent nécessiter une nouvelle lecture.':'Partial inventory: some listings may require another read.'}</small>}
-   {nextFrom!==null&&<button type="button" className="xa-button secondary" disabled={loading||pending!==null} onClick={()=>void refresh(nextFrom)}>{fr?'Voir les annonces précédentes':'Load earlier listings'}</button>}
+   {nextFrom!==null&&<button type="button" className="xa-button secondary" disabled={loading||pending!==null||bidBusy} onClick={()=>void refresh(nextFrom)}>{fr?'Voir les annonces précédentes':'Load earlier listings'}</button>}
    {status&&<p role="status">{status}</p>}
+   {bidBusy&&<p role="status">{fr?'Vérification ou demande wallet d’enchère en cours.':'Bid verification or wallet request in progress.'}</p>}
    {receipt&&receipt.address===address&&<div className="xa-market-live-receipt"><label htmlFor="xa-live-sale-hash">{fr?'Hash de la transaction':'Transaction hash'}</label><input id="xa-live-sale-hash" value={hash} maxLength={64} onChange={e=>{receiptSequence.current++;setChecking(false);setHash(e.target.value.trim())}}/><button type="button" className="xa-button secondary" disabled={!hash||checking} onClick={()=>void check()}>{fr?'Vérifier la réception NFT':'Verify NFT receipt'}</button></div>}
    <div id="city-purchase">
     {connected&&address&&walletHex&&!isLiaAddress?<CityPurchase key={address} address={address} fr={fr}/>:
       !connected&&<button type="button" className="xa-button secondary" onClick={requestOpenConnect}>{fr?'Connecter pour retrouver un achat':'Connect to recover a purchase'}</button>}
    </div>
-   <button type="button" onClick={onList} className="xa-button primary">{fr?'Mettre un NFT en vente':'List an NFT'} →</button>
+   <button type="button" onClick={onList} disabled={bidBusy||pending!==null} className="xa-button primary">{fr?'Mettre un NFT en vente':'List an NFT'} →</button>
  </section>
 }
