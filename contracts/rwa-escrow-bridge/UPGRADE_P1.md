@@ -1,55 +1,55 @@
-# RWA Escrow Bridge — upgrade P1 (2026-10-16)
+# RWA Escrow Bridge — source P1 / release hold
 
-Source hardened after [Kevin Lallement MVX exploit note](https://x.com/KevinLallement/status/2111072206767722691).
+**Mainnet deployment or upgrade: NO-GO.** This file records source and
+verification requirements, not an operator command sequence. No verified RWA
+escrow deployment address or existing customer positions are established by
+this repository.
 
-## Changes in source (not live until upgrade)
+## Current source (historical review, not deployment proof)
 
-1. `openEscrow`: `require!(payer != seller)`
-2. `resolveDispute`: wait `DISPUTE_COOLING_SECS` (7 days) after `openDispute`
-3. View `getDisputeCoolingSecs`
+1. `openEscrow` rejects identical payer and seller.
+2. `resolveDispute` enforces a seven-day cooling interval.
+3. `getDisputeCoolingSecs` exposes the configured interval.
 
-## Status mainnet
+**Release protection remains incomplete:** the present source releases payment
+to the seller after either payer receipt confirmation or the attestor's proof.
+Seller-favouring owner dispute resolution checks cooling but does not require
+the same physical receipt, authenticity, condition and legal-title evidence.
+These are source observations, not proof of an exploitable deployed contract.
+Do not enable new deposits or payout routes using this source.
 
-RWA escrow may not be the same address as the nine product SCs in `contracts.ts`.
-Confirm deploy address before upgrade. If **not deployed**, prefer fresh deploy of current source over upgrade.
+## Deployment and storage verification
 
-## Build
+The public `data/contracts.json` registry does not register an RWA escrow
+bridge address. The listed agent-stake escrow is a separate product. Absence
+from the repository does not prove that no legacy instance or locked funds
+exist. Independently confirm the correct network, bytecode, owner/governance,
+escrow inventory, liabilities and exact state before choosing an upgrade plan.
 
-```bash
-cd contracts/rwa-escrow-bridge
-# full workspace meta if available:
-sc-meta all build
-```
+[Draft PR #430](https://github.com/Neltud/xArtists/pull/430) proposes four
+logical release gates (receipt, authenticity verification, condition and legal
+title), but changes the stored `Escrow` type by appending six fields and
+changes an event payload. It is not byte-compatible with the historical
+nine-field `escrows` mapper representation. In-place upgrade requires an
+explicit, versioned storage/ABI plan validated using legacy binary snapshots,
+an actual VM migration and independent audit; green fresh-instance tests do not
+establish that a migration is safe. A separate audited v2 deployment may be
+evaluated only after legacy liabilities are inventoried and existing rights
+preserved. Never assert physical title from an NFT, a proof hash, or attestor
+signature alone.
 
-## Upgrade (owner machine only — no PEM in CI/chat)
+## Evidence required before a future release decision
 
-```bash
-CONTRACT=<erd1_rwa_escrow>
+- Exact, independently checked deployed address, bytecode hash, chain ID,
+  storage/ABI and current balances or documented absence of deployment.
+- Documented authority/role separation, physical custody and authenticity,
+  evidence provenance, condition, delivery and legal-title verification.
+- Actual VM tests for all entry paths, no release without all proofs,
+  dispute cooling, refunds, no replay, no double payout, and legacy state
+  recovery where applicable.
+- Independent security, legal and operational review; separate owner
+  authorization for any transaction. No credentials in source, logs or chat.
 
-mxpy contract upgrade "$CONTRACT" \
-  --bytecode=output/rwa-escrow-bridge.wasm \
-  --pem=/secure/path/owner.pem \
-  --proxy=https://gateway.multiversx.com \
-  --chain=1 \
-  --gas-limit=60000000 \
-  --recall-nonce \
-  --send
-```
-
-## After TX success
-
-1. Fetch new `codeHash`:
-   ```bash
-   curl -s "https://api.multiversx.com/accounts/$CONTRACT" | jq -r .codeHash
-   ```
-2. Update frontend expected hash if the contract is gated in `contracts.ts`.
-3. Probe:
-   ```bash
-   python3 scripts/ops_sc_watch.py
-   ```
-4. Smoke: openEscrow with seller==payer must fail; dispute resolve before 7d must fail.
-
-## Security
-
-- Never commit PEM.
-- Pause other product SC only if this upgrade is unrelated to an active incident.
+Read-only source review and disposable offline tests are permitted within
+the development process; no live contract upgrade, deployment, fund movement,
+payment or settlement is authorized by this document.
