@@ -3,6 +3,7 @@
  */
 import {mainnetLocationAllowed,MAINNET_ONLY} from '../lib/liveNetwork.mjs'
 import { useCallback, useMemo, useRef, useState } from 'react'
+import {activateV5Provider} from '../providers/sdkV5Runtime'
 import { useWallet, LIA_WALLET, isValidErd } from '../context/WalletContext'
 import { DAPP_CALLBACK_BASE, sdkDappConfig } from '../config/sdkDapp'
 import { loginWithXPortalMainnet, cancelXPortalLogin, type XPortalLoginProgress } from '../lib/xportalWc'
@@ -83,6 +84,8 @@ export function useMxLogin() {
     try {
       const addr = await provider.getAddress()
       if (!isValidErd(addr)) return { ok: false as const, error: 'Adresse extension invalide' }
+      if(addr.toLowerCase()===LIA_WALLET.toLowerCase())return {ok:false as const,error:'Wallet protocole LIA interdit.'}
+      await activateV5Provider('extension',addr)
       return wallet.connect(addr, 'defi_wallet')
     } catch (e) {
       return {

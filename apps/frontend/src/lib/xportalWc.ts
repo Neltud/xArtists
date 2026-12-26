@@ -4,6 +4,7 @@
 import { sdkDappConfig, WALLET_CONNECT_V2_RELAY_URL, WALLET_CONNECT_V2_FALLBACK_RELAY_URL } from '../config/sdkDapp'
 import * as WcNs from '@multiversx/sdk-wallet-connect-provider'
 import type { Message } from '@multiversx/sdk-core'
+import { sdkV5Signables, sdkV5ExpectedWire, sdkV5CheckSignedBatch } from './sdkV5Signable'
 import {activateWalletSession,withDeadline} from './walletSession'
 import {safeXPortalLoginError} from './xportalDiagnostics'
 import {parseXPortalAccountNonce,validateXPortalSignBatch,validateXPortalSignedBatch,safeXPortalSignError} from './xportalSignGuards.mjs'
@@ -436,52 +437,11 @@ async function fetchAccountNonce(address: string): Promise<number> {
   }
 }
 
-async function toSignableTx(plain: PlainTx, sender: string, nonce: number): Promise<unknown> {
-  try {
-    const core = await import('@multiversx/sdk-core')
-    const Transaction = (core as unknown as { Transaction?: new (o: Record<string, unknown>) => unknown }).Transaction
-    const Address = (core as { Address?: { fromBech32: (s: string) => unknown } }).Address
-    const TransactionPayload = (
-      core as {
-        TransactionPayload?: {
-          fromString?: (s: string) => unknown
-        }
-      }
-    ).TransactionPayload
-    if (Transaction && Address) {
-      let dataField: unknown = plain.data || ''
-      if (TransactionPayload?.fromString && plain.data) {
-        dataField = TransactionPayload.fromString(plain.data)
-      }
-      return new Transaction({
-        nonce,
-        value: plain.value || '0',
-        receiver: Address.fromBech32(plain.receiver || ''),
-        sender: Address.fromBech32(sender),
-        gasLimit: Number(plain.gasLimit ?? 12_000_000),
-        chainID: plain.chainID || MAINNET,
-        data: dataField,
-      })
-    }
-  } catch {
-    /* */
-  }
-  return {
-    nonce,
-    value: plain.value || '0',
-    receiver: plain.receiver,
-    sender,
-    gasLimit: Number(plain.gasLimit ?? 12_000_000),
-    chainID: plain.chainID || MAINNET,
-    data: plain.data || '',
-    version: 1,
-  }
-}
-
 export async function signWithXPortalSession(
-  plains: PlainTx[],
+  plains: PlainTx[], expectedAddress: string,
 ): Promise<{ ok: true; signed: unknown[] } | { ok: false; error: string }> {
   if(!mainnetLocationAllowed()||!mainnetBatchAllowed(plains))return {ok:false,error:MAINNET_ONLY}
+  if(signingLock>0)return {ok:false,error:'Une signature est déjà en cours.'}
   signingLock += 1
   try {
     const warm = await pingXPortalSession()
@@ -494,12 +454,12 @@ export async function signWithXPortalSession(
 
     const session = getXPortalSession()!
     const { provider, address } = session
+    if(address!==expectedAddress)throw new Error('xportal_session_changed')
     const nonce = await fetchAccountNonce(address)
-    const valid=validateXPortalSignBatch(plains,address,nonce)
-    const signables: unknown[] = []
-    for (let i = 0; i < valid.length; i++) {
-      signables.push(await toSignableTx(valid[i], address, nonce + i))
-    }
+    if (getXPortalSession()?.provider !== provider || getXPortalSession()?.address !== address) throw new Error('xportal_session_changed')
+    validateXPortalSignBatch(plains,address,nonce)
+    const signables = sdkV5Signables(plains,address,nonce)
+    const expected = sdkV5ExpectedWire(signables)
 
     let signed: unknown[]
     if (typeof provider.signTransactions === 'function') {
@@ -511,6 +471,8 @@ export async function signWithXPortalSession(
     }
     // Prevent a single signed transaction from masquerading as a signed batch.
     validateXPortalSignedBatch(signed,signables.length)
+    sdkV5CheckSignedBatch(signed,expected)
+    if (getXPortalSession()?.provider !== provider || getXPortalSession()?.address !== address) throw new Error('xportal_session_changed')
 
     activeProvider = provider
     activeAddress = address
@@ -550,9 +512,9 @@ export async function broadcastSignedTx(signed: unknown): Promise<{ hash?: strin
     })
     const j = await r.json()
     const hash = j?.data?.txHash || j?.txHash
-    if (hash) return { hash: String(hash) }
-    return { error: j?.error || j?.message || 'Broadcast échoué' }
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : 'broadcast failed' }
+    if (r.ok && typeof hash==='string' && /^[0-9a-f]{64}$/i.test(hash)) return { hash }
+    return { error: 'Diffusion non confirmée. Vérifie Explorer avant de réessayer.' }
+  } catch {
+    return { error: 'Diffusion non confirmée. Vérifie Explorer avant de réessayer.' }
   }
 }
