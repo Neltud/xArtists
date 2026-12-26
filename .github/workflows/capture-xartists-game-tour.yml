@@ -1,0 +1,59 @@
+name: Capture authentic xArtists 1080p opening take (read-only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/capture-xartists-game-tour.yml'
+      - 'apps/frontend/scripts/capture-xartists-game-tour.py'
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      EXPECTED_PUBLIC_SHA: 'd4e4870b53cb74d09269a9fe8aa19eadf926949a'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing workflow's pinned recorder
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          command -v ffmpeg
+          command -v ffprobe
+      - name: Wait for the exact authorized public build, never capture a different one
+        run: |
+          python - <<'PYWAIT'
+          import json, os, time, urllib.request
+          expected=os.environ['EXPECTED_PUBLIC_SHA']
+          previous='e2132f71bb54650b81a644f96dd6d96580763d3e'
+          deadline=time.monotonic()+480
+          while time.monotonic()<deadline:
+              try:
+                  with urllib.request.urlopen('https://xartists.art/build-info.json?capture='+str(time.time_ns()),timeout=15) as response:
+                      data=json.load(response)
+              except (OSError,ValueError):
+                  time.sleep(10);continue
+              source=data.get('source_sha')
+              if source==expected and data.get('lia_live_trading') is False: break
+              if source!=previous: raise SystemExit('Unexpected build; refusing to capture')
+              time.sleep(10)
+          else: raise SystemExit('Expected public build did not become available')
+          PYWAIT
+      - name: Render 100 actual opening WebGL frames, strict native-quality offline gate
+        run: python apps/frontend/scripts/capture-xartists-game-tour.py --expected-sha "$EXPECTED_PUBLIC_SHA" --opening
+      - name: Upload real frames, accepted clips and proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xartists-game-tour-offline-opening
+          path: xartists-game-tour/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
