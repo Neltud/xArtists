@@ -8,6 +8,7 @@ import { useStudioMintTx } from '../hooks/useStudioMintTx'
 import { requestOpenConnect } from '../lib/walletEvents'
 import { canListOwnedNft, canBuyAgent } from '../config/scStatus'
 import PhysicalNftCertifier from '../components/PhysicalNftCertifier'
+import ArtDistributionWorkspace from '../components/studio/ArtDistributionWorkspace'
 import CreatorMediaUpload from '../components/CreatorMediaUpload'
 import StudioPublishedEditionImport from '../components/studio/StudioPublishedEditionImport'
 import StudioVisualWorkspace,{readStudioDraft} from '../components/studio/StudioVisualWorkspace'
@@ -402,6 +403,7 @@ export default function StudioPage() {
       </section>
 
       <div className="xa-studio-options">
+        <ArtDistributionWorkspace fr={String(locale).startsWith('fr')} />
         <details className="xa-studio-disclosure">
           <summary>{xaRender('Tarifs de création NFT')}</summary>
           <div className="xa-studio-stage">
