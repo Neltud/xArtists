@@ -33,8 +33,17 @@ try{
   return {scope:reg.scope,active:reg.active.scriptURL,id:m.id,display:m.display,start:m.start_url,play:m.shortcuts[0].url};
  });
  assert.deepEqual(state,{scope:origin+'/',active:origin+'/service-worker.js',id:'/',display:'standalone',start:'/',play:'/game/'});
- await page.locator('#menuToggle').click();
- await page.locator('#playerProgressPanel > summary').click();
+ console.log('PASS direct standalone guest document is controlled by the existing root service worker');
+ const profile=async p=>{
+  // The accessible renderer opens the directory automatically. In the 3D
+  // state it is closed. Follow the actual visible UI rather than clicking
+  // the toggle behind an already-open modal.
+  if(!await p.locator('#city-directory').isVisible())await p.locator('#menuToggle').click();
+  await p.locator('#city-directory').waitFor({state:'visible'});
+  if(!await p.locator('#playerProgressPanel').evaluate(el=>el.open))await p.locator('#playerProgressPanel > summary').click();
+  await p.locator('#playerNickname').waitFor({state:'visible'});
+ };
+ await profile(page);
  await page.locator('#playerNickname').fill('PWA QA');
  await page.locator('#playerNicknameForm button').click();
  await page.locator('#playerNicknameStatus').filter({hasText:'enregistré sur cet appareil'}).waitFor();
@@ -42,8 +51,7 @@ try{
  const reopened=await context.newPage();await reopened.goto(origin+state.start,{waitUntil:'domcontentloaded'});
  await reopened.waitForURL('**/game/',{timeout:60000});
  await reopened.locator('#fallbackStage').waitFor({state:'visible',timeout:45000});
- await reopened.locator('#menuToggle').click();
- await reopened.locator('#playerProgressPanel > summary').click();
+ await profile(reopened);
  assert.equal(await reopened.locator('#playerNickname').inputValue(),'PWA QA');
  console.log('PASS direct guest game registers first-party worker, stable manifest, root reopens game and local profile persists in mobile Chromium emulation. No native installation or signing proof.');
  await context.close();

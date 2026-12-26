@@ -55,6 +55,7 @@ import {createAcademyNpcDialogue} from './city-academy-npc-ui.mjs';
 import {openLimestoneTexture,openStreetAshlarTexture} from './city-material-texture.mjs';
 import {vehicleMesh} from './city-vehicles.mjs';
 import {heroVehicleTargets,vehicleHeroMesh} from './city-vehicle-hero.mjs';
+import {createFilmTraffic} from './city-film-traffic.mjs';
 import {packVehicleLighting} from './city-vehicle-lighting.mjs';
 import {addLocalActivityBlock,culturalActivityLedger} from './city-ledger.mjs';
 import {readMysteryMemory,residentResponse} from './city-ambient-life.mjs';
@@ -1548,9 +1549,9 @@ function syncMusic(){music.context(pageEmbed?null:originalMusicVenue({driving,bu
 function finishFilm(reason='finished'){
  if(!film)return;
  film.scoreAbort?.abort();film.score?.dispose();
- if(gl){film.orb?.dispose();for(const b of film.rooms.values())for(const k of ['p','c','n','mat'])gl.deleteBuffer(b[k]);}
+ if(gl){film.orb?.dispose();for(const b of [...film.rooms.values(),film.streetBuffer].filter(Boolean))for(const k of ['p','c','n','mat'])gl.deleteBuffer(b[k]);}
  film=null;document.documentElement.classList.remove('film-active');$('filmVeil').style.removeProperty('opacity');$('filmArt').style.removeProperty('opacity');
- canvas.dataset.filmState=reason;delete canvas.dataset.filmPhase;delete canvas.dataset.filmTime;delete canvas.dataset.filmActorDrawn;delete canvas.dataset.filmAudio;
+ canvas.dataset.filmState=reason;delete canvas.dataset.filmPhase;delete canvas.dataset.filmTime;delete canvas.dataset.filmActorDrawn;delete canvas.dataset.filmAudio;delete canvas.dataset.filmTrafficDrawn;delete canvas.dataset.filmTrafficHero;
  ($('filmOpen').hidden?$('introOpen'):$('filmOpen')).focus();last=0;updateHud();
 }
 function startFilm(at=null,wantsScore=false){
@@ -1562,7 +1563,7 @@ function startFilm(at=null,wantsScore=false){
   const tradingRoom=roomFor(trading,'hall'),museumRoom=roomFor(museum,'hall'),target=[trading.door.x,1.35,trading.door.z+7];
   orb.setEdges(cinematicCodeEdges(world.arrays.p.subarray(0,world.count*3),target));
   genesisRenderer.prepare(37);keys.clear();joystick.reset();cameraPointers.clear();ambience?.silence();
-  film={trading,museum,tradingRoom,museumRoom,orb,rooms:new Map(),clock:null,readySince:null,started:performance.now(),at:Number.isFinite(at)?Math.min(HEIST_CINEMATIC_DURATION,Math.max(0,at)):null,artDrawn:false};
+  film={trading,museum,tradingRoom,museumRoom,orb,rooms:new Map(),streetTraffic:createFilmTraffic(),streetBuffer:null,clock:null,readySince:null,started:performance.now(),at:Number.isFinite(at)?Math.min(HEIST_CINEMATIC_DURATION,Math.max(0,at)):null,artDrawn:false};
   document.documentElement.classList.add('film-active');canvas.dataset.filmState='preparing';canvas.dataset.filmAudio='silent';
   // This flag is passed only by the explicit HUD Start click, never by URL.
   if(wantsScore&&film.at===null){
@@ -1608,12 +1609,31 @@ function renderFilm(now){
   else if(!audio.paused&&Math.abs(audio.currentTime-t)>.40){try{audio.currentTime=t}catch{}}
  }
  resizeScene();gl.viewport(0,0,canvas.width,canvas.height);gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
- const indoor=p.space==='hall',b=film[p.place],r=film[p.place+'Room'],sky=indoor?[.13,.12,.15]:[.10,.13,.21],sun=solarLighting(indoor?12:18.1,indoor),d=indoor?1:.64,v=camera(p.eye,p.center),projection=perspective(canvas.width/canvas.height,p.fov);
+ const indoor=p.space==='hall',b=film[p.place],r=film[p.place+'Room'],sky=indoor?[.13,.12,.15]:[.27,.33,.43],sun=solarLighting(indoor?12:17.2,indoor),d=indoor?1:.82,v=camera(p.eye,p.center),projection=perspective(canvas.width/canvas.height,p.fov);
  gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);gl.uniform3fv(locations.uniforms.sunDir,sun.direction);gl.uniform3fv(locations.uniforms.sunTint,sun.tint);gl.uniform3fv(locations.uniforms.eyePos,p.eye);gl.uniform3fv(locations.uniforms.mood,indoor?(museumPremiumHall(r,b)?[1.04,1.03,1.00]:districtLight(b.group)):[1,1,1]);gl.uniform1f(locations.uniforms.interior,indoor?1:0);gl.uniform1f(locations.uniforms.detailLevel,qualityMode==='performance'?0:1);gl.uniform1f(locations.uniforms.waterMemoryNight,0);gl.uniform4fv(locations.uniforms.skyWeather,new Float32Array(4));gl.uniform4fv(locations.uniforms.vegetationWind,new Float32Array(4));gl.uniform4fv(locations.uniforms['shadowCasters[0]'],indoor&&museumPremiumHall(r,b)&&qualityMode!=='performance'?shadowCasters([],r,p.actor):new Float32Array(32));gl.uniform4fv(locations.uniforms['reflectorBounds[0]'],new Float32Array(24));gl.uniform4fv(locations.uniforms['reflectorFacades[0]'],new Float32Array(24));gl.uniform4fv(locations.uniforms['trafficLights[0]'],new Float32Array(16));
  gl.uniform4fv(locations.uniforms['architecturalLights[0]'],indoor?packArchitecturalLights(r,p.actor,undefined,roomLightBuffer,{ceiling:true}):emptyArchitecturalLights);
  museumStone?.bind(locations.uniforms.limestoneMap,locations.uniforms.limestoneReady);streetAshlar?.bind(locations.uniforms.streetAshlarMap,locations.uniforms.streetAshlarReady);gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,projection);
+ // Actual moving traffic uses an isolated scene timeline and the current
+ // production body meshes. No gameplay car, clock, contact, or ownership writes.
+ const filmCars=indoor?[]:film.streetTraffic(t,p.eye,p.actor);
+ const focus={x:p.eye[0],z:p.eye[2]},quality=qualityMode!=='performance';
+ if(!indoor){
+  const lights=packVehicleLighting(buildings,filmCars,focus,quality);
+  gl.uniform4fv(locations.uniforms['reflectorBounds[0]'],lights.bounds);gl.uniform4fv(locations.uniforms['reflectorFacades[0]'],lights.facades);gl.uniform4fv(locations.uniforms['trafficLights[0]'],lights.traffic);
+  gl.uniform4fv(locations.uniforms.vegetationWind,streetWind(t,reducedFX,streetWindUniform));
+ }
  if(indoor)drawMesh(filmInterior(p.place));else drawStaticWorld(v,projection);
+ let filmHero=0;
+ if(!indoor&&filmCars.length){
+  const near=heroVehicleTargets(null,filmCars,focus,quality&&renderScale>=.9),m=mesh();
+  for(const c of filmCars){const hero=near.has(c);if(hero)filmHero++;
+   (hero?vehicleHeroMesh:vehicleMesh)(m,c,c.color,{detail:quality&&Math.hypot(c.x-focus.x,c.z-focus.z)<22,utility:c.id%3===1,braking:c.braking,signal:c.signal,blink:Math.floor(t*2.5)%2===0});
+  }
+  if(!film.streetBuffer)film.streetBuffer=upload(m,gl.DYNAMIC_DRAW);else update(film.streetBuffer,m,gl.DYNAMIC_DRAW);
+  drawMesh(film.streetBuffer);
+ }
+ canvas.dataset.filmTrafficDrawn=String(filmCars.length);canvas.dataset.filmTrafficHero=String(filmHero);
  let drawn=0;if(p.actor.reveal>0)drawn=genesisRenderer.draw([{...p.actor,lod:qualityMode==='performance'?'far':'near'}],{v,p:projection,sun,eye:p.eye,sky,daylight:d});
  if(p.orb)film.orb.draw(p.orb,{v,proj:projection});
  $('filmVeil').style.opacity=String(p.veil);drawFilmArt(p.art);
