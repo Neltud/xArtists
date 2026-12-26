@@ -25,7 +25,7 @@ export const MODULE_PURPOSE: Record<string,readonly [string,string,string,string
  lab:['Explorer les outils de simulation et le réseau','Les simulations sont distinctes du trading réel.','Explore simulation tools and network','Simulations are distinct from real trading.'],
  simulation:['Ouvrir la vue Simulation du Lab','Parcours partagé, pas un service d’exécution.','Open the Lab simulation view','A shared view, not an execution service.'],
  entities:['Ouvrir la vue Réseau du Lab','Parcours partagé, lecture des relations.','Open the Lab network view','A shared view for reading relationships.'],
- trading:['Comprendre le parcours de trading','En préparation ; aucune exécution réelle déduite d’un aperçu.','Understand the trading workflow','In preparation; a preview does not imply real execution.'],
+ trading:['Comparer les routes d’échange et découvrir le desk paper','Étude multichaîne en lecture seule ; aucune cotation d’échange, signature ni opération active.','Compare exchange routes and explore the paper desk','Read-only multichain research; no exchange quote, signing or active transaction.'],
  tro:['Examiner l’identité du token TRO','Une fiche de token ne constitue pas une offre d’achat.','Review TRO token identity','A token profile is not an offer to buy.'],
  'tro-crosschain':['Consulter l’identité du token sur les réseaux','Le portail ne confirme ni vente directe ni bridge disponible.','Review token identity across networks','The portal does not confirm direct sales or an available bridge.'],
  staking:['Comprendre le staking','En préparation ; aucune mise réelle déduite d’un aperçu.','Understand staking','In preparation; a preview does not imply real staking.'],

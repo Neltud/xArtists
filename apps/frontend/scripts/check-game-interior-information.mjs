@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 // Browser fixtures only: no external request or transaction is permitted.
 export async function checkInteriorInformation(browser,origin,{capture=async()=>{}}={}){
- for(const [id,mobile,expected] of [['trading',false,'EGLD · 12,34 USD'],['daily',true,'Aucune édition vérifiée publiée']]){
-  const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:960,height:750},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+ for(const [id,mobile,expected] of [['trading',false,'xARTISTS EXCHANGE'],['liquidity',false,'EGLD · 12,34 USD'],['daily',true,'Aucune édition vérifiée publiée'],['trading',true,'xARTISTS EXCHANGE']]){
+  const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:960,height:750},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,locale:'fr-FR'});
   try{
    const external=[],errors=[],at=Date.now()-60000,iso=new Date(at).toISOString();
    await context.route('**/*',route=>{
@@ -25,9 +25,37 @@ export async function checkInteriorInformation(browser,origin,{capture=async()=>
    await action.filter({hasText:'Terminal vert (E)'}).waitFor();
    assert.match(await action.textContent(),/À faire ici/);
    assert.doesNotMatch(await action.textContent(),/Consulter les informations du module/);
-   await capture(page,id);
+   if(id==='trading'){
+    const text=await page.locator('#street-readout').textContent();
+    assert.match(text,/Routes en recherche.*Aucune transaction disponible/);
+    assert.doesNotMatch(text,/12,34|USD|TRO \/ MEX/);
+    assert.match(await action.textContent(),/aucune cotation d’échange, signature ni opération active/);
+   }
+   await capture(page,id==='trading'&&mobile?'trading-mobile':id);
    await page.locator('#street-info summary').click();
    assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()),0);
+   if(id==='trading'&&mobile){
+    // Use real walking and the existing terminal, not a direct service injection.
+    const placeLabel=await page.locator('#mode').innerText();
+    await page.keyboard.down('ArrowUp');
+    try{await page.locator('#near').filter({hasText:'Guide et terminal'}).waitFor();}
+    finally{await page.keyboard.up('ArrowUp')}
+    await page.locator('#enter').tap();await page.locator('#serviceOpen').tap();
+    const frame=page.frameLocator('#serviceFrame');
+    const card=frame.locator('#xa-exchange-overview');
+    await card.waitFor({state:'visible'});
+    assert.match(await card.textContent(),/RECHERCHE · lecture seule · aucune transaction disponible/);
+    assert.equal(await card.locator('form,input,button').count(),0);
+    const bridge=card.locator('[data-exchange-operation="bridge"]');
+    await bridge.locator('summary').click();assert.notEqual(await bridge.getAttribute('open'),null);
+    assert.match(await bridge.textContent(),/ne garantit pas la réception finale/);
+    assert.equal(await card.getByRole('link',{name:/Marketplace NFT · service distinct/}).getAttribute('href'),'/explore/market/?view=page&network=multiversx');
+    assert.match(await frame.locator('#xa-paper-desk-title').textContent(),/paper uniquement/);
+    await page.locator('#serviceClose').tap();
+    await page.locator('#serviceDialog').waitFor({state:'hidden'});
+    assert.equal(await page.locator('#mode').innerText(),placeLabel);
+    await page.locator('#serviceFrame[src]').waitFor({state:'detached'});
+   }
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    console.log('PASS contextual interior information',id,await page.locator('#world').getAttribute('data-interior-panel-count'));
   }finally{await context.close()}
