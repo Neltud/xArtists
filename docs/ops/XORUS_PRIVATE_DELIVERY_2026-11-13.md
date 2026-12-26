@@ -32,7 +32,15 @@ None of these flags are modified, stored in the browser or enabled by this PR. A
 ## Validation
 
 - Unit tests: invalid JWT-like input, hostile origin, absent entitlement, raw/extra fields, tampered digest, source mismatch, disabled route, no secret leakage, never consume quota for bad content.
-- PostgreSQL 16 ephemeral CI: synthetic signed Neon JWT → verified account UUID → private report content with independent SHA-256 → quota exhausted → refund revocation; no real vendor, wallet or data source contacted.
+- PostgreSQL 16 ephemeral CI: signed synthetic email-session token → distinct account UUIDs → synthetic per-offer grant → private report → quota exhausted → refund revocation. Pulse (markets), Yield (DeFi), and Sentinel (risk) each check the no-grant, wrong-account, and wrong-report-scope cases. No provider, wallet, live payment, or data source is contacted.
 - Production release gates still missing: user-facing verified email OTP/login flow, database target and backup/restore, schema migration authorization, signed Stripe subscription+refund reconciliation, licensed provider sources, durable curated report writer, private-report authenticity, ownership/consumer rights review, abuse/rate limits, account data deletion/export, rollout and incident plan.
 
 **No commercial GO, no premium report exists in production merely because these tests pass.**
+
+### Merchant pilot handoff
+
+The public display catalogue is not an entitlement source. The monthly EUR tier and the xOrus report scope are separate identifiers; do not infer a mapping from display order or target price.
+
+- **EUR:** The offline Stripe Billing ledger is not a Checkout or rights issuer. Before a customer pilot, provision the chosen single test Price and verified account binding, then connect a separately gated Stripe **test** checkout and authenticated webhook to the service-right lifecycle. Require provider-backed paid, canceled, and refunded evidence in the same end-to-end session before promoting a rail.
+- **EGLD:** The private reader currently accepts verified email sessions only. Wallet policy and NFT evidence tests do not establish an integrated purchase or report-access path. Product scope, the approved contract and receipt evidence, and a verified server-side account/wallet link or a separate verified wallet reader must be resolved; recheck current ownership and revoke on transfer if the entitlement is NFT-based. No mainnet signature or mint is required for preparatory tests.
+- **Reports:** Each pilot scope needs a curated deliverable and recorded commercial usage rights; the offline fixtures do not certify publication or licensing.
