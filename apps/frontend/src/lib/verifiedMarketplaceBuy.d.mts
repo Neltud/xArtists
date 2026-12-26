@@ -32,3 +32,8 @@ export declare function listingIdsFromEvents(transactions:unknown):number[]
 export declare function readLiveMarketplaceListings(options?:{request?:typeof fetch;from?:number;signal?:AbortSignal}):Promise<{listings:VerifiedMarketplaceQuote[];limited:boolean;nextFrom:number|null}>
 
 export declare function withMarketplaceAbort<T>(task:(signal:AbortSignal)=>Promise<T>,options?:{signals?:readonly (AbortSignal|null|undefined)[];timeoutMs?:number}):Promise<T>
+
+export type VerifiedMarketplaceBid = Readonly<{bidderHex:string|null;amountAtomic:string;amountEgld:string}>
+export type VerifiedMarketplaceBidSnapshot = Readonly<{quote:VerifiedMarketplaceQuote;bid:VerifiedMarketplaceBid;checkedAt:number}>
+export declare function decodeMarketplaceBid(data:string):VerifiedMarketplaceBid|null
+export declare function readVerifiedMarketplaceBid(id:number,options?:{request?:typeof fetch;signal?:AbortSignal}):Promise<VerifiedMarketplaceBidSnapshot>

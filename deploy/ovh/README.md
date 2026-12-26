@@ -5,16 +5,34 @@ email, account database, Pinata or checkout are configured. It leaves GitHub Pag
 and the current Render API untouched until a separate, proven cutover.
 
 
-## Publication OVH depuis GitHub — manuelle et verrouillée
+## État actuel — NO-GO, aucun déploiement OVH autorisé
 
 Le workflow [`ovh-api-staging-publish.yml`](../../.github/workflows/ovh-api-staging-publish.yml)
-est un **vrai déploiement SSH manuel** vers le serveur du propriétaire, et
-non un build GitHub Pages. Il publie uniquement sur
-`https://api-staging.xartists.art`. Aucune mise à jour DNS, aucune migration
-SQL, aucun upload IPFS ni transaction financière ne sont effectués. Il laisse
-`https://xartists.art` et la messagerie existante intacts.
+est actuellement verrouillé par la condition `&& false` : la tâche SSH ne
+peut pas démarrer. Aucun VPS ou serveur dédié OVH prêt pour cette API n'est
+attesté par le plan actuel (voir [issue #613](https://github.com/Neltud/xArtists/issues/613)).
+L'API Render existante et GitHub Pages restent indépendantes et inchangées.
 
-**Avant le premier lancement** :
+**Ne pas lancer ce déploiement, ouvrir SSH, provisionner des clés, exécuter
+Compose sur un serveur, modifier DNS/MX, ni arrêter Render.** Les étapes
+ci-dessous constituent un runbook historique conditionnel : elles ne
+deviennent opérables qu'après un nouveau plan audité et approuvé par le
+propriétaire, avec serveur et base attestés, sauvegarde/restauration et
+garde-fous testés. Aucun paiement, mint, trading ou upload n'est autorisé
+par cette documentation.
+
+Current status: **NO-GO**. The manual SSH workflow hard-lock remains in
+place. The procedure below is a reference for a future separately approved
+plan, not instructions to execute now.
+
+### Publication OVH depuis GitHub — runbook conditionnel
+
+Le workflow historique cible uniquement `https://api-staging.xartists.art`.
+Il préserve le domaine principal, la messagerie et l'API Render et ne valide
+pas le commerce.
+
+**Préconditions à documenter avant une nouvelle revue propriétaire
+(aucun lancement actuellement)** :
 
 1. Dans GitHub, créer/protéger l’environnement Actions `ovh-api-staging`
    avec une validation humaine. Définir ses **variables** `OVH_SSH_HOST`
