@@ -2,7 +2,7 @@ import {shoppingSites} from '../public/game/city-shopping.mjs'
 // Real browser smoke against the exact built artifact; no wallet, no external API, no transactions.
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
-import {readFile,stat} from 'node:fs/promises'
+import {readFile,stat,writeFile} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {buildings,gardenSites,gardenShops,blocked,districtAt} from '../public/game/city-map.mjs'
@@ -90,7 +90,36 @@ try{
   assert(scene.x+scene.width<=panel.x+1||panel.x+panel.width<=scene.x+1||
    scene.y+scene.height<=panel.y+1||panel.y+panel.height<=scene.y+1,selector+' overlaps the stage')
  }
+ // Real software WebGL frame timings; comparison at identical viewport and
+ // explicit quality. The baseline intercept is confined to this local test.
+ async function sampleVehicleFrames(page){
+  return page.evaluate(()=>new Promise(resolve=>{
+   let last=null,id=0,done=false;const samples=[];
+   const finish=()=>{if(done)return;done=true;cancelAnimationFrame(id);clearTimeout(timer);resolve(samples)};
+   const timer=setTimeout(finish,24000);
+   const frame=now=>{const count=Number(document.querySelector('#world')?.dataset.heroVehicles??-1);if(last!==null)samples.push({ms:now-last,heroCount:count});last=now;if(samples.length>=12)finish();else id=requestAnimationFrame(frame)};
+   id=requestAnimationFrame(frame);
+  }))
+ }
+ const summarizeVehicleFrames=(samples,enabled)=>{const eligible=samples.filter(s=>Number.isFinite(s.ms)&&s.ms>0&&(enabled?s.heroCount>=1&&s.heroCount<=2:s.heroCount===0)).map(s=>s.ms).sort((a,b)=>a-b);return {samples,eligible:eligible.length,p50Ms:eligible.length?eligible[Math.floor((eligible.length-1)*.5)]:null,p95Ms:eligible.length?eligible[Math.ceil(eligible.length*.95)-1]:null}};
+ async function compareVehicleFrames(browser){
+  async function measure(enabled){
+   const context=await browser.newContext({viewport:{width:1440,height:1000}});
+   try{
+    await context.route('**/*',route=>{const url=route.request().url();if(!url.startsWith(origin+'/'))return route.abort();if(!enabled&&url===origin+'/game/city-vehicle-hero.mjs')return route.fulfill({contentType:'text/javascript',body:"export const heroVehicleTargets=()=>new Set();export const vehicleHeroMesh=()=>{throw new Error('disabled for benchmark')};"});return route.continue()});
+    const test=await context.newPage();await test.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(test,'#renderStatus','Ville 3D locale');
+    await test.locator('.play-more > summary').click();await test.locator('#qualityMode').selectOption('quality');await wait(test,'#qualityStatus','100 %');
+    await test.locator(enabled?'#world[data-hero-vehicles="1"],#world[data-hero-vehicles="2"]':'#world[data-hero-vehicles="0"]').waitFor({state:'attached',timeout:30000});
+    return summarizeVehicleFrames(await sampleVehicleFrames(test),enabled);
+   }finally{await context.close()}
+  }
+  const old=await measure(false),hero=await measure(true);
+  const proof={renderer:'chromium swiftshader software; not hardware FPS',viewport:{width:1440,height:1000},mode:'quality 100%',baseline:old,hero,medianRatio:old.p50Ms&&hero.p50Ms?hero.p50Ms/old.p50Ms:null};
+  await writeFile('vehicle-frame-timings.json',JSON.stringify(proof,null,2));console.log('VEHICLE FRAME PROOF '+JSON.stringify(proof));
+  assert(old.eligible>=3&&hero.eligible>=3,'insufficient real rendered frame samples');
+ }
  if(['all','core','core-desktop'].includes(scenario)){
+ await compareVehicleFrames(browser);
  const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
  await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const page=await desktop.newPage(),errors=[]
