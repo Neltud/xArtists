@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { stripTypeScriptTypes } from 'node:module'
+// Node 20 lacks the native type-stripper; esbuild is already a frontend devDependency.
+const moduleTools = await import('node:module')
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 
@@ -24,7 +25,10 @@ test('legacy Stripe Genesis payment helper stays closed even with a complete con
       VITE_STRIPE_PAYMENT_LINK_SENTINEL: 'https://invalid.example/sentinel',
       VITE_GENESIS_COMMERCIAL_GO: '1',
     }, {}]) {
-      const fixture = stripTypeScriptTypes(source.replaceAll('import.meta.env', '(' + JSON.stringify(env) + ')'))
+      const input = source.replaceAll('import.meta.env', '(' + JSON.stringify(env) + ')')
+      const fixture = typeof moduleTools.stripTypeScriptTypes === 'function'
+        ? moduleTools.stripTypeScriptTypes(input)
+        : (await (await import('esbuild')).transform(input, { loader: 'ts', format: 'esm', target: 'es2022' })).code
       const helper = await import('data:text/javascript;base64,' + Buffer.from(fixture).toString('base64'))
       assert.equal(helper.isStripeConfigured(), false)
       for (const packId of ['pulse','yield','sentinel']) {
