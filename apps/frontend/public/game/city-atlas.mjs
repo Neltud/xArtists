@@ -11,7 +11,7 @@ export const ATLAS_GROUPS=Object.freeze({
 export const ATLAS_KINDS=Object.freeze({
  shop:{icon:'B',label:'Commerce',color:'#f6c982'},landmark:{icon:'M',label:'Monument',color:'#f4dfaa'},
  art:{icon:'O',label:'Œuvre extérieure',color:'#ffe2a4'},gate:{icon:'E',label:'Accès',color:'#a7e8d2'},
- path:{icon:'R',label:'Parcours',color:'#b9e8a4'},local:{icon:'L',label:'Projet local',color:'#cbe9ad'},
+ path:{icon:'R',label:'Parcours',color:'#b9e8a4'},protectedRoad:{icon:'━',label:'Parvis protégés',color:'#e4b575'},local:{icon:'L',label:'Projet local',color:'#cbe9ad'},
  station:{icon:'D',label:'Découverte',color:'#c5a5ff'},terminal:{icon:'T',label:'Terminal',color:'#c6ec8e'},
  door:{icon:'E',label:'Porte / sortie',color:'#96e2e1'}
 });

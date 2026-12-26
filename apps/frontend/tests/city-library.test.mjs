@@ -36,9 +36,14 @@ test('relocation of editions and isolated Academy survey: actual library footpri
  assert.deepEqual(ap.rect,[a.x-a.w/2-.65,a.z-a.depth/2-.65,a.x+a.w/2+.65,a.z+a.depth/2+2.4]);
  const predecessorBuildings=buildings.map(q=>q.id==='academy'?{...q,z:-17,w:10,depth:8,height:12}:q);
  const predecessorParcels=parcels.map(q=>q.buildingId==='academy'?{...q,rect:[-41-10/2-.65,-17-8/2-.65,-41+10/2+.65,-17+8/2+2.4]}:q);
+ // Separate P0 road correction: only the surveyed connector-0 path bends
+ // around the Parliament vehicle collider. All other road fields/IDs and
+ // all other paths must still match the exact predecessor digest.
+ assert.deepEqual(roads.find(q=>q.id==='connector-0').path,[[-84,-51],[-85,-26],[-84,0],[-83,27],[-86,31],[-85.8,41],[-84,49]]);
+ const predecessorRoads=roads.map(q=>q.id==='connector-0'?{...q,path:[[-84,-51],[-85,-26],[-84,0],[-83,27],[-84,49]]}:q);
  assert.equal(digest(predecessorBuildings.filter(q=>q.id!=='editions')),'c2dc4c5b5cc1b4ce061143ebac2dd2390c8dd9fafdafd4f10cb1c0a5906ec323');
  assert.equal(digest(predecessorParcels.filter(q=>q.buildingId!=='editions')),'fc032c4228dfacaa2880f918f1f7af8b6581d2c522e5d4e2a6d99738fb80de24');
- assert.equal(digest(roads),'fd61dab19181ca37225f4ab636272675fa94e250feda0715bfacc1e6562440c0');
+ assert.equal(digest(predecessorRoads),'fd61dab19181ca37225f4ab636272675fa94e250feda0715bfacc1e6562440c0');
  assert.equal(digest(bounds),'98166515f8e9ca8c04313ccf0b354b0ab69865c11de545342ea7eec680d816c1');
  const lot=parcels.find(q=>q.buildingId===b.id).rect;
  for(const p of parcels.filter(q=>q.buildingId!==b.id))assert(!overlap(lot,p.rect),p.id);

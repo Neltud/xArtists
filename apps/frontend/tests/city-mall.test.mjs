@@ -37,7 +37,12 @@ test('stage-hall site enlarged; separate Academy survey only, 48 modules, 51 par
  assert.deepEqual(ap.rect,[a.x-a.w/2-.65,a.z-a.depth/2-.65,a.x+a.w/2+.65,a.z+a.depth/2+2.4]);
  const predecessorBuildings=buildings.map(q=>q.id==='academy'?{...q,z:-17,w:10,depth:8,height:12}:q);
  const predecessorParcels=parcels.map(q=>q.buildingId==='academy'?{...q,rect:[-41-10/2-.65,-17-8/2-.65,-41+10/2+.65,-17+8/2+2.4]}:q);
- const actual=[predecessorBuildings,predecessorParcels,roads,bounds,gardenShops,shoppingSites.filter(s=>s.id!=='stage-hall')].map(digest);
+ // Separate P0 road correction: only the surveyed connector-0 path bends
+ // around the Parliament vehicle collider. All other road fields/IDs and
+ // all other paths must still match the exact predecessor digest.
+ assert.deepEqual(roads.find(q=>q.id==='connector-0').path,[[-84,-51],[-85,-26],[-84,0],[-83,27],[-86,31],[-85.8,41],[-84,49]]);
+ const predecessorRoads=roads.map(q=>q.id==='connector-0'?{...q,path:[[-84,-51],[-85,-26],[-84,0],[-83,27],[-84,49]]}:q);
+ const actual=[predecessorBuildings,predecessorParcels,predecessorRoads,bounds,gardenShops,shoppingSites.filter(s=>s.id!=='stage-hall')].map(digest);
  // Full exact source hash, not a count-only invariant.
  assert.deepEqual(actual,expected);
 });

@@ -25,6 +25,8 @@ import {retailInterior} from './city-retail-interiors.mjs';
 import {addStreetGatherings,gatheringResidents,streetGatheringDialogue} from './city-street-gatherings.mjs';
 import {addStadiumPlace,addStadiumGatePlaces,stadiumFraming,stadiumFans,stadiumFanDialogue} from './city-stadium-place.mjs';
 import {addRealRoads,addUrbanDistrictGround} from './city-road-detail.mjs';
+import {protectedRoadPaths} from './city-road-access.mjs';
+import {canalStops,canalRouteTarget} from './city-canal-navigation.mjs';
 import {streetWind,createStreetRouteGuide} from './city-street-polish.mjs';
 import {DRAFT_KEY,decodeLocalDraft,draftBuilding,draftFootprintBlocked,nearDraft,addDraftBuilding} from './city-local-draft.mjs';
 import {mountShopRoutes,atShop} from './city-shop-routes.mjs';
@@ -915,7 +917,7 @@ if(!driving){
  }
  for(const t of streetTraffic.current){const distance=Math.hypot(t.x-player.x,t.z-player.z);if(overview||distance<65)vehicleMesh(m,t,t.color,{detail:vehicleDetail&&distance<22,utility:t.id%3===1,braking:streetTraffic.braking(t.id),signal:streetTraffic.signal(t.id),blink:Math.floor(elapsed*2.5)%2===0});}
  if(target&&!overview&&!flying(flight))(streetRouteGuide??=createStreetRouteGuide())(m,route,player,{driving,solid:blocked,ground:worldGround,color:materialColor([.72,.92,.44],'light')});
- if(target&&!(target.id===waterMemorySite.id&&waterMemoryNear(player))&&!(target.id===secretPathSite.id&&(secretPathNear(player)||secretPathCartelNear(player))))m.prism(target.door.x,.25,target.door.z,.55,2.8,[.86,1,.48],5,.05); addFountainEffects(m,luxuryLandmarks,player,elapsed,reducedFX,qualityMode==='performance'||renderScale<.75);
+ if(target&&!(target.id===waterMemorySite.id&&waterMemoryNear(player))&&!(target.id===secretPathSite.id&&(secretPathNear(player)||secretPathCartelNear(player))))m.prism(target.door.x,.25+waterMemoryGround(target.door),target.door.z,.55,2.8,[.86,1,.48],5,.05); addFountainEffects(m,luxuryLandmarks,player,elapsed,reducedFX,qualityMode==='performance'||renderScale<.75);
 return m}
 function resizeScene(){const {width,height}=renderSize(canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio,renderScale);if(canvas.width!==width||canvas.height!==height){canvas.width=overlay.width=width;canvas.height=overlay.height=height}}
 const roomLightBuffer=new Float32Array(16);
@@ -1142,8 +1144,8 @@ function detailedAtlasSnapshot(){
   return {...local,scope:'room:'+inside.b.id+':'+(inside.stair?'passage:'+inside.stair.plan.zone:room.zone),title:inside.b.name+' · '+(inside.stair?'passage':room.title||room.zone),insideId:inside.b.id,player:{...player},heading,residents,live,paused:gameplayPaused(),routeEnabled:false};
  }
  const atlasBase=antibesState?.active?antibesState.extent:mapExtent(),extent=[atlasBase[0],atlasBase[1],atlasBase[2],Math.max(atlasBase[3],LUNAR_EXTENT[3])],gates=stadiumGates(buildings.find(b=>b.id==='venues')).map(g=>({id:'gate:venues:'+gateDirection(g),name:'Stade · porte '+gateLabel(g),door:g.door}));
- const extras=[{...silverMoon,kind:'landmark'},...lunarTowers.map(t=>({...t,route:!driving})),{...waterMemorySite,kind:'landmark'},{...secretPathSite,kind:'path'},{...physicsPractice,kind:'path'},...(antibesState?.active?[{...antibesSite,kind:'landmark',route:!driving}]:[]),...(promenadeTarget(antibesState)?[{...promenadeTarget(antibesState),kind:'path',route:!driving}]:[])];
- const paths=[{points:Array.from({length:secretPathSession.open+1},(_,i)=>{const x=secretPathSite.startX-i*SECRET_PATH_STEP;return {x,z:secretPathCenter(x)}}),color:'#acd78f'}];
+ const extras=[{...silverMoon,kind:'landmark'},...lunarTowers.map(t=>({...t,route:!driving})),...canalStops.map(q=>({...q,kind:q.id===waterMemorySite.id?'landmark':'path',route:!driving})),{...secretPathSite,kind:'path'},{...physicsPractice,kind:'path'},...(antibesState?.active?[{...antibesSite,kind:'landmark',route:!driving}]:[]),...(promenadeTarget(antibesState)?[{...promenadeTarget(antibesState),kind:'path',route:!driving}]:[])];
+ const paths=[...protectedRoadPaths(roads,blocked,blockedVehicle),{points:Array.from({length:secretPathSession.open+1},(_,i)=>{const x=secretPathSite.startX-i*SECRET_PATH_STEP;return {x,z:secretPathCenter(x)}}),color:'#acd78f'}];
  const features=cityAtlasModule.atlasFeatures({buildings,shoppingSites,gardenShops,landmarks:civicLandmarks,works:outdoorArtWorks,exhibitions:exhibitionSites,gates,extra:extras,draft:localDraft});
  paths.push({points:[LUNAR_SEAM,{x:109,z:119},{x:97,z:119},{x:97,z:123.05}],color:'#c9ad84'},{points:[{x:109,z:119},{x:121,z:119},{x:121,z:123.05}],color:'#c9ad84'});const regions=!!antibesState?.active;if(regions&&promenadeTarget(antibesState))paths.push({points:promenadeMapPath(antibesState),color:'#acd78f'});
  return {scope:regions?'antibes':'street',title:regions?'Culture City / Antibes':'Culture City · plan général',extent,features,districts,roads:regions?[...roads,{path:ANTIBES_TRANSITION.points.map(q=>[q.x,q.z]),width:4}]:roads,areas:[...(waterMemoryMapAreas||[]),...(regions?antibesMapAreas(antibesState):[])],parcels:freeParcels(),paths,player:{...player},heading,target,route,residents:live&&crowdTime===elapsed?crowdPose.map(p=>({...p,name:genesisCharacter(p.id)?.name||p.name||p.role||p.id})):[],live,paused:gameplayPaused(),routeEnabled:live};
@@ -1280,7 +1282,7 @@ function updateHud(){
  $('talk').disabled=!citizen&&!archivistNearby&&!intelligenceNearby?.close;
  const academyTeacher=academyResident(citizen),talkLabel=intelligenceNearby?.close?'Parler à '+intelligenceNearby.name+' · G':archivistNearby?'Parler à l’Archiviste · G':academyTeacher?'Étudier · G':'Parler · G';
  if($('talk').textContent!==talkLabel)$('talk').textContent=talkLabel;
- $('talk').setAttribute('aria-label',intelligenceNearby?.close?'Parler à '+intelligenceNearby.name:archivistNearby?'Parler à '+archivistName:academyTeacher?'Étudier avec '+academyTeacher.name+' · '+academyTeacher.role:'Parler à un habitant');if((inside||driving)&&suggestedPlace){suggestedPlace=null;$('talkRoute').hidden=true;$('talkMessage').textContent=''}const cue=!inside&&target&&!overview?navigationCue(player,route,yaw,driving):null;const label=guidanceText(target,{cue,routeReady:route.length>1,inside:inside?.b.id,arrived:!inside&&!!target&&(target.shop?!driving&&atShop(target,player):Math.hypot(player.x-target.door.x,player.z-target.door.z)<(driving?4:3.5))});if($('navigationCue').textContent!==label)$('navigationCue').textContent=label;const hour=Math.floor(daylightTime(elapsed).hour);$('clock').textContent=String(hour).padStart(2,'0')+':00 · heure du jeu';$('progress').textContent=xp(progress)+' XP · '+progress.visited.length+'/'+ids.length+' lieux · '+progress.solved.length+'/'+Object.keys(quests).length+' missions';
+ $('talk').setAttribute('aria-label',intelligenceNearby?.close?'Parler à '+intelligenceNearby.name:archivistNearby?'Parler à '+archivistName:academyTeacher?'Étudier avec '+academyTeacher.name+' · '+academyTeacher.role:'Parler à un habitant');if((inside||driving)&&suggestedPlace){suggestedPlace=null;$('talkRoute').hidden=true;$('talkMessage').textContent=''}const cue=!inside&&target&&!overview?navigationCue(player,route,yaw,driving):null;const label=guidanceText(target,{cue,routeReady:route.length>1,inside:inside?.b.id,arrived:!inside&&!!target&&(target.shop?!driving&&atShop(target,player):Math.hypot(player.x-target.door.x,player.z-target.door.z)<(driving?4:target.id?.startsWith('canal-') ? .9 : 3.5))});if($('navigationCue').textContent!==label)$('navigationCue').textContent=label;const hour=Math.floor(daylightTime(elapsed).hour);$('clock').textContent=String(hour).padStart(2,'0')+':00 · heure du jeu';$('progress').textContent=xp(progress)+' XP · '+progress.visited.length+'/'+ids.length+' lieux · '+progress.solved.length+'/'+Object.keys(quests).length+' missions';
  if(recovery){
   $('mode').textContent='Chute';$('near').textContent='Secours · transfert vers l’hôpital';
   $('enter').disabled=true;$('vehicle').disabled=true;$('talk').disabled=true;return;
@@ -1969,7 +1971,7 @@ async function openDetailedAtlas(fromNotebook=false){
   if(!cityAtlas){
    cityAtlasModule=await import('./city-atlas.mjs');
    if(cityAtlas)return;
-   cityAtlas=cityAtlasModule.mountCityAtlas({panel:$('cityAtlasPanel'),trigger:$('cityAtlasOpen'),close:$('cityAtlasClose'),canvas:$('cityAtlasCanvas'),place:$('cityAtlasPlace'),resident:$('cityAtlasResident'),follow:$('cityAtlasFollow'),people:$('cityAtlasPeople'),zoomIn:$('cityAtlasZoomIn'),zoomOut:$('cityAtlasZoomOut'),recenter:$('cityAtlasReset'),panButtons:[...$('cityAtlasPanel').querySelectorAll('[data-pan-x]')],routeButton:$('cityAtlasRoute'),summary:$('cityAtlasSummary'),status:$('cityAtlasStatus'),detail:$('cityAtlasDetail'),legend:$('cityAtlasLegend'),onRoute:routeToPlace,onClose:()=>minimap()});
+   cityAtlas=cityAtlasModule.mountCityAtlas({panel:$('cityAtlasPanel'),trigger:$('cityAtlasOpen'),close:$('cityAtlasClose'),canvas:$('cityAtlasCanvas'),place:$('cityAtlasPlace'),resident:$('cityAtlasResident'),follow:$('cityAtlasFollow'),people:$('cityAtlasPeople'),zoomIn:$('cityAtlasZoomIn'),zoomOut:$('cityAtlasZoomOut'),recenter:$('cityAtlasReset'),panButtons:[...$('cityAtlasPanel').querySelectorAll('[data-pan-x]')],routeButton:$('cityAtlasRoute'),summary:$('cityAtlasSummary'),status:$('cityAtlasStatus'),detail:$('cityAtlasDetail'),legend:$('cityAtlasLegend'),onRoute:b=>{const canal=canalRouteTarget(b?.id);if(canal)guideCanal(canal.id);else routeToPlace(b)},onClose:()=>minimap()});
   }
   if(cityAtlas){$('cityAtlasOpen').click();updateDetailedAtlas(true)}
  }catch{$('renderStatus').textContent='Carte détaillée indisponible · utilise le carnet'}
@@ -2304,7 +2306,14 @@ $('moonRoute').onclick=()=>{
  }
  target=silverMoon;refreshRoute(true);setDrawer(false);updateHud();
 };
-$('waterMemoryRoute').onclick=()=>{if(!gl||!program){$('waterMemoryDialog').showModal();return}target=waterMemorySite;refreshRoute(true);setDrawer(false);updateHud()};
+function guideCanal(id){
+ const destination=canalRouteTarget(id);if(!destination)return;
+ if(inside){$('waypoint').textContent='Sors du bâtiment pour choisir un itinéraire du canal';return;}
+ if(!gl||!program){$('waterMemoryDialog').showModal();return}
+ if(driving){$('waypoint').textContent='La mémoire des eaux · descends du véhicule pour la promenade';return}
+ target=destination;refreshRoute(true);setDrawer(false);updateHud()
+}
+$('waterMemoryRoute').onclick=()=>guideCanal($('waterMemoryStop').value);
 $('waterMemoryClose').onclick=()=>$('waterMemoryDialog').close();$('waterMemoryDialog').addEventListener('close',()=>{clear();last=0;(!gl||!program?$('waterMemoryRoute'):$('enter')).focus()});
 for(const button of document.querySelectorAll('[data-lunar-route]'))button.onclick=()=>{const t=lunarTowers.find(t=>t.id===button.dataset.lunarRoute);if(t){if($('moonInfoDialog').open)$('moonInfoDialog').close();routeToPlace(t);}};
 $('moonInfoClose').onclick=()=>$('moonInfoDialog').close();

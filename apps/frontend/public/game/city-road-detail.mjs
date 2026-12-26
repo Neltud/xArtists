@@ -1,6 +1,8 @@
 // Original authored road finish. The traffic spline, collisions and routes
 // remain the authoritative map; rendering follows the same centre-lines.
 // All road furniture is flush or lower than the existing avatar ground plane.
+import {blocked,blockedVehicle} from './city-map.mjs';
+import {roadAccessPlan} from './city-road-access.mjs';
 const EPS=1e-8,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
@@ -105,6 +107,15 @@ export function addRealRoads(m,roads,mat){
   }
  }
  for(const l of plan.lines)ribbon(m,l.a,l.b,l.width,.091,l.kind==='centre'?paint:edgePaint);
+ // Stone pedestrian parvis drawn only where the actual existing vehicle
+ // collider protects the road centre. Keep walkable surfaces flush; no
+ // invented wall or new vehicle collision. Brass termini clarify the limit.
+ const parvis=mat([.64,.55,.42],'limestone'),boundary=mat([.85,.70,.46],'paving');
+ for(const section of roadAccessPlan(roads,blocked,blockedVehicle).filter(s=>s.kind==='pedestrian-protected')){
+  ribbon(m,section.a,section.b,section.width,.101,parvis);
+  const a=section.a,b=section.b,l=section.length,d=[(b[0]-a[0])/l,(b[1]-a[1])/l],n=[-d[1],d[0]];
+  for(const p of [a,b])flatRect(m,p,d,n,.055,section.width*.44,.104,boundary);
+ }
  for(const w of plan.walks){
   const stripe=.52,step=.86,count=Math.floor(w.width/step);
   for(let i=0;i<count;i++){const n=(i-(count-1)/2)*step,p=[w.p[0]+w.n[0]*n,w.p[1]+w.n[1]*n];flatRect(m,p,w.d,w.n,1.18,stripe/2,.095,paint);}
