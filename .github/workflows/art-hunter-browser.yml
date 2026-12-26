@@ -41,6 +41,22 @@ jobs:
         run: |
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
           node scripts/check-game-browser.mjs dist "${{ matrix.scenario }}"
+      - name: Compare vehicle frame intervals in a separate fresh Chromium process
+        if: matrix.scenario == 'core-desktop'
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          node scripts/check-game-browser.mjs dist vehicle-timing
+      - name: Preserve actual vehicle rendering proof
+        if: always() && (matrix.scenario == 'core-desktop' || matrix.scenario == 'core-mobile')
+        uses: actions/upload-artifact@v4
+        with:
+          name: vehicle-render-${{ matrix.scenario }}
+          path: |
+            apps/frontend/vehicle-review-*.png
+            apps/frontend/vehicle-frame-timings.json
+          if-no-files-found: warn
+          retention-days: 7
 
   # Preserve the required check name and fail unless all complete successfully.
   spatial-browser:
