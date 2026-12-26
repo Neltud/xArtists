@@ -8,6 +8,13 @@ export async function checkGameInterface(browser,origin){
  for(const [width,height] of [[1200,900],[390,844],[320,720]]){
   const mobile=width<500,ctx=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
   await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  if(mobile)await ctx.addInitScript(()=>{
+   const nativeStart=AudioBufferSourceNode.prototype.start,loops=[];
+   Object.defineProperty(window,'__mobileAmbientLoops',{value:loops});
+   AudioBufferSourceNode.prototype.start=function(...args){
+    const res=nativeStart.apply(this,args);if(this.loop)loops.push(this.context);return res;
+   };
+  });
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
@@ -21,7 +28,16 @@ export async function checkGameInterface(browser,origin){
    });
    assert(result.loaded.includes('Manrope')&&result.loaded.includes('Space Grotesk'));assert(result.noOverflow&&result.headClear&&result.dockClear);
    assert(result.height>(mobile?.43:.60),'scene too short '+result.height);assert(result.interactive.every(([w,h])=>w>=43&&h>=43));
-   await page.locator('.play-more>summary').click();await page.locator('#qualityStatus').waitFor({state:'visible'});
+   const options=page.locator('.play-more>summary');
+   if(mobile){
+    assert.equal(await page.locator('#ambientToggle').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.evaluate(()=>window.__mobileAmbientLoops.length),0,'mobile must not play without gesture');
+    await options.tap();
+    const limit=performance.now()+15000;let audio;
+    do{audio=await page.evaluate(()=>window.__mobileAmbientLoops.map(c=>c.state));if(audio.includes('running'))break;await delay(50)}while(performance.now()<limit);
+    assert.deepEqual(audio,['running'],'first real touch starts exactly one native ambience context');
+   }else await options.click();
+   await page.locator('#qualityStatus').waitFor({state:'visible'});
    await page.locator('.play-more>summary').click();
    await page.locator('#menuToggle').click();assert(await page.locator('#city-directory').isVisible());
    const a=await page.locator('.stage').boundingBox(),b=await page.locator('#city-directory').boundingBox();
@@ -115,10 +131,10 @@ export async function checkGameFootfall(browser,origin){
   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
   const firstPosition=await position();assert.equal(firstPosition.zone,'hall');assert(Number.isFinite(firstPosition.x)&&Number.isFinite(firstPosition.z));
   const tools=page.locator('.play-more>summary'),toggle=page.locator('#ambientToggle');
-  await tools.click();assert.equal(await toggle.getAttribute('aria-pressed'),'false');
-  assert.deepEqual(await sound(),{loops:[],steps:[],contexts:[]},'sound must not autoplay');
-  await toggle.click();
-  await until('native AudioContext running after opt-in',async()=>
+  assert.equal(await toggle.getAttribute('aria-pressed'),'true','ambient preference defaults to on');
+  assert.deepEqual(await sound(),{loops:[],steps:[],contexts:[]},'sound must not autoplay before a trusted gesture');
+  await tools.click();
+  await until('native AudioContext running on first trusted gesture without toggling',async()=>
    await toggle.getAttribute('aria-pressed')==='true'&&(await sound()).contexts.some(c=>c.state==='running'));
   let actual=await sound();assert.equal(actual.loops.length,1);assert.equal(actual.contexts.length,1);assert.equal(actual.contexts[0].state,'running');
   await tools.click();await settled();
@@ -138,8 +154,14 @@ export async function checkGameFootfall(browser,origin){
   await tools.click();
   const mutedStart=await position();await travel('ArrowDown',mutedStart,.85,0);await settled();
   assert.equal((await sound()).steps.length,count,'accepted movement while muted must not schedule new sound');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
+  assert.equal(await toggle.getAttribute('aria-pressed'),'false','mute survives reload');
+  await tools.click();await settled();assert.deepEqual(await sound(),{loops:[],steps:[],contexts:[]},'stored mute blocks audio on first gesture');
+  await toggle.click();await until('native AudioContext running after explicit re-enable',async()=>(await sound()).contexts.some(c=>c.state==='running'));
+  assert.equal((await sound()).loops.length,1,'no duplicate ambience loops');
   assert.deepEqual(errors,[]);
-  console.log('PASS native optional footfalls, accepted library walking, idle and mute',count);
+  console.log('PASS default-on native footfalls after gesture, accepted library walking, idle, persistent mute and re-enable',count);
  }finally{await ctx.close()}
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

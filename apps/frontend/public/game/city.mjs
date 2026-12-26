@@ -76,6 +76,7 @@ import {vendingCopy} from './city-vending-paper.mjs';
 import {appendSignatureAvatar} from './city-signature-rig.mjs';
 import {HUMAN_WALK_SPEED,HUMAN_INDOOR_SPEED,HUMAN_RUN_SPEED,HUMAN_STAIR_SPEED,HUMAN_ASSIST_SPEED,HUMAN_MOTION_EPS,pedestrianVelocity,acceptedPedestrianVelocity,pedestrianTurn,createHumanLocomotion,stepHumanLocomotion,humanLocomotionPose} from './city-human-locomotion.mjs';
 import {acceptedFootfall} from './city-footfall.mjs';
+import {createAmbientPreference} from './city-ambient-preference.mjs';
 import {materialColor,scaleMaterial,luxuryProfile,luxuryFinish,addLuxuryFacade,addLuxuryInterior,shadowCasters,urbanLandmarks,addLuxuryLandscape,addFountainEffects,createLuxuryAmbience} from './city-luxury.mjs';
 import {appendSignatureBuilding} from './city-signature.mjs';
 import {addHatomArchitecture} from './city-hatom-architecture.mjs';
@@ -1802,7 +1803,7 @@ wardrobeDialog.addEventListener('close',()=>{clear();last=0;if(wardrobeReturnFoc
 
 $('galleryWorkshop').onclick=openGalleryWorkshop;$('serviceOpen').onclick=openCommercialService;$('screenActivate').onclick=launchWorldScreen;$('screenClose').onclick=closeWorldScreen;$('screenExpand').onclick=()=>{if(!screenActive)return;screenExpanded=!screenExpanded;$('worldScreen').classList.toggle('expanded',screenExpanded);$('screenExpand').textContent=screenExpanded?'Replacer sur le terminal':'Agrandir le service'};
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{clear();last=0;if(document.hidden)ambience?.silence();syncMusic()});
-window.addEventListener('pagehide',()=>{music.stop();ambience?.silence();void ambience?.stop()});
+window.addEventListener('pagehide',()=>{music.stop();ambience?.silence();ambientPreference.suspend()});
 const brakeButton=$('brake');
 brakeButton.addEventListener('pointerdown',event=>{
  if(event.button!==0||gameplayPaused())return;
@@ -2370,7 +2371,28 @@ window.addEventListener('pagehide',()=>{archivesPbr.dispose();if(!intro&&!film){
 void loadPlaceCatalog().then(data=>{placeCatalog=data;updatePlaceInformation()});
 
 $('musicPlay').onclick=()=>void music.toggle();$('musicPrev').onclick=()=>music.step(-1);$('musicNext').onclick=()=>music.step(1);$('musicTrack').onchange=e=>music.select(e.target.value);$('musicVolume').oninput=e=>music.setVolume(Number(e.target.value)/100);
-$('ambientToggle').onclick=async()=>{const btn=$('ambientToggle');btn.disabled=true;try{ambience??=createLuxuryAmbience(window.AudioContext||window.webkitAudioContext);const on=await ambience.toggle();btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Ambiance sonore · activée':'Ambiance sonore · désactivée'}finally{btn.disabled=false}};
+const ambientControl=$('ambientToggle');
+let ambientStorage=null;try{ambientStorage=window.localStorage}catch{}
+const ambientPreference=createAmbientPreference({storage:ambientStorage,
+ createAudio:()=>createLuxuryAmbience(window.AudioContext||window.webkitAudioContext),
+ canStart:()=>!!gl&&!!program&&!document.hidden&&!film&&!intro&&!parentPaused,
+ onAudio:audio=>{ambience=audio;audioAt=-1},
+ onState:({enabled,phase})=>{
+  ambientControl.setAttribute('aria-pressed',String(enabled));
+  ambientControl.textContent=({off:'Ambiance sonore · désactivée',waiting:'Ambiance sonore · au premier geste',starting:'Ambiance sonore · démarrage',running:'Ambiance sonore · activée',unavailable:'Ambiance sonore · indisponible'})[phase];
+ }
+});
+ambientControl.onclick=event=>{void ambientPreference.toggle(event.isTrusted)};
+function unlockAmbient(event){
+ if(!event.isTrusted||event.target?.closest?.('#ambientToggle')||event.repeat||event.ctrlKey||event.metaKey||event.altKey)return;
+ if(event.type==='keydown'&&event.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
+ if(event.type==='pointerup'&&event.button!==0)return;
+ if(navigator.userActivation&&navigator.userActivation.isActive===false)return;
+ void ambientPreference.gesture(true);
+}
+// Keyboard and mouse/touch gestures cover actual gameplay input. Nothing plays merely on load.
+for(const type of ['pointerup','click','keydown'])window.addEventListener(type,unlockAmbient,{capture:true,passive:true});
+canvas.addEventListener('webglcontextlost',()=>ambientPreference.suspend());
 
 $('cityMarket').onclick=()=>openArtDialog('cityMarket');
 $('artBudget').oninput=updateArtDialog;
