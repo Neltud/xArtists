@@ -1,0 +1,41 @@
+name: ART HUNTER — guest PWA review
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/city-pwa.mjs'
+      - 'apps/frontend/public/game/index.html'
+      - 'apps/frontend/public/manifest.webmanifest'
+      - 'apps/frontend/tests/city-pwa.test.mjs'
+      - 'apps/frontend/scripts/check-game-pwa.mjs'
+      - '.github/workflows/art-hunter-pwa-review.yml'
+permissions:
+  contents: read
+jobs:
+  guest-pwa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact frontend and test stable install contract
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/city-pwa.test.mjs
+          npm run build
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Direct guest entry and reopen in mobile browser emulation
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          node scripts/check-game-pwa.mjs dist

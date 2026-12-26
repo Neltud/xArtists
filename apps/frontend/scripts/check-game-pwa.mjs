@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,stat} from 'node:fs/promises';
+import {resolve,sep,extname} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+const root=resolve(process.argv[2]||'dist');
+const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.css':'text/css','.glb':'model/gltf-binary','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const server=createServer(async(req,res)=>{
+ try{
+  let path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+  if(path!==root&&!path.startsWith(root+sep))return res.writeHead(403).end();
+  if((await stat(path)).isDirectory())path=resolve(path,'index.html');
+  res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream','Cache-Control':'no-store'}).end(await readFile(path));
+ }catch{res.writeHead(404).end('not found')}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const origin='http://127.0.0.1:'+server.address().port;
+let browser;
+try{
+ // This is a mobile viewport and deliberate renderer fallback, not an installed
+ // iPhone/Android device or a wallet test. Guest reachability must work anyway.
+ browser=await chromium.launch({headless:true,args:['--disable-webgl','--disable-dev-shm-usage']});
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'allow'});
+ await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+ const page=await context.newPage();
+ await page.goto(origin+'/game/',{waitUntil:'load'});
+ await page.locator('#fallbackStage').waitFor({state:'visible',timeout:45000});
+ await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/service-worker.js'),{},{timeout:45000});
+ const state=await page.evaluate(async()=>{
+  const reg=await navigator.serviceWorker.getRegistration('/');
+  const m=await fetch(document.querySelector('link[rel=manifest]').href).then(r=>r.json());
+  return {scope:reg.scope,active:reg.active.scriptURL,id:m.id,display:m.display,start:m.start_url,play:m.shortcuts[0].url};
+ });
+ assert.deepEqual(state,{scope:origin+'/',active:origin+'/service-worker.js',id:'/',display:'standalone',start:'/',play:'/game/'});
+ await page.locator('#menuToggle').click();
+ await page.locator('#playerProgressPanel > summary').click();
+ await page.locator('#playerNickname').fill('PWA QA');
+ await page.locator('#playerNicknameForm button').click();
+ await page.locator('#playerNicknameStatus').filter({hasText:'enregistré sur cet appareil'}).waitFor();
+ await page.close();
+ const reopened=await context.newPage();await reopened.goto(origin+state.start,{waitUntil:'domcontentloaded'});
+ await reopened.waitForURL('**/game/',{timeout:60000});
+ await reopened.locator('#fallbackStage').waitFor({state:'visible',timeout:45000});
+ await reopened.locator('#menuToggle').click();
+ await reopened.locator('#playerProgressPanel > summary').click();
+ assert.equal(await reopened.locator('#playerNickname').inputValue(),'PWA QA');
+ console.log('PASS direct guest game registers first-party worker, stable manifest, root reopens game and local profile persists in mobile Chromium emulation. No native installation or signing proof.');
+ await context.close();
+}finally{await browser?.close();await new Promise(r=>server.close(r))}
