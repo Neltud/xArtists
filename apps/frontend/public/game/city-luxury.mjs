@@ -2,6 +2,7 @@
 import {addRetailShop} from './city-retail.mjs';
 import {gardenSites,gardenShops} from './city-map.mjs';
 import {foliageOffset} from './city-street-polish.mjs';
+import {createFootfallAudio} from './city-footfall.mjs';
 export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8,sky:9,asphalt:14,paving:15,limestone:16,carPaint:17,plaster:18,skin:19,worsted:20,foliage:21,ashlar:22});
 const profiles={
  explore:{stone:[.78,.65,.53],trim:[.70,.57,.36],glass:[.19,.28,.37],floor:[.71,.69,.65],wall:[.43,.40,.36],style:'palazzo'},
@@ -177,7 +178,7 @@ export function createLuxuryAmbience(Context){
     master.gain.value=0;waterGain.gain.value=0;panner.panningModel='equalpower';panner.distanceModel='inverse';panner.refDistance=5;panner.maxDistance=50;panner.rolloffFactor=1.5;
     source.connect(filter);filter.connect(master);source.connect(water);water.connect(waterGain);waterGain.connect(panner);panner.connect(master);master.connect(ctx.destination);
     source.start();await ctx.resume();if(ctx.state!=='running')throw Error('audio not running');
-    nodes={ctx,source,filter,master,waterGain,panner};return true;
+    nodes={ctx,source,filter,master,waterGain,panner,footfalls:createFootfallAudio(ctx,master)};return true;
    }catch{try{await ctx?.close()}catch{}return false}
   },
   update({player,inside,paused,landmarks=[],hour=12}){
@@ -206,6 +207,7 @@ export function createLuxuryAmbience(Context){
     osc.start(t);osc.stop(t+duration);
    }catch{/* Audio unavailable: the simulation is unaffected. */}
   },
+  footstep(contact,inside=false){return nodes?.footfalls.play(contact,inside)??false},
   silence(){if(nodes)set(nodes.master.gain,0,nodes.ctx.currentTime)},
   stop
  };
