@@ -6,6 +6,25 @@ import {VERIFIED_MARKET_SALE,addressHex,listingIdHex,listingIdsFromEvents,readVe
 
 const API='https://api.multiversx.com'
 const TX_HASH=/^[a-f0-9]{64}$/i
+/** Display only: a structurally valid hash is a lookup candidate, never proof. */
+export function marketplaceReceiptExplorerUrl(hash){
+ return typeof hash==='string'&&TX_HASH.test(hash)
+  ? 'https://explorer.multiversx.com/transactions/'+hash.toLowerCase() : null
+}
+/** Distinguish an unavailable proof from an actual rejected transaction. */
+export function marketplaceReceiptMessage(status,fr){
+ const messages={
+  invalid:['Hash ou compte MultiversX invalide.','Invalid MultiversX hash or account.'],
+  unavailable:['Lecture MultiversX indisponible. Réessaie plus tard.','MultiversX lookup unavailable. Try again later.'],
+  pending:['Transaction correspondante non finalisée ou statut indéterminé. Aucun achat confirmé.','Matching transaction not finalized or status undetermined. No purchase confirmed.'],
+  failed:['Transaction correspondante échouée. Vérifie Explorer avant de réessayer.','Matching transaction failed. Check Explorer before retrying.'],
+  mismatch:['Impossible de rattacher ce hash à cet achat et à ce wallet mainnet. Vérifie Explorer avant de répéter.','Could not match this hash to this purchase and mainnet wallet. Check Explorer before retrying.'],
+  delivery_unverified:['Transfert NFT et possession actuelle non confirmés. Ne réessaie pas le paiement sur ce seul résultat.','NFT transfer and current holding unconfirmed. Do not retry payment based on this result alone.'],
+  verified:['Achat, transfert NFT et possession actuelle vérifiés sur MultiversX.','Purchase, NFT transfer and current holding verified on MultiversX.'],
+ }
+ const message=Object.prototype.hasOwnProperty.call(messages,status)?messages[status]:messages.unavailable
+ return message[fr?0:1]
+}
 const RAW_BUY='buyNft@02'
 const ENCODED_BUY='YnV5TmZ0QDAy'
 
@@ -65,10 +84,10 @@ export async function verifyLiveListingReceipt({hash,address,quote,request=fetch
  const normalized=hash.toLowerCase(),raw='buyNft@'+listingIdHex(quote.listingId)
  const tx=await getJson(request,API+'/transactions/'+normalized+'?withResults=true&withOperations=true')
  if(!tx)return {status:'unavailable',hash:normalized}
- if(tx.status!=='success')return {status:['fail','failed','invalid','rejected'].includes(tx.status)?'failed':'pending',hash:normalized}
  if(tx.txHash!==normalized||tx.sender!==address||tx.receiver!==quote.receiver||String(tx.value)!==quote.priceAtomic||
     (tx.data!==raw&&tx.data!==btoa(raw))||(tx.chainID!==undefined&&String(tx.chainID)!=='1'))
    return {status:'mismatch',hash:normalized}
+ if(tx.status!=='success')return {status:['fail','failed','invalid','rejected'].includes(tx.status)?'failed':'pending',hash:normalized}
  const delivered=Array.isArray(tx.operations)&&tx.operations.some(op=>op?.type==='nft'&&op.action==='transfer'&&
    op.sender===quote.receiver&&op.receiver===address&&op.identifier===quote.identifier&&String(op.value)==='1')
  if(!delivered)return {status:'delivery_unverified',hash:normalized}
@@ -111,7 +130,6 @@ export async function recoverCityPurchase({hash,address,request=fetch}={}){
  if(!tx)return {status:'unavailable'}
  if(tx.txHash!==normalized||tx.sender!==address||tx.receiver!==receiver||
    (tx.chainID!==undefined&&String(tx.chainID)!=='1'))return {status:'mismatch'}
- if(tx.status!=='success')return {status:['fail','failed','invalid','rejected'].includes(tx.status)?'failed':'pending'}
  if(typeof tx.value!=='string'||!/^[1-9][0-9]{0,77}$/.test(tx.value)||
     typeof tx.data!=='string'||tx.data.length>64)return {status:'mismatch'}
  let raw=tx.data
@@ -122,6 +140,7 @@ export async function recoverCityPurchase({hash,address,request=fetch}={}){
  const match=/^buyNft@([a-f0-9]{2,14})$/.exec(raw)
  const id=match?Number.parseInt(match[1],16):0
  if(!Number.isSafeInteger(id)||id<1||raw!=='buyNft@'+listingIdHex(id))return {status:'mismatch'}
+ if(tx.status!=='success')return {status:['fail','failed','invalid','rejected'].includes(tx.status)?'failed':'pending'}
  const transfers=Array.isArray(tx.operations)?tx.operations.filter(op=>op?.type==='nft'&&
   op.action==='transfer'&&op.sender===receiver&&op.receiver===address):[]
  const identifier=transfers[0]?.identifier

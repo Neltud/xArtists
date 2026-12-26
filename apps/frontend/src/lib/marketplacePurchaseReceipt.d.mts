@@ -16,3 +16,7 @@ export declare function verifyLiveListingReceipt(options:{hash:string;address:st
 export declare function verifySellerListingReceipt(options:{hash:string;address:string;identifier:string;priceAtomic:string;request?:typeof fetch}):Promise<MarketplaceReceiptResult & {listingId?:number}>
 
 export declare function recoverCityPurchase(options:{hash:string;address:string;request?:typeof fetch}):Promise<MarketplaceReceiptResult & {identifier?:string;listingId?:number}>
+
+/** A valid-looking hash is only a lookup URL, never evidence of settlement. */
+export declare function marketplaceReceiptExplorerUrl(hash:unknown):string|null
+export declare function marketplaceReceiptMessage(status:MarketplaceReceiptStatus,fr:boolean):string
