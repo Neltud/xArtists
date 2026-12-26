@@ -1,6 +1,6 @@
 // Original growing city: botanical detail constrained to existing planters and skyline.
 import {gardenSites} from './city-map.mjs';
-import {materialColor} from './city-luxury.mjs';
+import {materialColor,foliageColor,scaleMaterial} from './city-luxury.mjs';
 const TAU=Math.PI*2;
 const rand=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const greens=[[.16,.32,.20],[.23,.43,.27],[.30,.51,.31],[.40,.56,.27],[.19,.39,.39]];
@@ -8,8 +8,8 @@ const petals=[[.88,.55,.72],[.97,.78,.36],[.66,.78,.93],[.91,.90,.70]];
 function leaflet(m,x,y,z,a,length,width,color,rise){
  const dx=Math.cos(a),dz=Math.sin(a),tip=[x+dx*length,y+rise,z+dz*length],mid=[x+dx*length*.52,y+rise*.64,z+dz*length*.52];
  const l=[mid[0]-dz*width,mid[1]-.025,mid[2]+dx*width],r=[mid[0]+dz*width,mid[1]-.025,mid[2]-dx*width];
- m.tri([x,y,z],l,mid,color);m.tri([x,y,z],mid,r,color.map(c=>c*.81));
- m.tri(l,tip,mid,color);m.tri(mid,tip,r,color.map(c=>c*.86));
+ m.tri([x,y,z],l,mid,color);m.tri([x,y,z],mid,r,scaleMaterial(color,.81));
+ m.tri(l,tip,mid,color);m.tri(mid,tip,r,scaleMaterial(color,.86));
 }
 export function addBotanicalCanopies(m){
  for(const [i,g] of gardenSites.entries())for(const side of [-1,1])for(const dz of [-3.6,3.6]){
@@ -26,7 +26,7 @@ export function addBotanicalCanopies(m){
   // Layered individual leaves break the cone silhouette above head height.
   for(let j=0;j<34;j++){
    const a=j*2.399963,rad=.24+rand(seed+j*5)*.81,y=2.58+rand(seed+j*6)*1.25;
-   leaflet(m,x+Math.cos(a)*rad,y,z+Math.sin(a)*rad,a+.35,.24+rand(j+seed)*.30,.065,greens[(i+j)%greens.length],.11+.10*Math.sin(j));
+   leaflet(m,x+Math.cos(a)*rad,y,z+Math.sin(a)*rad,a+.35,.24+rand(j+seed)*.30,.065,foliageColor(greens[(i+j)%greens.length],1.8,.85),.11+.10*Math.sin(j));
   }
  }
 }
@@ -34,7 +34,7 @@ export function addEcoSkyline(m,bounds){
  const glass=materialColor([.22,.42,.48],'glass'),silver=materialColor([.64,.70,.70],'metal'),light=materialColor([.45,.90,.82],'light');
  // Beyond the collision boundary: silhouette towers with terraced gardens and luminous crowns.
  for(const side of [-1,1])for(let i=0;i<5;i++){
-  const x=side*(Math.max(Math.abs(bounds.minX),bounds.maxX)+27+i%2*13),z=-58+i*33,seed=i+side*7;
+  const x=(side<0?bounds.minX:bounds.maxX)+side*(27+i%2*13),z=-58+i*33,seed=i+side*7;
   const height=25+rand(seed)*18,r=3.1+rand(seed*2)*1.8;
   m.prism(x,-.3,z,r,height,glass,12,r*.68);
   for(let j=1;j<=4;j++){

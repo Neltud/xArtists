@@ -15,6 +15,24 @@ xArtists est une dApp d'art et de création : découverte sans wallet, œuvres p
 
 Les identifiants historiques `/lia` et `lia/` restent en compatibilité pendant la migration vers **xOrus**. L'archive Vellum/Chorus n'est plus un moteur autorisé à lancer des transactions. Le vote externe ChatGPT est au plus de 15 % ; Sentinel garde son veto.
 
+## État confirmé au 25 décembre 2026
+
+Sonde `2026-12-25T05:33Z`. Pages **0.144.0** sert `0dde7cdb` (143 routes, `lia_live_trading=false`, construit `2026-12-25T05:07:34Z`, workflow [51729101334](https://github.com/Neltud/xArtists/actions/runs/51729101334)). API Render **HTTP 200**, SHA **`c362c795`**. Ce n’est pas le même commit : tick data après le build Pages. Checkout, mint live, enchères, upload et pont $TRO **off**. PayBox configuré en prod, checkout **désactivé**. Studio store **503**. `api.xartists.art` **NXDOMAIN**. `GET /v1/xorus/coinbase-public` reste `adapter_present_read_disabled`, `quotes=[]`.
+
+[ART HUNTER](https://xartists.art/game/) est en ligne. Les écrans d’index ne contactent aucun fournisseur de prix. Le distributeur NFT du jeu montre la référence catalogue **2,50 EGLD** et laisse EGLD, ESDT et carte **fermés**. Ce n’est pas un mint.
+
+Le site de découverte est **live**. L’identité Pages/API est en **DRIFT**. Le commerce ne l’est pas. Détail : [sonde du 25 déc](docs/ops/DAPP_RECAP_2026-12-25.md).
+
+## État confirmé au 24 décembre 2026
+
+Sonde `2026-12-24T05:33Z`. Pages **0.143.0** sert `6ef5b281` (143 routes, `lia_live_trading=false`, construit `2026-12-24T05:26:51Z`, workflow [51517535796](https://github.com/Neltud/xArtists/actions/runs/51517535796)). API Render **HTTP 200**, **même SHA**. Checkout, mint live, enchères, upload et pont $TRO **off**. PayBox configuré en prod, checkout **désactivé**. Studio store **503**. `api.xartists.art` **NXDOMAIN**. `GET /v1/xorus/coinbase-public` reste `adapter_present_read_disabled`, `quotes=[]`.
+
+[ART HUNTER](https://xartists.art/game/) est en ligne. Les écrans d’index ne contactent aucun fournisseur de prix : un symbole affiché « indisponible » est ce gel, pas une panne de xExchange. Le distributeur NFT du jeu montre la référence catalogue **2,50 EGLD** et laisse EGLD, ESDT et carte **fermés**. Ce n’est pas un mint.
+
+Le site de découverte est **live**. Le commerce ne l’est pas. Détail : [sonde du 24 déc](docs/ops/PROBE_PUBLIC_2026-12-24.md).
+
+Publication suivante : Pages et l’API lisent `e166333` (construit `2026-12-24T05:40:22Z`). Les flags d’encaissement et de mint n’ont pas bougé. Le dossier distributeur est servi.
+
 ## État confirmé au 10 décembre 2026
 
 Sonde `2026-12-10T05:37Z`. Pages **0.141.0** / **`f7bbc392`** / 143 routes / `lia_live_trading=false`, construit `2026-12-09T05:38:23Z`. API Render **HTTP 200**, SHA **`046353a0`**. Checkout, mint live, enchères, upload et pont $TRO **off**. PayBox configuré en prod, checkout **désactivé**.

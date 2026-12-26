@@ -1,7 +1,9 @@
 // Deterministic gameplay helpers. No network, wallet, payments or authoritative state.
 // P0: improved vehicle physics (arcade-realistic) + existing pathfinding.
 
-import { bounds, buildings, blocked, blockedVehicle, moveVehicle, vehicleDoorRadius } from './city-map.mjs';
+import { bounds, cityEntrances, blocked, blockedVehicle, moveVehicle, vehicleDoorRadius } from './city-map.mjs';
+import {createCanalNavigator,isCanalNavigationPoint} from './city-canal-navigation.mjs';
+const canalNavigation=createCanalNavigator(blocked);
 
 export const CAR_RADIUS = 2.2;
 
@@ -29,6 +31,7 @@ export function drive(car, throttle, steer, brake, dt) {
   brake = !!brake;
 
   let speed = Number.isFinite(car.speed) ? car.speed : 0;
+  const priorSpeed = Math.abs(speed);
   let heading = Number.isFinite(car.heading) ? car.heading : 0;
 
   const targetSpeed = brake ? 0 : throttle >= 0 ? throttle * PHYS.maxSpeed : throttle * PHYS.reverse;
@@ -56,7 +59,10 @@ export function drive(car, throttle, steer, brake, dt) {
     else if (actual < intended * 0.92) speed *= PHYS.collisionLight;
   }
 
-  return { x: next.x, z: next.z, speed, heading };
+  return { x: next.x, z: next.z, speed, heading,
+    braking: brake || priorSpeed-Math.abs(speed)>Math.max(.001,3*dt),
+    signal: Math.abs(steer)>.28&&Math.abs(speed)>.18?Math.sign(steer):0 };
+
 }
 
 export function readCheckpoint(raw) {
@@ -65,8 +71,9 @@ export function readCheckpoint(raw) {
     const c = JSON.parse(raw);
     if (!c || !c.player || !c.car) return fallback;
     const valid = (p, r) => Number.isFinite(p.x) && Number.isFinite(p.z) && !blocked(p.x, p.z, r);
-    if (!valid(c.player, 0.65) || !valid(c.car, CAR_RADIUS)) return fallback;
-    // Old checkpoints may have a car parked in a newly protected entrance.
+    if (!valid(c.player, 0.65) || !Number.isFinite(c.car.x) || !Number.isFinite(c.car.z)) return fallback;
+    // Old checkpoints may have a car parked in newly constructed doorway geometry.
+    // Recover the vehicle independently so a valid pedestrian checkpoint survives.
     const carPosition = blockedVehicle(c.car.x,c.car.z,CAR_RADIUS) ? fallback.car : c.car;
     return {
       player: { x: c.player.x, z: c.player.z },
@@ -135,11 +142,11 @@ export function vehicleApproach(door, r = CAR_RADIUS) {
   return null;
 }
 
-export function findRoute(start, goal, vehicle = false) {
+function findUrbanRoute(start, goal, vehicle = false) {
   const r = vehicle ? CAR_RADIUS : 0.75;
   const solid = vehicle ? blockedVehicle : blocked;
   if (![start.x, start.z, goal.x, goal.z].every(Number.isFinite) || solid(start.x, start.z, r)) return [];
-  if (vehicle && buildings.some(b=>b.door.x===goal.x&&b.door.z===goal.z)) goal = vehicleApproach(goal,r);
+  if (vehicle && cityEntrances.some(b=>b.door.x===goal.x&&b.door.z===goal.z)) goal = vehicleApproach(goal,r);
   if (!goal || solid(goal.x, goal.z, r)) return [];
   if (segmentClear(start, goal, r, vehicle)) return [{ ...start }, { ...goal }];
   const g = grid(r, vehicle), s = snap(start, g, r, vehicle), t = snap(goal, g, r, vehicle);
@@ -168,17 +175,23 @@ export function findRoute(start, goal, vehicle = false) {
   return result;
 }
 
+export function findRoute(start, goal, vehicle = false) {
+  if(!vehicle){const local=canalNavigation.route(start,goal,findUrbanRoute);if(local!==null)return local;}
+  return findUrbanRoute(start,goal,vehicle);
+}
+
 export function routeLength(path) {
   return path.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - path[i].x, p.z - path[i].z), 0);
 }
 
 export function navigationCue(player, route, yaw, vehicle = false) {
   if (!player || ![player.x, player.z, yaw].every(Number.isFinite) || !Array.isArray(route) || route.length < 2) return null;
+  const local=!vehicle&&isCanalNavigationPoint(player);
   const radius = vehicle ? CAR_RADIUS : 0.75;
-  const next = route.slice(1).find(p => Math.hypot(p.x - player.x, p.z - player.z) > 1.3);
-  if (!next || !segmentClear(player, next, radius, vehicle)) return null;
+  const next = local?canalNavigation.cueTarget(player,route):route.slice(1).find(p => Math.hypot(p.x - player.x, p.z - player.z) > 1.3);
+  if (!next || !(local?canalNavigation.clear(player,next):segmentClear(player, next, radius, vehicle))) return null;
   const dx = next.x - player.x, dz = next.z - player.z;
   const angle = Math.atan2(Math.sin(Math.atan2(dx, -dz) + yaw), Math.cos(Math.atan2(dx, -dz) + yaw));
   const sector = (Math.round(angle / (Math.PI / 4)) + 8) % 8;
-  return { direction: ['↑','↗','→','↘','↓','↙','←','↖'][sector], distance: Math.round(Math.hypot(dx, dz)) };
+  return { direction: ['↑','↗','→','↘','↓','↙','←','↖'][sector], distance: local?Math.max(1,Math.round(Math.hypot(dx,dz))):Math.round(Math.hypot(dx, dz)) };
 }

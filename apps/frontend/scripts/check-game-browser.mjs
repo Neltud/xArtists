@@ -1,22 +1,44 @@
+import {shoppingSites} from '../public/game/city-shopping.mjs'
 // Real browser smoke against the exact built artifact; no wallet, no external API, no transactions.
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {readFile,stat} from 'node:fs/promises'
 import {resolve,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {buildings,gardenSites,blocked,districtAt} from '../public/game/city-map.mjs'
+import {buildings,gardenSites,gardenShops,blocked,districtAt} from '../public/game/city-map.mjs'
 import {museumWorld} from '../public/game/city-museum-world.mjs'
 import {checkGameTerminalQuotes} from './check-game-terminal-quotes.mjs'
+import {checkStreetInformation} from './check-game-street-information.mjs'
+import {checkInteriorInformation} from './check-game-interior-information.mjs'
+import {checkStreetPolish} from './check-game-street-polish.mjs'
 import {checkGameImpacts} from './check-game-impacts.mjs'
 import {checkGameObservation} from './check-game-observation.mjs'
 import {checkGameMarketEntry} from './check-game-market-entry.mjs'
 import {checkCityActivities} from './check-game-city-activities.mjs'
+import {checkGenesis} from './check-game-genesis.mjs'
+import {checkGenesisNeighborhoods} from './check-game-genesis-neighborhoods.mjs'
+import {checkExploration,checkMovingJump} from './check-game-exploration.mjs'
+import {checkModuleFloors} from './check-game-module-floors.mjs'
+import {checkEnclosedCamera} from './check-game-enclosed-camera.mjs'
+import {checkLocalDraft} from './check-game-local-draft.mjs'
+import {checkEagleFlight} from './check-game-eagle-flight.mjs'
+import {checkGameInterface} from './check-game-interface.mjs'
+import {checkGameArena} from './check-game-arena.mjs'
+import {checkGameRace} from './check-game-race.mjs'
+import {checkMaterialGallery} from './check-game-material-gallery.mjs'
+import {checkStadium} from './check-game-stadium.mjs'
+import {checkStadiumGates} from './check-game-stadium-gates.mjs'
+import {checkWaterMemory,checkWaterMemoryStreet} from './check-game-water-memory.mjs'
+import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
+import {approachTerminal} from './check-game-terminal-approach.mjs'
+import {walkRoomAxis,walkMuseumHallAxis,sampleSoftwareFrameBudget,walkShopThreshold} from './check-game-room-walk.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
-const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'}
+const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-mobile','core-services','expansion'].includes(scenario),'Unknown ART HUNTER test scenario')
+const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf'}
 const server=createServer(async(req,res)=>{
  try{
   const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
@@ -39,23 +61,40 @@ try{
  for(const a of signature.assets){const res=await fetch(origin+'/game/assets/signature/'+a.file);assert(res.ok);const data=Buffer.from(await res.arrayBuffer());assert.equal(data.length,a.bytes);assert.equal(data.readUInt32LE(0),0x46546c67);assert.equal(data.readUInt32LE(8),a.bytes);assert(a.triangles<=2500)}
  const avatarResponse=await fetch(origin+'/game/assets/signature/avatar.glb');assert(avatarResponse.ok);const avatarBytes=Buffer.from(await avatarResponse.arrayBuffer());assert.equal(avatarBytes.length,signature.avatar.bytes);const avatarJson=JSON.parse(avatarBytes.subarray(20,20+avatarBytes.readUInt32LE(12)).toString());assert.equal(avatarJson.skins[0].joints.length,17);assert.deepEqual(avatarJson.animations.map(a=>a.name),['Idle','Walk','Run']);
  console.log('PASS all 48 original Signature architecture GLB models and skinned avatar in build')
+ if(['all','expansion'].includes(scenario)){
+ await checkExploration(browser,origin)
+ await checkMovingJump(browser,origin)
+ await checkModuleFloors(browser,origin)
+ await checkEnclosedCamera(browser,origin)
+ await checkLocalDraft(browser,origin)
+ await checkEagleFlight(browser,origin)
+ await checkGameInterface(browser,origin)
+ await checkGenesis(browser,origin)
+ await checkGenesisNeighborhoods(browser,origin)
  await checkCityActivities(browser,origin)
- const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
- await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
- const page=await desktop.newPage(),errors=[]
- page.on('pageerror',error=>errors.push(error.message))
- const wait=async(root,selector,text)=>{await root.locator(selector).filter({hasText:text}).waitFor({timeout:20000})}
+ await checkCulturalAtlas(browser,origin)
+ await checkDailyArtLab(browser,origin)
+ await checkGameArena(browser,origin)
+ await checkGameRace(browser,origin)
+ await checkMaterialGallery(browser,origin)
+ await checkStadium(browser,origin)
+ await checkWaterMemory(browser,origin)
+ }
+ const wait=async(root,selector,text)=>{
+  try{await root.locator(selector).filter({hasText:text}).waitFor({timeout:selector==='#renderStatus'?60000:20000})}
+  catch(error){if(selector==='#renderStatus')console.error('Renderer startup state:',await root.locator(selector).textContent().catch(()=>null));throw error}
+ }
  async function separatedFromScene(page,selector){
   const scene=await page.locator('.stage').boundingBox(),panel=await page.locator(selector).boundingBox()
   assert(scene&&panel&&scene.height>=100,'stage must remain visible with '+selector)
   assert(scene.x+scene.width<=panel.x+1||panel.x+panel.width<=scene.x+1||
    scene.y+scene.height<=panel.y+1||panel.y+panel.height<=scene.y+1,selector+' overlaps the stage')
  }
- async function approach(root,page){
-  await root.locator('#world').click({position:{x:12,y:12}})
-  await page.keyboard.down('ArrowUp')
-  try{await wait(root,'#near','Guide et terminal')}finally{await page.keyboard.up('ArrowUp')}
- }
+ if(['all','core','core-desktop'].includes(scenario)){
+ const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
+ await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+ const page=await desktop.newPage(),errors=[]
+ page.on('pageerror',error=>errors.push(error.message))
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
  await page.waitForURL('**/game/')
  await wait(page,'#renderStatus','Ville 3D locale')
@@ -65,6 +104,23 @@ try{
  await page.goto(origin+'/?view=page',{waitUntil:'domcontentloaded'})
  await page.locator('.xa-first-hero').waitFor({state:'visible'})
  console.log('PASS root enters fullscreen game; classic home remains explicit')
+ await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await wait(page,'#renderStatus','Ville 3D locale')
+ await page.locator('#menuToggle').click()
+ const exhibitions=page.locator('#exhibitionRoutes')
+ await exhibitions.locator('summary').click()
+ assert.deepEqual(await exhibitions.locator('button[data-exhibition-route]').evaluateAll(nodes=>nodes.map(node=>node.dataset.exhibitionRoute)),['N','S','E','O'])
+ assert.equal(await exhibitions.locator('button').count(),7)
+ assert.equal(await exhibitions.locator('#waterMemoryRoute').count(),1)
+ assert.deepEqual(await exhibitions.locator('button[data-civic-landmark]').evaluateAll(nodes=>nodes.map(node=>node.dataset.civicLandmark)),['orthodox-church','heritage-barracks'])
+ await exhibitions.locator('[data-exhibition-route="N"]').click()
+ await wait(page,'#navigationCue','Courants de lumière')
+ await page.locator('#city-directory').waitFor({state:'hidden'})
+ await page.locator('#menuToggle').click()
+ await wait(page,'#waypoint','trajet')
+ await page.locator('#clearRoute').click()
+ await wait(page,'#waypoint','Aucune destination')
+ console.log('PASS four exhibition routes are selectable and clearable without covering the city')
  await page.goto(origin+'/art-hunter/index.html',{waitUntil:'domcontentloaded'})
  await page.locator('.culture-city-link').click()
  await wait(page,'#renderStatus','Ville 3D locale')
@@ -111,6 +167,8 @@ try{
  await page.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
  await page.keyboard.press('Home');await page.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
  console.log('PASS direct sky button and actual vertical mouse drag')
+ // Release the desktop WebGL scene before the independent mobile context.
+ const skyReturn=page.url();await page.goto('about:blank');
  const skyMobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  await skyMobile.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const skyMobilePage=await skyMobile.newPage();await skyMobilePage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
@@ -132,13 +190,16 @@ try{
  const resident=pedestrians(0).find(p=>!p.moving&&!blocked(p.x,p.z,.65)&&Array.from({length:33},(_,i)=>nearbyCitizen(p,i/4)?.id===p.id).every(Boolean))
  assert(resident,'A resident must remain within dialogue range during initial browser frames')
  const tip=citizenDialogue(districtAt(resident.x,resident.z).id)
- await page.addInitScript(({x,z})=>{if(sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:resident.x,z:resident.z})
- await page.reload({waitUntil:'domcontentloaded'})
+ await page.addInitScript(({x,z})=>{if(location.protocol==='about:'||window.top!==window||sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:resident.x,z:resident.z})
+ await page.goto(skyReturn,{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
- await page.locator('#talk').click({timeout:3000})
+ // Software WebGL runners can take >12 wall seconds to hit-test this visible,
+ // enabled button after the sky scenes. Preserve the real click and dialog/route
+ // assertions; allow the same bounded 60s used for renderer startup.
+ await page.locator('#talk').click({timeout:60000})
  await wait(page,'#talkMessage',tip.role)
  await page.locator('#talkDialog[open]').waitFor()
- await page.locator('#talkRoute').click({timeout:3000})
+ await page.locator('#talkRoute').click({timeout:60000})
  await page.locator('#talkDialog').waitFor({state:'hidden'})
  await page.locator('#menuToggle').click()
  await wait(page,'#waypoint',buildings.find(b=>b.id===tip.destination).name)
@@ -154,6 +215,9 @@ try{
 
  // New independent fixture: approach the mysterious resident, talk twice after
  // reload, and confirm the local memory changes without a network service.
+ // Release the previous WebGL scene before the independent SwiftShader run.
+ // The next pilot navigates this same page back to the game.
+ await page.goto('about:blank')
  const mysteryContext=await browser.newContext({viewport:{width:1280,height:850}});
  await mysteryContext.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
  const mysteryPage=await mysteryContext.newPage(),mysteryErrors=[]
@@ -161,13 +225,13 @@ try{
  await mysteryPage.addInitScript(()=>{if(sessionStorage.getItem('mystery-fixture'))return;sessionStorage.setItem('mystery-fixture','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-4,z:-7.1},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))})
  await mysteryPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(mysteryPage,'#renderStatus','Ville 3D locale')
- await mysteryPage.locator('#talk').click({timeout:15000})
+ await mysteryPage.locator('#talk').click({timeout:30000})
  await wait(mysteryPage,'#talkMessage','Archiviste des Brumes')
  await wait(mysteryPage,'#talkMessage','laboratoire')
  await mysteryPage.locator('#talkClose').click()
  await mysteryPage.reload({waitUntil:'domcontentloaded'})
  await wait(mysteryPage,'#renderStatus','Ville 3D locale')
- await mysteryPage.locator('#talk').click({timeout:15000})
+ await mysteryPage.locator('#talk').click({timeout:30000})
  await wait(mysteryPage,'#talkMessage','Nous nous retrouvons')
  assert.equal(await mysteryPage.evaluate(()=>JSON.parse(localStorage.getItem('culture-city-mystery-memory-v1')).encounters),2)
  assert.deepEqual(mysteryErrors,[])
@@ -210,11 +274,13 @@ try{
    await page.locator('.play-more > summary').click()
    console.log('PASS traffic mode selector and persistence across scene navigation')
   }
-  await approach(page,page)
+  // Same actual walk and terminal proximity, bounded by the authored hall
+  // distance and observed forward movement under software rendering.
+  const b=buildings.find(b=>b.id===id)
+  await approachTerminal(page,page,roomFor(b,'hall'))
   await page.locator('#screenActivate').click()
   await page.locator('#screenLive').waitFor({state:'visible'})
   assert(await page.locator('.controls.play-dock').evaluate(el=>el.inert))
-  const b=buildings.find(b=>b.id===id)
   assert.equal(await page.locator('#screenLive').getAttribute('src'),b.path+'/?view=immersive')
   await page.frameLocator('#screenLive').locator('[data-immersive="true"]').waitFor({timeout:30000})
   await page.locator('#screenExpand').click()
@@ -238,26 +304,12 @@ try{
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#world').click({position:{x:12,y:12}})
  const studio=buildings.find(b=>b.id==='studio')
- const readPosition=()=>page.locator('#map').evaluate((map,room)=>{
-  const ctx=map.getContext('2d'),{width:w,height:h}=map,rgba=ctx.getImageData(0,0,w,h).data
-  let x=0,z=0,count=0
-  for(let i=0;i<rgba.length;i+=4)if(rgba[i]===255&&rgba[i+1]===255&&rgba[i+2]===255&&rgba[i+3]===255){const at=i/4;x+=at%w;z+=Math.floor(at/w);count++}
-  if(!count)return null
-  const k=Math.min((w-16)/room.width,(h-12)/room.depth)
-  return {x:(x/count+.5-w/2)/k,z:(z/count+.5-h/2)/k}
- },roomFor(studio,new URL(page.url()).searchParams.get('room')))
- const moveAxis=async(axis,goal,read=readPosition)=>{
-  const deadline=Date.now()+25000;let position
-  while(Date.now()<deadline){
-   position=await read();if(!position){await page.waitForTimeout(100);continue}
-   const error=goal-position[axis];if(Math.abs(error)<.33)return
-   const key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown')
-   await page.keyboard.down(key)
-   try{await page.waitForTimeout(Math.min(250,Math.max(45,Math.abs(error)*95)))}finally{await page.keyboard.up(key)}
-   await page.waitForTimeout(300)
-  }
-  assert.fail('Walking did not reach '+axis+'='+goal+' from '+JSON.stringify(position))
- }
+ const readPosition=()=>page.locator('#map').evaluate(map=>{
+  const {localX,localZ,localZone}=map.dataset;
+  if(!localZone||localX===undefined||localZ===undefined)return null;
+  const x=Number(localX),z=Number(localZ);return Number.isFinite(x)&&Number.isFinite(z)?{x,z}:null;
+ })
+ const moveAxis=(axis,goal,read=readPosition)=>walkRoomAxis(page,read,axis,goal)
  // Bypass the terminal and easel via the left perimeter; approach the station
  // from its unobstructed inward side. Use feedback, not fixed key timings.
  await moveAxis('x',-6.1)
@@ -321,27 +373,29 @@ try{
    const lateral=axis==='x'&&zone&&p.zone==='passage:upper'&&Math.abs(p.z-upperLink.vestibules[0].z)>.22;
    const error=lateral?upperLink.vestibules[0].z-p.z:goal-p[axis],activeAxis=lateral?'z':axis;
    const key=activeAxis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown');
-   // Longer pulses on straight, distant segments reduce idle frames without
-   // overshooting precise door/landing approaches. Keep the final tolerances.
-   const far=!lateral&&Math.abs(error)>1.5;
-   const duration=far?Math.min(650,Math.max(230,Math.abs(error)*100)):Math.min(180,Math.max(35,Math.abs(error)*100));
+   // Hold a real key across rendered frames. Sub-frame taps can miss the
+   // fixed-step update on a software renderer (observed near x20.527).
+   // Stop at the actual zone or coordinate, not elapsed simulated movement.
+   const aim=lateral?upperLink.vestibules[0].z:goal,limit=activeAxis==='z'?.21:.14,sign=Math.sign(error);
    await page.keyboard.down(key)
-   try{await page.waitForTimeout(duration)}finally{await page.keyboard.up(key)}
-   await page.waitForTimeout(far?100:200)
+   try{
+    const holdUntil=Math.min(deadline,Date.now()+5000);
+    while(Date.now()<holdUntil){
+     const probe=await readMuseum();
+     if(probe&&(zone&&!lateral?probe.zone===zone:sign*(aim-probe[activeAxis])<=limit))break;
+     await page.waitForTimeout(100);
+    }
+   }finally{await page.keyboard.up(key)}
+   await page.waitForTimeout(100)
   }
   assert.fail('Museum route did not reach '+(zone||axis+'='+goal)+' from '+JSON.stringify(p))
  }
  const [lower,upper]=upperLink.vestibules
- await walkMuseum(lower.z,'z')
- const closedPosition=await walkMuseum(lower.x,'x')
- await wait(page,'#near','Ouvrir')
- await page.keyboard.down('ArrowRight')
- try{await page.waitForTimeout(1000)}finally{await page.keyboard.up('ArrowRight')}
- const blockedPosition=await readMuseum()
- assert.equal(blockedPosition.zone,'hall');assert(blockedPosition.x>=closedPosition.x&&blockedPosition.x<6)
- await page.keyboard.press('e')
- await wait(page,'#near','Franchir')
- assert.equal((await readMuseum()).zone,'hall')
+ const museumFrameBudget=await sampleSoftwareFrameBudget(page)
+ await walkMuseumHallAxis(page,readMuseum,'z',lower.z,museumFrameBudget)
+ await walkMuseumHallAxis(page,readMuseum,'x',lower.x,museumFrameBudget);
+ await wait(page,'#near','Franchir');
+ assert.equal((await readMuseum()).zone,'hall');
  await walkMuseum(upper.x,'x','passage:upper')
  const ascent=await walkMuseum(upper.x,'x','upper')
  assert(Math.abs(ascent.y-4.8)<1e-8)
@@ -431,7 +485,7 @@ try{
  await page.getByRole('button',{name:/Réduire la scène|Reduce scene/}).click()
  assert(await spatialFrame.evaluate(el=>el.dataset.testIdentity==='same'))
  console.log('PASS expanded native scene without replacing iframe')
- await approach(city,page)
+ await approachTerminal(city,page,roomFor(buildings.find(b=>b.id==='studio'),'hall'))
  await city.locator('#screenActivate').click()
  await page.locator('.xa-spatial-service-open').waitFor()
  await page.keyboard.press('Escape')
@@ -440,6 +494,11 @@ try{
  await page.goto(origin+'/create/studio/?view=page',{waitUntil:'domcontentloaded'})
  await page.locator('.xa-spatial-place').waitFor()
  assert.equal(await page.locator('.xa-spatial-frame').count(),0)
+ assert.deepEqual(errors,[])
+ await desktop.close()
+ console.log('PASS native parent service and classic fallback')
+ }
+ if(['all','core','core-mobile'].includes(scenario)){
  // The same notebook works without WebGL; a menu selection is a visit, not permission to transact.
  const accessible=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  await accessible.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
@@ -448,6 +507,7 @@ try{
  await aw.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(aw,'#renderStatus','WebGL indisponible')
  assert(await aw.locator('#accessibleTour').getAttribute('open')!==null)
+ assert.equal(await aw.locator('#exhibitionRoutes').isVisible(),false)
  assert.equal(await aw.locator('#directory li').count(),0)
  assert.equal(await aw.locator('#towerNotebook').isVisible(),false)
  await aw.locator('#accessiblePlace').selectOption('lia')
@@ -510,6 +570,31 @@ try{
  await wait(aw,'#journeyProgress','NFT Factory')
  assert.equal(await aw.locator('#accessiblePlace').inputValue(),'nft-factory')
  assert.equal(await aw.locator('#directory .notebook-place').count(),2)
+ // The wallet quiz was solved on the Crypto path. XBTC reuses that ink.
+ await aw.locator('#journeySelect').selectOption('xbtc')
+ await wait(aw,'#journeyProgress','1/3')
+ for(const id of ['simulation','museum']){
+  assert(await aw.locator('#xbtcSave').isHidden())
+  await aw.locator('#journeyNext').tap()
+  assert.equal(await aw.locator('#accessiblePlace').inputValue(),id)
+  await aw.locator('#accessibleVisit').tap()
+  await aw.locator('#accessibleQuiz').tap()
+  await aw.locator('#questAnswers button').nth(quests[id].correct).tap()
+  await wait(aw,'#questFeedback','100 XP')
+  await aw.locator('#closePortal').tap()
+  await aw.locator('#city-directory').waitFor({state:'visible'})
+ }
+ await aw.locator('#xbtcLabels button').first().tap()
+ assert(await aw.locator('#xbtcSave').isHidden())
+ await aw.locator('#xbtcLabels [data-local]').tap()
+ const [printDownload]=await Promise.all([aw.waitForEvent('download',{timeout:10000}),aw.locator('#xbtcSave').tap()])
+ const png=await readFile(await printDownload.path())
+ assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+ assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[840,420])
+ await aw.reload({waitUntil:'domcontentloaded'})
+ await wait(aw,'#renderStatus','WebGL indisponible')
+ await aw.locator('#journeySelect').selectOption('xbtc')
+ await aw.locator('#xbtcSave').waitFor({state:'visible'})
  await accessible.close()
  console.log('PASS progressive notebook, accessible visit, journal archive and xVault mission return with focus')
  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
@@ -574,7 +659,7 @@ try{
   await m.setViewportSize({width,height:844})
   assert.equal(await m.locator('.play-more').getAttribute('open'),null)
   assert.equal(await m.locator('.play-help').getAttribute('open'),null)
-  assert.equal(await m.locator('.play-core button').count(),4)
+  assert.deepEqual(await m.locator('.play-core button').evaluateAll(nodes=>nodes.map(node=>node.id)),['vehicle','brake','jumpAction','eagleAction','leaveBuilding','talk'])
   assert.equal(await m.locator('.play-primary .pad').count(),0)
   const stickBox=await joystick.boundingBox()
   assert(stickBox&&stickBox.width>=100&&Math.abs(stickBox.width-stickBox.height)<=1,'joystick must be a comfortable circular touch target')
@@ -646,12 +731,27 @@ try{
  await wait(m,'#mode','Véhicule · 0 km/h')
  assert.deepEqual(mobileErrors,[])
  console.log('PASS touch joystick moves the player, accelerates the car and recenters after release and cancellation')
+ await mobile.close()
+ await checkStadiumGates(browser,origin)
+ }
+ if(['all','core','core-services'].includes(scenario)){
+ await checkWaterMemoryStreet(browser,origin)
  // The public build shows unavailable panels without contacting a price provider.
  const markets=await browser.newContext({viewport:{width:1280,height:900}})
  const externalMarketRequests=[]
+ const worldCoverageUrl='https://xartists-access-api.onrender.com/v1/public/world-coverage'
+ const coverageSource={name:'GDELT',url:'https://www.gdeltproject.org/'}
+ const freshItems=[{code:'all',count:12},{code:'statement',count:2},{code:'cooperation',count:3},{code:'conflict',count:4}]
+ let worldCoverageCalls=0,staleWorldCoverage=false
  await markets.route('**/*',route=>{
   const url=route.request().url()
   if(url.startsWith(origin+'/'))return route.continue()
+  if(url===worldCoverageUrl&&route.request().method()==='GET'){
+   worldCoverageCalls++
+   const observedAt=new Date(Date.now()-(staleWorldCoverage?60:1)*60_000).toISOString()
+   return route.fulfill({json:{status:'live',source:coverageSource,observedAt,items:freshItems},
+    headers:{'Access-Control-Allow-Origin':origin,'Cache-Control':'no-store'}})
+  }
   externalMarketRequests.push(url)
   return route.abort()
  })
@@ -660,6 +760,13 @@ try{
  marketPage.on('console',m=>{if(m.type()==='error'&&m.text().includes('Content Security Policy'))marketErrors.push(m.text())})
  await marketPage.goto(origin+'/game/?place=trading',{waitUntil:'domcontentloaded'})
  await wait(marketPage,'#renderStatus','Ville 3D locale')
+ await wait(marketPage,'#worldCoverageLine','12 événements recensés dans les médias')
+ assert.equal(await marketPage.locator('#worldCoverage a').getAttribute('href'),coverageSource.url)
+ await marketPage.locator('#worldCoveragePause').click()
+ assert.equal(await marketPage.locator('#worldCoveragePause').getAttribute('aria-pressed'),'true')
+ await marketPage.locator('#worldCoverageNext').click()
+ await wait(marketPage,'#worldCoverageLine','2 déclarations recensées')
+ assert.equal(worldCoverageCalls,1)
  await marketPage.locator('#market-info summary').click()
  await wait(marketPage,'#market-readout','MEX : indisponible')
  assert.deepEqual(externalMarketRequests,[])
@@ -669,9 +776,17 @@ try{
  await marketPage.locator('#market-info summary').click()
  await wait(marketPage,'#market-readout','MEX : indisponible')
  assert.deepEqual(externalMarketRequests,[])
+ staleWorldCoverage=true
+ const staleResponse=marketPage.waitForResponse(worldCoverageUrl)
+ await marketPage.reload({waitUntil:'domcontentloaded'})
+ await staleResponse
+ await marketPage.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+ assert.equal(await marketPage.locator('#worldCoverage').isVisible(),false)
+ assert.equal(worldCoverageCalls,2)
+ assert.deepEqual(externalMarketRequests,[])
  assert.deepEqual(marketErrors,[])
  await markets.close()
- console.log('PASS market screens remain unavailable and send zero external requests')
+ console.log('PASS market screens make zero provider requests; attributed news can pause and hides stale data')
  // Exercise the real read-only contract verifier against deterministic fixtures.
  // No live provider or signed transaction is contacted by this test.
  const reader=await fetch(origin+'/game/verified-marketplace.mjs').then(r=>{assert(r.ok);return r.text()})
@@ -703,24 +818,58 @@ try{
  await artPage.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
  await wait(artPage,'#renderStatus','Ville 3D locale')
  await artPage.locator('#artWallButton').click()
- await wait(artPage,'#artWallStatus','1 annonces vérifiées')
+ await wait(artPage,'#artWallStatus','1 annonce vérifiée')
  await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
- assert.equal(await artPage.locator('#artWallItems a').getAttribute('href'),'https://explorer.multiversx.com/nfts/'+identifier)
+ assert.equal(await artPage.locator('#artWallItems a[href^="https://explorer.multiversx.com/"]').getAttribute('href'),'https://explorer.multiversx.com/nfts/'+identifier)
  assert(artCalls.some(x=>x.url===media))
  assert(artCalls.filter(x=>x.method==='POST').every(x=>x.url.endsWith('/query')))
+ const offer=artPage.locator('#artWallItems a[href^="/marketplace/"]')
+ const href=new URL(await offer.getAttribute('href'),origin)
+ assert.equal(href.searchParams.get('view'),'page')
+ assert.equal(href.searchParams.get('network'),'multiversx')
+ assert.match(href.searchParams.get('cityListing'),/^[1-9]\d*\.ART-abcdef-01$/)
+ assert.equal(href.hash,'#xa-market-live-shelf')
+ assert.equal(await offer.getAttribute('target'),'_blank')
+ const budget=artPage.locator('#artBudget')
+ await budget.fill('0,25')
+ await wait(artPage,'#artWallStatus','Aucune œuvre dans ce budget')
+ assert.equal(await offer.count(),0)
+ await budget.fill('0,250000000000000001')
+ await wait(artPage,'#artWallStatus','1 / 1 dans le budget')
+ await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
+ assert.equal(await offer.count(),1)
+ await budget.fill('1e3')
+ await wait(artPage,'#artWallStatus','Montant invalide')
+ assert.equal(await budget.getAttribute('aria-invalid'),'true')
+ assert.equal(await offer.count(),0)
+ await artPage.locator('#artBudgetReset').click()
+ await wait(artPage,'#artWallStatus','1 annonce vérifiée')
+ assert.equal(await budget.getAttribute('aria-invalid'),'false')
+ assert.equal(await offer.count(),1)
  await artPage.locator('#artWallClose').click()
  for(const id of ['museum','maison','gallery-builder','collective-gallery']){
   await artPage.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
   await wait(artPage,'#renderStatus','Ville 3D locale')
   await artPage.locator('#artWallButton').click()
-  await wait(artPage,'#artWallStatus','1 annonces vérifiées')
+  await wait(artPage,'#artWallStatus','1 annonce vérifiée')
   await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
   await artPage.locator('#artWallClose').click()
   assert.equal(await artPage.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
  }
+ await artPage.goto(origin+'/game/#cityMarket',{waitUntil:'domcontentloaded'})
+ await wait(artPage,'#renderStatus','Ville 3D locale')
+ await artPage.locator('#artWallDialog').waitFor({state:'visible'})
+ await wait(artPage,'#artWallStatus','1 annonce vérifiée')
+ await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
+ await artPage.keyboard.press('Escape')
+ await artPage.locator('#artWallDialog').waitFor({state:'hidden'})
+ // Native dialog close dispatches its close handler asynchronously after hiding.
+ await artPage.locator('#cityMarket:focus').waitFor({state:'attached',timeout:20000})
+ assert.equal(await artPage.locator('#cityMarket').evaluate(el=>el===document.activeElement),true)
  assert.deepEqual(artErrors,[])
+ assert(artCalls.filter(x=>x.method==='POST').every(x=>x.url.endsWith('/query')))
  await artContext.close()
- console.log('PASS verified art-wall listing, exact EGLD price, real shared verifier and read-only requests')
+ console.log('PASS verified art-wall listing, exact EGLD price and budget, notebook route, real shared verifier and read-only requests')
  const gardenContext=await browser.newContext({viewport:{width:1440,height:1000}})
  await gardenContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const gardenPage=await gardenContext.newPage(),gardenErrors=[],site=gardenSites[0];gardenPage.on('pageerror',e=>gardenErrors.push(e.message))
@@ -734,10 +883,84 @@ try{
  await gardenPage.locator('#closePortal').click()
  assert.deepEqual(gardenErrors,[]);await gardenContext.close()
  console.log('PASS accessible garden kiosk links to the existing service without a transaction')
- assert.deepEqual(errors,[])
- console.log('PASS native parent service, classic fallback and mobile terminal')
+ const shopContext=await browser.newContext({viewport:{width:1440,height:1000}})
+ try{
+  await shopContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+  for(const [i,shop] of shoppingSites.entries()){
+   const page=await shopContext.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message))
+   const spawn=i===0?{x:shop.x,z:shop.z+shop.depth/2+1.5}:shop.door
+   await page.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),spawn)
+   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+   await wait(page,'#renderStatus','Ville 3D locale');await wait(page,'#near',shop.name)
+   if(i===0){
+    await page.locator('#menuToggle').click()
+    await page.locator('#cityShops summary').click()
+    assert.equal(await page.locator('#shopChoice option').count(),16)
+    await page.locator('#shopChoice').selectOption(shop.id)
+    await page.locator('#shopGuide').click()
+    assert((await page.locator('#waypoint').textContent()).includes(shop.name))
+    assert(await page.locator('#city-directory').isHidden())
+   }
+   if(i===0){
+    const threshold=shop.z+shop.depth/2+.92
+    const frameBudget=await sampleSoftwareFrameBudget(page)
+    await walkShopThreshold(page,spawn.z-threshold,frameBudget)
+    await wait(page,'#mode','Intérieur')
+   }
+   else await page.locator('#enter').click()
+   if(shop.id==='stage-hall'){
+    // The existing Forum now occupies the rear wing of the Galerie des Horizons.
+    // Its entrance opens onto the atrium, not the old generic boutique HUD.
+    await wait(page,'#district','Galerie des Horizons');await wait(page,'#mode','RDC · Atrium marchand')
+    assert.equal(await page.locator('#district').textContent(),'Galerie des Horizons')
+    assert.equal(await page.locator('#mode').textContent(),'RDC · Atrium marchand')
+    // HUD and both maps must reflect the accepted position even before the next WebGL frame.
+    await page.locator('#map[data-local-zone="hall"]').waitFor({state:'attached',timeout:20000})
+    const arrival=await page.locator('#map').evaluate(m=>({zone:m.dataset.localZone,x:Number(m.dataset.localX),z:Number(m.dataset.localZ)}))
+    assert.equal(arrival.zone,'hall');assert(Math.abs(arrival.x)<.1&&Math.abs(arrival.z-15.8)<.1,'Mall entrance must arrive in its physical atrium: '+JSON.stringify(arrival))
+   }else{await wait(page,'#district',shop.name);await wait(page,'#mode','Intérieur')}
+   assert(await page.locator('#leaveBuilding').isVisible())
+   assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
+   await page.locator('#leaveBuilding').click()
+   await wait(page,'#near',shop.name);
+   if(shop.id==='stage-hall'){
+    assert.equal(await page.locator('#map').getAttribute('data-local-zone'),null,'Leaving the atrium must clear its local coordinates');
+    assert.equal(await page.locator('#map').getAttribute('data-presentation'),'street');
+    assert.equal(await page.locator('#miniMapPanel').isVisible(),true);
+   }
+   assert.deepEqual(errors,[]);await page.close()
+  }
+ }finally{await shopContext.close()}
+ console.log('PASS four walk-in shops, walking threshold, return to street and WebGL')
+ const retailContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ try{
+  await retailContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+  for(const id of ['art-bookshop','community-stage']){
+   const shop=gardenShops.find(s=>s.shopId===id),retailPage=await retailContext.newPage(),retailErrors=[]
+   retailPage.on('pageerror',e=>retailErrors.push(e.message))
+   await retailPage.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),shop.approach)
+   await retailPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+   await wait(retailPage,'#renderStatus','Ville 3D locale')
+   await wait(retailPage,'#near',shop.name)
+   await retailPage.locator('#enter').tap()
+   await wait(retailPage,'#buildingName',shop.name)
+   assert.equal(await retailPage.locator('#moduleLink').getAttribute('href'),buildings.find(b=>b.id===shop.service).path+'/?view=page')
+   assert(await retailPage.locator('#serviceOpen').isVisible())
+   assert(await retailPage.locator('#visitInterior').isHidden())
+   await retailPage.locator('#closePortal').tap()
+   assert.equal(await retailPage.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
+   assert.deepEqual(retailErrors,[])
+   await retailPage.close()
+  }
+ }finally{await retailContext.close()}
+ console.log('PASS two new mobile storefronts, correct services, collision-compatible geometry and no transaction')
+ console.log('PASS service storefront fixtures')
+ await checkStreetInformation(browser,origin)
+ await checkInteriorInformation(browser,origin)
+ await checkStreetPolish(browser,origin)
  await checkGameTerminalQuotes(browser,origin)
  await checkGameImpacts(browser,origin)
  await checkGameObservation(browser,origin)
  await checkGameMarketEntry(browser,origin)
+ }
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

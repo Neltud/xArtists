@@ -52,7 +52,7 @@ export default function DailySignalWidget() {
 
   const sources = sig?.documentary_observations ?? []
   return (
-    <section className="rounded-2xl border border-white/10 bg-black/50 p-4 text-left" aria-labelledby="xorus-edition-title">
+    <section className="xa-edition-reader rounded-2xl border border-white/10 bg-black/50 p-4 text-left" aria-labelledby="xorus-edition-title">
       <h2 id="xorus-edition-title" className="text-lg font-semibold">{fr ? 'Édition publique xOrus' : 'Public xOrus edition'}</h2>
       {!sig ? <p role="status">{unavailable ? (fr ? 'Édition indisponible.' : 'Edition unavailable.') : (fr ? 'Chargement…' : 'Loading…')}</p> : <>
         {sig.date && <time className="text-sm text-zinc-400" dateTime={sig.date}>{sig.date}</time>}
@@ -61,9 +61,9 @@ export default function DailySignalWidget() {
             const bulletin = httpsLink(source.url)
             const raw = httpsLink(source.data_url)
             const license = httpsLink(source.reuse_policy_url)
-            return <li className="rounded-xl border border-white/10 p-3" key={`${source.source_id}-${source.dataset ?? index}`}>
+            return <li className="xa-edition-observation rounded-xl border border-white/10 p-3" key={`${source.source_id}-${source.dataset ?? index}`}>
               <p>{source.observation}</p>
-              <p className="mt-2 break-words text-sm text-zinc-300">
+              <details className="xa-edition-provenance"><summary>{fr?'Sources et conditions de réutilisation':'Sources and reuse terms'}</summary><p className="mt-2 break-words text-sm text-zinc-300">
                 {source.independence_group} · {source.source_id}{source.dataset && ` · ${source.dataset}`}
                 {' · '}{fr ? 'Publié le' : 'Published'} <time dateTime={source.published_at}>{source.published_at}</time>
                 {' · '}{fr ? 'Collecté le' : 'Collected'} <time dateTime={source.collected_at}>{source.collected_at}</time>
@@ -72,7 +72,7 @@ export default function DailySignalWidget() {
                 {bulletin && <a className="inline-flex min-h-[44px] items-center underline" href={bulletin} target="_blank" rel="noopener noreferrer">{fr ? 'Bulletin officiel' : 'Official release'}</a>}
                 {raw && <a className="inline-flex min-h-[44px] items-center underline" href={raw} target="_blank" rel="noopener noreferrer">{fr ? 'Données brutes (JSON)' : 'Raw data (JSON)'}</a>}
               </div>
-              <p className="text-sm text-zinc-300">{license ? <a className="underline" href={license} target="_blank" rel="noopener noreferrer">{source.reuse_license}</a> : source.reuse_license}</p>
+              <p className="text-sm text-zinc-300">{license ? <a className="underline" href={license} target="_blank" rel="noopener noreferrer">{source.reuse_license}</a> : source.reuse_license}</p></details>
             </li>
           })}
         </ul> : <p>{fr ? 'Aucune observation documentaire dans cette édition.' : 'No documentary observations in this edition.'}</p>}

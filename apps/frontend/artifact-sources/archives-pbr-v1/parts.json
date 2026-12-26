@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "asset": "archives-pbr.glb",
+  "bytes": 14962592,
+  "sha256": "99d2e041406dc67e6fd08e550d41b8607af64ee3a64196ecba95035f6f26a8fe",
+  "assetManifestSha256": "46e765909694e71133fd2480b4f4c2a154a17d9fba4a9e6a9e43981ddbba5fab",
+  "chunkRawBytes": 2400000,
+  "parts": [
+    {
+      "file": "part-00.b64",
+      "rawBytes": 2400000,
+      "encodedBytes": 3200000,
+      "rawSha256": "d38bfdc64d9c1ab9b8eab9e3db0d8c1e3d9cd94c253c1dfa6232b696a0f11a58",
+      "encodedSha256": "473c143a404b2f21130a9fccea188a0fa0d308c8d382182521e9a8d8c0591b62"
+    },
+    {
+      "file": "part-01.b64",
+      "rawBytes": 2400000,
+      "encodedBytes": 3200000,
+      "rawSha256": "29ae0d2c0b07377bd73e914a1f373b6308a932c6c7429d62d1e6f3d3a2e6e12b",
+      "encodedSha256": "44b3361f6168ca99b842a5ab42972ed9c53fc44adee2d15fb435ac3a15c4e95f"
+    },
+    {
+      "file": "part-02.b64",
+      "rawBytes": 2400000,
+      "encodedBytes": 3200000,
+      "rawSha256": "7da363502a7cb7375395ac21eac4bd1fec574b1f8cef8f74c7e6f4db83b20c1c",
+      "encodedSha256": "3f0a6edfcc773d90e56b0d611fc4864b6fc980de9e536cebe394bb54fbe2aadb"
+    },
+    {
+      "file": "part-03.b64",
+      "rawBytes": 2400000,
+      "encodedBytes": 3200000,
+      "rawSha256": "22b55186f79dd3bcc7661b91009db31a3f3542cc890d386e62614474f6351126",
+      "encodedSha256": "a3fd737d1176c7d7501cc538d82e42db8700ce9c83ef5382b43806ea74f13d53"
+    },
+    {
+      "file": "part-04.b64",
+      "rawBytes": 2400000,
+      "encodedBytes": 3200000,
+      "rawSha256": "19fa1335e02c5aef504c0a75330f224f907facc54578710b4b0783f51ce3fb49",
+      "encodedSha256": "930b9337d556d358def80f0da0d2c1baf00e9a290ad37c53b90e142285b0bc8c"
+    },
+    {
+      "file": "part-05.b64",
+      "rawBytes": 2400000,
+      "encodedBytes": 3200000,
+      "rawSha256": "f9e37be8df6933b02fec5794acbb90c3263b013092b0d64fb2adb4213b329461",
+      "encodedSha256": "72af06686a5a2f0c0b4fbf7f725e4ca46297091604aeac1fd5e1fbc7fafa939e"
+    },
+    {
+      "file": "part-06.b64",
+      "rawBytes": 562592,
+      "encodedBytes": 750124,
+      "rawSha256": "a79930ffeabd28a787e6d454a1ee488c580a675a08e339bc78116e94b1c107c7",
+      "encodedSha256": "1495ab1ff352085bd784d1f6aa201df2e45e94502ea489ce42846872544ed0d5"
+    }
+  ]
+}

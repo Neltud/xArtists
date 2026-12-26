@@ -1,4 +1,14 @@
+import {lunarCollision,lunarVehicleBlocked} from './city-lunar-access.mjs';
+import {secretPathBlocked} from './city-secret-path.mjs';
+import {outdoorArtBlocked} from './city-outdoor-art.mjs';
+import {civicLandmarkBlocked} from './city-civic-landmarks.mjs';
+import {allEntrances,stadiumGates} from './city-stadium-gates.mjs';
+import {waterMemoryBlocked} from './city-water-memory.mjs';
+import {streetGatheringBlocked} from './city-street-gatherings.mjs';
+import {shoppingBlocked} from './city-shopping.mjs';
+import {draftFootprintBlocked} from './city-local-draft.mjs';
 import {slideMove} from './city-collision.mjs';
+import {entranceObstacle} from './city-entrance-layout.mjs';
 // Culture City — extensible map (districts, parcels, roads, community buildings)
 // One building per module in src/experience/modules.ts. Coverage checked in CI.
 // P0: rect-based districts, roads, parcels, spatial collision, community buildings.
@@ -24,13 +34,13 @@ const buildingCatalog = [
   {"id": "market", "path": "/explore/market", "group": "explore", "name": "Marketplace NFT", "shape": "market", "height": 12},
   {"id": "tours", "path": "/explore/tours", "group": "explore", "name": "Office des voyages culturels", "shape": "globe", "height": 9},
   {"id": "analytics", "path": "/explore/analytics", "group": "explore", "name": "Observatoire du marché", "shape": "observatory", "height": 17},
-  {"id": "editions", "path": "/explore/editions", "group": "explore", "name": "Maison des éditions", "shape": "press", "height": 11},
-  {"id": "venues", "path": "/explore/venues", "group": "explore", "name": "Pavillon des événements", "shape": "arena", "height": 9},
+  {"id": "editions", "path": "/explore/editions", "group": "explore", "name": "Bibliothèque des civilisations · Éditions", "shape": "press", "height": 13.5},
+  {"id": "venues", "path": "/explore/venues", "group": "explore", "name": "Stade des Trois Lunes", "shape": "arena", "height": 27},
   {"id": "studio", "path": "/create/studio", "group": "create", "name": "Creator Studio", "shape": "atelier", "height": 14},
   {"id": "gallery-builder", "path": "/create/gallery", "group": "create", "name": "Galerie 3D · Expositions", "shape": "museum", "height": 11},
   {"id": "nft-factory", "path": "/create/nft-factory", "group": "create", "name": "NFT Factory", "shape": "factory", "height": 15},
   {"id": "twin", "path": "/create/digital-twin", "group": "create", "name": "Laboratoire des jumeaux", "shape": "twin", "height": 13},
-  {"id": "academy", "path": "/create/academy", "group": "create", "name": "Académie Sfumato", "shape": "campus", "height": 12},
+  {"id": "academy", "path": "/create/academy", "group": "create", "name": "Académie Sfumato", "shape": "campus", "height": 17.6},
   {"id": "ads", "path": "/create/visibility", "group": "create", "name": "Maison des médias", "shape": "billboard", "height": 15},
   {"id": "lia", "path": "/intelligence/xorus", "group": "intelligence", "name": "Tour xOrus", "shape": "spire", "height": 25},
   {"id": "agents", "path": "/intelligence/agents", "group": "intelligence", "name": "Agence Pulse · Yield · Sentinel", "shape": "twin", "height": 17},
@@ -46,7 +56,7 @@ const buildingCatalog = [
   {"id": "liquidity", "path": "/finance/liquidity", "group": "finance", "name": "Place des liquidités", "shape": "fountain", "height": 11},
   {"id": "hatom", "path": "/finance/hatom", "group": "finance", "name": "Banque Hatom", "shape": "bank", "height": 15},
   {"id": "burnify", "path": "/finance/burnify", "group": "finance", "name": "Centrale Burnify", "shape": "factory", "height": 12},
-  {"id": "dao", "path": "/finance/governance", "group": "finance", "name": "Parlement DAO", "shape": "parliament", "height": 16},
+  {"id": "dao", "path": "/finance/governance", "group": "finance", "name": "Parlement DAO", "shape": "palace", "height": 25},
   {"id": "sale", "path": "/finance/sale", "group": "finance", "name": "Pavillon des ventes", "shape": "market", "height": 9},
   {"id": "tip", "path": "/finance/support", "group": "finance", "name": "Maison du mécénat", "shape": "villa", "height": 8},
   {"id": "wallet", "path": "/workspace/wallet", "group": "workspace", "name": "Maison xPortal", "shape": "vault", "height": 12},
@@ -68,23 +78,51 @@ export const modules = buildingCatalog.filter(b=>!b.community);
 export const communityModules = buildingCatalog.filter(b=>b.community);
 
 // New promenades extend only beyond the original plots; all module coordinates stay fixed.
-export const bounds = { minX: -142, maxX: 142, minZ: -72, maxZ: 98 };
+export const bounds = { minX: -346, maxX: 168, minZ: -106, maxZ: 98 };
+// Four original open-air works, independent of wallet, modules and discovery XP.
+export const exhibitionSites=Object.freeze([
+ {dir:'N',name:'Nord · Courants de lumière',x:0,z:-90,door:{x:0,z:-86},color:[.35,.72,.95]},
+ {dir:'S',name:'Sud · Sillage d’or',x:-56,z:78,door:{x:-56,z:74},color:[.83,.56,.24]},
+ {dir:'E',name:'Est · Jardin de verre',x:153,z:-14,door:{x:157,z:-14},color:[.28,.72,.56]},
+ {dir:'O',name:'Ouest · Mémoire minérale',x:-154,z:-15,door:{x:-158,z:-15},color:[.72,.47,.44]}
+].map(site=>Object.freeze({...site,id:"exhibition-"+site.dir,openAir:true,door:Object.freeze(site.door),color:Object.freeze(site.color)})));
 const gardenServices=['market','studio','academy','editions','museum','collective-gallery'];
 const gardenNames=['Galerie marchande','Atelier des créateurs','Pavillon des savoirs','Librairie des éditions','Maison des collections','Galerie communautaire'];
 export const gardenSites=Object.freeze(districts.map((d,i)=>{
  const sign=d.id==='community'?-1:1,z=sign===1?d.rect[1]-10:d.rect[3]+10;
  return Object.freeze({id:d.id,x:d.x,z,w:16,depth:12,fountain:i%2===0||d.id==='community',sign,service:gardenServices[i],name:gardenNames[i],kiosk:Object.freeze({x:d.x+3.4,z:z+sign*4.25}),approach:Object.freeze({x:d.x+3.4,z:z+sign*6.15})});
 }));
+// Six additional independent storefronts, with existing canonical services.
+const retailAnnexes=[
+ ['art-bookshop','editions','Librairie des arts','BOOKS','books'],
+ ['design-shop','gallery-builder','Design & galeries','DESIGN','design'],
+ ['world-travel','tours','Agence des voyages culturels','TRAVEL','travel'],
+ ['art-exchange','auction','Salon des enchères','AUCTION','auction'],
+ ['media-shop','daily','Kiosque de presse DAILY','DAILY','press'],
+ ['community-stage','venues','Billetterie culturelle','STAGE','stage']
+];
+const originalRetail=[
+ ['ART','gallery'],['STUDIO','design'],['LEARN','academy'],['BOOKS','books'],['MUSEUM','gallery'],['ART','gallery']
+];
+export const gardenShops=Object.freeze(gardenSites.flatMap((g,i)=>{
+ const [id,service,name,signText,style]=retailAnnexes[i];
+ return [
+  Object.freeze({...g,shopId:g.id+'-original',signText:originalRetail[i][0],style:originalRetail[i][1]}),
+  Object.freeze({...g,shopId:id,service,name,signText,style,
+   kiosk:Object.freeze({x:g.x-3.4,z:g.kiosk.z}),
+   approach:Object.freeze({x:g.x-3.4,z:g.approach.z})})
+ ];
+}));
 export function nearbyGardenKiosk(p){
  if(!p||![p.x,p.z].every(Number.isFinite))return null;
- return gardenSites.find(g=>Math.hypot(p.x-g.approach.x,p.z-g.approach.z)<=1.4)||null;
+ return gardenShops.find(g=>Math.hypot(p.x-g.approach.x,p.z-g.approach.z)<=1.4)||null;
 }
 export function gardenBlocked(x,z,r){
  for(const g of gardenSites){
   if(Math.abs(x-g.x)>g.w/2+r||Math.abs(z-g.z)>g.depth/2+r)continue;
   if(r>=2.2)return true; // promenade is pedestrian-only
   if(Math.hypot(x-g.x,z-g.z)<2.4+r)return true;
-  if(Math.abs(x-g.kiosk.x)<.94+r&&Math.abs(z-g.kiosk.z)<.43+r)return true;
+  for(const shop of gardenShops)if(shop.id===g.id&&Math.abs(x-shop.kiosk.x)<.94+r&&Math.abs(z-shop.kiosk.z)<.43+r)return true;
   for(const s of [-1,1])for(const dz of [-3.6,3.6]){
    if(Math.hypot(x-(g.x+s*5.8),z-(g.z+dz))<.66+r||Math.hypot(x-(g.x+s*7.2),z-(g.z+dz))<.23+r)return true;
   }
@@ -98,16 +136,21 @@ export const roads = [
  {id:'boulevard-central',type:'avenue',path:boulevard,width:9.2},
  {id:'art-north',type:'street',path:[[-137,-31],[-110,-33],[-84,-30],[-55,-32],[-28,-30],[0,-32],[28,-30],[56,-32],[84,-30],[112,-32],[137,-31]],width:3.8},
  {id:'south-promenade',type:'street',path:[[-137,31],[-112,32],[-84,30],[-54,32],[-28,30],[0,32],[28,30],[56,32],[84,30],[112,32],[137,31]],width:3.8},
- ...[-84,-28,28,84].map((x,i)=>({id:'connector-'+i,type:'street',path:[[x,-51],[x+(i%2?1:-1),-26],[x,0],[x+(i%2?-1:1),27],[x,49]],width:3.6})),
- {id:'community-approach',type:'street',path:[[0,32],[3,47],[0,51]],width:3.8}
+ ...[-84,-28,28,84].map((x,i)=>({id:'connector-'+i,type:'street',path:[[x,-51],[x+(i%2?1:-1),-26],[x,0],[x+(i%2?-1:1),27],...(i===0?[[-86,31],[-85.8,41]]:[]),[x,49]],width:3.6})),
+ {id:'exhibition-ring',type:'avenue',path:[[-137,0],[-149,0],[-157,-5],[-160,-23],[-158,-50],[-151,-70],[-136,-82],[-112,-88],[-74,-82],[-40,-85],[0,-81],[39,-83],[75,-88],[112,-84],[134,-76],[150,-61],[158,-37],[160,-21],[157,-7],[149,0],[137,0]],width:8.2},
+ {id:'exhibition-south',type:'street',path:[[-84.5,49],[-84.75,60],[-84.75,66.5],[-70,70],[-56,71],[-53,73]],width:5.6},
+ {id:'community-approach',type:'street',path:[[0,32],[3,47],[0,51]],width:3.8},
+ {id:'parliament-approach',type:'street',path:[[-70,70],[-64.5,70],[-64.5,67.5]],width:4.2},
+ {id:'stadium-approach',type:'avenue',path:[[-137,31],[-155,38],[-162.5,50],[-162.5,81],[-174,84.5],[-218,84.5],[-258,84.5]],width:6.4}
 ];
 // Each tuple is local x, world z, width, depth. Different setbacks, scales and
 // staggered rows preserve navigation while avoiding identical blocks.
+// Academy extends north into its own setback: front z=-13 and door stay exact.
 const layouts={
- explore:[[-13,-43,10,9],[1,-46,9,10],[16,-42,15,12],[-14,-19,12,12],[0,-16,9,8],[15,-21,12,11],[-12,19,9,10],[2,17,11,12],[16,21,10,9],[-14,42,10,10],[4,43,13,9]],
- create:[[-15,-42,10,9],[0,-46,13,12],[16,-42,12,11],[-14,-18,12,10],[2,-20,10,13],[15,-17,10,8],[-4,20,14,12]],
+ explore:[[-13,-43,10,9],[1,-46,9,10],[16,-42,15,12],[-14,-19,12,12],[0,-16,9,8],[15,-21,12,11],[-12,19,9,10],[2,17,11,12],[195,71,30,36],[-146,8,128,96],[4,43,13,9]],
+ create:[[-15,-42,10,9],[0,-46,13,12],[16,-42,12,11],[-14,-18,12,10],[2,-20,10,13],[15,-20,12.4,14],[-4,20,14,12]],
  intelligence:[[-15,-43,9,11],[0,-46,12,10],[15,-41,10,12],[-15,-18,9,9],[0,-20,11,12],[15,-17,10,9],[-7,20,13,11]],
- finance:[[-15,-42,11,10],[0,-45,10,11],[15,-41,12,12],[-16,-19,11,9],[0,-17,10,12],[15,-21,12,10],[-15,18,12,12],[1,21,13,10],[16,18,10,9],[0,42,11,10]],
+ finance:[[-15,-42,11,10],[0,-45,10,11],[15,-41,12,12],[-16,-19,11,9],[0,-17,10,12],[15,-21,12,10],[-15,18,12,12],[-120.5,49,33.6,28],[16,18,10,9],[0,42,11,10]],
  workspace:[[-13,-43,10,12],[1,-45,11,9],[14,-41,10,11],[-15,-18,12,10],[0,-21,9,11],[14,-17,11,9],[-13,19,11,12],[2,17,12,10],[15,21,9,9],[0,42,13,10]],
  community:[[-22,59,13,10],[0,64,14,12],[23,58,11,9]]
 };
@@ -120,6 +163,7 @@ export const buildings = districts.flatMap(d=>{
    door:{x,z:z+depth/2+2.4}};
  });
 });
+export const cityEntrances=Object.freeze(allEntrances(buildings));
 // Shared arc-length interpolation for road traffic and pedestrian paths.
 export function pointAlongPath(path,distance,closed=false){
  const segments=[];let total=0;
@@ -186,22 +230,36 @@ function candidateBuildings(x, z, r = 0) {
   return [...set];
 }
 
-export function blocked(x, z, r = 0.65) {
+let localDraftObstacle=null;
+export function setLocalDraftObstacle(building){localDraftObstacle=building||null}
+let terrainOverride=null;
+export function setTerrainOverride(override){terrainOverride=typeof override==='function'?override:null;}
+export function baseBlocked(x, z, r = 0.65) {
   if (![x, z, r].every(Number.isFinite) || r < 0) return true;
+  const lunar=lunarCollision(x,z,r);if(lunar!==null)return lunar;
   if (x < bounds.minX + r || x > bounds.maxX - r || z < bounds.minZ + r || z > bounds.maxZ - r) return true;
+  if (draftFootprintBlocked(localDraftObstacle,x,z,r)||civicLandmarkBlocked(x,z,r)) return true;
+  if (waterMemoryBlocked(x,z,r)||outdoorArtBlocked(x,z,r)||secretPathBlocked(x,z,r)) return true;
   if (gardenBlocked(x,z,r)) return true;
+  if (shoppingBlocked(x,z,r)||streetGatheringBlocked(x,z,r)) return true;
+ if (exhibitionSites.some(site=>Math.hypot(x-site.x,z-site.z)<1.50+r)) return true;
   for (const b of candidateBuildings(x, z, r)) {
     if (Math.abs(x - b.x) < b.w / 2 + r && Math.abs(z - b.z) < b.depth / 2 + r) return true;
+    if (b.id==='venues'?stadiumGates(b).some(g=>entranceObstacle(g,x,z,r)):entranceObstacle(b,x,z,r))return true;
   }
   return false;
 }
 
+export function blocked(x,z,r=.65){
+ if(terrainOverride){const result=terrainOverride({x,z},r,'pedestrian');if(result!==null)return result!==false;}
+ return baseBlocked(x,z,r);
+}
 // Entrances remain accessible to people, but are protected from vehicle movement.
 export const vehicleDoorRadius = r => 3.2 + r * .25;
 export function blockedVehicle(x, z, r = 2.2) {
-  if (blocked(x,z,r)) return true;
+  if (lunarVehicleBlocked(x,z,r)||terrainOverride?.({x,z},r,'vehicle')===true||baseBlocked(x,z,r)||outdoorArtBlocked(x,z,r,true)||secretPathBlocked(x,z,r,{vehicle:true})) return true;
   const radius = vehicleDoorRadius(r);
-  return buildings.some(b => Math.hypot(x-b.door.x,z-b.door.z) < radius);
+  return cityEntrances.some(b => Math.hypot(x-b.door.x,z-b.door.z) < radius);
 }
 
 export function moveVehicle(p, dx, dz, r = 2.2) {
@@ -213,7 +271,7 @@ export function move(p, dx, dz, r = 0.65) {
 }
 
 export function nearest(p, max = 4) {
-  return buildings.reduce((best, b) => {
+  return cityEntrances.reduce((best, b) => {
     const d = Math.hypot(p.x - b.door.x, p.z - b.door.z);
     return d <= max && (!best || d < best.distance) ? { building: b, distance: d } : best;
   }, null);

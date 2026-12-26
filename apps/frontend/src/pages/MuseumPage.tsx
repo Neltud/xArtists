@@ -373,7 +373,7 @@ export default function MuseumPage() {
             frames={hallFrames}
             room={museum?.room || 'cyber'}
             allowBuy={false}
-            emptyLabel="Assigne des NFT à un mur loué"
+            emptyLabel="Aucun accrochage local dans ce brouillon"
           />
           <ArtworkGrid frames={hallFrames} title={xaLocalize("Vue mur / venue")} wallCount={wallCount} />
         </>

@@ -1,14 +1,17 @@
 import {localizeChild as xaLocalize, renderChild as xaRender} from '../../i18n/phraseRuntime'
 /**
- * P4 Holder terminal — Shadow (default) + Live on-chain display toggle.
- * Live = balances/TX display only. Does not enable LIA_LIVE_TRADING.
+ * P4 Holder terminal — Shadow (default) + historical on-chain archive.
+ * Historical archive = old balances/TX only. Does not enable LIA_LIVE_TRADING.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { asText } from '../../lib/safeRender'
+import {archiveDate} from '../../lib/publicArtifactFreshness.mjs'
 
 type CurvePt = { ts?: string; equity?: number }
 type Sprint = {
+  paper?:boolean
+  updated_at?:string
   day_index?: number
   sprint_days_target?: number
   status?: string
@@ -19,6 +22,8 @@ type Sprint = {
   equity_start_usd?: number
 }
 type ExportSnap = {
+  paper?:boolean
+  ts?:string
   equity_now_usd?: number
   fills?: number
   shadow_pnl_usd?: number
@@ -27,6 +32,8 @@ type ExportSnap = {
   day_index?: number
 }
 type LiveSnap = {
+  updated?:string
+  mode_default?:string
   equity_proxy_usd?: number
   egld_usd?: number
   deployer?: {
@@ -112,7 +119,7 @@ async function loadJson(name: string): Promise<Record<string, unknown> | null> {
 }
 
 export default function HolderTerminal() {
-  const [mode, setMode] = useState<'shadow' | 'live'>('shadow')
+  const [mode, setMode] = useState<'shadow' | 'archive'>('shadow')
   const [sprint, setSprint] = useState<Sprint | null>(null)
   const [exp, setExp] = useState<ExportSnap | null>(null)
   const [live, setLive] = useState<LiveSnap | null>(null)
@@ -130,8 +137,8 @@ export default function HolderTerminal() {
         loadJson('lia_live_status.json'),
       ])
       if (c) return
-      setSprint((s as Sprint) || null)
-      setExp((e as ExportSnap) || null)
+      setSprint(s?.paper===true?(s as Sprint):null)
+      setExp(e?.paper===true?(e as ExportSnap):null)
       setLive((lv as LiveSnap) || null)
       setHealth(s ? 'Brain · export OK' : 'Awaiting shadow data')
       const o = orch as { active?: string; switch_reason?: string; last_reason?: string } | null
@@ -147,18 +154,18 @@ export default function HolderTerminal() {
   }, [])
 
   const curve = useMemo(() => exp?.equity_curve || [], [exp])
-  const start = sprint?.equity_start_usd ?? 1000
-  const shadowEquity = sprint?.equity_now_usd ?? exp?.equity_now_usd ?? start
+  const shadowEquity = sprint?.equity_now_usd ?? exp?.equity_now_usd
   const pnl = sprint?.shadow_pnl_usd ?? exp?.shadow_pnl_usd
   const wr = sprint?.win_rate ?? exp?.win_rate
   const dd = maxDrawdown(curve)
-  const isLive = mode === 'live'
-  const displayEquity = isLive ? live?.equity_proxy_usd : shadowEquity
+  const isArchive = mode === 'archive'
+  const displayEquity = isArchive ? undefined : shadowEquity
+  const sourceDate=isArchive?archiveDate(live):archiveDate(sprint)||archiveDate(exp)
 
   return (
     <section
       className={`space-y-5 rounded-2xl border p-4 sm:p-5 ${
-        isLive
+        isArchive
           ? 'border-rose-500/40 bg-gradient-to-b from-rose-500/[0.07] to-transparent shadow-[0_0_40px_rgba(244,63,94,0.12)]'
           : 'border-white/[0.06] bg-gradient-to-b from-white/[0.03] to-transparent'
       }`}
@@ -174,7 +181,7 @@ export default function HolderTerminal() {
             <button
               type="button"
               className={`px-3 py-1 rounded-full ${
-                !isLive ? 'bg-emerald-500/20 text-emerald-300' : 'text-zinc-500'
+                !isArchive ? 'bg-emerald-500/20 text-emerald-300' : 'text-zinc-500'
               }`}
               onClick={() => setMode('shadow')}
             >
@@ -182,29 +189,30 @@ export default function HolderTerminal() {
             <button
               type="button"
               className={`px-3 py-1 rounded-full ${
-                isLive ? 'bg-rose-500/25 text-rose-300' : 'text-zinc-500'
+                isArchive ? 'bg-rose-500/25 text-rose-300' : 'text-zinc-500'
               }`}
-              onClick={() => setMode('live')}
+              onClick={() => setMode('archive')}
             >
-              {xaRender("Live ")}</button>
+              {xaRender("Archive ")}</button>
           </div>
-          {xaRender(isLive && (
-            <span className="text-[10px] font-bold tracking-widest text-rose-400 animate-pulse">
-              {xaRender("● LIVE ")}</span>
+          {xaRender(isArchive && (
+            <span className="text-[10px] font-bold tracking-widest text-amber-400">
+              {xaRender("HISTORICAL ")}</span>
           ))}
         </div>
       </header>
 
+      <p role="status">Source: {sourceDate??"date unavailable"} · {isArchive?"historical / not current":"paper simulation / not execution"}</p>
       <div className="text-right">
         <p className="text-[10px] uppercase tracking-wider text-zinc-500">
-          {xaRender(isLive ? 'On-chain equity proxy' : 'Shadow equity')}
+          {xaRender(isArchive ? 'Historical equity · current value unavailable' : 'Shadow equity')}
         </p>
         <p className="text-xl font-semibold tabular-nums text-white">
           {xaRender(asText(displayEquity))} <span className="text-sm text-zinc-500">{xaRender("USD")}</span>
         </p>
       </div>
 
-      {xaRender(!isLive &&
+      {xaRender(!isArchive &&
         (curve.length >= 2 ? (
           <EquityArea curve={curve} />
         ) : (
@@ -212,9 +220,9 @@ export default function HolderTerminal() {
             {xaRender("Equity curve · shadow sprint ")}</div>
         )))}
 
-      {xaRender(isLive && (
+      {xaRender(isArchive && (
         <div className="rounded-xl border border-rose-500/20 bg-black/40 p-3 space-y-2">
-          <p className="text-[10px] uppercase text-rose-300/80 font-semibold">{xaRender("Real balances")}</p>
+          <p className="text-[10px] uppercase text-rose-300/80 font-semibold">{xaRender("Historical recorded balances · not current")}</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[12px]">
             <div>
               <p className="text-zinc-500">{xaRender("EGLD")}</p>
@@ -233,15 +241,15 @@ export default function HolderTerminal() {
               </p>
             </div>
             <div>
-              <p className="text-zinc-500">{xaRender("EGLD USD")}</p>
-              <p className="tabular-nums text-white">{xaRender(asText(live?.egld_usd))}</p>
+              <p className="text-zinc-500">{xaRender("Current EGLD USD unavailable")}</p>
+              <p className="tabular-nums text-white">{xaRender("—")}</p>
             </div>
           </div>
           <p className="text-[10px] text-zinc-500">{xaRender("Display only · trading remains gated (LIA_LIVE_TRADING=0)")}</p>
           <ul className="text-[11px] space-y-1 max-h-28 overflow-y-auto">
             {xaRender((live?.deployer?.txs || []).slice(0, 5).map(t => (
               <li key={asText(t.txHash)} className="flex gap-2">
-                <span className="text-rose-400 font-mono shrink-0">{xaRender("[LIVE]")}</span>
+                <span className="text-rose-400 font-mono shrink-0">{xaRender("[ARCHIVE]")}</span>
                 <a
                   className="text-cyan-400 underline truncate"
                   href={t.explorer || `https://explorer.multiversx.com/transactions/${t.txHash}`}
@@ -257,7 +265,7 @@ export default function HolderTerminal() {
         </div>
       ))}
 
-      {xaRender(!isLive && (
+      {xaRender(!isArchive && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {xaRender([
             {
@@ -305,8 +313,8 @@ export default function HolderTerminal() {
       </div>
 
       <p className="text-[10px] text-zinc-600 border-t border-white/[0.04] pt-3">
-        {xaRender(isLive
-          ? 'LIVE DISPLAY — balances & TX from chain · execution still gated · switch to Shadow anytime'
+        {xaRender(isArchive
+          ? 'HISTORICAL ARCHIVE — recorded balances and TX, not current price or execution'
           : 'SHADOW MODE / SIMULATED DATA · LIA_LIVE_TRADING=0 · Beta toggle locked')}
       </p>
     </section>

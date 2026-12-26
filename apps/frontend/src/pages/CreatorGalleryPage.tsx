@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {Link} from 'react-router-dom'
 import MuseumHall from '../components/museum/MuseumHall'
+import RentalEligibilityCard from '../components/RentalEligibilityCard'
 import {builtinBlueprintForMuseum} from '../lib/builtinBlueprints'
 import {useWallet} from '../context/WalletContext'
 import {useUserAccount} from '../hooks/useUserAccount'
@@ -210,8 +211,10 @@ export default function CreatorGalleryPage(){
       <p className="text-sm" data-testid="gallery-readiness">
         Brouillon sur cet appareil. Rien n’est publié ni mis en vente.
       </p>
-      {!inGame&&<a href="/game/?place=gallery-builder" className="xa-button secondary">Ouvrir dans ART HUNTER</a>}
+      {!inGame&&<a href="/game/?place=gallery-builder" className="xa-button secondary">Ouvrir dans xArtists</a>}
     </header>
+
+    {view==='edit'&&<RentalEligibilityCard placement="gallery_wall"/>}
 
     <div role="group" aria-label="Vue de l’exposition" className="flex flex-wrap gap-2">
       <button type="button" className={'xa-button '+(view==='edit'?'primary':'secondary')}

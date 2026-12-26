@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "credit": "Nelson Tuduri",
+  "chunkRawBytes": 2400000,
+  "tracks": [
+    {
+      "file": "n05-murderinstru.mp3",
+      "bytes": 5806345,
+      "sha256": "28fa9a91840384aa9254635fa8f6e1573b0d0e930061ef942180f3dfef78163b",
+      "parts": [
+        {
+          "file": "n05-murderinstru.part-00.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "7edd29a456c84ed2f9f388d9b51e5edbba46a39338464ce432d42ba101814bfc",
+          "encodedSha256": "a1cfd593269174f5959479a53080a0075b76d63cd65b655d906da2fcced00e26",
+          "gitSha": "9ee9d4f24dcfc1d32cb04aa0b1566b14c2146d4b"
+        },
+        {
+          "file": "n05-murderinstru.part-01.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "065c8a27743a28112bcb5af9ac973a889d55af345bbe5cef7f0645a2fc0a1751",
+          "encodedSha256": "776b42b9ec0bc76062790da04c17234f21580d9c4f4eb7ee3e07856c5f7e4096",
+          "gitSha": "bd9ea421ad5155471421d47919af3ed9ddbc1b53"
+        },
+        {
+          "file": "n05-murderinstru.part-02.b64",
+          "rawBytes": 1006345,
+          "encodedBytes": 1341796,
+          "rawSha256": "bca815ea489a9d3df8431dfe6ea242d9e7916ccfb904eb2c82b33399b0743357",
+          "encodedSha256": "4175ed54dc747f6c09250ac730dc976a11a527ed5cc11349e2255b111cd06f45",
+          "gitSha": "d3ea306d722bcc596a986d1217eecaae8838c87c"
+        }
+      ]
+    },
+    {
+      "file": "n22-bien4k.mp3",
+      "bytes": 4409416,
+      "sha256": "ce8ac042fc90f294be408bd3c254c174ab8198bfcf4f1fbdf072579ea1bde422",
+      "parts": [
+        {
+          "file": "n22-bien4k.part-00.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "6d7b9ad663b5e50a7acacd0081202cd4ced3ad02157a9189e453191887e321a7",
+          "encodedSha256": "57d287b0fa82ac441e6ab2227bb37bddf50aad8b0ed32e4ad0ee9605e327e414",
+          "gitSha": "b0059ed55d98290992c7b254878372699b1f8368"
+        },
+        {
+          "file": "n22-bien4k.part-01.b64",
+          "rawBytes": 2009416,
+          "encodedBytes": 2679224,
+          "rawSha256": "7a7a662d5db15dd3a58139887ccd56e1578bfbcaf6e179e03aa73597d482cd23",
+          "encodedSha256": "76c262767177e521c4fad6ca511a6e62992aa480f51ffa785b64f9dbd56dfd57",
+          "gitSha": "b73ec347f518ff8c6696fb8c33eb14c49fff59b8"
+        }
+      ]
+    },
+    {
+      "file": "n23-og4real.mp3",
+      "bytes": 3626579,
+      "sha256": "a8e77c153aa1aa53b59371f0838cc688328d56585f2c8da9cb3f9187033adfbf",
+      "parts": [
+        {
+          "file": "n23-og4real.part-00.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "9b2f7b8ec86f26a396c52aaf75c875d28968b0ff260ffa9a0da04158eb1d3514",
+          "encodedSha256": "1c1b703a566e3e963d1b7397d7be68643390e98b5856a25ead91c8f63cbf3d4e",
+          "gitSha": "6cd6550fc44dd66b681f500f4e204a45fc4de0e2"
+        },
+        {
+          "file": "n23-og4real.part-01.b64",
+          "rawBytes": 1226579,
+          "encodedBytes": 1635440,
+          "rawSha256": "816cbbfc9eb7ccbb45d8a824f55805e49ccc09c21cdd7b38e42f4750ea8f99c7",
+          "encodedSha256": "fc484902ef585103c4bd1def5c963956bf3191d7de6d4797d2fe55a8f289ac63",
+          "gitSha": "0287b064aefdad39a049260958be3e0967edf05c"
+        }
+      ]
+    },
+    {
+      "file": "n24-match-murder.mp3",
+      "bytes": 7848437,
+      "sha256": "fac60a2cbc16197bfd920ee586682829ce05ee631e262dcddd11a1437034c3cd",
+      "parts": [
+        {
+          "file": "n24-match-murder.part-00.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "3678c2f8ba3e7f0b1bb0b5eb6ba5ec7872b5966060ae2edfc49e769573c18635",
+          "encodedSha256": "5e9f6d9ff6008961586c8d9b818b432a63906d668378af0be49b466ba1e6c3a6",
+          "gitSha": "05fce0278ebb4ba4e3a6561efd80ef586d1b2fba"
+        },
+        {
+          "file": "n24-match-murder.part-01.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "462e04e01e4ad5521204f1a583ef5d9e894a8faeb8a714ece5ba20ef81b1ea27",
+          "encodedSha256": "c4b8e11aa63f3a79f6332aedd2cb9b896e2345ccfd9ff23da9eafd496edec201",
+          "gitSha": "10e75db8fa99d1d6eabb2dc904d0c58e21473366"
+        },
+        {
+          "file": "n24-match-murder.part-02.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "e3cd516335f8f9dd448242d14013a9ce630ed145667fd7320bb9c220fbd161c1",
+          "encodedSha256": "31b5b9d885030dfe12b4ff2918f0a52247be1e685ce11b226a02742cdab2b1af",
+          "gitSha": "5db907a9677b8d7e8c748e7e80047feed95eab3e"
+        },
+        {
+          "file": "n24-match-murder.part-03.b64",
+          "rawBytes": 648437,
+          "encodedBytes": 864584,
+          "rawSha256": "1962e180f29c2995bb57ade8b3be1b0a7c2793aa869d0e00493623e0f01c9854",
+          "encodedSha256": "97eb9c360957a57711d9493ef76b13635aff4d9cddeabc5a9b722172c85dc3b5",
+          "gitSha": "fe01a110419b61ffc260ae80ba28a440330497be"
+        }
+      ]
+    },
+    {
+      "file": "n26-westtoppin.mp3",
+      "bytes": 3759493,
+      "sha256": "a7ce33672cfa395e51747a9a35ea42799e51ec28f51d5448c8c114659b65cbfa",
+      "parts": [
+        {
+          "file": "n26-westtoppin.part-00.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "95d9d1599907160be1585df2df90eff25b6134ec8362f77625bbbde94e9b17b6",
+          "encodedSha256": "2d58286885a5f42f73df0087d0889c1752e95e4751b8892d3880b15218f6495a",
+          "gitSha": "efe18bf84cf64256a844b5a0793dd25ae51c5882"
+        },
+        {
+          "file": "n26-westtoppin.part-01.b64",
+          "rawBytes": 1359493,
+          "encodedBytes": 1812660,
+          "rawSha256": "e905a2dbc8bd47ff24eff6c68b9bbf6aba4b05f4bbd8a95dc074a8394f84c5f9",
+          "encodedSha256": "dbd69007f28900b6477283eff19849274257ec84e51020d2dec8ade9b2fc6211",
+          "gitSha": "e5f1b49250748981330c0274f2c6e0e67cd9a967"
+        }
+      ]
+    },
+    {
+      "file": "n38-for-anotha-change.mp3",
+      "bytes": 4141097,
+      "sha256": "cb24c3bd4132c9803b9f3bf2ea87f41c0b77c9cc8905487c05199ea2afdcbdb1",
+      "parts": [
+        {
+          "file": "n38-for-anotha-change.part-00.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "89fe6214f310d9fb297e7ebd960caba12ef76e34218ae5aec69a976ef6a47fa6",
+          "encodedSha256": "93e559a4f9d641715c874407c7aaa8533e49477aeb842117e8f8aec939a210ff",
+          "gitSha": "a53028bb49a1640e1d4726415c4ec53bb2a690cc"
+        },
+        {
+          "file": "n38-for-anotha-change.part-01.b64",
+          "rawBytes": 1741097,
+          "encodedBytes": 2321464,
+          "rawSha256": "80207dec0ead962febc677df494c9c6b915c608aeb5a61240a62aeda21f47f0e",
+          "encodedSha256": "bc0967fc01cd102d195d8d7ce190154271491b22c080165606a794d71b91cb3f",
+          "gitSha": "e4b9c5cd56c84ddf9894158d8230e7f821ce1e48"
+        }
+      ]
+    },
+    {
+      "file": "n39-backplay.mp3",
+      "bytes": 3713563,
+      "sha256": "c3e0aeebd37c7726cb667a68abc8c241f33918d8eb3a06a01ae931daaab42b8e",
+      "parts": [
+        {
+          "file": "n39-backplay.part-00.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "a41268a23ae5772f7e3d1c200e999ee451bc41b0b5b38a2bca930972c820bbfc",
+          "encodedSha256": "fa6563cece4bc22b7c5fd6e37e4d4f99a020efbb273a9d23e773a0134c18a3ec",
+          "gitSha": "fe8604796f826d0048a3fdd276a07c57820f10fb"
+        },
+        {
+          "file": "n39-backplay.part-01.b64",
+          "rawBytes": 1313563,
+          "encodedBytes": 1751420,
+          "rawSha256": "aad7c7d8d1daa1c1fd2d03201edd549fdeb155bd25c1957d45ecc45e716866de",
+          "encodedSha256": "5e723fdde2f159799de8c74239f1b46dcff8b848a3bcfb14f324cc2308ac69e7",
+          "gitSha": "051b6e00fd11f2780f4e5ef6d0597c84693edb3e"
+        }
+      ]
+    },
+    {
+      "file": "n41-gangkkk-2016.mp3",
+      "bytes": 3841462,
+      "sha256": "8a8612ae6cfad2506111c7cc16e8346e946c58b73417246db5c9200da558620b",
+      "parts": [
+        {
+          "file": "n41-gangkkk-2016.part-00.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "50c100259d075de95588d68a4791f61f6fe8129a539056e3b8451c27e3c164be",
+          "encodedSha256": "e43a53865960c9e53326618997855ec46f4e9914d630800100d91680970b9470",
+          "gitSha": "c9744190ad855420137b09975326f9909b2d6dba"
+        },
+        {
+          "file": "n41-gangkkk-2016.part-01.b64",
+          "rawBytes": 1441462,
+          "encodedBytes": 1921952,
+          "rawSha256": "6b151a93f0377a5aac292eafd06709b543a3adf9a1961330ddf8762eac83ef82",
+          "encodedSha256": "4631fdf22a93b53cf4729e3712cb28d91b5a888935f133317eca82a86c6d64d7",
+          "gitSha": "ce666656824654b9364aec1070630c4e2b88d14a"
+        }
+      ]
+    },
+    {
+      "file": "n43-777-p.mp3",
+      "bytes": 4637668,
+      "sha256": "6a71553a3ccb7242f744159c2aa3c96be55fbcfc7ab60533bf65f0f15710ff99",
+      "parts": [
+        {
+          "file": "n43-777-p.part-00.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "939cc48878048525ad2c9589ae7b843c21cd5a9e70769b2e5b6a92a21196b943",
+          "encodedSha256": "b74ba5637a999d683479094040ae5b413710421672949d3ba098c136482501de",
+          "gitSha": "19ea0435e945e784770e47bcbe8e736d2d9a32e7"
+        },
+        {
+          "file": "n43-777-p.part-01.b64",
+          "rawBytes": 2237668,
+          "encodedBytes": 2983560,
+          "rawSha256": "a514f4999cddc50eeaf786868dc79c3d96edf042ad58d33259a74d15c68855a0",
+          "encodedSha256": "0fa2e38e741e5a9247f3f7dc3f30bef3e9dd283a2fbcfe615c92750bd85c276a",
+          "gitSha": "3a34a4e9133b6cffc602025b0891770258fd7a9a"
+        }
+      ]
+    }
+  ]
+}

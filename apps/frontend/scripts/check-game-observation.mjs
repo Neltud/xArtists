@@ -53,6 +53,7 @@ export async function checkGameObservation(browser,origin){
    if(!accessible){
     await img.scrollIntoViewIfNeeded();
     await waitForRead(()=>img.evaluate(el=>el.naturalWidth),width=>width===600,{label:'locally hosted Hokusai artwork loaded'});
+    assert.equal(await page.locator('.play-dock').isVisible(),false,'inert movement controls should not take space during inspection');
     const [stage,panel]=await Promise.all([page.locator('.stage').boundingBox(),page.locator('#inspectionPanel').boundingBox()]);
     assert(stage&&panel&&stage.height>60&&stage.y+stage.height<=panel.y+1,'the mission covers the gameplay view');
    }
@@ -66,6 +67,7 @@ export async function checkGameObservation(browser,origin){
    await page.locator('#inspectionPanel').waitFor({state:'hidden'});
    assert.equal(page.url(),samePlace);
    assert(await trigger.evaluate(el=>el===document.activeElement));
+   if(!accessible)assert.equal(await page.locator('.play-dock').isVisible(),true,'movement controls must return after inspection');
    if(accessible){
     await page.reload({waitUntil:'domcontentloaded'});
     await wait('#renderStatus','WebGL indisponible');

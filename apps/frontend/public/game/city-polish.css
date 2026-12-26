@@ -348,7 +348,7 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 @media(max-width:350px){#city-directory .drawer-head h1{font-size:21px}}
 
 /* Always reachable sky control outside the 3D viewport. */
-#skyLook{min-height:44px;min-width:76px;padding:4px 10px;font-size:12px;line-height:1.2;flex:none;margin-left:auto;border-radius:8px}#skyLook[aria-pressed="true"]{background:#d8baff;color:#211531}#city-play .navigation-hud{flex-wrap:nowrap}#navigationCue{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#skyLook{min-height:44px;min-width:76px;padding:4px 10px;font-size:12px;line-height:1.2;flex:none;margin-left:auto;border-radius:8px}#skyLook[aria-pressed="true"]{background:#d8baff;color:#211531}#city-play .navigation-hud{flex-wrap:nowrap}#navigationCue{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.2;overflow-wrap:anywhere;align-self:center}
 
 /* The exhibit is docked below the view, never on top of the city. */
 #city-play>.inspection-panel:has(.observation-exhibit:not([hidden])){grid-template-columns:1fr;max-height:min(44dvh,370px);align-items:start}
@@ -371,3 +371,70 @@ body main,.page-embed main{width:100%;max-width:none;height:100dvh;margin:0;padd
 #directory .notebook-route:disabled{color:#d9cbd9;border-color:transparent;background:transparent}
 .city-route-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .city-route-strip p{margin-block:6px}
+
+/* Live world coverage stays in the layout, never over the scene. */
+.world-coverage[hidden]{display:none}
+.world-coverage{display:flex;align-items:center;gap:.45rem;min-width:0;padding:.16rem .45rem;font-size:.69rem;color:#e4e6f4;background:#191628}
+.world-coverage a{color:#d2ebac;flex:none}
+.world-coverage span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.world-coverage button{flex:none;padding:.13rem .38rem;font:inherit;min-height:1.55rem}
+.wardrobe-nocturne{background:linear-gradient(90deg,#1c2639 42%,#9dcbe9 44% 48%,#151d2b 50% 57%,#9dcbe9 59% 63%,#1c2639 65%)}
+.wardrobe-solar{background:radial-gradient(circle at 50% 58%,#d4a842 0 17%,transparent 19%),linear-gradient(135deg,#d9cda6 25%,#e7d8b5 26% 74%,#b99043 75%)}
+
+.genesis-portrait-card{margin:12px 0;display:grid;grid-template-columns: minmax(0,115px) minmax(0,1fr);gap:12px;align-items:center;padding:9px;border:1px solid #6b547e;border-radius:12px;background:#1a1526}.genesis-portrait-card[hidden]{display:none}.genesis-portrait-card canvas{width:100%;height:auto;max-height:150px;object-fit:contain;border-radius:6px;background:#e8e1de}.genesis-portrait-card canvas[hidden]{display:none}.genesis-portrait-card:has(canvas[hidden]){grid-template-columns:1fr}.genesis-portrait-card figcaption strong{font-size:.87rem}.genesis-portrait-card figcaption p{margin:5px 0;font-size:.74rem;line-height:1.35}
+
+/* North-up local map: small passive overlay, never intercepts camera/joystick gestures. */
+#miniMapPanel{position:absolute;top:10px;right:10px;z-index:3;pointer-events:none;width:clamp(98px,15vw,180px);overflow:hidden;border:1px solid #82739b;border-radius:10px;background:#191728e8;box-shadow:0 2px 9px #08051170}
+#miniMapPanel[hidden]{display:none}
+.stage #miniMap{position:relative;display:block;inset:auto;width:100%;height:auto;aspect-ratio:180/124}
+#miniMapLabel{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 6px;font-size:10px;color:#e5d9f4;text-align:center}
+@media(max-width:600px){#miniMapPanel{top:5px;right:5px;width:clamp(86px,26vw,118px)}#miniMapLabel{font-size:8px;padding:2px 4px}}
+#jumpAction:disabled{opacity:.55}
+#eagleAction[aria-pressed=true]{border-color:#e4b85e!important;color:#ffe4a8!important}
+#eagleAction:disabled{opacity:.55}
+#eagleAction[hidden]{display:none}
+
+
+/* The inspection temporarily owns the controls; keep the inert movement dock
+   out of layout so the exhibit and the playable 3D view both remain visible. */
+#city-play:has(>.inspection-panel:not([hidden]))>.controls.play-dock{display:none}
+
+/* Context lives in the city, without intercepting movement or changing the stage size. */
+.city-place-info{max-width:100%;padding:8px 11px;background:#0d2028f5;color:#eafcfb;border:1px solid #61dfcb;border-left:3px solid #9af9e6;border-radius:10px;box-shadow:0 0 12px #61dfcb24;font-size:12px;line-height:1.35}
+.city-place-info strong{display:block;color:#a6fff0;font-size:13px;overflow-wrap:anywhere}
+.city-place-info p{margin:4px 0;line-height:1.35}
+.city-place-info a{color:#b4faeb;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:3px 0}
+.city-place-info small{display:block;color:#c2d5d9;font-size:10px}
+.stage #placeInfo{position:absolute;z-index:2;top:8px;left:8px;width:min(290px,calc(100% - 16px));pointer-events:none}
+.stage #placeInfo a{pointer-events:auto}
+#portalPlaceInfo{margin:8px 0}
+@media(max-width:600px){.stage #placeInfo{top:5px;left:5px;width:min(260px,calc(100% - 10px));padding:5px 8px;font-size:11px}.city-place-info strong{font-size:12px}.city-place-info small{font-size:9px}}
+@media(max-height:460px){.stage #placeInfo{max-width:230px;font-size:10px}.stage #placeInfo small{display:none}}
+
+/* Keep both HUD overlays readable without covering the controls or each other. */
+.stage:has(#miniMapPanel:not([hidden])) #placeInfo{max-width:calc(100% - clamp(98px,15vw,180px) - 24px)}
+@media(max-width:600px){.stage:has(#miniMapPanel:not([hidden])) #placeInfo{max-width:calc(100% - clamp(86px,26vw,118px) - 14px)}.stage #placeInfo p{display:none}.stage #placeInfo small{display:none}}
+@media(max-height:460px){.stage #placeInfo p{display:none}}
+
+/* Preserve simultaneous joystick and jump touch pointers. */
+#jumpAction{touch-action:none}
+
+/* The original archive scene remains readable: compact source attribution, no large overlaid markers. */
+body[data-archive-room] .stage #placeInfo{width:min(240px,calc(100% - 112px));padding:5px 8px;background:#0d2028db;}
+body[data-archive-room] .stage #placeInfo p,body[data-archive-room] .stage #placeInfo small{display:none;}
+
+/* Small landscape/tablet views need the same compact source marker as phones.
+   Keep the full dated explanation in the building's accessible portal card. */
+@media (max-width:1100px),(max-height:640px){
+ .stage #placeInfo{width:min(224px,calc(100% - 112px));padding:5px 8px;line-height:1.28;background:#0d2028db}
+ .stage #placeInfo p,.stage #placeInfo small{display:none}
+ .stage #placeInfo strong{font-size:12px}
+}
+
+/* Land catalogue: active discovery without presenting an unconfigured sale. */
+.parcel-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}.parcel-card{border:1px solid #6b977f;background:#15332d;border-radius:10px;padding:10px}.parcel-card h3{margin:0 0 5px;color:#e4ffdc;font-size:14px}.parcel-card p{margin:3px 0;font-size:12px}.parcel-card .parcel-sale-status{color:#ffd991}.parcel-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.parcel-actions button{flex:1;min-height:44px}.bar #parcelOfferButton{min-height:44px;flex-shrink:0}#parcelOfferDialog{max-width:min(440px,calc(100vw - 24px))}#parcelOfferDialog button{min-height:44px}
+
+/* Carnet NFT: compact read-only filtering, no extra viewport overlay. */
+#cityShops #cityMarket{display:block;width:100%;margin:12px 0}.art-budget,.art-services{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0}.art-budget input{min-width:0;flex:1 1 124px;font:inherit;background:#100f18;color:#fff;padding:11px;border:1px solid #867459;border-radius:9px}.art-budget input[aria-invalid=true]{border-color:#ff997f}.art-services button{flex:1 1 125px;font-size:12px}#artWallItems article{display:grid;grid-template-columns:1fr;gap:2px;border:1px solid #534939;border-radius:8px;padding:8px;min-width:0}#artWallItems article img{max-width:100%;width:100%;height:100px;object-fit:contain;background:#25232d;border-radius:5px}#artWallItems article a{padding:7px 4px;line-height:1.35}
+
+#neltudExhibition{margin-top:20px;padding-top:14px;border-top:1px solid #867459}#neltudExhibition h3{margin:8px 0;color:#e3ceb1}#neltudScope{max-width:100%;width:100%;padding:10px;border:1px solid #867459;background:#19171d;color:#eee1cd;border-radius:8px;font:inherit}#neltudItems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}#neltudItems article{display:grid;gap:6px;border:1px solid #534939;border-radius:8px;padding:8px;min-width:0}#neltudItems img{width:100%;height:100px;object-fit:contain;background:#25232d;border-radius:5px}#neltudItems button{font-size:12px;line-height:1.35;overflow-wrap:anywhere;white-space:normal;text-align:left}#neltudItems small,#neltudDetail p{color:#d5c6b0;overflow-wrap:anywhere;font-size:12px}#neltudDetail a{display:block;color:#e3ceb1;margin:7px 0}#neltudDetail button{width:100%;margin:4px 0}@media(max-width:370px){#neltudItems{grid-template-columns:1fr}}

@@ -1,5 +1,7 @@
 // Bounded deterministic timing and adaptive render scale, independent of wallet or network.
 export const STEP=1/120;
+export const AUTO_TARGET_FPS=50;
+export const AUTO_TARGET_FRAME_MS=1000/AUTO_TARGET_FPS;
 export function advanceClock(previous,now,carry=0){
  // Keep wall-clock frame time separate from the bounded simulation delta.
  const frameMs=previous?Math.max(0,now-previous):0;
@@ -15,7 +17,8 @@ export function renderSize(width,height,dpr,scale){
 }
 export function nextScale(scale,meanMs,mode){
  if(mode==='quality')return 1;if(mode==='performance')return .65;
- if(meanMs>24)return Math.max(.55,scale-.1);
+ // Aim for 50 fps in auto mode; preserve hysteresis and manual quality modes.
+ if(meanMs>AUTO_TARGET_FRAME_MS)return Math.max(.55,scale-.1);
  if(meanMs<17)return Math.min(1,scale+.05);
  return scale;
 }

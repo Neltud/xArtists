@@ -191,7 +191,7 @@ test('gallery spaces share one workshop and unrelated districts do not gain it',
  const {galleryWorkshopTarget}=await import('../public/game/module-host.mjs')
  for (const id of ['gallery-builder','makers-house','collective-gallery','museum']){
    assert.deepEqual(galleryWorkshopTarget(buildings,id),{
-     id:'gallery-builder', title:'Atelier d’exposition', compact:true,
+     id:'gallery-builder', title:'Atelier d’exposition · Black Art Pass', compact:true,
      classic:'/create/gallery/?view=page', immersive:'/create/gallery/?view=immersive',
    })
  }

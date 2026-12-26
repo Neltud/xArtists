@@ -44,25 +44,55 @@ export function decodeMarketplaceListing(data,id) {
     return {id,token,nonce:Number(nonceBig),priceAtomic,royaltyBps,active:active===1,sellerHex}
   } catch { return null }
 }
-async function readJson(request,url,opts) {
-  let r
-  try { r=await request(url,{...opts,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(9000)}) }
-  catch { fail() }
-  if (!r?.ok) fail()
-  try { return await r.json() } catch { fail() }
+// ES/WebView compatibility: compose cancellation and bound the whole read,
+// including body parsing. No dependency on AbortSignal.any/timeout/reason.
+// A late response cannot become a verified quote after cancellation.
+export async function withMarketplaceAbort(task,{signals=[],timeoutMs}={}){
+  const upstream=[...new Set(signals.filter(Boolean))]
+  if(upstream.some(signal=>signal.aborted))throw Error('marketplace_read_cancelled')
+  if(timeoutMs!==undefined&&(!Number.isFinite(timeoutMs)||timeoutMs<0))throw Error('marketplace_read_deadline_invalid')
+  const controller=new AbortController(),abort=()=>controller.abort()
+  let timer=null, rejectAbort
+  const cancelled=new Promise((_,reject)=>{rejectAbort=reject})
+  const onAbort=()=>rejectAbort(Error('marketplace_read_cancelled'))
+  controller.signal.addEventListener('abort',onAbort,{once:true})
+  try {
+    for(const signal of upstream){signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort()}
+    if(timeoutMs!==undefined)timer=setTimeout(abort,timeoutMs)
+    // Attach the rejection handler before invoking a potentially synchronous task.
+    const result=await Promise.race([cancelled,Promise.resolve().then(()=>{
+      if(controller.signal.aborted)throw Error('marketplace_read_cancelled')
+      return task(controller.signal)
+    })])
+    if(controller.signal.aborted)throw Error('marketplace_read_cancelled')
+    return result
+  } finally {
+    if(timer!==null)clearTimeout(timer)
+    controller.signal.removeEventListener('abort',onAbort)
+    for(const signal of upstream)signal.removeEventListener('abort',abort)
+  }
 }
-async function view(request,funcName,args=[]) {
+async function readJson(request,url,opts,outerSignal) {
+  try {
+    return await withMarketplaceAbort(async signal=>{
+      const r=await request(url,{...opts,redirect:'error',cache:'no-store',signal})
+      if(!r?.ok)fail()
+      return r.json()
+    },{signals:[outerSignal],timeoutMs:9000})
+  } catch { fail() }
+}
+async function view(request,funcName,args=[],outerSignal) {
   const opts={method:'POST',headers:{'content-type':'application/json','accept':'application/json'},
     body:JSON.stringify({scAddress:VERIFIED_MARKET_SALE.marketplace,funcName,args})}
   let vmData
   try {
-    const res=await readJson(request,VM,opts), vm=res?.data?.data
+    const res=await readJson(request,VM,opts,outerSignal), vm=res?.data?.data
     const code=vm?.ReturnCode??vm?.returnCode, message=vm?.ReturnMessage??vm?.returnMessage??''
     const data=vm?.ReturnData??vm?.returnData
     if (res?.code==='successful'&&(code===0||code==='ok')&&message===''&&Array.isArray(data)) vmData=data
   } catch { /* fallback to the equivalent CORS-compatible mainnet API read */ }
   if (!vmData) {
-    const res=await readJson(request,API+'/query',opts)
+    const res=await readJson(request,API+'/query',opts,outerSignal)
     const code=res?.returnCode??res?.ReturnCode, message=res?.returnMessage??res?.ReturnMessage??''
     if ((code!==0&&code!=='ok')||message!==''||!Array.isArray(res?.returnData)) fail()
     vmData=res.returnData
@@ -151,13 +181,13 @@ function quoteFromListing(listing,nfts,feeBps){
  return Object.freeze({listingId:listing.id,identifier,title,image,priceAtomic:listing.priceAtomic,priceEgld,
    receiver:VERIFIED_MARKET_SALE.marketplace,sellerHex:listing.sellerHex,royaltyBps:listing.royaltyBps,feeBps,checkedAt:Date.now()})
 }
-async function liveMarketContext(request){
+async function liveMarketContext(request,outerSignal){
  const market=VERIFIED_MARKET_SALE.marketplace
- const account=await readJson(request,API+'/accounts/'+market)
+ const account=await readJson(request,API+'/accounts/'+market,undefined,outerSignal)
  if(account?.address!==market||account.codeHash!==VERIFIED_MARKET_SALE.codeHash||account.isPayable!==true||
     typeof account.code!=='string'||!account.code)fail()
- const [paused,fee,nfts]=await Promise.all([view(request,'isPaused'),view(request,'getFeeBps'),
-   readJson(request,API+'/accounts/'+market+'/nfts?size=100')])
+ const [paused,fee,nfts]=await Promise.all([view(request,'isPaused',[],outerSignal),view(request,'getFeeBps',[],outerSignal),
+   readJson(request,API+'/accounts/'+market+'/nfts?size=100',undefined,outerSignal)])
  if(paused.length!==1||smallUint(paused[0],1)!==0||fee.length!==1||!Array.isArray(nfts))fail()
  return {feeBps:smallUint(fee[0],1000),nfts}
 }
@@ -193,28 +223,34 @@ export function listingIdsFromEvents(transactions){
 /** Bounded paginated discovery, newest first. No upper limit on listing ID.
  * A failed or partial index is explicitly marked incomplete; no synthetic stock.
  */
-export async function readLiveMarketplaceListings({request=fetch,from=0}={}){
+export async function readLiveMarketplaceListings({request=fetch,from=0,signal}={}){
  if(!Number.isSafeInteger(from)||from<0||from>1000000||from%20!==0)fail()
- const context=await liveMarketContext(request)
+ const active=()=>{if(signal?.aborted)fail()}
+ active()
+ const context=await liveMarketContext(request,signal)
+ active()
  if(!context.nfts.length)return {listings:[],limited:false,nextFrom:null}
- const history=await readJson(request,API+'/accounts/'+VERIFIED_MARKET_SALE.marketplace+'/transactions?function=listNft&size=20&from='+from+'&withLogs=true')
+ const history=await readJson(request,API+'/accounts/'+VERIFIED_MARKET_SALE.marketplace+'/transactions?function=listNft&size=20&from='+from+'&withLogs=true',undefined,signal)
  if(!Array.isArray(history)||history.length>20)fail()
  const ids=listingIdsFromEvents(history)
  const listings=[]
  let limited=context.nfts.length>=100||history.length===20
  // Limit concurrent VM calls. A failure on one ID must not hide a later one.
  for(let i=0;i<ids.length;i+=4){
+   active()
    const batch=await Promise.allSettled(ids.slice(i,i+4).map(async id=>{
-     const raw=await view(request,'getListing',[listingIdHex(id)])
+     const raw=await view(request,'getListing',[listingIdHex(id)],signal)
      if(raw.length!==1)throw Error('listing_read_unavailable')
      const decoded=decodeMarketplaceListing(raw[0],id)
      if(!decoded)throw Error('listing_decode_unavailable')
      return quoteFromListing(decoded,context.nfts,context.feeBps)
    }))
+   active()
    for(const result of batch){
      if(result.status==='rejected')limited=true
      else if(result.value)listings.push(result.value)
    }
  }
+ active()
  return {listings,limited,nextFrom:history.length===20?from+20:null}
 }

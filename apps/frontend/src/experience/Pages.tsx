@@ -7,6 +7,8 @@ import {AREAS,PRIMARY_AREAS,MODULE_PLACEMENT,areaFor,areaDefinition,moduleLabel,
 import {useCopy} from './state'
 import {useI18n} from '../i18n/I18nContext'
 import Icon from './Icon'
+import ContextInformation from './ContextInformation'
+import ModuleJourney from './ModuleJourney'
 import {universeFor,universeLinks} from './universesV3'
 import {matchesModuleSearch} from './moduleSearch'
 import RouteErrorBoundary from '../components/RouteErrorBoundary'
@@ -28,29 +30,25 @@ export function Home(){
  const c=useCopy(), {lang}=useI18n(), fr=lang==='fr'
  return <div className="xa-container xa-first-visit xa-workspace-home xa-editorial-v3">
   <section className="xa-first-hero xa-home-editorial" aria-labelledby="xa-first-title"><div className="xa-home-editorial-copy">
-   <p className="xa-eyebrow">xArtists · {fr?'Un monde à créer':'A world to create'}</p>
+   <p className="xa-eyebrow">xArtists · {fr?'Explore. Crée. Construis.':'Explore. Create. Build.'}</p>
    <h1 id="xa-first-title">{c('navHomeTitle')}</h1>
    <p className="xa-first-lead">{c('navHomeIntro')}</p>
-   <div className="xa-first-actions"><a className="xa-button primary" href="#xa-first-what">{c('navHomeChoose')}<Icon name="arrow" size={17}/></a><Link className="xa-button secondary" to="/marketplace">{c('market')}<Icon name="diagonal" size={17}/></Link></div>
-   <p className="xa-first-privacy">{c('optional')}</p>
-  </div><div className="xa-home-editorial-art">
-    <a className="xa-home-artwork" href="https://explorer.multiversx.com/nfts/ALISTOR-a646bc-03" target="_blank" rel="noopener noreferrer" aria-label={c('editorialViewOnExplorer')+' : TRANSMUNDO 03'}>
-     <img src="https://media.multiversx.com/nfts/asset/bafybeibimkykepq73n3wqajjjlc4yzhflkzyaxqhxw4qn364htfbxuf6te/item.jpg" alt="TRANSMUNDO 03" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>
-     <span className="xa-home-artwork-caption"><span>TRANSMUNDO 03</span><Icon name="diagonal" size={15}/></span>
-    </a>
-    <a className="xa-home-artwork" href="https://explorer.multiversx.com/nfts/BGG-2b627c-05" target="_blank" rel="noopener noreferrer" aria-label={c('editorialViewOnExplorer')+' : Line Up #03'}>
-     <img src="https://media.multiversx.com/nfts/asset/bafybeiawuydtvjnlt6qhmgtxdrs2thpi62cnkpflhmw6bedop3o4uzjp3e/item.JPG" alt="Line Up #03" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>
-     <span className="xa-home-artwork-caption"><span>Line Up #03</span><Icon name="diagonal" size={15}/></span>
-    </a>
-   </div></section>
   <section className="xa-home-feature" aria-labelledby="xa-culture-city-title">
    <a href="/game/" className="xa-home-feature-card" data-feature="culture-city">
-    <span className="xa-home-feature-badge"><img src="/brands/xartists-dimension.svg" alt="" width="31" height="22"/>ART HUNTER · ALPHA</span>
-    <h2 id="xa-culture-city-title">xArtists · {fr?'Monde 3D':'3D world'}</h2>
+    <span className="xa-home-feature-badge"><img src="/brands/xartists-dimension.svg" alt="" width="31" height="22"/>xArtists · ALPHA</span>
+    <h2 id="xa-culture-city-title">{fr?'L’expérience culturelle en 3D':'The cultural 3D experience'}</h2>
     <p>{fr?'Explorez une ville culturelle, découvrez ses quêtes et ses univers. Alpha gratuite, sans wallet ni paiement.':'Explore a cultural city, discover its quests and worlds. Free alpha, no wallet or payment required.'}</p>
     <span className="xa-home-feature-cta">{fr?'Entrer dans la ville':'Enter the city'}<Icon name="arrow" size={18}/></span>
    </a>
   </section>
+   <div className="xa-first-actions xa-classic-alternatives"><a className="xa-text-link" href="#xa-first-what">{fr?'Autres services':'Other services'}<Icon name="arrow" size={16}/></a><Link className="xa-text-link" to="/marketplace">{fr?'Découvrir les œuvres':'Discover artworks'}<Icon name="diagonal" size={16}/></Link></div>
+  </div><figure className="xa-home-editorial-art xa-classic-home-art">
+    <Link to="/explore/museum" className="xa-home-artwork" aria-label={fr?'Découvrir les œuvres originales':'Discover the original artworks'}>
+      <img src="/art/drive/xArtists0291.png" alt="xArtists 0291" decoding="async"/>
+      <span className="xa-home-artwork-caption"><span>xArtists 0291 · {fr?'Collection originale':'Original collection'}</span><Icon name="diagonal" size={15}/></span>
+    </Link>
+    <figcaption>{fr?'Deux autres œuvres à découvrir sur MultiversX :':'Two other works to discover on MultiversX:'} <a href="https://explorer.multiversx.com/nfts/ALISTOR-a646bc-03" target="_blank" rel="noopener noreferrer">TRANSMUNDO 03 ↗</a> · <a href="https://explorer.multiversx.com/nfts/BGG-2b627c-05" target="_blank" rel="noopener noreferrer">Line Up #03 ↗</a></figcaption>
+   </figure></section>
   <section className="xa-first-journeys" aria-labelledby="xa-first-what"><div className="xa-first-heading"><h2 id="xa-first-what" tabIndex={-1}>{c('navHomeChoose')}</h2><Link to="/guide" className="xa-text-link">{c('help')}<Icon name="arrow" size={16}/></Link></div>
    <div className="xa-v3-universes">
     {PRIMARY_AREAS.map(area=>{
@@ -80,14 +78,16 @@ export function Directory(){
  const requestedArea=params.get('area')||(oldGroup&&LEGACY_GROUP_AREA[oldGroup])
  const area=AREAS.some(a=>a.id===requestedArea)?requestedArea!:'all',q=params.get('q')||'',stage=params.get('stage')||'all'
  const set=(key:string,val:string)=>setParams(p=>{const next=new URLSearchParams(p);next.delete('group');val&&val!=='all'?next.set(key,val):next.delete(key);return next},{replace:true})
- const lab=showLabModules(),hasFilters=area!=='all'||q.trim().length>0||stage!=='all'
- const list=modules.filter(m=>isSoftLaunchVisible(m,lab)&&(area==='all'||areaFor(m.id)===area)&&matchesModuleSearch(q,[c(moduleLabel(m)),c(m.label),c(areaDefinition(areaFor(m.id)).label),...m.tags,m.path,...m.aliases],lang)&&(stage==='all'||publicStage(m.id)===stage)).sort((a,b)=>navigationRank(a.id)-navigationRank(b.id))
+ // Explicit inventory mode is entered from roadmap totals; includes legacy routes, without granting access.
+ const inventory=params.get('inventory')==='1'
+ const lab=showLabModules(),hasFilters=inventory||area!=='all'||q.trim().length>0||stage!=='all'
+ const list=modules.filter(m=>(inventory||isSoftLaunchVisible(m,lab))&&(area==='all'||areaFor(m.id)===area)&&matchesModuleSearch(q,[c(moduleLabel(m)),c(m.label),c(areaDefinition(areaFor(m.id)).label),...m.tags,m.path,...m.aliases],lang)&&(stage==='all'||publicStage(m.id)===stage)).sort((a,b)=>navigationRank(a.id)-navigationRank(b.id))
  return <div className="xa-container xa-directory-page">
-  <div className="xa-page-intro"><div><div className="xa-eyebrow">xArtists</div><h1>{c('directory')}</h1><p>{c('navHomeIntro')}</p></div><span className="xa-directory-count" role="status" aria-live="polite">{list.length}<small>{c('modules')}</small></span></div>
+  <div className="xa-page-intro"><div><div className="xa-eyebrow">xArtists</div><h1>{c('directory')}</h1><p>{c('navHomeIntro')}</p>{inventory&&<p role="status">{lang==='fr'?'Inventaire complet : inclut les parcours historiques et les services non actifs. Aucun accès supplémentaire.':'Complete inventory: includes historical routes and inactive services. No additional access.'}</p>}</div><span className="xa-directory-count" role="status" aria-live="polite">{list.length}<small>{c('modules')}</small></span></div>
   <div className="xa-directory-controls xa-directory-simple-controls">
    <label className="xa-filter-search"><Icon name="search" size={17}/><input type="search" value={q} onChange={e=>set('q',e.target.value)} placeholder={c('search')} aria-label={c('search')}/></label>
-   <label className="xa-directory-area-field"><span>{c('filter')}</span><select value={area} onChange={e=>set('area',e.target.value)}><option value="all">{c('all')}</option>{AREAS.filter(a=>lab||a.id!=='operations'||area===a.id).map(a=><option key={a.id} value={a.id}>{c(a.label)}</option>)}</select></label>
-   {hasFilters&&<button type="button" className="xa-directory-reset" onClick={()=>setParams(p=>{const next=new URLSearchParams(p);for(const key of ['group','area','q','stage'])next.delete(key);return next},{replace:true})}>{c('directoryReset')}</button>}
+   <label className="xa-directory-area-field"><span>{c('filter')}</span><select value={area} onChange={e=>set('area',e.target.value)}><option value="all">{c('all')}</option>{AREAS.filter(a=>inventory||lab||a.id!=='operations'||area===a.id).map(a=><option key={a.id} value={a.id}>{c(a.label)}</option>)}</select></label>
+   {hasFilters&&<button type="button" className="xa-directory-reset" onClick={()=>setParams(p=>{const next=new URLSearchParams(p);for(const key of ['group','area','q','stage','inventory'])next.delete(key);return next},{replace:true})}>{c('directoryReset')}</button>}
   </div>
   <details className="xa-directory-options" open={stage!=='all'||undefined}><summary>{c('navMore')}</summary><label className="xa-directory-advanced-toggle"><input type="checkbox" checked={lab} onChange={e=>setParams(p=>{const next=new URLSearchParams(p);if(e.target.checked)next.set('lab','1');else{next.set('lab','0');try{localStorage.removeItem('xa_show_lab')}catch{}}return next},{replace:true})}/>{c('advancedModules')}</label><div className="xa-directory-stage-controls" role="group" aria-label={c('roadmapLabel')}>{(['all',...PUBLIC_STAGE_ORDER] as const).map(item=><button type="button" key={item} aria-pressed={stage===item} onClick={()=>set('stage',item)}>{c(item==='all'?'stageAll':item==='browse'?'stageBrowse':item==='preview'?'stagePreview':'stageRoadmap')}</button>)}</div></details>
   {AREAS.map(a=>{const items=list.filter(m=>areaFor(m.id)===a.id);return items.length?<section className="xa-directory-area" key={a.id} aria-labelledby={`directory-${a.id}`}><header><h2 id={`directory-${a.id}`}>{c(a.label)}</h2></header><ul className="xa-directory-list">{items.map(m=><li key={m.id}><Link to={m.path}><span className="xa-module-icon"><Icon name={m.icon} size={18}/></span><strong>{c(moduleLabel(m))}</strong><StageBadge stage={publicStage(m.id)}/><Icon name="arrow" size={17}/></Link></li>)}</ul></section>:null})}
@@ -96,16 +96,18 @@ export function Directory(){
 }
 export function ModulePage({module:m}:{module:Module}){
  const c=useCopy(),Page=m.page,area=areaDefinition(areaFor(m.id)),[navOpen,setNavOpen]=useState(false)
+ useEffect(()=>setNavOpen(false),[m.id])
  const {lang}=useI18n(),fr=lang==='fr',universe=universeFor(m.id,m.group),related=universeLinks(m.id)
  const current=MODULE_PLACEMENT[m.id],activeId=current.mergedInto??m.id
  const siblings=contextualModules(modules,m.id),additional=contextualModules(modules,m.id,true).filter(x=>!siblings.includes(x))
  const navLink=(x:Module)=><Link to={x.path} key={x.id} className={activeId===x.id?'active':''} aria-current={activeId===x.id?'page':undefined} onClick={()=>setNavOpen(false)}><Icon name={x.icon} size={17}/>{c(moduleLabel(x))}</Link>
  if(m.id==='gallery-builder')return <div data-module={m.id}>
-  <Suspense fallback={<Loader/>}><RouteErrorBoundary key={m.id} label={c(moduleLabel(m))}><Page/></RouteErrorBoundary></Suspense>
+  <ContextInformation id={m.id} fr={fr}/>
+  <Suspense fallback={<Loader/>}><RouteErrorBoundary key={m.id} label={c(moduleLabel(m))}><Page/></RouteErrorBoundary></Suspense><ModuleJourney id={m.id} fr={fr}/>
  </div>
  return <div className="xa-container xa-module-page" data-module={m.id} data-universe={universe}><div className="xa-breadcrumb"><Link to="/">xArtists</Link><Icon name="chevron" size={12}/><Link to={area.to}>{c(area.label)}</Link><Icon name="chevron" size={12}/><span>{c(moduleLabel(m))}</span>{publicStage(m.id)!=='browse'&&<StageBadge stage={publicStage(m.id)}/>}</div>
-  <div className="xa-module-layout"><aside className={`xa-module-sidebar ${navOpen?'is-open':''}`}><button className="xa-sidebar-toggle" onClick={()=>setNavOpen(!navOpen)} aria-expanded={navOpen} aria-controls="xa-context-navigation"><Icon name={area.icon} size={18}/>{c(area.label)}<Icon name="chevron" size={14}/></button><nav id="xa-context-navigation" aria-label={c(area.label)}><p className="xa-context-caption">{c('navContext')}</p>{siblings.map(navLink)}{additional.length>0&&<details key={m.id} className="xa-context-more" open={additional.some(x=>x.id===m.id)||undefined}><summary>{c('navMore')}<Icon name="chevron" size={14}/></summary>{additional.map(navLink)}</details>}<div className="xa-sidebar-bottom"><Link to={`/directory?area=${area.id}`}><Icon name="search" size={17}/>{c('directory')}</Link></div></nav></aside>
-   <div className="xa-module-content">{['analytics'].includes(m.id)&&<header className="xa-module-heading"><h1>{c(moduleLabel(m))}</h1></header>}<section className="xa-module-body" aria-label={c(moduleLabel(m))}><Suspense fallback={<Loader/>}><RouteErrorBoundary key={m.id} label={c(moduleLabel(m))}>{m.id==='hatom'?<MultiversXProvider><Page/></MultiversXProvider>:<Page/>}</RouteErrorBoundary></Suspense></section>{related.length>0&&<nav className="xa-v3-related" aria-label={fr?'Actions associées':'Related actions'}><p>{fr?'Continuer dans cet univers':'Continue in this world'}</p>{related.map(link=><Link key={link.to} to={link.to}>{fr?link.fr:link.en}<Icon name="arrow" size={16}/></Link>)}</nav>}</div>
+  <div className="xa-module-layout"><aside className={`xa-module-sidebar ${navOpen?'is-open':''}`}><button className="xa-sidebar-toggle" onClick={()=>setNavOpen(!navOpen)} aria-expanded={navOpen} aria-controls="xa-context-navigation"><Icon name={area.icon} size={18}/>{c(area.label)}<span className="xa-context-more-label">{c('navMore')}</span><Icon name="chevron" size={14}/></button><nav id="xa-context-navigation" aria-label={c(area.label)}><p className="xa-context-caption">{c('navContext')}</p>{siblings.map(navLink)}{additional.length>0&&<details key={m.id} className="xa-context-more" open={additional.some(x=>x.id===m.id)||undefined}><summary>{c('navMore')}<Icon name="chevron" size={14}/></summary>{additional.map(navLink)}</details>}<div className="xa-sidebar-bottom"><Link to={`/directory?area=${area.id}`}><Icon name="search" size={17}/>{c('directory')}</Link></div></nav></aside>
+   <div className="xa-module-content">{['analytics'].includes(m.id)&&<header className="xa-module-heading"><h1>{c(moduleLabel(m))}</h1></header>}<ContextInformation id={m.id} fr={fr}/><section className="xa-module-body" aria-label={c(moduleLabel(m))}><Suspense fallback={<Loader/>}><RouteErrorBoundary key={m.id} label={c(moduleLabel(m))}>{m.id==='hatom'?<MultiversXProvider><Page/></MultiversXProvider>:<Page/>}</RouteErrorBoundary></Suspense></section><ModuleJourney id={m.id} fr={fr}/>{related.length>0&&<nav className="xa-v3-related" aria-label={fr?'Actions associées':'Related actions'}><p>{fr?'Continuer dans cet univers':'Continue in this world'}</p>{related.map(link=><Link key={link.to} to={link.to}>{fr?link.fr:link.en}<Icon name="arrow" size={16}/></Link>)}</nav>}</div>
   </div>
  </div>
 }

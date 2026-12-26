@@ -1,19 +1,25 @@
+import {addHeritageWallBay} from './city-heritage.mjs';
 // Deterministic original wall reliefs: 45 room identities, five visual families.
 // All detail is attached to the existing back wall; nothing enters the walkable area.
 const seedFor=id=>[...id].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261)
 const shade=(c,k)=>c.map(x=>Math.max(0,Math.min(1,x*k)))
+export function roomIdentity(room){
+ const seed=seedFor(room.id+'::'+(room.zone||'hall')),kind=seed%5;
+ return {seed,kind,asym:(seed%17-8)*.013,vertical:.80+(seed%11)*.035,spacing:.87+(seed%13)*.018};
+}
 export function roomWallDesign(room,building,finish){
- const seed=seedFor(room.zone&&room.zone!=='hall'?room.id+'-'+room.zone:room.id),panels=[]
+ const {seed,asym,vertical,spacing}=roomIdentity(room),panels=[]
  for(let i=0;i<3;i++){
-  const hash=(Math.imul(seed^(i*0x9e3779b9),2246822519)>>>0),x=(i-1)*Math.min(4,room.width/4),z=-room.depth/2+.24
-  const w=Math.min(2.5,room.width/5),h=1.6,base=shade(building.color,.48+(hash%7)*.035)
-  panels.push({x,y:1.75,z,w,h,base,accent:finish.light,variant:hash%13,style:finish.style})
+  const hash=(Math.imul(seed^(i*0x9e3779b9),2246822519)>>>0),x=(i-1)*Math.min(4,room.width/4)*spacing+room.width*asym*.25,z=-room.depth/2+.24
+  const w=Math.min(2.5,room.width/5)*(.87+(hash%9)*.026),h=Math.min(1.75,1.52*vertical),base=shade(building.color,.48+(hash%7)*.035)
+  panels.push({x,y:1.55+(hash%9)*.025,z,w,h,base,accent:finish.light,variant:hash%13,style:finish.style})
  }
  return panels
 }
 export function addRoomWallDesign(mesh,room,building,finish){
  // Shared museum grammar: rear-wall bays, framed reliefs, plinth trim and indirect lighting.
- const back=-room.depth/2, edge=room.width/2, accent=finish.light;
+ const back=-room.depth/2, edge=room.width/2, accent=finish.light,identity=roomIdentity(room);
+ if(room.id!=='dao')addHeritageWallBay(mesh,room,[-edge+.14,back+.20],[edge-.14,back+.20]);
  mesh.box(0,.09,back+.20,room.width-.3,.20,.16,finish.trim);
  mesh.box(0,room.height-.36,back+.20,room.width-.3,.16,.18,finish.trim);
  for(const side of [-1,1]){
@@ -23,8 +29,9 @@ export function addRoomWallDesign(mesh,room,building,finish){
   mesh.box(x,room.height-.58,back+.22,.60,.16,.36,finish.trim);
  }
  // Gallery arches attached to the rear wall, preserving walkable floor.
- for(const x of [-room.width*.30,room.width*.30]){
-  const radius=Math.min(1.45,room.width*.12),baseY=2.65,z=back+.31;
+ const archCenters=identity.kind===0?[0]:identity.kind===1?[-room.width*.32,room.width*.18]:identity.kind===2?[-room.width*.18,room.width*.32]:[-room.width*.30,room.width*.30];
+ for(const x0 of archCenters){
+  const x=x0+room.width*identity.asym*.12,radius=Math.min(1.40,room.width*.11)*identity.vertical,baseY=Math.min(2.60,room.height-radius-.42),z=back+.31;
   for(let i=0;i<16;i++){
    const a=Math.PI*i/16,b=Math.PI*(i+1)/16;
    const P=(r,t)=>[x+r*Math.cos(t),baseY+r*Math.sin(t),z];

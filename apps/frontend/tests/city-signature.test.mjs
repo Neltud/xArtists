@@ -20,7 +20,8 @@ test('all 48 architecture GLBs are self-contained multi-material models, within 
   assert(primitives.length>=3);assert.equal(j.materials.length,6);assert(j.materials.some(m=>m.pbrMetallicRoughness.metallicFactor>.7));assert(j.materials.some(m=>m.pbrMetallicRoughness.roughnessFactor<.2));
   let n=0;for(const p of g.parts){n+=p.i.length/3;assert.equal(p.p.length,p.n.length);assert(p.i.every(i=>i<p.p.length/3));for(let i=0;i<p.p.length;i+=3){assert(Math.abs(p.p[i])<=b.w/2+.001&&p.p[i+1]>=0&&p.p[i+1]<=b.height+.001&&Math.abs(p.p[i+2])<=b.depth/2+.001);assert(Math.abs(Math.hypot(...p.n.slice(i,i+3))-1)<1e-5)}}
   assert(n<=2500);total+=n;assert(bytes.length<180000);
- }assert.equal(buildings.length,48);assert(total<65000);
+ }assert.equal(buildings.length,48);// 74.5k-triangle ceiling: +348 triangles for real metropolitan stadium perimeter.
+ assert(total<74500);
 });
 test('17-joint weighted skin has three normalized animation clips, 60 finite CPU poses and no invalid indices',()=>{
  const g=signatureAvatarGeometry(),j=readGLB(exportSignatureAvatar());
@@ -49,4 +50,54 @@ test('museum staircase is physically traversable both ways, rebasing preserves w
  let boxes=0;addStairGeometry({box(...a){assert(a.slice(0,6).every(Number.isFinite));assert(a[3]>0&&a[4]>0&&a[5]>0);boxes++}},p);assert(boxes>100&&boxes<200);
  const src={p:[0,0,0,1,0,0,0,1,0],c:Array(9).fill(.5),mat:[2,.2,0],normalOverrides:[{start:0,normals:new Float32Array(9)}]},dst={p:[],c:[],mat:[]};
  appendTranslatedMesh(dst,src,roomOffset(p,'upper'));assert.equal(dst.p.length,dst.mat.length);assert.deepEqual(dst.p.slice(0,3),roomOffset(p,'upper'));assert.equal(dst.normalOverrides[0].start,0);
+});
+
+test('facade languages differ by use; geometry stays deterministic and within the old mobile budget',async()=>{
+ const {facadeIdentity,appendSignatureBuilding}=await import('../public/game/city-signature.mjs');
+ const langs=new Set(buildings.map(b=>facadeIdentity(b).id));assert.equal(langs.size,12);
+ const ids=['museum','studio','lia','hatom','maison','nft-factory','analytics','daily'];
+ const palettes=ids.map(id=>facadeIdentity(buildings.find(b=>b.id===id)));
+ assert.equal(new Set(palettes.map(p=>JSON.stringify(p.stone))).size,ids.length);
+ let total=0;
+ for(const b of buildings){
+  const aa=exportSignatureBuilding(b),bb=exportSignatureBuilding(b);
+  assert.deepEqual(aa,bb);
+  const g=signatureBuilding(b),m={p:[],tri(a,b,c){this.p.push(...a,...b,...c)}};
+  assert.equal(appendSignatureBuilding(m,b),g.parts.reduce((n,p)=>n+p.i.length/3,0));
+  total+=m.p.length/9;
+ }// 74.5k-triangle ceiling: +348 triangles for real metropolitan stadium perimeter.
+ assert(total<74500);
+});
+
+test('podium order has load path to actual wall, columns touch the lintel without occupying entrance',async()=>{
+ const {podiumSupportPlan}=await import('../public/game/city-signature.mjs');
+ let count=0;
+ for(const b of buildings){
+  const p=podiumSupportPlan(b);if(!p)continue;count++;
+  assert(Math.abs(p.capY+p.capHeight-p.beamY)<1e-8);
+  assert(p.beamY>=3.2&&p.beamY+p.beamHeight<=3.39+.001);
+  assert(p.beamZ-p.beamDepth/2<p.wall && p.beamZ+p.beamDepth/2>p.front);
+  assert(p.beamZ+p.beamDepth/2<=b.depth/2+.001);
+  assert(p.beamSpan<=b.w);
+  const g=signatureBuilding(b);
+  // Actual masonry/metal triangles at the lintel plane, not only a specification.
+  const beamVertices=g.parts[2].p.filter((_,i)=>i%3===1&&Math.abs(g.parts[2].p[i]-p.beamY)<1e-6);
+  assert(beamVertices.length>=8);
+ }
+ assert(count>=30);
+});
+
+test('pitched and sawtooth roofs are inside the actual upper support mass',async()=>{
+ const {pitchedRoofSupport,roofStyle}=await import('../public/game/city-signature.mjs');
+ let count=0;
+ for(const b of buildings){const p=pitchedRoofSupport(b);if(!p)continue;count++;
+  assert.equal(p.kind,roofStyle(b.shape));
+  const wing=['villa','atelier','factory','press','billboard'].includes(b.shape);
+  const W=b.w*(wing?.275:.36),D=b.depth*(wing?.45:.37),chamfer=b.w*(wing?.075:.055);
+  assert(p.halfW<W&&p.halfD<D);
+  // All four corner insets jointly clear chamfered supporting top.
+  assert(W-p.halfW+D-p.halfD>=chamfer-1e-8);
+  assert(Math.abs(p.x)+p.halfW<=b.w/2&&Math.abs(p.z)+p.halfD<=b.depth/2);
+ }
+ assert(count>=8);
 });

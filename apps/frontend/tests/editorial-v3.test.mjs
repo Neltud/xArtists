@@ -33,7 +33,7 @@ test('xArtists has one free alpha entry before the four worlds',()=>{
  assert.equal((home.match(/href="\/game\/"/g)||[]).length,1)
  const banner=home.slice(feature,home.indexOf('className="xa-first-journeys"'))
  assert.match(banner,/href="\/game\/" className="xa-home-feature-card"/)
- for(const marker of ['ART HUNTER · ALPHA','sans wallet ni paiement','no wallet or payment required','Entrer dans la ville','Enter the city'])assert.ok(banner.includes(marker),marker)
+ for(const marker of ['xArtists · ALPHA','sans wallet ni paiement','no wallet or payment required','Entrer dans la ville','Enter the city'])assert.ok(banner.includes(marker),marker)
  assert.equal((home.match(/data-world="/g)||[]).length,4)
  assert.doesNotMatch(banner,/sendTransaction|signTransaction|connectWallet|checkout/i)
  const css=read('experience/editorial-v3.css')
@@ -57,8 +57,8 @@ test('home uses one grid and the directory exposes search before optional detail
 
 test('one xArtists brand and canonical museum entry',()=>{
  const home=read('experience/Pages.tsx'),museum=read('pages/MuseumPage.tsx');
- assert.match(home,/Un monde à créer/);
- assert.match(home,/A world to create/);
+ assert.match(home,/Explore\. Crée\. Construis\./);
+ assert.match(home,/Explore\. Create\. Build\./);
  assert.match(museum,/href="\/game\/\?place=museum"/);
  assert.doesNotMatch(museum,/href="\/art-hunter\/index\.html"/);
 })

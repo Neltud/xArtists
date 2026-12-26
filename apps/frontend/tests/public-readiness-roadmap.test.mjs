@@ -67,3 +67,33 @@ test('CSS-3D decorative sculpture retains responsive, static and reduced-motion 
  assert.match(styles,/\.xa-first-art\.xa-orbital-art\{display:none\}/)
  assert.match(shell,/MOBILE_AREAS.map/)
 })
+
+test('roadmap totals use canonical size and link an inventory that includes advanced and historical routes',()=>{
+ assert.match(road,/\{modules\.length\} \{c\('modules'\)\}/)
+ assert.match(road,/stage=\$\{stage\}&inventory=1/)
+ assert.match(pages,/params\.get\('inventory'\)==='1'/)
+ assert.match(pages,/inventory\|\|isSoftLaunchVisible\(m,lab\)/)
+ assert.match(pages,/\['group','area','q','stage','inventory'\]/)
+ assert.match(pages,/Aucun accès supplémentaire/)
+})
+
+test('all 45 services describe a distinct purpose and operating limit before optional sourced context',()=>{
+ const purpose=read('../src/experience/modulePurpose.ts')
+ const info=read('../src/experience/ContextInformation.tsx')
+ const ids=[...modules.matchAll(/^\s*module\('([^']+)'/gm)].map(m=>m[1])
+ const keys=[...purpose.matchAll(/^\s*(?:'([^']+)'|([a-z-]+)):\[/gm)].map(m=>m[1]||m[2])
+ assert.deepEqual(keys.sort(),ids.sort())
+ assert.match(info,/MODULE_PURPOSE\[id\]/)
+ assert.match(info,/purpose\[fr\?0:2\]/)
+ assert.match(info,/purpose\[fr\?1:3\]/)
+ assert.match(info,/<details/)
+ assert.match(info,/info\.source\.url/)
+ assert.doesNotMatch(purpose,/fetch\(|sendTransaction\(|signTransaction\(/)
+})
+
+test('standalone gallery editor has its own city shortcut without a nested game in the framed service',()=>{
+ assert.match(pages,/<ModuleJourney id=\{m.id\} fr=\{fr\}\/>/)
+ const journey=read('../src/experience/ModuleJourney.tsx')
+ assert.match(journey,/window\.self!==window\.top\)return null/)
+ assert.match(journey,/guide\?\.current.gameHref/)
+})

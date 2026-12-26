@@ -1,7 +1,12 @@
+import {addParliamentChamber} from './city-parliament-chamber.mjs';
+import {materialColor} from './city-luxury.mjs';
+import {addHeritageWallBay} from './city-heritage.mjs';
+import {corridorSconceRows} from './city-architectural-light.mjs';
 import {addTuduriRelief} from './city-silver-moon.mjs';
 // Original low-poly museum interiors. Rendered panels and route bounds are local.
-const stone=[.73,.67,.59],top=[.82,.74,.62],base=[.24,.19,.24];
-const jamb=[.43,.31,.23],brass=[.86,.68,.43],door=[.32,.22,.20];
+const limestone=c=>materialColor(c,'limestone'), metal=c=>materialColor(c,'metal');
+const stone=limestone([.78,.74,.66]),top=limestone([.88,.82,.71]),base=limestone([.46,.39,.33]);
+const jamb=materialColor([.50,.36,.25],'wood'),brass=metal([.86,.68,.43]),door=materialColor([.39,.27,.20],'wood');
 const doorWide=2.24,doorHigh=3.12;
 const figures={
  '0':[1,1,1,1,1,1,0], '1':[0,1,1,0,0,0,0],
@@ -18,16 +23,23 @@ function wayfindingPlaque(m,centerX,centerZ,side,text,originY=doorHigh+.12){
  }));
 }
 
-const alabaster=[.86,.8,.69], warmLight=[1,.87,.61], mortar=[.47,.38,.43], bronze=[.49,.34,.23];
-function wallBay(m,x,side,a,b){
+const alabaster=limestone([.88,.83,.73]), warmLight=materialColor([1,.90,.70],'light'), mortar=limestone([.51,.44,.38]), bronze=metal([.56,.40,.26]);
+function wallBay(m,room,x,side,a,b){
  const width=b-a;
  if(width<1.6)return;
- const count=Math.floor(width/1.65),span=width/count;
+ const count=Math.max(1,Math.floor(width/2.1)),span=width/count;
+ // Taller restrained bays replace the crowded repetitive relief grid.
+ const front=x-side*.165;
  for(let i=0;i<count;i++){
   const z=a+(i+.5)*span, w=span-.095;
   // Shallow limestone courses, inset from the door frames; no new collider.
   m.box(x-side*.132,.36,z,.034,.82,w,alabaster);
-  m.box(x-side*.132,1.27,z,.034,1.65,w,[.79,.72,.63]);
+  const face=limestone([.86+(i%3)*.008,.80+(i%3)*.008,.71+(i%3)*.007]);
+  m.box(x-side*.132,1.27,z,.034,1.65,w,face);
+  for(const sideZ of [-1,1])m.box(x-side*.16,1.27,z+sideZ*(w/2-.055),.047,1.65,.042,top);
+  // Recessed mortar seams and shallow arrises stay inside the existing wall margin.
+  m.box(x-side*.153,1.27,z,.013,.024,w-.04,mortar);
+  m.box(x-side*.157,2.88,z,.019,.042,w-.04,alabaster);
   m.box(x-side*.137,3.53,z,.041,.49,w,top);
   m.box(x-side*.16,3.47,z,.045,.026,w,brass);
  }
@@ -47,7 +59,7 @@ function buildSide(m,room,side,portals){
   m.box(x,0,z,.24,room.height,d,stone);
   m.box(x-side*.15,.06,z,.14,.24,d,base);
   m.box(x-side*.13,2.99,z,.05,.05,d,top);
-  wallBay(m,x,side,a+.14,b-.14);
+  wallBay(m,room,x,side,a+.14,b-.14);
  }};
  for(const p of portals.sort((a,b)=>a.z-b.z)){
   const a=p.z-doorWide/2,b=p.z+doorWide/2;
@@ -63,7 +75,7 @@ function buildSide(m,room,side,portals){
   cursor=b;
  }
  strip(cursor,end);
- for(const z of [-8.35,.35,9.1]){
+ for(const z of corridorSconceRows){
   m.box(x-side*.24,0,z,.48,room.height,.34,top);
   m.box(x-side*.38,room.height-.36,z,.75,.22,.62,brass);
   sconce(m,x-side*.50,z,side,room.height-1.54);
@@ -71,6 +83,7 @@ function buildSide(m,room,side,portals){
 }
 export function addMuseumArchitecture(m,room){
  if(!room.architecture)return;
+ if(room.architecture.startsWith('module-')){addModuleArchitecture(m,room);return;}
  if(room.architecture==='museum-gallery'){
   if(room.number)wayfindingPlaque(m,0,room.depth/2-.16,0,room.number,3.10);
   for(const side of [-1,1]){
@@ -80,6 +93,7 @@ export function addMuseumArchitecture(m,room){
    for(const z of [-room.depth/2+3,0,room.depth/2-3]){
     m.box(x-side*.14,0,z,.19,room.height-.2,.24,top);
     m.box(x-side*.26,room.height-.78,z,.42,.09,.55,brass);
+    m.box(x-side*.36,room.height-.79,z,.34,.044,.40,warmLight);
    }
   }
   return;
@@ -100,10 +114,10 @@ export function addMuseumArchitecture(m,room){
  // A small original relief belongs to the architecture, not the artwork wall.
  addTuduriRelief(m,room.width/2-.32,1.82,8.66,.68,'x');
  m.box(0,.035,11.05,3.05,.026,2.45,bronze);
- m.box(0,.064,11.05,2.88,.014,2.27,[.38,.29,.39]);
+ m.box(0,.064,11.05,2.88,.014,2.27,materialColor([.37,.35,.30],'stone'));
  for(const x of [-1.365,1.365])m.box(x,.081,11.05,.024,.009,2.15,brass);
  for(const z of [10.01,12.09])m.box(0,.081,z,2.74,.009,.024,brass);
- for(const z of [-8.35,.35,9.1]){
+ for(const z of corridorSconceRows){
   m.box(0,room.height-.25,z,room.width,.18,.34,top);
   m.box(0,room.height-.28,z+.13,room.width-.7,.04,.05,[.94,.76,.53]);
   // Two slim rails leave the centre open from the elevated camera.
@@ -113,10 +127,128 @@ export function addMuseumArchitecture(m,room){
   }
  }
  // Runner and subtle inlaid edges provide an orientation cue even without signs.
- m.box(0,.014,0,2.75,.019,room.depth-.65,[.31,.24,.33]);
+ m.box(0,.014,0,2.75,.019,room.depth-.65,limestone([.52,.48,.41]));
+ for(let z=-room.depth/2+1.6;z<room.depth/2-2.85;z+=2.1)m.box(0,.034,z,2.70,.005,.017,limestone([.43,.40,.34]));
  for(const x of [-1.4,1.4])m.box(x,.035,0,.03,.012,room.depth-.75,brass);
  for(const x of [-1.51,1.51])m.box(x,.026,0,.016,.009,room.depth-.75,bronze);
- for(let z=-room.depth/2+1.6;z<room.depth/2-2.85;z+=2.1){
-  for(const x of [-1.27,1.27])m.box(x,.036,z,.13,.009,.023,brass);
+ // Continuous stone reveals replace the old rows of gilded marker dots.
+}
+
+// Authored brass chandelier: eight bowed arms, cups and opaline flames. The
+// geometry stays suspended above the existing walkable clearance.
+export function addParliamentChandelier(m,h,z,metallic,glow){
+ const center=h-1.10;
+ m.prism(0,h-.42,z,.17,.10,metallic,12,.10);
+ m.prism(0,center,z,.044,.70,metallic,10);
+ m.prism(0,center-.17,z,.24,.14,metallic,12,.18);
+ m.prism(0,center-.22,z,.12,.08,metallic,12,.22);
+ for(let j=0;j<8;j++){
+  const a=j*Math.PI/4,c=Math.cos(a),q=Math.sin(a);
+  const ring=(r,y)=>Array.from({length:6},(_,k)=>{
+   const angle=k*Math.PI/3,side=.038*Math.cos(angle),lift=.038*Math.sin(angle);
+   return [c*r-q*side,y+lift,z+q*r+c*side];
+  });
+  const sequence=[[.12,center-.12],[.31,center-.29],[.53,center-.36],[.72,center-.27],[.86,center-.12]];
+  for(let i=1;i<sequence.length;i++){
+   const prev=ring(...sequence[i-1]),next=ring(...sequence[i]);
+   for(let k=0;k<6;k++){const k2=(k+1)%6;m.quad(prev[k],prev[k2],next[k2],next[k],metallic)}
+  }
+  const x=c*.86,y=center-.12,zz=z+q*.86;
+  m.prism(x,y-.05,zz,.12,.055,metallic,10,.16);
+  m.prism(x,y+.005,zz,.16,.045,metallic,10,.11);
+  m.prism(x,y+.05,zz,.058,.17,glow,10,.048);
+  m.prism(x,y+.22,zz,.048,.095,glow,10,.006);
  }
+}
+
+// Four material/lighting families on the existing wall margin only; circulation is unchanged.
+function addModuleArchitecture(m,room){
+ const {style,palette}=room.design,accent=metal(palette),lit=materialColor([.86,.94,.98],'light');
+ const wall=materialColor(palette.map(v=>.45+v*.49),style==='laboratory'?'metal':'plaster');
+ const dark=materialColor(palette.map(v=>v*.45),style==='library'?'wood':'metal');
+ const h=room.height;
+ for(const side of [-1,1]){
+  const x=side*room.width/2;
+  const doors=room.portals.filter(p=>p.side===side);
+  let cursor=-room.depth/2;
+  const segment=(a,b)=>{
+   if(b-a<.02)return;
+   m.box(x,0,(a+b)/2,.22,h,b-a,wall);
+   const count=Math.max(1,Math.floor((b-a)/2.2));
+   for(let i=0;i<count;i++){
+    const z=a+(i+.5)*(b-a)/count,span=(b-a)/count-.16;
+    if(span<.3)continue;
+    if(style==='library'){
+     for(let j=0;j<4;j++)m.box(x-side*.15,.7+j*.66,z,.16,.045,span,dark);
+     m.box(x-side*.18,.52,z,.18,.13,span,accent);
+    }else if(style==='laboratory'){
+     m.box(x-side*.13,1.05,z,.032,2.25,span,dark);
+     for(let j=0;j<3;j++)m.box(x-side*.16,1.25+j*.68,z,.04,.028,span*.7,lit);
+    }else if(style==='civic'){
+     m.box(x-side*.16,0,z,.20,h-.24,.26,accent);
+     m.box(x-side*.20,h-.4,z,.36,.19,.52,dark);
+     if(room.id==='dao'){
+      const stone=limestone([.89,.83,.72]),gold=metal([.84,.64,.31]),blue=materialColor([.25,.44,.61],'glass');
+      const ww=Math.min(span*.63,1.35),sill=1.65,wh=h*.52,px=x-side*.215;
+      m.box(px,sill-.14,z,.10,wh+.28,ww+.22,stone);
+      m.box(px-side*.062,sill,z,.045,wh,ww,blue);
+      m.box(px-side*.092,sill,z,.028,wh,.06,gold);
+      m.box(px-side*.091,sill+wh*.48,z,.03,.075,ww,gold);
+      m.box(px-side*.14,sill-.19,z,.22,.11,ww+.34,gold);
+      m.box(px-side*.13,sill+wh+.09,z,.19,.18,ww+.35,stone);
+     }
+    }else{
+     m.box(x-side*.15,.85,z,.06,2.5,span,dark);
+     m.box(x-side*.19,1.03,z,.06,2.14,span*.86,accent);
+    }
+    m.box(x-side*.16,h-.34,z,.11,.08,span*.65,lit);
+   }
+  };
+  if(room.zone==='hall'){
+   for(const p of doors.sort((a,b)=>a.z-b.z)){
+    const a=p.z-doorWide/2,b=p.z+doorWide/2;
+    segment(cursor,a);m.box(x,doorHigh,p.z,.22,h-doorHigh,doorWide,wall);
+    for(const z of [a,b])m.box(x-side*.13,0,z,.31,doorHigh,.14,accent);
+    m.box(x-side*.15,doorHigh-.12,p.z,.31,.12,doorWide,lit);
+    m.box((x+p.x)/2,.035,p.z,Math.abs(x-p.x)+.31,.04,doorWide,accent);
+    wayfindingPlaque(m,x-side*.21,p.z,side,p.number);
+    cursor=b;
+   }
+   segment(cursor,room.depth/2);
+  }else{
+   // Higher-level rooms have open cutaway facade and a portal on their front wall.
+   segment(cursor,room.depth/2);
+  }
+ }
+ if(room.zone==='hall'){
+  const front=room.depth/2-.14,fw=(room.width-3.1)/2;
+  for(const s of [-1,1])m.box(s*(1.55+fw/2),0,front,fw,1.05,.22,dark);
+  m.box(0,3.35,front,3.3,.19,.28,accent);
+  m.box(0,.034,room.exit.z,2.5,.024,1.1,lit);
+ }
+ if(room.id==='dao'){
+  const gold=metal([.87,.67,.29]),cream=limestone([.86,.80,.69]),red=materialColor([.43,.10,.14],'wood'),walnut=materialColor([.28,.15,.09],'wood');
+  const back=-room.depth/2+.24;
+  for(const x of [-room.width*.34,-room.width*.18,room.width*.18,room.width*.34]){
+   m.box(x,.12,back,.65,.3,.55,walnut);
+   m.box(x,.42,back,.36,h-.96,.32,cream);
+   m.box(x,h-.63,back,.75,.22,.61,gold);
+  }
+  for(const x of [-room.width*.26,0,room.width*.26]){
+   m.box(x,1.12,back+.19,room.width*.17,h*.60,.09,walnut);
+   m.box(x,1.30,back+.26,room.width*.15,h*.55,.05,red);
+   m.box(x,h*.67,back+.28,room.width*.16,.09,.07,gold);
+  }
+  if(room.zone==='wing')addParliamentChamber(m,room);
+  for(const z of [-room.depth*.30,0,room.depth*.28]){
+   m.box(0,h-.3,z,room.width*.72,.14,.30,cream);
+   m.box(0,h-.35,z,room.width*.55,.04,.16,gold);
+   addParliamentChandelier(m,room.assemblyDome?h-2.6:h,z,gold,lit);
+   if(room.assemblyDome){const root=h-2.6-.42,cap=h-2.85+2.65*Math.sqrt(Math.max(0,1-((z+.7)/11.6)**2));if(cap>root)m.prism(0,root,z,.043,cap-root,gold,8);}
+  }
+ }
+ // Floor inlays distinguish each purpose while keeping the hall navigable.
+ const k=room.zone==='upper'?1.5:room.zone==='wing'?.9:1;
+ m.box(0,.016,0,style==='civic'?3.4:2.1*k,.018,room.depth-1,dark);
+ for(const s of [-1,1])m.box(s*(style==='civic'?1.73:1.07*k),.038,0,.033,.014,room.depth-1,accent);
 }

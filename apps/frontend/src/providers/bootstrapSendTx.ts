@@ -2,6 +2,7 @@
  * Inject window.__xartistsSendTx
  * Multi-TX: sign batch + broadcast EACH signed tx (nonce chain).
  */
+import {mainnetLocationAllowed,mainnetBatchAllowed,MAINNET_ONLY} from '../lib/liveNetwork.mjs'
 import {
   empireTxStart,
   empireTxSigning,
@@ -171,6 +172,8 @@ function injectSendTx() {
   }
 
   w.__xartistsSendTx = async (txs, info) => {
+    const requested = Array.isArray(txs) ? txs : [txs]
+    if(!mainnetLocationAllowed()||!mainnetBatchAllowed(requested))throw new Error(MAINNET_ONLY)
     const label = info?.processingMessage || 'Transaction MultiversX'
     empireTxStart(label)
     empireTxSigning()

@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectionPose,projectMarker,layoutMarkers} from '../public/game/city-inspection.mjs'
+import {inspectionSubject,inspectionDescription,inspectionPose,isolatedInspectionPose,projectMarker,layoutMarkers,compactRoomMarkers} from '../public/game/city-inspection.mjs'
 import {roomWallDesign,addRoomWallDesign} from '../public/game/city-interior-design.mjs'
 import {buildings} from '../public/game/city-map.mjs'
 import {interiorFor,stationPoints,insideBlocked} from '../public/game/city-life.mjs'
@@ -45,7 +45,7 @@ test('wall reliefs are deterministic, unique per building, and stay on the exist
   signatures.add(JSON.stringify(design));styles.add(finish.style)
   const geometry=[]
   addRoomWallDesign({box:(...a)=>geometry.push(a),tri:(...a)=>geometry.push(a),quad:(...a)=>geometry.push(a)},room,b,finish)
-  assert(geometry.length>8&&geometry.length<125)
+  assert(geometry.length>8&&geometry.length<=190)
   for(const a of geometry){
    if(a.length===7){const [x,y,z,w,h,d]=a;assert([x,y,z,w,h,d].every(Number.isFinite));assert(Math.abs(x)+w/2<=room.width/2);assert(z-d/2>=-room.depth/2&&z+d/2< -room.depth/2+.5);assert(y>=0&&y+h<room.height)}
    else{for(const pt of a.slice(0,-1)){assert(pt.every(Number.isFinite));assert(Math.abs(pt[0])<room.width/2);assert(pt[2]< -room.depth/2+.5)}}
@@ -60,3 +60,9 @@ test('isolated mesh lens cannot enter its bounding sphere, at all tested aspect 
  }
  assert.equal(isolatedInspectionPose({lo:[0,0,0],hi:[NaN,1,1]}),null)
 })
+
+ test('room markers prioritize the current interaction and bound distant signs on compact views',()=>{
+ const raw=[{text:'Porte active · Bibliothèque des savoirs',worldX:1,worldZ:0,depth:3,active:true},...Array.from({length:8},(_,i)=>({text:'Station de connaissance '+i,worldX:i+2,worldZ:0,depth:i+4}))],measure=t=>Array.from(t).length*8;
+ for(const [w,s] of [[320,1],[640,1],[560,.7],[1200,1]]){const chosen=compactRoomMarkers(raw,{x:0,z:0},w,s,measure);assert(chosen[0].active);assert(chosen.length<=(w/s<=900?3:5));for(const m of chosen)assert(m.width<=Math.min(w*.42,(w/s<=900?166:224)*s)+1e-8);assert(chosen[0].text.endsWith('…'));}
+ assert.equal(raw[0].text,'Porte active · Bibliothèque des savoirs');
+ });

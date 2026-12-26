@@ -36,3 +36,22 @@ test('desktop, mobile, game, PWA and sharing use the approved X Dimension mark',
  assert.match(game,/class="city-hud-brand"><img[^>]+xartists-dimension\.svg/)
  assert.doesNotMatch(pub('game/city-polish.css').toString(),/\.hud \.city-hud-brand\s*\{\s*display:none/)
 })
+
+test('single public xArtists identity and the approved bilingual tagline keep all existing entry points',()=>{
+ const home=source('src/experience/Pages.tsx').toString(),shell=source('src/experience/Shell.tsx').toString(),game=pub('game/index.html').toString();
+ assert.match(home,/Explore\. Crée\. Construis\./);assert.match(home,/Explore\. Create\. Build\./);
+ assert.match(home,/xArtists · ALPHA/);assert.match(shell,/href="\/game\/" aria-label=\{lang==='fr'\?'Explorer xArtists en 3D':'Explore xArtists in 3D'/);
+ for(const html of [source('index.html').toString(),game]){
+  assert.match(html,/<title>xArtists — Explore\. Crée\. Construis\.<\/title>/);
+  assert.match(html,/og:title" content="xArtists — Explore\. Crée\. Construis\."/);
+ }
+ assert.match(game,/class="city-hud-brand"><img[^>]+alt=""[^>]+><span>xArtists<\/span><\/span>/);
+ assert.match(game,/src="\.\/city\.mjs"/);assert.match(game,/id="serviceFrame"/);
+ for(const name of ['game/index.html','game/race.html','game/arena.html','game/casino.html','game/casino-room.html','game/vault/index.html','game/journal/index.html','art-hunter/index.html']){
+  assert.doesNotMatch(pub(name).toString(),/\bart hunter\b/i,name);assert.match(pub(name).toString(),/xArtists/,name);
+ }
+ for(const name of ['src/experience/Pages.tsx','src/experience/Shell.tsx','src/experience/ModuleJourney.tsx','src/pages/AccountPage.tsx','src/pages/LegalPage.tsx','src/pages/CreatorGalleryPage.tsx'])assert.doesNotMatch(source(name).toString(),/\bart hunter\b/i,name);
+ const alias=pub('art-hunter/index.html').toString();assert.match(alias,/href="\/game\/"/);assert.match(alias,/district\.js/);
+ assert.match(pub('art-hunter/district.js').toString(),/xartists\.art-hunter\.seine\.v1/);assert.match(pub('art-hunter/walls.js').toString(),/xartists\.art-hunter\.wall\.v1\./);
+ const manifest=JSON.parse(pub('manifest.webmanifest'));assert.equal(manifest.name,'xArtists');assert.equal(manifest.short_name,'xArtists');assert.match(manifest.description,/Explore\. Crée\. Construis\./);assert.equal(manifest.scope,'/');
+});

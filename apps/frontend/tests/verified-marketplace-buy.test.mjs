@@ -96,3 +96,40 @@ test('single-listing wallet UI rechecks quote and uses existing user signer only
  assert.doesNotMatch(ui,/markListingSold|setMarketplaceLive|mintNFT|transferValueOnly/)
  assert.match(gate,/AGENT_PACK_PUBLIC_COMMERCE_RELEASED = false/)
 })
+
+test('portable abort helper handles pre-abort, either upstream, late body and deadline',async()=>{
+ const {withMarketplaceAbort}=await import('../src/lib/verifiedMarketplaceBuy.mjs')
+ const pre=new AbortController();pre.abort();let starts=0
+ await assert.rejects(withMarketplaceAbort(async()=>{starts++},{signals:[pre.signal]}),/cancelled/)
+ assert.equal(starts,0)
+ for(const abortIndex of [0,1]){
+  const upstream=[new AbortController(),new AbortController()]
+  let release,downstream,ready
+  const started=new Promise(resolve=>{ready=resolve})
+  const pending=withMarketplaceAbort(signal=>new Promise(resolve=>{release=resolve;downstream=signal;ready()}),
+    {signals:upstream.map(x=>x.signal),timeoutMs:1000})
+  await started
+  const rejection=assert.rejects(pending,/cancelled/)
+  upstream[abortIndex].abort()
+  await rejection;assert(downstream.aborted)
+  release('late untrusted quote')
+ }
+ let observed
+ await assert.rejects(withMarketplaceAbort(signal=>{observed=signal;return new Promise(()=>{})},{timeoutMs:5}),/cancelled/)
+ assert(observed.aborted)
+ await assert.rejects(withMarketplaceAbort(async()=>1,{timeoutMs:-1}),/deadline_invalid/)
+ assert.equal(await withMarketplaceAbort(async()=>42,{timeoutMs:1000}),42)
+})
+
+test('verified sale works when old WebView lacks AbortSignal static methods',async()=>{
+ const descriptors=['any','timeout'].map(name=>[name,Object.getOwnPropertyDescriptor(AbortSignal,name)])
+ try{
+  for(const [name] of descriptors)Object.defineProperty(AbortSignal,name,{configurable:true,value:undefined})
+  const m=mock({gatewayOk:false}),q=await readVerifiedSale({request:m.request})
+  assert.equal(q.identifier,'ASFT-a6273a-01');assert.equal(q.priceAtomic,'250000000000000000')
+  assert(m.calls.every(({opts})=>opts.signal instanceof AbortSignal))
+  await assert.rejects(readVerifiedSale({request:mock({escrow:false}).request}),/marketplace_live_listing_unavailable/)
+ }finally{
+  for(const [name,descriptor] of descriptors){if(descriptor)Object.defineProperty(AbortSignal,name,descriptor);else delete AbortSignal[name]}
+ }
+})

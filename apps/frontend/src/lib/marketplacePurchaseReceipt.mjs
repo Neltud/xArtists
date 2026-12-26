@@ -2,7 +2,7 @@
  * Read-only receipt verifier for one explicitly approved Marketplace mainnet sale.
  * Never signs, sends, stores keys or equates a wallet prompt with settlement.
  */
-import {VERIFIED_MARKET_SALE,addressHex,listingIdHex,listingIdsFromEvents,readVerifiedListing} from './verifiedMarketplaceBuy.mjs'
+import {VERIFIED_MARKET_SALE,addressHex,listingIdHex,listingIdsFromEvents,readVerifiedListing,withMarketplaceAbort} from './verifiedMarketplaceBuy.mjs'
 
 const API='https://api.multiversx.com'
 const TX_HASH=/^[a-f0-9]{64}$/i
@@ -11,12 +11,13 @@ const ENCODED_BUY='YnV5TmZ0QDAy'
 
 async function getJson(request,url) {
   try {
-    const r=await request(url,{method:'GET',redirect:'error',cache:'no-store',
-      signal:AbortSignal.timeout(10000)})
-    if (!r?.ok) return null
-    const d=await r.json()
-    if(!d||typeof d!=='object'||Array.isArray(d))return null
-    return d
+    return await withMarketplaceAbort(async signal=>{
+      const r=await request(url,{method:'GET',redirect:'error',cache:'no-store',signal})
+      if (!r?.ok) return null
+      const d=await r.json()
+      if(!d||typeof d!=='object'||Array.isArray(d))return null
+      return d
+    },{timeoutMs:10000})
   } catch { return null }
 }
 
@@ -99,4 +100,35 @@ export async function verifySellerListingReceipt({hash,address,identifier,priceA
      return {status:'mismatch',hash:normalized}
    return {status:'verified',hash:normalized,listingId:ids[0]}
  }catch{return {status:'delivery_unverified',hash:normalized}}
+}
+
+// Reconstruct a historical purchase after a reload. No active listing required.
+// Only accept a single unambiguous NFT delivery from the mainnet marketplace.
+export async function recoverCityPurchase({hash,address,request=fetch}={}){
+ if(typeof hash!=='string'||!TX_HASH.test(hash)||!addressHex(address))return {status:'invalid'}
+ const normalized=hash.toLowerCase(),receiver=VERIFIED_MARKET_SALE.marketplace
+ const tx=await getJson(request,API+'/transactions/'+normalized+'?withResults=true&withOperations=true')
+ if(!tx)return {status:'unavailable'}
+ if(tx.txHash!==normalized||tx.sender!==address||tx.receiver!==receiver||
+   (tx.chainID!==undefined&&String(tx.chainID)!=='1'))return {status:'mismatch'}
+ if(tx.status!=='success')return {status:['fail','failed','invalid','rejected'].includes(tx.status)?'failed':'pending'}
+ if(typeof tx.value!=='string'||!/^[1-9][0-9]{0,77}$/.test(tx.value)||
+    typeof tx.data!=='string'||tx.data.length>64)return {status:'mismatch'}
+ let raw=tx.data
+ if(!raw.startsWith('buyNft@')){
+  try{raw=atob(raw)}catch{return {status:'mismatch'}}
+  if(btoa(raw)!==tx.data)return {status:'mismatch'}
+ }
+ const match=/^buyNft@([a-f0-9]{2,14})$/.exec(raw)
+ const id=match?Number.parseInt(match[1],16):0
+ if(!Number.isSafeInteger(id)||id<1||raw!=='buyNft@'+listingIdHex(id))return {status:'mismatch'}
+ const transfers=Array.isArray(tx.operations)?tx.operations.filter(op=>op?.type==='nft'&&
+  op.action==='transfer'&&op.sender===receiver&&op.receiver===address):[]
+ const identifier=transfers[0]?.identifier
+ if(transfers.length!==1||String(transfers[0].value)!=='1'||typeof identifier!=='string'||
+   !/^[A-Za-z0-9]{3,20}-[a-f0-9]{6}-(?:[a-f0-9]{2}){1,8}$/.test(identifier)||
+   /^(?:XMEX|XAIPLS|XAIYLD|XAISNT)-/i.test(identifier))return {status:'delivery_unverified'}
+ const nft=await getJson(request,API+'/accounts/'+encodeURIComponent(address)+'/nfts/'+encodeURIComponent(identifier))
+ if(!nft||nft.identifier!==identifier||!/^[1-9][0-9]*$/.test(String(nft.balance)))return {status:'delivery_unverified'}
+ return {status:'verified',identifier,listingId:id,hash:normalized}
 }

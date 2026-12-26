@@ -10,6 +10,7 @@ import MapboxArtMap from '../components/MapboxArtMap'
 import { isMapboxConfigured } from '../lib/mapboxLoader'
 import ErrorBoundary from '../components/ErrorBoundary'
 import CityMuseumDirectory from '../components/museum/CityMuseumDirectory'
+import CulturalAtlas from '../components/museum/CulturalAtlas'
 import { museumTravelHref } from '../lib/travelBridge'
 import { VIRTUAL_MUSEUMS, type VirtualMuseum } from '../lib/museumWorldCatalog'
 
@@ -86,6 +87,8 @@ export default function ArtToursPage() {
           <InfoTip text="Service culturel — distinct des packs agents IA." />
         </p>
       </header>
+
+      <CulturalAtlas onMuseum={enterMuseum} />
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-zinc-300">{xaRender("Carte mondiale")}</h2>

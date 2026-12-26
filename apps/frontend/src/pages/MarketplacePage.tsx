@@ -15,7 +15,7 @@ import MarketplaceVerifiedBuy from '../components/market/MarketplaceVerifiedBuy'
 import MarketplaceLiveShelf from '../components/market/MarketplaceLiveShelf'
 import FeaturedArtGallery from '../components/market/FeaturedArtGallery'
 import NetworkSelector from '../components/NetworkSelector'
-import SolanaMarketplace from '../components/market/SolanaMarketplace'
+import NetworkClosed from '../components/NetworkClosed'
 import {useWalletNetwork} from '../context/NetworkContext'
 import MainnetJourney from '../components/MainnetJourney'
 import MyOwnedNftsPanel from '../components/MyOwnedNftsPanel'
@@ -47,11 +47,10 @@ function isPackListing(l:Listing):boolean{
 }
 export default function MarketplacePage(){
  const {network}=useWalletNetwork()
- return network==='solana'?<SolanaMarketplace/>:<MultiversxMarketplace/>
+ return network==='solana'?<NetworkClosed back="/explore/market"/>:<MultiversxMarketplace/>
 }
 function MultiversxMarketplace(){
   const c=useCopy()
-  const {network,setNetwork}=useWalletNetwork()
   const marketDepthRef=useRef<HTMLDetailsElement>(null)
   const live=useMarketplaceReadiness()
   const [params,setParams]=useSearchParams()
@@ -96,7 +95,7 @@ function MultiversxMarketplace(){
 
   const navigate=(next:Shelf)=>{
     const v=new URLSearchParams(params)
-    if(next==='opensea'){setNetwork('solana');v.set('network','solana');v.delete('tab')}
+    if(next==='opensea'){v.set('network','multiversx');v.set('tab','opensea')}
     else if(next==='art')v.delete('tab')
     else v.set('tab',next)
     setParams(v)
@@ -110,10 +109,10 @@ function MultiversxMarketplace(){
   // Preserve deep links into verified listings and personal selling when the
   // editorial gallery is otherwise the simple default experience.
   useEffect(()=>{
-    const reveal=()=>{if(params.has('buy')||params.has('list')||/^#xa-market-(grid|sell)$/.test(window.location.hash))marketDepthRef.current?.setAttribute('open','')}
+    const reveal=()=>{if(params.has('buy')||params.has('list')||/^#xa-market-(grid|sell)$/.test(window.location.hash))marketDepthRef.current?.setAttribute('open','');if(window.location.hash==='#xa-market-live-shelf'&&selected==='art')document.getElementById('xa-market-live-shelf')?.scrollIntoView({block:'start',behavior:'instant'})}
     reveal();window.addEventListener('hashchange',reveal)
     return()=>window.removeEventListener('hashchange',reveal)
-  },[params])
+  },[params,selected])
   // Preserve bookmarked pack links, but place agent products in their own space.
   if(selected==='packs')return <Navigate replace to={{pathname:'/intelligence/agents',search:params.toString()?'?'+params.toString():''}}/>
   return <div className={"xa-page xa-marketplace animate-fade-in space-y-6 pb-24 max-w-6xl mx-auto"+(selected==='art'?" xa-marketplace--art":"")}>

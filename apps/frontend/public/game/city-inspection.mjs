@@ -13,6 +13,14 @@ export function inspectionSubject(room,station){
  return {id:station.id,label:station.label,kind:object.kind,center:[object.x,asset?object.h+.08+scale*.48:Math.max(.5,object.h*.72),object.z],size:asset?scale:Math.max(object.w,object.h,object.d)}
 }
 const descriptions=Object.freeze({
+ 'lab-eagle-maquette':'R-01 · Maquette artistique numérique non opérationnelle. Explore les formes assemblées et éclatées, les matériaux représentés et les concepts de poids, portance, traînée et énergie. Aucun appareil fabriqué ou apte au vol, aucune performance démontrée ni plan de construction.',
+ 'lab-reliefoscope':'LUMEN-01 : tourne un relief original de 45° et compare trois éclairages. Le banc est un prototype pédagogique numérique, sans appareil fabriqué, mesure calibrée, scan métrique ou NFT.',
+ 'material-confluence':'Sculpture originale de médiation : le marbre poli révèle veines et lumière, mais la taille doit préserver les zones fines. Ce volume est une création fictive du jeu.',
+ 'material-prism':'Étude originale de facettes : les angles et surfaces polies modifient la perception des couleurs. Le matériau du jeu est une approximation visuelle, pas une mesure optique.',
+ 'material-patina':'Relief original de médiation : la patine du bronze évolue avec son environnement, et la conservation cherche à documenter plutôt qu’à effacer ces traces.',
+ 'archive-manuscript':'Manuscrit d’étude original : les supports écrits transmettent et préservent les connaissances entre générations. Aucun manuscrit historique authentique n’est revendiqué.',
+ 'archive-armillary':'Instrument d’étude original inspiré des sphères armillaires : les anneaux représentent les grands cercles célestes. Ce décor ne fournit pas de mesure astronomique réelle.',
+ 'archive-ceramic':'Céramique originale de médiation : la conservation documente les matériaux, les gestes et les usages. Ce modèle n’est pas un objet archéologique authentifié.',
  archive:'Consulte les documents et leurs références. Une archive de jeu ne constitue pas une preuve de provenance.',
  rack:'Observe la structure du système. Les voyants sont décoratifs et ne représentent pas des données réseau.',
  vault:'Ce coffre est symbolique. Aucun actif, secret ou fonds ne se trouve dans ce décor.',
@@ -64,6 +72,20 @@ export function layoutMarkers(markers,width,height){
   placed.push({...m,x,y,width:w,height:h})
  }
  return placed
+}
+
+// Keep spatial labels subordinate to the playable view. Near interaction text
+// remains complete in the accessible action bar; remote labels are optional.
+export function compactRoomMarkers(markers,player,width,scale,measure){
+ if(!Number.isFinite(width)||width<=24||!Number.isFinite(scale)||scale<=0||typeof measure!=='function')return [];
+ const compact=width/scale<=900,maxWidth=Math.min(width*.42, (compact?166:224)*scale),pad=18*scale;
+ const candidates=markers.map(m=>({...m,distance:Math.hypot(m.worldX-player.x,m.worldZ-player.z)})).filter(m=>Number.isFinite(m.distance)).sort((a,b)=>Number(b.active)-Number(a.active)||a.distance-b.distance||a.depth-b.depth);
+ const near=candidates.filter(m=>m.active||m.distance<=(compact?6:10));
+ return (near.length?near:candidates.slice(0,1)).slice(0,compact?3:5).map(m=>{
+  const budget=Math.max(1,maxWidth-pad);let text=m.text;const chars=Array.from(text);
+  if(measure(text)>budget){while(chars.length&&measure(chars.join('')+'…')>budget)chars.pop();text=chars.join('')+'…';if(measure(text)>budget)text='';}
+  return {...m,text,width:Math.min(maxWidth,Math.max(pad,measure(text)+pad))};
+ }).filter(m=>m.text);
 }
 
 /** Fit the actual isolated mesh's bounding sphere, without walls or NPCs. */

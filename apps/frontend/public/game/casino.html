@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salon des machines · xArtists</title><meta name="theme-color" content="#141218">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="stylesheet" href="./casino.css"></head><body>
+<main data-machine="primordial">
+<header class="top"><div><p class="eyebrow">Pavillon des événements · xArtists</p><h1>Salon des machines</h1></div><a href="./" data-standalone-return>Retour à la ville</a></header>
+<p class="notice"><strong>Démonstration gratuite.</strong> Quatre exemples déterministes par machine, sans hasard ni mise. Points de lecture fictifs, sans valeur et non transférables. Aucun dépôt, retrait, lot ou portefeuille.</p>
+<div class="layout"><aside class="selector" aria-label="Choisir une machine">
+ <p class="eyebrow label">Trois machines</p>
+ <button type="button" class="machine" data-id="primordial" aria-pressed="true"><span>01</span><strong>Primordial</strong><small>Fossiles et matières minérales</small></button>
+ <button type="button" class="machine" data-id="lune-argent" aria-pressed="false"><span>02</span><strong>Lune d’argent</strong><small>Les trois tours sous le ciel nocturne</small></button>
+ <button type="button" class="machine" data-id="atelier-neon" aria-pressed="false"><span>03</span><strong>Atelier néon</strong><small>Chromes, pigments et lumière</small></button>
+</aside>
+<section class="cabinet" aria-labelledby="slotName">
+ <div class="cabinet-head"><div><p class="eyebrow">Machine de démonstration</p><h2 id="slotName">Primordial</h2><p id="slotProgress">0/4 exemples consultés</p></div><div class="balance"><output id="slotCredits">0</output><span>points fictifs</span></div></div>
+ <div class="reel-shell"><ol id="slotGrid" class="reels" aria-label="Grille de quinze symboles sur cinq rouleaux"></ol><svg id="slotPaylines" viewBox="0 0 500 300" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+ <p class="result" id="slotResult" role="status">Exemples fixes · aucun pari.</p>
+ <p id="slotBonus" class="demo-bonus" hidden>Illustration bonus · cinq symboles spéciaux alignés. Aucun gain.</p>
+ <div class="controls"><button type="button" class="spin" id="slotSpin">Voir exemple 1/4</button><button type="button" id="slotSound" aria-pressed="false">Son coupé</button></div>
+ <div class="rules"><strong>Comment lire les rouleaux ?</strong><p id="slotRules"></p><p>La séquence est fixée à l'avance : symboles variés, ligne du milieu, autre ligne, illustration bonus. Aucun point à dépenser, aucune probabilité de gain ni récompense réelle.</p></div>
+ <button type="button" id="slotReset" class="reset">Revoir les exemples depuis le début</button>
+</section>
+</div></main><script src="./feature-return.js" defer></script><script type="module" src="./casino.mjs"></script>
+</body></html>

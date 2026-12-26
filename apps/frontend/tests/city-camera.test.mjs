@@ -54,3 +54,18 @@ test('absolute sky elevation works even when camera is close to an obstacle',()=
  for(const eye of [[0,4,7],[0,2.7,.08]]){const center=[0,1.35,0],up=aimElevation(center,eye,1.48);assert(Math.abs(cameraElevation(up,eye)-1.48)<1e-8);assert(up.every(Number.isFinite));assert.deepEqual(aimElevation(center,eye,null),center)}
  assert(dragElevation(-.3,-160,320)>1.2);assert(dragElevation(.3,160,320)<-1.2);assert.equal(dragElevation(1.48,-500,320),1.48);
 });
+
+import {immersiveRoomCamera} from '../public/game/city-camera.mjs';
+import {roomFor,roomZonesFor} from '../public/game/city-rooms.mjs';
+import {formContains} from '../public/game/city-room-forms.mjs';
+test('immersive room camera stays below ceiling and within actual physical envelope at every entry',()=>{
+ for(const b of buildings)for(const z of roomZonesFor(b)){
+  const r=roomFor(b,z);if(r.archiveScene||r.materialScene||r.architecture?.startsWith('museum'))continue;
+  for(const aspect of [.6,1.6])for(const yaw of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
+   const pose=immersiveRoomCamera({player:r.entry,yaw,room:r,aspect});
+   assert(pose.eye.every(Number.isFinite)&&pose.center.every(Number.isFinite));assert(pose.eye[1]<r.height-.25);
+   assert(Math.abs(pose.eye[0])<r.width/2&&Math.abs(pose.eye[2])<r.depth/2,b.id+z);
+   if(r.form&&!r.retail&&!r.architecture)assert(formContains(r.form,pose.eye[0],pose.eye[2],0),b.id+z+' physical form');
+  }
+ }
+});

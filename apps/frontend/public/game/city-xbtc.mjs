@@ -20,6 +20,10 @@ function paint(canvas,solved){
   }
  }
  if(solved.includes('simulation')){
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(28,60,784,302);
+  ctx.clip();
   ctx.strokeStyle='#bc8aff';
   for(let i=0;i<34;i++){
    ctx.beginPath();
@@ -29,6 +33,7 @@ function paint(canvas,solved){
    }
    ctx.stroke();
   }
+  ctx.restore();
  }
  if(solved.includes('museum')){
   for(let i=0;i<35;i++){

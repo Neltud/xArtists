@@ -134,6 +134,7 @@ function mergeNews(...lists: NewsItem[][]): NewsItem[] {
   const out: NewsItem[] = []
   for (const list of lists) {
     for (const it of list) {
+      if (/unesco/i.test([it.id,it.source,it.title,it.link].join(' '))) continue
       const k = it.title.toLowerCase().slice(0, 40)
       if (seen.has(k)) continue
       seen.add(k)

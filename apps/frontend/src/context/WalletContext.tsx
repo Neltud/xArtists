@@ -2,6 +2,7 @@ import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phra
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
 import { setEmpireWallet } from '../store/empireStore'
 import {useWalletNetwork} from './NetworkContext'
+import {mainnetLocationAllowed,MAINNET_ONLY} from '../lib/liveNetwork.mjs'
 import {readonlyWalletObservation,restoreWalletObservation,walletSignEligibility} from '../lib/walletObservation.mjs'
 import {
   clearXPortalSession,
@@ -109,6 +110,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const applyLiveSession = (address: string) => {
     // Restoring a WalletConnect session must not bypass the explicit LIA-ops
     // wallet ban enforced for manual/user Connect. Ops keys stay outside dApp.
+    if (!mainnetLocationAllowed()) return
     if (!isValidErd(address) || address.toLowerCase() === LIA_WALLET.toLowerCase()) {
       clearXPortalSession()
       clearStorage()
@@ -134,6 +136,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   // Boot restore xPortal
   useEffect(() => {
+    if(network!=='multiversx')return
     let cancelled = false
     ;(async () => {
       try {
@@ -163,10 +166,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [network])
 
   // Visibility / focus — restore after xPortal app switch
   useEffect(() => {
+    if(network!=='multiversx')return
     const unsub = installXPortalVisibilityHooks()
     const onLogout = () => {
       // Soft: mark not live, keep UI until user reconnects
@@ -181,7 +185,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       unsub()
       window.removeEventListener('xartists-wc-logout', onLogout)
     }
-  }, [])
+  }, [network])
 
   useEffect(() => {
     try {
@@ -207,6 +211,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, [state.connected, state.address, state.method, state.sessionLive])
 
   const connect = (address: string, method: WalletState['method']) => {
+    if (!mainnetLocationAllowed()) return {ok:false,error:MAINNET_ONLY}
     const addr = address.trim()
     if (!isValidErd(addr)) return { ok: false, error: 'Adresse erd1… invalide' }
     if (addr.toLowerCase() === LIA_WALLET.toLowerCase()) {
@@ -235,6 +240,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }
 
   const refreshSession = async () => {
+    if (!mainnetLocationAllowed()) return false
     const ok = await pingXPortalSession()
     const sess = getXPortalSession()
     if (ok && sess) {

@@ -1,4 +1,4 @@
-import {boulevardLoop,pointAlongPath} from './city-map.mjs';
+import {boulevardLoop,pointAlongPath,blockedVehicle} from './city-map.mjs';
 // Deterministic procedural visual layer: flat normals, surface grain and district lighting.
 export function faceNormals(positions,normals=new Float32Array(positions.length)){
  for(let i=0;i<positions.length;i+=9){
@@ -16,7 +16,20 @@ export function walkPose(seconds,moving,phase=0){
  const t=seconds*8+phase;
  return {stride:moving?Math.sin(t)*.18:0,bob:moving?Math.abs(Math.cos(t))*.045:Math.sin(seconds*2+phase)*.012};
 }
-export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;attribute vec3 mat;uniform mat4 v;uniform mat4 proj;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;void main(){vec4 q=v*vec4(p,1.);gl_Position=proj*q;color=c;worldPos=p;normal=n;surface=mat;fog=clamp((-q.z-42.)/205.,0.,.78);}`;
+export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;attribute vec3 mat;uniform mat4 v;uniform mat4 proj;uniform vec4 vegetationWind;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;void main(){
+ vec3 position=p,bentNormal=n;
+ // Material 21 is tree foliage only. Root stays anchored, crown bends coherently.
+ // One vertex branch, no CPU mesh rebuild; adjusted shear normal keeps light stable.
+ if(mat.x>20.5&&mat.x<21.5&&vegetationWind.w>.5){
+  float h=clamp((p.y-mat.y)/2.4,0.,1.);
+  float flutter=.82+.18*sin(vegetationWind.z+dot(p.xz,vec2(.31,.24)));
+  float bend=h*h*(3.-2.*h)*mat.z*flutter;
+  position.xz+=vegetationWind.xy*bend;
+  float slope=6.*h*(1.-h)/2.4*mat.z*flutter;
+  bentNormal=normalize(vec3(n.x,n.y-slope*dot(n.xz,vegetationWind.xy),n.z));
+ }
+ vec4 q=v*vec4(position,1.);gl_Position=proj*q;color=c;worldPos=position;normal=bentNormal;surface=mat;fog=clamp((-q.z-42.)/205.,0.,.78);
+}`;
 // Sun direction and color vary with the local simulated hour, not a live weather feed.
 export function solarLighting(hour,inside=false){
  if(inside)return {direction:[.42,.88,.34],tint:[1,.94,.87]}
@@ -26,8 +39,37 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform vec4 shadowCasters[8];
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform float waterMemoryNight;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
+// Continuous, world-aligned material patterns, with low-order noise only.
+// No new textures, downloads, derivatives, time-dependent flicker or geometry.
+float materialHash(vec2 q){
+ vec3 v=fract(vec3(q.xyx)*vec3(.1031,.1030,.0973));
+ v+=dot(v,v.yzx+33.33);
+ return fract((v.x+v.y)*v.z);
+}
+float materialNoise(vec2 p){
+ vec2 cell=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(materialHash(cell),materialHash(cell+vec2(1.,0.)),f.x),mix(materialHash(cell+vec2(0.,1.)),materialHash(cell+vec2(1.)),f.x),f.y);
+}
+vec2 surfacePlane(vec3 pos,vec3 n){
+ vec3 a=abs(n);return a.y>max(a.x,a.z)?pos.xz:(a.x>a.z?pos.zy:pos.xy);
+}
+float marbleDetail(vec2 p,float grain){
+ // Domain-warped thin mineral veins crossing diffuse clouded stone.
+ float cloud=materialNoise(p*.62),warp=materialNoise(p*1.65+vec2(17.,8.));
+ float phase=p.x*.49+p.y*.27+(cloud-.5)*1.8+(warp-.5)*.49;
+ float vein=abs(sin(phase*3.14159265));
+ float broad=1.-smoothstep(.028,.16,vein),core=1.-smoothstep(.009,.058,vein);
+ return 1.015+.105*(cloud-.5)+.055*(warp-.5)-.085*broad-.165*core+.022*(grain-.5);
+}
+float walnutDetail(vec2 p,float grain){
+ // Longitudinal pores, a gently wandering grain and distinct broad growth bands.
+ float drift=materialNoise(vec2(p.x*.9,p.y*.16));
+ float band=.5+.5*sin(p.x*19.+(drift-.5)*4.3);
+ float pores=materialNoise(vec2(p.x*61.,p.y*.83));
+ return .93+.115*band+.07*(drift-.5)-.085*smoothstep(.66,.88,pores)+.03*(grain-.5);
+}
 float groundShadow(vec3 pos){
  if(detailLevel<.5||pos.y>(interior>.5?.045:.19)||pos.y<-.02)return 1.;
  float shade=1.;
@@ -41,8 +83,102 @@ float groundShadow(vec3 pos){
  }
  return shade;
 }
+// Finite ray-box intersection. These are authored architectural envelope
+// proxies, not recursive screen-space reflections or a framebuffer copy.
+float facadeHit(vec3 pos,vec3 ray,vec4 rect,float height){
+ vec3 center=vec3(rect.x,height*.5,rect.y);
+ vec3 halfSize=vec3(rect.z,height*.5,rect.w);
+ vec3 inv=1./(mix(vec3(-1.),vec3(1.),step(vec3(0.),ray))*max(abs(ray),vec3(.0001)));
+ vec3 a=(center-halfSize-pos)*inv,b=(center+halfSize-pos)*inv;
+ vec3 lo=min(a,b),hi=max(a,b);
+ float enter=max(lo.x,max(lo.y,lo.z)),leave=min(hi.x,min(hi.y,hi.z));
+ return enter>.015&&leave>=enter?enter:1000.;
+}
+vec3 urbanReflection(vec3 pos,vec3 reflected){
+ float horizon=smoothstep(-.18,.34,reflected.y);
+ vec3 env=mix(vec3(.09,.105,.12),sky*.85+vec3(.10,.12,.15),horizon);
+ float closest=75.;vec3 facadeImage=env;
+ for(int i=0;i<6;i++){
+  vec4 facade=reflectorFacades[i];if(facade.x<.01)continue;
+  vec4 rect=reflectorBounds[i];float t=facadeHit(pos,reflected,rect,facade.x);
+  if(t>=closest)continue;
+  closest=t;vec3 hit=pos+reflected*t;
+  vec2 rel=abs(hit.xz-rect.xy)/max(rect.zw,vec2(.01));
+  float axis=rel.x>rel.y?hit.z:hit.x;
+  vec2 bay=fract(vec2(axis*.63,hit.y*.49));
+  float window=smoothstep(.12,.22,bay.x)*(1.-smoothstep(.76,.88,bay.x))*smoothstep(.16,.27,bay.y)*(1.-smoothstep(.70,.83,bay.y));
+  vec3 wall=facade.yzw*(.25+.62*daylight);
+  vec3 glass=mix(vec3(.12,.23,.33),sky*.76,daylight)+vec3(.13,.085,.03)*(1.-daylight)*window;
+  vec3 image=mix(wall,glass,window*.88);
+  facadeImage=image;
+ }
+ return mix(env,facadeImage,(1.-smoothstep(42.,75.,closest))*.93);
+}
+float urbanSun(vec3 pos,vec3 ray){
+ float shade=1.;
+ for(int i=0;i<6;i++){
+  vec4 facade=reflectorFacades[i];if(facade.x<.01)continue;
+  float t=facadeHit(pos,ray,reflectorBounds[i],facade.x);
+  shade=min(shade,mix(.32,1.,smoothstep(35.,65.,t)));
+ }
+ return shade;
+}
+float vehicleGround(vec3 pos){
+ if(interior>.5||detailLevel<.5||pos.y<-.02||pos.y>.19)return 1.;
+ float shade=1.;
+ for(int i=0;i<4;i++){
+  vec4 v=trafficLights[i];if(dot(v.zw,v.zw)<.5)continue;
+  vec2 offset=pos.xz-v.xy;
+  vec2 axis=v.zw,forward=vec2(-axis.y,axis.x);
+  vec2 local=vec2(dot(offset,axis),dot(offset,forward));
+  float contact=length(max(abs(local)-vec2(.89,1.53),0.));
+  float tight=mix(.42,1.,smoothstep(.0,.36,contact));
+  vec2 sun=-sunDir.xz*min(1.35/max(.24,sunDir.y),4.);
+  vec2 delta=vec2(dot(sun,axis),dot(sun,forward));
+  float t=clamp(dot(local,delta)/max(.001,dot(delta,delta)),0.,1.);
+  float castDistance=length(max(abs(local-delta*t)-vec2(.89,1.53),0.));
+  float projected=mix(.68,1.,smoothstep(.03,.38+t*.34,castDistance));
+  shade=min(shade,min(tight,mix(1.,projected,daylight)));
+ }
+ return shade;
+}
+vec3 trafficPool(vec3 pos){
+ if(interior>.5||detailLevel<.5||pos.y<-.02||pos.y>.19||daylight>.71)return vec3(0.);
+ vec3 lamps=vec3(0.);
+ for(int i=0;i<4;i++){
+  vec4 v=trafficLights[i];if(dot(v.zw,v.zw)<.5)continue;
+  vec2 offset=pos.xz-v.xy;vec2 axis=v.zw;
+  float ahead=dot(offset,vec2(axis.y,-axis.x))-1.55,side=abs(dot(offset,axis));
+  float beam=smoothstep(.02,.85,ahead)*(1.-smoothstep(3.,7.5,ahead))*(1.-smoothstep(.30+ahead*.10,.80+ahead*.30,side));
+  lamps+=vec3(.24,.27,.32)*beam*(1.-daylight);
+ }
+ return min(lamps,vec3(.36));
+}
+vec3 interiorBounce(vec3 pos,vec3 n,vec3 v,vec3 base,float rough){
+ vec3 outLight=vec3(0.);
+ for(int i=0;i<4;i++){
+  vec4 source=architecturalLights[i];float power=abs(source.w);if(power<.01)continue;
+  vec3 ray=source.xyz-pos;
+  float sq=dot(ray,ray),inv=inversesqrt(max(.05,sq));
+  vec3 toward=ray*inv;
+  float range=max(1.,power*.52);
+  float fade=(1.-smoothstep(19.*range,69.*range,sq))/(1.+sq*.32);
+  float lambert=max(0.,dot(n,toward));
+  // Shielded fittings wash the wall below them and fade before the next bay.
+  float downward=.25+.75*smoothstep(-.40,.55,toward.y);
+  float skin=.11+.89*lambert;
+  float sparkle=0.;
+  if(detailLevel>.5){
+   vec3 hf=normalize(toward+v+vec3(.00001));
+   sparkle=pow(max(0.,dot(n,hf)),mix(86.,12.,rough))*(1.-rough)*lambert*.24;
+  }
+  vec3 tint=source.w<0.?vec3(.77,.89,1.):vec3(1.,.82,.64);
+  outLight+=tint*(base*skin+vec3(sparkle))*fade*downward*power;
+ }
+ return outLight;
+}
 void main(){
- if(surface.x>12.5){
+ if(surface.x>12.5&&surface.x<13.5){
   vec3 ray=normalize(worldPos-eyePos);
   float bands=.50+.5*sin(worldPos.z*2.7+.66*sin(worldPos.x*.62));
   float moon=exp(-abs(worldPos.x-109.+sin(worldPos.z*1.1)*.57)*.37);
@@ -51,7 +187,7 @@ void main(){
   pool+=vec3(.25,.36,.53)*moon*shore*(.14+.26*bands);
   gl_FragColor=vec4(pool,1.);return;
  }
- if(surface.x>11.5){gl_FragColor=vec4(color,1.);return;}
+ if(surface.x>11.5&&surface.x<12.5){gl_FragColor=vec4(color,1.);return;}
  if(surface.x>8.5&&surface.x<9.5){
   vec3 ray=normalize(worldPos-eyePos);float elevation=clamp(ray.y,0.,1.);
   vec3 zenith=mix(vec3(.015,.023,.064),vec3(.10,.29,.53),daylight);
@@ -78,20 +214,98 @@ void main(){
  }
  vec3 n=normalize(normal);if(!gl_FrontFacing)n=-n;
  vec3 key=normalize(sunDir);vec3 viewDir=normalize(eyePos-worldPos);vec3 halfDir=normalize(key+viewDir);
- float ndl=max(0.,dot(n,key)),ndv=max(.001,dot(n,viewDir)),ndh=max(.001,dot(n,halfDir));
- float fill=max(0.,dot(n,normalize(vec3(-.72,.35,-.3))));
  float grain=hash(floor(worldPos*24.)),coarse=hash(floor(worldPos*3.));
  float horizontal=clamp(abs(n.y),0.,1.);
  float finish=mix(.92+grain*.12,.91+coarse*.13,.25);
  float metallic=smoothstep(.15,.55,color.b-color.r*.4)*.32;
  float roughness=mix(.78,.32,metallic),kind=surface.x;
  if(kind>.5){roughness=surface.y;metallic=surface.z;}
+ float foliage=step(20.5,kind)*(1.-step(21.5,kind));
+ if(foliage>.5){roughness=.87;metallic=0.;}
+ float streetWear=0.;
  if(detailLevel>.5){
-  if(kind>1.5&&kind<2.5){float vein=abs(sin(worldPos.x*.72+worldPos.z*.46+worldPos.y*.31+1.6*sin(worldPos.z*.41+worldPos.x*.23)));finish*=mix(.72,1.04,smoothstep(.03,.25,vein));}
-  else if(kind>2.5&&kind<3.5){finish*=.94+.08*sin(worldPos.y*112.+coarse*2.);}
-  else if(kind>4.5&&kind<5.5){finish*=.87+.16*sin(worldPos.x*17.+sin(worldPos.z*.85)*.8);}
+  float fineFade=1.-smoothstep(16.,58.,length((eyePos-worldPos).xz));
+  if(kind>13.5&&kind<14.5){
+   vec2 p=worldPos.xz;
+   // Broad continuous patches give worn asphalt a satin sheen, not a mirror.
+   streetWear=smoothstep(.24,.78,.50+.25*sin(p.x*.68+p.y*.23)+.20*sin(p.y*.54-p.x*.17));
+   roughness=mix(.72,.31,streetWear);
+   vec2 repairGrid=p*.36;
+   float repaired=step(.82,hash(vec3(floor(repairGrid),17.)));
+   vec2 rim=min(fract(repairGrid),1.-fract(repairGrid));
+   float patch=repaired*smoothstep(.018,.075,min(rim.x,rim.y));
+   finish*=mix(1.,.96+(.15*(grain-.5))-.18*streetWear-.065*patch,fineFade);
+  }else if(kind>14.5&&kind<15.5&&horizontal>.6){
+   vec2 tile=worldPos.xz*vec2(1.25,1.66);
+   tile.x+=mod(floor(tile.y),2.)*.5;
+   vec2 seam=min(fract(tile),1.-fract(tile));
+   float joint=smoothstep(.027,.064,min(seam.x,seam.y));
+   finish*=mix(1.,mix(.69,.95+hash(vec3(floor(tile),8.))*.11,joint),fineFade);
+  }else if(kind>15.5&&kind<16.5){
+   vec3 axis=abs(n);
+   vec2 surfaceUv=axis.y>max(axis.x,axis.z)?worldPos.xz:(axis.x>axis.z?worldPos.zy:worldPos.xy);
+   // One base-colour sample; material value only, with no baked light.
+   float stone=limestoneReady>.5?dot(texture2D(limestoneMap,surfaceUv*.44).rgb,vec3(.2126,.7152,.0722)):.74+(coarse-.5)*.11;
+   // Analytic micro-relief from mortar edges plus the mip-filtered limestone grain.
+   vec2 courses=surfaceUv*vec2(.83,1.57);
+   courses.x+=.5*mod(floor(courses.y),2.);
+   vec2 joints=min(fract(courses),1.-fract(courses));
+   float edge=min(joints.x,joints.y);
+   float grout=mix(.81,1.,smoothstep(.009,.030,edge));
+   float bevel=.035*(smoothstep(.016,.038,edge)-smoothstep(.040,.058,edge));
+   finish*=mix(1.,(.62+stone*.52)*grout+bevel,.50+.50*fineFade);
+  }else if(kind>17.5&&kind<18.5&&fineFade>.01){
+   vec2 p=surfacePlane(worldPos,n);
+   float lime=materialNoise(p*1.4),trowel=materialNoise(p*vec2(3.2,9.1));
+   finish*=mix(1.,.96+.12*(lime-.5)+.07*(trowel-.5)+.025*(grain-.5),fineFade);
+  }else if(kind>18.5&&kind<19.5){
+   float pores=hash(floor(worldPos*190.));
+   finish*=mix(1.,.97+pores*.052,.7*fineFade);
+  }else if(kind>19.5&&kind<20.5){
+   vec3 grid=abs(n.x)>abs(n.z)?worldPos.zyx:worldPos.xyz;
+   float weave=sin(grid.x*186.+.24*sin(grid.y*129.))*sin(grid.y*160.);
+   finish*=mix(1.,.97+.052*weave+.035*grain,fineFade);
+  }else if(kind>.5&&kind<1.5&&horizontal<.48){
+   vec2 uv=abs(n.x)>abs(n.z)?worldPos.zy:worldPos.xy;
+   vec2 grid=uv*vec2(.64,1.21);grid.x+=mod(floor(grid.y),2.)*.5;
+   vec2 joint=min(fract(grid),1.-fract(grid));
+   finish*=mix(1.,mix(.79,.98+.11*hash(vec3(floor(grid),3.)),smoothstep(.018,.049,min(joint.x,joint.y))),fineFade*.77);
+  }else if(kind>21.5&&kind<22.5&&horizontal<.45&&interior<.5&&fineFade>.01){
+   // Original ashlar atlas. One mip-filtered sample packs neutral albedo and
+   // tangent-normal slopes; no geometry, displacement or additional samples.
+   // A proper oriented normal changes the grazing sun/shadow in the joints.
+   bool xwall=abs(n.x)>abs(n.z);
+   vec2 uv=xwall?worldPos.zy:worldPos.xy;
+   if(streetAshlarReady>.5){
+    vec3 packedAshlar=texture2D(streetAshlarMap,uv/vec2(2.4,1.2)).rgb;
+    finish*=mix(1.,.51+packedAshlar.r*.64,fineFade);
+    vec2 tilt=(packedAshlar.gb*2.-1.)*(fineFade*.82);
+    vec3 axis=xwall?vec3(0.,0.,1.):vec3(1.,0.,0.);
+    vec3 tangent=normalize(axis-n*dot(axis,n));
+    vec3 up=vec3(0.,1.,0.);
+    vec3 bitangent=normalize(up-n*dot(up,n)-tangent*dot(up,tangent));
+    n=normalize(n*sqrt(max(.18,1.-dot(tilt,tilt)))+tangent*tilt.x+bitangent*tilt.y);
+    roughness=mix(roughness,.67+.25*(1.-packedAshlar.r),fineFade);
+   }else{
+    // Fail closed on missing texture: the previous inexpensive staggered
+    // stone pattern remains, without an uninitialised normal or blank wall.
+    vec2 grid=uv*vec2(1.6667,3.3333);grid.x+=mod(floor(grid.y),2.)*.5;
+    vec2 joint=min(fract(grid),1.-fract(grid));
+    finish*=mix(1.,mix(.76,.98,smoothstep(.017,.055,min(joint.x,joint.y))),fineFade*.77);
+   }
+  }else if(kind>1.5&&kind<2.5&&fineFade>.01){
+   vec2 p=surfacePlane(worldPos,n);finish*=mix(1.,marbleDetail(p,grain),fineFade);
+   roughness=clamp(roughness+.075*(coarse-.5),.18,.43);
+  }
+  else if(kind>2.5&&kind<3.5){finish*=1.+fineFade*.032*sin(worldPos.y*61.+coarse*2.);}
+  else if(kind>4.5&&kind<5.5&&fineFade>.01){
+   vec2 p=surfacePlane(worldPos,n);finish*=mix(1.,walnutDetail(p,grain),fineFade);
+   roughness=clamp(roughness+.06*(coarse-.5),.48,.76);
+  }
   else if(kind>6.5&&kind<7.5){finish*=.96+.06*grain;}
  }
+ float ndl=max(0.,dot(n,key)),ndv=max(.001,dot(n,viewDir)),ndh=max(.001,dot(n,halfDir));
+ float fill=max(0.,dot(n,normalize(vec3(-.72,.35,-.3))));
  vec3 base=max(vec3(.001),color*finish);
  // Cook-Torrance microfacet BRDF: GGX distribution, Smith-Schlick visibility,
  // Schlick Fresnel, energy-conserving diffuse. Procedural ambient, not an HDR probe.
@@ -107,17 +321,55 @@ void main(){
  vec3 ambient=base*hemi*mix(vec3(.66,.73,1.),vec3(1.,.98,.93),daylight);
  vec3 direct=(diffuse*2.15+spec*.85)*sunTint*ndl*(.22+.78*daylight)+base*.11*fill;
  float contact=mix(.76,1.,smoothstep(.0,.48,worldPos.y))*mix(1.,.93,1.-horizontal);
- vec3 lit=(ambient+direct*groundShadow(worldPos))*mood*contact;
+ float carPaint=step(16.5,kind)*(1.-step(17.5,kind));
+ float buildingOcclusion=1.;
+ if(carPaint>.5&&interior<.5&&detailLevel>.5)buildingOcclusion=urbanSun(worldPos,key);
+ vec3 lit=(ambient*mix(1.,buildingOcclusion,.29)+direct*groundShadow(worldPos)*buildingOcclusion)*mood*contact*vehicleGround(worldPos);
+ lit+=trafficPool(worldPos);
+ // A subtle back-lit crown, not a transmissive or physically exact foliage model.
+ if(foliage>.5)lit+=base*max(0.,dot(-n,key))*.16*daylight;
+ if(waterMemoryNight>.001&&interior<.5){
+  vec2 canal=vec2((-76.-worldPos.z)/1.15,-200.-worldPos.x);
+  float dy=min(min(abs(canal.y+8.),abs(canal.y-1.)),min(abs(canal.y-17.3),min(abs(canal.y-24.),abs(canal.y-35.))));
+  float bank=abs(abs(canal.x)-4.22)*1.15,pool=exp(-.095*(dy*dy+bank*bank+(worldPos.y-2.7)*(worldPos.y-2.7)))*waterMemoryNight;
+  lit+=base*vec3(.62,.31,.095)*pool;
+  if(kind>7.5&&kind<8.5){float shimmer=.62+.38*sin(worldPos.z*17.+worldPos.x*6.7);lit+=vec3(.54,.27,.078)*pool*shimmer*pow(1.-ndv,2.);}
+ }
+
+ if(interior>.5){
+  lit+=base*vec3(.10,.105,.115)*(.69+.31*horizontal);
+  lit+=interiorBounce(worldPos,n,viewDir,base,roughness)*contact;
+  if(kind>1.5&&kind<2.5&&horizontal>.7&&detailLevel>.5){
+   float grazing=pow(1.-ndv,4.);
+   lit+=base*vec3(.18,.16,.13)*grazing*(1.-roughness)*.45;
+  }
+ }
+ if(kind>16.5&&kind<17.5&&detailLevel>.5){
+  float coat=.10+.58*pow(1.-ndv,4.);
+  vec3 reflected=reflect(-viewDir,n);
+  vec3 reflection=urbanReflection(worldPos,reflected);
+  lit+=coat*reflection;
+  lit+=sunTint*.18*pow(ndh,74.)*ndl*(.25+.75*daylight)*buildingOcclusion;
+ }
+ if(streetWear>0.){
+  float grazing=pow(1.-ndv,4.);
+  vec3 sheen=mix(vec3(.12,.16,.22),vec3(.30,.36,.41),daylight);
+  lit+=sheen*(.015+.25*grazing)*streetWear;
+ }
+ // Reflected dusk light lifts street silhouettes without washing out interiors.
+ lit+=base*vec3(.055,.078,.115)*(1.-daylight)*(1.-interior);
  if(kind>3.5&&kind<4.5){vec3 reflected=reflect(-viewDir,n);float horizon=smoothstep(-.28,.55,reflected.y);lit+=mix(vec3(.12,.13,.16),sky+.12,horizon)*(.16+.48*pow(1.-ndv,3.));lit+=vec3(.35,.25,.12)*(.16*(1.-daylight));}
  if(kind>7.5&&kind<8.5){float ripple=.5+.5*sin(worldPos.x*17.+worldPos.z*11.);lit+=mix(vec3(.035,.12,.17),sky*.65,ripple)*(.22+.34*pow(1.-ndv,4.));}
  if(kind>5.5&&kind<6.5)lit+=color*(.40+.42*(1.-daylight));
  if(kind>10.5&&kind<11.5)lit+=base*(.20+.13*fill)*vec3(.78,.87,1.);
+ if(kind>18.5&&kind<19.5)lit+=base*vec3(.30,.14,.08)*pow(1.-ndv,2.)*.32;
  lit+=F0*(.06+.04*daylight);
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
  lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));
  vec3 mapped=lit/(vec3(.69)+lit*.42);
  float distanceFog=fog*fog*(1.-interior*.86);
- gl_FragColor=vec4(mix(clamp(mapped,0.,1.),sky,distanceFog),1.);
+ vec3 airlight=mix(sky,sky*.89+vec3(.048,.053,.065),1.-interior);
+ gl_FragColor=vec4(mix(clamp(mapped,0.,1.),airlight,distanceFog),1.);
 }`;
 
 const interiors={
@@ -131,6 +383,12 @@ export function roomFinish(group){return interiors[group]||interiors.workspace}
 
 // Decorative city traffic follows a closed boulevard loop. Not a real driving simulation.
 const trafficLoop=boulevardLoop(2.4);
+const loopLength=trafficLoop.reduce((sum,[x,z],i)=>{
+ const [nx,nz]=trafficLoop[(i+1)%trafficLoop.length];
+ return sum+Math.hypot(nx-x,nz-z);
+},0);
+const wrapPhase=d=>((d%loopLength)+loopLength)%loopLength;
+export const TRAFFIC_HEADWAY=6.5;
 const trafficColors=[[.66,.47,.86],[.27,.55,.72],[.75,.72,.68],[.35,.67,.55],[.74,.34,.39],[.38,.42,.55]];
 const normalSlots=Array.from({length:12},(_,i)=>i);
 const calmSlots=[0,3,6,9];
@@ -158,49 +416,105 @@ export function trafficAt(seconds,delays=[],count=12,speedScale=5.2){
 
 // Authoritative fixed-step street positions shared by rendering and contact tests.
 // Track accumulated path distance so a mode/speed change never jumps existing agents.
-export function createStreetTraffic(){
- let distance=0,delta=0,time=0,mode='normal',before=[],current=[];
- const delays=Array(20).fill(0),until=Array(20).fill(0),held=Array(20).fill(false);
+export function createStreetTraffic({vehicleBlocked=blockedVehicle}={}){
+ let distance=0,delta=0,time=0,mode='normal',before=[],current=[],order=[];
+ const delays=Array(20).fill(0),until=Array(20).fill(0),travel=Array(20).fill(0);
+ const brakeUntil=Array(20).fill(0),speedFactor=Array(20).fill(1);
  let active=new Set();
+ const phase=id=>wrapPhase(distance-delays[id]+offsets[id]);
+ const sample=(id,along)=>({...pointAlongPath(trafficLoop,along,true),id,color:trafficColors[id%trafficColors.length]});
  function advance(nextTime,dt,choice){
   time=nextTime;mode=Object.hasOwn(TRAFFIC_MODES,choice)?choice:'normal';
   delta=dt*TRAFFIC_MODES[mode].speed;
   for(let id=0;id<delays.length;id++){
-   held[id]=time<until[id];
-   if(held[id])delays[id]+=delta;
+   const stop=time<brakeUntil[id];
+   speedFactor[id]=stop?Math.max(0,speedFactor[id]-dt*10/TRAFFIC_MODES[mode].speed):Math.min(1,speedFactor[id]+dt*.65);
+   travel[id]=time<until[id]?0:delta*speedFactor[id];
+   delays[id]+=delta-travel[id];
   }
   distance+=delta;
+ }
+ function restrict(id,limit){
+  if(limit>=travel[id])return false;
+  delays[id]+=travel[id]-limit;travel[id]=limit;return true;
+ }
+ function resolveQueue(){
+  // Monotonic relaxation propagates a hold backward, including the loop seam.
+  // Never push a vehicle backward or advance it farther than its own step.
+  for(let pass=0;pass<order.length;pass++){
+   let changed=false;
+   for(let i=order.length-1;i>=0;i--){
+    const a=order[i],b=order[(i+1)%order.length];
+    const gap=i===order.length-1?b.phase+loopLength-a.phase:b.phase-a.phase;
+    changed=restrict(a.id,Math.max(0,gap-TRAFFIC_HEADWAY+travel[b.id]))||changed;
+   }
+   if(!changed)break;
+  }
+  // An immediate late hold also updates the authoritative array consumed by contacts.
+  for(let i=0;i<before.length;i++){
+   const npc=before[i],id=npc.id;
+   current[i]=travel[id]===0?npc:sample(id,distance-delays[id]+offsets[id]);
+  }
  }
  return {
   get current(){return current},
   step(nextTime,dt,choice,occupants=[]){
    const profile=TRAFFIC_MODES[Object.hasOwn(TRAFFIC_MODES,choice)?choice:'normal'];
-   const candidates=trafficAt(distance,delays,profile.count,1);
-   // A newly enabled NPC waits until its spawn phase is clear of the player/car.
-   before=candidates.filter(npc=>active.has(npc.id)||occupants.every(p=>Math.hypot(npc.x-p.x,npc.z-p.z)>4.5));
-   active=new Set(before.map(npc=>npc.id));
+   const candidates=trafficAt(distance,delays,profile.count,1).filter(npc=>!vehicleBlocked(npc.x,npc.z,2.2));
+   const selected=candidates.filter(npc=>active.has(npc.id)),waiting=[];
+   for(const npc of candidates)if(!active.has(npc.id)){
+    if(!occupants.every(p=>Math.hypot(npc.x-p.x,npc.z-p.z)>4.5))continue;
+    if(selected.every(other=>{
+     const gap=wrapPhase(phase(npc.id)-phase(other.id));
+     return Math.min(gap,loopLength-gap)>=TRAFFIC_HEADWAY;
+    }))selected.push(npc);else waiting.push(npc.id);
+   }
+   active=new Set(selected.map(npc=>npc.id));
+   before=candidates.filter(npc=>active.has(npc.id));
+   order=before.map(npc=>({id:npc.id,phase:phase(npc.id)})).sort((a,b)=>a.phase-b.phase||a.id-b.id);
    advance(nextTime,dt,choice);
-   current=trafficAt(distance,delays,profile.count,1).filter(npc=>active.has(npc.id));
+   for(const id of waiting)restrict(id,0);
+   // Guard the actual path arc at <=0.2m, using the same vehicle world collider.
+   for(const {id,phase:from} of order){
+    const wanted=travel[id],steps=Math.ceil(wanted/.20);
+    for(let i=1;i<=steps;i++){
+     const along=wanted*i/steps,p=pointAlongPath(trafficLoop,from+along,true);
+     if(vehicleBlocked(p.x,p.z,2.2)){restrict(id,wanted*(i-1)/steps);break}
+    }
+   }
+   current=[];
+   resolveQueue();
    return {before,now:current};
   },
   idle(nextTime,dt,choice){
    advance(nextTime,dt,choice);
-   before=[];current=[];active.clear();
+   before=[];current=[];order=[];active.clear();
   },
   hold(index,seconds=0){
    const npc=before[index];
    if(!npc)return;
    const id=npc.id;
-   if(!held[id]){
-    delays[id]+=delta;held[id]=true;
-    current[index]=npc;
-   }
-   // Dense traffic is more cautious after a contact; no extra force or damage.
+   if(restrict(id,0))resolveQueue();
    const duration=mode==='dense'?Math.max(.35,seconds*TRAFFIC_MODES[mode].yieldFactor):seconds;
    until[id]=Math.max(until[id],time+duration);
   },
+  brake(index,seconds){
+   const npc=before[index];
+   if(!npc||!Number.isFinite(seconds)||seconds<=0)return;
+   brakeUntil[npc.id]=Math.max(brakeUntil[npc.id],time+Math.min(2,seconds));
+  },
+  braking(id){return time<brakeUntil[id]||active.has(id)&&travel[id]<delta-1e-8;},
+  // Anticipate a turn ahead on the authored path rather than changing sim state.
+  signal(id){
+   if(!active.has(id))return 0;
+   const along=distance-delays[id]+offsets[id];
+   const a=pointAlongPath(trafficLoop,along,true),b=pointAlongPath(trafficLoop,along+3.5,true);
+   const angle=Math.atan2(Math.sin(b.heading-a.heading),Math.cos(b.heading-a.heading));
+   return Math.abs(angle)>.23?Math.sign(angle):0;
+  },
   reset(){
-   delays.fill(0);until.fill(0);held.fill(false);active.clear();before=[];current=[];
+   delays.fill(0);until.fill(0);travel.fill(0);brakeUntil.fill(0);speedFactor.fill(1);
+   active.clear();before=[];current=[];order=[];
   }
  };
 }

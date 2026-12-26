@@ -37,13 +37,11 @@ async function checkThumbMarket(browser,origin,viewport){
   }
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
   await wait('#renderStatus','Ville 3D locale');
-  await wait('#near','porte fermée');
-  await walk(()=>page.waitForTimeout(1000),'touchCancel');
-  assert.equal(new URL(page.url()).search,'','a closed door must block entry');
+  await wait('#near','avance pour entrer');
+  assert.equal(new URL(page.url()).search,'','automatic opening must not discover or enter the hall');
   await page.locator('#menuToggle').tap();
   assert.equal(await page.locator('#directory .notebook-place').count(),0);
   await page.locator('#menuClose').tap();
-  await page.locator('#enter').tap();
   await wait('#near','avance pour entrer');
   assert.equal(new URL(page.url()).search,'','opening must not teleport');
   await walk(()=>wait('#mode','Intérieur'));
@@ -51,13 +49,13 @@ async function checkThumbMarket(browser,origin,viewport){
   await walk(()=>wait('#near','Guide et terminal'));
   await page.locator('#enter').tap();
   await page.locator('#serviceOpen').tap();
-  const compact=await page.locator('#world').evaluate(canvas=>canvas.clientWidth<480);
-  const frame=compact?'#serviceFrame':'#screenLive';
-  const surface=compact?'#serviceDialog[open]':'#screenToolbar';
+  // Both portrait and short landscape need the readable in-game service host.
+  const frame='#serviceFrame';
+  const surface='#serviceDialog[open]';
   await page.locator(surface).waitFor();
   assert.equal(await page.locator(frame).getAttribute('src'),b.path+'/?view=immersive');
   await page.frameLocator(frame).locator('[data-immersive="true"]').waitFor({timeout:30000});
-  await page.locator(compact?'#serviceClose':'#screenClose').tap();
+  await page.locator('#serviceClose').tap();
   await page.locator(surface).waitFor({state:'hidden'});
   await page.locator('#enter:focus').waitFor();
   await wait('#mode','Intérieur');
@@ -71,17 +69,15 @@ async function checkThumbMarket(browser,origin,viewport){
   await page.locator('#menuClose').tap();
   await page.locator('#leaveBuilding').tap();
   await wait('#mode','À pied');
-  await wait('#near','porte fermée');
-  assert.equal(new URL(page.url()).search,'','leaving must return to the street');
-  await page.locator('#enter').tap();
   await wait('#near','avance pour entrer');
-  assert.equal(new URL(page.url()).search,'','reopening must not teleport');
-  await walk(()=>wait('#mode','Intérieur'));
+  assert.equal(new URL(page.url()).search,'','leaving and reopening must return to the street without discovery');
+  await page.locator('#enter').tap();
+  await wait('#mode','Intérieur');
   assert.equal(new URL(page.url()).searchParams.get('place'),'market');
   await page.locator('#menuToggle').tap();
   assert.deepEqual(await page.locator('#directory .notebook-place').evaluateAll(nodes=>nodes.map(el=>el.id)),['notebook-market']);
   assert.equal(popups,0);
   assert.deepEqual(errors,[]);
-  console.log(`PASS Marketplace thumb-only door, embedded terminal, carnet, street exit and reentry at ${viewport.width}×${viewport.height}`);
+  console.log(`PASS Marketplace automatic door, real thumb crossing, assisted reentry, embedded terminal, carnet, street exit and reentry at ${viewport.width}×${viewport.height}`);
  } finally {await ctx.close()}
 }
