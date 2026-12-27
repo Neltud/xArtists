@@ -7,60 +7,7 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from playwright.async_api import async_playwright
 
-RAF=r"""
-(() => {
-  const request = window.requestAnimationFrame.bind(window);
-  const cancel = window.cancelAnimationFrame.bind(window);
-  let next = 1, paused = false, stamp = null, dispatching = false;
-  const pending = new Map();
-  window.requestAnimationFrame = callback => {
-    if (typeof callback !== 'function') throw new TypeError('Expected animation callback');
-    const id = next++, entry = {callback, native: null};
-    pending.set(id, entry);
-    if (!paused) entry.native = request(t => {
-      if (!pending.delete(id)) return;
-      stamp = t;
-      callback(t);
-    });
-    return id;
-  };
-  window.cancelAnimationFrame = id => {
-    const entry = pending.get(id);
-    if (!entry) return;
-    if (entry.native !== null) cancel(entry.native);
-    pending.delete(id);
-  };
-  Object.defineProperty(window, '__xaOfflineRecorder', {value: Object.freeze({
-    pause() {
-      if (paused || dispatching || stamp === null || !pending.size)
-        throw new Error('Normal animation startup not ready');
-      paused = true;
-      for (const entry of pending.values()) {
-        if (entry.native !== null) cancel(entry.native);
-        entry.native = null;
-      }
-      return {stamp, pending: pending.size};
-    },
-    step(ms) {
-      if (!paused || dispatching || ms !== 20 || !pending.size)
-        throw new Error('Invalid offline animation step');
-      dispatching = true;
-      stamp += ms;
-      let callbacks = 0;
-      try {
-        for (const id of [...pending.keys()]) {
-          const entry = pending.get(id);
-          if (!entry) continue;
-          pending.delete(id);
-          callbacks++;
-          entry.callback(stamp);
-        }
-      } finally { dispatching = false; }
-      return {stamp, callbacks, pending: pending.size};
-    }
-  })});
-})();
-"""
+
 
 SHOTS={
  '01-descent':(0,6), '02-orb':(6,12), '03-incarnation':(12,18),
@@ -94,27 +41,30 @@ async def record(args):
    async def guard(route):
     if route.request.url.startswith(origin+'/') and route.request.method in ('GET','HEAD'): await route.continue_()
     else:blocked.append((route.request.method,route.request.url.split('?')[0]));await route.abort()
-   await context.route('**/*',guard);await context.add_init_script(RAF)
+   await context.route('**/*',guard)
    page=await context.new_page();page.on('pageerror',lambda e: errors.append(str(e)))
    res=await page.goto(origin+f'/game/?film=heist&filmAt={start}',wait_until='domcontentloaded',timeout=120000);require(res and res.ok,'game route failed')
    # Native CSS locator avoids unsafe-eval; keep the application CSP intact.
    await page.locator('#world[data-film-state="playing"]').wait_for(state="attached",timeout=120000)
    await page.locator('#qualityMode').evaluate("e=>{e.value='quality';e.dispatchEvent(new Event('change'))}")
-   await page.evaluate('window.__xaOfflineRecorder.pause()')
+   # The director clock holds a pose while the ordinary browser animation
+   # scheduler stays running; Chromium's compositor must never be paused.
    async def tick(t):
-    d=await page.evaluate("""t=>{window.__xaDirectorFrame=t;const q=window.__xaOfflineRecorder.step(20),c=document.querySelector('#world'),d=c.dataset,r=c.getBoundingClientRect();return {tick:q.stamp,callbacks:q.callbacks,time:Number(d.filmTime),phase:d.filmPhase,state:d.filmState,actor:Number(d.filmActorDrawn),traffic:Number(d.filmTrafficDrawn),hdr:d.hdrEnvironment,audio:d.filmAudio,width:c.width,height:c.height,rect:[r.x,r.y,r.width,r.height],active:document.documentElement.classList.contains('film-active')};}""",t)
-    require(d['active'] and d['state']=='playing' and abs(d['time']-t)<=.001 and d['callbacks']>=1,'real director frame not drawn: '+str(d))
+    await page.evaluate("t=>{window.__xaDirectorFrame=t;return true}",t)
+    await page.locator(f'#world[data-film-time="{t:.3f}"]').wait_for(state='attached',timeout=120000)
+    d=await page.evaluate("""()=>{const c=document.querySelector('#world'),d=c.dataset,r=c.getBoundingClientRect();return {time:Number(d.filmTime),phase:d.filmPhase,state:d.filmState,actor:Number(d.filmActorDrawn),traffic:Number(d.filmTrafficDrawn),hdr:d.hdrEnvironment,audio:d.filmAudio,width:c.width,height:c.height,rect:[r.x,r.y,r.width,r.height],active:document.documentElement.classList.contains('film-active')};}""")
+    require(d['active'] and d['state']=='playing' and abs(d['time']-t)<=.001,'real director frame not drawn: '+str(d))
     require(d['width']==W and d['height']==H and d['rect']==[0,0,W,H],'native backing/viewport mismatch: '+str(d))
     require(d['audio']=='silent','unexpected in-engine soundtrack');require(not errors,'browser exception: '+str(errors))
     return d
    # Warm the actual texture/probe pipeline at a short deterministic pre-roll.
-   for i in range(72):await tick(start+(i+1)*.0001)
+   for i in range(72):await tick(round(start+(i+1)*.001,3))
    enc=out/(args.shot+'.mp4');log=out/'encode.log'
    with log.open('wb') as err:
     proc=subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate',str(FPS),'-vcodec','mjpeg','-i','-','-an','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',str(enc)],stdin=subprocess.PIPE,stderr=err)
     try:
      for i in range(count):
-      t=round(start+i/FPS,3);d=await tick(t);b=await page.screenshot(type='jpeg',quality=95,timeout=120000);d['sha256']=digest(b);frames.append(d);proc.stdin.write(b)
+      t=round(start+i/FPS,3);d=await tick(t);b=await page.screenshot(type='jpeg',quality=95,timeout=120000);require(await page.locator('#world').get_attribute('data-film-time')==f'{t:.3f}','director frame changed during capture');d['sha256']=digest(b);frames.append(d);proc.stdin.write(b)
       if i in (0,count//2,count-1):(out/f'{args.shot}-{i:03}.jpg').write_bytes(b)
       if i%50==0:print(args.shot,i,'/',count,'game time',t,flush=True)
     finally:
