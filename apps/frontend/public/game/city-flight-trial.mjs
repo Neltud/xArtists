@@ -5,7 +5,10 @@ export const FLIGHT_TRIAL_GATES=Object.freeze([8.5,13,18].map(x=>Object.freeze({
 const end=FLIGHT_TRIAL_GATES.at(-1),finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z),distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const flightTrialIdle=()=>({phase:'idle',count:0,time:0});
 export const flightTrialActive=s=>s.phase==='ready'||s.phase==='flying';
-export function flightTrialCanStart(car,flight,clear){return finite(car)&&Number.isFinite(car.speed)&&Math.abs(car.speed)<=.8&&flight.phase==='ground'&&distance(car,FLIGHT_TRIAL_START)<=2&&clear(car)&&FLIGHT_TRIAL_GATES.every(clear);}
+// An armed exercise survives a momentary movement/traffic nudge at its
+// checked start. The actual takeoff still requires braking and free ground.
+export function flightTrialCanRemainReady(car,flight,clear){return finite(car)&&Number.isFinite(car.speed)&&flight.phase==='ground'&&distance(car,FLIGHT_TRIAL_START)<=2&&clear(car)&&FLIGHT_TRIAL_GATES.every(clear);}
+export function flightTrialCanStart(car,flight,clear){return flightTrialCanRemainReady(car,flight,clear)&&Math.abs(car.speed)<=.8;}
 export function startFlightTrial(car,flight,clear){return flightTrialCanStart(car,flight,clear)?{phase:'ready',count:0,time:0}:flightTrialIdle();}
 export function advanceFlightTrial(s,before,after,oldFlight,newFlight,dt){
  if(!flightTrialActive(s)||!finite(before)||!finite(after)||!Number.isFinite(dt)||dt<=0)return s;

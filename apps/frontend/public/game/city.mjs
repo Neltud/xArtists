@@ -1,6 +1,6 @@
 import {roomExitGuide,connectorExitGuide,indoorExitCue} from './city-exit-guidance.mjs';
 import {normalizeSkyMode,skyWeather} from './city-sky-weather.mjs';
-import {flightTrialIdle,flightTrialActive,flightTrialCanStart,startFlightTrial,advanceFlightTrial,flightTrialHint,appendFlightTrialMarker} from './city-flight-trial.mjs';
+import {flightTrialIdle,flightTrialActive,flightTrialCanStart,flightTrialCanRemainReady,startFlightTrial,advanceFlightTrial,flightTrialHint,appendFlightTrialMarker} from './city-flight-trial.mjs';
 import {openHdrEnvironment} from './city-hdr-environment.mjs';
 import {openSurfacePack} from './city-surface-pack.mjs';
 import {createCanalReflection,canalReflectionEligible} from './city-canal-reflection.mjs';
@@ -1249,7 +1249,7 @@ function toggleElectricFlight(){
  if(gameplayPaused()||!driving||inside||!gl||!program||pageEmbed||overview||recovery||roadCondition.car<=0)return;
  const before=electricFlight,next=electricFlightToggle(before,car,electricAirway,electricLandingClear);
  if(!electricInFlight(before)&&electricInFlight(next)){saveCheckpoint();electricLaunch={...car,speed:0};car.speed=0;lookElevation=null;keys.clear();joystick.reset();}
- if(flightTrial.phase==='ready')flightTrial=advanceFlightTrial(flightTrial,car,car,before,next,1/60);
+ if(flightTrial.phase==='ready')flightTrial=flightTrialCanRemainReady(car,before,electricAirway)?advanceFlightTrial(flightTrial,car,car,before,next,1/60):flightTrialIdle();
  else if(!electricInFlight(before)&&electricInFlight(next))flightTrial=flightTrialIdle();
  electricFlight=next;updateHud();
 }
@@ -1770,7 +1770,7 @@ function frame(now){
      const priorTrial=flightTrial;flightTrial=advanceFlightTrial(flightTrial,priorCar,next.car,priorFlight,next.state,STEP);
      electricFlight=next.state;Object.assign(car,next.car);Object.assign(player,{x:car.x,z:car.z});
      if(!electricInFlight(electricFlight)){electricLaunch=null;if(flightTrialActive(priorTrial)&&!flightTrialActive(flightTrial)&&flightTrialHint(flightTrial))showDiscovery(flightTrialHint(flightTrial));saveCheckpoint();refreshRoute(true);}
-    }else{if(flightTrial.phase==='ready'&&!flightTrialCanStart(car,electricFlight,electricAirway))flightTrial=flightTrialIdle();driveStreet(-z,x,shifting||keys.has(' '),time);if(Math.abs(car.speed)>.8&&electricFlight.notice)electricFlight=electricGround();Object.assign(player,{x:car.x,z:car.z});}
+    }else{if(flightTrial.phase==='ready'&&!flightTrialCanRemainReady(car,electricFlight,electricAirway))flightTrial=flightTrialIdle();driveStreet(-z,x,shifting||keys.has(' '),time);if(Math.abs(car.speed)>.8&&electricFlight.notice)electricFlight=electricGround();Object.assign(player,{x:car.x,z:car.z});}
     heading=car.heading;walkX=walkZ=0}
    else{const origin={x:player.x,z:player.z,facing:avatarFacing(heading)},scope=footScope();
     const l=Math.max(1,Math.hypot(x,z)),speed=inside?.stair?HUMAN_STAIR_SPEED:inside||roadCondition.person>0?(shifting?HUMAN_RUN_SPEED:inside?HUMAN_INDOOR_SPEED:HUMAN_WALK_SPEED)*(inside||time>=stumbleUntil?1:.24):0,angle=inside&&wideView?Math.max(-.75,Math.min(.75,yaw)):yaw;

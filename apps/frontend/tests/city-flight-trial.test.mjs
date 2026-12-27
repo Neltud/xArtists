@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {roads,blockedVehicle} from '../public/game/city-map.mjs';
 import {electricGround,electricFlightCorridor,electricFlightToggle,stepElectricFlight} from '../public/game/city-electric-flight.mjs';
-import {FLIGHT_TRIAL_START,FLIGHT_TRIAL_GATES,flightTrialIdle,flightTrialActive,flightTrialCanStart,startFlightTrial,advanceFlightTrial,flightTrialHint,appendFlightTrialMarker} from '../public/game/city-flight-trial.mjs';
+import {FLIGHT_TRIAL_START,FLIGHT_TRIAL_GATES,flightTrialIdle,flightTrialActive,flightTrialCanStart,flightTrialCanRemainReady,startFlightTrial,advanceFlightTrial,flightTrialHint,appendFlightTrialMarker} from '../public/game/city-flight-trial.mjs';
 const clear=electricFlightCorridor(roads,blockedVehicle),free=()=>true;
 const initial={...FLIGHT_TRIAL_START,heading:Math.PI/2+Math.atan(3/28),speed:0};
 const ground=electricGround(),cruise={phase:'cruise',height:5},landing={phase:'landing',height:.1};
@@ -34,4 +34,20 @@ test('bounded visible next gate and landing circle; disabled exercise has no mes
  let q=0;const m={quad(...args){assert(args.slice(0,4).flat().every(Number.isFinite));q++}};const material=c=>c;
  assert.equal(appendFlightTrialMarker(m,flightTrialIdle(),material),0);assert.equal(q,0);
  assert.equal(appendFlightTrialMarker(m,{phase:'flying',count:0},material),96);assert.equal(q,48);assert.equal(appendFlightTrialMarker(m,{phase:'flying',count:3},material),96);
+});
+
+test('transient traffic nudge preserves armed challenge but never relaxes launch and corridor safety',()=>{
+ const s=startFlightTrial(initial,ground,clear);
+ const transient={...initial,speed:1.2};
+ assert(flightTrialCanRemainReady(transient,ground,clear));
+ assert(!flightTrialCanStart(transient,ground,clear));
+ const withheld=electricFlightToggle(ground,transient,clear,free);
+ assert.equal(withheld.phase,'ground');
+ assert.equal(advanceFlightTrial(s,transient,transient,ground,withheld,1/60).phase,'ready');
+ const occupied=electricFlightToggle(ground,initial,clear,()=>false);
+ assert.equal(occupied.phase,'ground');
+ assert.equal(advanceFlightTrial(s,initial,initial,ground,occupied,1/60).phase,'ready');
+ assert(!flightTrialCanRemainReady({...initial,x:8},ground,clear));
+ assert(!flightTrialCanRemainReady(initial,ground,()=>false));
+ assert(!flightTrialCanRemainReady(initial,cruise,clear));
 });
