@@ -1,5 +1,17 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Sonde — 27 décembre 2026 (~05:34 UTC)
+
+- Lecture publique. Pages **0.144.0** sert `e28d5204` (`lia_live_trading=false`, `built_at` `2026-12-26T22:36:58.505Z`, 143 routes, workflow `52018916735`). L'API sert `7607d77a`. Identité **DRIFT**, pas le même SHA. Discovery **GO**. Ce n'est pas un GO commerce et pas un go-live total.
+- API Render HTTP **200**. `api.xartists.art` **non résolu**. `mail.xartists.art` résolu (`146.59.146.223`) ; réception de `hello@` non prouvée. CORS : origine officielle renvoyée, origine étrangère sans écho.
+- Flags lus : PayBox configuré en prod, checkout **off** ; MoonPay off ; Stripe live off ; enchères off ; mint live off ; dry-run on ; dispatch off ; `mint_oidc_pull_enabled=true` (lecture, pas un mint) ; upload Studio off ; pont $TRO off ; OpenSea execution off ; `lia_live_trading=0` ; SIWX requis. `GET /v1/xorus/coinbase-public` : `adapter_present_read_disabled`, `quotes=[]`, `checked_at` `2026-12-27T05:34:45.743Z`.
+- Studio store `GET /v1/ops/studio-store/status` HTTP **503**, `table_ready=false`, `schema_ready=false`. Media `enabled=false`. Orders store HTTP 200, `table_ready=true` : une table n'est pas un paiement.
+- Code de cette tranche, **pas un GO** : `services/access-api/src/deskVerdict.mjs`. La phrase « go live total » (et ouvrir le commerce, activer le mint, lever le checkout) est un veto. `total_go_live` reste `NO` même forcé. Aucune route HTTP. Aucun APY. Aucun prix inventé.
+- Bloquants humains inchangés : [#428](https://github.com/Neltud/xArtists/issues/428), [#341](https://github.com/Neltud/xArtists/issues/341). [#826](https://github.com/Neltud/xArtists/pull/826) (0.145.0) n'est pas servi : le public est 0.144.0.
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert, annonce de go-live total, dire « même SHA » sur cette sonde.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-27.md`](docs/ops/PROBE_PUBLIC_2026-12-27.md). Récap : [`docs/ops/DAPP_RECAP_2026-12-27.md`](docs/ops/DAPP_RECAP_2026-12-27.md). Veille : [`docs/ops/VEILLE_2026-12-27.md`](docs/ops/VEILLE_2026-12-27.md).
+
 ## Sonde — 25 décembre 2026 (~05:36 UTC)
 
 - Lecture publique. Pages **0.144.0** sert `0dde7cdb` (`lia_live_trading=false`, `built_at` `2026-12-25T05:07:34.660Z`, 143 routes, workflow `51729101334`). L’API sert `c362c795` (tick data `[skip ci]` de 05:19Z). Identité **DRIFT**, pas le même SHA. Ce n’est pas un GO commerce.
