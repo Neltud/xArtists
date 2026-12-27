@@ -1,4 +1,6 @@
 import { createHmac } from 'node:crypto'
+import { moonpayIpConfig, appendMoonpayIpHash } from './moonpayIpBinding.mjs'
+import { erdToPubkey } from './siwx.mjs'
 
 const FIELDS = new Set([
   'apiKey', 'currencyCode', 'baseCurrencyCode', 'baseCurrencyAmount',
@@ -15,9 +17,11 @@ export function moonpayConfig(env = process.env) {
   const publicKey = (env.MOONPAY_PUBLIC_KEY || '').trim()
   const secretKey = (env.MOONPAY_SECRET_KEY || '').trim()
   const mode = /^pk_(test|live)_[A-Za-z0-9_-]{8,}$/.exec(publicKey)?.[1]
-  const ready = Boolean(mode && secretKey.startsWith(`sk_${mode}_`) && secretKey.length > 16)
+  const ip = moonpayIpConfig(env)
+  const ready = Boolean(mode && secretKey.startsWith(`sk_${mode}_`) && secretKey.length > 16 &&
+    ip.ready && env.MOONPAY_WIDGET_ENABLED === '1' && (mode !== 'live' || env.MOONPAY_LIVE_ENABLED === '1'))
   return {
-    publicKey, secretKey, ready,
+    publicKey, secretKey, ready, ip,
     mode: mode || 'off',
     origin: mode === 'test' ? 'https://buy-sandbox.moonpay.com' : 'https://buy.moonpay.com',
     returnUrl: env.MOONPAY_RETURN_URL || 'https://neltud.github.io/xArtists/',
@@ -25,7 +29,7 @@ export function moonpayConfig(env = process.env) {
 }
 
 /** Pure URL signing. Never calls MoonPay, buys assets, or exposes the secret. */
-export function signMoonpayUrl(raw, config = moonpayConfig()) {
+export function signMoonpayUrl(raw, config = moonpayConfig(), trustedClientIp) {
   if (!config.ready) throw Object.assign(new Error('moonpay_not_configured'), { statusCode: 503 })
   if (typeof raw !== 'string' || raw.length > 4096 || /[\s<>]/.test(raw)) throw new Error('invalid_moonpay_url')
   const url = new URL(raw)
@@ -46,7 +50,9 @@ export function signMoonpayUrl(raw, config = moonpayConfig()) {
     const amount = q.get('baseCurrencyAmount')
     if (!/^\d+(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0 || Number(amount) > 10000) throw new Error('invalid_fiat_amount')
   }
-  if (q.has('walletAddress') && !/^erd1[023456789acdefghjklmnpqrstuvwxyz]{58}$/.test(q.get('walletAddress'))) throw new Error('invalid_wallet')
+  if (q.has('walletAddress')) {
+    try { erdToPubkey(q.get('walletAddress')) } catch { throw new Error('invalid_wallet') }
+  }
   if (q.has('email') && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q.get('email')) || q.get('email').length > 254)) throw new Error('invalid_email')
   if (q.has('paymentMethod') && !METHODS.has(q.get('paymentMethod'))) throw new Error('invalid_payment_method')
   if (q.has('colorCode') && !/^[0-9a-f]{6}$/i.test(q.get('colorCode'))) throw new Error('invalid_theme_color')
@@ -61,5 +67,5 @@ export function signMoonpayUrl(raw, config = moonpayConfig()) {
     }
   }
   // Keep the original encoded query bytes and order; signature must be last.
-  return appendMoonpaySignature(raw, config.secretKey)
+  return appendMoonpaySignature(appendMoonpayIpHash(raw, config.secretKey, trustedClientIp), config.secretKey)
 }

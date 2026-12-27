@@ -27,6 +27,7 @@ import { createChallenge, verifySignedChallenge, requireSiwx, erdToPubkey } from
 import { createSimpleIntentService } from './liaSimple.mjs'
 import { checkBlackArtPassRental } from './blackArtPassRental.mjs'
 import { moonpayConfig, signMoonpayUrl } from './moonpay.mjs'
+import { resolveMoonpayIp } from './moonpayIpBinding.mjs'
 import { connectorCapabilities } from './connectorCapabilities.mjs'
 import { createMoonpayRateLimiter } from './moonpayRateLimit.mjs'
 import {
@@ -781,7 +782,9 @@ async function handleRequest(req, res) {
       return
     }
     const { body } = await readRawAndBody(req)
-    try { json(res, 200, { ok: true, url: signMoonpayUrl(body.url, MOONPAY) }) }
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('Referrer-Policy', 'no-referrer')
+    try { json(res, 200, { ok: true, url: signMoonpayUrl(body.url, MOONPAY, resolveMoonpayIp(req, MOONPAY.ip)) }) }
     catch (error) {
       json(res, error.statusCode || 400, { ok: false, error: error.statusCode === 503 ? 'moonpay_not_configured' : 'invalid_moonpay_request' })
     }

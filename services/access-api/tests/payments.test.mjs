@@ -4,7 +4,8 @@ import { startServer, post } from './server-fixture.mjs'
 import { moonpayConfig, signMoonpayUrl, appendMoonpaySignature } from '../src/moonpay.mjs'
 import { signJwt } from '../src/verifyAccess.mjs'
 
-const env = { MOONPAY_PUBLIC_KEY: 'pk_test_ReleaseFixture123', MOONPAY_SECRET_KEY: 'sk_test_NotARealCredential123' }
+const env = { MOONPAY_PUBLIC_KEY: 'pk_test_ReleaseFixture123', MOONPAY_SECRET_KEY: 'sk_test_NotARealCredential123', MOONPAY_WIDGET_ENABLED:'1', MOONPAY_IP_SOURCE:'trusted-proxy', MOONPAY_TRUSTED_PROXY_IPS:'127.0.0.1,::1' }
+const testIp = '8.8.8.8' // synthetic IP string, no outgoing network request
 const config = moonpayConfig(env)
 const base = 'https://buy-sandbox.moonpay.com/?apiKey=pk_test_ReleaseFixture123&currencyCode=egld&baseCurrencyCode=eur'
 
@@ -14,9 +15,9 @@ test('MoonPay signature matches the official fixed documentation vector', () => 
 })
 
 test('signer binds host, API key, asset, recipient and return site; rejects duplicate parameters', () => {
-  const raw = base + '&walletAddress=erd1' + 'q'.repeat(58) + '&email=artist%2Btest%40example.com&redirectURL=' + encodeURIComponent('https://neltud.github.io/xArtists/#/wallet?moonpay=done')
-  const signed = signMoonpayUrl(raw, config)
-  assert(signed.startsWith(raw + '&signature='))
+  const raw = base + '&walletAddress=erd1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygspavcaj' + '&email=artist%2Btest%40example.com&redirectURL=' + encodeURIComponent('https://neltud.github.io/xArtists/#/wallet?moonpay=done')
+  const signed = signMoonpayUrl(raw, config, testIp)
+  assert(signed.startsWith(raw + '&allowedIpAddress='))
   assert.equal(new URL(signed).searchParams.getAll('signature').length, 1)
   const invalid = [
     base.replace('buy-sandbox.moonpay.com', 'attacker.example'),
@@ -24,12 +25,12 @@ test('signer binds host, API key, asset, recipient and return site; rejects dupl
     base.replace('pk_test_ReleaseFixture123', 'pk_test_DifferentKey123'),
     base.replace('egld', 'tro'),
     base + '&apiKey=duplicate', base + '&signature=old', base + '#fragment',
-    base + '&walletAddress=erd1invalid', base + '&baseCurrencyAmount=0',
+    base + '&walletAddress=erd1invalid', base + '&walletAddress=erd1' + 'q'.repeat(58), base + '&baseCurrencyAmount=0',
     base + '&baseCurrencyAmount=NaN', base + '&baseCurrencyAmount=10001',
     base + '&redirectURL=https%3A%2F%2Fattacker.example%2F',
     base + '&redirectURL=https%3A%2F%2Fneltud.github.io%2Fother%2F',
   ]
-  for (const url of invalid) assert.throws(() => signMoonpayUrl(url, config))
+  for (const url of invalid) assert.throws(() => signMoonpayUrl(url, config, testIp))
   assert.throws(() => signMoonpayUrl(base, moonpayConfig({})), { statusCode: 503 })
   assert.equal(moonpayConfig({ ...env, MOONPAY_SECRET_KEY: 'sk_live_MismatchedMode123' }).ready, false)
 })
@@ -98,18 +99,35 @@ test('HTTP integration: configured signer returns an encoded signature, rejects 
     const health = await (await fetch(server.base + '/health')).json()
     assert.equal(health.moonpay_configured, true)
     assert.equal(health.moonpay_mode, 'test')
-    const response = await post(server.base + '/moonpay/sign', { url: base }, { Origin: 'https://neltud.github.io' })
+    const response = await post(server.base + '/moonpay/sign', { url: base }, { Origin: 'https://neltud.github.io', 'True-Client-IP':testIp })
     assert.equal(response.status, 200)
-    assert.equal((await response.json()).url, signMoonpayUrl(base, config))
+    assert.equal(response.headers.get('cache-control'),'no-store')
+    assert.equal(response.headers.get('referrer-policy'),'no-referrer')
+    assert.equal((await response.json()).url, signMoonpayUrl(base, config, testIp))
     assert.equal((await post(server.base + '/moonpay/sign', { url: base }, { Origin: 'https://attacker.example' })).status, 403)
     for (let i = 0; i < 29; i++) {
-      assert.equal((await post(server.base + '/moonpay/sign', { url: base }, { 'X-Forwarded-For': `192.0.2.${i}` })).status, 200)
+      assert.equal((await post(server.base + '/moonpay/sign', { url: base }, { 'X-Forwarded-For': `192.0.2.${i}`, 'True-Client-IP':testIp })).status, 200)
     }
     const limited = await post(server.base + '/moonpay/sign', { url: base }, { 'X-Forwarded-For': '192.0.2.99' })
     assert.equal(limited.status, 429)
     assert.equal(limited.headers.get('retry-after'), '60')
     assert.equal((await post(server.base + '/moonpay/sign', { url: base }, { Origin: 'https://xartists.art', 'X-Forwarded-For': '198.51.100.200' })).status, 429)
   } finally { await server.close() }
+})
+
+test('HTTP MoonPay refuses forged IP headers on direct or untrusted proxy routes and blocks live by default', async () => {
+  for (const extra of [
+    {MOONPAY_IP_SOURCE:'direct'},
+    {MOONPAY_IP_SOURCE:'trusted-proxy',MOONPAY_TRUSTED_PROXY_IPS:'10.0.0.25'},
+    {MOONPAY_PUBLIC_KEY:'pk_live_ReleaseFixture123',MOONPAY_SECRET_KEY:'sk_live_NotARealCredential123',MOONPAY_LIVE_ENABLED:'0'},
+  ]) {
+    const server=await startServer({...env,...extra})
+    try {
+      const response=await post(server.base+'/moonpay/sign',{url:base},{'True-Client-IP':testIp,'X-Forwarded-For':testIp})
+      assert.equal(response.status,503)
+      assert.equal((await response.json()).url,undefined)
+    } finally {await server.close()}
+  }
 })
 
 test('HTTP introspection preserves both response formats and rejects invalid or weak-secret sessions', async () => {
