@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - 'Dockerfile'
+      - 'ops/Dockerfile.render-candidate'
+      - 'ops/render-image-source.test.mjs'
+      - 'ops/check-render-image-candidate.sh'
       - 'ops/render-service-entrypoint.sh'
       - 'ops/write-render-build-info.mjs'
       - 'ops/render-build-info.test.mjs'
@@ -30,6 +33,14 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify source guard and existing build identity contract
+        run: |
+          sh -n ops/render-service-entrypoint.sh
+          bash -n ops/check-render-image-candidate.sh
+          node --test ops/render-image-source.test.mjs ops/render-build-info.test.mjs
 
       - name: Build exactly the repository-root Docker image used by BOTH Render services
         run: docker build --progress=plain -t xartists-shared-render:ci -f Dockerfile .
@@ -139,3 +150,9 @@ jobs:
           test "$missing_status" = 404
           echo 'Missing runtime commit PASS: build-info HTTP 404 (no SPA fallback)'
 
+
+      # The base image above is built only once. Add a tiny immutable source
+      # layer to that local image, then test both roles. NEVER log in or push.
+      - name: Prepare and prove the offline GHCR candidate (no publication)
+        shell: bash
+        run: bash ops/check-render-image-candidate.sh
