@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.multiversx.com https://gateway.multiversx.com; form-action 'none'; base-uri 'none'">
+<title>xOrus Sentinel · Culture City</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header><span>TOUR xORUS　/　MULTIVERSX</span><small>Mainnet · Lecture seule</small></header>
+<section class="hero">
+<canvas width="540" height="540" aria-hidden="true"></canvas>
+<h1>Sentinel</h1>
+<p>Vérifie la protection d’un compte et les changements de Guardian en attente.</p>
+</section>
+<div class="grid">
+<section>
+<h2>Diagnostic Guardian</h2>
+<form>
+<label for="account">Adresse publique erd1… ou Herotag</label>
+<div class="line"><input id="account" required maxlength="64" spellcheck="false" autocomplete="off" placeholder="@herotag"><button>Vérifier</button></div>
+</form>
+<small>Requête envoyée à MultiversX. Ne saisis jamais de clé privée ni de phrase secrète.</small>
+<div id="result" role="status"></div>
+<button id="watch" hidden>Surveiller toutes les 2 min</button>
+<p id="notice" role="alert"></p>
+<small id="sample"></small>
+</section>
+<section>
+<h2>Radar EGLD</h2>
+<div class="line"><button id="accounts">Top 30</button><button id="moves">Flux ≥ 100 EGLD</button></div>
+<p id="summary" role="status">Consulte les soldes hors contrats ou les transactions récentes de forte valeur.</p>
+<ol id="rows"></ol>
+</section>
+</div>
+<details><summary>Mission · Repère le risque</summary>
+<p>Un Guardian est enregistré mais le compte indique « guarded = false ». La cosignature est-elle activée ?</p>
+<button id="yes">Oui</button> <button id="no">Non</button>
+<p id="lesson" role="status"></p></details>
+<footer>Sources · <a href="https://docs.multiversx.com/developers/guard-accounts/" target="_blank" rel="noopener noreferrer">MultiversX Guardians ↗</a> · API &amp; Gateway MultiversX</footer>
+</main>
+<script type="module" src="app.mjs"></script>
+</html>
