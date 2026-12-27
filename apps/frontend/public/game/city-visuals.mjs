@@ -1,5 +1,5 @@
 import {boulevardLoop,pointAlongPath,blockedVehicle} from './city-map.mjs';
-// Deterministic procedural visual layer: flat normals, surface grain and district lighting.
+// Deterministic procedural visual layer: authored face normals, analytic micro-relief, material response and district lighting.
 export function faceNormals(positions,normals=new Float32Array(positions.length)){
  for(let i=0;i<positions.length;i+=9){
   const ax=positions[i+3]-positions[i],ay=positions[i+4]-positions[i+1],az=positions[i+5]-positions[i+2];
@@ -39,7 +39,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform float waterMemoryNight;uniform vec4 skyWeather;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
+export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform sampler2D hdrEnvironment;uniform float hdrEnvironmentReady;uniform sampler2D surfacePack;uniform float surfacePackReady;uniform sampler2D canalReflectionMap;uniform float canalReflectionPass;uniform float canalReflectionReady;uniform vec2 canalReflectionViewport;uniform float waterMemoryNight;uniform vec4 skyWeather;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 // Continuous, world-aligned material patterns, with low-order noise only.
 // No new textures, downloads, derivatives, time-dependent flicker or geometry.
@@ -54,6 +54,61 @@ float materialNoise(vec2 p){
 }
 vec2 surfacePlane(vec3 pos,vec3 n){
  vec3 a=abs(n);return a.y>max(a.x,a.z)?pos.xz:(a.x>a.z?pos.zy:pos.xy);
+}
+// World-aligned relief without derivative extensions or new texture fetches.
+// Axes agree with surfacePlane and are projected on the authored normal. This
+// is a bounded normal/roughness/cavity approximation, not displacement or SSAO.
+vec3 reliefNormal(vec3 n,vec2 slopes,float amount){
+ vec3 a=abs(n);
+ bool floorFace=a.y>max(a.x,a.z);
+ vec3 u=floorFace?vec3(1.,0.,0.):(a.x>a.z?vec3(0.,0.,1.):vec3(1.,0.,0.));
+ vec3 v=floorFace?vec3(0.,0.,1.):vec3(0.,1.,0.);
+ vec3 t=normalize(u-n*dot(u,n));
+ vec3 b=normalize(v-n*dot(v,n)-t*dot(v,t));
+ return normalize(n+(t*slopes.x+b*slopes.y)*amount);
+}
+vec2 jointRelief(vec2 grid){
+ vec2 cell=fract(grid),dist=min(cell,1.-cell);
+ float edge=min(dist.x,dist.y);
+ // Continuous lip slope at both sides of each seam; fades at the tile face.
+ float lip=smoothstep(.004,.023,edge)*(1.-smoothstep(.032,.077,edge));
+ float alongX=step(dist.x,dist.y);
+ return (step(vec2(.5),cell)*2.-1.)*vec2(alongX,1.-alongX)*lip;
+}
+vec2 fineRelief(vec2 uv,vec2 frequency){
+ // Band-limited periodic slopes, wrapped to keep mediump inputs small.
+ vec2 p=fract(uv*frequency)*6.2831853;
+ float a=cos(p.x+sin(p.y)*.23),b=cos(p.y);
+ return vec2(a,b)*.72;
+}
+float jointOcclusion(vec2 grid){
+ vec2 d=min(fract(grid),1.-fract(grid));
+ return mix(.61,1.,smoothstep(.009,.058,min(d.x,d.y)));
+}
+// Original RGBM8 high-dynamic-range radiance texture; analytically generated
+// rather than photographic HDRI. The procedural analytic sky remains fallback.
+vec3 sampleHdrEnvironment(vec3 r){
+ r=normalize(r);
+ float u=length(r.xz)>.0001?fract(atan(r.z,r.x)/6.2831853+1.):.5;
+ float v=asin(clamp(r.y,-1.,1.))/3.14159265+.5;
+ vec4 encoded=texture2D(hdrEnvironment,vec2(u,v));
+ return encoded.rgb*(encoded.a*8.);
+}
+// Directional analytic sky environment, mixed with the complete HDR probe
+// only in high-detail outdoor frames.
+// Solar/cloud colors used by material reflections also follow the visible sky.
+vec3 skyEnvironment(vec3 r,float rough){
+ float up=smoothstep(-.16,.65,r.y);
+ vec3 ground=mix(vec3(.055,.067,.095),vec3(.26,.235,.20),daylight);
+ vec3 zenith=mix(vec3(.018,.03,.075),vec3(.15,.32,.55),daylight);
+ vec3 horizon=sky*.86+mix(vec3(.045,.054,.084),vec3(.16,.15,.13),daylight);
+ vec3 air=mix(ground,mix(horizon,zenith,smoothstep(.12,.9,r.y)),up);
+ float cloud=skyWeather.x*(1.-interior);
+ air=mix(air,mix(vec3(.09,.11,.17),vec3(.65,.68,.71),daylight),cloud*.24*up);
+ float solar=pow(max(0.,dot(r,normalize(sunDir))),mix(25.,5.,rough));
+ air+=sunTint*solar*.16*daylight*(1.-cloud*.68);
+ if(hdrEnvironmentReady>.5&&interior<.5&&detailLevel>.5){vec3 radiance=min(sampleHdrEnvironment(r),vec3(3.2));air=mix(air,radiance,mix(.62,.27,clamp(rough,0.,1.)));}
+ return air;
 }
 float marbleDetail(vec2 p,float grain){
  // Domain-warped thin mineral veins crossing diffuse clouded stone.
@@ -78,8 +133,12 @@ float groundShadow(vec3 pos){
   vec2 delta=-sunDir.xz*min(c.w/max(.24,sunDir.y),interior>.5?6.:30.);
   vec2 offset=pos.xz-c.xy;
   float t=clamp(dot(offset,delta)/max(.001,dot(delta,delta)),0.,1.);
-  float dist=length(offset-delta*t),soft=.12+c.z*.20+t*.65;
-  shade=min(shade,mix(.58,1.,smoothstep(max(.02,c.z-soft),c.z+soft,dist)));
+  float dist=length(offset-delta*t);
+  // Cloudier skies enlarge the analytic penumbra; contact stays anchored.
+  float cloud=skyWeather.x*(1.-interior);
+  float soft=.12+c.z*.20+t*(.65+.70*cloud);
+  float core=mix(.53,.73,cloud);
+  shade=min(shade,mix(core,1.,smoothstep(max(.02,c.z-soft),c.z+soft,dist)));
  }
  return shade;
 }
@@ -96,7 +155,7 @@ float facadeHit(vec3 pos,vec3 ray,vec4 rect,float height){
 }
 vec3 urbanReflection(vec3 pos,vec3 reflected){
  float horizon=smoothstep(-.18,.34,reflected.y);
- vec3 env=mix(vec3(.09,.105,.12),sky*.85+vec3(.10,.12,.15),horizon);
+ vec3 env=skyEnvironment(reflected,.38);
  float closest=75.;vec3 facadeImage=env;
  for(int i=0;i<6;i++){
   vec4 facade=reflectorFacades[i];if(facade.x<.01)continue;
@@ -178,6 +237,8 @@ vec3 interiorBounce(vec3 pos,vec3 n,vec3 v,vec3 base,float rough){
  return outLight;
 }
 void main(){
+ if(canalReflectionPass>.5 && (worldPos.y < .0495 ||
+   (surface.x>7.5 && surface.x<8.5))) discard;
  if(surface.x>12.5&&surface.x<13.5){
   vec3 ray=normalize(worldPos-eyePos);
   float bands=.50+.5*sin(worldPos.z*2.7+.66*sin(worldPos.x*.62));
@@ -193,7 +254,11 @@ void main(){
   vec3 zenith=mix(vec3(.015,.023,.064),vec3(.10,.29,.53),daylight);
   vec3 air=mix(sky,zenith,smoothstep(0.,.75,elevation));
   float sun=max(0.,dot(ray,normalize(sunDir)));
-  air+=sunTint*(pow(sun,60.)*.10+pow(sun,1600.)*.65)*daylight;
+  // Horizon aerosol and broad forward scatter approximate a directional
+  // lighting environment; this remains an authored procedural sky, not HDRI.
+  float hazeBand=exp(-5.*elevation)*daylight;
+  air+=mix(vec3(.13,.15,.19),sunTint*.20,pow(sun,4.))*hazeBand*(.28+skyWeather.y*.85);
+  air+=sunTint*(pow(sun,11.)*.055+pow(sun,60.)*.10+pow(sun,1200.)*.56)*daylight*(1.-skyWeather.x*.48);
   if(daylight<.24&&detailLevel>.5){float star=hash(floor(ray*320.));air+=vec3(.7,.78,1.)*step(.998,star)*smoothstep(.15,.55,elevation)*(.24-daylight);}
   // Distant, gently drifting cloud layers. No added geometry or texture fetch.
   if(skyWeather.x>.001){
@@ -207,6 +272,7 @@ void main(){
    cloudLight+=sunTint*.15*pow(sun,8.)*daylight;
    air=mix(air,cloudLight,cover*.88);
   }
+  if(hdrEnvironmentReady>.5&&detailLevel>.5){vec3 radiance=sampleHdrEnvironment(ray);vec3 mapped=radiance/(vec3(.85)+radiance*.57);air=mix(air,clamp(mapped,0.,1.),.43);}
   // Local blue-hour art direction, blended into the existing sky dome.
   float lunar=(1.-smoothstep(27.,48.,length(eyePos.xz-vec2(109.,80.))))*smoothstep(.20,.75,ray.z);
   if(lunar>.001){
@@ -236,7 +302,7 @@ void main(){
  float facadeGlass=step(22.5,kind)*(1.-step(23.5,kind));
  if(facadeGlass>.5){metallic=.08;if(detailLevel<.5){roughness=.12;metallic=.12;}}
  if(foliage>.5){roughness=.87;metallic=0.;}
- float streetWear=0.;
+ float streetWear=0.,materialAO=1.;
  if(detailLevel>.5){
   float fineFade=1.-smoothstep(16.,58.,length((eyePos-worldPos).xz));
   if(kind>13.5&&kind<14.5){
@@ -249,12 +315,18 @@ void main(){
    vec2 rim=min(fract(repairGrid),1.-fract(repairGrid));
    float patch=repaired*smoothstep(.018,.075,min(rim.x,rim.y));
    finish*=mix(1.,.96+(.15*(grain-.5))-.18*streetWear-.065*patch,fineFade);
+   if(fineFade>.01)n=reliefNormal(n,fineRelief(p,vec2(4.5,5.1)),fineFade*(.045-.024*streetWear));
+   roughness=clamp(roughness+.09*(coarse-.5)*fineFade,.26,.85);
+   materialAO=mix(1.,.91+.09*streetWear-.045*patch,fineFade);
   }else if(kind>14.5&&kind<15.5&&horizontal>.6){
    vec2 tile=worldPos.xz*vec2(1.25,1.66);
    tile.x+=mod(floor(tile.y),2.)*.5;
    vec2 seam=min(fract(tile),1.-fract(tile));
    float joint=smoothstep(.027,.064,min(seam.x,seam.y));
    finish*=mix(1.,mix(.69,.95+hash(vec3(floor(tile),8.))*.11,joint),fineFade);
+   if(fineFade>.01)n=reliefNormal(n,jointRelief(tile)*.55+fineRelief(worldPos.xz,vec2(2.6,3.8))*.045,fineFade);
+   roughness=mix(roughness,mix(.91,.67+.08*(coarse-.5),joint),fineFade);
+   materialAO=mix(1.,jointOcclusion(tile),fineFade);
   }else if(kind>15.5&&kind<16.5){
    vec3 axis=abs(n);
    vec2 surfaceUv=axis.y>max(axis.x,axis.z)?worldPos.xz:(axis.x>axis.z?worldPos.zy:worldPos.xy);
@@ -268,22 +340,41 @@ void main(){
    float grout=mix(.81,1.,smoothstep(.009,.030,edge));
    float bevel=.035*(smoothstep(.016,.038,edge)-smoothstep(.040,.058,edge));
    finish*=mix(1.,(.62+stone*.52)*grout+bevel,.50+.50*fineFade);
+   if(fineFade>.01)n=reliefNormal(n,jointRelief(courses)*.36+fineRelief(surfaceUv,vec2(2.1,3.2))*.035,fineFade);
+   roughness=mix(roughness,clamp(.65+(1.-stone)*.21+(1.-grout)*.19,.58,.94),fineFade);
+   materialAO=mix(1.,jointOcclusion(courses),fineFade);
   }else if(kind>17.5&&kind<18.5&&fineFade>.01){
    vec2 p=surfacePlane(worldPos,n);
    float lime=materialNoise(p*1.4),trowel=materialNoise(p*vec2(3.2,9.1));
    finish*=mix(1.,.96+.12*(lime-.5)+.07*(trowel-.5)+.025*(grain-.5),fineFade);
+   if(fineFade>.01)n=reliefNormal(n,fineRelief(p,vec2(1.7,3.6)),.055*fineFade);
+   roughness=clamp(roughness+.11*(trowel-.5)*fineFade,.78,.96);
+   materialAO=mix(1.,.94+.06*lime,fineFade);
   }else if(kind>18.5&&kind<19.5){
    float pores=hash(floor(worldPos*190.));
    finish*=mix(1.,.97+pores*.052,.7*fineFade);
+   // Subtle pores only nearby: no plastic-like uniform specular lobe.
+   if(fineFade>.01){
+    vec2 p=surfacePlane(worldPos,n);
+    vec2 drift=vec2(materialNoise(p*.9),materialNoise(p+vec2(13.,9.)))-.5;
+    n=reliefNormal(n,fineRelief(p+drift*.27,vec2(8.,7.)),.014*fineFade);
+   }
+   roughness=clamp(roughness+.10*(coarse-.5)*fineFade,.52,.76);
   }else if(kind>19.5&&kind<20.5){
    vec3 grid=abs(n.x)>abs(n.z)?worldPos.zyx:worldPos.xyz;
    float weave=sin(grid.x*186.+.24*sin(grid.y*129.))*sin(grid.y*160.);
    finish*=mix(1.,.97+.052*weave+.035*grain,fineFade);
+   if(fineFade>.01)n=reliefNormal(n,fineRelief(surfacePlane(worldPos,n),vec2(5.,8.)),.065*fineFade);
+   roughness=clamp(roughness+.06*weave*fineFade,.83,.97);
+   materialAO=mix(1.,.92+.075*abs(weave),fineFade);
   }else if(kind>.5&&kind<1.5&&horizontal<.48){
    vec2 uv=abs(n.x)>abs(n.z)?worldPos.zy:worldPos.xy;
    vec2 grid=uv*vec2(.64,1.21);grid.x+=mod(floor(grid.y),2.)*.5;
    vec2 joint=min(fract(grid),1.-fract(grid));
    finish*=mix(1.,mix(.79,.98+.11*hash(vec3(floor(grid),3.)),smoothstep(.018,.049,min(joint.x,joint.y))),fineFade*.77);
+   if(fineFade>.01)n=reliefNormal(n,jointRelief(grid),.33*fineFade);
+   roughness=mix(roughness,.67+.24*(1.-jointOcclusion(grid)),fineFade);
+   materialAO=mix(1.,jointOcclusion(grid),fineFade);
   }else if(kind>21.5&&kind<22.5&&horizontal<.45&&interior<.5&&fineFade>.01){
    // Original ashlar atlas. One mip-filtered sample packs neutral albedo and
    // tangent-normal slopes; no geometry, displacement or additional samples.
@@ -300,29 +391,47 @@ void main(){
     vec3 bitangent=normalize(up-n*dot(up,n)-tangent*dot(up,tangent));
     n=normalize(n*sqrt(max(.18,1.-dot(tilt,tilt)))+tangent*tilt.x+bitangent*tilt.y);
     roughness=mix(roughness,.67+.25*(1.-packedAshlar.r),fineFade);
+    // Packed neutral albedo/normal relief supplies a bounded cavity proxy.
+    materialAO=mix(1.,.70+.30*packedAshlar.r,fineFade);
    }else{
     // Fail closed on missing texture: the previous inexpensive staggered
     // stone pattern remains, without an uninitialised normal or blank wall.
     vec2 grid=uv*vec2(1.6667,3.3333);grid.x+=mod(floor(grid.y),2.)*.5;
     vec2 joint=min(fract(grid),1.-fract(grid));
     finish*=mix(1.,mix(.76,.98,smoothstep(.017,.055,min(joint.x,joint.y))),fineFade*.77);
+    if(fineFade>.01)n=reliefNormal(n,jointRelief(grid),.31*fineFade);
+    materialAO=mix(1.,jointOcclusion(grid),fineFade);
    }
   }else if(kind>1.5&&kind<2.5&&fineFade>.01){
    vec2 p=surfacePlane(worldPos,n);finish*=mix(1.,marbleDetail(p,grain),fineFade);
    roughness=clamp(roughness+.075*(coarse-.5),.18,.43);
+   if(fineFade>.01)n=reliefNormal(n,fineRelief(p,vec2(.65,1.3)),.018*fineFade);
   }
   else if(kind>2.5&&kind<3.5){finish*=1.+fineFade*.032*sin(worldPos.y*61.+coarse*2.);}
   else if(kind>4.5&&kind<5.5&&fineFade>.01){
    vec2 p=surfacePlane(worldPos,n);finish*=mix(1.,walnutDetail(p,grain),fineFade);
    roughness=clamp(roughness+.06*(coarse-.5),.48,.76);
+   if(fineFade>.01)n=reliefNormal(n,fineRelief(p,vec2(4.,.7)),.045*fineFade);
+   materialAO=mix(1.,.95+.045*coarse,fineFade);
   }
   else if(kind>6.5&&kind<7.5){finish*=.96+.06*grain;}
+  // A true numeric normal/roughness/cavity texture overlays the authored
+  // material only nearby. No texture fetch for glass, paint, skin or sky.
+  if(surfacePackReady>.5&&fineFade>.01&&(kind>.5&&kind<1.5||kind>4.5&&kind<5.5||kind>13.5&&kind<16.5||kind>17.5&&kind<18.5||kind>19.5&&kind<20.5)){
+   vec2 uv=surfacePlane(worldPos,normalize(normal))*mix(1.7,3.8,step(13.5,kind));
+   vec4 surfaceSample=texture2D(surfacePack,uv);
+   n=reliefNormal(n,surfaceSample.rg*2.-1.,fineFade*.26);
+   roughness=mix(roughness,clamp(roughness+(surfaceSample.b-.76)*.39,.085,1.),fineFade);
+   materialAO=min(materialAO,mix(1.,surfaceSample.a,fineFade*.48));
+  }
  }
+ // Inputs stay finite even with unusual authored material channels.
+ roughness=clamp(roughness,.085,1.);metallic=clamp(metallic,0.,1.);
  float ndl=max(0.,dot(n,key)),ndv=max(.001,dot(n,viewDir)),ndh=max(.001,dot(n,halfDir));
  float fill=max(0.,dot(n,normalize(vec3(-.72,.35,-.3))));
  vec3 base=max(vec3(.001),color*finish);
  // Cook-Torrance microfacet BRDF: GGX distribution, Smith-Schlick visibility,
- // Schlick Fresnel, energy-conserving diffuse. Procedural ambient, not an HDR probe.
+ // Schlick Fresnel and energy-conserving diffuse, with optional procedural HDR probe.
  float alpha=max(.045,roughness*roughness),a2=alpha*alpha;
  float den=ndh*ndh*(a2-1.)+1.;float D=a2/max(.0001,3.14159265*den*den);
  float k=(roughness+1.)*(roughness+1.)*.125;
@@ -333,7 +442,15 @@ void main(){
  vec3 diffuse=(vec3(1.)-fresnel)*(1.-metallic)*base/3.14159265;
  float hemi=.19+.18*max(n.y,0.);
  vec3 ambient=base*hemi*mix(vec3(.66,.73,1.),vec3(1.,.98,.93),daylight);
- vec3 direct=(diffuse*2.15+spec*.85)*sunTint*ndl*(.22+.78*daylight)+base*.11*fill;
+ float cloud=skyWeather.x*(1.-interior);
+ if(detailLevel>.5){
+  // Separate local micro-cavity attenuation of indirect diffuse; keep direct
+  // sunlight unoccluded and avoid double-darkening existing projected shadows.
+  vec3 diffuseHue=vec3(1.);
+  if(interior<.5){vec3 environment=skyEnvironment(n,.85);diffuseHue=mix(diffuseHue,clamp(environment+.68,.78,1.15),.35);}
+  ambient*=diffuseHue*materialAO;
+ }
+ vec3 direct=(diffuse*2.15+spec*.85)*sunTint*ndl*(.22+.78*daylight)*(1.-cloud*.34)+base*.11*fill;
  float contact=mix(.76,1.,smoothstep(.0,.48,worldPos.y))*mix(1.,.93,1.-horizontal);
  float carPaint=step(16.5,kind)*(1.-step(17.5,kind));
  float buildingOcclusion=1.;
@@ -342,6 +459,13 @@ void main(){
  lit+=trafficPool(worldPos);
  // A subtle back-lit crown, not a transmissive or physically exact foliage model.
  if(foliage>.5)lit+=base*max(0.,dot(-n,key))*.16*daylight;
+ // Skin and leaf transmission are single-lobe, bounded screen-space-free
+ // approximations. No volumetric diffusion, thickness mesh or ray tracing.
+ if(detailLevel>.5&&kind>18.5&&kind<19.5){
+  float back=max(0.,dot(-n,key)),wrap=max(0.,(dot(n,key)+.34)/1.34)-ndl;
+  float transmission=clamp(back*.11+wrap*.15,0.,.16)*(.22+.78*daylight);
+  lit+=base*vec3(1.,.48,.28)*transmission*(1.-cloud*.30);
+ }
  if(waterMemoryNight>.001&&interior<.5){
   vec2 canal=vec2((-76.-worldPos.z)/1.15,-200.-worldPos.x);
   float dy=min(min(abs(canal.y+8.),abs(canal.y-1.)),min(abs(canal.y-17.3),min(abs(canal.y-24.),abs(canal.y-35.))));
@@ -352,7 +476,7 @@ void main(){
 
  if(interior>.5){
   lit+=base*vec3(.10,.105,.115)*(.69+.31*horizontal);
-  lit+=interiorBounce(worldPos,n,viewDir,base,roughness)*contact;
+  lit+=interiorBounce(worldPos,n,viewDir,base,roughness)*contact*mix(1.,materialAO,.28);
   if(kind>1.5&&kind<2.5&&horizontal>.7&&detailLevel>.5){
    float grazing=pow(1.-ndv,4.);
    lit+=base*vec3(.18,.16,.13)*grazing*(1.-roughness)*.45;
@@ -378,7 +502,7 @@ void main(){
   // ray tracing or a transparent aperture. No ray-box loops or extra textures.
   vec3 reflected=reflect(-viewDir,n);
   float horizon=smoothstep(-.12,.36,reflected.y);
-  vec3 reflectedSky=mix(vec3(.15,.16,.17),sky*.95+vec3(.17,.18,.20),horizon);
+  vec3 reflectedSky=detailLevel>.5?skyEnvironment(reflected,roughness)+vec3(.07):mix(vec3(.15,.16,.17),sky*.95+vec3(.17,.18,.20),horizon);
   float fresnelPane=.21+.66*pow(1.-ndv,4.);
   float night=1.-smoothstep(.25,.62,daylight);
   float warm=step(.58,surface.z);
@@ -387,7 +511,8 @@ void main(){
   lit=mix(behindGlass,reflectedSky,fresnelPane)+spec*sunTint*.20*ndl*daylight;
  }else if((kind>3.5&&kind<4.5)||facadeGlass>.5){
   vec3 reflected=reflect(-viewDir,n);float horizon=smoothstep(-.28,.55,reflected.y);
-  lit+=mix(vec3(.12,.13,.16),sky+.12,horizon)*(.16+.48*pow(1.-ndv,3.));
+  vec3 glassEnvironment=detailLevel>.5?skyEnvironment(reflected,roughness):mix(vec3(.12,.13,.16),sky+.12,horizon);
+  lit+=glassEnvironment*(.16+.48*pow(1.-ndv,3.));
   lit+=vec3(.35,.25,.12)*(.16*(1.-daylight));
  }
  if(kind>7.5&&kind<8.5){float ripple=.5+.5*sin(worldPos.x*17.+worldPos.z*11.);lit+=mix(vec3(.035,.12,.17),sky*.65,ripple)*(.22+.34*pow(1.-ndv,4.));}
@@ -398,6 +523,19 @@ void main(){
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
  lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));
  vec3 mapped=lit/(vec3(.69)+lit*.42);
+ // This sample is rendered from a true mirrored camera above the same
+ // authored water plane. Only the canal top receives the static mirror.
+ if(canalReflectionReady>.5 && canalReflectionPass<.5 &&
+    kind>7.5 && kind<8.5 && abs(worldPos.y-.0475)<.012 && n.y>.85 &&
+    worldPos.x>=-274.01 && worldPos.x<=-173.99 &&
+    worldPos.z>=-86.36 && worldPos.z<=-65.64){
+  vec2 uv=gl_FragCoord.xy/max(canalReflectionViewport,vec2(1.));
+  vec2 ripple=vec2(sin(worldPos.x*2.7+worldPos.z*5.1),
+                   cos(worldPos.z*3.4-worldPos.x*4.6))*.0025;
+  vec3 mirror=texture2D(canalReflectionMap,clamp(uv+ripple,vec2(.002),vec2(.998))).rgb;
+  float reflectance=.025+.78*pow(1.-clamp(ndv,0.,1.),4.);
+  mapped=mix(mapped,mirror*vec3(.86,.95,.99),reflectance);
+ }
  float distanceFog=fog*fog*(1.-interior*.86);
  distanceFog=clamp(distanceFog+skyWeather.y*fog*(1.-interior),0.,.86);
  vec3 airlight=mix(sky,sky*.89+vec3(.048,.053,.065),1.-interior);
