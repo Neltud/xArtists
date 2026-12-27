@@ -1,0 +1,39 @@
+*{box-sizing:border-box}
+body{margin:0;background:#0b0a15;color:#faf8ff;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100% - 32px,1040px);margin:auto;padding:24px 0}
+header,.line,li{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+header{font:600 12px monospace;letter-spacing:1px;color:#b9a2ff}
+.hero{position:relative;isolation:isolate;padding:42px 0;overflow:hidden}
+canvas{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:270px;z-index:-1}
+h1{font-size:clamp(54px,8vw,90px);letter-spacing:-.07em;line-height:1;margin:0}
+.hero p{max-width:54%;margin-bottom:0;font-size:18px}
+p{color:#d5cee7;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.grid section,details{min-width:0;background:linear-gradient(125deg,#211b34,#141221);border:1px solid #3c3254;padding:clamp(16px,3vw,30px);border-radius:20px}
+h2{font-size:21px;margin:0 0 16px}
+label,small,footer{display:block;color:#bdb5d2;font-size:14px}
+.line{margin:10px 0}
+input,button{padding:12px 16px;font:inherit;border:1px solid #605278;border-radius:12px;color:inherit;background:#100e1e;min-width:0}
+input{flex:1 1 155px;width:100%}
+button,summary{cursor:pointer;font-weight:650}
+button:hover,button[aria-pressed=true],form button{background:#c9b4ff;color:#181229}
+:focus-visible{outline:3px solid #78edd4;outline-offset:2px}
+#notice{color:#ffcb83}
+strong,a{color:#89efd6}
+ol{max-height:320px;overflow:auto;padding:0;counter-reset:rank}
+li{padding:10px 0;border-top:1px solid #423555;font:14px monospace;counter-increment:rank}
+li:before{content:counter(rank);color:#bfa4ff}
+li a{margin-right:auto}
+details,footer{margin-top:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.hero{padding:26px 0}.hero p{max-width:75%;font-size:16px}canvas{right:-85px;width:200px;opacity:.6}}
+
+#monitor{margin-top:20px;border-top:1px solid #493c63}
+#monitor ul{padding:0}
+#monitor li{overflow-wrap:anywhere;line-height:1.55}
+#monitor li:before{display:none}
+#monitor button{font:600 14px system-ui;min-height:44px}
+#watchlist strong{flex:1 1 190px}
+#events{color:#ffcb83}
+#rows li{overflow-wrap:anywhere}
+#rows meter{width:100%;height:12px;accent-color:#83edd4}
+#rows meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#9e7aea,#83edd4)}
