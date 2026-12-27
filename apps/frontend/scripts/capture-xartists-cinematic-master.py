@@ -5,7 +5,7 @@ geometry, physics, user data or network mutation. No title, dialogue or music.
 import argparse,asyncio,hashlib,json,pathlib,subprocess,threading,os
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
-from playwright.async_api import async_playwright
+from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
 
 
 
@@ -26,6 +26,17 @@ def digest(b):return hashlib.sha256(b).hexdigest()
 class LocalOnly(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
  def do_POST(self):self.send_error(405)
+
+async def capture_frame(page, t):
+ # The director clock remains fixed. Retry only a screenshot timeout, never a
+ # failed render check, and validate the captured frame's timestamp afterwards.
+ for attempt in range(2):
+  try:
+   return await page.screenshot(type='jpeg',quality=95,timeout=120000)
+  except PlaywrightTimeoutError:
+   if attempt: raise
+   print(f'screenshot timeout at director time {t:.3f}; retrying same frame once',flush=True)
+   require(await page.locator('#world').get_attribute('data-film-time')==f'{t:.3f}','director frame changed before screenshot retry')
 
 async def record(args):
  start,end=SHOTS[args.shot]; count=round((end-start)*FPS)
@@ -64,7 +75,7 @@ async def record(args):
     proc=subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate',str(FPS),'-vcodec','mjpeg','-i','-','-an','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',str(enc)],stdin=subprocess.PIPE,stderr=err)
     try:
      for i in range(count):
-      t=round(start+i/FPS,3);d=await tick(t);b=await page.screenshot(type='jpeg',quality=95,timeout=120000);require(await page.locator('#world').get_attribute('data-film-time')==f'{t:.3f}','director frame changed during capture');d['sha256']=digest(b);frames.append(d);proc.stdin.write(b)
+      t=round(start+i/FPS,3);d=await tick(t);b=await capture_frame(page,t);require(await page.locator('#world').get_attribute('data-film-time')==f'{t:.3f}','director frame changed during capture');d['sha256']=digest(b);frames.append(d);proc.stdin.write(b)
       if i in (0,count//2,count-1):(out/f'{args.shot}-{i:03}.jpg').write_bytes(b)
       if i%50==0:print(args.shot,i,'/',count,'game time',t,flush=True)
     finally:
