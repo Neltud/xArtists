@@ -59,13 +59,13 @@ export function vehicleMesh(mesh,vehicle,body,{detail=true,utility=false,braking
  for(const nose of [true,false]){
   const s=section(nose?styledProfile[0]:styledProfile.at(-1)),z=s[0][2],h=s.at(-1)[1];
   for(let i=0;i<s.length-1;i++)quads(sidePt(s[i],-1),sidePt(s[i],1),sidePt(s[i+1],1),sidePt(s[i+1],-1),paint,!nose);
-  // Real shaped lamp housings, split lenses and inset grille; no floating cuboids.
+  // Shaped lamp housings, split lenses and a slim EV lower inlet; no floating cuboids.
   const facing=nose?-1:1,faceZ=z+facing*.022;
   const panel=(pts,color,offset=0,mirror=false)=>quads(...pts.map(([x,y])=>[x,y,faceZ+facing*offset]),color,nose!==mirror);
-  const grilleW=nose?van?.43:hatch?.30:.36:.29;
-  panel([[-grilleW,.25],[grilleW,.25],[grilleW+.07,.39],[-grilleW-.07,.39]],black);
+  const grilleW=nose?van?.43:hatch?.30:.36:.29; // EV: narrow low air inlet, no radiator grille
+  panel([[-grilleW,.25],[grilleW,.25],[grilleW+.07,nose?.32:.39],[-grilleW-.07,nose?.32:.39]],black);
   if(detail&&nose)for(let k=0;k<2;k++){
-   const Y=.29+k*.055;panel([[-.36,Y],[.36,Y],[.36,Y+.012],[-.36,Y+.012]],trim,.002);
+   const Y=.27+k*.022;panel([[-.36,Y],[.36,Y],[.36,Y+.008],[-.36,Y+.008]],black,.002);
   }
   for(const sign of [-1,1]){
    const lens=nose?bright:braking?brakeLight:rear;
@@ -87,16 +87,16 @@ export function vehicleMesh(mesh,vehicle,body,{detail=true,utility=false,braking
  for(let i=1;i<canopy.length;i++){
   const [z,w,h]=canopy[i-1],[Z,W,H]=canopy[i];
   const roof=i===2||i===3,paneStart=mesh.p.length;
-  // Slight compound crown on the painted roof, continuing the slope rather than a flat box.
+  // Subtle compound crown on the panoramic glass roof, continuing the slope.
   if(roof&&detail){
    const bump=.035;
-   mesh.quad([-w,h,z],[-W,H,Z],[0,H+bump,Z],[0,h+bump,z],paint);
-   mesh.quad([0,h+bump,z],[0,H+bump,Z],[W,H,Z],[w,h,z],paint);
+   mesh.quad([-w,h,z],[-W,H,Z],[0,H+bump,Z],[0,h+bump,z],windshield);
+   mesh.quad([0,h+bump,z],[0,H+bump,Z],[W,H,Z],[w,h,z],windshield);
   }else if(detail&&(i===1||i===4)){
    const a=i===4?.035:0,b=i===1?.035:0;
    mesh.quad([-w,h,z],[-W,H,Z],[0,H+b,Z],[0,h+a,z],windshield);
    mesh.quad([0,h+a,z],[0,H+b,Z],[W,H,Z],[w,h,z],windshield);
-  }else mesh.quad([-w,h,z],[-W,H,Z],[W,H,Z],[w,h,z],roof?paint:windshield);
+  }else mesh.quad([-w,h,z],[-W,H,Z],[W,H,Z],[w,h,z],windshield);
   if(detail&&mesh.p.length-paneStart===36){
    // Continuous optical normal across the paired glass/roof facets.
    // The subtle crown stays geometric; no triangular flat-shaded windshield patches.

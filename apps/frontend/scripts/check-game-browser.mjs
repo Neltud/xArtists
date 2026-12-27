@@ -770,7 +770,8 @@ try{
   await m.setViewportSize({width,height:844})
   assert.equal(await m.locator('.play-more').getAttribute('open'),null)
   assert.equal(await m.locator('.play-help').getAttribute('open'),null)
-  assert.deepEqual(await m.locator('.play-core button').evaluateAll(nodes=>nodes.map(node=>node.id)),['vehicle','brake','jumpAction','eagleAction','leaveBuilding','talk'])
+  assert.deepEqual(await m.locator('.play-core button').evaluateAll(nodes=>nodes.map(node=>node.id)),['vehicle','electricFlightAction','brake','jumpAction','eagleAction','leaveBuilding','talk'])
+  assert(await m.locator('#electricFlightAction').isHidden(),'flight control cannot occupy the touch row indoors')
   assert.equal(await m.locator('.play-primary .pad').count(),0)
   const stickBox=await joystick.boundingBox()
   assert(stickBox&&stickBox.width>=100&&Math.abs(stickBox.width-stickBox.height)<=1,'joystick must be a comfortable circular touch target')
@@ -838,6 +839,8 @@ try{
  await m.locator('#vehicle').tap()
  await wait(m,'#mode','Véhicule · 0 km/h')
  await wait(m,'#brake','Frein')
+ const electricControl=m.locator('#electricFlightAction');await electricControl.waitFor({state:'visible'})
+ const electricRect=await electricControl.boundingBox();assert(electricRect&&electricRect.width>=44&&electricRect.height>=44,'electric flight touch target below 44px')
  await startJoystick(.25,-.55)
  try{await wait(m,'#mode',/Véhicule · [1-9]\d* km\/h/)}finally{await endJoystick('touchCancel')}
  await wait(m,'#mode','Véhicule · 0 km/h')
