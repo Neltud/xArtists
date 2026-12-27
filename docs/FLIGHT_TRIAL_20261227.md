@@ -1,0 +1,5 @@
+# Défi aérien — exercice arcade gratuit
+
+Option disponible au volant, à l'arrêt près du point de départ (5,0). Le joueur choisit Défi aérien, décolle par R, traverse dans le sens Est trois portails dorés et s'arrête dans le cercle final pour atterrir (R). Les contrôles existants et la vérification d'occupation de la route sont inchangés. Aucun montant, récompense financière, connexion wallet, classement serveur, transaction ou simulation d'aéronef réelle. Le chronomètre est local et mesure les ticks simulés, pas le temps mural ; le départ et le résultat restent temporaires. Le joueur peut abandonner le défi sans quitter le véhicule. Le mode de vol libre reste disponible.
+
+Vérification locale : 25 tests liés (corridor, trois franchissements de la position acceptée dans la simulation, arrivée après atterrissage, refus du mauvais sens et des téléportations, rendu borné, véhicules et roues). Vérification navigateur obligatoire de la véritable interaction clavier/tactile et screenshots avant publication. Le navigateur local ne s'est pas lancé ; ne pas présenter cette preuve comme déjà acquise.

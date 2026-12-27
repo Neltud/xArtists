@@ -1,0 +1,47 @@
+name: ART HUNTER — flight trial review
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/city-flight-trial.mjs'
+      - 'apps/frontend/public/game/city.mjs'
+      - 'apps/frontend/public/game/index.html'
+      - 'apps/frontend/tests/city-flight-trial.test.mjs'
+      - 'apps/frontend/scripts/check-game-flight-trial.mjs'
+      - '.github/workflows/art-hunter-flight-trial-review.yml'
+permissions:
+  contents: read
+jobs:
+  flight-trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact frontend and test arcade challenge boundaries
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/city-flight-trial.test.mjs tests/city-electric-flight.test.mjs tests/city-vehicle-hero.test.mjs tests/city-wheel-surface-fx.test.mjs
+          npm run build
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Actual three gates and accepted touchdown on desktop and mobile
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          export FLIGHT_TRIAL_SCREENSHOTS="$RUNNER_TEMP/flight-trial-proof"
+          node scripts/check-game-flight-trial.mjs dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flight-trial-proof
+          path: ${{ runner.temp }}/flight-trial-proof/
+          if-no-files-found: error

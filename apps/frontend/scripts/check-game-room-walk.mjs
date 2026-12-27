@@ -40,7 +40,7 @@ async function settleAfterKeyUp(page,wallMs=15000){
 }
 
 export async function walkRoomAxis(page,read,axis,goal,options={}){
- const {tolerance=TOLERANCE,settleTimeoutMs=15000,fineAnalog=false}=options
+ const {tolerance=TOLERANCE,settleTimeoutMs=15000,fineAnalog=false,measureHallPace=false}=options
  assert(axis==='x'||axis==='z','invalid room walk axis')
  assert(Number.isFinite(goal),'invalid room walk goal')
  const initialDeadline=Date.now()+STALL_MS
@@ -52,7 +52,7 @@ export async function walkRoomAxis(page,read,axis,goal,options={}){
  // bounded extra frame allowance pays for slower real joystick motion + braking.
  const timeout=fineAnalog?Math.min(options.maxTimeoutMs??120000,
   baseTimeout+FINE_FRAME_ALLOWANCE*(options.frameBudgetMs??SOFTWARE_FRAME_MS)):baseTimeout
- const deadline=Date.now()+timeout
+ const startedAt=Date.now(),initialDistance=Math.abs(goal-position[axis]);let deadline=startedAt+timeout
  let best=Infinity,progressAt=Date.now(),held=null,joystickHeld=false,fine=false,fineSign=0
  const release=async()=>{
   if(held){const key=held;held=null;await page.keyboard.up(key)}
@@ -98,7 +98,20 @@ export async function walkRoomAxis(page,read,axis,goal,options={}){
     fine=true;best=Infinity;progressAt=Date.now()
     continue
    }
-   if(distance<best-PROGRESS){best=distance;progressAt=Date.now()}
+   if(distance<best-PROGRESS){
+    best=distance;progressAt=Date.now()
+    // The three entrance frames can underestimate the later software-renderer
+    // cadence. Recalibrate ONLY on measured, monotonic accepted displacement
+    // along the long museum Z aisle, never when blocked or reversing. The
+    // existing 18s no-progress watchdog, coordinate tolerance and absolute
+    // 360s ceiling remain unchanged. No injected movement or clock changes.
+    const advanced=initialDistance-distance,elapsed=progressAt-startedAt
+    if(measureHallPace&&!fineAnalog&&advanced>=2&&elapsed>0){
+     const observed=Math.min(4000,Math.ceil(elapsed/advanced*HUMAN_INDOOR_SPEED*SIM_FRAME_SECONDS*1.25/100)*100)
+     const calibrated=roomAxisTimeout(initialDistance,{...options,frameBudgetMs:Math.max(options.frameBudgetMs??SOFTWARE_FRAME_MS,observed)})
+     deadline=Math.max(deadline,startedAt+calibrated)
+    }
+   }
    assert(Date.now()-progressAt<STALL_MS,'Room movement stalled toward '+axis+'='+goal+' from '+JSON.stringify(position))
    const key=axis==='x'?(error<0?'ArrowLeft':'ArrowRight'):(error<0?'ArrowUp':'ArrowDown')
    if(fine){
@@ -146,7 +159,7 @@ export async function walkMuseumHallAxis(page,read,axis,goal,frameBudgetMs){
  // The old fixed 90s budget could expire while the player was still
  // progressing on a clear 13.6m hall aisle. Keep the 18s stall watchdog,
  // original coordinate tolerances, and a hard six-minute ceiling.
- return walkRoomAxis(page,read,axis,goal,{tolerance,frameBudgetMs,maxTimeoutMs:360000,settleTimeoutMs:30000,fineAnalog:axis==='x'})
+ return walkRoomAxis(page,read,axis,goal,{tolerance,frameBudgetMs,maxTimeoutMs:360000,settleTimeoutMs:30000,fineAnalog:axis==='x',measureHallPace:axis==='z'})
 }
 
 // A short street threshold should require far less than 2.5 seconds of
