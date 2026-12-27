@@ -35,7 +35,21 @@ try {
    const activate=selector=>mobile?page.locator(selector).tap():page.locator(selector).click();
    await activate('#vehicle');await activate('#flightTrialAction');await wait(s=>s.trial==='ready');
    const toggle=()=>mobile?activate('#electricFlightAction'):page.keyboard.press('r');
-   for(let i=0;i<20&&(await read()).phase==='ground';i++){await toggle();await page.waitForTimeout(500);}
+   // The HUD is synchronous with the action handler; render telemetry is
+   // not. Never issue another toggle merely because a captured canvas frame
+   // still reports ground. That can undo an accepted climb on a slow GPU.
+   const flightButton=page.locator('#electricFlightAction'),trialButton=page.locator('#flightTrialAction');
+   for(let i=0;i<20;i++){
+    if(await flightButton.getAttribute('aria-pressed')==='true')break;
+    assert.equal(await trialButton.textContent(),'Quitter le défi','challenge must still be armed before each real takeoff request');
+    await toggle();
+    const pressed=await flightButton.getAttribute('aria-pressed'),st=await read();
+    console.log('takeoff request',mobile?'mobile':'desktop',i,'HUD',pressed,'telemetry',JSON.stringify(st));
+    if(pressed==='true')break;
+    assert.equal(await trialButton.textContent(),'Quitter le défi','refused takeoff must retain the armed challenge');
+    await page.waitForTimeout(700);
+   }
+   assert.equal(await flightButton.getAttribute('aria-pressed'),'true','actual HUD accepted takeoff');
    await wait(s=>s.phase==='cruise'&&s.height===5&&s.trial==='flying');
    const screenshot=async suffix=>{if(!process.env.FLIGHT_TRIAL_SCREENSHOTS)return;await mkdir(process.env.FLIGHT_TRIAL_SCREENSHOTS,{recursive:true});await page.locator('#world').scrollIntoViewIfNeeded();const clip=await page.locator('#world').boundingBox();assert(clip&&clip.width>0&&clip.height>0);await page.screenshot({clip,timeout:90000,path:resolve(process.env.FLIGHT_TRIAL_SCREENSHOTS,(mobile?'mobile':'desktop')+'-'+suffix+'.png')});};
    await screenshot('gate');
@@ -54,7 +68,14 @@ try {
    }
    assert.equal(q.count,3);assert(corridor(q));assert(Math.hypot(q.x-18,q.z-18*3/28)<=1.8,'within real finish circle');
    await screenshot('finish');
-   for(let i=0;i<25&&(await read()).phase!=='ground';i++){const st=await read();if(st.phase==='cruise'&&Math.abs(st.speed)<.001)await toggle();await page.waitForTimeout(600);}
+   for(let i=0;i<25;i++){
+    if(await flightButton.getAttribute('aria-pressed')==='false')break;
+    const st=await read(),label=await flightButton.textContent();
+    // Only the synchronous HUD may authorize a landing toggle: an earlier
+    // cruise frame cannot undo a descent already accepted by the handler.
+    if(label==='Atterrir · R'&&st.phase==='cruise'&&Math.abs(st.speed)<.001){await toggle();console.log('landing request',i,await flightButton.textContent(),JSON.stringify(await read()));}
+    await page.waitForTimeout(600);
+   }
    q=await wait(s=>s.phase==='ground'&&s.height===0&&s.trial==='complete');assert.equal(q.count,3);assert.equal(q.speed,0);assert(corridor(q));
    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('culture-city-checkpoint-v1')));assert(Math.hypot(saved.car.x-q.x,saved.car.z-q.z)<.02);
    assert.deepEqual(errors,[]);await screenshot('landed');console.log('PASS actual three airborne gates and accepted touchdown',mobile?'mobile':'desktop');
