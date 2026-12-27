@@ -46,6 +46,7 @@ jobs:
         run: |
           python -m pip install playwright==1.56.0
           python -m playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           command -v ffmpeg
           command -v ffprobe
       - name: Render actual game at native resolution and independently sampled 50 fps
