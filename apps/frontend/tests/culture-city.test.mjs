@@ -332,7 +332,7 @@ test('ambient traffic remains on clear road loops, separate from player vehicles
  for(let t=0;t<=130;t+=.25){const cars=trafficAt(t);assert.equal(cars.length,12);for(const car of cars){assert(!blocked(car.x,car.z,1.9));assert(Number.isFinite(car.heading))}}
 });
 
-import {STEP,advanceClock,approachVelocity,approachAngle,renderSize,nextScale} from '../public/game/city-performance.mjs';
+import {STEP,advanceClock,approachVelocity,approachAngle,renderSize,nextScale,emergencyAutoScale} from '../public/game/city-performance.mjs';
 test('fixed simulation time is consistent across refresh rates and bounds stalled frames',()=>{
  for(const hz of [30,60,90,120,144]){let last=1000,carry=0,steps=0;for(let i=1;i<=hz*10;i++){const now=1000+i*1000/hz,t=advanceClock(last,now,carry);last=now;carry=t.carry;steps+=t.steps;}assert.equal(steps,1200,hz+' Hz');}
  assert.equal(advanceClock(1000,100000,0).steps,12);
@@ -427,4 +427,11 @@ test('cardinal exhibitions extend the playable city without moving old destinati
  assert(ring.path.every(([x,z])=>!blocked(x,z,2.2)));
  assert.deepEqual(materialColor([.25,.27,.30],'asphalt').material,[14,.53,0]);
  assert.deepEqual(materialColor([.41,.41,.38],'paving').material,[15,.72,0]);
+});
+
+test('measured severe auto-mode stalls lower render scale immediately without changing manual quality',()=>{
+ assert.equal(emergencyAutoScale(1,89,'auto'),1);assert.equal(emergencyAutoScale(1,90,'auto'),.7);
+ assert.equal(emergencyAutoScale(.9,250,'auto'),.55);assert.equal(emergencyAutoScale(.55,900,'auto'),.55);
+ assert.equal(emergencyAutoScale(.65,500,'performance'),.65);assert.equal(emergencyAutoScale(1,500,'quality'),1);
+ assert.equal(emergencyAutoScale(.9,NaN,'auto'),.9);
 });

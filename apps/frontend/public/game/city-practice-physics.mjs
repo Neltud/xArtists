@@ -102,6 +102,21 @@ export function pushPracticeBall(ball,from,to,dt=STEP,footY=P.ground){
  const delivered=P.mass*Math.max(0,(vx-ball.vx)*nx+(vz-ball.vz)*nz);
  return{ball:{...ball,vx,vz,contacts:ball.contacts+1,lastImpulse:delivered},point,contact:true};
 }
+// Three original physical-control targets, all inside the existing pedestrian pad.
+// A score is a local practice result, not an XP, token or financial reward.
+export const practiceTargets=Object.freeze([[1.85,0],[-.92,-1.60],[-.92,1.60]].map(([x,z])=>Object.freeze({x:P.x+x,z:P.z+z,radius:.52})));
+export function newPracticeChallenge(){return {done:0,lastContacts:0,lastTravel:0}}
+export function advancePracticeChallenge(state,ball,active=true){
+ if(!state||!Number.isInteger(state.done)||state.done<0||state.done>practiceTargets.length||!Number.isFinite(state.lastContacts)||!Number.isFinite(state.lastTravel))state=newPracticeChallenge();
+ if(!valid(ball)||ball.contacts<state.lastContacts||ball.travel<state.lastTravel)return newPracticeChallenge();
+ if(!active||state.done===practiceTargets.length)return state;
+ const goal=practiceTargets[state.done];
+ if(ball.contacts<=state.lastContacts||ball.travel-state.lastTravel<.15||ball.y>FLOOR+.05||Math.hypot(ball.vx,ball.vz)<.05||Math.hypot(ball.x-goal.x,ball.z-goal.z)>goal.radius)return state;
+ return {done:state.done+1,lastContacts:ball.contacts,lastTravel:ball.travel};
+}
+export function practiceChallengeHint(state){
+ return state.done===practiceTargets.length?'3/3 · Défi réussi : inertie et frottements · E recommencer':`Cible ${state.done+1}/3 · pousse la boule vers l’anneau doré · E recommencer`;
+}
 export function practiceHint(ball){
  if(!ball)return 'Atelier physique · zone occupée · E réessayer';
  const speed=Math.hypot(ball.vx,ball.vz);
@@ -114,7 +129,7 @@ function rotate(q,p){
 }
 // Render the visible safety rim and actual simulated position/orientation.
 // Detail budget is limited to this one small object, only in the nearby scene.
-export function appendPracticePhysics(m,ball,materialColor,detail=true){
+export function appendPracticePhysics(m,ball,materialColor,detail=true,challenge=null){
  const band=materialColor([.23,.32,.34],'stone'),edge=materialColor([.69,.55,.27],'metal'),n=detail?22:14,lo=P.ground+.012,hi=P.ground+.18;
  const rim=(i,r,y)=>[P.x+Math.cos(i*Math.PI*2/n)*r,y,P.z+Math.sin(i*Math.PI*2/n)*r];
  const pad=materialColor([.37,.42,.39],'paving');
@@ -124,6 +139,15 @@ export function appendPracticePhysics(m,ball,materialColor,detail=true){
   m.quad(a,b,c,d,i%2?edge:band);
   m.quad(rim(i,P.radius,lo),rim(i+1,P.radius,lo),b,a,band);
   m.quad(d,c,rim(i+1,P.radius+.12,lo),rim(i,P.radius+.12,lo),band);
+ }
+ // Flat, non-colliding inlays; gold is next, green completed, slate upcoming.
+ if(challenge){
+  const seg=detail?12:8;
+  for(const [index,goal] of practiceTargets.entries()){
+   const tone=materialColor(index<challenge.done?[.28,.86,.54]:index===challenge.done?[1,.78,.28]:[.43,.57,.65],'paving');
+   const point=(i,r)=>[goal.x+Math.cos(i*Math.PI*2/seg)*r,P.ground+.028,goal.z+Math.sin(i*Math.PI*2/seg)*r];
+   for(let i=0;i<seg;i++)m.quad(point(i,goal.radius-.10),point(i+1,goal.radius-.10),point(i+1,goal.radius+.06),point(i,goal.radius+.06),tone);
+  }
  }
  if(!valid(ball))return;
  const longs=detail?14:8,lats=detail?8:5;
