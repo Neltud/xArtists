@@ -1,0 +1,61 @@
+name: Capture xArtists cinematic master — private review only
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/capture-xartists-cinematic-master.yml'
+      - 'apps/frontend/scripts/capture-xartists-cinematic-master.py'
+permissions:
+  contents: read
+jobs:
+  native-take:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        shot: [01-descent, 02-orb, 03-incarnation, 04-walk, 05-sculpture, 06-museum, 07-art]
+    env:
+      EXPECTED_SOURCE: dcbff0a199911a7d204e58b8b8611c79cffabd97
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.EXPECTED_SOURCE }}
+          path: cinematic-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build exact reviewed candidate without commercial activation
+        working-directory: cinematic-source/apps/frontend
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          npm ci
+          npm run build
+      - name: Install pinned offline recorder
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          command -v ffmpeg
+          command -v ffprobe
+      - name: Render actual game at native resolution and independently sampled 50 fps
+        run: |
+          python apps/frontend/scripts/capture-xartists-cinematic-master.py --root cinematic-source/apps/frontend/dist --output cinematic-review/${{ matrix.shot }} --shot '${{ matrix.shot }}' --source "$EXPECTED_SOURCE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cinematic-${{ matrix.shot }}
+          path: cinematic-review/${{ matrix.shot }}/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 0
