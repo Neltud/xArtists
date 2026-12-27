@@ -1,6 +1,7 @@
 import * as locomotion from '../public/game/city-human-locomotion.mjs';
 import {avatarFacing} from '../public/game/city-camera.mjs';
 import {restingFlight,flying,controlledEagleReserve,forceRestFlight} from '../public/game/city-eagle-flight.mjs';
+import {electricGround,electricInFlight} from '../public/game/city-electric-flight.mjs';
 import {groundJump,stepJump,isAirborne} from '../public/game/city-exploration.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -117,12 +118,12 @@ test('driveStreet resolves repeat contacts, with one damage event in 0.2s',()=>{
 test('frame routes vehicle collisions to the street only, never to an interior',()=>{
  const body=source.slice(source.indexOf('function frame(now)'),source.indexOf("window.addEventListener('keydown'"));
  let drives=0,streets=0,phases=0;
- const helpers={...locomotion,avatarFacing,isAirborne,STEP,groundJump,stepJump,restingFlight,flying,controlledEagleReserve,forceRestFlight,jumpCeiling:()=>0,advanceClock:()=>({dt:STEP,carry:0,steps:1}),gameplayPaused:()=>false,tickMuseumDoors:()=>{},
+ const helpers={...locomotion,avatarFacing,isAirborne,STEP,groundJump,stepJump,restingFlight,flying,electricGround,electricInFlight,controlledEagleReserve,forceRestFlight,jumpCeiling:()=>0,advanceClock:()=>({dt:STEP,carry:0,steps:1}),gameplayPaused:()=>false,tickMuseumDoors:()=>{},
   keys:new Set(),brakePointers:new Set(),joystick:{x:0,z:0},driveStreet:()=>drives++,advanceStreet:()=>streets++,trafficStep:()=>phases++,
   car:p(0),player:p(0),approachVelocity:()=>0,refreshRoute:()=>{},saveCheckpoint:()=>{},
   document:{hidden:true},syncMusic:()=>{},requestAnimationFrame:()=>{}};
  const engine=new Function(...Object.keys(helpers),
-  'let jump=groundJump(),flight=restingFlight(),eagleEnergy=100,last=0,carry=0,cameraDt=0,ambience=null,film=null,intro=null,inside=null,recovery=null,elapsed=0,gl=null,driving=true,heading=0,walkX=0,walkZ=0,lastSave=0,yaw=0,wideView=false,entryAssist=null,playerLocomotion=null;const footScope=()=>inside?inside.b.id+\':\'+inside.room.zone:\'world\';\n'+body+'\nreturn room=>{inside=room;frame(16)}')(...Object.values(helpers));
+  'let jump=groundJump(),flight=restingFlight(),electricFlight=electricGround(),eagleEnergy=100,last=0,carry=0,cameraDt=0,ambience=null,film=null,intro=null,inside=null,recovery=null,elapsed=0,gl=null,driving=true,heading=0,walkX=0,walkZ=0,lastSave=0,yaw=0,wideView=false,entryAssist=null,playerLocomotion=null;const footScope=()=>inside?inside.b.id+\':\'+inside.room.zone:\'world\';\n'+body+'\nreturn room=>{inside=room;frame(16)}')(...Object.values(helpers));
  engine({b:{id:'museum'},room:{zone:'upper'}});assert.equal(drives,0);assert.equal(streets,0);assert.equal(phases,1);
  engine(null);assert.equal(drives,1);assert.equal(streets,0);
 });

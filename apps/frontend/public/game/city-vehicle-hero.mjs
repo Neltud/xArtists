@@ -36,7 +36,7 @@ function compile(style){
  // End caps and inset light bars follow the curved nose. No detached lamps.
  for(const nose of [true,false]){const sect=sections[nose?0:sections.length-1],s=nose?-1:1,z=sect[0][2],f=sect[0][1];for(let i=0;i<sect.length-1;i++)Q(side(sect[i],-1),side(sect[i],1),side(sect[i+1],1),side(sect[i+1],-1),'paint',!nose);
   const panel=(pts,mat,k=.006)=>Q(...pts.map(([x,y])=>[x,y,z+s*k]),mat,nose);
-  panel([[-.48,.29],[.48,.29],[.42,.42],[-.42,.42]],'black');
+  panel([[-.48,.27],[.48,.27],[.42,nose?.33:.42],[-.42,nose?.33:.42]],'black');
   for(const x of [-1,1]){const p=(a,y)=>[x*a,y];const yh=f-.13;panel([p(.19,yh-.046),p(.48,yh-.062),p(.53,yh+.023),p(.21,yh+.032)],'black',.009);panel([p(.214,yh-.019),p(.466,yh-.037),p(.498,yh+.004),p(.23,yh+.011)],nose?'head':'rear',.014);panel([p(.45,yh-.022),p(.5,yh-.028),p(.508,yh+.005),p(.46,yh+.012)],`signal${x}`, .017);}
   panel([[-.16,.27],[.16,.27],[.16,.355],[-.16,.355]],'rim',.016);
   // Lamps stay flush with the actual curved shoulder; all four vertices lie on its interpolation.
@@ -47,7 +47,7 @@ function compile(style){
  const N=4,topPoint=(row,k)=>{const [z,w,h]=c[row],u=(k/N*2-1);return [w*u,h+.050*(1-u*u),z]};
  const topNormal=(row,k)=>unit(cross(sub(topPoint(Math.min(c.length-1,row+1),k),topPoint(Math.max(0,row-1),k)),sub(topPoint(row,Math.min(N,k+1)),topPoint(row,Math.max(0,k-1)))));
  for(let i=1;i<c.length;i++){
-  const [z,w,h]=c[i-1],[Z,W,H]=c[i],top=i>=4&&i<=5,mat=top?'paint':i<=3?'glass':'rearGlass';
+  const [z,w,h]=c[i-1],[Z,W,H]=c[i],top=i>=4&&i<=5,mat=top?'glass':i<=3?'glass':'rearGlass';
   for(let k=0;k<N;k++)Q(topPoint(i-1,k),topPoint(i,k),topPoint(i,k+1),topPoint(i-1,k+1),mat,false,[topNormal(i-1,k),topNormal(i,k),topNormal(i,k+1),topNormal(i-1,k+1)]);
   for(const s of [-1,1]){
    const [,wa,ya]=bodyAt(z),[,wb,yb]=bodyAt(Z);

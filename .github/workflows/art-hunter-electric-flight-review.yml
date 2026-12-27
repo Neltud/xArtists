@@ -1,0 +1,49 @@
+name: ART HUNTER — electric flight review
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/city-electric-flight.mjs'
+      - 'apps/frontend/public/game/city.mjs'
+      - 'apps/frontend/public/game/city-vehicles.mjs'
+      - 'apps/frontend/public/game/city-vehicle-hero.mjs'
+      - 'apps/frontend/public/game/index.html'
+      - 'apps/frontend/tests/city-electric-flight.test.mjs'
+      - 'apps/frontend/scripts/check-game-electric-flight.mjs'
+      - '.github/workflows/art-hunter-electric-flight-review.yml'
+permissions:
+  contents: read
+jobs:
+  electric-flight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact frontend and test flight boundaries
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/city-electric-flight.test.mjs tests/city-vehicle-traffic.test.mjs
+          npm run build
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Real electric flight controls and touchdown in mobile and desktop Chromium
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          export ELECTRIC_FLIGHT_SCREENSHOTS="$RUNNER_TEMP/electric-flight-proof"
+          node scripts/check-game-electric-flight.mjs dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: electric-flight-proof
+          path: ${{ runner.temp }}/electric-flight-proof/
+          if-no-files-found: error
