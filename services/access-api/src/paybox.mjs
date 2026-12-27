@@ -206,6 +206,12 @@ export function createPayboxSession(input, cfg = payboxConfig()) {
     err.statusCode = 500
     throw err
   }
+  // Browser return is navigation only, never proof of payment or delivery.
+  // Use the canonical public origin, not caller-supplied redirect URLs.
+  const successUrl = new URL('https://xartists.art/my-packs')
+  successUrl.searchParams.set('order', orderId)
+  const cancelUrl = new URL(successUrl)
+  cancelUrl.searchParams.set('cancelled', '1')
   const time = new Date().toISOString().replace(/\.\d{3}Z$/, '+00:00')
   const retour = 'amount:M;ref:R;auto:A;error:E;idtrans:S;sign:K'
   const fields = {
@@ -222,9 +228,9 @@ export function createPayboxSession(input, cfg = payboxConfig()) {
     PBX_RETOUR: retour,
     PBX_HASH: 'SHA512',
     PBX_TIME: time,
-    PBX_EFFECTUE: input.successUrl,
-    PBX_REFUSE: input.cancelUrl,
-    PBX_ANNULE: input.cancelUrl,
+    PBX_EFFECTUE: successUrl.href,
+    PBX_REFUSE: cancelUrl.href,
+    PBX_ANNULE: cancelUrl.href,
     PBX_REPONDRE_A: input.ipnUrl,
     PBX_SHOPPINGCART: buildShoppingCartXml(amount),
     PBX_BILLING: buildBillingXml(input.billing || {}),

@@ -215,10 +215,6 @@ async function readRawAndBody(req) {
   }
 }
 
-function publicBase() {
-  return String(process.env.ACCESS_PUBLIC_BASE || process.env.CORS_ORIGIN || 'https://neltud.github.io').replace(/\/$/, '')
-}
-
 async function handleRequest(req, res) {
   if (req.method === 'OPTIONS') { json(res, 204, {}); return }
   const u = new URL(req.url || '/', `http://127.0.0.1:${PORT}`)
@@ -876,7 +872,6 @@ async function handleRequest(req, res) {
       }
       let artist = null
       if (artistRaw) artist = resolveArtistBeneficiary(artistRaw)
-      const origin = publicBase()
       const ipnUrl = String(process.env.PAYBOX_IPN_URL || '').trim()
       if (!/^https:\/\//i.test(ipnUrl)) {
         json(res, 503, {
@@ -892,8 +887,7 @@ async function handleRequest(req, res) {
       })
       const session = createPayboxSession({
         pack, buyerAddress: buyer, orderId,
-        successUrl: typeof body.success_url === 'string' ? body.success_url : `${origin}/xArtists/#/my-packs?order=${orderId}`,
-        cancelUrl: typeof body.cancel_url === 'string' ? body.cancel_url : `${origin}/xArtists/#/my-packs?cancelled=1`,
+        // Return URLs are bound to the server-generated order in createPayboxSession.
         ipnUrl, email: typeof body.email === 'string' ? body.email : undefined,
       }, PAYBOX)
       await markRedirected(orderId)
