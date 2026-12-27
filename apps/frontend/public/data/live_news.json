@@ -1,56 +1,56 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-27T12:42:43.143Z",
+  "updatedAt": "2026-12-27T19:26:58.507Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798375362625",
-      "timestamp": "12:42",
+      "id": "egld-1798399618034",
+      "timestamp": "19:26",
       "source": "EGLD",
-      "title": "Cotation publique · $2.44 (API MultiversX economics)",
+      "title": "Cotation publique · $2.42 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1798372800000",
+      "id": "rss-CoinTelegraph-0-1798394400000",
+      "timestamp": "18:00",
+      "source": "CoinTelegraph",
+      "title": "The $10B question: Where is crypto safe after 2026?",
+      "link": "https://cointelegraph.com/magazine/the-10b-question-where-crypto-safe-after-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798380000000",
+      "timestamp": "14:00",
+      "source": "CoinTelegraph",
+      "title": "The West is building walls. Build your plan B first",
+      "link": "https://cointelegraph.com/opinion/west-is-building-walls-build-your-plan-b-first?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798372800000",
       "timestamp": "12:00",
       "source": "CoinTelegraph",
       "title": "Bitcoin’s government adoption came with a hefty price tag in 2026",
       "link": "https://cointelegraph.com/magazine/bitcoins-government-adoption-hefty-price-tag-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1798308000000",
+      "id": "rss-CoinTelegraph-3-1798308000000",
       "timestamp": "18:00",
       "source": "CoinTelegraph",
       "title": "US crypto regulation: The year in review and what’s at stake in 2027",
       "link": "https://cointelegraph.com/magazine/us-crypto-regulation-2026-review-whats-stake-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1798286400000",
+      "id": "rss-CoinTelegraph-4-1798286400000",
       "timestamp": "12:00",
       "source": "CoinTelegraph",
       "title": "EU’s MiCA crypto register shows cracks 2 years after rollout",
       "link": "https://cointelegraph.com/magazine/eu-mica-register-cracks-two-years-rollout?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-3-1798235446000",
+      "id": "rss-CoinTelegraph-5-1798235446000",
       "timestamp": "21:50",
       "source": "CoinTelegraph",
       "title": "Lido operator Launchnodes to exit Ethereum validators following security breach",
       "link": "https://cointelegraph.com/news/lido-operator-launchnodes-exit-ethereum-validators-security-breach?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798221600000",
-      "timestamp": "18:00",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin went mainstream, but can it stay revolutionary?",
-      "link": "https://cointelegraph.com/magazine/bitcoin-went-mainstream-but-can-it-stay-revolutionary?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1798214698000",
-      "timestamp": "16:04",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin taps $50K, but Glassnode warns the market bottom may not be in",
-      "link": "https://cointelegraph.com/markets/bitcoin-taps-50k-glassnode-warns-market-bottom-may-not-be-in?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinDesk-0-1798306200000",
@@ -79,6 +79,27 @@
       "source": "CoinDesk",
       "title": "Inside Venice, bitcoin pioneer Erik Voorhees’ $1 billion private AI company",
       "link": "https://www.coindesk.com/business/2026/12/25/inside-venice-bitcoin-pioneer-erik-voorhees-usd1-billion-private-ai-company"
+    },
+    {
+      "id": "egld-1798375362625",
+      "timestamp": "12:42",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.44 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1798221600000",
+      "timestamp": "18:00",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin went mainstream, but can it stay revolutionary?",
+      "link": "https://cointelegraph.com/magazine/bitcoin-went-mainstream-but-can-it-stay-revolutionary?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1798214698000",
+      "timestamp": "16:04",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin taps $50K, but Glassnode warns the market bottom may not be in",
+      "link": "https://cointelegraph.com/markets/bitcoin-taps-50k-glassnode-warns-market-bottom-may-not-be-in?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-5-1798205618000",
@@ -177,27 +198,6 @@
       "source": "CoinDesk",
       "title": "Ripple brings forward XRP’s quantum security upgrade with March 2027 vote target",
       "link": "https://www.coindesk.com/tech/2026/12/24/ripple-brings-forward-xrp-s-quantum-security-upgrade-with-march-2027-vote-target"
-    },
-    {
-      "id": "rss-CoinDesk-2-1798191478000",
-      "timestamp": "09:37",
-      "source": "CoinDesk",
-      "title": "Cardano asks ADA voters to update its constitution ahead of a major upgrade",
-      "link": "https://www.coindesk.com/policy/2026/12/24/cardano-asks-ada-voters-to-update-its-constitution-ahead-of-a-major-upgrade"
-    },
-    {
-      "id": "rss-CoinDesk-3-1798181119000",
-      "timestamp": "06:45",
-      "source": "CoinDesk",
-      "title": "China moves to ban building, selling and even storing bitcoin mining machines",
-      "link": "https://www.coindesk.com/tech/2026/12/25/china-moves-to-ban-building-selling-and-even-storing-bitcoin-mining-machines"
-    },
-    {
-      "id": "egld-1798192514148",
-      "timestamp": "09:55",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.51 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
     }
   ]
 }

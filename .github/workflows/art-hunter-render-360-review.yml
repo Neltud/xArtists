@@ -1,0 +1,51 @@
+name: ART HUNTER — render 360 review
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/city.mjs'
+      - 'apps/frontend/public/game/city-visuals.mjs'
+      - 'apps/frontend/public/game/city-hdr-environment.mjs'
+      - 'apps/frontend/public/game/city-surface-pack.mjs'
+      - 'apps/frontend/public/game/city-canal-reflection.mjs'
+      - 'apps/frontend/public/game/city-wheel-surface-fx.mjs'
+      - 'apps/frontend/public/game/city-vehicle-hero.mjs'
+      - 'apps/frontend/tests/city-*test.mjs'
+      - 'apps/frontend/scripts/check-game-render-360.mjs'
+      - '.github/workflows/art-hunter-render-360-review.yml'
+permissions:
+  contents: read
+jobs:
+  render-360:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Material, HDR, wheel and reflection tests
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/city-material-response.test.mjs tests/city-hdr-environment.test.mjs tests/city-surface-pack.test.mjs tests/city-canal-reflection.test.mjs tests/city-water-memory.test.mjs tests/city-wheel-surface-fx.test.mjs tests/city-vehicle-hero.test.mjs
+          npm run build
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Actual game shader, roadster and mirrored canal
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          export RENDER_360_SCREENSHOTS="$RUNNER_TEMP/render-360-proof"
+          node scripts/check-game-render-360.mjs dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-360-proof
+          path: ${{ runner.temp }}/render-360-proof/
+          if-no-files-found: error

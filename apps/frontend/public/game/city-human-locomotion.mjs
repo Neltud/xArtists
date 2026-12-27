@@ -2,17 +2,18 @@
 // displacement advances a step. Grounded ankles have explicit world anchors;
 // an obstructed capsule cannot walk in place or slide a planted foot.
 // No root motion is applied to gameplay and no skeleton/contact is a collider.
-export const HUMAN_WALK_SPEED=2.85,HUMAN_INDOOR_SPEED=2.35,HUMAN_RUN_SPEED=4.5,HUMAN_STAIR_SPEED=1.4,HUMAN_ASSIST_SPEED=2.85,HUMAN_MOTION_EPS=.001;
+export const HUMAN_WALK_SPEED=2.85,HUMAN_INDOOR_SPEED=2.35,HUMAN_RUN_SPEED=5.1,HUMAN_STAIR_SPEED=1.4,HUMAN_ASSIST_SPEED=2.85,HUMAN_MOTION_EPS=.001;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const angleDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const finite=(v,f=0)=>Number.isFinite(v)?v:f;
 const valid=p=>p&&[p.x,p.z,p.facing].every(Number.isFinite);
-// Gradual acceleration, braking and direction reversal, independent of input
-// platform. Opposite input brakes through zero instead of instant reversal.
-export function pedestrianVelocity(vx,vz,tx,tz,dt){
+// Responsive but bounded acceleration: stop/reverse rapidly at platforming precision,
+ // retain analogue magnitude and accepted world-space contacts.
+export const HUMAN_ACCEL=17,HUMAN_BRAKE=24,HUMAN_AIR_ACCEL=12,HUMAN_AIR_BRAKE=16,HUMAN_TURN_RATE=9;
+export function pedestrianVelocity(vx,vz,tx,tz,dt,airborne=false){
  vx=finite(vx);vz=finite(vz);tx=finite(tx);tz=finite(tz);dt=clamp(finite(dt),0,.05);
  const prior=Math.hypot(vx,vz),target=Math.hypot(tx,tz),delta=Math.hypot(tx-vx,tz-vz);
- const braking=target<prior||vx*tx+vz*tz<0,limit=(braking?8.5:6.5)*dt;
+ const braking=target<prior||vx*tx+vz*tz<0,limit=(airborne?(braking?HUMAN_AIR_BRAKE:HUMAN_AIR_ACCEL):(braking?HUMAN_BRAKE:HUMAN_ACCEL))*dt;
  if(delta<=limit||delta<1e-8)return {x:tx,z:tz};
  return {x:vx+(tx-vx)*limit/delta,z:vz+(tz-vz)*limit/delta};
 }
@@ -26,7 +27,7 @@ export function acceptedPedestrianVelocity(vx,vz,from,to,dt){
  return Math.hypot(x-prior.x,z-prior.z)>.02?{x,z}:prior;
 }
 export function pedestrianTurn(angle,target,dt){
- return finite(angle)+clamp(angleDelta(finite(angle),finite(target)), -5.5*clamp(finite(dt),0,.05),5.5*clamp(finite(dt),0,.05));
+ return finite(angle)+clamp(angleDelta(finite(angle),finite(target)), -HUMAN_TURN_RATE*clamp(finite(dt),0,.05),HUMAN_TURN_RATE*clamp(finite(dt),0,.05));
 }
 const localToWorld=(p,x,z)=>({x:p.x+x*Math.cos(p.facing)+z*Math.sin(p.facing),z:p.z+z*Math.cos(p.facing)-x*Math.sin(p.facing)});
 const worldToLocal=(p,x,z)=>({x:(x-p.x)*Math.cos(p.facing)-(z-p.z)*Math.sin(p.facing),z:(x-p.x)*Math.sin(p.facing)+(z-p.z)*Math.cos(p.facing)});
