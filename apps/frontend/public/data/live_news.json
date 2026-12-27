@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-26T21:25:52.777Z",
+  "updatedAt": "2026-12-27T04:30:04.590Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798320352304",
-      "timestamp": "21:25",
+      "id": "egld-1798345804093",
+      "timestamp": "04:30",
       "source": "EGLD",
-      "title": "Cotation publique · $2.46 (API MultiversX economics)",
+      "title": "Cotation publique · $2.44 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
@@ -79,6 +79,13 @@
       "source": "CoinDesk",
       "title": "Inside Venice, bitcoin pioneer Erik Voorhees’ $1 billion private AI company",
       "link": "https://www.coindesk.com/business/2026/12/25/inside-venice-bitcoin-pioneer-erik-voorhees-usd1-billion-private-ai-company"
+    },
+    {
+      "id": "egld-1798320352304",
+      "timestamp": "21:25",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.46 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-5-1798205501000",
@@ -191,13 +198,6 @@
       "source": "CoinTelegraph",
       "title": "AI advances put banks’ quantum security plans on a 2027 fast track: Danny Ryan",
       "link": "https://cointelegraph.com/magazine/ai-advances-banks-quantum-security-plans-2027-fast-track-danny-ryan?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798133514000",
-      "timestamp": "17:31",
-      "source": "CoinTelegraph",
-      "title": "Butter Network urges users to revoke token approvals as exploit losses top $3 million",
-      "link": "https://cointelegraph.com/news/butter-network-urges-users-to-revoke-token-approvals-as-exploit-losses-top-3-million?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
