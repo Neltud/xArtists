@@ -263,3 +263,15 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
 #city-directory #notebookExploreAll{background:#e4cfaf;color:#1b1721;border-color:#e4cfaf;font-weight:700;width:100%}
 #city-directory[data-navigation-view=map] #directory .notebook-route:not(:disabled){background:#303729;border-color:#75834e;color:#eef6ca}
 @media(max-width:700px){#city-directory .notebook-context{gap:4px;padding:3px 5px}#city-directory .notebook-context p{font-size:11px}#city-directory #notebookFind{font-size:11px;padding:4px 6px}}
+
+#city-directory #directory li[data-place-id]{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:6px;align-items:center}
+#city-directory #directory .notebook-pin{width:44px;height:44px;text-align:center;font-size:21px;padding:0;color:var(--xa-champagne)}
+#city-directory #directory .notebook-pin[aria-pressed=true],#city-directory #favoriteFilter[aria-pressed=true]{color:#ffe1a0;background:#392c23;border-color:#96754c}
+#city-directory #favoriteFilter{grid-column:1/-1;min-height:44px;margin:6px 0}
+#city-directory #directory .notebook-place{flex-wrap:wrap;min-width:0}
+#city-directory #directory{container-type:inline-size}
+@container(max-width:380px){
+ #city-directory #directory li[data-place-id]{grid-template-columns:minmax(0,1fr) 44px}
+ #city-directory #directory .notebook-pin{grid-row:1;grid-column:2}
+ #city-directory #directory li[data-place-id] .notebook-route{grid-row:2;grid-column:1/-1;text-align:center}
+}

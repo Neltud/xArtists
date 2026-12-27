@@ -10,6 +10,13 @@ export const navigationViews=Object.freeze({map:'Explorer',notebook:'Découverts
 export const navigationAvailability=Object.freeze({all:'Tous les lieux',undiscovered:'À découvrir',discovered:'Déjà visités'});
 // Search vocabulary describes existing districts, not an entitlement to
 // a financial service or access to an undiscovered building.
+const placeWords=Object.freeze({
+ lia:'xorus tour journal daily intelligence artificielle',
+ market:'acheter vendre marketplace marché nft œuvres',
+ museum:'galerie exposition tableaux collection',
+ 'makers-house':'architecture construire atelier plans',
+ venues:'stade arcade jeux arène',
+});
 const groupWords=Object.freeze({
  explore:'arts culture exposition collection patrimoine musée',
  create:'création artiste atelier dessin formation nft',
@@ -25,7 +32,7 @@ export function navigationRows(buildings,{visited=[],view='notebook',theme='all'
  for(const b of Array.isArray(buildings)?buildings:[]){
   const discovered=seen.has(b.id),category=navigationTheme(b);
   if(safeView!=='map'&&!discovered||theme!=='all'&&category!==theme||group!=='all'&&b.group!==group||status==='discovered'&&!discovered||status==='undiscovered'&&discovered)continue;
-  const text=normalizeNavigationSearch([b.name,b.id.replace(/-/g,' '),b.group,navigationThemes[category],groupWords[b.group]||''].join(' '));
+  const text=normalizeNavigationSearch([b.name,placeWords[b.id]||'',b.id.replace(/-/g,' '),b.group,navigationThemes[category],groupWords[b.group]||''].join(' '));
   if(!terms.every(q=>text.includes(q)))continue;
   const here=insideId===b.id;
   const distance=here?0:position&&[position.x,position.z,b.door.x,b.door.z].every(Number.isFinite)?Math.round(Math.hypot(position.x-b.door.x,position.z-b.door.z)):null;
