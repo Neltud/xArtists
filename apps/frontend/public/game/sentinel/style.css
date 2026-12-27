@@ -26,3 +26,14 @@ li:before{content:counter(rank);color:#bfa4ff}
 li a{margin-right:auto}
 details,footer{margin-top:16px}
 @media(max-width:720px){.grid{grid-template-columns:1fr}.hero{padding:26px 0}.hero p{max-width:75%;font-size:16px}canvas{right:-85px;width:200px;opacity:.6}}
+
+#monitor{margin-top:20px;border-top:1px solid #493c63}
+#monitor ul{padding:0}
+#monitor li{overflow-wrap:anywhere;line-height:1.55}
+#monitor li:before{display:none}
+#monitor button{font:600 14px system-ui;min-height:44px}
+#watchlist strong{flex:1 1 190px}
+#events{color:#ffcb83}
+#rows li{overflow-wrap:anywhere}
+#rows meter{width:100%;height:12px;accent-color:#83edd4}
+#rows meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#9e7aea,#83edd4)}

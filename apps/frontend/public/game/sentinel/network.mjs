@@ -71,10 +71,10 @@ export async function radar(mode, signal) {
   if (!Array.isArray(rows)) throw Error('radar')
   if (top) return rows.slice(0,30).map(row => {
     if (!validAddress(row.address)) throw Error('address')
-    return {path:'accounts/'+row.address, label:row.address, amount:egld(row.balance)}
+    return {path:'accounts/'+row.address, label:row.address, units:row.balance, amount:egld(row.balance)}
   })
   return rows.filter(row => row?.status === 'success' && /^[a-f0-9]{64}$/.test(row.txHash)
     && epoch(row.timestamp) && typeof row.value === 'string' && /^\d{1,80}$/.test(row.value)
     && BigInt(row.value) >= 100n * 10n**18n)
-    .map(row => ({path:'transactions/'+row.txHash, label:row.txHash, amount:egld(row.value), time:row.timestamp}))
+    .map(row => ({path:'transactions/'+row.txHash, label:row.txHash, units:row.value, amount:egld(row.value), time:row.timestamp}))
 }

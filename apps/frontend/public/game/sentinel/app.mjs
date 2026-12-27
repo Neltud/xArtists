@@ -1,3 +1,4 @@
+import {createMonitor,limit,relativeAmounts} from './monitor.mjs'
 import {resolve, inspect, radar} from './network.mjs'
 
 const byId = id => document.getElementById(id)
@@ -5,7 +6,7 @@ const clock = () => new Date().toLocaleTimeString('fr-FR')
 const short = name => name.slice(0,8)+'…'+name.slice(-6)
 const result = byId('result'), notice = byId('notice'), watch = byId('watch')
 const sample = new Map()
-let request, timer, address, previous
+let request, address, previous
 
 function line(parent, tag, text) {
   const node = document.createElement(tag)
@@ -14,14 +15,76 @@ function line(parent, tag, text) {
   return node
 }
 
-function stop() {
-  clearInterval(timer)
-  timer = null
-  watch.textContent = 'Surveiller toutes les 2 min'
+const time = at=>new Date(at).toLocaleTimeString('fr-FR')
+const monitor = createMonitor({inspect, notify(target,state) {
+  if (address === target) {
+    if (state) display(target,state)
+    else {
+      result.textContent = 'État inconnu · contrôle indisponible à '+clock()
+      notice.textContent = ''
+    }
+  }
+  drawMonitor()
+}})
+
+function drawMonitor() {
+  const {entries,history} = monitor
+  byId('monitor').hidden = !entries.size && !history.length
+  watch.textContent = entries.has(address) ? 'Arrêter le suivi de ce compte'
+    : entries.size >= limit ? 'Limite de 5 comptes atteinte' : 'Surveiller toutes les 2 min'
+  watch.disabled = entries.size >= limit && !entries.has(address)
+  const list = byId('watchlist')
+  list.replaceChildren()
+  for (const entry of entries.values()) {
+    const row = line(list,'li','')
+    const {state,failed,at} = entry
+    const status = failed ? 'État inconnu' : (state.guarded?'Protégé':'Non protégé')+
+      (state.pending?' · En attente · époque '+state.activation:'')+' · '+time(at)
+    const label = line(row,'strong',short(entry.address)+' · '+status)
+    label.title = entry.address
+    const remove = line(row,'button','Retirer')
+    remove.setAttribute('aria-label','Retirer '+entry.address)
+    remove.onclick = () => {
+      monitor.remove(entry.address)
+      drawMonitor()
+      byId('account').focus()
+    }
+  }
+  const log = byId('events')
+  log.replaceChildren()
+  if (!history.length) line(log,'li','Aucun changement détecté.')
+  for (const event of history) {
+    const row = line(log,'li',time(event.at)+' · '+short(event.address)+' · '+event.message)
+    row.title = event.address
+  }
+}
+
+function display(target,state) {
+  result.replaceChildren()
+  line(result,'p',target)
+  line(result,'strong',state.guarded ? 'Protection activée' : 'Protection non activée')
+  if (state.active) line(result,'p','Guardian actif · '+state.active)
+  if (state.pending) {
+    const remaining = state.remaining === null ? 'décompte indisponible'
+    : state.remaining === 0 ? 'échéance atteinte, état à confirmer'
+    : state.remaining+' époque(s) restante(s)'
+    line(result,'p','Guardian en attente · '+state.pending)
+    line(result,'p','Activation à l’époque '+state.activation+' · '+remaining)
+  }
+  const changed = previous && ['active','pending','activation','guarded'].some(k => state[k] !== previous[k])
+  notice.textContent = ''
+  if (changed || state.pending) {
+    notice.textContent = (changed ? 'État modifié à '+clock()+'. ' : 'Changement en attente. ')+
+    'Si cette opération est inattendue, vérifie ton compte dans le portefeuille officiel.'
+  }
+  previous = state
+  line(result,'p','Consulté à '+clock()+' · Surveillance limitée à cette page ouverte.')
+  sample.set(target,state.guarded)
+  byId('sample').textContent = 'Derniers états connus de cette session · '+[...sample.values()].filter(Boolean).length+
+    ' sur '+sample.size+' comptes vérifiés ont la protection activée. Échantillon local uniquement.'
 }
 
 function reset() {
-  stop()
   request?.abort()
   address = previous = null
   watch.hidden = true
@@ -39,27 +102,8 @@ async function check(input) {
     signal.throwIfAborted()
     address = target
     watch.hidden = false
-    result.replaceChildren()
-    line(result,'p',target)
-    line(result,'strong',state.guarded ? 'Protection activée' : 'Protection non activée')
-    if (state.active) line(result,'p','Guardian actif · '+state.active)
-    if (state.pending) {
-      const remaining = state.remaining === null ? 'décompte indisponible'
-        : state.remaining === 0 ? 'échéance atteinte, état à confirmer'
-        : state.remaining+' époque(s) restante(s)'
-      line(result,'p','Guardian en attente · '+state.pending)
-      line(result,'p','Activation à l’époque '+state.activation+' · '+remaining)
-    }
-    const changed = previous && ['active','pending','activation','guarded'].some(k => state[k] !== previous[k])
-    if (changed || state.pending) {
-      notice.textContent = (changed ? 'État modifié à '+clock()+'. ' : 'Changement en attente. ')+
-        'Si cette opération est inattendue, vérifie ton compte dans le portefeuille officiel.'
-    }
-    previous = state
-    line(result,'p','Consulté à '+clock()+' · Surveillance limitée à cette page ouverte.')
-    sample.set(target,state.guarded)
-    byId('sample').textContent = 'Derniers états connus de cette session · '+[...sample.values()].filter(Boolean).length+
-      ' sur '+sample.size+' comptes vérifiés ont la protection activée. Échantillon local uniquement.'
+    if (monitor.entries.has(target)) monitor.manual(target,state)
+    else { display(target,state); drawMonitor() }
   } catch (error) {
     if (controller.signal.aborted) return
     result.textContent = error.message === 'input' ? 'Adresse ou Herotag invalide.'
@@ -74,11 +118,21 @@ document.querySelector('form').onsubmit = event => {
   check(byId('account').value)
 }
 watch.onclick = () => {
-  if (timer) { stop(); request?.abort(); check(); return }
-  timer = setInterval(() => check(),120000)
-  watch.textContent = 'Arrêter la surveillance'
+  if (!address || !previous) return
+  if (monitor.entries.has(address)) monitor.remove(address)
+  else monitor.add(address,previous)
+  drawMonitor()
 }
-window.addEventListener('pagehide',reset)
+function forget() {
+  monitor.clear()
+  reset()
+  byId('account').value = ''
+  sample.clear()
+  byId('sample').textContent = ''
+  drawMonitor()
+}
+byId('forget').onclick = forget
+window.addEventListener('pagehide',forget)
 
 let feed
 async function show(mode) {
@@ -95,7 +149,9 @@ async function show(mode) {
       ? 'Soldes liquides hors contrats. Un compte peut représenter plusieurs personnes.'
       : 'Sur les 100 dernières transactions réussies au maximum. Valeur native uniquement.')
     if (!rows.length) summary.textContent += ' Aucun résultat dans cet échantillon.'
-    for (const row of rows) {
+    const levels = relativeAmounts(rows)
+    if (rows.length) summary.textContent += ' Barres relatives au montant le plus élevé de cette liste.'
+    for (const [index,row] of rows.entries()) {
       const item = line(list,'li','')
       const link = line(item,'a',short(row.label)+' ↗')
       link.href = 'https://explorer.multiversx.com/'+row.path
@@ -103,6 +159,10 @@ async function show(mode) {
       link.rel = 'noopener noreferrer'
       link.title = row.label
       line(item,'span',row.amount)
+      const bar = line(item,'meter','')
+      bar.max = 100
+      bar.value = levels[index]
+      bar.setAttribute('aria-label','Pourcentage du maximum affiché')
       if (row.time) line(item,'small',new Date(row.time*1000).toLocaleString('fr-FR'))
     }
   } catch {

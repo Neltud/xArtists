@@ -6,7 +6,7 @@ import { defineConfig, devices } from '@playwright/test'
  */
 export default defineConfig({
   testDir: '.',
-  testMatch: /public-(?:ux-responsive|route-inventory|native-bid)\.spec\.ts$/,
+  testMatch: /public-(?:ux-responsive|route-inventory|native-bid|sentinel)\.spec\.ts$/,
   forbidOnly: !!process.env.CI,
   fullyParallel: false,
   retries: 1,
