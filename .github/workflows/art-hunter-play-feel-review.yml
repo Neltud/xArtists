@@ -6,6 +6,8 @@ on:
       - 'apps/frontend/public/game/city-exploration.mjs'
       - 'apps/frontend/public/game/city-human-locomotion.mjs'
       - 'apps/frontend/public/game/city-camera.mjs'
+      - 'apps/frontend/public/game/city-practice-physics.mjs'
+      - 'apps/frontend/tests/city-practice-physics.test.mjs'
       - 'apps/frontend/public/game/index.html'
       - 'apps/frontend/tests/city-play-feel.test.mjs'
       - 'apps/frontend/scripts/check-game-play-feel.mjs'
@@ -30,7 +32,7 @@ jobs:
         working-directory: apps/frontend
         run: |
           npm ci
-          node --test tests/city-play-feel.test.mjs tests/city-human-locomotion.test.mjs tests/city-player-pace.test.mjs tests/city-exploration.test.mjs tests/city-camera.test.mjs tests/city-vehicle-traffic.test.mjs
+          node --test tests/city-play-feel.test.mjs tests/city-human-locomotion.test.mjs tests/city-player-pace.test.mjs tests/city-exploration.test.mjs tests/city-camera.test.mjs tests/city-vehicle-traffic.test.mjs tests/city-practice-physics.test.mjs
           npm run build
       - name: Install isolated browser test dependency
         run: |
