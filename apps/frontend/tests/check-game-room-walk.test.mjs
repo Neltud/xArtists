@@ -122,6 +122,20 @@ test('museum long hall reaches original tolerance without periodic release, even
  }finally{Date.now=real}
 })
 
+test('museum hall calibrates observed slower traversal, while the same stall still fails',async()=>{
+ const real=Date.now
+ try{
+  const f=fixture({frameMs:2300,start:{x:0,z:9.3}});Date.now=f.now
+  const reached=await walkMuseumHallAxis(f.page,f.read,'z',-4.3,1600)
+  assert(Math.abs(reached.z+4.3)<.29)
+  assert(f.now()>expectedRoom(13.6,.29,1600,360000)&&f.now()<=expectedRoom(13.6,.29,4000,360000))
+  assert.deepEqual(f.log,[['down','ArrowUp'],['up','ArrowUp']])
+  const stalled=fixture({stationary:true,frameMs:2300,start:{x:0,z:9.3}});Date.now=stalled.now
+  await assert.rejects(walkMuseumHallAxis(stalled.page,stalled.read,'z',-4.3,1600),/movement stalled/)
+  assert(!stalled.active()&&stalled.now()<21000)
+ }finally{Date.now=real}
+})
+
 test('museum X fine input reaches the three observed near-vestibule stalls at strict tolerance',async()=>{
  const real=Date.now,museum=buildings.find(b=>b.id==='museum'),plan=museumWorld(museum),lower=plan.links.upper.vestibules[0]
  assert.deepEqual(lower,{x:4.9,z:-4.3,zone:'hall'})
