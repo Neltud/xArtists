@@ -32,7 +32,7 @@ import {canalStops,canalRouteTarget} from './city-canal-navigation.mjs';
 import {streetWind,createStreetRouteGuide} from './city-street-polish.mjs';
 import {DRAFT_KEY,decodeLocalDraft,draftBuilding,draftFootprintBlocked,nearDraft,addDraftBuilding} from './city-local-draft.mjs';
 import {mountShopRoutes,atShop} from './city-shop-routes.mjs';
-import {groundJump,startJump,stepJump,isAirborne,JUMP_MAX,directionArrow,drawStreetMiniMap} from './city-exploration.mjs';
+import {groundJump,pressControlledJump,stepControlledJump,isAirborne,JUMP_MAX,directionArrow,drawStreetMiniMap} from './city-exploration.mjs';
 import {shoppingSites,nearbyShopping,shoppingEntry,shoppingRoom,addShoppingBuilding} from './city-shopping.mjs';
 import {signPixels,monumentSignPixels} from './city-retail.mjs';
 import {plotCatalogue,plotById,parcelSaleInfo} from './city-parcels.mjs';
@@ -161,16 +161,16 @@ const archivesPbr=createArchivesPbrBridge({world:canvas,overlay,enabled:new URLS
 // A legible morning on arrival; the same simulated day and night cycle continues.
 const daylightTime=seconds=>cityLight(seconds+35);
 const checkpointKey='culture-city-checkpoint-v1';let checkpointRaw=null;try{checkpointRaw=localStorage.getItem(checkpointKey)}catch{}const checkpoint=readCheckpoint(checkpointRaw),player=checkpoint.player,car=checkpoint.car;let driving=false,yaw=checkpoint.yaw,overview=false,target=null,opened=null,last=0,drag=null,gl=null,program=null,world=null,actor=null;
-const keys=new Set(),brakePointers=new Set(),eagleFlapPointers=new Set(),cameraPointers=new Map();
+const keys=new Set(),brakePointers=new Set(),eagleFlapPointers=new Set(),jumpHoldPointers=new Set(),cameraPointers=new Map();
 let localDraft=null,draftBuffer=null;
-let jump=groundJump();
+let jump=groundJump(),jumpBuffer=0;
 let flight=restingFlight(),eagleEnergy=100;
 let electricFlight=electricGround(),electricLaunch=null;
 const electricAirway=electricFlightCorridor(roads,blockedVehicle,worldGround);
 let eagleEquipped=false;
 try{eagleEquipped=readLocalEquipment(localStorage.getItem(equipmentKey)).eagleEquipped}catch{}
 let intro=null,introCamera=null,film=null;
-let wideView=false,interiorEye=false,zoom=1,cameraZoom=1,lookElevation=null;
+let wideView=false,interiorEye=false,zoom=1,cameraZoom=1,streetCameraDistance=null,lookElevation=null;
 const SKY_ELEVATION=1.48;
 const marketEntry=buildings.find(b=>b.id==='market');
 let marketEntryOpen=0,marketEntryRequested=false;
@@ -419,7 +419,7 @@ function enterInterior(b,zone='hall',returnPos={...player},retail=null,walking=n
  if(newlyDiscovered)showDiscovery(b.name+' · ajouté au carnet');
  if(gl&&program)interiorBuffer=upload(interiorScene(inside.room,b),gl.STATIC_DRAW);
  if($('portal').open)$('portal').close();if(!retail){syncPlace(b);syncRoom()}$('overview').disabled=true;$('vehicle').disabled=true;updateCameraControls();$('leaveBuilding').hidden=false;
- if(!walking||walking.assisted)clear();else{jump=groundJump();entryAssist=null;}updateHud();
+ if(!walking||walking.assisted)clear();else{jump=groundJump();jumpBuffer=0;entryAssist=null;}updateHud();
  // A deep-linked room or a completed doorway crossing must publish its map
  // with the accepted position and room HUD, not after the next 3D draw.
  if(!inside.room.mallScene)minimap();
@@ -480,7 +480,7 @@ function leaveInterior(walking=false){
  if(gl&&interiorBuffer){gl.deleteBuffer(interiorBuffer.p);gl.deleteBuffer(interiorBuffer.c);gl.deleteBuffer(interiorBuffer.n);gl.deleteBuffer(interiorBuffer.mat)}
  if(gl&&museumDoorBuffer)for(const k of ['p','c','n','mat'])gl.deleteBuffer(museumDoorBuffer[k]);
  const recovered=inside.b.id==='recovery-clinic';
- inside=null;mallNav=[];mallOrigin=null;lookElevation=null;interiorBuffer=null;museumDoorBuffer=null;activeQuest=null;updateJournal();syncPlace(null);refreshRoute(true);saveCheckpoint();$('overview').disabled=false;$('vehicle').disabled=false;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls();$('leaveBuilding').hidden=true;if(!walking)clear();else jump=groundJump();updateHud();minimap();if(recovered)showDiscovery('Sortie de l’hôpital · progression conservée');
+ inside=null;mallNav=[];mallOrigin=null;lookElevation=null;interiorBuffer=null;museumDoorBuffer=null;activeQuest=null;updateJournal();syncPlace(null);refreshRoute(true);saveCheckpoint();$('overview').disabled=false;$('vehicle').disabled=false;$('overview').setAttribute('aria-pressed',String(overview));updateCameraControls();$('leaveBuilding').hidden=true;if(!walking)clear();else{jump=groundJump();jumpBuffer=0;}updateHud();minimap();if(recovered)showDiscovery('Sortie de l’hôpital · progression conservée');
 }
 
 const dir={arrowup:[0,-1],z:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],q:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
@@ -1008,7 +1008,7 @@ function archivePilotFrame(v,p,w,h,eye,hideLocalAvatar=false){
 const streetWindUniform=new Float32Array(4);
 let skyMode='auto';const skyWeatherUniform=new Float32Array(4);
 function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeScene();const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=daylightTime(elapsed),waterNight=!inside&&!overview?waterMemoryHorizon(player):0,d=inside?1:lighting.day*(1-waterNight)+.24*waterNight,sky=inside?(inside.room.architecture?[.30,.255,.235]:[.08,.06,.12]):[.06+.39*d,.075+.44*d,.14+.43*d].map((c,i)=>c*(1-waterNight)+[.075,.115,.20][i]*waterNight);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);const sun=solarLighting(lighting.hour,!!inside);gl.uniform3fv(locations.uniforms.sunDir,inspection?.labState?labObjectReading(inspection.labState).direction:sun.direction);gl.uniform3fv(locations.uniforms.sunTint,sun.tint.map((c,i)=>c*(1-waterNight)+[.70,.83,1][i]*waterNight));gl.uniform1f(locations.uniforms.waterMemoryNight,waterNight);const atmosphere=skyWeather(elapsed,{mode:skyMode,inside:!!inside||!!inspection,cinematic:!!introCamera,reduced:reducedFX,performance:qualityMode==='performance'||renderScale<.75,lunar:waterNight});skyWeatherUniform.set([atmosphere.cloud,atmosphere.haze,atmosphere.driftX,atmosphere.driftZ]);gl.uniform4fv(locations.uniforms.skyWeather,skyWeatherUniform);canvas.dataset.skyWeather=atmosphere.label;streetWind(elapsed,!!inside||reducedFX,streetWindUniform);gl.uniform4fv(locations.uniforms.vegetationWind,streetWindUniform);const detail=qualityMode!=='performance'&&renderScale>=.75&&!overview;gl.uniform1f(locations.uniforms.detailLevel,detail?1:0);museumStone?.bind(locations.uniforms.limestoneMap,locations.uniforms.limestoneReady);streetAshlar?.bind(locations.uniforms.streetAshlarMap,locations.uniforms.streetAshlarReady);gl.uniform4fv(locations.uniforms['shadowCasters[0]'],detail&&!inspection&&!inside?.stair&&!inside?.museum?shadowCasters(buildings,inside?.room,player,streetWindUniform):new Float32Array(32));const vehicleLight=packVehicleLighting(buildings,electricInFlight(electricFlight)?streetTraffic.current:[car,...streetTraffic.current],player,detail&&!inside&&!inspection);
- gl.uniform4fv(locations.uniforms['reflectorBounds[0]'],vehicleLight.bounds);gl.uniform4fv(locations.uniforms['reflectorFacades[0]'],vehicleLight.facades);gl.uniform4fv(locations.uniforms['trafficLights[0]'],vehicleLight.traffic);cameraZoom=approachVelocity(cameraZoom,zoom*(driving&&!inside&&!reducedFX&&car.braking?.95:1),12,cameraDt);let center,eye,eyeView=false,fov=inside?.room.architecture==='museum-corridor'?Math.PI/2.75:Math.PI/3;
+ gl.uniform4fv(locations.uniforms['reflectorBounds[0]'],vehicleLight.bounds);gl.uniform4fv(locations.uniforms['reflectorFacades[0]'],vehicleLight.facades);gl.uniform4fv(locations.uniforms['trafficLights[0]'],vehicleLight.traffic);cameraZoom=approachVelocity(cameraZoom,zoom*(driving&&!inside&&!reducedFX&&car.braking?.95:1),12,cameraDt);if(inside||driving||overview||wideView||flying(flight)||inspection||screenActive||introCamera)streetCameraDistance=null;let center,eye,eyeView=false,fov=inside?.room.architecture==='museum-corridor'?Math.PI/2.75:Math.PI/3;
  const focus=inspection&&inspectionBounds?isolatedInspectionPose(inspectionBounds,inspectionZoom,w/h):null;
  if(focus){({center,eye,fov}=focus)}
  else if(screenActive&&inside){center=[0,2.42,inside.room.terminal.z-1.6];eye=[0,2.42,inside.room.terminal.z+4.4]}
@@ -1027,7 +1027,7 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
  }else{
   const room=inside?.room??null;
   if(room)({center,eye,fov,eyeView}=enclosedRoomCamera({player,yaw,zoom:cameraZoom,room,aspect:w/h,elevation:lookElevation,jump:jump.height,firstPerson:interiorEye,continuous:!!inside.museum}));
-  else ({center,eye}=followCamera({player,yaw,zoom:cameraZoom,driving,aspect:w/h,isBlocked:(x,z)=>blocked(x,z,.18)}));
+  else {const streetFrame=followCamera({player,yaw,zoom:cameraZoom,driving,aspect:w/h,isBlocked:(x,z)=>blocked(x,z,.18),previousDistance:streetCameraDistance,dt:cameraDt});({center,eye}=streetFrame);if(!driving&&!flying(flight)){streetCameraDistance=streetFrame.distance;center[1]+=jump.height*.45;eye[1]+=jump.height*.35;}}
   if(!inside&&!driving&&!flying(flight)&&!inspection&&lookElevation===null){const frame=stadiumFraming(buildings.find(b=>b.id==='venues'),player,yaw,w/h);if(frame){center[1]+=frame.rise;center[2]-=frame.depth;fov=frame.fov;}}
  }
  if(!inside&&!driving&&!overview&&!wideView){const raised=worldGround(player);center[1]+=raised;eye[1]+=raised;const lunarEye=lunarGround({x:eye[0],z:eye[2]});if(lunarEye!==null)eye[1]=Math.max(eye[1],lunarEye+1.65);if(onAntibes()){const surface=antibesWorldGround({x:eye[0],z:eye[2]},antibesState);if(surface)eye[1]=Math.max(eye[1],surface.groundY+1.65);}
@@ -1041,7 +1041,7 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
  interiorDoorCutaway=!!inside&&!inside.stair&&eye[2]>=inside.room.depth/2-.16;
  canvas.dataset.waterMemoryGround=(!inside?waterMemoryGround(player):0).toFixed(3);
  if(!inside&&waterMemoryNear(player)){const q=waterMemoryLocal(player);canvas.dataset.waterMemoryX=q.x.toFixed(3);canvas.dataset.waterMemoryY=q.y.toFixed(3)}else{delete canvas.dataset.waterMemoryX;delete canvas.dataset.waterMemoryY;}
- canvas.dataset.antibesGround=(!inside?antibesWorldGround(player,antibesState)?.groundY??0:0).toFixed(3);canvas.dataset.jumpHeight=jump.height.toFixed(3);
+ canvas.dataset.antibesGround=(!inside?antibesWorldGround(player,antibesState)?.groundY??0:0).toFixed(3);canvas.dataset.jumpHeight=jump.height.toFixed(3);canvas.dataset.jumpBuffered=String(jumpBuffer>0);canvas.dataset.playerSpeed=Math.hypot(walkX,walkZ).toFixed(3);
  canvas.dataset.electricFlightMode=electricFlight.phase;canvas.dataset.electricFlightHeight=electricFlight.height.toFixed(3);canvas.dataset.electricFlightX=car.x.toFixed(3);canvas.dataset.electricFlightZ=car.z.toFixed(3);canvas.dataset.electricFlightSpeed=car.speed.toFixed(3);
  canvas.dataset.flightHeight=flight.height.toFixed(3);canvas.dataset.flightMode=flight.mode;canvas.dataset.eagleEnergy=eagleEnergy.toFixed(1);canvas.dataset.eaglePower=(flight.power||0).toFixed(3);canvas.dataset.eagleVerticalSpeed=(flight.vy||0).toFixed(3);
  const harness=eagleFlightPose(flight,elapsed,reducedFX);canvas.dataset.eagleBeat=harness.beat.toFixed(4);canvas.dataset.eagleArmElevation=harness.armElevation.toFixed(4);
@@ -1196,7 +1196,7 @@ function updateDetailedAtlas(force=false){
  const now=performance.now();if(!force&&now-cityAtlasAt<250)return;cityAtlasAt=now;
  const model=detailedAtlasSnapshot();if(model)cityAtlas.update(model,now,force);
 }
-function clear(){playerLocomotion=null;entryAssist=null;if(inside)inside.portalAssist=null;jump=groundJump();keys.clear();brakePointers.clear();eagleFlapPointers.clear();joystick.reset();car.speed=0;walkX=0;walkZ=0;carry=0;drag=null;cameraPointers.clear()}
+function clear(){playerLocomotion=null;entryAssist=null;if(inside)inside.portalAssist=null;jump=groundJump();jumpBuffer=0;keys.clear();brakePointers.clear();eagleFlapPointers.clear();jumpHoldPointers.clear();streetCameraDistance=null;joystick.reset();car.speed=0;walkX=0;walkZ=0;carry=0;drag=null;cameraPointers.clear()}
 function moonNearby(){return !inside&&!driving&&Math.hypot(player.x-silverMoon.door.x,player.z-silverMoon.door.z)<7}
 function jumpCeiling(){
  if(flying(flight)||driving||recovery||lunarRegion(player)&&!inside||inside?.stair||inside?.b.id==='recovery-clinic'||!gl||!program)return 0;
@@ -1217,7 +1217,7 @@ function requestEagle(){if(gameplayPaused())return;if(flying(flight)){flight=tog
 function requestJump(){
  if(flying(flight)){if(!gameplayPaused()&&eagleEnergy>=15)flight=boostFlight(flight);return;}
  if(gameplayPaused()||overview||roadCondition.person<=0||(!inside&&elapsed<stumbleUntil))return;
- jump=startJump(jump,jumpCeiling());
+ ({jump,buffer:jumpBuffer}=pressControlledJump(jump,jumpCeiling()));
 }
 function gameplayPaused(){return $('mallUnitDialog').open||$('commerceDialog').open||!!film||!!intro||$('talkDialog').open||$('parcelOfferDialog').open||$('moonInfoDialog').open||$('waterMemoryDialog').open||$('secretPathDialog').open||$('outdoorArtDialog').open||$('wardrobeDialog').open||$('artWallDialog').open||$('vendingDialog').open||!$('city-directory').hidden||$('treasureDialog').open||opened||moduleHost.active||screenActive||inspection||parentPaused||document.hidden}
 function updateTerminalGuidance(){
@@ -1316,7 +1316,7 @@ function updateHud(){
  updatePlaceInformation();
  updateImpactHud();
  $('eagleAction').hidden=!!inside||driving||!gl; $('eagleAction').disabled=flight.mode==='landing'||!flying(flight)&&!flightCanStart(); $('eagleAction').textContent=flying(flight)?(flight.mode==='landing'?'Atterrissage…':'Atterrir · H'):'Aigle · H'; $('eagleAction').setAttribute('aria-pressed',String(flying(flight)));
- $('jumpAction').textContent=flying(flight)?'Battre · maintenir':'Sauter · Espace';$('jumpAction').setAttribute('aria-label',flying(flight)?'Maintenir ce bouton ou Espace pour battre des ailes':'Sauter avec Espace'); $('jumpAction').disabled=flying(flight)?(flight.mode==='landing'||eagleEnergy<15):jumpCeiling()<.18||isAirborne(jump)||overview||gameplayPaused()||roadCondition.person<=0;
+ $('jumpAction').textContent=flying(flight)?'Battre · maintenir':'Sauter · Espace';$('jumpAction').setAttribute('aria-label',flying(flight)?'Maintenir ce bouton ou Espace pour battre des ailes':'Sauter avec Espace'); $('jumpAction').disabled=flying(flight)?(flight.mode==='landing'||eagleEnergy<15):jumpCeiling()<.18||overview||gameplayPaused()||roadCondition.person<=0;
  $('muralOpen').hidden=!!inside||!!inspection||screenActive||driving||!nearest(player);
  $('artWallButton').hidden=!artWallFrames(inside?.room).length||!!inspection||screenActive;
  if($('artWallDialog').open&&artWallRows.filter(row=>activeArtRow(row)).map(row=>row.listingId).join(',')!==artDialogSignature)updateArtDialog();
@@ -1694,7 +1694,7 @@ function frame(now){
   if(inside?.portalAssist&&(inside.stair||x||z||isAirborne(jump)||elapsed>inside.portalAssist.until))inside.portalAssist=null;
   for(let i=0;i<clock.steps;i++){
    const time=elapsed-(clock.steps-1-i)*STEP;
-   jump=stepJump(jump,STEP,jumpCeiling());
+   ({jump,buffer:jumpBuffer}=stepControlledJump(jump,jumpBuffer,keys.has(' ')||jumpHoldPointers.size>0,STEP,jumpCeiling(),!overview&&roadCondition.person>0&&(inside||time>=stumbleUntil)));
    if(gl&&program)practiceBall=stepPracticeBall(practiceBall,STEP,{blocked,player:!inside&&!driving&&!flying(flight)&&!recovery&&practiceNear(player)?{x:player.x,z:player.z,footY:physicsPractice.ground+jump.height}:null});
    if(!flying(flight))eagleEnergy=controlledEagleReserve(eagleEnergy,STEP,flight);flight=forceRestFlight(flight,eagleEnergy);
    if(flying(flight)){
@@ -1725,13 +1725,14 @@ function frame(now){
     let tx=(x*Math.cos(angle)+z*Math.sin(angle))/l*speed,tz=(-x*Math.sin(angle)+z*Math.cos(angle))/l*speed;
     if(inside?.portalAssist){const f=innerDoorFrame(inside.room,inside.portalAssist.portal,!!inside.museum),dx=f.x-player.x,dz=f.z-player.z,n=Math.hypot(dx,dz)||1;tx=dx/n*HUMAN_ASSIST_SPEED;tz=dz/n*HUMAN_ASSIST_SPEED;}
     if(entryAssist){yaw=approachAngle(yaw,gateYaw(entryAssist.b),8,STEP);const aim=entranceAssistPoint(entryAssist.b),dx=aim.x-player.x,dz=aim.z-player.z,n=Math.hypot(dx,dz)||1;tx=dx/n*HUMAN_ASSIST_SPEED;tz=dz/n*HUMAN_ASSIST_SPEED;}
-    const velocity=pedestrianVelocity(walkX,walkZ,tx,tz,STEP);walkX=velocity.x;walkZ=velocity.z;
+    const velocity=pedestrianVelocity(walkX,walkZ,tx,tz,STEP,isAirborne(jump));walkX=velocity.x;walkZ=velocity.z;
     let dx=walkX*STEP,dz=walkZ*STEP;
     if(gl&&program&&inside&&!inside.stair){const target=avoidCitizenBodies(player,{x:player.x+dx,z:player.z+dz},interiorResidents(),(x,z)=>insideBlocked(inside.room,x,z));dx=target.x-player.x;dz=target.z-player.z;}
     if(Math.hypot(walkX,walkZ)>HUMAN_MOTION_EPS||inside&&Math.hypot(dx,dz)>1e-6){if(Math.hypot(walkX,walkZ)>HUMAN_MOTION_EPS)heading=pedestrianTurn(heading,Math.atan2(walkX,-walkZ),STEP);if(inside?.stair)advanceStair(dx,dz);else if(inside&&advanceHallExit(dx,dz)){}else if(inside?.doors&&gl&&program&&!inside.retail)advanceMuseumRoom(dx,dz);else if(inside?.b.id==='recovery-clinic')Object.assign(player,{x:Math.max(-1.5,Math.min(1.5,player.x+dx)),z:Math.max(-2.2,Math.min(3.55,player.z+dz))});else if(inside)Object.assign(player,insideMove(inside.room,player,dx,dz));else advanceStreet(dx,dz,time)}else if(!inside)advanceStreet(0,0,time);
     // Remove phantom held-input momentum on a collision. A change of room,
-    // a stair rebase or a jump is not a measured level walking displacement.
-    if(scope===footScope()&&!inside?.stair&&!recovery&&!isAirborne(jump)){
+    // a stair rebase is not a measured level walking displacement. Air steering
+    // uses accepted horizontal movement too, so no phantom wall momentum.
+    if(scope===footScope()&&!inside?.stair&&!recovery){
      const accepted=acceptedPedestrianVelocity(walkX,walkZ,origin,player,STEP);walkX=accepted.x;walkZ=accepted.z;
     }
     // Foot state is updated from *accepted* position; never the requested velocity.
@@ -1753,7 +1754,7 @@ window.addEventListener('keydown',e=>{if(film){if(e.key==='Escape'){e.preventDef
  if(e.key==='Escape'||(e.key.toLowerCase()==='m'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))){e.preventDefault();setDrawer(false)}
  else if(e.key==='Tab')trapNotebookFocus(e);
  return
-}if(e.key==='Escape'){const tool=document.querySelector('.play-dock > details[open]');if(tool&&!gameplayPaused()){e.preventDefault();tool.open=false;tool.querySelector('summary').focus();return}}if(e.ctrlKey||e.altKey||e.metaKey||gameplayPaused()||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='m'&&!e.repeat){e.preventDefault();setDrawer(true,'map');return}if(k===' '&&!driving&&!/BUTTON|A|SUMMARY/.test(e.target.tagName)){e.preventDefault();if(flying(flight))keys.add(k);if(!e.repeat)requestJump();return}if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='r'&&!e.repeat){e.preventDefault();toggleElectricFlight()}else if(k==='h'&&!e.repeat&&!/BUTTON|A|SUMMARY/.test(e.target.tagName)){e.preventDefault();requestEagle()}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}else if(k==='g'&&!e.repeat){e.preventDefault();talkToCitizen()}else if(k==='pageup'||k==='pagedown'||k==='home'){e.preventDefault();if(k==='home')resetLook();else changeLook(k==='pageup'?.35:-.35)}else if(k==='c'&&!e.repeat&&inside){e.preventDefault();toggleEyeView()}else if(k==='v'&&!e.repeat){e.preventDefault();toggleCameraView()}else if(k==='+'||k==='='||k==='-'){e.preventDefault();changeZoom(k==='-'?1:-1)}});
+}if(e.key==='Escape'){const tool=document.querySelector('.play-dock > details[open]');if(tool&&!gameplayPaused()){e.preventDefault();tool.open=false;tool.querySelector('summary').focus();return}}if(e.ctrlKey||e.altKey||e.metaKey||gameplayPaused()||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='m'&&!e.repeat){e.preventDefault();setDrawer(true,'map');return}if(k===' '&&!driving&&!/BUTTON|A|SUMMARY/.test(e.target.tagName)){e.preventDefault();keys.add(k);if(!e.repeat)requestJump();return}if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='r'&&!e.repeat){e.preventDefault();toggleElectricFlight()}else if(k==='h'&&!e.repeat&&!/BUTTON|A|SUMMARY/.test(e.target.tagName)){e.preventDefault();requestEagle()}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}else if(k==='g'&&!e.repeat){e.preventDefault();talkToCitizen()}else if(k==='pageup'||k==='pagedown'||k==='home'){e.preventDefault();if(k==='home')resetLook();else changeLook(k==='pageup'?.35:-.35)}else if(k==='c'&&!e.repeat&&inside){e.preventDefault();toggleEyeView()}else if(k==='v'&&!e.repeat){e.preventDefault();toggleCameraView()}else if(k==='+'||k==='='||k==='-'){e.preventDefault();changeZoom(k==='-'?1:-1)}});
 const moduleHost=createModuleHost({
  dialog:$('serviceDialog'),frame:$('serviceFrame'),title:$('serviceTitle'),status:$('serviceStatus'),classic:$('serviceClassic'),close:$('serviceClose'),
  onPause:()=>{clear();saveCheckpoint()},
@@ -2004,8 +2005,8 @@ $('skyLook').onclick=toggleSky;
 // A secondary touch must launch immediately, while the other finger keeps the joystick held.
 // Compatibility click remains available for mouse, keyboard and assistive controls.
 let lastTouchJump=-Infinity;
-$('jumpAction').addEventListener('pointerdown',e=>{if((e.pointerType!=='touch'&&!flying(flight))||$('jumpAction').disabled||e.button!==0)return;e.preventDefault();lastTouchJump=performance.now();if(flying(flight)){eagleFlapPointers.add(e.pointerId);$('jumpAction').setPointerCapture(e.pointerId);}requestJump()});
-for(const type of ['pointerup','pointercancel','lostpointercapture'])$('jumpAction').addEventListener(type,e=>{if(eagleFlapPointers.delete(e.pointerId))lastTouchJump=performance.now();});
+$('jumpAction').addEventListener('pointerdown',e=>{if($('jumpAction').disabled||e.button!==0)return;e.preventDefault();lastTouchJump=performance.now();if(flying(flight)){eagleFlapPointers.add(e.pointerId);}else jumpHoldPointers.add(e.pointerId);$('jumpAction').setPointerCapture(e.pointerId);requestJump()});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('jumpAction').addEventListener(type,e=>{if(eagleFlapPointers.delete(e.pointerId)||jumpHoldPointers.delete(e.pointerId))lastTouchJump=performance.now();});
 $('jumpAction').onclick=e=>{if((e.pointerType==='touch'||e.detail>0)&&performance.now()-lastTouchJump<750)return;requestJump()};
 $('eagleAction').onclick=()=>requestEagle();$('electricFlightAction').onclick=toggleElectricFlight;
 function changeZoom(steps){zoom=zoomDistance(zoom,steps);updateCameraControls()}

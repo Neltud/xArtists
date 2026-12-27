@@ -1,0 +1,49 @@
+name: ART HUNTER — play feel review
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/city.mjs'
+      - 'apps/frontend/public/game/city-exploration.mjs'
+      - 'apps/frontend/public/game/city-human-locomotion.mjs'
+      - 'apps/frontend/public/game/city-camera.mjs'
+      - 'apps/frontend/public/game/index.html'
+      - 'apps/frontend/tests/city-play-feel.test.mjs'
+      - 'apps/frontend/scripts/check-game-play-feel.mjs'
+      - '.github/workflows/art-hunter-play-feel-review.yml'
+permissions:
+  contents: read
+jobs:
+  play-feel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test controls and build exact frontend
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/city-play-feel.test.mjs tests/city-human-locomotion.test.mjs tests/city-player-pace.test.mjs tests/city-exploration.test.mjs tests/city-camera.test.mjs tests/city-vehicle-traffic.test.mjs
+          npm run build
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Real keyboard and multitouch control tests
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          export PLAY_FEEL_SCREENSHOTS="$RUNNER_TEMP/play-feel-proof"
+          node scripts/check-game-play-feel.mjs dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-feel-proof
+          path: ${{ runner.temp }}/play-feel-proof/
+          if-no-files-found: error
