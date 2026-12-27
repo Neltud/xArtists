@@ -1,56 +1,56 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-27T04:30:04.590Z",
+  "updatedAt": "2026-12-27T12:42:43.143Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798345804093",
-      "timestamp": "04:30",
+      "id": "egld-1798375362625",
+      "timestamp": "12:42",
       "source": "EGLD",
       "title": "Cotation publique · $2.44 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1798308000000",
+      "id": "rss-CoinTelegraph-0-1798372800000",
+      "timestamp": "12:00",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin’s government adoption came with a hefty price tag in 2026",
+      "link": "https://cointelegraph.com/magazine/bitcoins-government-adoption-hefty-price-tag-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798308000000",
       "timestamp": "18:00",
       "source": "CoinTelegraph",
       "title": "US crypto regulation: The year in review and what’s at stake in 2027",
       "link": "https://cointelegraph.com/magazine/us-crypto-regulation-2026-review-whats-stake-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1798286400000",
+      "id": "rss-CoinTelegraph-2-1798286400000",
       "timestamp": "12:00",
       "source": "CoinTelegraph",
       "title": "EU’s MiCA crypto register shows cracks 2 years after rollout",
       "link": "https://cointelegraph.com/magazine/eu-mica-register-cracks-two-years-rollout?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1798235446000",
+      "id": "rss-CoinTelegraph-3-1798235446000",
       "timestamp": "21:50",
       "source": "CoinTelegraph",
       "title": "Lido operator Launchnodes to exit Ethereum validators following security breach",
       "link": "https://cointelegraph.com/news/lido-operator-launchnodes-exit-ethereum-validators-security-breach?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-3-1798221600000",
+      "id": "rss-CoinTelegraph-4-1798221600000",
       "timestamp": "18:00",
       "source": "CoinTelegraph",
       "title": "Bitcoin went mainstream, but can it stay revolutionary?",
       "link": "https://cointelegraph.com/magazine/bitcoin-went-mainstream-but-can-it-stay-revolutionary?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-4-1798214698000",
+      "id": "rss-CoinTelegraph-5-1798214698000",
       "timestamp": "16:04",
       "source": "CoinTelegraph",
       "title": "Bitcoin taps $50K, but Glassnode warns the market bottom may not be in",
       "link": "https://cointelegraph.com/markets/bitcoin-taps-50k-glassnode-warns-market-bottom-may-not-be-in?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1798205618000",
-      "timestamp": "13:33",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinDesk-0-1798306200000",
@@ -79,6 +79,13 @@
       "source": "CoinDesk",
       "title": "Inside Venice, bitcoin pioneer Erik Voorhees’ $1 billion private AI company",
       "link": "https://www.coindesk.com/business/2026/12/25/inside-venice-bitcoin-pioneer-erik-voorhees-usd1-billion-private-ai-company"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1798205618000",
+      "timestamp": "13:33",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "egld-1798320352304",
@@ -191,13 +198,6 @@
       "source": "EGLD",
       "title": "Cotation publique · $2.51 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1798135200000",
-      "timestamp": "18:00",
-      "source": "CoinTelegraph",
-      "title": "AI advances put banks’ quantum security plans on a 2027 fast track: Danny Ryan",
-      "link": "https://cointelegraph.com/magazine/ai-advances-banks-quantum-security-plans-2027-fast-track-danny-ryan?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
