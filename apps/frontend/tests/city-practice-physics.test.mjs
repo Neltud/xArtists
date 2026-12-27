@@ -5,7 +5,7 @@ import {avoidCitizenBodies} from '../public/game/city-pedestrian-contact.mjs';
 import {STEP} from '../public/game/city-performance.mjs';
 import {blocked,blockedVehicle,parcelAt,roads} from '../public/game/city-map.mjs';
 import {outdoorArtWalk} from '../public/game/city-outdoor-art.mjs';
-import {physicsPractice as P,resetPracticeBall,stepPracticeBall,pushPracticeBall,practiceHint,appendPracticePhysics} from '../public/game/city-practice-physics.mjs';
+import {physicsPractice as P,resetPracticeBall,stepPracticeBall,pushPracticeBall,practiceHint,appendPracticePhysics,practiceTargets,newPracticeChallenge,advancePracticeChallenge,practiceChallengeHint} from '../public/game/city-practice-physics.mjs';
 const R=P.ballRadius,FLOOR=P.ground+R,LIMIT=P.radius-R,PERSON=.65;
 const open=()=>false;
 const repeat=(b,n,options={blocked:open})=>{for(let i=0;i<n;i++)b=stepPracticeBall(b,STEP,options);return b};
@@ -104,4 +104,42 @@ test('actual street movement integrates the resolved capsule push, no unrelated 
  assert.equal(noContact.contacts,b.contacts);assert(blockedPlayer.x<=b.x-1.105+1e-6);
  assert.match(source,/stepPracticeBall\(practiceBall,STEP,/);assert.match(source,/appendPracticePhysics\(m,practiceBall/);
  assert.match(source,/physicsPracticeRoute/);assert(!/visit\(progress|enterInterior\(physicsPractice/.test(source.slice(source.indexOf('const physicsRouteButton'),source.indexOf("$('outdoorArtClose').onclick"))));
+});
+
+test('three distinct targets are clear, in bounds and score only from physical motion after contact',()=>{
+ let b=rest(),c=newPracticeChallenge();
+ for(const target of practiceTargets){
+  assert(distance(target,P)+target.radius<=LIMIT);
+  assert(!blocked(target.x,target.z,R));
+ }
+ assert.deepEqual(advancePracticeChallenge(c,b),c);
+ assert.deepEqual(advancePracticeChallenge(c,{...b,...practiceTargets[0],vx:1}),c,'no contact');
+ assert.deepEqual(advancePracticeChallenge(c,{...b,...practiceTargets[0],contacts:1,travel:2,vx:1,y:FLOOR+.2}),c,'airborne body');
+ // For each target, use the actual capsule collision to transfer momentum
+ // and integrate the exact fixed-step body. No scoring by setting the ball.
+ for(const goal of practiceTargets){
+  b=repeat(b,2500);
+  const dx=goal.x-b.x,dz=goal.z-b.z,length=Math.hypot(dx,dz),nx=dx/length,nz=dz/length;
+  const from={x:b.x-nx*(R+PERSON+.035),z:b.z-nz*(R+PERSON+.035)};
+  const to={x:from.x+nx*.075,z:from.z+nz*.075};
+  const hit=pushPracticeBall(b,from,to,STEP);assert(hit.contact);
+  b=hit.ball;const before=c.done;
+  for(let i=0;i<500&&c.done===before;i++){b=stepPracticeBall(b,STEP,{blocked});c=advancePracticeChallenge(c,b);}
+  assert.equal(c.done,before+1);
+  assert.equal(advancePracticeChallenge(c,b).done,c.done,'cannot collect twice from same contact');
+ }
+ assert.match(practiceChallengeHint(c),/3\/3/);
+ assert.equal(advancePracticeChallenge(c,resetPracticeBall(open)).done,0);
+});
+test('challenge stays local, inactive movement cannot award, ring rendering adds bounded geometry',()=>{
+ let b=rest(),c=newPracticeChallenge();
+ const a={...b,...practiceTargets[0],contacts:1,travel:2,vx:1};
+ assert.deepEqual(advancePracticeChallenge(c,a,false),c);
+ assert.equal(advancePracticeChallenge(c,a,true).done,1);
+ let triangles=0;
+ appendPracticePhysics({tri(){triangles++},quad(){triangles+=2}},b,x=>x,false,c);
+ assert(triangles<=240);
+ const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');
+ assert.match(source,/advancePracticeChallenge\(practiceChallenge,practiceBall,active\)/);
+ assert.match(source,/practiceChallenge=newPracticeChallenge\(\);showDiscovery/);
 });

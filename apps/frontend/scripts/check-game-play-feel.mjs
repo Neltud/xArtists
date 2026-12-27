@@ -4,6 +4,7 @@ import {readFile,stat,mkdir} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {blocked,blockedVehicle} from '../public/game/city-map.mjs';
+import {physicsPractice} from '../public/game/city-practice-physics.mjs';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const root=resolve(process.argv[2]||'dist');
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.css':'text/css','.glb':'model/gltf-binary','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
@@ -77,4 +78,42 @@ try{
    assert.deepEqual(errors,[]);
   }finally{await context.close()}
  }
+ // A fresh test guest starts beside the real sculpture-garden pad. The
+ // only seeded state is position; target scoring must follow actual contact.
+ const context=await browser.newContext({viewport:{width:1200,height:900},deviceScaleFactor:1});
+ try{
+  const seed={...initial,player:{x:physicsPractice.x-1.6,z:physicsPractice.z},yaw:0};
+  assert(!blocked(seed.player.x,seed.player.z,.65));
+  await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  await context.addInitScript(seed=>{if(!localStorage.getItem('culture-city-checkpoint-v1'))localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify(seed))},seed);
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
+  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:45000});
+  await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
+  const waitBall=async predicate=>{
+   const deadline=Date.now()+120000;
+   let b;
+   while(Date.now()<deadline){
+    b=await page.locator('#world').evaluate(e=>JSON.parse(e.dataset.practicePhysics||'null'));
+    if(b&&predicate(b))return b;
+    await new Promise(r=>setTimeout(r,150));
+   }
+   throw Error('practice challenge telemetry timeout '+JSON.stringify(b));
+  };
+  const still=await waitBall(b=>b.bounces>0&&Math.abs(b.vy)<.01&&b.challenge===0);
+  assert.equal(still.contacts,0);
+  await page.keyboard.down('ArrowRight');
+  try{await waitBall(b=>b.contacts>0);}finally{await page.keyboard.up('ArrowRight');}
+  const scored=await waitBall(b=>b.challenge===1);
+  assert(scored.contacts>0&&scored.travel>.15);
+  assert.match(await page.locator('#near').textContent(),/Cible 2\/3/);
+  if(process.env.PLAY_FEEL_SCREENSHOTS){
+   const clip=await page.locator('#world').boundingBox();assert(clip);
+   await page.screenshot({clip,timeout:90000,path:resolve(process.env.PLAY_FEEL_SCREENSHOTS,'practice-challenge.png')});
+  }
+  await page.keyboard.press('e');
+  await waitBall(b=>b.challenge===0&&b.contacts===0);
+  assert.deepEqual(errors,[]);
+  console.log('PASS practice challenge: genuine keyboard push scored target 1 and E restarted');
+ }finally{await context.close()}
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
