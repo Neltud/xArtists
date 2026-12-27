@@ -15,6 +15,29 @@ export function stepJump(state,dt,ceiling=JUMP_MAX){
  return height<=0&&velocity<=0?groundJump():{height:Math.max(0,height),velocity};
 }
 export const isAirborne=state=>state.height>0||state.velocity!==0;
+// Platform-style control. A tap produces a short hop, a hold retains the
+// existing full-height ballistic jump. Buffer only an explicitly pressed
+// jump in the final 140ms of a descent; never grant a mid-air extra jump.
+export const JUMP_BUFFER=.14,JUMP_TAP_HEIGHT=.12,JUMP_CUT_SPEED=2.50;
+export function pressControlledJump(state,ceiling=JUMP_MAX){
+ if(!Number.isFinite(ceiling)||ceiling<.18)return {jump:state,buffer:0};
+ if(!isAirborne(state))return {jump:startJump(state,ceiling),buffer:0};
+ const landing=state.velocity<0?(state.velocity+Math.sqrt(state.velocity**2+2*JUMP_GRAVITY*state.height))/JUMP_GRAVITY:Infinity;
+ return {jump:state,buffer:landing<=JUMP_BUFFER?JUMP_BUFFER:0};
+}
+export function stepControlledJump(state,buffer,held,dt,ceiling=JUMP_MAX,allowed=true){
+ if(!allowed||!Number.isFinite(ceiling)||ceiling<.18)return {jump:stepJump(state,dt,ceiling),buffer:0};
+ if(!Number.isFinite(dt)||dt<=0||dt>.1)return {jump:state,buffer:0};
+ const airborne=isAirborne(state);
+ // Preserve a small minimum rise for a tap done between physics frames.
+ let next=state;
+ if(!held&&state.height>=JUMP_TAP_HEIGHT&&state.velocity>JUMP_CUT_SPEED)next={height:state.height,velocity:JUMP_CUT_SPEED};
+ next=stepJump(next,dt,ceiling);
+ const remaining=Math.max(0,(Number.isFinite(buffer)?buffer:0)-dt);
+ if(airborne&&!isAirborne(next)&&buffer>0)return {jump:startJump(next,ceiling),buffer:0};
+ return {jump:next,buffer:remaining};
+}
+
 export function directionArrow(ctx,x,y,heading,size=7){
  ctx.save();ctx.translate(x,y);ctx.rotate(Number.isFinite(heading)?heading:0);ctx.lineJoin='round';
  ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(size*.66,size*.70);ctx.lineTo(0,size*.35);ctx.lineTo(-size*.66,size*.70);ctx.closePath();

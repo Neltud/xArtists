@@ -48,10 +48,17 @@ export function roomCameraBlocked(room,x,z,aspect=1.6,continuous=Boolean(room.ar
   (Math.abs(x)<2.82+r&&Math.abs(z-(room.terminal.z-1.6))<.12+r)||
   [...room.objects,...(room.fixtures||[])].some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r)
 }
-export function followCamera({player,yaw,zoom=1,room=null,driving=false,aspect=1.6,isBlocked}){
+// Never smooth through an obstacle: retract immediately, ease the return
+// to the requested distance. The state belongs to the view, not the player.
+export function recoverFollowDistance(previous,clear,dt){
+ if(!Number.isFinite(clear)||clear<=0)return 0;
+ if(!Number.isFinite(previous)||previous<0||previous>=clear)return clear;
+ return Math.min(clear,previous+(clear-previous)*(1-Math.exp(-10*clamp(Number.isFinite(dt)?dt:0,0,.1))));
+}
+export function followCamera({player,yaw,zoom=1,room=null,driving=false,aspect=1.6,isBlocked,previousDistance=null,dt=0}){
  const center=[player.x,driving?1.05:1.35,player.z]
  const desired=(room?Math.max(7.5,6.8/Math.max(.7,aspect)):driving?11:7)*zoomDistance(zoom,0)
- const distance=clearCameraDistance(player.x,player.z,yaw,desired,isBlocked)
+ const distance=recoverFollowDistance(previousDistance,clearCameraDistance(player.x,player.z,yaw,desired,isBlocked),dt)
  // No artificial backward nudge into a doorway when the player is already
  // at a threshold. Keep the eye on the walkable anchor and aim inward.
  if(room&&distance===0){
