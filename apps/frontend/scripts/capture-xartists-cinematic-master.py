@@ -97,7 +97,8 @@ async def record(args):
    await context.route('**/*',guard);await context.add_init_script(RAF)
    page=await context.new_page();page.on('pageerror',lambda e: errors.append(str(e)))
    res=await page.goto(origin+f'/game/?film=heist&filmAt={start}',wait_until='domcontentloaded',timeout=120000);require(res and res.ok,'game route failed')
-   await page.wait_for_function("document.querySelector('#world')?.dataset.filmState==='playing'",timeout=120000)
+   # Native CSS locator avoids unsafe-eval; keep the application CSP intact.
+   await page.locator('#world[data-film-state="playing"]').wait_for(state="attached",timeout=120000)
    await page.locator('#qualityMode').evaluate("e=>{e.value='quality';e.dispatchEvent(new Event('change'))}")
    await page.evaluate('window.__xaOfflineRecorder.pause()')
    async def tick(t):
