@@ -33,13 +33,13 @@ export function heistCinematicPose(seconds,{trading,museum,tradingRoom,museumRoo
    const boulevardLook=vec(a.x+4,3.8,a.z+28),orbLook=blend(vec(a.x,10.5,a.z),vec(a.x,1.15,a.z),descend);
    center=reducedMotion?vec(a.x,1.15,a.z):blend(boulevardLook,orbLook,eased(2.6,8.5,t));
   }else{
-   const p=sampleHeistWalk(street,local,shot.duration);actor={...p,facing:Math.PI,moving:p.speed>0,reveal:1};
+   const p=sampleHeistWalk(street,local,shot.duration);actor={...p,moving:p.speed>0,reveal:1};
    eye=vec(p.x+2.6*(1-q*.48),2.9-q*.45,p.z+2.8-q*.4);center=vec(p.x,1.15,p.z);
   }
  }else if(place==='trading'){
   const path=heistWalkPath({id:'arrival'},trading,tradingRoom),end=path[1];
   if(phase==='arrival'){
-   const p=sampleHeistWalk(path,local,shot.duration);actor={...p,facing:Math.PI,moving:p.speed>0,reveal:1};
+   const p=sampleHeistWalk(path,local,shot.duration);actor={...p,moving:p.speed>0,reveal:1};
    eye=vec(p.x+1.35-q*.15,2.35,p.z+1.78+q*.5);center=vec(p.x,1.15,p.z-.7*q);
   }else{
    const arc=phase==='refusal'?eased(0,1,u)*1.15:1.15+eased(0,1,u)*1.3;
@@ -49,7 +49,7 @@ export function heistCinematicPose(seconds,{trading,museum,tradingRoom,museumRoo
  }else{
   const path=heistWalkPath({id:'museum'},museum,museumRoom),end=path[1];
   if(phase==='museum'){
-   const p=sampleHeistWalk(path,local,shot.duration);actor={...p,facing:Math.PI,moving:p.speed>0,reveal:1};
+   const p=sampleHeistWalk(path,local,shot.duration);actor={...p,moving:p.speed>0,reveal:1};
    eye=vec(p.x+1.35,2.35,p.z+1.85);center=vec(p.x,1.14,p.z);
   }else if(phase==='guardian'){
    const arc=q*1.2;actor={...end,facing:Math.PI,moving:false,speed:0,reveal:1};

@@ -1,0 +1,48 @@
+name: ART HUNTER — Braise gait review
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/city-braise-gait.mjs'
+      - 'apps/frontend/public/game/city-genesis-npc.mjs'
+      - 'apps/frontend/public/game/city-heist-story.mjs'
+      - 'apps/frontend/public/game/city-heist-cinematic.mjs'
+      - 'apps/frontend/tests/city-braise-gait.test.mjs'
+      - 'apps/frontend/scripts/check-game-braise-gait.mjs'
+      - '.github/workflows/art-hunter-braise-gait-review.yml'
+permissions:
+  contents: read
+jobs:
+  gait:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate sole contacts on actual XA-0037 mesh, build exact frontend
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/city-braise-gait.test.mjs tests/city-genesis-npc.test.mjs tests/city-heist-story.test.mjs tests/city-heist-cinematic.test.mjs tests/city-cinematic-orb.test.mjs
+          npm run build
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Real cinematic frame gait proof desktop and mobile
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          export BRAISE_GAIT_SCREEN_DIR="$RUNNER_TEMP/braise-gait-proof"
+          node scripts/check-game-braise-gait.mjs dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: braise-gait-proof
+          path: ${{ runner.temp }}/braise-gait-proof/
+          if-no-files-found: error
