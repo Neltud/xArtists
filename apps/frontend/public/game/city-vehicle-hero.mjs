@@ -3,17 +3,22 @@ import {materialColor} from './city-luxury.mjs';
 export const HERO_LIMIT=1,HERO_RANGE=9,HERO_TRIANGLE_LIMIT=2100;
 const M=materialColor,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const black=M([.028,.034,.039],'stone'),tire=M([.048,.052,.054],'stone'),rubber=M([.078,.081,.083],'stone'),rim=M([.55,.59,.63],'metal'),hub=M([.19,.21,.23],'metal');
+const titanium=M([.67,.66,.61],'metal'),groove=M([.026,.028,.031],'stone');
 const glass=M([.045,.086,.12],'glass'),rearGlass=M([.039,.068,.091],'glass'),head=M([.85,.94,1],'light'),tail=M([.78,.036,.055],'light'),brake=M([1,.10,.12],'light'),turn=M([1,.51,.04],'light');
 // 16 shaped stations: z, half-width, bonnet/belt height, front and rear undercut.
 const B=[[-1.85,.57,.60],[-1.74,.81,.65],[-1.56,.94,.73],[-1.36,1.005,.806],[-1.13,1.025,.85],[-.91,1.015,.82],[-.68,.99,.775],[-.32,.985,.79],[.23,.99,.80],[.68,1.008,.815],[.91,1.025,.825],[1.13,1.028,.835],[1.37,1.014,.82],[1.58,.95,.777],[1.75,.79,.71],[1.845,.63,.63]];
 // A Catmull-Rom interpolation bounded by neighboring control values; monotonic z.
 function smoothStations(rows,sub=2){const out=[];for(let i=0;i<rows.length-1;i++){const a=rows[Math.max(0,i-1)],b=rows[i],c=rows[i+1],d=rows[Math.min(rows.length-1,i+2)];for(let j=0;j<sub;j++){const t=j/sub,t2=t*t,t3=t2*t;out.push([b[0]+(c[0]-b[0])*t,...[1,2].map(k=>clamp(.5*((2*b[k])+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(-a[k]+3*b[k]-3*c[k]+d[k])*t3),Math.min(b[k],c[k]),Math.max(b[k],c[k])))])}}out.push(rows.at(-1));return out;}
 const STYLES={
+ // Original, unbranded sports EV, not a reconstruction of any production
+ // vehicle. Keep the four contact patches and established planar envelope.
+ roadster:{body:B.map(([z,w,y])=>[z,w*(z<-.90?1-.028*Math.max(0,(-z-.90)/.95):1),y-(z<-.92?.055*Math.max(0,(-z-.92)/.93):z>.92?.035*Math.max(0,(z-.92)/.925):.035)]),
+  cabin:[[-.90,.74,.72],[-.65,.70,.90],[-.37,.64,1.055],[-.12,.60,1.15],[.19,.605,1.16],[.52,.62,1.105],[.81,.68,.94],[1.14,.76,.76]],tail:1.845},
  touring:{body:B,cabin:[[-.80,.74,.78],[-.62,.72,.95],[-.38,.67,1.17],[-.12,.625,1.28],[.18,.625,1.32],[.53,.63,1.30],[.81,.68,1.16],[1.12,.76,.83]],tail:1.845},
  hatch:{body:B.map(([z,w,y])=>[z>.80?.8+(z-.8)*.90:z,w*(z<-.85?.94:1),y+(z>.8?.055:z<-.85?-.018:0)]),cabin:[[-.79,.74,.78],[-.53,.71,1.04],[-.28,.665,1.32],[.03,.64,1.44],[.39,.64,1.45],[.69,.67,1.42],[.94,.72,1.30],[1.12,.75,.88]],tail:1.74},
  utility:{body:B.map(([z,w,y])=>[z,Math.min(1.035,w+.09*Math.max(0,(Math.abs(z)-1.35)/.50)),y+.075]),cabin:[[-.84,.77,.85],[-.61,.76,1.13],[-.38,.735,1.44],[-.14,.72,1.56],[.28,.72,1.59],[.64,.72,1.58],[.95,.75,1.47],[1.18,.79,.94]],tail:1.845}
 };
-function styleOf(v,utility){return utility?'utility':Number.isInteger(v.id)&&v.id%3===2?'hatch':'touring'}
+function styleOf(v,utility){return utility?'utility':v.id==null?'roadster':Number.isInteger(v.id)&&v.id%3===2?'hatch':'touring'}
 /** At most one extra mesh; distance and quality gated independently of gameplay. */
 export function heroVehicleTargets(car,traffic,player,enabled){if(!enabled||![player?.x,player?.z].every(Number.isFinite))return new Set();return new Set([car,...(Array.isArray(traffic)?traffic:[])].filter(v=>v&&Number.isFinite(v.x)&&Number.isFinite(v.z)).map(v=>({v,d:Math.hypot(v.x-player.x,v.z-player.z)})).filter(x=>x.d<=HERO_RANGE).sort((a,b)=>a.d-b.d).slice(0,HERO_LIMIT).map(x=>x.v));}
 const sub=(a,b)=>a.map((x,i)=>x-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=n=>{const d=Math.hypot(...n)||1;return n.map(v=>v/d)};
@@ -60,21 +65,44 @@ function compile(style){
  // Door seam, chrome handle, side skirt, mirror housing. Still entirely within collision envelope.
  for(const s of [-1,1]){
   const sidePt=(z,y)=>{const a=section(bodyAt(z));let i=1;while(i<a.length-1&&a[i][1]>y)i++;const b=a[i-1],c=a[i],t=clamp((y-b[1])/(c[1]-b[1]||1),0,1),p=mix(b,c,t);return [s*(p[0]+.006),p[1],z]};
-  for(const z of [-.64,.18,.72])Q(sidePt(z,.32),sidePt(z+.013,.32),sidePt(z+.013,.71),sidePt(z,.71),'black',s<0);
-  Q(sidePt(.29,.64),sidePt(.44,.64),sidePt(.44,.665),sidePt(.29,.665),'rim',s<0);
+  const sport=style==='roadster',seams=sport?[-.55,.55]:[-.64,.18,.72],seamTop=sport?.64:.71,handle=sport?.59:.64;
+  for(const z of seams)Q(sidePt(z,.32),sidePt(z+.013,.32),sidePt(z+.013,seamTop),sidePt(z,seamTop),'black',s<0);
+  Q(sidePt(.29,handle),sidePt(.44,handle),sidePt(.44,handle+.025),sidePt(.29,handle+.025),sport?'titanium':'rim',s<0);
   Q(sidePt(-.67,.25),sidePt(.65,.25),sidePt(.65,.282),sidePt(-.67,.282),'black',s<0);
-  const m0=[s*.84,.84,-.58],m1=[s*1.07,.88,-.53],m2=[s*1.07,.87,-.37],m3=[s*.84,.82,-.38];Q(m0,m1,m2,m3,'black',s<0);Q(m1,[s*1.05,.95,-.51],[s*1.05,.94,-.39],m2,'paint',s<0);
+  if(sport)Q(sidePt(-.63,.285),sidePt(.62,.285),sidePt(.56,.300),sidePt(-.59,.300),'titanium',s<0);
+  const lower=sport?.055:0,m0=[s*.84,.84-lower,-.58],m1=[s*1.07,.88-lower,-.53],m2=[s*1.07,.87-lower,-.37],m3=[s*.84,.82-lower,-.38];Q(m0,m1,m2,m3,'black',s<0);Q(m1,[s*1.05,.95-lower,-.51],[s*1.05,.94-lower,-.39],m2,sport?'titanium':'paint',s<0);
+ }
+ // Sculpted rear aero lip with metallic edge, physically attached to the
+ // authored deck. A visual styling cue only, not functional aero or lift.
+ if(style==='roadster'){
+  const deck=(z,u,lift=0)=>{
+   const a=section(bodyAt(z)),target=Math.abs(u)*a[4][0];let j=1;while(j<4&&a[j][0]<target)j++;
+   const t=clamp((target-a[j-1][0])/(a[j][0]-a[j-1][0]||1),0,1),p=mix(a[j-1],a[j],t);
+   return [Math.sign(u)*p[0],p[1]+lift,z];
+  };
+  const A=deck(1.33,-.80,.007),B=deck(1.33,.80,.007),C=deck(1.53,.76,.057),D=deck(1.53,-.76,.057);
+  Q(A,B,C,D,'paint',true);
+  Q(D,C,deck(1.57,.73,.021),deck(1.57,-.73,.021),'titanium',true);
+  Q(A,D,deck(1.57,-.73,.021),deck(1.33,-.80,.002),'black');
+  Q(B,C,deck(1.57,.73,.021),deck(1.33,.80,.002),'black',true);
  }
  // Real round tire shoulder + concentric recessed rim and spoke faces. No floor overlap.
  for(const s of [-1,1])for(const z of axles){const n=20,ring=(r,x,i)=>{const a=2*Math.PI*i/n;return [s*x,.35+Math.cos(a)*r,z+Math.sin(a)*r]};const rings=[[.285,.73],[.345,.79],[.35,.90],[.333,.985],[.292,1.02],[.215,1.018]];const colors=['rubber','tire','tire','rubber','rim'];
   for(let j=1;j<rings.length;j++)for(let i=0;i<n;i++)Q(ring(...rings[j-1],i),ring(...rings[j-1],i+1),ring(...rings[j],i+1),ring(...rings[j],i),colors[j-1],s<0);
   for(let i=0;i<n;i++)T([s*1.014,.35,z],ring(.215,1.018,i+(s<0?1:0)),ring(.215,1.018,i+(s<0?0:1)),'hub');
   for(let i=0;i<5;i++){const a=i*Math.PI*2/5,p=(r,o)=>[s*1.022,.35+Math.cos(a+o)*r,z+Math.sin(a+o)*r];Q(p(.055,-.33),p(.195,-.105),p(.195,.105),p(.055,.33),'rim',s<0);}
+  // Original shallow diagonal tread strips on the hero sports EV only.
+  // Interpolate the actual tire belt; keep the radius capped at .35 m so
+  // all four contacts and existing collision envelope are unchanged.
+  if(style==='roadster')for(let i=0;i<n;i+=2){
+   const tread=(x,k)=>{const a=2*Math.PI*k/n,r=x<=.90?.345+(x-.79)/.11*.005:.35-(x-.90)/.085*.017;return [s*x,.35+Math.cos(a)*Math.min(.35,r+.0008),z+Math.sin(a)*Math.min(.35,r+.0008)];};
+   Q(tread(.81,i+.15),tread(.81,i+.30),tread(.965,i+.64),tread(.965,i+.49),'groove',s<0);
+  }
  }
  return triangles;
 }
 const models=new Map();
-const staticMaterials={black,tire,rubber,rim,hub,glass,rearGlass,head};
+const staticMaterials={black,tire,rubber,rim,hub,glass,rearGlass,head,titanium,groove};
 export function vehicleHeroMesh(mesh,vehicle,body,{utility=false,braking=false,signal=0,blink=false}={}){
  const style=styleOf(vehicle,utility);if(!models.has(style))models.set(style,compile(style));const model=models.get(style),paint=M(body,'carPaint');
  const start=mesh.p.length,co=Math.cos(vehicle.heading),si=Math.sin(vehicle.heading),normal=new Float32Array(model.length*9);
