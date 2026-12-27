@@ -1196,7 +1196,7 @@ function updateDetailedAtlas(force=false){
  const now=performance.now();if(!force&&now-cityAtlasAt<250)return;cityAtlasAt=now;
  const model=detailedAtlasSnapshot();if(model)cityAtlas.update(model,now,force);
 }
-function clear(){playerLocomotion=null;entryAssist=null;if(inside)inside.portalAssist=null;jump=groundJump();jumpBuffer=0;keys.clear();brakePointers.clear();eagleFlapPointers.clear();jumpHoldPointers.clear();streetCameraDistance=null;joystick.reset();car.speed=0;walkX=0;walkZ=0;carry=0;drag=null;cameraPointers.clear()}
+function clear(){playerLocomotion=null;entryAssist=null;if(inside)inside.portalAssist=null;jump=groundJump();jumpBuffer=0;keys.clear();brakePointers.clear();jumpHoldPointers.clear();streetCameraDistance=null;eagleFlapPointers.clear();joystick.reset();car.speed=0;walkX=0;walkZ=0;carry=0;drag=null;cameraPointers.clear()}
 function moonNearby(){return !inside&&!driving&&Math.hypot(player.x-silverMoon.door.x,player.z-silverMoon.door.z)<7}
 function jumpCeiling(){
  if(flying(flight)||driving||recovery||lunarRegion(player)&&!inside||inside?.stair||inside?.b.id==='recovery-clinic'||!gl||!program)return 0;

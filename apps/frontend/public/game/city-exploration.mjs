@@ -18,7 +18,7 @@ export const isAirborne=state=>state.height>0||state.velocity!==0;
 // Platform-style control. A tap produces a short hop, a hold retains the
 // existing full-height ballistic jump. Buffer only an explicitly pressed
 // jump in the final 140ms of a descent; never grant a mid-air extra jump.
-export const JUMP_BUFFER=.14,JUMP_TAP_HEIGHT=.12,JUMP_CUT_SPEED=2.15;
+export const JUMP_BUFFER=.14,JUMP_TAP_HEIGHT=.12,JUMP_CUT_SPEED=2.50;
 export function pressControlledJump(state,ceiling=JUMP_MAX){
  if(!Number.isFinite(ceiling)||ceiling<.18)return {jump:state,buffer:0};
  if(!isAirborne(state))return {jump:startJump(state,ceiling),buffer:0};

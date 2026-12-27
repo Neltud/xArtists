@@ -24,7 +24,7 @@ try{
   await context.addInitScript(seed=>{if(!localStorage.getItem('culture-city-checkpoint-v1'))localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify(seed))},initial);
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
-   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
+   await page.goto(origin+(mobile?'/game/?place=academy':'/game/'),{waitUntil:'domcontentloaded'});
    await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:45000});
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    await page.locator('#jumpAction:not([disabled])').waitFor();
@@ -48,16 +48,23 @@ try{
     await wait(s=>s.at(-1)?.speed<.1&&s.some(q=>q.speed>4.6));
     console.log('PASS desktop short/full jump; short peak',tapPeak,'; responsive sprint and stop');
    }else{
+    await page.locator('#moveJoystick').scrollIntoViewIfNeeded();
+    await page.locator('#jumpAction').scrollIntoViewIfNeeded();
     const j=await page.locator('#moveJoystick').boundingBox(),b=await page.locator('#jumpAction').boundingBox();assert(j&&b&&b.height>=44);
     const cdp=await context.newCDPSession(page);
     const stick={x:j.x+j.width/2,y:j.y+j.height*.16,id:1},hop={x:b.x+b.width/2,y:b.y+b.height/2,id:2};
     await reset();
     try{
+     const hits=await page.evaluate(([stick,hop])=>[document.elementFromPoint(stick.x,stick.y)?.closest('#moveJoystick')?.id,document.elementFromPoint(hop.x,hop.y)?.closest('#jumpAction')?.id],[stick,hop]);
+     assert.deepEqual(hits,['moveJoystick','jumpAction'],'both physical touch targets must be hit-testable');
      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick]});
+     await wait(s=>s.some(q=>q.speed>.55));
+     assert(await page.locator('#moveJoystick').evaluate(el=>el.classList.contains('joystick-active')),'first finger starts real walking');
      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick,hop]});
      await wait(s=>s.some(q=>q.speed>.55&&q.height>.25));
-     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
      await wait(landed);
+     assert(await page.locator('#moveJoystick').evaluate(el=>el.classList.contains('joystick-active')),'second finger must not cancel movement');
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}).catch(()=>{});await cdp.detach();}
     console.log('PASS mobile concurrent joystick and jump; touch release and landing');
    }

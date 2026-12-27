@@ -8,7 +8,7 @@ const dt=1/120;
 function hop(held,ceiling=JUMP_MAX){let {jump,buffer}=pressControlledJump(groundJump(),ceiling),peak=0,n=0;while(isAirborne(jump)&&n++<180){({jump,buffer}=stepControlledJump(jump,buffer,held,dt,ceiling));peak=Math.max(peak,jump.height)}return {peak,n,jump};}
 test('tap and hold yield two controllable heights, with the original maximum and ceiling preserved',()=>{
  const tap=hop(false),full=hop(true),low=hop(true,.25);
- assert(tap.peak>.21&&tap.peak<.42,JSON.stringify(tap));
+ assert(tap.peak>.30&&tap.peak<.42,JSON.stringify(tap));
  assert(full.peak>.88&&full.peak<=JUMP_MAX);
  assert(tap.n<full.n);assert(low.peak>.24&&low.peak<=.25);
  assert.deepEqual(tap.jump,groundJump());assert.deepEqual(full.jump,groundJump());
