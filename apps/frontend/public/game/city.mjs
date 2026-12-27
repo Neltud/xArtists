@@ -100,7 +100,7 @@ import {createArchivesPbrBridge,archivePbrEligible,archiveMeshFrame} from './cit
 import {faceNormals,districtLight,vertexSource,fragmentSource,roomFinish,createStreetTraffic,normalizeTrafficMode,resolveTrafficMode,solarLighting} from './city-visuals.mjs';
 import {screenCorners,projectScreen,screenTransform,canUseScreen,canProjectTerminal} from './spatial-screen.mjs';
 import {readWallArt,wallPanel,canPaint,setWallArt,eraseWallArt,paintMesh} from './city-art.mjs';
-import {STEP,advanceClock,approachVelocity,approachAngle,renderSize,nextScale} from './city-performance.mjs';
+import {STEP,advanceClock,approachVelocity,approachAngle,renderSize,nextScale,emergencyAutoScale} from './city-performance.mjs';
 import {immersiveRoomCamera,enclosedRoomCamera,enclosedConnectorCamera,zoomDistance,roomCameraBlocked,followCamera,avatarFacing,aimElevation,cameraElevation,dragElevation} from './city-camera.mjs';
 import {restingFlight,flying,toggleFlight,boostFlight,stepControlledFlight,eagleHorizontalVelocity,acceptedEagleVelocity,eagleCameraFrame,moveFlight,flightBodyOverlaps,flightContactCitizens,residentLandingFloor,eagleFlightPose,eagleWingMesh,controlledEagleReserve,forceRestFlight,FLIGHT_CLEARANCE} from './city-eagle-flight.mjs';
 import {characterMesh,contactShadow,normalizeAvatarOutfit,avatarOutfitKey} from './city-character.mjs';
@@ -1790,7 +1790,7 @@ function frame(now){
   refreshRoute();if(elapsed-lastSave>3){lastSave=elapsed;saveCheckpoint()}
  }
  if(!document.hidden&&!moduleHost.active&&!parentPaused&&!$('talkDialog').open&&$('city-directory').hidden){
-  if(!paused&&clock.frameMs>0){meanMs=meanMs*.95+clock.frameMs*.05;qualityElapsed+=clock.frameMs/1000;if(qualityElapsed>=2){qualityElapsed=0;renderScale=nextScale(renderScale,meanMs,qualityMode);$('qualityStatus').textContent=Math.round(1000/meanMs)+' i/s · '+Math.round(renderScale*100)+' % · mesure locale'}}
+  if(!paused&&clock.frameMs>0){meanMs=meanMs*.95+clock.frameMs*.05;qualityElapsed+=clock.frameMs/1000;const urgent=emergencyAutoScale(renderScale,clock.frameMs,qualityMode);if(urgent<renderScale){renderScale=urgent;qualityElapsed=2}if(qualityElapsed>=2){qualityElapsed=0;renderScale=nextScale(renderScale,meanMs,qualityMode);$('qualityStatus').textContent=Math.round(1000/meanMs)+' i/s · '+Math.round(renderScale*100)+' % · mesure locale'}}
   render();if(now-hudAt>=100){hudAt=now;minimap();updateHud()}
  }requestAnimationFrame(frame)
 }

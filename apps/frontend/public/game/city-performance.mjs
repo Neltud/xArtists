@@ -22,3 +22,11 @@ export function nextScale(scale,meanMs,mode){
  if(meanMs<17)return Math.min(1,scale+.05);
  return scale;
 }
+
+// An overloaded software or mobile GPU can block inputs while waiting for the
+// gradual two-second governor. Respond to genuinely measured severe frames
+// immediately in Auto, leave manual Quality/Performance completely unchanged.
+export function emergencyAutoScale(scale,frameMs,mode){
+ if(mode!=='auto'||!Number.isFinite(frameMs)||frameMs<90)return scale;
+ return Math.min(scale,frameMs>=250?.55:.70);
+}
