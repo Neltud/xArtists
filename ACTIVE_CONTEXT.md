@@ -1,5 +1,17 @@
 # ACTIVE_CONTEXT — xArtists / xOrus
 
+## Sonde — 28 décembre 2026 (~05:34 UTC)
+
+- Lecture publique. Pages **0.144.0** sert `efa248258e008690e6e5cb80b0614f4565f1bea0` (`lia_live_trading=false`, `built_at` `2026-12-28T04:39:25.635Z`, 143 routes, workflow `52225448018`). L'API sert `7607d77a618db1fdb48349318f4f4da036c1f700`. Identité **DRIFT**. Pages a avancé depuis le 27 (`e28d5204`). L'API non. Discovery **GO**. Ce n'est pas un GO commerce et pas un go-live total.
+- API Render HTTP **200**. `api.xartists.art` **non résolu**. `mail.xartists.art` résolu (`146.59.146.223`) ; réception de `hello@` non prouvée. CORS : origine officielle renvoyée, origine étrangère sans écho.
+- Flags lus : PayBox configuré en prod, checkout **off**, marchand non vérifié ; MoonPay off ; Stripe live off ; enchères off ; mint live off ; dry-run on ; dispatch off ; `mint_oidc_pull_enabled=true` (lecture, pas un mint) ; upload Studio off ; media `enabled=false` ; pont $TRO off ; OpenSea execution off ; `lia_live_trading=0` ; SIWX requis. `GET /v1/xorus/coinbase-public` : `adapter_present_read_disabled`, `quotes=[]`, `checked_at` `2026-12-28T05:32:46.936Z`.
+- Studio store `GET /v1/ops/studio-store/status` HTTP **503**, `table_ready=false`, `schema_ready=false`. Orders store HTTP 200, `table_ready=true` : une table n'est pas un paiement.
+- Code de cette tranche, **pas un GO** : `services/access-api/src/totalGoLive.mjs`. La phrase « go live total » répond `NO`. Aligner les SHA n'autorise pas le commerce. Une table de commandes prête n'est pas un paiement. Un forçage est ignoré. Aucune route HTTP. Aucun APY. Aucun prix inventé.
+- Bloquants humains inchangés et **ouverts** : [#428](https://github.com/Neltud/xArtists/issues/428), [#341](https://github.com/Neltud/xArtists/issues/341). [#826](https://github.com/Neltud/xArtists/pull/826) (0.145.0) n'est pas servi : le public est 0.144.0.
+- Interdit : `LIA_LIVE_TRADING`, `paybox_checkout_enabled`, mint public, assisted POST, annonce de commerce ouvert, annonce de go-live total, dire « même SHA » sur cette sonde, traiter un redéploiement API comme un GO commerce.
+
+Preuve : [`docs/ops/PROBE_PUBLIC_2026-12-28.md`](docs/ops/PROBE_PUBLIC_2026-12-28.md). Récap : [`docs/ops/DAPP_RECAP_2026-12-28.md`](docs/ops/DAPP_RECAP_2026-12-28.md). Veille : [`docs/ops/VEILLE_2026-12-28.md`](docs/ops/VEILLE_2026-12-28.md).
+
 ## Sonde — 27 décembre 2026 (~05:34 UTC)
 
 - Lecture publique. Pages **0.144.0** sert `e28d5204` (`lia_live_trading=false`, `built_at` `2026-12-26T22:36:58.505Z`, 143 routes, workflow `52018916735`). L'API sert `7607d77a`. Identité **DRIFT**, pas le même SHA. Discovery **GO**. Ce n'est pas un GO commerce et pas un go-live total.

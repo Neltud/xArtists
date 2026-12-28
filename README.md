@@ -15,6 +15,12 @@ xArtists est une dApp d'art et de création : découverte sans wallet, œuvres p
 
 Les identifiants historiques `/lia` et `lia/` restent en compatibilité pendant la migration vers **xOrus**. L'archive Vellum/Chorus n'est plus un moteur autorisé à lancer des transactions. Le vote externe ChatGPT est au plus de 15 % ; Sentinel garde son veto.
 
+## État confirmé au 28 décembre 2026
+
+Sonde `2026-12-28T05:34Z`. Pages **0.144.0** sert `efa248258e008690e6e5cb80b0614f4565f1bea0` (143 routes, `lia_live_trading=false`, construit `2026-12-28T04:39:25Z`, workflow [52225448018](https://github.com/Neltud/xArtists/actions/runs/52225448018)). API Render **HTTP 200**, SHA **`7607d77a618db1fdb48349318f4f4da036c1f700`**. Ce n'est pas le même commit. Checkout, mint live, enchères, upload et pont $TRO **off**. PayBox configuré en prod, checkout **désactivé**. Studio store **503**. Media **disabled**. `api.xartists.art` **non résolu**. `GET /v1/xorus/coinbase-public` reste `adapter_present_read_disabled`, `quotes=[]`.
+
+Le site de découverte est **live**. L'identité Pages/API est en **DRIFT**. Le commerce ne l'est pas. La réponse papier `totalGoLive` est **NO**, même si l'on demande un go-live total et même si les SHA devenaient égaux. Détail : [sonde du 28 déc](docs/ops/DAPP_RECAP_2026-12-28.md).
+
 ## État confirmé au 25 décembre 2026
 
 Sonde `2026-12-25T05:33Z`. Pages **0.144.0** sert `0dde7cdb` (143 routes, `lia_live_trading=false`, construit `2026-12-25T05:07:34Z`, workflow [51729101334](https://github.com/Neltud/xArtists/actions/runs/51729101334)). API Render **HTTP 200**, SHA **`c362c795`**. Ce n’est pas le même commit : tick data après le build Pages. Checkout, mint live, enchères, upload et pont $TRO **off**. PayBox configuré en prod, checkout **désactivé**. Studio store **503**. `api.xartists.art` **NXDOMAIN**. `GET /v1/xorus/coinbase-public` reste `adapter_present_read_disabled`, `quotes=[]`.

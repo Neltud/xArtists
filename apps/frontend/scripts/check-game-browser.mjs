@@ -122,10 +122,14 @@ try{
  }
  // Test-only fixed solar time + same camera. Baseline disables only the
  // new pane material selection. The true renderer and geometry stay intact.
- async function reviewFacadeGlass(browser){
+ async function reviewFacadeGlass(){
   const evidence=[];
   for(const [label,seconds] of [['noon',60],['night',180]])for(const enabled of [false,true]){
-   const context=await browser.newContext({viewport:{width:1440,height:1000}});
+   // Isolate each fixed-time/material case in its own GPU process. Closing a
+   // context alone leaves software-renderer caches and pending GPU work in
+   // the browser used for the preceding case. Keep the same viewport and gates.
+   const isolated=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+   const context=await isolated.newContext({viewport:{width:1440,height:1000}});
    let changedClock=false,changedMaterial=enabled;
    try{
     await context.route('**/*',async route=>{
@@ -154,8 +158,8 @@ try{
     const frame=await canvas.evaluate(c=>({triangles:Number(c.dataset.staticWorldTriangles),glError:c.getContext('webgl')?.getError()??-1}));
     assert(frame.triangles>1000&&frame.glError===0);
     const output='facade-review-'+label+'-'+(enabled?'candidate':'baseline')+'.png';
-    const facadePng=await page.screenshot({path:output,clip,timeout:90000});
-    assert(facadePng.length>10000&&facadePng.readUInt32BE(16)>=300&&facadePng.readUInt32BE(20)>=300,'real facade PNG required');
+    // Capture is a compositor readback, not part of interactive frame timing.
+    // Sample the real running renderer before requesting that expensive readback.
     const timing=await page.evaluate(()=>new Promise(resolve=>{
      let last=null,id=0,done=false;const samples=[];
      const finish=()=>{if(done)return;done=true;cancelAnimationFrame(id);clearTimeout(timer);resolve(samples)};
@@ -163,16 +167,19 @@ try{
      const cb=now=>{if(last!==null)samples.push(now-last);last=now;if(samples.length>=12)finish();else id=requestAnimationFrame(cb)};
      id=requestAnimationFrame(cb);
     }));
+    console.log('FACADE FRAME SAMPLES '+JSON.stringify({label,enabled,triangles:frame.triangles,ms:timing}));
+    const facadePng=await page.screenshot({path:output,clip,timeout:90000});
+    assert(facadePng.length>10000&&facadePng.readUInt32BE(16)>=300&&facadePng.readUInt32BE(20)>=300,'real facade PNG required');
     assert(timing.length>=3&&timing.every(t=>Number.isFinite(t)&&t>0));assert.deepEqual(errors,[]);
     const asc=timing.slice().sort((a,b)=>a-b);
     evidence.push({label,enabled,output,triangles:frame.triangles,ms:timing,p50Ms:(asc[Math.floor((asc.length-1)/2)]+asc[Math.floor(asc.length/2)])/2,p95Ms:asc[Math.ceil(asc.length*.95)-1]});
-   }finally{await context.close()}
+   }finally{await context.close();await isolated.close()}
   }
   assert(evidence.length===4&&evidence.every(v=>v.triangles===evidence[0].triangles),'geometry changed during review');
   const proof={renderer:'Chromium SwiftShader software only; not hardware FPS',mode:'quality 100%',testOnlyFixedSolarTime:true,evidence};
   await writeFile('facade-review-proof.json',JSON.stringify(proof,null,2));console.log('FACADE REVIEW '+JSON.stringify(proof));
  }
- if(scenario==='facade-review')await reviewFacadeGlass(browser);
+ if(scenario==='facade-review'){await browser.close();browser=null;await reviewFacadeGlass();}
  // Run vehicle timing in its own browser process, not before the spatial smoke.
  if(scenario==='vehicle-timing')await compareVehicleFrames(browser);
  if(['all','core','core-desktop'].includes(scenario)){
