@@ -4,6 +4,8 @@ on:
     paths:
       - 'apps/frontend/public/game/heritage/**'
       - 'apps/frontend/scripts/*giza*'
+      - 'apps/frontend/scripts/check-survey-joystick.mjs'
+      - 'apps/frontend/tests/heritage-survey-*.test.mjs'
       - 'apps/frontend/tests/*giza*'
       - 'apps/frontend/tests/sphinx-geometry.test.mjs'
       - 'apps/frontend/tests/guided-archaeology.test.mjs'
@@ -34,7 +36,7 @@ jobs:
         working-directory: apps/frontend
         run: |
           npm ci
-          node --test tests/giza-*.test.mjs tests/guided-archaeology.test.mjs tests/sphinx-geometry.test.mjs
+          node --test tests/giza-*.test.mjs tests/guided-archaeology.test.mjs tests/sphinx-geometry.test.mjs tests/heritage-survey-*.test.mjs
           npm run build
       - name: Install isolated Playwright Chromium
         run: |
@@ -46,6 +48,7 @@ jobs:
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-guide/node_modules/playwright/index.mjs"
           node scripts/check-combined-giza-browser.mjs dist
           node scripts/check-game-giza.mjs dist ${{ matrix.width }}
+          node scripts/check-survey-joystick.mjs dist
       - name: Preserve actual browser proof
         if: always()
         uses: actions/upload-artifact@v4
@@ -54,5 +57,6 @@ jobs:
           path: |
             apps/frontend/combined-giza-proof/
             apps/frontend/giza-browser-proof/
+            apps/frontend/survey-joystick-proof/
           if-no-files-found: warn
           retention-days: 7
