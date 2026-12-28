@@ -1,0 +1,52 @@
+name: ART HUNTER — mobile ground-shadow review
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/city.mjs'
+      - 'apps/frontend/public/game/city-visuals.mjs'
+      - 'apps/frontend/public/game/city-ground-shadow.mjs'
+      - 'apps/frontend/public/game/city-character.mjs'
+      - 'apps/frontend/public/game/city-lunar-access.mjs'
+      - 'apps/frontend/public/game/city-silver-moon.mjs'
+      - 'apps/frontend/public/game/city-solar-shadow.mjs'
+      - 'apps/frontend/tests/city-ground-shadow.test.mjs'
+      - 'apps/frontend/scripts/check-game-mobile-shadows.mjs'
+      - '.github/workflows/art-hunter-mobile-shadow-review.yml'
+permissions:
+  contents: read
+jobs:
+  mobile-shadow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Ground-shadow regressions and full frontend build
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/city-ground-shadow.test.mjs tests/city-solar-shadow.test.mjs tests/city-character.test.mjs
+          npm run build
+      - name: Install isolated pinned browser dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Real bright street and lunar mobile shadow modes
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          export MOBILE_SHADOW_SCREENSHOTS="$RUNNER_TEMP/mobile-shadow-proof"
+          node scripts/check-game-mobile-shadows.mjs dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-shadow-proof
+          path: ${{ runner.temp }}/mobile-shadow-proof/
+          if-no-files-found: warn
