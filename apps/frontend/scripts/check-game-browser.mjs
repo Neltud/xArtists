@@ -164,7 +164,9 @@ try{
     const timing=await page.evaluate(()=>new Promise(resolve=>{
      let last=null,id=0,done=false;const samples=[];
      const finish=()=>{if(done)return;done=true;cancelAnimationFrame(id);clearTimeout(timer);resolve(samples)};
-     const timer=setTimeout(finish,24000);
+     // SwiftShader CI is a software renderer; retain the exact interval gate
+     // while allowing enough wall time for actual slow frames. Do not infer FPS.
+     const timer=setTimeout(finish,60000);
      const cb=now=>{if(last!==null)samples.push(now-last);last=now;if(samples.length>=12)finish();else id=requestAnimationFrame(cb)};
      id=requestAnimationFrame(cb);
     }));

@@ -13,3 +13,18 @@ test('actual local 240 residents and academy roles, scripted guides, authored na
  for(const id of genesisIds){const g=genesisCharacter(id);assert.equal(localizedResidentRole(g.name+' · '+g.id,'ar').text,g.name+' · '+g.id);assert.equal(genesisRoster(id).index,g.index);}
 });
 test('all sampled 63 actual resident activity labels and six additional authored activity strings localized; unknown stays true-language fallback',()=>{const s=new Set;for(let t=0;t<240;t+=3)for(const p of [...neighborhoodResidents(t),...ambientResidents(t),...pedestrians(t),...gatheringResidents(t,blocked)])s.add(p.activity);assert.equal(s.size,63);assert.equal(localizedActivitySources.length,69);for(const a of localizedActivitySources)for(const lang of PLACE_NAME_LANGS){const t=localizedActivityLabel(a,lang);assert.equal(t.language,lang,a);if(lang==='ar')assert.match(t.text,/[\u0600-\u06ff]/u);}for(const a of s)assert(localizedActivitySources.includes(a),a);assert.equal(localizedResidentRole('Nouveau rôle inconnu','ar').language,'fr');assert.equal(localizedResidentRole('Nouveau rôle inconnu','ar').text,'Nouveau rôle inconnu');assert.equal(localizedActivityLabel('Activité inédite','ar').language,'fr');});
+
+import{moduleTopic}from'../public/game/city-module-locales.mjs';
+import{localizedResidentStory}from'../public/game/city-dialogue-locale.mjs';
+test('specialty role matches canonical reviewed heading, explicit resident ID and actual dialogue, not unknown labels',()=>{
+ const specialists=neighborhoodResidents(0).map(npc=>({npc,canonical:neighborhoodDialogue(npc)})).filter(({canonical})=>canonical.specialty);
+ assert(specialists.length>0);
+ for(const {npc,canonical} of specialists)for(const lang of PLACE_NAME_LANGS){
+  const role=localizedResidentRole(canonical.role,lang),topic=moduleTopic(canonical.specialty,lang);
+  assert.equal(role.language,lang);assert(role.text.endsWith(' · '+topic.title));assert(role.text.includes(npc.name));
+  assert.equal(localizedResidentStory(canonical,npc,buildings,lang).role.text,role.text);
+ }
+ for(const source of ['Résident XA-0029 · Sujet non vérifié','Résident XA-0029 · Œuvre et auteur !','Résident Alice · Œuvre et auteur']){
+  const role=localizedResidentRole(source,'ar');assert.equal(role.language,'fr');assert.equal(role.text,source);
+ }
+});

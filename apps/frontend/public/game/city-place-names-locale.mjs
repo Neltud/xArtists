@@ -1,4 +1,5 @@
 // Read-only translation of actual map labels and role/activity descriptions. IDs and original source names are canonical.
+import {moduleTopic} from './city-module-locales.mjs';
 import {dialogueText,dialogueTemplate} from './city-dialogue-locale.mjs';
 export const PLACE_NAME_LANGS=Object.freeze(['fr','en','es','de','ru','uk','zh','ar']);
 const BUILDINGS=Object.freeze({
@@ -1863,6 +1864,17 @@ export function localizedResidentRole(source,lang){
  const t=pick(ROLES,source,lang);if(t!==null)return label(t,lang,true);
  const d=dialogueText(source,lang);if(d.localized)return label(d.text,d.language,true);
  if(/^Résident XA-\d{4}$/.test(source)){const name=source.slice('Résident '.length),v=dialogueTemplate(source,'Résident {name}',{name},lang);return label(v.text,v.language,v.localized)}
+ // Specialty headings are exact reviewed educational topics, never invented roles.
+ const specialist=/^Résident (XA-\d{4}) · (.+)$/.exec(source);
+ if(specialist){
+  const [,name,heading]=specialist;
+  const matching=Object.keys(BUILDINGS).filter(id=>moduleTopic(id,'fr')?.title===heading).map(id=>moduleTopic(id,lang));
+  const names=new Set(matching.filter(topic=>topic?.locale===lang).map(topic=>topic.title));
+  if(matching.length&&matching.every(topic=>topic?.locale===lang)&&names.size===1){
+   const base='Résident '+name,v=dialogueTemplate(base,'Résident {name}',{name},lang);
+   if(v.localized)return label(v.text+' · '+[...names][0],lang,true);
+  }
+ }
  // The prefix is a proper character name, not a role. Translate only an
  // exact known descriptive suffix; do not infer gender/occupation or IDs.
  const i=source.indexOf(' · ');if(i>0){const prefix=source.slice(0,i),suffix=source.slice(i+3),role=pick(ROLES,suffix,lang),v=dialogueText(suffix,lang);if(role||v.localized)return label(prefix+' · '+(role||v.text),lang,true);}
