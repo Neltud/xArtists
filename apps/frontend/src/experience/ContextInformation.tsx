@@ -9,7 +9,10 @@ type CoverageReader={worldCoverageStore:()=>{subscribe:(listener:(feed:unknown)=
 const coverageUrl:string='/game/city-world-coverage.mjs'
 const relevantIds=new Set(['daily','ads','lia','command'])
 const readerUrl:string='/game/city-place-info.mjs'
-export default function ContextInformation({id,fr}:{id:string;fr:boolean}){
+export default function ContextInformation(props:{id:string;fr:boolean}){
+ return <ContextInformationBody key={props.id} {...props}/>
+}
+function ContextInformationBody({id,fr}:{id:string;fr:boolean}){
  const [entry,setEntry]=useState<{id:string;info:PlaceInfo}|null>(null)
  const [openId,setOpenId]=useState<string|null>(null)
  const [live,setLive]=useState<{id:string;fr:boolean;value:Coverage|null}|null>(null)
