@@ -1,0 +1,140 @@
+{
+  "version": 2,
+  "origin": "Original xArtists interpreted metric-constrained sculpt from public numeric measurements; not a scan, not exact field reconstruction; no third-party geometry or textures imported. Head refined from qualitative observation of multi-angle open-license photographs and historic Kapp front elevation, no photo pixels/traced outlines imported. Unmeasured features remain approximate.",
+  "axis": "X east, Y elevation, Z south",
+  "baseAnchor": [
+    309.62,
+    25.52,
+    429.71
+  ],
+  "source": "source-constraints.json / Lehner 1991 chapter 5, 1992 pp58\u201359",
+  "models": [
+    {
+      "id": "hd",
+      "file": "sphinx-hd.bin",
+      "sha256": "cf2cfe5600a03450237fa27f3885f9efa0493a826fda2e8745407e78a3814295",
+      "bytes": 1485056,
+      "vertices": 36282,
+      "weldedVertices": 27002,
+      "triangles": 54000,
+      "groups": [
+        24363,
+        17218,
+        12419
+      ],
+      "bounds": [
+        [
+          -36.275,
+          0.0,
+          -9.55
+        ],
+        [
+          36.275,
+          20.22,
+          9.55
+        ]
+      ],
+      "dimensions": [
+        72.55,
+        20.22,
+        19.1
+      ],
+      "headBounds": [
+        9.78,
+        5.879800148112137,
+        10.3
+      ],
+      "backMax": 12.38,
+      "maximumWidthPosition": [
+        -27.519427621829113,
+        2.620729914380244,
+        9.55
+      ]
+    },
+    {
+      "id": "mobile",
+      "file": "sphinx-mobile.bin",
+      "sha256": "2f978d8cee68e53f850968300e9a5587ba9321acf0c8c374c02a30588a29ede8",
+      "bytes": 464480,
+      "vertices": 11514,
+      "weldedVertices": 8002,
+      "triangles": 16000,
+      "groups": [
+        7163,
+        5196,
+        3641
+      ],
+      "bounds": [
+        [
+          -36.275,
+          0.0,
+          -9.55
+        ],
+        [
+          36.275,
+          20.22,
+          9.55
+        ]
+      ],
+      "dimensions": [
+        72.55,
+        20.22,
+        19.1
+      ],
+      "headBounds": [
+        9.78,
+        5.876719277338925,
+        10.3
+      ],
+      "backMax": 12.38,
+      "maximumWidthPosition": [
+        -27.498311223172095,
+        2.6387754285681195,
+        9.55
+      ]
+    },
+    {
+      "id": "far",
+      "file": "sphinx-far.bin",
+      "sha256": "d083d11b0c4c9ce6e26b1ed8081580fe6b7e3dc701a21d68df6de7f89487f43c",
+      "bytes": 169896,
+      "vertices": 4277,
+      "weldedVertices": 2752,
+      "triangles": 5500,
+      "groups": [
+        2621,
+        1609,
+        1270
+      ],
+      "bounds": [
+        [
+          -36.275,
+          0.0,
+          -9.55
+        ],
+        [
+          36.275,
+          20.22,
+          9.55
+        ]
+      ],
+      "dimensions": [
+        72.55,
+        20.22,
+        19.1
+      ],
+      "headBounds": [
+        9.779999999999998,
+        5.87393090387163,
+        10.3
+      ],
+      "backMax": 12.38,
+      "maximumWidthPosition": [
+        -27.49427424781414,
+        2.6369797294086506,
+        9.55
+      ]
+    }
+  ],
+  "headReferences": "NOTICE.md#affinement-de-la-t\u00eate-du-sphinx"
+}

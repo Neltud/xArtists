@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "origin": "Original procedural PBR textures, generated locally; not photographs or measured Egyptian stone/sand. No external images.",
+  "licence": "Original project asset; no third-party input.",
+  "generator": "apps/frontend/scripts/generate-giza-materials.py",
+  "profiles": [
+    {
+      "id": "limestone",
+      "seed": 4317,
+      "repeatMetres": 3.0,
+      "files": [
+        {
+          "file": "limestone-color-1024.webp",
+          "bytes": 42870,
+          "sha256": "f77a188076e86e1f671f1000b7b4408d95cf958f02827cdbf0c7cadc9d34ed9f",
+          "size": 1024,
+          "channel": "color"
+        },
+        {
+          "file": "limestone-color-512.webp",
+          "bytes": 13938,
+          "sha256": "510f9edfc3a7a110e8eaea7c3515a1cd0fa267ef38932831a8006ecd8119b9c2",
+          "size": 512,
+          "channel": "color"
+        },
+        {
+          "file": "limestone-normal-1024.webp",
+          "bytes": 1589154,
+          "sha256": "d4dc80a61b767a554c5d7c9df500040748ec05901c98c4991875655d4cc4618c",
+          "size": 1024,
+          "channel": "normal"
+        },
+        {
+          "file": "limestone-normal-512.webp",
+          "bytes": 403392,
+          "sha256": "860305d8c4323edc985a99a4ea3d420e2f13a75ce1b169ab4c852b56db1d20da",
+          "size": 512,
+          "channel": "normal"
+        },
+        {
+          "file": "limestone-roughness-512.webp",
+          "bytes": 81184,
+          "sha256": "1ebc416a63e576f3caa35e833c4fa2ad2b4fcf766611a3d1c6d46943428a4a19",
+          "size": 512,
+          "channel": "roughness"
+        }
+      ]
+    },
+    {
+      "id": "casing",
+      "seed": 4319,
+      "repeatMetres": 2.4,
+      "files": [
+        {
+          "file": "casing-color-1024.webp",
+          "bytes": 27326,
+          "sha256": "d9334b2964ed72fbbefe06183790a00a8a4152a90187bfe604b08f47c3cee834",
+          "size": 1024,
+          "channel": "color"
+        },
+        {
+          "file": "casing-color-512.webp",
+          "bytes": 10220,
+          "sha256": "dc75a2479db70b6e8f968c27bc91f884d044d8ae1ec98862014cd74e2121798d",
+          "size": 512,
+          "channel": "color"
+        },
+        {
+          "file": "casing-normal-1024.webp",
+          "bytes": 1287454,
+          "sha256": "8d95e661123a9dc1b5b3bc4173f8c6c32feae5a5dd213683e409d1463aea6589",
+          "size": 1024,
+          "channel": "normal"
+        },
+        {
+          "file": "casing-normal-512.webp",
+          "bytes": 323810,
+          "sha256": "c6b5393a174824892a224fbd7d4b7745a5afc0716545fc1f2062ca6100caccb5",
+          "size": 512,
+          "channel": "normal"
+        },
+        {
+          "file": "casing-roughness-512.webp",
+          "bytes": 81516,
+          "sha256": "78ee5537794f5d0a72817120e7401fe93588bee39e38a17419d06bdf9af222eb",
+          "size": 512,
+          "channel": "roughness"
+        }
+      ]
+    },
+    {
+      "id": "granite",
+      "seed": 4321,
+      "repeatMetres": 1.8,
+      "files": [
+        {
+          "file": "granite-color-1024.webp",
+          "bytes": 231034,
+          "sha256": "8308c9388893019bf22c2b2d212347c820755295baea6886f683b4fee328c767",
+          "size": 1024,
+          "channel": "color"
+        },
+        {
+          "file": "granite-color-512.webp",
+          "bytes": 79262,
+          "sha256": "36dc2cb0998a314d81dee2a4958e3d3d680ef01a503f3540157c9b47158f0cda",
+          "size": 512,
+          "channel": "color"
+        },
+        {
+          "file": "granite-normal-1024.webp",
+          "bytes": 1784962,
+          "sha256": "65d38fcc3e81ffa278b5afe2fbd30759a724ad8043fd62c936851557d83dcf6e",
+          "size": 1024,
+          "channel": "normal"
+        },
+        {
+          "file": "granite-normal-512.webp",
+          "bytes": 441202,
+          "sha256": "811ef5019c3e96737e134a2d772cc02a5df11b01a17a1ae27edccc5fb697ae67",
+          "size": 512,
+          "channel": "normal"
+        },
+        {
+          "file": "granite-roughness-512.webp",
+          "bytes": 108786,
+          "sha256": "984aae7019a6f691f9784529ac38eb7941ec89dc6f625eb9a5a70d928948a506",
+          "size": 512,
+          "channel": "roughness"
+        }
+      ]
+    },
+    {
+      "id": "desert",
+      "seed": 4323,
+      "repeatMetres": 5.0,
+      "files": [
+        {
+          "file": "desert-color-1024.webp",
+          "bytes": 64618,
+          "sha256": "a0143715124f754e6bf71c17f2c37854c1f851b850eab1859cdfb70a97cd48b0",
+          "size": 1024,
+          "channel": "color"
+        },
+        {
+          "file": "desert-color-512.webp",
+          "bytes": 24952,
+          "sha256": "0ff92fcb46a87734a9464f5143e555556422c31eaa89f0870ce62ed35f7523fc",
+          "size": 512,
+          "channel": "color"
+        },
+        {
+          "file": "desert-normal-1024.webp",
+          "bytes": 1138628,
+          "sha256": "ca5636293a57aed4b7f4cd276b29c3bda9c89e6c3c8b42408bffe0b44ecf0344",
+          "size": 1024,
+          "channel": "normal"
+        },
+        {
+          "file": "desert-normal-512.webp",
+          "bytes": 310502,
+          "sha256": "75ab0b334f70ef6fb92f61a8c2bba3c07bfd27fda69208efdc578a9542eaff88",
+          "size": 512,
+          "channel": "normal"
+        },
+        {
+          "file": "desert-roughness-512.webp",
+          "bytes": 84398,
+          "sha256": "5bce77f935ba454533082dd4530dce307063074bd59ac44984dfcb510951ce6f",
+          "size": 512,
+          "channel": "roughness"
+        }
+      ]
+    }
+  ]
+}
