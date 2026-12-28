@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {buildings,bounds,blocked} from '../public/game/city-map.mjs';
+import {buildings,bounds,blocked,gardenSites} from '../public/game/city-map.mjs';
 import {streetPopulation,nearbyCitizen} from '../public/game/city-life.mjs';
 import {ambientResidents,readMysteryMemory,residentResponse} from '../public/game/city-ambient-life.mjs';
 import {birdFlock,addBirdFlock,addBotanicalCanopies,addEcoSkyline} from '../public/game/city-biosphere.mjs';
@@ -85,4 +85,38 @@ test('renderer, collision population and dialogue use the enriched local world',
  assert.match(s,/addBirdFlock\(m,player,elapsed/);
  assert.match(s,/residentResponse\(citizen,progress,mysteryMemory/);
  assert.match(s,/localStorage.setItem\(mysteryMemoryKey/);
+});
+
+test('garden boughs stay attached, wind anchored and within the original canopy budget',()=>{
+ const collect=()=>{
+  const faces=[];
+  addBotanicalCanopies({tri(a,b,c,color){
+   if(color.material)faces.push({vertices:[a,b,c],wind:color.material});
+  }});
+  return faces;
+ };
+ const faces=collect();
+ assert.deepEqual(faces,collect());
+ assert.equal(faces.length,gardenSites.length*4*136);
+ let index=0;
+ for(const g of gardenSites)for(const side of [-1,1])for(const dz of [-3.6,3.6]){
+  const x=g.x+side*5.8,z=g.z+dz;
+  const radius=([px,,pz])=>Math.hypot(px-x,pz-z);
+  for(let branch=0;branch<4;branch++){
+   const group=faces.slice(index,index+34);
+   index+=34;
+   const [root,tip]=group[0].vertices;
+   assert(radius(root)<.15 && radius(tip)>1);
+   for(const {vertices,wind} of group){
+    assert.deepEqual(wind,[21,1.8,.85]);
+    for(const v of vertices)assert(radius(v)<1.68 && v[1]>1.4 && v[1]<4.1);
+   }
+   for(let leaf=6;leaf<34;leaf+=4){
+    const base=group[leaf].vertices[0];
+    const t=(base[1]-root[1])/(tip[1]-root[1]);
+    assert(t>.85 && t<=1);
+    assert(Math.hypot(...base.map((v,i)=>v-root[i]-(tip[i]-root[i])*t))<.07);
+   }
+  }
+ }
 });
