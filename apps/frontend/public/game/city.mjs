@@ -1430,7 +1430,7 @@ function updateHud(){
  if(inMuseum){
   const r=inside.room,position=(r.floor?'Étage 1':'RDC')+' · '+museumLocation(r,player);
   const missionCue=waveCompleted?'':r.zone==='hall'?' · Mission : porte 01':r.zone==='wing'?' · Cherche le cartel à droite':'';
-  const museumCue=position+missionCue+(target&&target.id!=='museum'?' · après la sortie : '+target.name:'')+(exitCue?' · '+exitCue:'');
+  const museumCue=position+missionCue+(target&&target.id!=='museum'?' · après la sortie : '+target.name:'')+(exitCue?' · '+exitCue:terminalCue?' · '+terminalCue:'');
   if($('navigationCue').textContent!==museumCue)$('navigationCue').textContent=museumCue;
   if($('museumPosition').textContent!==position)$('museumPosition').textContent=position;
  }
