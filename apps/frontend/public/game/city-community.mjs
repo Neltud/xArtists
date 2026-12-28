@@ -1,3 +1,4 @@
+import {household,interior} from './city-households.mjs';
 import {personality} from './city-social.mjs';
 
 const jobs=['Reliure','Illustration','Scénographie','Médiation culturelle','Photographie','Céramique','Édition','Restauration d’art'];
@@ -17,7 +18,7 @@ export function occupation(p,hour,venues){
  const traits=p.traits??personality(p.id);
  const work=venues.find(v=>v.id===(p.work||p.place||p.destination))||
   venues.find(v=>v.id==='museum');
- const home=venues.find(v=>v.id===p.home)||venues.filter(v=>v.group===work.group)[0]||work;
+ const home=venues.find(v=>v.id===(household(p.id)?.place||p.home))||venues.filter(v=>v.group===work.group)[0]||work;
  const {start,end,duty}=shift(traits,hour);
  return {work,home,start,end,duty,job:jobs[Math.floor(traits.curiosity*jobs.length)],
   task:duty?'En service':hour>=22||hour<6?'Repos':'Temps libre'};
@@ -102,26 +103,46 @@ export function community(storage,now=Date.now){
   connect(a,b,peaceful?3:-2);
   for(const member of incident.members){
    cases.delete(member);change(member,peaceful?2:-2);
+   for(const relative of household(member)?.members||[]){
+    if(!incident.members.includes(relative.id))change(relative.id,peaceful?1:-1);
+   }
   }
   return true;
  }
+ function apartment(id,option){
+  const family=household(id);
+  if(!family)return null;
+  const key='flat/'+family.unit,room=interior(family.unit,read(key));
+  if(option==='color')room.color=(room.color+1)%4;
+  if(option==='studio')room.studio=(room.studio+1)%3;
+  if(option==='mirror')room.mirrored=!room.mirrored;
+  if(option)save(key,room);
+  return room;
+ }
  function market(id,venue){
-  const slot=Math.floor(now()/300000);
+  const time=now(),slot=Math.floor(time/300000);
+  const phase=slot%4,minute=Math.floor(time/60000)%5;
   const seed=personality(venue+'/'+slot);
   const state=read('market/'+venue);
-  const sold=state?.slot===slot&&Number.isInteger(state.sold)?Math.max(0,Math.min(4,state.sold)):0;
+  const sold=state?.slot===slot&&Number.isInteger(state.sold)?Math.max(0,Math.min(6,state.sold)):0;
+  // Reconstruct supply and resident demand from the clock. A late visit
+  // sees the same inventory as a tab left open, without background timers.
+  const produced=minute>=3?[2,1,0,1][phase]:0;
+  const demand=[1,2,3,2][phase];
+  const customers=Math.min(4+produced-sold,Math.floor(minute*demand/4));
   const coins=read('coins');
-  return {slot,stock:4-sold,coins:Number.isSafeInteger(coins)&&coins>=0?coins:12,
+  return {slot,sold,produced,customers,cycle:['Production','Ouverture','Affluence','Clôture'][phase],
+   stock:4+produced-sold-customers,coins:Number.isSafeInteger(coins)&&coins>=0?coins:12,
    event:events[Math.floor(seed.energy*events.length)],
-   price:Math.max(1,2+Math.floor(seed.curiosity*3)+sold-Math.trunc(reputation(id)/4)),
+   price:Math.max(1,2+Math.floor(seed.curiosity*3)+sold+customers+[0,1,2,-1][phase]-Math.trunc(reputation(id)/4)),
    helped:state?.slot===slot&&state.helped===true};
  }
- function trade(id,venue,action,slot){
+ function trade(id,venue,action,slot,quote){
   const m=market(id,venue);
-  if(slot!==m.slot)return false;
+  if(slot!==m.slot||action==='buy'&&quote!==undefined&&quote!==m.price)return false;
   const help=action==='help';
   if(help?m.helped:action!=='buy'||!m.stock||m.coins<m.price)return false;
-  save('market/'+venue,{slot,sold:4-m.stock+(help?0:1),helped:m.helped||help});
+  save('market/'+venue,{slot,sold:m.sold+(help?0:1),helped:m.helped||help});
   save('coins',m.coins+(help?3:-m.price));
   if(!help)save('prints',prints()+1);
   change(id,help?2:1);
@@ -149,7 +170,7 @@ export function community(storage,now=Date.now){
   if(t-lastTripCheck>=.5||t<lastTripCheck){away=trip()?.id;lastTripCheck=t;}
   return away?people.filter(p=>p.id!==away):people;
  }
- return {reputation,bond,contact,observe,gestures,intervene,incident:id=>cases.get(id),market,trade,prints,
+ return {apartment,reputation,bond,contact,observe,gestures,intervene,incident:id=>cases.get(id),market,trade,prints,
   trip,depart,homecoming,present,persistent:()=>persistent};
 }
 export function localCommunity(){

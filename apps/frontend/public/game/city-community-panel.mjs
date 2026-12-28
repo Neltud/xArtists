@@ -33,10 +33,10 @@ export function residentPanel(world,p,hour,venues,name){
    button('Attiser la dispute',()=>world.intervene(p.id,false)&&'La dispute détériore votre réputation.');
   }
   const m=world.market(p.id,work.id);
-  event.textContent=m.event+' · '+m.stock+' estampes disponibles · '+m.coins+' jetons fictifs · Collection de '+world.prints()+' estampes'+
+  event.textContent=m.cycle+' · '+m.event+' · '+m.produced+' produites · '+m.customers+' achetées par les habitants · '+m.stock+' estampes disponibles · '+m.coins+' jetons fictifs · Collection de '+world.prints()+' estampes'+
    (world.persistent()?'':' · Session temporaire');
   button(m.helped?'Participation enregistrée':'Aider le quartier (+3)',()=>world.trade(p.id,work.id,'help',m.slot)&&'Merci pour le coup de main !',m.helped);
-  button(duty?'Acheter une estampe (−'+m.price+')':'Vente dès '+start+' h',()=>world.trade(p.id,work.id,'buy',m.slot)&&'Estampe ajoutée à votre collection.',!duty||!m.stock||m.coins<m.price);
+  button(duty?'Acheter une estampe (−'+m.price+')':'Vente dès '+start+' h',()=>world.trade(p.id,work.id,'buy',m.slot,m.price)&&'Estampe ajoutée à votre collection.',!duty||!m.stock||m.coins<m.price);
  }
  refresh();return panel;
 }

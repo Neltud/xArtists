@@ -59,6 +59,8 @@ import {emptyArchitecturalLights,packArchitecturalLights} from './city-architect
 import {anticipateCrossingBrake} from './city-crossing.mjs';
 import {addRecoveryRoom,clinicBuilding,clinicExit,clinicRoom,hospitalDue,impactRecovery} from './city-recovery.mjs';
 import {localCommunity} from './city-community.mjs';
+import {attachDistrict} from './city-district-panel.mjs';
+import {landing,hubs} from './city-households.mjs';
 import {residentPanel} from './city-community-panel.mjs';
 import {createStreetCrowd,museumAudience,nearestCrowdCitizen} from './city-crowd.mjs';
 import {avoidCitizenBodies} from './city-pedestrian-contact.mjs';
@@ -364,7 +366,7 @@ function drawMarketScreens(v,p,eye){
 let recovery=null,brakeNoticeUntil=0;
 let roadCondition={car:100,person:100},roadHit=null,carHitAt=-10,footHitAt=-10,stumbleUntil=0;
 const recoilingCitizens=new Map();
-const neighborhoodLife=localCommunity();
+let neighborhoodLife,activeResidentPanel;
 let crowd,crowdTime=null,crowdPose=[];
 const museumEntrance=buildings.find(b=>b.id==='museum')?.door;
 let streetTraffic=null,trafficMode='auto',wheelSurfaceFX=null;
@@ -1585,7 +1587,20 @@ function openGardenKiosk(kiosk){
  updatePlaceInformation();
  $('artEditor').hidden=true;$('visitInterior').hidden=true;$('architectLink').hidden=true;$('arcadeLink').hidden=true;$('casinoLink').hidden=true;$('arenaLink').hidden=true;$('serviceOpen').hidden=false;$('serviceOpen').textContent='Utiliser le commerce';return true;
 }
+function takeDistrictShuttle(id){
+ if(!hubs.includes(id)||!$('talkDialog').open||inside||driving||flying(flight)||isAirborne(jump)||
+    recovery||inspection||moduleHost.active||onAntibes()||lunarRegion(player)||electricInFlight(electricFlight))
+  return 'Navette disponible à pied en ville.';
+ const venue=buildings.find(b=>b.id===id);
+ const position=landing(venue,blocked,[car,...streetTraffic.current],streetCitizens(elapsed));
+ if(!position)return 'Arrêt occupé. Prenez la prochaine navette.';
+ $('talkDialog').close();clear();walkX=walkZ=0;
+ Object.assign(player,position);crowdTime=null;
+ refreshRoute(true);saveCheckpoint();updateHud();
+ showDiscovery('Arrivée de la navette · '+venue.name);
+}
 function streetCitizens(time){
+ neighborhoodLife??=localCommunity();
  if(time===crowdTime)return crowdPose;
  crowdTime=time;
  const venue=buildings.find(b=>b.id==='venues'),fans=Math.hypot(player.x-venue.door.x,player.z-venue.door.z)<85?stadiumFans(venue,time,blocked):[];
@@ -2487,7 +2502,10 @@ function talkToCitizen(){
  const lesson=academyDialogue.open(citizen,progress,academyMemory,placeCatalog);
  const portrait=genesisRoster(citizen.id),displayPortrait=portrait&&localResponse?{...portrait,motifs:localResponse.portraitNote}:portrait;showGenesisDialogue(displayPortrait,citizen,localResponse);
  const label=id=>crowdPose.find(p=>p.id===id)?.name||genesisRoster(id)?.id||id;
- $('talkMessage').after(residentPanel(neighborhoodLife,citizen,daylightTime(elapsed).hour,buildings,label));
+ const panel=residentPanel(neighborhoodLife,citizen,daylightTime(elapsed).hour,buildings,label);
+ activeResidentPanel=panel;
+ $('talkMessage').after(panel);
+ attachDistrict(panel,neighborhoodLife,citizen,buildings,label,takeDistrictShuttle);
  const spoken=rememberConversation(lesson||dialogue,citizen,localResponse,citizen.activity,displayPortrait);
  $('talkRoute').hidden=!suggestedPlace;
  startConversationScene(isXA0268(citizen)?{...citizen,dialogueHeight:XA0268_BOUNDS.maxY,dialogueRadius:XA0268_BOUNDS.radius,dialogueFocusHeight:XA0268_FOCUS_HEIGHT,dialogueSpeechAnimation:'aperture',lips:true}:isXA0264(citizen)?{...citizen,dialogueHeight:XA0264_BOUNDS.maxY,dialogueRadius:XA0264_BOUNDS.radius,dialogueFocusHeight:XA0264_FOCUS_HEIGHT,lips:true}:isXA0267(citizen)?{...citizen,dialogueHeight:XA0267_BOUNDS.maxY,dialogueRadius:XA0267_BOUNDS.radius,lips:true}:citizen,portrait,spoken,lesson);syncDialogueMission();clear();$('talkDialog').showModal();(suggestedPlace?$('talkRoute'):$('talkClose')).focus();lesson?.focus();
@@ -2502,7 +2520,7 @@ function restoreDialogueFocus(launcher){
  launcher.focus({preventScroll:true});
  requestAnimationFrame(()=>{if(available()&&(document.activeElement===document.body||document.activeElement===document.documentElement))launcher.focus({preventScroll:true})});
 }
-$('talkDialog').addEventListener('close',()=>{$('residentLife')?.remove();stopConversationScene();const fromAccessible=talkLauncher==='accessibleArchivist',launcher=$(talkLauncher);talkLauncher='talk';suggestedPlace=null;academyDialogue.reset();clear();last=0;updateHud();if(fromAccessible)setDrawer(true);restoreDialogueFocus(launcher)});
+$('talkDialog').addEventListener('close',()=>{activeResidentPanel?.remove();activeResidentPanel=null;stopConversationScene();const fromAccessible=talkLauncher==='accessibleArchivist',launcher=$(talkLauncher);talkLauncher='talk';suggestedPlace=null;academyDialogue.reset();clear();last=0;updateHud();if(fromAccessible)setDrawer(true);restoreDialogueFocus(launcher)});
 function currentDialogueMission(){return narrativeStatus(progress).next||null;}
 function syncDialogueMission(){const step=currentDialogueMission(),b=step&&buildings.find(b=>b.id===step.id),control=$('talkMission');control.hidden=!b;control.textContent=b?narrativeText(gameLocale.lang,'mission')+' '+step.index+'/48 · '+placeName(b):narrativeText(gameLocale.lang,'resume');gameLocale.mark(control);}
 function chooseDialogueRoute(action){
