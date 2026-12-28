@@ -1,0 +1,53 @@
+name: ART HUNTER — celestial sky and solar depth review
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/city.mjs'
+      - 'apps/frontend/public/game/city-visuals.mjs'
+      - 'apps/frontend/public/game/city-star-sky.mjs'
+      - 'apps/frontend/public/game/city-solar-shadow.mjs'
+      - 'apps/frontend/public/game/city-water-memory.mjs'
+      - 'apps/frontend/public/game/city-luxury.mjs'
+      - 'apps/frontend/public/game/assets/stars/**'
+      - 'apps/frontend/tests/city-star-sky.test.mjs'
+      - 'apps/frontend/tests/city-solar-shadow.test.mjs'
+      - 'apps/frontend/scripts/check-game-sky-shadow.mjs'
+      - '.github/workflows/art-hunter-sky-shadow-review.yml'
+permissions:
+  contents: read
+jobs:
+  sky-shadow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Catalog, solar depth, material, water and performance tests
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/city-star-sky.test.mjs tests/city-solar-shadow.test.mjs tests/city-water-memory.test.mjs tests/city-luxury.test.mjs tests/city-sky-weather.test.mjs tests/city-canal-reflection.test.mjs
+          npm run build
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Actual sky catalog, cloudy quay and solar depth with mobile fallback
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          export SKY_SHADOW_SCREENSHOTS="$RUNNER_TEMP/sky-shadow-proof"
+          node scripts/check-game-sky-shadow.mjs dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sky-shadow-proof
+          path: ${{ runner.temp }}/sky-shadow-proof/
+          if-no-files-found: warn

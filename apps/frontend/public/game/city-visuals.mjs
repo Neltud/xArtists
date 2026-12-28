@@ -16,7 +16,7 @@ export function walkPose(seconds,moving,phase=0){
  const t=seconds*8+phase;
  return {stride:moving?Math.sin(t)*.18:0,bob:moving?Math.abs(Math.cos(t))*.045:Math.sin(seconds*2+phase)*.012};
 }
-export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;attribute vec3 mat;uniform mat4 v;uniform mat4 proj;uniform vec4 vegetationWind;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;void main(){
+export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;attribute vec3 mat;uniform mat4 v;uniform mat4 proj;uniform vec4 vegetationWind;uniform mat4 solarShadowMatrix;varying mediump vec4 solarShadowClip;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;void main(){
  vec3 position=p,bentNormal=n;
  // Material 21 is tree foliage only. Root stays anchored, crown bends coherently.
  // One vertex branch, no CPU mesh rebuild; adjusted shear normal keeps light stable.
@@ -28,7 +28,7 @@ export const vertexSource=`attribute vec3 p;attribute vec3 c;attribute vec3 n;at
   float slope=6.*h*(1.-h)/2.4*mat.z*flutter;
   bentNormal=normalize(vec3(n.x,n.y-slope*dot(n.xz,vegetationWind.xy),n.z));
  }
- vec4 q=v*vec4(position,1.);gl_Position=proj*q;color=c;worldPos=position;normal=bentNormal;surface=mat;fog=clamp((-q.z-42.)/205.,0.,.78);
+ vec4 q=v*vec4(position,1.);gl_Position=proj*q;color=c;worldPos=position;solarShadowClip=solarShadowMatrix*vec4(position,1.);normal=bentNormal;surface=mat;fog=clamp((-q.z-42.)/205.,0.,.78);
 }`;
 // Sun direction and color vary with the local simulated hour, not a live weather feed.
 export function solarLighting(hour,inside=false){
@@ -39,7 +39,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform sampler2D hdrEnvironment;uniform float hdrEnvironmentReady;uniform sampler2D surfacePack;uniform float surfacePackReady;uniform sampler2D canalReflectionMap;uniform float canalReflectionPass;uniform float canalReflectionReady;uniform vec2 canalReflectionViewport;uniform float waterMemoryNight;uniform vec4 skyWeather;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
+export const fragmentSource=`precision mediump float;varying mediump vec4 solarShadowClip;uniform sampler2D solarShadowMap;uniform float solarShadowReady;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform sampler2D hdrEnvironment;uniform float hdrEnvironmentReady;uniform sampler2D surfacePack;uniform float surfacePackReady;uniform sampler2D canalReflectionMap;uniform float canalReflectionPass;uniform float canalReflectionReady;uniform vec2 canalReflectionViewport;uniform sampler2D starSkyMap;uniform float starSkyReady;uniform mat3 starSkyBasis;uniform float waterMemoryNight;uniform vec4 skyWeather;uniform vec4 shadowCasters[8];uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 // Continuous, world-aligned material patterns, with low-order noise only.
 // No new textures, downloads, derivatives, time-dependent flicker or geometry.
@@ -142,6 +142,27 @@ float groundShadow(vec3 pos){
  }
  return shade;
 }
+
+// Local directional depth map, edge-faded into the existing analytic fallback.
+// Nine normalized PCF taps preserve a soft edge without darkening sky ambient.
+float solarVisibility(vec3 n,vec3 key,float fallback){
+ if(solarShadowReady<.5||interior>.5)return fallback;
+ vec3 q=solarShadowClip.xyz*.5+.5;
+ float edge=min(min(q.x,q.y),min(1.-q.x,1.-q.y));
+ if(edge<.015||q.z<0.||q.z>1.)return fallback;
+ float bias=.00125+.0018*(1.-max(0.,dot(n,key)));
+ float visibility=0.;
+ for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+  vec2 uv=q.xy+vec2(float(i),float(j))*(1.75/1024.);
+  vec2 depthRG=texture2D(solarShadowMap,uv).rg;
+  // Normalize before multiplication to stay in mediump range.
+  float closest=dot(depthRG,vec2(.99610895,.00389105));
+  visibility+=step(q.z-bias,closest);
+ }
+ float strength=1.-skyWeather.x*.48;
+ float shade=1.-(1.-visibility/9.)*strength;
+ return mix(fallback,shade,smoothstep(.015,.085,edge));
+}
 // Finite ray-box intersection. These are authored architectural envelope
 // proxies, not recursive screen-space reflections or a framebuffer copy.
 float facadeHit(vec3 pos,vec3 ray,vec4 rect,float height){
@@ -239,6 +260,13 @@ vec3 interiorBounce(vec3 pos,vec3 n,vec3 v,vec3 base,float rough){
 void main(){
  if(canalReflectionPass>.5 && (worldPos.y < .0495 ||
    (surface.x>7.5 && surface.x<8.5))) discard;
+ if(surface.x>23.5&&surface.x<24.5){
+  vec3 lunarDelta=eyePos-worldPos;
+  vec3 lunarView=normalize(lunarDelta/max(1.,max(abs(lunarDelta.x),max(abs(lunarDelta.y),abs(lunarDelta.z)))));
+  float limb=smoothstep(0.,1.,abs(dot(normalize(normal),lunarView)));
+  vec3 moonRadiance=color*(.92+.19*limb)+vec3(.085,.075,.055);
+  gl_FragColor=vec4(clamp(moonRadiance,0.,1.),1.);return;
+ }
  if(surface.x>12.5&&surface.x<13.5){
   vec3 ray=normalize(worldPos-eyePos);
   float bands=.50+.5*sin(worldPos.z*2.7+.66*sin(worldPos.x*.62));
@@ -250,7 +278,11 @@ void main(){
  }
  if(surface.x>11.5&&surface.x<12.5){gl_FragColor=vec4(color,1.);return;}
  if(surface.x>8.5&&surface.x<9.5){
-  vec3 ray=normalize(worldPos-eyePos);float elevation=clamp(ray.y,0.,1.);
+  // Scale a distant sky ray before normalize: mediump squared length can
+  // overflow for this actual 410m sky prism on WebGL1 implementations.
+  vec3 skyDelta=worldPos-eyePos;
+  vec3 ray=normalize(skyDelta/max(1.,max(abs(skyDelta.x),max(abs(skyDelta.y),abs(skyDelta.z)))));
+  float elevation=clamp(ray.y,0.,1.);
   vec3 zenith=mix(vec3(.015,.023,.064),vec3(.10,.29,.53),daylight);
   vec3 air=mix(sky,zenith,smoothstep(0.,.75,elevation));
   float sun=max(0.,dot(ray,normalize(sunDir)));
@@ -259,7 +291,7 @@ void main(){
   float hazeBand=exp(-5.*elevation)*daylight;
   air+=mix(vec3(.13,.15,.19),sunTint*.20,pow(sun,4.))*hazeBand*(.28+skyWeather.y*.85);
   air+=sunTint*(pow(sun,11.)*.055+pow(sun,60.)*.10+pow(sun,1200.)*.56)*daylight*(1.-skyWeather.x*.48);
-  if(daylight<.24&&detailLevel>.5){float star=hash(floor(ray*320.));air+=vec3(.7,.78,1.)*step(.998,star)*smoothstep(.15,.55,elevation)*(.24-daylight);}
+  float starOcclusion=0.;
   // Distant, gently drifting cloud layers. No added geometry or texture fetch.
   if(skyWeather.x>.001){
    vec2 cloudPlane=ray.xz/(.30+max(0.,ray.y))*2.5+skyWeather.zw;
@@ -270,7 +302,7 @@ void main(){
    float cover=smoothstep(threshold-.07,threshold+.12,cloudNoise)*smoothstep(.015,.15,ray.y);
    vec3 cloudLight=mix(vec3(.085,.105,.17),vec3(.69,.73,.77),daylight);
    cloudLight+=sunTint*.15*pow(sun,8.)*daylight;
-   air=mix(air,cloudLight,cover*.88);
+   starOcclusion=cover*.88;air=mix(air,cloudLight,starOcclusion);
   }
   if(hdrEnvironmentReady>.5&&detailLevel>.5){vec3 radiance=sampleHdrEnvironment(ray);vec3 mapped=radiance/(vec3(.85)+radiance*.57);air=mix(air,clamp(mapped,0.,1.),.43);}
   // Local blue-hour art direction, blended into the existing sky dome.
@@ -281,12 +313,19 @@ void main(){
    vec3 dusk=mix(vec3(.32,.33,.47),vec3(.055,.078,.20),lift);
    dusk+=vec3(.26,.26,.44)*exp(-17.*length(ray-along));
    dusk+=vec3(.19,.095,.096)*exp(-9.*abs(ray.y-.018));
-   if(detailLevel>.5){
-    vec3 grid=ray*310.;
-    float star=step(.994,hash(floor(grid)))*(1.-smoothstep(.19,.44,length(fract(grid)-.5)));
-    dusk+=vec3(.52,.61,.8)*star*smoothstep(.04,.52,ray.y);
-   }
    air=mix(air,dusk,lunar);
+  }
+  // HYG v4.1 J2000 stars: actual directional lookup, never hash dots.
+  // Reference sky follows the simulated game hour, not local civil time.
+  if(starSkyReady>.5&&daylight<.42&&ray.y>0.){
+   vec3 eq=normalize(starSkyBasis*ray);
+   vec2 starUV=vec2(fract(atan(eq.y,eq.x)/6.283185307+1.),acos(clamp(eq.z,-1.,1.))/3.141592654);
+   vec3 stars=texture2D(starSkyMap,starUV).rgb;
+   float darkness=1.-smoothstep(.18,.42,daylight);
+   float clearSky=(1.-starOcclusion)*mix(1.,.45,clamp(skyWeather.y,0.,1.));
+   float peak=max(stars.r,max(stars.g,stars.b));
+   vec3 luminous=stars/max(peak,.0001)*(1.-exp(-peak*4.5));
+   air+=luminous*darkness*clearSky*smoothstep(.035,.22,ray.y);
   }
   gl_FragColor=vec4(clamp(air,0.,1.),1.);return;
  }
@@ -455,7 +494,8 @@ void main(){
  float carPaint=step(16.5,kind)*(1.-step(17.5,kind));
  float buildingOcclusion=1.;
  if(carPaint>.5&&interior<.5&&detailLevel>.5)buildingOcclusion=urbanSun(worldPos,key);
- vec3 lit=(ambient*mix(1.,buildingOcclusion,.29)+direct*groundShadow(worldPos)*buildingOcclusion)*mood*contact*vehicleGround(worldPos);
+ float solarShade=solarVisibility(n,key,groundShadow(worldPos)*buildingOcclusion);
+ vec3 lit=(ambient*mix(1.,buildingOcclusion,.29)+direct*solarShade)*mood*contact*vehicleGround(worldPos);
  lit+=trafficPool(worldPos);
  // A subtle back-lit crown, not a transmissive or physically exact foliage model.
  if(foliage>.5)lit+=base*max(0.,dot(-n,key))*.16*daylight;

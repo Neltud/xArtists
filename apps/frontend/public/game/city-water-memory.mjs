@@ -89,7 +89,7 @@ export function appendWaterMemoryModel(m,groups,M){
   const P=raw(g.positions),N=raw(g.normals),I=raw(g.indices);
   if(P.byteLength!==g.vertices*6||N.byteLength!==g.vertices*3||I.byteLength!==g.triangles*6||g.vertices>=65536)throw Error('Water memory mesh length mismatch');
   const p=new Int16Array(P.buffer),n=new Int8Array(N.buffer),indices=new Uint16Array(I.buffer),start=m.p.length,normals=new Float32Array(indices.length*3);
-  const color=M(g.color,g.tag==='water'?'water':g.tag);
+  const color=M(g.color,g.name==='Full moon'?'celestialMoon':g.tag==='water'?'water':g.tag);
   // Keep authored background geometry beyond the western city boundary, not
   // alongside the stadium. Restore the distant mountain silhouette at scale.
   const background=!!g.background,mountain=background&&g.name!=='Full moon',sx=mountain?SX*.62:SX,sy=mountain?SY*1.35:SY,backdropOffset=background?100:0;

@@ -1,0 +1,34 @@
+CARTOGRAPHIE STELLAIRE · ART HUNTER
+Stellar data and derived texture (not game software)
+
+HYG Stellar Database v4.1 — Astronomy Nexus / astronexus (David Nash).
+Original source: https://github.com/astronexus/HYG-Database/blob/main/hyg/CURRENT/hygdata_v41.csv
+Original documentation: https://github.com/astronexus/HYG-Database/blob/main/hyg/README.md
+Official archive license: https://github.com/astronexus/HYG-Database/blob/main/LICENSE
+Git blob of source CSV: ba2dec4eb0f6768914c7fc1051258100214ddf84.
+HYG derives from Hipparcos, Yale Bright Star and Gliese catalogs.
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Adaptation by xArtists/ART HUNTER:
+- The source file's 119,626 data rows were read in consecutive line ranges.
+- 5,070 entries with apparent visual magnitude <= 6.0; Sol excluded.
+- Preserved HYG ID, HIP ID when present, proper name when present, J2000
+  right ascension in hours, declination in degrees, visual magnitude and
+  B−V colour index. 23 records have no colour index; rendered neutral.
+- hyg-v41-mag6.csv is the exact filtered numeric/text subset, SHA256
+  b3a22cec5a43a9e655eb965adfb0e128f8fb536d64d1d450262aa1961d176e2f.
+- hyg-v41-mag6.png is the derived 2048x1024 lossless RGB equirectangular
+  atlas, SHA256 b2711bed80a285d6bde6be7526028518017dc8b1b66398443cf6c050b2260464.
+  Compact luminous cores and small brightest-star halos are display approximations using measured magnitude
+  and B−V; no star coordinates are invented or randomized.
+- Both the filtered CSV and derived PNG remain CC BY-SA 4.0. They may
+  be copied, adapted and redistributed under that license with attribution.
+  Game software is independent and governed by its existing license.
+
+Projection: J2000 equatorial catalog, fixed reference latitude 47.75° N.
+The simulated game clock rotates the reference sky through 24h, using a local
+sidereal-hour reference of 6h at game midnight. It is not today's observed
+sky at the player's real location: no live UTC, GPS, ephemeris, proper-motion
+update, precession, planetary positions, or claims of precision beyond the
+source catalog. Weather and visibility are artistic approximations.

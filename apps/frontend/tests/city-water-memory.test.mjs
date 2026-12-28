@@ -2,6 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {waterMemoryPoint as P,waterMemorySite,waterMemoryLocal,waterMemoryGround,waterMemoryBlocked,waterMemoryBookNear,appendWaterMemoryModel,waterMemoryInView,waterMemoryHorizon,waterMemoryFraming,waterMemoryBridgeFraming,waterMemoryMapAreas} from '../public/game/city-water-memory.mjs';
 import {waterMeshGroups,waterMeshTriangles,waterSourceDigest} from '../public/game/city-water-memory-pack.mjs';
 import {blocked,blockedVehicle,buildings,bounds,roads} from '../public/game/city-map.mjs';import {findRoute} from '../public/game/city-motion.mjs';import {materialColor} from '../public/game/city-luxury.mjs';
+import {skyWeather} from '../public/game/city-sky-weather.mjs';import {cityLight} from '../public/game/city-life.mjs';
 test('original water memory asset is bounded, inert and has a verified source digest',()=>{
  assert.match(waterSourceDigest,/^[a-f0-9]{64}$/);assert(waterMeshTriangles>30000&&waterMeshTriangles<=60000);
  const m={p:[],tri(a,b,c,material){assert(a.concat(b,c).every(Number.isFinite));assert.equal(material.length,3);this.p.push(...a,...b,...c)}};
@@ -29,3 +30,18 @@ test('minimap accurately depicts water, quays, bridge and book in world coordina
 test('original skyline is entirely beyond the playable city boundary',()=>{const groups=waterMeshGroups.filter(g=>g.background);assert(groups.some(g=>g.name==='Mountain stone'));assert(groups.some(g=>g.name==='Full moon'));let nearest=-Infinity,triangles=0;const m={p:[],tri(a,b,c){nearest=Math.max(nearest,a[0],b[0],c[0]);this.p.push(...a,...b,...c);triangles++;}};assert.equal(appendWaterMemoryModel(m,groups,materialColor),triangles);assert(nearest<bounds.minX-10,`skyline vertex ${nearest} intrudes into city`);});
 
 test('stadium north street remains clear for pedestrians and cars while the rear canal stays protected',()=>{for(const z of [-48,-50,-54,-58])for(let x=-242;x>=-340;x-=.5){assert(!blocked(x,z),`pedestrian street blocked ${x},${z}`);assert(!blockedVehicle(x,z),`vehicle street blocked ${x},${z}`);assert.equal(waterMemoryGround({x,z}),0);}assert(blocked(P(0,68).x,P(0,68).z));assert(blocked(P(7,70).x,P(7,70).z));assert(!waterMemoryBlocked(P(18,70).x,P(18,70).z));assert(!waterMemoryBlocked(P(0,85).x,P(0,85).z));assert(waterMemoryInView({x:bounds.minX+2,z:-50}),'skyline must not pop out while walking to the west edge');});
+test('only the unchanged authored Full moon group uses the dedicated luminous celestial material',()=>{
+ const groups=waterMeshGroups.filter(g=>g.name==='Full moon');assert.equal(groups.length,1);assert.equal(groups[0].triangles,828);
+ const tags=new Map();const m={p:[],tri(a,b,c,material){this.p.push(...a,...b,...c);tags.set(material.material[0],(tags.get(material.material[0])||0)+1)}};
+ assert.equal(appendWaterMemoryModel(m,waterMeshGroups,materialColor),waterMeshTriangles);
+ assert.equal(tags.get(24),828);assert.equal([...tags.values()].reduce((a,b)=>a+b,0),waterMeshTriangles);
+});
+
+test('actual canal approach has a collision-free night band with genuinely positive cloud shader input',()=>{
+ const p=waterMemorySite.door;
+ for(let d=0;d<=11.4;d+=.1)assert(!blocked(p.x+d,p.z,.65),'cloud approach blocked');
+ const lunar=waterMemoryHorizon({x:p.x+11.4,z:p.z}),day=cityLight(39).day*(1-lunar)+.24*lunar;
+ const weather=skyWeather(4,{mode:'cloud',lunar});
+ assert(day<.42&&weather.cloud>.07,'real star/night-cloud overlap absent');
+ assert(weather.haze>0);
+});
