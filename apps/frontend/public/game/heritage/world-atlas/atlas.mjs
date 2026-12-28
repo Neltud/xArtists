@@ -12,7 +12,7 @@ const groups=[
  {name:'Nord du Pérou',lon:-79.2,lat:-7.9,ids:[20]},
  {name:'Athènes',lon:23.7,lat:38.0,ids:[21]}
 ];
-const measured=[{name:'Gavrinis',lon:-2.8985801313109625,lat:47.57202018475885,ids:[0],terrain:true},{name:'Locmariaquer',lon:-2.9564,lat:47.5727,ids:[1,2,3],terrain:true}];
+const measured=[{name:'Gavrinis',lon:-2.8985801313109625,lat:47.57202018475885,ids:[0],terrain:true},{name:'Locmariaquer · monuments',lon:-2.95017,lat:47.57168,ids:[1,2,3],terrain:true}];
 const project=(lon,lat)=>[(lon+180)*3,(90-lat)*3];
 const svg=$('map'),scene=$('scene'),markers=$('markers');
 const path=land.map(r=>r.map(([x,y],i)=>{const [a,b]=project(x,y);return (i?'L':'M')+a.toFixed(2)+','+b.toFixed(2)}).join('')+'Z').join('');
@@ -51,7 +51,7 @@ function select(i,panning=true){selected=i;const s=sites[i],d=$('details');d.rep
  const p=document.createElement('p');p.textContent=s['Pays / région']+' · '+s['Mesures documentées'];d.append(p);
  const p2=document.createElement('p');p2.textContent=s['Priorité et limites'];d.append(p2);
  const a=document.createElement('a');a.textContent='Source institutionnelle ↗';a.href=s['Source primaire / institution'];a.target='_blank';a.rel='noopener';d.append(a);
- if(i===0||i===1){const img=document.createElement('img');img.className='map-preview';img.src=i===0?'./Gavrinis-topographie.png':'./Locmariaquer-topographie.png';img.alt='Aperçu du terrain IGN mesuré';d.append(img);const walk=document.createElement('a');walk.href='../survey-experience/?site='+(i===0?'gavrinis':'locmariaquer');walk.textContent='Explorer le relief 3D à l’échelle réelle →';walk.style.display='block';walk.style.marginTop='10px';d.append(walk);}
+ if(i===0||i===1){const img=document.createElement('img');img.className='map-preview';img.src=i===0?'./Gavrinis-topographie.png':'./Locmariaquer-monuments-topographie.png';img.alt='Aperçu du terrain IGN mesuré';d.append(img);const walk=document.createElement('a');walk.href='../survey-experience/?site='+(i===0?'gavrinis':'locmariaquer');walk.textContent='Explorer le relief 3D et la photo IGN →';walk.style.display='block';walk.style.marginTop='10px';d.append(walk);const photo=document.createElement('a');photo.href='../survey-experience/'+(i===0?'gavrinis-ortho-512.webp':'locmariaquer-monuments-ortho-512.webp');photo.textContent='Voir la photographie aérienne IGN · Licence Ouverte 2.0';photo.style.display='block';photo.style.marginTop='8px';d.append(photo);if(i===1){const loc=document.createElement('p');loc.textContent='Recentré sur les trois points officiels Mérimée, distincts de l’ancien repère d’accès CMN.';d.append(loc)}}
  if(i===16){const giza=document.createElement('a');giza.className='giza-link';giza.href='../giza/';giza.textContent='Explorer le plateau 3D à l’échelle réelle →';d.append(giza);const guided=document.createElement('a');guided.className='giza-guided-link';guided.href='../giza/?guided=1';guided.textContent='Préparer une visite guidée à Gizeh →';d.append(guided)}
  renderList();if(panning){const g=groups.find(g=>g.ids.includes(i));if([0,1,2,3].includes(i)){const m=measured[i===0?0:1];focus(m.lon,m.lat,1500)}else focus(g.lon,g.lat,3)}else draw();
 }
