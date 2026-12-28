@@ -46,8 +46,8 @@ test('every building plaque emits finite non-solid geometry and the INFO glyph i
  for(const label of labels){assert(label.length<=8);for(const char of label.replaceAll(' ',''))assert(signPixels(char).pixels.length>0,'unreadable '+char+' in '+label)}
  let boxes=0,quads=0;
  const mesh={box(...args){assert.ok(args.slice(0,6).every(Number.isFinite));boxes++},quad(...args){assert.ok(args.slice(0,4).flat().every(Number.isFinite));quads++}};
- for(const b of [...buildings,...shoppingSites])addPlacePlaque(mesh,b,c=>c,signPixels);
- assert.equal(boxes,(48+shoppingSites.length)*3);assert.ok(quads>48);
+ for(const b of [...buildings,...shoppingSites]){const before=boxes;addPlacePlaque(mesh,b,c=>c,signPixels);assert.equal(boxes-before,b.id==='ads'?17:3,b.id);}
+ assert.equal(boxes,(48+shoppingSites.length)*3+14);assert.ok(quads>48);
  const b=buildings[0];assert.equal(entrySign([b],null,b.door,[b.x,2,b.door.z+3],()=>false).id,b.id);
 });
 test('module pages, accessible panel and world sign consume the same source catalogue',()=>{

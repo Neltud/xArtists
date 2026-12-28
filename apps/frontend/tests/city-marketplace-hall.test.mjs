@@ -1,3 +1,4 @@
+import {addWallTerminal} from '../public/game/city-wall-terminal.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -23,7 +24,7 @@ import {addMarketEntry,marketEntryPlane,marketEntryStep,marketEntryReturn} from 
 const b=buildings.find(b=>b.id==='market'),r=roomFor(b,'hall');
 const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');
 const section=(a,b)=>{const i=source.indexOf(a),j=source.indexOf(b,i);assert(i>=0&&j>i);return source.slice(i,j);};
-const bindings={mul:scaleMaterial,materialColor,roomFinish,formActive,addRoomForm,addInteriorFloorFinish,usesNewFloorFinish,addMuseumPremiumObject,addMarketplaceHallObject,addLibraryObject,archiveObject,addMaterialGalleryObject,appendCityAsset,cityAssetForKind,cityAssetScale,addInteriorInformationMount,addMarketEntry,addMuseumPremiumTerminal,addMarketplaceHallTerminal,addMuseumPremiumFloorMarkers,addMarketplaceHallFloorMarkers,addInnerDoorFrame};
+const bindings={addWallTerminal,mul:scaleMaterial,materialColor,roomFinish,formActive,addRoomForm,addInteriorFloorFinish,usesNewFloorFinish,addMuseumPremiumObject,addMarketplaceHallObject,addLibraryObject,archiveObject,addMaterialGalleryObject,appendCityAsset,cityAssetForKind,cityAssetScale,addInteriorInformationMount,addMarketEntry,addMuseumPremiumTerminal,addMarketplaceHallTerminal,addMuseumPremiumFloorMarkers,addMarketplaceHallFloorMarkers,addInnerDoorFrame};
 // Invoke actual production functions with real imported geometry and only the
 // runtime mesh builder extracted from the game. No second room implementation.
 const f=new Function(...Object.keys(bindings),section('function mesh(){','// X Dimension:')+section('function dimensionRelief(','// A saved draft appears')+'return {mesh,interiorGeometry,appendRoomObject};')(...Object.values(bindings));
@@ -56,10 +57,10 @@ test('four real Marketplace artwork surfaces fit the actual polygon, are support
  assert(!marketplaceHall(roomFor(b,'wing')));assert(!marketplaceHall(roomFor(b,'upper')));
  assert.equal(artWallFrames(roomFor(b,'wing')).length,4);
 });
-test('existing room dimensions, 3 objects, entry, terminal, 2 portals and physical auto-door remain unchanged and reachable',()=>{
+test('existing room dimensions, 3 objects, entry, wall-screen activation, 2 portals and physical auto-door remain unchanged and reachable',()=>{
  assert.deepEqual([r.width,r.depth,r.height],[16,20,5.2]);
  assert.deepEqual(r.entry,{x:0,z:7.7});assert.deepEqual(r.exit,{x:0,z:9,label:'Rue'});
- assert.deepEqual(r.terminal,{x:0,z:1.6});assert.deepEqual(r.portals.map(q=>[q.to,q.x,q.z]),[['wing',-6.4,7.7],['upper',6.4,7.7]]);
+ assert(r.wallScreen);assert.deepEqual(r.terminal,r.wallScreen.stand);assert(!insideBlocked(r,r.terminal.x,r.terminal.z));assert.deepEqual(r.portals.map(q=>[q.to,q.x,q.z]),[['wing',-6.4,7.7],['upper',6.4,7.7]]);
  assert.deepEqual(r.objects.map(o=>[o.kind,o.x,o.z,o.w,o.h,o.d]),[['stall',-5.2,-2.35,2.5,1.1,1.8],['display',5.2,-2.9000000000000004,2,1.7,1],['counter',0,-7.4,2.6,1.15,1.5]]);
  const step=.25,queue=[[0,0]],seen=new Set(['0,0']),P=([i,j])=>({x:r.entry.x+i*step,z:r.entry.z+j*step});
  for(let k=0;k<queue.length;k++){const [i,j]=queue[k],p=P([i,j]);for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){

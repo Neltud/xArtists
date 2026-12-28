@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import {approachTerminal} from './check-game-terminal-approach.mjs'
+import {buildings} from '../public/game/city-map.mjs'
+import {roomFor} from '../public/game/city-rooms.mjs'
 // Browser fixtures only: no external request or transaction is permitted.
 export async function checkInteriorInformation(browser,origin,{capture=async()=>{}}={}){
  for(const [id,mobile,expected] of [['trading',false,'xARTISTS EXCHANGE'],['liquidity',false,'EGLD · 12,34 USD'],['daily',true,'Aucune édition vérifiée publiée'],['trading',true,'xARTISTS EXCHANGE']]){
@@ -37,9 +40,7 @@ export async function checkInteriorInformation(browser,origin,{capture=async()=>
    if(id==='trading'&&mobile){
     // Use real walking and the existing terminal, not a direct service injection.
     const placeLabel=await page.locator('#mode').innerText();
-    await page.keyboard.down('ArrowUp');
-    try{await page.locator('#near').filter({hasText:'Guide et terminal'}).waitFor();}
-    finally{await page.keyboard.up('ArrowUp')}
+    await approachTerminal(page,page,roomFor(buildings.find(b=>b.id===id),'hall'));
     await page.locator('#enter').tap();await page.locator('#serviceOpen').tap();
     const frame=page.frameLocator('#serviceFrame');
     const card=frame.locator('#xa-exchange-overview');

@@ -1,3 +1,4 @@
+import {wallTerminalBlocked} from './city-wall-terminal.mjs';
 import {formContains,formActive} from './city-room-forms.mjs';
 import {innerDoorFrame} from './city-inner-doors.mjs';
 import {museumDoorWidth} from './city-museum-doors.mjs';
@@ -45,7 +46,7 @@ export function roomCameraBlocked(room,x,z,aspect=1.6,continuous=Boolean(room.ar
  const r=.18
  return Math.abs(x)>room.width/2-r||z< -room.depth/2+r||(['museum-corridor','museum-gallery','module-floor','library-nave','mall-atrium'].includes(room.architecture)&&z>room.depth/2-r)||
   roomDoorCameraBlocked(room,x,z,aspect,continuous)||
-  (Math.abs(x)<2.82+r&&Math.abs(z-(room.terminal.z-1.6))<.12+r)||
+  wallTerminalBlocked(room,x,z,r)||
   [...room.objects,...(room.fixtures||[])].some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r)
 }
 // Never smooth through an obstacle: retract immediately, ease the return
@@ -91,7 +92,7 @@ export function enclosedCameraBlocked(room,x,z,aspect=1.6,{continuous=Boolean(ro
  if(!Number.isFinite(x)||!Number.isFinite(z))return true;
  return Math.abs(x)>room.width/2-r||Math.abs(z)>room.depth/2-r||!formContains(formActive(room),x,z,r)||
   (swing&&roomDoorCameraBlocked(room,x,z,aspect,continuous))||
-  (Math.abs(x)<2.82+r&&Math.abs(z-(room.terminal.z-1.6))<.12+r)||
+  wallTerminalBlocked(room,x,z,r)||
   [...(room.objects||[]),...(room.fixtures||[])].some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r);
 }
 const MIN_FOLLOW_DISTANCE=1.10;

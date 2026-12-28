@@ -1,3 +1,4 @@
+import {wallTerminalBlocked} from './city-wall-terminal.mjs';
 import {culturalMissions} from './city-culture-missions.mjs';
 import {formContains,formActive} from './city-room-forms.mjs';
 import {ambientResidents} from './city-ambient-life.mjs';
@@ -51,7 +52,7 @@ export function interiorFor(b){
  return {id:b.id,width,depth,height,role:p.role,desk:p.desk,objects,entry:{x:0,z:depth/2-2.3},terminal:{x:0,z:1.6},quest:quests[b.id]||null};
 }
 export function insideBlocked(room,x,z,r=.55){
- return !Number.isFinite(x)||!Number.isFinite(z)||!formContains(formActive(room),x,z,r)||Math.abs(x)>room.width/2-r||Math.abs(z)>room.depth/2-r||(Math.abs(x)<2.82+r&&Math.abs(z-(room.terminal.z-1.6))<.12+r)||room.objects.some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r)||(room.fixtures||[]).some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r);
+ return !Number.isFinite(x)||!Number.isFinite(z)||!formContains(formActive(room),x,z,r)||Math.abs(x)>room.width/2-r||Math.abs(z)>room.depth/2-r||wallTerminalBlocked(room,x,z,r)||room.objects.some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r)||(room.fixtures||[]).some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r);
 }
 export function insideMove(room,p,dx,dz){return slideMove(p,dx,dz,(x,z)=>insideBlocked(room,x,z))}
 export function nearTerminal(room,p){return Math.hypot(p.x-room.terminal.x,p.z-room.terminal.z)<=2.1}

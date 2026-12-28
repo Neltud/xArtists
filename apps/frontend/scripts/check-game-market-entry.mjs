@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {buildings} from '../public/game/city-map.mjs';
+import {roomFor} from '../public/game/city-rooms.mjs';
+import {approachTerminal} from './check-game-terminal-approach.mjs';
 
 export async function checkGameMarketEntry(browser,origin){
  for(const viewport of [{width:390,height:844},{width:760,height:400}])await checkThumbMarket(browser,origin,viewport);
@@ -46,7 +48,14 @@ async function checkThumbMarket(browser,origin,viewport){
   assert.equal(new URL(page.url()).search,'','opening must not teleport');
   await walk(()=>wait('#mode','Intérieur'));
   assert.equal(new URL(page.url()).searchParams.get('place'),'market');
-  await walk(()=>wait('#near','Guide et terminal'));
+  let active=false;
+  await approachTerminal(page,page,roomFor(b,'hall'),{focus:false,fromDoor:true,drive:async ({x,z})=>{
+   if(!x&&!z){if(active){await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});active=false;
+    assert(await stick.evaluate(el=>!el.classList.contains('joystick-active')&&el.querySelector('.joystick-thumb').style.getPropertyValue('--joystick-x')==='0px'&&el.querySelector('.joystick-thumb').style.getPropertyValue('--joystick-z')==='0px'),'thumbstick did not return to center')}return;}
+   const rect=await stick.boundingBox();assert(rect,'visible thumbstick');const center={x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+   if(!active){await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[center]});active=true;await page.locator('#moveJoystick.joystick-active').waitFor({timeout:4000})}
+   await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:center.x+x*.44*rect.width,y:center.y+z*.44*rect.height}]});
+  }});
   await page.locator('#enter').tap();
   await page.locator('#serviceOpen').tap();
   // Both portrait and short landscape need the readable in-game service host.

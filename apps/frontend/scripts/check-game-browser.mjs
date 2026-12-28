@@ -32,6 +32,8 @@ import {checkWaterMemory,checkWaterMemoryStreet} from './check-game-water-memory
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {approachTerminal} from './check-game-terminal-approach.mjs'
+import {roomTerminalGuide,interiorSegmentClear} from '../public/game/city-exit-guidance.mjs'
+import {insideBlocked} from '../public/game/city-life.mjs'
 import {walkRoomAxis,walkMuseumHallAxis,sampleSoftwareFrameBudget,walkShopThreshold} from './check-game-room-walk.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
@@ -120,10 +122,14 @@ try{
  }
  // Test-only fixed solar time + same camera. Baseline disables only the
  // new pane material selection. The true renderer and geometry stay intact.
- async function reviewFacadeGlass(browser){
+ async function reviewFacadeGlass(){
   const evidence=[];
   for(const [label,seconds] of [['noon',60],['night',180]])for(const enabled of [false,true]){
-   const context=await browser.newContext({viewport:{width:1440,height:1000}});
+   // Isolate each fixed-time/material case in its own GPU process. Closing a
+   // context alone leaves software-renderer caches and pending GPU work in
+   // the browser used for the preceding case. Keep the same viewport and gates.
+   const isolated=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+   const context=await isolated.newContext({viewport:{width:1440,height:1000}});
    let changedClock=false,changedMaterial=enabled;
    try{
     await context.route('**/*',async route=>{
@@ -152,8 +158,8 @@ try{
     const frame=await canvas.evaluate(c=>({triangles:Number(c.dataset.staticWorldTriangles),glError:c.getContext('webgl')?.getError()??-1}));
     assert(frame.triangles>1000&&frame.glError===0);
     const output='facade-review-'+label+'-'+(enabled?'candidate':'baseline')+'.png';
-    const facadePng=await page.screenshot({path:output,clip,timeout:90000});
-    assert(facadePng.length>10000&&facadePng.readUInt32BE(16)>=300&&facadePng.readUInt32BE(20)>=300,'real facade PNG required');
+    // Capture is a compositor readback, not part of interactive frame timing.
+    // Sample the real running renderer before requesting that expensive readback.
     const timing=await page.evaluate(()=>new Promise(resolve=>{
      let last=null,id=0,done=false;const samples=[];
      const finish=()=>{if(done)return;done=true;cancelAnimationFrame(id);clearTimeout(timer);resolve(samples)};
@@ -161,16 +167,19 @@ try{
      const cb=now=>{if(last!==null)samples.push(now-last);last=now;if(samples.length>=12)finish();else id=requestAnimationFrame(cb)};
      id=requestAnimationFrame(cb);
     }));
+    console.log('FACADE FRAME SAMPLES '+JSON.stringify({label,enabled,triangles:frame.triangles,ms:timing}));
+    const facadePng=await page.screenshot({path:output,clip,timeout:90000});
+    assert(facadePng.length>10000&&facadePng.readUInt32BE(16)>=300&&facadePng.readUInt32BE(20)>=300,'real facade PNG required');
     assert(timing.length>=3&&timing.every(t=>Number.isFinite(t)&&t>0));assert.deepEqual(errors,[]);
     const asc=timing.slice().sort((a,b)=>a-b);
     evidence.push({label,enabled,output,triangles:frame.triangles,ms:timing,p50Ms:(asc[Math.floor((asc.length-1)/2)]+asc[Math.floor(asc.length/2)])/2,p95Ms:asc[Math.ceil(asc.length*.95)-1]});
-   }finally{await context.close()}
+   }finally{await context.close();await isolated.close()}
   }
   assert(evidence.length===4&&evidence.every(v=>v.triangles===evidence[0].triangles),'geometry changed during review');
   const proof={renderer:'Chromium SwiftShader software only; not hardware FPS',mode:'quality 100%',testOnlyFixedSolarTime:true,evidence};
   await writeFile('facade-review-proof.json',JSON.stringify(proof,null,2));console.log('FACADE REVIEW '+JSON.stringify(proof));
  }
- if(scenario==='facade-review')await reviewFacadeGlass(browser);
+ if(scenario==='facade-review'){await browser.close();browser=null;await reviewFacadeGlass();}
  // Run vehicle timing in its own browser process, not before the spatial smoke.
  if(scenario==='vehicle-timing')await compareVehicleFrames(browser);
  if(['all','core','core-desktop'].includes(scenario)){
@@ -361,7 +370,7 @@ try{
  for(const id of pilots){
   await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
   await wait(page,'#renderStatus','Ville 3D locale')
-  await page.locator('#worldScreen').waitFor({state:'visible'})
+  await wait(page,'#navigationCue','Écran mural')
   if(id==='studio'){
    assert.equal(await page.locator('.play-more').getAttribute('open'),null)
    await page.locator('.play-more > summary').click()
@@ -398,7 +407,8 @@ try{
   // distance and observed forward movement under software rendering.
   const b=buildings.find(b=>b.id===id)
   await approachTerminal(page,page,roomFor(b,'hall'))
-  await page.locator('#screenActivate').click()
+  // Wall screens may be off-axis from the walking camera. The existing physical guide opens the same projected service.
+  await page.locator('#enter').click();await page.locator('#serviceOpen').click()
   await page.locator('#screenLive').waitFor({state:'visible'})
   assert(await page.locator('.controls.play-dock').evaluate(el=>el.inert))
   assert.equal(await page.locator('#screenLive').getAttribute('src'),b.path+'/?view=immersive')
@@ -412,13 +422,27 @@ try{
   await wait(page,'#district',b.name)
   console.log('PASS projected terminal:',id)
  }
- // All physical addresses must load the actual game and show their corresponding screen.
+ // All 48 physical addresses must load the correct room, wall screen and
+ // a visible collision-checked cue. A side-facing screen can legitimately
+ // be outside the camera at the doorway; it must not open before the walk.
  for(const b of buildings){
+  const room=roomFor(b,'hall'),guide=roomTerminalGuide(room,room.entry)
+  assert(room.wallScreen&&guide?.path.length>=2,'missing actual wall route for '+b.id)
+  for(let i=1;i<guide.path.length;i++)assert(interiorSegmentClear(guide.path[i-1],guide.path[i],(x,z)=>!insideBlocked(room,x,z)),'blocked route '+b.id)
   await page.goto(origin+'/game/?place='+b.id,{waitUntil:'domcontentloaded'})
   await wait(page,'#renderStatus','Ville 3D locale')
   await wait(page,'#district',b.name)
-  await wait(page,'#screenName',b.name)
+  await wait(page,'#navigationCue','Écran mural')
+  await page.locator('#screenName').filter({hasText:b.name}).waitFor({state:'attached',timeout:20000})
+  const map=page.locator('#map[data-local-zone="hall"][data-local-x][data-local-z]')
+  await map.waitFor({state:'attached',timeout:20000})
+  const start=await map.evaluate(el=>({x:Number(el.dataset.localX),z:Number(el.dataset.localZ)}))
+  assert(Math.hypot(start.x-room.entry.x,start.z-room.entry.z)<.30,'address did not enter the actual hall '+b.id)
+  assert(await page.locator('#screenLive').isHidden())
+  assert.equal(await page.locator('#screenLive').getAttribute('src'),null)
+  assert.equal(await page.locator('#serviceDialog').getAttribute('open'),null)
  }
+ console.log('PASS all 48 actual hall addresses, physical wall routes, visible cues and closed services before walking')
  // Walk around the actual Studio furniture and use an observation point.
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
@@ -617,7 +641,7 @@ try{
  assert(await spatialFrame.evaluate(el=>el.dataset.testIdentity==='same'))
  console.log('PASS expanded native scene without replacing iframe')
  await approachTerminal(city,page,roomFor(buildings.find(b=>b.id==='studio'),'hall'))
- await city.locator('#screenActivate').click()
+ await city.locator('#enter').click();await city.locator('#serviceOpen').click()
  await page.locator('.xa-spatial-service-open').waitFor()
  await page.keyboard.press('Escape')
  await page.locator('.xa-spatial-service-open').waitFor({state:'hidden'})
@@ -824,9 +848,14 @@ try{
    return !el.classList.contains('joystick-active')&&thumb.style.getPropertyValue('--joystick-x')==='0px'&&thumb.style.getPropertyValue('--joystick-z')==='0px'
   }),'joystick must return to center')
  }
- await startJoystick(0,-.55)
- try{await wait(m,'#near','Guide et terminal')}finally{await endJoystick('touchEnd')}
- await m.locator('#screenActivate').click()
+ let terminalTouch=false;
+ await approachTerminal(m,m,roomFor(buildings.find(b=>b.id==='market'),'hall'),{focus:false,drive:async ({x,z})=>{
+  if(!x&&!z){if(terminalTouch){await endJoystick('touchEnd');terminalTouch=false}return;}
+  if(!terminalTouch){await startJoystick(x*.44,z*.44);terminalTouch=true;return}
+  const rect=await joystick.boundingBox();assert(rect)
+  await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:rect.x+rect.width/2+x*.44*rect.width,y:rect.y+rect.height/2+z*.44*rect.height}]})
+ }});
+ await m.locator('#enter').tap();await m.locator('#serviceOpen').tap()
  await m.locator('#serviceDialog').waitFor({state:'visible'})
  await m.locator('#serviceClose').click()
  await m.locator('#serviceDialog').waitFor({state:'hidden'})

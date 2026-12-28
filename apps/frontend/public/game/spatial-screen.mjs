@@ -1,5 +1,7 @@
+import {wallScreenCorners} from './city-wall-terminal.mjs';
 // Project an actual DOM surface onto a world-space screen. No financial or wallet bridge.
 export function screenCorners(room){
+ if(room.wallScreen)return wallScreenCorners(room.wallScreen);
  const z=room.terminal.z-1.6;
  return [[-2.7,3.8,z],[2.7,3.8,z],[2.7,1.05,z],[-2.7,1.05,z]];
 }

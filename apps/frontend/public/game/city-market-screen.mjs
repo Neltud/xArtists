@@ -1,3 +1,4 @@
+import {drawExteriorSignage} from './city-exterior-signage.mjs';
 import {drawMarketPanel,marketSymbol,marketStatus} from './city-market.mjs';
 import {drawArtPanel,activeArtRow} from './city-art-wall.mjs';
 import {drawNeltudPanel} from './city-neltud-exhibits.mjs';
@@ -36,10 +37,21 @@ export function createMarketScreens(gl){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);throw Error('market screen program');}
  const position=gl.getAttribLocation(program,'p'),uv=gl.getAttribLocation(program,'uv');
  const view=gl.getUniformLocation(program,'v'),projection=gl.getUniformLocation(program,'proj'),sampler=gl.getUniformLocation(program,'screen');
- const buffer=gl.createBuffer(),textures=new Map();
+ const buffer=gl.createBuffer(),textures=new Map(),signTextures=new Map();
  const surface=document.createElement('canvas');surface.width=512;surface.height=256;
  const ctx=surface.getContext('2d');if(!ctx)throw Error('market screen canvas');
  function textureFor(symbol,row,now,panel){
+  if(panel.signage){
+   const key=JSON.stringify(panel.signage),current=signTextures.get(symbol);
+   if(current?.key===key){signTextures.delete(symbol);signTextures.set(symbol,current);return current.texture;}
+   const texture=current?.texture||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
+   for(const [name,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,name,value);
+   if(surface.height!==256)surface.height=256;drawExteriorSignage(ctx,panel.signage);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface);
+   signTextures.delete(symbol);signTextures.set(symbol,{texture,key});
+   if(signTextures.size>12){const [id,old]=signTextures.entries().next().value;gl.deleteTexture(old.texture);signTextures.delete(id);}
+   return texture;
+  }
   if(panel.street&&panel.content){
    const key=streetInformationText(panel.content),current=textures.get(symbol);
    if(current?.key===key)return current.texture;
@@ -81,7 +93,7 @@ export function createMarketScreens(gl){
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface);
   textures.set(symbol,{texture,key});return texture;
  }
- return {draw({panels,rows,v,p,eye,now=Date.now()}){
+ return {draw({panels,rows,v,p,eye,now=Date.now(),onDraw=null}){
   const visible=panels.filter(({rect})=>(eye[2]-rect.z)*(rect.facing===-1?-1:1)>0&&Math.hypot(eye[0]-rect.x,eye[2]-rect.z)<75);
   if(!visible.length)return 0;
   gl.useProgram(program);gl.uniformMatrix4fv(view,false,v);gl.uniformMatrix4fv(projection,false,p);gl.uniform1i(sampler,0);gl.activeTexture(gl.TEXTURE0);
@@ -89,7 +101,7 @@ export function createMarketScreens(gl){
   gl.vertexAttribPointer(position,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);
   for(const panel of visible){const {rect,symbol}=panel;
    gl.bufferData(gl.ARRAY_BUFFER,screenVertices(rect),gl.DYNAMIC_DRAW);
-   gl.bindTexture(gl.TEXTURE_2D,textureFor(symbol,rows[symbol],now,panel));gl.drawArrays(gl.TRIANGLES,0,6);
+   gl.bindTexture(gl.TEXTURE_2D,textureFor(symbol,rows[symbol],now,panel));gl.drawArrays(gl.TRIANGLES,0,6);onDraw?.(panel);
   }
   gl.disableVertexAttribArray(position);gl.disableVertexAttribArray(uv);
   return visible.filter(panel=>panel.street).length;
