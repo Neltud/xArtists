@@ -78,7 +78,13 @@ async function contextFor(width,{checkpointOnly=false,initialCheckpoint=checkpoi
  return {context,page,errors};
 }
 const wait=(page,selector,text,timeout=30000)=>page.locator(selector).filter({hasText:text}).waitFor({state:'visible',timeout});
-const shot=async(page,name)=>{await page.screenshot({path:resolve(artifact,name+'.png')});result.proof.push(name+'.png')};
+// Real Chromium screenshot, no state injection, fallback image or skipped gate.
+const shot=async(page,name)=>{
+ const file=name+'.png',viewport=page.viewportSize();
+ const png=await page.screenshot({path:resolve(artifact,file),timeout:120000});
+ assert(viewport&&png.length>10000&&png.subarray(0,8).toString('hex')==='89504e470d0a1a0a'&&png.readUInt32BE(16)===viewport.width&&png.readUInt32BE(20)===viewport.height,'actual full viewport PNG required');
+ result.proof.push(file);
+};
 const progressState=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('culture-city-progress-v1')||'null'));
 const assertFresh=async page=>{assert.equal(await page.locator('#journeySelect').inputValue(),NARRATIVE_ID);assert.match(await page.locator('#progress').textContent(),/0 XP/);const p=await progressState(page);assert(!p||(!p.visited.length&&!p.solved.length),'new guest progress must not be pre-seeded')};
 async function assertFirstQuiz(page){
@@ -98,7 +104,7 @@ async function accessible(width){
   assert(row.copy>row.row*.48&&row.button<row.row*.43,'mission label has readable width, not covered by button');await shot(page,'accessible-mission1-'+width);
   await next.click();assert.equal(await page.locator('#accessiblePlace').inputValue(),'guide');await page.locator('#accessibleVisit').click();await page.locator('#accessibleQuiz').click();
   await assertFirstQuiz(page);await shot(page,'accessible-complete-'+width);
-  await page.locator('#closePortal').click();if(!await page.locator('#city-directory').isVisible())await page.locator('#menuToggle').click();
+  await page.locator('#closePortal').evaluate(button=>button.addEventListener('click',()=>{const drawer=document.getElementById('city-directory'),play=document.getElementById('city-play');window.__qaPortalClose={closed:!document.getElementById('portal').open,visible:!drawer.hidden,inert:play.inert,expanded:document.getElementById('menuToggle').getAttribute('aria-expanded'),focus:document.activeElement?.id}},{once:true}));await page.locator('#closePortal').click();assert.deepEqual(await page.evaluate(()=>window.__qaPortalClose),{closed:true,visible:true,inert:true,expanded:'true',focus:'accessibleQuiz'});await page.locator('#city-directory').waitFor({state:'visible'});
   assert.match(await progress.textContent(),/Mission 2\/48/);await next.click();assert.equal(await page.locator('#accessiblePlace').inputValue(),'museum');
   await select.selectOption('');assert.equal(await page.evaluate(()=>localStorage.getItem('culture-city-journey-v1')),null);
   await page.reload({waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','visite accessible');assert.equal(await select.inputValue(),'');assert.match(await page.locator('#progress').textContent(),/110 XP/);assert.deepEqual((await progressState(page)).solved,['guide']);

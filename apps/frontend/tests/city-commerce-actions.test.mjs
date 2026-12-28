@@ -5,6 +5,7 @@ import {runInNewContext} from 'node:vm';
 import {buildings} from '../public/game/city-map.mjs';
 import {cityCommerceTarget,createModuleHost} from '../public/game/module-host.mjs';
 import {artWallFrames} from '../public/game/city-art-wall.mjs';
+import {mountGameLocale} from '../public/game/city-locale.mjs';
 const now=12345678, row={listingId:42,identifier:'XAR-6047b2-01',checkedAt:now};
 test('in-world commerce navigates only to canonical MultiversX modules, with no transaction payload',()=>{
  for(const [action,path,hash] of [['wallet','/workspace/wallet/',''],['buy','/explore/market/','#xa-market-live-shelf'],['sell','/explore/market/','#xa-market-sell']]){
@@ -43,7 +44,7 @@ test('purchase recovery is navigation-only to the MultiversX receipt module',()=
 // Execute the actual city commerce function AND the real city host callbacks
 // against the real module-host implementation. The fixture records DOM focus
 // and URL changes only; there is no wallet, fetch, or transaction transport.
-function commerceFixture({place=null,drawer=false,art=false,wardrobe=false,wardrobeTrigger='wardrobeOpen',pageEmbed=false,flightMode='ground'}={}){
+function commerceFixture({place=null,drawer=false,art=false,wardrobe=false,wardrobeTrigger='wardrobeOpen',pageEmbed=false,flightMode='ground',lang='fr',explicitLocale=false}={}){
  const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');
  const start=source.indexOf('const moduleHost=createModuleHost({'),openStart=source.indexOf('function openCityCommerce('),end=source.indexOf("\n$('cityWallet').onclick",openStart);
  assert(start>=0&&openStart>start&&end>openStart,'actual commerce and host implementations');
@@ -60,7 +61,8 @@ function commerceFixture({place=null,drawer=false,art=false,wardrobe=false,wardr
   return nodes.get(id);
  }
  $('city-directory').hidden=!drawer;$('commerceDialog').open=place==='market'&&!wardrobe;$('artWallDialog').open=art;$('wardrobeDialog').open=wardrobe;
- const ctx={$,createModuleHost,cityCommerceTarget,artWallFrames,buildings,screenActive:false,inspection:null,opened:null,parentPaused:false,inside:place?{b:{id:place},room:{id:place}}:null,driving:false,
+ const gameLocale=mountGameLocale({document:{querySelectorAll:()=>[],documentElement:{dataset:{}}},location:new URL('https://xartists.art/game/'+(explicitLocale?'?lang='+lang:'')),storage:()=>null,history:null});
+ const ctx={$,gameLocale,createModuleHost,cityCommerceTarget,artWallFrames,buildings,screenActive:false,inspection:null,opened:null,parentPaused:false,inside:place?{b:{id:place},room:{id:place}}:null,driving:false,
   flight:{mode:flightMode},flying:f=>f.mode!=='ground',recovery:null,artTrigger:'cityMarket',wardrobeDialog:$('wardrobeDialog'),wardrobeTrigger,wardrobeReturnFocus:true,pageEmbed,
   clear:()=>events.push('clear'),saveCheckpoint:()=>events.push('checkpoint'),last:1,syncLocalDraft:()=>events.push('draft'),open:()=>events.push('place'),
   setDrawer:value=>{$('city-directory').hidden=!value;drawerChanges.push(value)},window:{open:(...args)=>opens.push(args)}};
@@ -101,4 +103,10 @@ test('art wall preserves the fresh reference and actual drawer focus on return; 
  f.close();assert.deepEqual(f.drawerChanges,[false,true]);assert.equal(f.focus.at(-1),'cityMarket');assert.equal(f.$('serviceFrame').src,null);
  const embed=commerceFixture({wardrobe:true,pageEmbed:true});assert.equal(embed.api.open('buy','equipmentBrowse'),true);assert(!embed.api.host.active);assert(embed.$('wardrobeDialog').open);
  assert.deepEqual(embed.opens,[['/explore/market/?view=page&network=multiversx#xa-market-live-shelf','_blank','noopener']]);assert.deepEqual(embed.events,[]);
+});
+
+test('localized commerce host keeps canonical routes, exact query fields, verified refs and original close focus',()=>{
+ const f=commerceFixture({drawer:true,art:true,lang:'ar',explicitLocale:true}),fresh={...row,checkedAt:Date.now()};
+ assert(f.api.open('buy','cityMarket',fresh));const u=new URL(f.$('serviceFrame').src,'https://xartists.art');assert.equal(u.origin,'https://xartists.art');assert.equal(u.pathname,'/explore/market/');assert.equal(u.hash,'#xa-market-live-shelf');assert.equal(u.searchParams.get('view'),'immersive');assert.equal(u.searchParams.get('network'),'multiversx');assert.equal(u.searchParams.get('cityListing'),'42.XAR-6047b2-01');assert.equal(u.searchParams.get('lang'),'ar');assert.deepEqual([...u.searchParams.keys()].sort(),['cityListing','lang','network','view']);
+ const full=new URL(f.$('serviceClassic').href,'https://xartists.art');assert.equal(full.pathname,u.pathname);assert.equal(full.searchParams.get('view'),'page');assert.equal(full.searchParams.get('lang'),'ar');assert.equal(full.hash,u.hash);assert.deepEqual(f.events,['clear','checkpoint']);f.close();assert.equal(f.focus.at(-1),'cityMarket');assert.deepEqual(f.drawerChanges,[false,true]);assert.equal(f.$('serviceFrame').src,null);
 });

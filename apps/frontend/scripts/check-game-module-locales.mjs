@@ -37,7 +37,7 @@ try{
   report.steps.push({lang,visible,hall:await hall.textContent(),title:await title.textContent(),body:await body.textContent(),purpose:row[2],warning:row[3],source:await source.getAttribute('href'),href:link});
   await page.screenshot({path:join(out,lang+'-module.png')});
   const state=await page.evaluate(()=>localStorage.getItem('culture-city-progress-v1'));
-  await page.locator('#closePortal').click();if(!await page.locator('#city-directory').isVisible())await page.locator('#menuToggle').click();
+  await page.locator('#closePortal').evaluate(button=>button.addEventListener('click',()=>{const drawer=document.getElementById('city-directory'),play=document.getElementById('city-play');window.__qaPortalClose={closed:!document.getElementById('portal').open,visible:!drawer.hidden,inert:play.inert,expanded:document.getElementById('menuToggle').getAttribute('aria-expanded'),focus:document.activeElement?.id}},{once:true}));await page.locator('#closePortal').click();assert.deepEqual(await page.evaluate(()=>window.__qaPortalClose),{closed:true,visible:true,inert:true,expanded:'true',focus:'accessibleQuiz'});await page.locator('#city-directory').waitFor({state:'visible'});
   const next=lang==='es'?'ar':'es',nextRow=TRANSLATIONS[next].trading;
   await page.locator('#notebookGameLanguage').selectOption(next);
   await page.locator('#notebook-trading .notebook-purpose').filter({hasText:nextRow[2]}).waitFor();

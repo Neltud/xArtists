@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {buildings} from '../public/game/city-map.mjs'
+import {localizedPurpose} from '../public/game/city-module-locales.mjs'
+import {runInNewContext} from 'node:vm'
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 
 const modules=read('../src/experience/modules.ts')
@@ -77,17 +80,18 @@ test('roadmap totals use canonical size and link an inventory that includes adva
  assert.match(pages,/Aucun accès supplémentaire/)
 })
 
-test('all 45 services describe a distinct purpose and operating limit before optional sourced context',()=>{
+test('all 45 services plus three community places describe a distinct purpose and operating limit before optional sourced context',()=>{
  const purpose=read('../src/experience/modulePurpose.ts')
  const info=read('../src/experience/ContextInformation.tsx')
  const ids=[...modules.matchAll(/^\s*module\('([^']+)'/gm)].map(m=>m[1])
  const keys=[...purpose.matchAll(/^\s*(?:'([^']+)'|([a-z-]+)):\[/gm)].map(m=>m[1]||m[2])
- assert.deepEqual(keys.sort(),ids.sort())
- assert.match(info,/MODULE_PURPOSE\[id\]/)
+ assert.equal(ids.length,45);assert.equal(keys.length,48);const community=buildings.filter(b=>b.community);assert.deepEqual(community.map(b=>[b.id,b.serviceId]),[['civic-hall','guide'],['collective-gallery','museum'],['makers-house','gallery-builder']]);assert(community.every(b=>ids.includes(b.serviceId)&&!ids.includes(b.id)));assert.deepEqual(keys.sort(),[...ids,...community.map(b=>b.id)].sort());
+ assert.match(info,/MODULE_PURPOSE\[id\]/);assert.match(info,/localizer\?\.localizedPurpose\(purpose,id,lang\)\?\?/)
  assert.match(info,/purpose\[fr\?0:2\]/)
  assert.match(info,/purpose\[fr\?1:3\]/)
  assert.match(info,/<details/)
- assert.match(info,/info\.source\.url/)
+ assert.match(info,/localizer\?\.localizedPlaceInfo\(info,id,lang\)\?\?\{/);assert.match(info,/href=\{localizedInfo\.source\.url\}/)
+ const literal=purpose.slice(purpose.indexOf('= {')+2);const rows=runInNewContext('('+literal+')');assert.equal(Object.keys(rows).length,48);assert.equal(new Set(Object.values(rows).map(r=>r[0])).size,48);for(const id of keys){const r=rows[id];assert.equal(r.length,4);assert(r.every(v=>typeof v==='string'&&v.trim().length>0));assert.equal(localizedPurpose(r,id,'fr').purpose,r[0]);assert.equal(localizedPurpose(r,id,'fr').warning,r[1]);assert.equal(localizedPurpose(r,id,'en').purpose,r[2]);assert.equal(localizedPurpose(r,id,'en').warning,r[3]);const ar=localizedPurpose(r,id,'ar');assert(['ar','en','fr'].includes(ar.locale));assert(ar.purpose&&ar.warning);}
  assert.doesNotMatch(purpose,/fetch\(|sendTransaction\(|signTransaction\(/)
 })
 

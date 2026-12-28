@@ -258,7 +258,7 @@ function updateArtDialog(){
  for(const row of matches){const card=document.createElement('article');
   if(row.image){const img=document.createElement('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=row.image;card.append(img)}
   const item=document.createElement('a');item.href='https://explorer.multiversx.com/nfts/'+encodeURIComponent(row.identifier);item.target='_blank';item.rel='noopener noreferrer';item.textContent=row.title+' · '+row.priceEgld+' EGLD ↗';
-  const offer=document.createElement('a');offer.href='/marketplace/?view=page&network=multiversx&cityListing='+encodeURIComponent(row.listingId+'.'+row.identifier)+'#xa-market-live-shelf';offer.target='_blank';offer.rel='noopener noreferrer';offer.textContent='Vérifier et acheter · '+row.identifier+(pageEmbed?' ↗':'');
+  const offer=document.createElement('a');offer.href=gameLocale.href('/marketplace/?view=page&network=multiversx&cityListing='+encodeURIComponent(row.listingId+'.'+row.identifier)+'#xa-market-live-shelf');offer.target='_blank';offer.rel='noopener noreferrer';offer.textContent='Vérifier et acheter · '+row.identifier+(pageEmbed?' ↗':'');
   offer.onclick=event=>{if(!activeArtRow(row)){event.preventDefault();updateArtDialog();return}if(!pageEmbed){event.preventDefault();openCityCommerce('buy',artTrigger,row)}};
   card.append(item,offer);items.append(card);
  }
@@ -403,7 +403,7 @@ function refreshRoute(force=false){
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(progress))}catch{}refreshArtxLedger();}
 const pageEmbed=typeof window!=='undefined'&&window.parent!==window&&new URLSearchParams(window.location.search).get('embed')==='page';
 function placeUrl(b){return '/game/?place='+encodeURIComponent(b.id)+(pageEmbed?'&embed=page':routeFromPage(guidedJourney,b.id)?'&journey='+encodeURIComponent(guidedJourney):'')}
-function syncPlace(b){history.replaceState(null,'',b?placeUrl(b):pageEmbed?'/game/?embed=page':'/game/')}
+function syncPlace(b){history.replaceState(null,'',gameLocale.href(b?placeUrl(b):pageEmbed?'/game/?embed=page':'/game/'))}
 function openGalleryWorkshop(){
  if(!inside||inside.stair||gameplayPaused())return false;
  const t=galleryWorkshopTarget(buildings,inside.b.id);
@@ -1971,7 +1971,7 @@ function openCityCommerce(action,trigger,row=null){
  const restoreTrigger=fromEquipment?wardrobeTrigger:trigger;
  const destination=cityCommerceTarget(buildings,action,row);
  if(!destination)return false;
- if(pageEmbed){window.open(destination.classic,'_blank','noopener');return true}
+ if(pageEmbed){window.open(gameLocale.href(destination.classic),'_blank','noopener');return true}
  if($('commerceDialog').open)$('commerceDialog').close();
  if($('artWallDialog').open)$('artWallDialog').close();
  if(fromEquipment){wardrobeReturnFocus=false;wardrobeDialog.close();}
@@ -2299,7 +2299,18 @@ $('muralOpen').onclick=()=>{
  const b=nearest(player)?.building;if(!canPaint(b,player))return;
  open(b);$('visitInterior').hidden=true;$('portalText').textContent='Ajoute une signature à la fresque. Elle reste sur cet appareil.';
 };
-$('closePortal').onclick=()=>$('portal').close();$('portal').addEventListener('close',()=>{const returnToTour=accessibleQuizOpen;accessibleQuizOpen=false;opened=null;activeQuest=null;clear();if(returnToTour){setDrawer(true);$('accessibleQuiz').focus()}});
+// The native dialog close event is queued. Complete user-initiated closure
+// synchronously so the accessible drawer and its inert background never
+// disagree in the interval before the next task or paint.
+function finishPortalClose(){
+ if($('portal').open||(!opened&&!activeQuest&&!accessibleQuizOpen))return;
+ const returnToTour=accessibleQuizOpen;accessibleQuizOpen=false;opened=null;activeQuest=null;clear();
+ if(returnToTour){setDrawer(true);$('accessibleQuiz').focus()}
+}
+function closePortalFromUser(){const portal=$('portal');if(portal.open)portal.close();finishPortalClose()}
+$('closePortal').onclick=closePortalFromUser;
+$('portal').addEventListener('cancel',event=>{event.preventDefault();closePortalFromUser()});
+$('portal').addEventListener('close',finishPortalClose);
 let talkLauncher='talk',conversationScene=null,conversationText='',conversationSpeechLocale='fr-FR',conversationDirty=false,conversationRenderAt=-Infinity,conversationPresentation=null;
 function markDialogue(el,lang){el.lang=lang;el.dir=lang==='ar'?'rtl':'ltr';return el}
 function localizedCopy(el,copy){el.textContent=copy.text;markDialogue(el,copy.language);return el}
@@ -2476,7 +2487,7 @@ function directory(){
  const group=$('filter').value,q=$('search').value,availability=$('navigationAvailability').value,list=$('directory');
  const discovered=buildings.filter(b=>progress.visited.includes(b.id));
  refreshFavoriteFilter();
- const matches=navigationRows(onlyFavorites?buildings.filter(b=>favorites.has(b.id)):buildings,{visited:progress.visited,view:navigationView,theme:navigationCategory,group,availability,query:q,position:inside?.returnPos||player,insideId:inside?.b.id});
+ const matches=navigationRows(onlyFavorites?buildings.filter(b=>favorites.has(b.id)):buildings,{visited:progress.visited,view:navigationView,theme:navigationCategory,group,availability,query:q,position:inside?.returnPos||player,insideId:inside?.b.id,labelFor:placeName});
  $('clearRoute').hidden=!target;
  $('city-directory').dataset.navigationView=navigationView;
  for(const button of document.querySelectorAll('[data-notebook-theme]'))button.setAttribute('aria-pressed',String(button.dataset.notebookTheme===navigationCategory));

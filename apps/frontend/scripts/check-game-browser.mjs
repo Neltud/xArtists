@@ -238,19 +238,24 @@ try{
  await page.locator('#menuToggle').click()
  // Observe the actual notification at emission, even if a slow software
  // renderer hides it again before the browser driver finishes the click.
- await page.locator('#discoveryToast').evaluate(node=>{
+ assert.equal(await page.locator('html').getAttribute('lang'),'fr');
+ const guidedToast='Creator Studio · suis le tracé sur le plan';
+ await page.locator('#discoveryToast').evaluate((node,expected)=>{
   const observer=new MutationObserver(()=>{
-   if(!node.hidden&&node.textContent.includes('suis le repère')){
+   if(!node.hidden&&node.lang==='fr'&&node.textContent===expected){
     node.dataset.testJourneyToast=node.textContent;observer.disconnect();
    }
   });
   observer.observe(node,{attributes:true,childList:true,characterData:true,subtree:true});
- })
+ },guidedToast)
  await page.locator('[data-start-journey="artiste"]').click()
- await page.locator('#discoveryToast[data-test-journey-toast*="suis le repère"]').waitFor({state:'attached',timeout:20000})
+ await page.locator('#discoveryToast[data-test-journey-toast]').waitFor({state:'attached',timeout:20000})
+ assert.equal(await page.locator('#discoveryToast').getAttribute('data-test-journey-toast'),guidedToast)
  assert.equal(await page.locator('#journeySelect').inputValue(),'artiste')
  assert.match(await page.locator('#waypoint').textContent(), /Creator Studio/)
  await wait(page,'#navigationCue','prochain passage')
+ assert.match(await page.locator('#navigationCue').textContent(),/^[↑↗→↘↓↙←↖] .+ · \d+ m jusqu’au prochain passage · Creator Studio$/);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('culture-city-journey-v1')),'artiste');
  await page.locator('#city-directory').waitFor({state:'hidden'})
  await page.locator('#menuToggle').click()
  await page.locator('#notebookRoutes').click()
@@ -264,6 +269,7 @@ try{
  await wait(page,'#renderStatus','Ville 3D locale')
  await wait(page,'#navigationCue','Maison xPortal')
  assert.equal(await page.locator('#journeySelect').inputValue(),'crypto')
+ assert.equal(await page.evaluate(()=>localStorage.getItem('culture-city-journey-v1')),'crypto');
  assert.equal(await page.locator('#directory li').count(),0)
  assert.equal(await page.locator('#city-directory').isVisible(),false)
  console.log('PASS theme explains the crypto route and gives a named direction without opening a service')
