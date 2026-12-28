@@ -30,8 +30,8 @@ export function nearestCrowdCitizen(player,citizens,radius=2.8){
  }
  return best;
 }
-export function createStreetCrowd(){
- const react=socialEngine();
+export function createStreetCrowd(bond){
+ const react=socialEngine(bond);
  let last=null,state=new Map(),sample=[];
  return {
   sample(time,citizens,{blocked=()=>false,vehicles=[],pedestrian=null,pedestrianOverlaps=()=>true}={}){

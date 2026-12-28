@@ -49,7 +49,7 @@ export function response(traits,stress){
 
 // Each crowd owns its memory. One decision per actor per 200 ms, using
 // neighbors already selected by the collision grid. No global pair scan.
-export function socialEngine(){
+export function socialEngine(bond=()=>0){
  const memory=new Map();
  let pruneAt=0;
  return function react(p,neighbors,time){
@@ -91,7 +91,8 @@ export function socialEngine(){
   if(m.duration<.35+.65*m.traits.patience)return null;
   const repeated=m.last===m.contact&&time-m.at<12;
   m.stress=Math.min(1,m.stress+(repeated?.72:.46));
-  const mode=response(m.traits,m.stress);
+  const affinity=bond(p.id,m.contact);
+  const mode=response(m.traits,m.stress-.065*affinity);
   m.last=m.contact;m.at=time;m.contact=null;
   m.until=time+.65+.55*m.traits.sociability;
   m.cool=m.until+2+2*m.traits.patience;

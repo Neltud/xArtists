@@ -2,7 +2,7 @@ import {streetGatherings} from '../../city-street-gatherings.mjs';
 import {personality,response} from '../../city-social.mjs';
 
 const cast=streetGatherings.flatMap(group=>group.names.map((name,i)=>({
- name,traits:personality('gather-'+group.id+'-'+i)
+ id:'gather-'+group.id+'-'+i,name,traits:personality('gather-'+group.id+'-'+i)
 })));
 const situations=[
  ['veut terminer son croquis','attend pour prendre une photo'],
@@ -20,7 +20,7 @@ const lines={
  yield:'Vas-y, je peux attendre.'
 };
 const visits=new Map();
-export function renderEncounter(root,site,index){
+export function renderEncounter(root,site,index,world,sites){
  const a=cast[index%cast.length],b=cast[(index+3+Math.floor(index/cast.length))%cast.length];
  const [one,two]=situations[index%situations.length];
  const box=document.createElement('section');
@@ -36,6 +36,27 @@ export function renderEncounter(root,site,index){
  const state=visits.get(site)??{tension:.77,turn:0};
  visits.set(site,state);
  const actions=[];
+ const journey=world?add('p',''):null;
+ const travel=world?add('button',''):null;
+ function itinerary(){
+  const trip=world.trip(),here=trip?.site===index;
+  const id=trip?.id??'citizen-'+index%15;
+  const who='Voyageur nº '+(Number(id.slice(8))+1);
+  journey.textContent=trip?who+' · '+sites[trip.site].Site+' · Retour automatique dans cinq minutes au plus.':
+   who+' · Navette de Culture City disponible pour une expédition fictive.';
+  travel.textContent=here?(state.tension<=.25?'Rentrer après la médiation':'Rentrer en ville'):
+   trip?'Déjà en voyage':'Inviter à '+site;
+  travel.disabled=!!trip&&!here||!world.persistent();
+  if(!world.persistent())journey.textContent='Voyage indisponible sans stockage local.';
+  travel.onclick=()=>{
+   if(here)world.homecoming(index,state.tension<=.25?a.id:null);
+   else world.depart(id,index);
+   if(!here&&world.trip()?.site===index){
+    state.turn=0;state.tension=.77;
+   }
+   update();
+  };
+ }
  function update(){
   const actor=state.turn%2?b:a;
   const mode=response(actor.traits,state.tension);
@@ -44,6 +65,7 @@ export function renderEncounter(root,site,index){
    actor.name+' — « '+lines[mode]+' »';
   actions.forEach(button=>button.hidden=settled);
   reset.hidden=!settled;
+  if(world)itinerary();
  }
  for(const [label,effect] of [
   ['Écouter chacun',t=>.21+.22*t.empathy],

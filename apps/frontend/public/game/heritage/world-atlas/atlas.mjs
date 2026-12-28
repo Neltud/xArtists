@@ -1,3 +1,5 @@
+import {localCommunity} from '../../city-community.mjs';
+const worldLife=localCommunity();
 import {renderEncounter} from './encounter.mjs';
 const svgNS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
 const [land,sites]=await Promise.all([fetch('./land.json').then(r=>r.json()),fetch('./catalogue.json').then(r=>r.json())]);
@@ -54,7 +56,7 @@ function select(i,panning=true){selected=i;const s=sites[i],d=$('details');d.rep
  const a=document.createElement('a');a.textContent='Source institutionnelle ↗';a.href=s['Source primaire / institution'];a.target='_blank';a.rel='noopener';d.append(a);
  if(i===0||i===1){const img=document.createElement('img');img.className='map-preview';img.src=i===0?'./Gavrinis-topographie.png':'./Locmariaquer-topographie.png';img.alt='Aperçu du terrain IGN mesuré';d.append(img);const walk=document.createElement('a');walk.href='../survey-experience/?site='+(i===0?'gavrinis':'locmariaquer');walk.textContent='Explorer le relief 3D à l’échelle réelle →';walk.style.display='block';walk.style.marginTop='10px';d.append(walk);}
  if(i===16){const giza=document.createElement('a');giza.className='giza-link';giza.href='../giza/';giza.textContent='Explorer le plateau 3D à l’échelle réelle →';d.append(giza);const guided=document.createElement('a');guided.className='giza-guided-link';guided.href='../giza/?guided=1';guided.textContent='Préparer une visite guidée à Gizeh →';d.append(guided)}
- renderEncounter(d,s.Site,i);
+ renderEncounter(d,s.Site,i,worldLife,sites);
  renderList();if(panning){const g=groups.find(g=>g.ids.includes(i));if([0,1,2,3].includes(i)){const m=measured[i===0?0:1];focus(m.lon,m.lat,1500)}else focus(g.lon,g.lat,3)}else draw();
 }
 function renderList(){const term=n($('search').value),container=$('sites');container.replaceChildren();sites.forEach((s,i)=>{if((filter&&!filter.includes(i))||!n(s.Site+' '+s['Pays / région']).includes(term))return;const b=document.createElement('button');b.className='site'+(selected===i?' selected':'');b.dataset.site=i;const t=document.createElement('b');t.textContent=s.Site;const sub=document.createElement('small');sub.textContent=s['Pays / région'];b.append(t,sub);if(i===0||i===1){const badge=document.createElement('span');badge.className='badge';badge.textContent='Terrain IGN';b.append(badge)}else if(i===16){const badge=document.createElement('span');badge.className='badge';badge.textContent='Maquette 3D';b.append(badge)}b.addEventListener('click',()=>select(i));container.append(b)});if(!container.children.length)container.textContent='Aucun résultat';}
