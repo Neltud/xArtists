@@ -1,0 +1,64 @@
+{
+  "status": "no actual-monument high-fidelity mesh with verified commercial redistribution and authorized download; original geometry plan",
+  "base_manifest_sha256": "88a316c8af8d2c1503be111acda8864421765103c8e2cd11695b18cf9cd78585",
+  "terrain_sha256": "9813d86f3aebf99a48eabeac61837a5b7bc7ee0da00949b6fe837258f4a9f7e4",
+  "existing": {
+    "id": "cc0-4",
+    "triangles": 204,
+    "dimensions_m": [
+      73.5,
+      20,
+      27.59
+    ],
+    "anchor_xyz_m": [
+      309.62,
+      25.52,
+      429.71
+    ],
+    "classification": "CC0 reference massing approximated, not survey"
+  },
+  "measurements_m": {
+    "total_length": 72.55,
+    "height": 20.22,
+    "highest_back": 12.38,
+    "rear_haunch_width": 19.1,
+    "elbow_width": 18.5,
+    "chest_width": 12.7,
+    "waist_base_width": 10.0,
+    "waist_top_width": 3.6,
+    "back_upper_span": 28.85,
+    "head_including_nemes_width": 10.3,
+    "head_depth": 9.78,
+    "head_height": 5.88,
+    "face_width": 4.45,
+    "north_forepaw_length": 17.4,
+    "south_forepaw_offset_east": 0.26,
+    "north_forepaw_width_toes": 5.35,
+    "north_forepaw_width_inner_hind_toe": 5.74,
+    "north_forepaw_height_chest": 3.5,
+    "north_forepaw_height_toes": [
+      2.34,
+      2.4
+    ]
+  },
+  "sources": [
+    {
+      "title": "Lehner 1992 Documentation of the Sphinx, pp.58-59",
+      "url": "https://gizamedia.rc.fas.harvard.edu/images/MFA-images/Giza/GizaImage/full/library/lehner_sphinx_1992.pdf#page=12",
+      "use": "numeric facts only"
+    },
+    {
+      "title": "Lehner 1991 Archaeology of an Image, chapter 5",
+      "url": "https://artiraq.org/static/opencontext/giza-sphinx/full/Archaeology-of-an-Image.pdf#page=224",
+      "use": "numeric facts only"
+    },
+    {
+      "title": "ARCE Sphinx archive",
+      "url": "https://opencontext.org/projects/141e814a-ba2d-4560-879f-80f1afb019e9",
+      "licence": "CC BY 4.0 project, individual item validation before reuse",
+      "note": "media browser access denied; no mesh retrieved"
+    }
+  ],
+  "no_external_asset_import": true,
+  "remote_changes": false
+}

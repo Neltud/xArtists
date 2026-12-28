@@ -112,11 +112,11 @@
     "Priorité et limites": "B — atlas laser officiel, droits et fichiers à confirmer https://historicengland.org.uk/research/results/reports/32-2012"
   },
   {
-    "Site": "Grande pyramide de Gizeh",
+    "Site": "Plateau de Gizeh · Grande pyramide",
     "Pays / région": "Égypte",
-    "Mesures documentées": "Hauteur originelle 146,5 m ; trois chambres ; côtés de base irréguliers à relever",
-    "Source primaire / institution": "https://egymonuments.gov.eg/monuments/the-great-pyramid/",
-    "Priorité et limites": "B — base théorique ne vaut pas relevé exact"
+    "Mesures documentées": "Khéops : base historique 230,363 m, hauteur actuelle ≈139 m. Trois pyramides, Sphinx (≈73,5 × 20 m) et vestiges.",
+    "Source primaire / institution": "https://egymonuments.gov.eg/archaeological-sites/giza-plateau",
+    "Priorité et limites": "Maquette à l’échelle réelle sur relief SRTM ; dimensions historiques et emprises interprétées, pas un relevé 3D certifié ni une reconstitution des intérieurs."
   },
   {
     "Site": "Colisée",
