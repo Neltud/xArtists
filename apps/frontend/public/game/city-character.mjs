@@ -57,7 +57,7 @@ const profiles=Object.freeze({
  mystery:{hair:[.45,.49,.51],hairLevel:1.75,shoulder:.265,hem:.235,hemY:.72,depth:.158,base:[.105,.145,.19],trim:[.50,.75,.70]},
  architect:{hair:[.14,.11,.14],hairLevel:1.708,shoulder:.258,hem:.194,hemY:.84,depth:.15,base:[.35,.27,.39],trim:[.85,.79,.69]}
 });
-export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,detail=true,skin=[.70,.47,.34],ground=0,style='explorer',gesture='none',portraitAccent=false,bodyScale=null,form=null}){
+export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,detail=true,skin=[.70,.47,.34],ground=0,style='explorer',gesture='none',portraitAccent=false,bodyScale=null,form=null,speechMouth=0}){
  const mystery=style==='mystery';
  // Only the ordinary street fallback supplies a fictional resident form.
  form=mystery?null:residentForm(form?.index);
@@ -167,8 +167,15 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
   volume([0,1.592+bob,.126],[.016,.031,.023],skin,6,3);
   volume([0,1.565+bob,.145],[.021,.014,.019],shade(skin,1.045),6,3);
   for(const sign of [-1,1])facePatch(sign*.014,1.556,.154,.005,.0035,shade(skin,.52));
-  const lip=shade(skin,.73);
-  facePatch(0,1.526,.116,.028,face?.mouth||.0046,lip);
+  const lip=shade(skin,.73),talking=Number.isFinite(speechMouth)?Math.max(0,Math.min(1,speechMouth)):0;
+  if(talking>.01){
+   // Approximate open mouth on this procedural facial surface only. No
+   // claim of phoneme-perfect rigging; source art and body remain untouched.
+   const open=.004+talking*.012;
+   facePatch(0,1.526-open*.22,.118,.026,open,shade(skin,.30));
+   facePatch(0,1.526+open*.72,.120,.029,.0038,lip);
+   facePatch(0,1.526-open*.94,.120,.026,.0044,shade(skin,.86));
+  }else facePatch(0,1.526,.116,.028,face?.mouth||.0046,lip);
   if(mystery){
    facePatch(0,1.519,.113,.023,.006,[.43,.34,.30]);
    for(const side of [-1,1]){
@@ -177,7 +184,7 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
     facePatch(side*.091,1.556,.096,.008,.013,[.47,.38,.32]);
    }
   }
-  facePatch(0,1.519,.116,.022,.0045,shade(skin,.91));
+  if(talking<=.01)facePatch(0,1.519,.116,.022,.0045,shade(skin,.91));
   if(!astral&&!eagle&&!mystery&&!form)for(let i=0;i<9;i++){
    const a=(i-4)*.24,px=Math.sin(a)*.091;
    m.tri([px,profile.hairLevel+.065+bob,.027],[px+.008,profile.hairLevel+.043+bob,.074],[px+.014,profile.hairLevel+.005+bob,.086],shade(hair,.87+(i%3)*.10));

@@ -1,5 +1,8 @@
 import {interiorContactEligible,packInteriorContacts} from './city-interior-contact.mjs';
+import {conversationShot,createLocalDialogueVoice,dialogueRouteChoice} from './city-npc-conversation.mjs';
+import {dialogueText,dialogueTemplate,dialogueFallbackNotice,localizedResidentStory,localizedScriptedDialogue} from './city-dialogue-locale.mjs';
 import {exteriorShadowCasters} from './city-ground-shadow.mjs';
+import {NARRATIVE_ID,narrativeRoute,narrativeStatus,narrativeInitialChoice} from './city-narrative.mjs';
 import {addWallTerminal,terminalCameraPose} from './city-wall-terminal.mjs';
 import {roomExitGuide,connectorExitGuide,indoorExitCue,roomTerminalGuide,indoorTerminalCue} from './city-exit-guidance.mjs';
 import {normalizeSkyMode,skyWeather} from './city-sky-weather.mjs';
@@ -48,6 +51,7 @@ import {signPixels,monumentSignPixels} from './city-retail.mjs';
 import {plotCatalogue,plotById,parcelSaleInfo} from './city-parcels.mjs';
 import {exteriorSignagePanels} from './city-exterior-signage.mjs';
 import {loadPlaceCatalog,placeInformation,setPlaceInfoCard,addPlacePlaque} from './city-place-info.mjs';
+import {localizedPurpose,localizedHallTitle} from './city-module-locales.mjs';
 import {mountRelics} from './city-relics.mjs';
 import {archivistMuseumResponse,archivistName,museumArchivist} from './city-archivist.mjs';
 import {appendIntelligenceAvatar,intelligenceResident,intelligenceDialogue} from './city-intelligence-avatars.mjs';
@@ -57,6 +61,9 @@ import {addRecoveryRoom,clinicBuilding,clinicExit,clinicRoom,hospitalDue,impactR
 import {createStreetCrowd,museumAudience,nearestCrowdCitizen} from './city-crowd.mjs';
 import {avoidCitizenBodies} from './city-pedestrian-contact.mjs';
 import {residentForm} from './city-resident-form.mjs';
+import {appendXA0267,isXA0267,XA0267_BOUNDS} from './city-genesis-fish.mjs';
+import {appendXA0264,isXA0264,XA0264_BOUNDS,XA0264_FOCUS_HEIGHT} from './city-genesis-bird-0264.mjs';
+import {appendXA0268,isXA0268,XA0268_BOUNDS,XA0268_FOCUS_HEIGHT} from './city-genesis-eye-cube-0268.mjs';
 import {portraitPalettes} from './city-genesis-palettes.mjs';
 import {createGenesisRenderer,genesisCharacter,genesisLod,genesisNearSet,genesisActiveSet,genesisRoster,genesisArtwork,genesisOriginal} from './city-genesis-npc.mjs';
 import {neighborhoodResidents,neighborhoodDialogue,neighborhoodDetailSet,neighborhoodRenderBudget,appendNeighborhoodSilhouette,PERMANENT_RESIDENTS} from './city-neighborhood-population.mjs';
@@ -105,6 +112,11 @@ import {NPC_RADIUS,walkAroundParkedCar,parkedCarBlocked,carPersonContact,firstTr
 import {roomFor,nearbyRoomPortal,roomTransition,roomZonesFor,museumLocation,museumDoors,nearMuseumExit} from './city-rooms.mjs';
 import {readTreasure,treasureSpot,nearbyTreasure,earnKey,claimChest} from './city-treasure.mjs';
 import {cityCommerceTarget,moduleTarget,galleryWorkshopTarget,hasGalleryWorkshop,localActivityTarget,createModuleHost} from './module-host.mjs';
+import {mountGameLocale} from './city-locale.mjs';
+import {hudText,localizedGuidance,localizedDistance} from './city-hud-locale.mjs';
+import {localizedBuildingName,localizedResidentRole,localizedDistrictName,localizedActivityLabel} from './city-place-names-locale.mjs';
+import {localizedNarrativeStatus,localizeNarrativeMission,narrativeJourneyPresentation,localizedNarrativeRoute,narrativeMissionLabel,narrativeText} from './city-narrative-locale.mjs';
+import {localizeQuizFromSource,quizSpeechLocale} from './city-quiz-locale.mjs';
 import {createArchivesPbrBridge,archivePbrEligible,archiveMeshFrame} from './city-archives-pbr-bridge.mjs';
 import {faceNormals,districtLight,vertexSource,fragmentSource,roomFinish,createStreetTraffic,normalizeTrafficMode,resolveTrafficMode,solarLighting} from './city-visuals.mjs';
 import {screenCorners,projectScreen,screenTransform,canUseScreen,canProjectTerminal} from './spatial-screen.mjs';
@@ -170,6 +182,12 @@ function drawAntibes(){
 let waterMemoryBuffer=null,waterMemoryFallbackBuffer=null,waterMemoryPack=null,waterMemoryLoading=false,waterMemoryFailed=false,canalReflection=null,solarShadow=null,solarShadowAttempted=false;
 let selectedOutfit='future';
 const $=id=>document.getElementById(id);
+const gameLocale=mountGameLocale({document,location:window.location,storage:()=>localStorage,history:window.history,onChange:()=>{refreshLocaleRoutes();updateJournal();updateCameraControls();refreshRenderStatus();$('discoveryToast').hidden=true;if(opened)updatePortalIdentity(opened);updateHud();if($('portal').open&&opened)renderQuest(opened,accessibleQuizOpen);if($('talkDialog').open){refreshConversationLanguage();syncDialogueMission()}}});
+const ht=(key,vars)=>hudText(gameLocale.lang,key,vars),placeName=b=>b?localizedBuildingName(b,gameLocale.lang):'',districtName=id=>localizedDistrictName(id,gameLocale.lang)||districtDisplay[id]||'';
+function localizedElement(id,text,lang=gameLocale.lang){const el=$(id);el.textContent=text;el.lang=lang;el.dir=lang==='ar'?'rtl':'ltr';return el}
+function renderStatus(key){$('renderStatus').dataset.statusKey=key;refreshRenderStatus()}
+function refreshRenderStatus(){const key=$('renderStatus').dataset.statusKey;if(key)localizedElement('renderStatus',ht(key))}
+function updatePortalIdentity(b){localizedElement('buildingName',placeName(b));const role=inside?localizedResidentRole(inside.room.role,gameLocale.lang):{text:districtName(b.group),language:gameLocale.lang};localizedElement('buildingArea',role.text,role.language)}
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
 const archivesPbr=createArchivesPbrBridge({world:canvas,overlay,enabled:new URLSearchParams(location.search).get('render')==='archives-pbr'});
 const museumPbr=createMuseumSession({canvas,enabled:new URLSearchParams(location.search).get('render')==='museum-pbr'});
@@ -199,14 +217,19 @@ let mysteryMemory=readMysteryMemory(null);try{mysteryMemory=readMysteryMemory(lo
 let neighborhoodMemory=readNeighborhoodMemory(null);try{neighborhoodMemory=readNeighborhoodMemory(localStorage.getItem(neighborhoodMemoryKey))}catch{}
 let academyMemory=readAcademyMemory(null);try{academyMemory=readAcademyMemory(localStorage.getItem(academyMemoryKey))}catch{}
 let discoveryToastTimer=0;
-function showDiscovery(message){const toast=$('discoveryToast');clearTimeout(discoveryToastTimer);toast.hidden=false;toast.textContent=message;discoveryToastTimer=setTimeout(()=>{toast.hidden=true;toast.textContent=''},4400);}
+function showDiscovery(message,language='fr'){const toast=$('discoveryToast');clearTimeout(discoveryToastTimer);toast.hidden=false;toast.textContent=message;toast.lang=language;toast.dir=language==='ar'?'rtl':'ltr';discoveryToastTimer=setTimeout(()=>{toast.hidden=true;toast.textContent=''},4400);}
 const artKey='culture-city-wall-art-v1';let rawArt=null;try{rawArt=localStorage.getItem(artKey)}catch{}const wallArt=readWallArt(rawArt,ids);
 function saveArt(){try{localStorage.setItem(artKey,JSON.stringify(wallArt));return true}catch{return false}}
 let waveCompleted=false;try{waveCompleted=localStorage.getItem(waveMission.storageKey)==='1'}catch{}
 let suggestedPlace=null,inspection=null,inspectionZoom=1,inspectionBuffer=null,inspectionBounds=null;
-const journeyKey='culture-city-journey-v1';
+const journeyKey='culture-city-journey-v1',narrativeSeenKey='culture-city-narrative-choice-v1';
 let guidedJourney=null;
-try{const id=localStorage.getItem(journeyKey);if(allLearningRoutes.some(j=>j.id===id))guidedJourney=id}catch{}
+try{
+ const query=new URLSearchParams(location.search),stored=localStorage.getItem(journeyKey),seen=localStorage.getItem(narrativeSeenKey)==='1';
+ guidedJourney=narrativeInitialChoice({stored,seen,progress,embedded:query.get('embed')==='page',explicitPlace:query.has('place')||query.has('parcel')||query.has('journey')||query.has('film'),validRoutes:allLearningRoutes.map(j=>j.id)});
+ if(guidedJourney===NARRATIVE_ID)localStorage.setItem(journeyKey,NARRATIVE_ID);
+ localStorage.setItem(narrativeSeenKey,'1');
+}catch{}
 let activeJourney=guidedJourney,accessibleQuizOpen=false,screenActive=false,screenExpanded=false,parentPaused=false;
 let playerLocomotion=null;
 const footScope=()=>inside?inside.b.id+':'+inside.room.zone:'world';
@@ -259,8 +282,28 @@ function showArtWall(){if(!inside||inside.stair||!artWallFrames(inside.room).len
 // Keep legacy market terminals quote-free; separate street panels consume only published snapshots.
 const marketRows=Object.freeze({}),streetInformation=createStreetInformation({hidden:()=>document.hidden});
 let modulePurpose=Object.freeze({});
-void import('./verified-module-purpose.mjs').then(({MODULE_PURPOSE})=>{if(MODULE_PURPOSE&&typeof MODULE_PURPOSE==='object'){modulePurpose=MODULE_PURPOSE;if(!$('city-directory').hidden)directory();}}).catch(()=>{});
-const guidanceFor=b=>b?moduleGuidance(buildings,b.id,modulePurpose):null;
+void import('./verified-module-purpose.mjs').then(({MODULE_PURPOSE})=>{if(MODULE_PURPOSE&&typeof MODULE_PURPOSE==='object'){modulePurpose=MODULE_PURPOSE;if(!$('city-directory').hidden)directory();if(opened)updatePortalModuleText(opened,accessibleQuizOpen);}}).catch(()=>{});
+const moduleLabels=Object.freeze({
+ fr:['À faire ici : ','Terminal vert (E). ','Terminal · aucune transaction automatique.','Intérieur','RDC','Étage 1'],
+ en:['What to do here: ','Green terminal (E). ','Terminal · no automatic transaction.','Interior','Ground floor','Floor 1'],
+ es:['Qué hacer aquí: ','Terminal verde (E). ','Terminal · ninguna transacción automática.','Interior','Planta baja','Planta 1'],
+ de:['Hier möglich: ','Grünes Terminal (E). ','Terminal · keine automatische Transaktion.','Innenraum','Erdgeschoss','Etage 1'],
+ ru:['Что делать здесь: ','Зелёный терминал (E). ','Терминал · без автоматических транзакций.','Интерьер','Первый этаж','Второй этаж'],
+ uk:['Що робити тут: ','Зелений термінал (E). ','Термінал · без автоматичних транзакцій.','Інтер’єр','Перший поверх','Другий поверх'],
+ zh:['在此可以：','绿色终端（E）。','终端 · 不会自动交易。','室内','首层','二层'],
+ ar:['ما يمكنك فعله هنا: ','المحطة الخضراء (E). ','المحطة · لا معاملات تلقائية.','الداخل','الطابق الأرضي','الطابق الأول'],
+});
+const markModule=(el,lang='fr')=>{if(el){el.lang=lang;el.dir=lang==='ar'?'rtl':'ltr'}};
+const guidanceFor=b=>{
+ if(!b)return null;const guide=moduleGuidance(buildings,b.id,modulePurpose);if(!guide)return null;
+ const row=Object.hasOwn(modulePurpose,b.id)?modulePurpose[b.id]:null,localized=guide.editorial?localizedPurpose(row,b.id,gameLocale.lang):null;
+ return localized?{...guide,action:localized.purpose,limit:localized.warning,locale:localized.locale}:{...guide,locale:'fr'};
+};
+function updatePortalModuleText(b,quizOnly=false){if(!b||quizOnly)return;const guide=guidanceFor(b),el=$('portalText'),lang=guide?.locale||'fr',labels=moduleLabels[lang];
+ el.textContent=guide?labels[0]+guide.action+'. '+guide.limit+' '+labels[2]:inside?inside.room.desk+' · Accède au module sans transaction automatique.':'Entre dans le bâtiment en 3D ou ouvre le module xArtists.';markModule(el,lang);
+}
+function displayRoomTitle(room,b){return room?.zone==='hall'?localizedHallTitle(room.title,b.id,gameLocale.lang):{title:room?.title||'',locale:'fr'}}
+
 function updateStreetInformation(panels){
  const info=$('street-info'),readout=$('street-readout');
  if(!info||!readout)return;
@@ -270,7 +313,7 @@ function updateStreetInformation(panels){
  if(readout.textContent!==text)readout.textContent=text;
  const action=$('street-action'),summary=info.querySelector('summary'),insideData=panels.some(panel=>panel.interiorData),guidance=insideData?guidanceFor(inside?.b):null;
  if(summary.textContent!==(insideData?'Données du lieu':'Panneaux'))summary.textContent=insideData?'Données du lieu':'Panneaux';
- if(action){action.hidden=!guidance;const label=guidance?'À faire ici : '+guidance.action+' · Terminal vert (E). '+guidance.limit:'';if(action.textContent!==label)action.textContent=label;}
+ if(action){action.hidden=!guidance;const labels=moduleLabels[guidance?.locale||'fr'],label=guidance?labels[0]+guidance.action+' · '+labels[1]+guidance.limit:'';if(action.textContent!==label)action.textContent=label;markModule(action,guidance?.locale);}
  for(const a of info.querySelectorAll('[data-street-source]'))a.hidden=!types.includes(a.dataset.streetSource);
 }
 function updateMarketReadout(panels){
@@ -458,7 +501,7 @@ function enterInterior(b,zone='hall',returnPos={...player},retail=null,walking=n
  if(walking&&inside.room.exit){Object.assign(player,{x:walking.offset,z:inside.room.exit.z-.18});if(access.gate){yaw-=gateYaw(access);heading-=gateYaw(access);const v=gateVectorLocal(access,walkX,walkZ);walkX=v.x;walkZ=v.z;}}else{Object.assign(player,inside.room.entry);yaw=.01;}overview=false;wideView=false;lookElevation=null;
  const newlyDiscovered=!retail&&!progress.visited.includes(b.id);
  if(!retail)visit(progress,b.id,ids);save();updateJournal();directory();
- if(newlyDiscovered)showDiscovery(b.name+' · ajouté au carnet');
+ if(newlyDiscovered)showDiscovery(ht('added',{place:placeName(b)}),gameLocale.lang);
  if(gl&&program)interiorBuffer=upload(interiorScene(inside.room,b),gl.STATIC_DRAW);
  if($('portal').open)$('portal').close();if(!retail){syncPlace(b);syncRoom()}$('overview').disabled=true;$('vehicle').disabled=true;updateCameraControls();$('leaveBuilding').hidden=false;
  if(!walking||walking.assisted)clear();else{jump=groundJump();jumpBuffer=0;entryAssist=null;}updateHud();
@@ -870,13 +913,13 @@ function drawStaticWorld(v,p,pbrFrame){
  canvas.dataset.staticSubmittedTriangles=String(ranges===null?world.count/3:ranges.reduce((n,r)=>n+r.count/3,0));
  canvas.dataset.staticDrawRanges=String(ranges===null?1:ranges.length);
 }
-function person(m,x,z,c,moving=false,phase=0,facing=0,detail=false,speed=moving?.65:0,skin,style='explorer',gesture='none',seconds=elapsed,lift=0,portraitAccent=false,bodyScale=null,form=null){
+function person(m,x,z,c,moving=false,phase=0,facing=0,detail=false,speed=moving?.65:0,skin,style='explorer',gesture='none',seconds=elapsed,lift=0,portraitAccent=false,bodyScale=null,form=null,speechMouth=0){
  const ground=inside?.stair?connectorHeight(inside.stair.plan,x):inside?0:.15+worldGround({x,z});
  if(detail&&inside&&!interiorContactEligible({inside,inspection,overview,introCamera,film}))contactShadow(m,x,z,ground,mul(luxuryFinish(inside.b.group,roomFinish(inside.b.group)).floor,.64));
  const isPlayer=x===player.x&&z===player.z&&style===selectedOutfit;
  const locomotion=isPlayer&&!inside?.stair&&!recovery&&!flying(flight)&&!isAirborne(jump)&&playerLocomotion?humanLocomotionPose(playerLocomotion):null;
  const flightPose=isPlayer&&!inside&&!recovery&&flying(flight)?eagleFlightPose(flight,seconds,reducedFX):null;
- const actorOptions={x,z,color:c,seconds,speed,phase,facing,detail,skin,ground:ground+lift,style,gesture,portraitAccent,bodyScale,form,locomotion,flightPose};
+ const actorOptions={x,z,color:c,seconds,speed,phase,facing,detail,skin,ground:ground+lift,style,gesture,portraitAccent,bodyScale,form,locomotion,flightPose,speechMouth};
  // The same foot-plant solver drives both authored player mesh LODs.
  // Other residents, recovery, stairs and jump retain their existing paths.
  if(isPlayer&&(locomotion||flightPose||detail&&renderScale>=.85))appendSignatureAvatar(m,{...actorOptions,detail:detail&&renderScale>=.85});
@@ -907,10 +950,10 @@ function interiorResidents(){
  return people;
 }
 let streetRouteGuide;
-function actorMesh(hideLocalAvatar=false){if(inside||inspection||introCamera||film){wheelSurfaceFX?.suspend();delete canvas.dataset.wheelTrackCount;delete canvas.dataset.wheelParticleCount;delete canvas.dataset.wheelFxTriangles;delete canvas.dataset.wheelSpawnTracks;delete canvas.dataset.wheelSpawnParticles;delete canvas.dataset.playerWheelSpawnTracks;delete canvas.dataset.playerWheelSpawnParticles;}genesisQueue=[];delete canvas.dataset.intelligenceGuide;delete canvas.dataset.intelligenceTriangles;if(inside){canvas.dataset.populationRendered='0';canvas.dataset.populationLocal='0'}const m=mesh();if(!inside&&marketEntry)addMarketEntry(m,marketEntry,marketEntryOpen);if(inside?.stair){if(!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/3.2),undefined,selectedOutfit,'none',elapsed,jump.height);return m}if(inside){if(!inspection&&inside.room.zone==='hall'&&!inside.retail&&!inside.room.lunarScene&&!interiorDoorCutaway){if(inside.b.id==='market')addMarketEntry(m,{...inside.b,door:{x:0,z:inside.room.depth/2+.70}},interiorDoorOpening);else addEntranceLeaves(m,inside.b,interiorDoorOpening,{interior:true,room:inside.room});}if(!inspection&&!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit,'none',elapsed,jump.height);const roomPeople=interiorResidents();if(inside.room.mallScene){for(const q of roomPeople)person(m,q.x,q.z,q.color,q.walking,q.phase,q.facing,qualityMode!=='performance'&&renderScale>=.75,q.walking?.65:0,undefined,'curator','none',elapsed);}else {const guide=roomPeople[0];if(guide?.id==='guide-xorus'||guide?.id==='guide-lia'){if(!inspection){const tris=appendIntelligenceAvatar(m,guide,qualityMode!=='performance'&&renderScale>=.75);canvas.dataset.intelligenceGuide=guide.name;canvas.dataset.intelligenceTriangles=String(tris);}}else if(guide)person(m,guide.x,guide.z,[.55,.86,.92],false,1.2,.35,qualityMode!=='performance',0,[.48,.29,.20],'curator');}
+function actorMesh(hideLocalAvatar=false){if(inside||inspection||introCamera||film){wheelSurfaceFX?.suspend();delete canvas.dataset.wheelTrackCount;delete canvas.dataset.wheelParticleCount;delete canvas.dataset.wheelFxTriangles;delete canvas.dataset.wheelSpawnTracks;delete canvas.dataset.wheelSpawnParticles;delete canvas.dataset.playerWheelSpawnTracks;delete canvas.dataset.playerWheelSpawnParticles;}genesisQueue=[];delete canvas.dataset.genesisFish;delete canvas.dataset.genesisFishTriangles;delete canvas.dataset.genesisBird;delete canvas.dataset.genesisBirdTriangles;delete canvas.dataset.genesisCube;delete canvas.dataset.genesisCubeTriangles;delete canvas.dataset.intelligenceGuide;delete canvas.dataset.intelligenceTriangles;if(inside){canvas.dataset.populationRendered='0';canvas.dataset.populationLocal='0'}const m=mesh();if(!inside&&marketEntry)addMarketEntry(m,marketEntry,marketEntryOpen);if(inside?.stair){if(!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/3.2),undefined,selectedOutfit,'none',elapsed,jump.height);return m}if(inside){if(!inspection&&inside.room.zone==='hall'&&!inside.retail&&!inside.room.lunarScene&&!interiorDoorCutaway){if(inside.b.id==='market')addMarketEntry(m,{...inside.b,door:{x:0,z:inside.room.depth/2+.70}},interiorDoorOpening);else addEntranceLeaves(m,inside.b,interiorDoorOpening,{interior:true,room:inside.room});}if(!inspection&&!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],!conversationScene&&Math.hypot(walkX,walkZ)>.3,0,conversationScene?.shot.playerFacing??avatarFacing(heading),qualityMode!=='performance',conversationScene?0:Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit,'none',elapsed,jump.height);const roomPeople=interiorResidents();if(inside.room.mallScene){for(const q of roomPeople)person(m,q.x,q.z,q.color,q.walking,q.phase,q.facing,qualityMode!=='performance'&&renderScale>=.75,q.walking?.65:0,undefined,'curator','none',elapsed);}else {const guide=roomPeople[0];if(guide?.id==='guide-xorus'||guide?.id==='guide-lia'){if(!inspection){const tris=appendIntelligenceAvatar(m,conversationScene?.id===guide.id?{...guide,facing:conversationScene.shot.residentFacing}:guide,conversationScene?.id===guide.id||qualityMode!=='performance'&&renderScale>=.75);canvas.dataset.intelligenceGuide=guide.name;canvas.dataset.intelligenceTriangles=String(tris);}}else if(guide)person(m,guide.x,guide.z,[.55,.86,.92],false,1.2,.35,qualityMode!=='performance',0,[.48,.29,.20],'curator');}
  if(inside.b.id==='museum'&&!inspection){
   const archivist=roomPeople[1];
-  if(archivist)person(m,archivist.x,archivist.z,[.23,.28,.32],false,29.1,archivist.facing,qualityMode!=='performance'&&renderScale>=.75,0,[.72,.52,.39],'mystery','listen',archivist.seconds);
+  if(archivist)person(m,archivist.x,archivist.z,[.23,.28,.32],false,29.1,conversationScene?.id==='museum-archivist'?conversationScene.shot.residentFacing:archivist.facing,conversationScene?.id==='museum-archivist'||qualityMode!=='performance'&&renderScale>=.75,0,[.72,.52,.39],'mystery','listen',archivist.seconds,0,false,null,null,conversationMouth('museum-archivist'));
  }
  if(inside.b.id==='venues'){
   const screen=inside.room.objects.find(o=>o.kind==='screen');
@@ -946,10 +989,13 @@ function actorMesh(hideLocalAvatar=false){if(inside||inspection||introCamera||fi
  const residents=streetCitizens(elapsed),activeGenesis=genesisActiveSet(residents,player),highDetail=!overview&&qualityMode!=='performance'&&renderScale>=.75,nearGenesis=genesisNearSet(residents,player,highDetail),localDetails=neighborhoodDetailSet(residents,player,highDetail),localBudget=neighborhoodRenderBudget(qualityMode,renderScale);
  let renderedLocal=0;
  for(const p of residents){
-  const distance=Math.hypot(p.x-player.x,p.z-player.z),detail=p.localResident?localDetails.has(p.id):distance<12&&highDetail;
+  const distance=Math.hypot(p.x-player.x,p.z-player.z),speaking=conversationScene?.id===p.id,detail=speaking||(p.localResident?localDetails.has(p.id):distance<12&&highDetail);
   if(p.localResident){
    if(distance>localBudget.visible||overview&&distance>32)continue;
    renderedLocal++;
+   if(isXA0268(p)){const tris=appendXA0268(m,speaking?{...p,facing:conversationScene.shot.residentFacing,moving:false}:p,elapsed,{detail:speaking||distance<10&&highDetail,reduced:reducedFX,mouthOpen:conversationMouth(p.id)});canvas.dataset.genesisCube='XA-0268';canvas.dataset.genesisCubeTriangles=String(tris);continue;}
+   if(isXA0264(p)){const tris=appendXA0264(m,speaking?{...p,facing:conversationScene.shot.residentFacing,moving:false}:p,elapsed,{detail:speaking||distance<10&&highDetail,reduced:reducedFX,mouthOpen:conversationMouth(p.id)});canvas.dataset.genesisBird='XA-0264';canvas.dataset.genesisBirdTriangles=String(tris);continue;}
+   if(isXA0267(p)){const tris=appendXA0267(m,speaking?{...p,facing:conversationScene.shot.residentFacing,moving:false}:p,elapsed,{detail:speaking||distance<10&&highDetail,reduced:reducedFX,mouthOpen:conversationMouth(p.id)});canvas.dataset.genesisFish='XA-0267';canvas.dataset.genesisFishTriangles=String(tris);continue;}
    if(distance>localBudget.full){appendNeighborhoodSilhouette(m,p,elapsed);continue}
   }
   if(distance>=65&&!overview)continue;
@@ -957,20 +1003,20 @@ function actorMesh(hideLocalAvatar=false){if(inside||inspection||introCamera||fi
   if(genesis&&genesisRenderer&&!overview&&activeGenesis.has(p.id)){
    genesisRenderer.prepare(genesis.index);
    if(genesisRenderer.ready(genesis.index)){
-    genesisQueue.push({index:genesis.index,x:p.x,z:p.z,ground:.15,facing:p.facing,seconds:elapsed,phase:p.phase,moving:p.moving,speed:p.speed,lod:genesisLod(distance,detail&&nearGenesis.has(p.id))});
+    genesisQueue.push({index:genesis.index,x:p.x,z:p.z,ground:.15,facing:speaking?conversationScene.shot.residentFacing:p.facing,seconds:elapsed,phase:p.phase,moving:speaking?false:p.moving,speed:speaking?0:p.speed,lod:genesisLod(distance,detail&&(speaking||nearGenesis.has(p.id)))});
     continue;
    }
   }
   // Individual sculpture fallback keeps its original outfit/pose; only the
   // unsculpted roster uses the fictional, artwork-indexed geometry variants.
   const art=!genesis&&p.style!=='mystery'?genesisRoster(p.id):null,form=residentForm(art?.index);
-  person(m,p.x,p.z,form?portraitPalettes[art.index-1]||p.color:p.color,p.moving,p.phase,p.facing,detail,p.speed,p.skin,p.style,p.gesture,elapsed,0,!!p.localResident||!!form,p.bodyScale||null,form);
+  person(m,p.x,p.z,form?portraitPalettes[art.index-1]||p.color:p.color,speaking?false:p.moving,p.phase,speaking?conversationScene.shot.residentFacing:p.facing,detail,speaking?0:p.speed,p.skin,p.style,p.gesture,elapsed,0,!!p.localResident||!!form,p.bodyScale||null,form,conversationMouth(p.id));
  }
  canvas.dataset.populationRendered=String(renderedLocal);
  if(!overview)addBirdFlock(m,player,elapsed,daylightTime(elapsed).hour,{reduced:reducedFX,performance:qualityMode==='performance'||renderScale<.75});
 if(!driving){
   const start=m.p.length;
-  person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit,'none',elapsed,jump.height+flight.height);
+  person(m,player.x,player.z,[.82,.64,.98],!conversationScene&&Math.hypot(walkX,walkZ)>.3,0,conversationScene?.shot.playerFacing??avatarFacing(heading),qualityMode!=='performance',conversationScene?0:Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit,'none',elapsed,jump.height+flight.height);
   if(eagleEquipped&&!recovery)eagleWingMesh(m,{x:player.x,z:player.z,ground:.15+worldGround(player)+flight.height+jump.height,facing:avatarFacing(heading),seconds:elapsed,state:flight,reduced:reducedFX});
   if(recovery){
    const tilt=reducedFX?1.42:Math.min(1.42,Math.max(0,elapsed-recovery.at)*4.3);
@@ -1101,6 +1147,7 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
  if(electricInFlight(electricFlight)&&!inside&&!overview){center[1]+=electricFlight.height;eye[1]+=electricFlight.height;}
  if(!inside&&!overview&&!inspection&&!screenActive&&lookElevation!==null){center=aimElevation(center,eye,lookElevation);}
  if(introCamera){({center,eye,fov}=introCamera);eyeView=false;}
+ if(conversationScene&&$('talkDialog').open){const shot=conversationCamera(w/h);if(shot){({center,eye,fov}=shot);eyeView=false;}}
  interiorDoorCutaway=!!inside&&!inside.stair&&eye[2]>=inside.room.depth/2-.16;
  canvas.dataset.waterMemoryGround=(!inside?waterMemoryGround(player):0).toFixed(3);
  if(!inside&&waterMemoryNear(player)){const q=waterMemoryLocal(player);canvas.dataset.waterMemoryX=q.x.toFixed(3);canvas.dataset.waterMemoryY=q.y.toFixed(3)}else{delete canvas.dataset.waterMemoryX;delete canvas.dataset.waterMemoryY;}
@@ -1108,7 +1155,7 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
  canvas.dataset.flightTrialPhase=flightTrial.phase;canvas.dataset.flightTrialCount=String(flightTrial.count);canvas.dataset.electricFlightMode=electricFlight.phase;canvas.dataset.electricFlightHeight=electricFlight.height.toFixed(3);canvas.dataset.electricFlightX=car.x.toFixed(3);canvas.dataset.electricFlightZ=car.z.toFixed(3);canvas.dataset.electricFlightSpeed=car.speed.toFixed(3);
  canvas.dataset.flightHeight=flight.height.toFixed(3);canvas.dataset.flightMode=flight.mode;canvas.dataset.eagleEnergy=eagleEnergy.toFixed(1);canvas.dataset.eaglePower=(flight.power||0).toFixed(3);canvas.dataset.eagleVerticalSpeed=(flight.vy||0).toFixed(3);
  const harness=eagleFlightPose(flight,elapsed,reducedFX);canvas.dataset.eagleBeat=harness.beat.toFixed(4);canvas.dataset.eagleArmElevation=harness.armElevation.toFixed(4);
- const renderedCamera=eyeView?'eyes':wideView||overview?'wide':'follow',cameraChanged=canvas.dataset.cameraMode!==renderedCamera;
+ const renderedCamera=conversationScene?'dialogue':eyeView?'eyes':wideView||overview?'wide':'follow',cameraChanged=canvas.dataset.cameraMode!==renderedCamera;
  canvas.dataset.cameraMode=renderedCamera;
  canvas.dataset.cameraRequested=inside&&interiorEye?'eyes':wideView||overview?'wide':'follow';
  canvas.dataset.cameraFallback=String(!!inside&&eyeView&&!interiorEye);
@@ -1323,15 +1370,15 @@ function requestJump(){
 function gameplayPaused(){return $('mallUnitDialog').open||$('commerceDialog').open||!!film||!!intro||$('talkDialog').open||$('parcelOfferDialog').open||$('moonInfoDialog').open||$('waterMemoryDialog').open||$('secretPathDialog').open||$('outdoorArtDialog').open||$('wardrobeDialog').open||$('artWallDialog').open||$('vendingDialog').open||!$('city-directory').hidden||$('treasureDialog').open||opened||moduleHost.active||screenActive||inspection||parentPaused||document.hidden}
 function updateTerminalGuidance(){
  const guide=guidanceFor(inside?.b),desk=$('screenDesk'),limit=$('screenPurposeLimit');if(!inside)return;
- const text=guide?'À faire ici : '+guide.action:inside.room.desk;if(desk.textContent!==text)desk.textContent=text;
- if(limit){limit.hidden=!guide;const note=guide?.limit||'';if(limit.textContent!==note)limit.textContent=note;}
+ const text=guide?moduleLabels[guide.locale][0]+guide.action:inside.room.desk;if(desk.textContent!==text)desk.textContent=text;markModule(desk,guide?.locale);
+ if(limit){limit.hidden=!guide;const note=guide?.limit||'';if(limit.textContent!==note)limit.textContent=note;markModule(limit,guide?.locale);}
 }
 function updateWorldScreen(v,p){const el=$('worldScreen');if(!inside||inside.stair||inside.room.lunarScene||inspection||((inside.room.archiveScene||inside.room.materialScene)&&!screenActive&&Math.hypot(player.x-inside.room.terminal.x,player.z-inside.room.terminal.z)>5.5)){el.hidden=true;return}$('screenName').textContent=inside.b.name;updateTerminalGuidance();if(screenActive&&screenExpanded){el.hidden=false;return}const rect=canvas.getBoundingClientRect(),points=projectScreen(screenCorners(inside.room),v,p,rect.width,rect.height),transform=screenTransform(points,960,480);if(!transform){el.hidden=true;return}el.style.transform=transform;el.hidden=false;const ready=canUseScreen(inside.room,player);el.classList.toggle('screen-distant',!ready&&!screenActive);$('screenActivate').disabled=!ready;$('screenActivate').textContent=ready?'Utiliser l’écran mural':'Approche de l’écran mural';$('screenName').textContent=inside.b.name;updateTerminalGuidance();}
 function closeWorldScreen(){if(!screenActive)return;screenActive=false;screenExpanded=false;document.querySelector('.controls').inert=false;document.querySelector('.panel').inert=false;$('worldScreen').classList.remove('expanded');$('screenExpand').textContent='Agrandir le service';$('screenLive').removeAttribute('src');$('screenLive').hidden=true;$('screenWelcome').hidden=false;$('screenToolbar').hidden=true;clear();last=0;updateHud();$('enter').focus()}
-function launchWorldScreen(){if(!inside||inside.stair||inspection||!canUseScreen(inside.room,player)||screenActive||moduleHost.active)return false;const t=moduleTarget(buildings,inside.b.id);if(!t)return false;if($('portal').open)$('portal').close();if(openNativeService(inside.b))return true;if(!gl||!canProjectTerminal(canvas.clientWidth,canvas.clientHeight,window.innerHeight))return moduleHost.open(t);const q=terminalCameraPose(inside.room,canvas.clientWidth/canvas.clientHeight);if(q.safe===false||!projectScreen(screenCorners(inside.room),camera(q.eye,q.center),perspective(canvas.clientWidth/canvas.clientHeight),canvas.clientWidth,canvas.clientHeight))return moduleHost.open(t);screenActive=true;document.querySelector('.controls').inert=true;document.querySelector('.panel').inert=true;clear();saveCheckpoint();$('screenWelcome').hidden=true;$('screenLive').hidden=false;$('screenLive').src=t.immersive;$('screenClassic').href=t.classic;$('screenToolbar').hidden=false;$('screenClose').focus();return true}
+function launchWorldScreen(){if(!inside||inside.stair||inspection||!canUseScreen(inside.room,player)||screenActive||moduleHost.active)return false;const t=moduleTarget(buildings,inside.b.id);if(!t)return false;if($('portal').open)$('portal').close();if(openNativeService(inside.b))return true;if(!gl||!canProjectTerminal(canvas.clientWidth,canvas.clientHeight,window.innerHeight))return moduleHost.open(t);const q=terminalCameraPose(inside.room,canvas.clientWidth/canvas.clientHeight);if(q.safe===false||!projectScreen(screenCorners(inside.room),camera(q.eye,q.center),perspective(canvas.clientWidth/canvas.clientHeight),canvas.clientWidth,canvas.clientHeight))return moduleHost.open(t);screenActive=true;document.querySelector('.controls').inert=true;document.querySelector('.panel').inert=true;clear();saveCheckpoint();$('screenWelcome').hidden=true;$('screenLive').hidden=false;$('screenLive').src=gameLocale.href(t.immersive);$('screenClassic').href=gameLocale.href(t.classic);$('screenToolbar').hidden=false;$('screenClose').focus();return true}
 function storeGuidedJourney(id){
  guidedJourney=allLearningRoutes.some(j=>j.id===id)?id:null;
- try{if(guidedJourney)localStorage.setItem(journeyKey,guidedJourney);else localStorage.removeItem(journeyKey)}catch{}
+ try{localStorage.setItem(narrativeSeenKey,'1');if(guidedJourney)localStorage.setItem(journeyKey,guidedJourney);else localStorage.removeItem(journeyKey)}catch{}
  if(!guidedJourney){
   const current=new URL(location.href);
   if(current.searchParams.has('journey')){current.searchParams.delete('journey');history.replaceState(null,'',current.pathname+current.search+current.hash)}
@@ -1364,18 +1411,21 @@ function refreshArtxLedger(){
 }
 let journeyStepSignature='';
 function updateJournal(){
- const j=allLearningRoutes.find(j=>j.id===activeJourney),s=j&&journeyStatus(j,progress);
- $('journeyLesson').textContent=j?.lesson||'Chaque parcours indique un premier lieu. Tu peux aussi explorer librement.';
- $('journeyProgress').textContent=s?(s.done+'/'+s.total+' missions'+(s.next?' · prochain lieu : '+buildings.find(b=>b.id===s.next).name:' · parcours terminé')):'';
+ const j=allLearningRoutes.find(j=>j.id===activeJourney),s=j&&journeyStatus(j,progress),view=j?.id===NARRATIVE_ID?narrativeJourneyPresentation(progress,gameLocale.lang):null,story=view?.story||null;
+ const nt=(k,v)=>narrativeText(gameLocale.lang,k,v);
+ $('journeyLesson').textContent=view?.lesson||j?.lesson||nt('choose');
+ $('journeyProgress').textContent=view?.progress||(s?(s.done+'/'+s.total+' missions'+(s.next?' · prochain lieu : '+buildings.find(b=>b.id===s.next).name:' · parcours terminé')):'');
+ if(view){gameLocale.mark($('journeyLesson'));gameLocale.mark($('journeyProgress'))}else for(const id of ['journeyLesson','journeyProgress']){$(id).lang='fr';$(id).dir='ltr'}
  $('journeyProgress').hidden=!s;$('journeyNext').disabled=!s?.next;
- // Same ordered route as the page; no stage is gained by opening or routing.
- const steps=j?journeyStepState(j,progress):[],signature=j?.id+'|'+steps.map(x=>x.status).join(',');
+ // Story advances only through a validated existing quiz. Other visits and
+ // completed free-exploration quizzes remain visible and keep their XP.
+ const steps=story?story.steps:j?journeyStepState(j,progress):[],signature=gameLocale.lang+'|'+j?.id+'|'+steps.map(x=>x.status).join(',');
  $('journeyDetails').hidden=!j;
  if(signature!==journeyStepSignature){journeyStepSignature=signature;const list=$('journeySteps');list.replaceChildren();
- for(const step of steps){const b=buildings.find(b=>b.id===step.id);if(!b)continue;const li=document.createElement('li'),label=document.createElement('div'),name=document.createElement('strong'),status=document.createElement('small'),go=document.createElement('button');name.textContent=step.index+' · '+b.name;status.textContent=step.status==='solved'?'Quiz réussi':step.status==='visited'?'Visité · quiz à faire':'À découvrir';label.append(name,status);go.type='button';go.textContent='Itinéraire';go.setAttribute('aria-label','Itinéraire vers '+b.name);go.onclick=()=>{storeGuidedJourney(j.id);target=b;refreshRoute(true);if(!gl||!program){$('accessiblePlace').value=b.id;$('accessibleTour').open=true;$('accessibleVisit').focus();return}setDrawer(false);updateHud()};li.append(label,go);list.append(li)}
+ for(const step of steps){const b=buildings.find(b=>b.id===step.id);if(!b)continue;const li=document.createElement('li'),label=document.createElement('div'),name=document.createElement('strong'),status=document.createElement('small'),go=document.createElement('button');name.textContent=story?narrativeMissionLabel(step,gameLocale.lang):step.index+' · '+placeName(b);status.textContent=story?placeName(b)+' · '+(step.status==='solved'?nt('solved'):step.status==='later'?nt('later'):step.reason):step.status==='solved'?'Quiz réussi':step.status==='visited'?'Visité · quiz à faire':'À découvrir';label.append(name,status);go.type='button';go.textContent=story&&step.status==='later'?nt('later'):story&&step.status==='solved'?nt('success'):nt('route');go.disabled=!!story&&step.id!==story.next?.id;go.setAttribute('aria-label',nt('routeTo',{place:placeName(b)}));if(story){gameLocale.mark(name);gameLocale.mark(status)}gameLocale.mark(go);go.onclick=()=>{if(story&&step.id!==narrativeStatus(progress).next?.id)return;storeGuidedJourney(j.id);target=b;refreshRoute(true);if(!gl||!program){$('accessiblePlace').value=b.id;$('accessibleTour').open=true;$('accessibleVisit').focus();return}setDrawer(false);updateHud()};li.append(label,go);list.append(li)}
  }
 
- $('journeyNext').textContent=s?.done?'Suivre l’itinéraire suivant':'Indiquer la route';
+ $('journeyNext').textContent=view?.nextAction||(s?.done?nt('followNext'):nt('showRoute'));gameLocale.mark($('journeyNext'));
  $('stationProgress').textContent=inside?stationPoints(inside.room).filter(s=>progress.inspected.includes(s.id)).length+'/3 points découverts dans cette salle':progress.inspected.length+'/'+(buildings.reduce((count,b)=>count+roomZonesFor(b).length,0)*3)+' points découverts dans la ville';
 }
 function updateImpactHud(){
@@ -1405,10 +1455,11 @@ function updatePlaceInformation(){
    p=store?{id:store.service,name:store.name}:kiosk?{id:kiosk.service,name:kiosk.name}:near;
   }
  }
- setPlaceInfoCard(plaque,placeCatalog,p?.id,p?.name);
- setPlaceInfoCard(portal,placeCatalog,opened?.id,opened?$('buildingName').textContent:'');
+ setPlaceInfoCard(plaque,placeCatalog,p?.id,p?placeName(p):'',gameLocale.lang);
+ setPlaceInfoCard(portal,placeCatalog,opened?.id,opened?$('buildingName').textContent:'',gameLocale.lang);
 }
 function updateHud(){
+ markModule($('mode'),'fr');
  const inElectric=electricInFlight(electricFlight),electricButton=$('electricFlightAction'),trialButton=$('flightTrialAction');
  const trialNearby=driving&&!inside&&!!gl&&!pageEmbed&&!overview&&!gameplayPaused()&&flightTrialCanStart(car,electricFlight,electricAirway);
  trialButton.hidden=!trialNearby&&!flightTrialActive(flightTrial);trialButton.disabled=gameplayPaused();trialButton.textContent=flightTrialActive(flightTrial)?'Quitter le défi':'Défi aérien';
@@ -1420,7 +1471,7 @@ function updateHud(){
  updatePlaceInformation();
  updateImpactHud();
  $('eagleAction').hidden=!!inside||driving||!gl; $('eagleAction').disabled=flight.mode==='landing'||!flying(flight)&&!flightCanStart(); $('eagleAction').textContent=flying(flight)?(flight.mode==='landing'?'Atterrissage…':'Atterrir · H'):'Aigle · H'; $('eagleAction').setAttribute('aria-pressed',String(flying(flight)));
- $('jumpAction').textContent=flying(flight)?'Battre · maintenir':'Sauter · Espace';$('jumpAction').setAttribute('aria-label',flying(flight)?'Maintenir ce bouton ou Espace pour battre des ailes':'Sauter avec Espace'); $('jumpAction').disabled=flying(flight)?(flight.mode==='landing'||eagleEnergy<15):jumpCeiling()<.18||overview||gameplayPaused()||roadCondition.person<=0;
+ $('jumpAction').textContent=flying(flight)?gameLocale.t('flap'):gameLocale.t('jump');$('jumpAction').setAttribute('aria-label',flying(flight)?gameLocale.t('flapAria'):gameLocale.t('jumpAria')); $('jumpAction').disabled=flying(flight)?(flight.mode==='landing'||eagleEnergy<15):jumpCeiling()<.18||overview||gameplayPaused()||roadCondition.person<=0;
  $('muralOpen').hidden=!!inside||!!inspection||screenActive||driving||!nearest(player);
  $('artWallButton').hidden=!artWallFrames(inside?.room).length||!!inspection||screenActive;
  if($('artWallDialog').open&&artWallRows.filter(row=>activeArtRow(row)).map(row=>row.listingId).join(',')!==artDialogSignature)updateArtDialog();
@@ -1429,15 +1480,15 @@ function updateHud(){
  $('cityCommerce').hidden=pageEmbed||!inside||inside.b.id!=='market'||!!inside.stair||!!inspection||screenActive;
  $('stadiumAction').hidden=inside?.b.id!=='venues'||inside.room.zone!=='hall'||!!inspection||screenActive||!!inside.stair||!!inside.room.mallScene&&!mallInForum(inside.room,player);
  if(inspection)return;
- const brakeLabel=driving?'Frein · Maj':'Course · Maj';
+ const brakeLabel=driving?gameLocale.t('brake'):gameLocale.t('run');
  if($('brake').textContent!==brakeLabel)$('brake').textContent=brakeLabel;
  const citizen=!inside&&!driving?nearestCrowdCitizen(player,streetCitizens(elapsed)):null;
  const archivistNearby=!!(gl&&program&&inside?.b.id==='museum'&&!inside.stair&&!screenActive&&museumArchivist(inside.room,player,elapsed,reducedFX)?.close);
  const intelligenceNearby=gl&&program&&inside&&!inside.stair&&!screenActive?intelligenceResident(inside.room,player,elapsed,reducedFX):null;
  $('talk').disabled=!citizen&&!archivistNearby&&!intelligenceNearby?.close;
- const academyTeacher=academyResident(citizen),talkLabel=intelligenceNearby?.close?'Parler à '+intelligenceNearby.name+' · G':archivistNearby?'Parler à l’Archiviste · G':academyTeacher?'Étudier · G':'Parler · G';
+ const academyTeacher=academyResident(citizen),talkLabel=intelligenceNearby?.close?'Parler à '+intelligenceNearby.name+' · G':archivistNearby?'Parler à l’Archiviste · G':academyTeacher?gameLocale.t('study'):gameLocale.t('talk');
  if($('talk').textContent!==talkLabel)$('talk').textContent=talkLabel;
- $('talk').setAttribute('aria-label',intelligenceNearby?.close?'Parler à '+intelligenceNearby.name:archivistNearby?'Parler à '+archivistName:academyTeacher?'Étudier avec '+academyTeacher.name+' · '+academyTeacher.role:'Parler à un habitant');if((inside||driving)&&suggestedPlace){suggestedPlace=null;$('talkRoute').hidden=true;$('talkMessage').textContent=''}const cue=!inside&&target&&!overview?navigationCue(player,route,yaw,driving):null;const exitCue=exitGuideLabel();const label=guidanceText(target,{cue,routeReady:route.length>1,inside:inside?.b.id,arrived:!inside&&!!target&&(target.shop?!driving&&atShop(target,player):Math.hypot(player.x-target.door.x,player.z-target.door.z)<(driving?4:target.id?.startsWith('canal-') ? .9 : 3.5))});const terminalCue=!exitCue?terminalGuideLabel():'';const fullLabel=exitCue?label+' · '+exitCue:terminalCue?label+' · '+terminalCue:label;if($('navigationCue').textContent!==fullLabel)$('navigationCue').textContent=fullLabel;const hour=Math.floor(daylightTime(elapsed).hour);$('clock').textContent=String(hour).padStart(2,'0')+':00 · heure du jeu';$('progress').textContent=xp(progress)+' XP · '+progress.visited.length+'/'+ids.length+' lieux · '+progress.solved.length+'/'+Object.keys(quests).length+' missions';
+ $('talk').setAttribute('aria-label',intelligenceNearby?.close?'Parler à '+intelligenceNearby.name:archivistNearby?'Parler à '+archivistName:academyTeacher?'Étudier avec '+academyTeacher.name+' · '+academyTeacher.role:gameLocale.t('talkAria'));if((inside||driving)&&suggestedPlace){suggestedPlace=null;$('talkRoute').hidden=true;$('talkMessage').textContent=''}const cue=!inside&&target&&!overview?navigationCue(player,route,yaw,driving):null;const exitCue=exitGuideLabel();const label=localizedGuidance(target,{cue,routeReady:route.length>1,inside:inside?.b.id,arrived:!inside&&!!target&&(target.shop?!driving&&atShop(target,player):Math.hypot(player.x-target.door.x,player.z-target.door.z)<(driving?4:target.id?.startsWith('canal-') ? .9 : 3.5))},gameLocale.lang,placeName(target));const terminalCue=!exitCue?terminalGuideLabel():'';const narrativeStep=guidedJourney===NARRATIVE_ID?narrativeStatus(progress).next:null;const routeLabel=exitCue?label+' · '+exitCue:terminalCue?label+' · '+terminalCue:label;const fullLabel=narrativeStep?narrativeText(gameLocale.lang,'mission')+' '+narrativeStep.index+'/48 · '+routeLabel:routeLabel;if($('navigationCue').textContent!==fullLabel)localizedElement('navigationCue',fullLabel);const hour=Math.floor(daylightTime(elapsed).hour);localizedElement('clock',ht('gameTime',{hour:String(hour).padStart(2,'0')}));localizedElement('progress',ht('progress',{xp:xp(progress),visits:progress.visited.length,places:ids.length,solved:progress.solved.length,missions:Object.keys(quests).length}));
  if(recovery){
   $('mode').textContent='Chute';$('near').textContent='Secours · transfert vers l’hôpital';
   $('enter').disabled=true;$('vehicle').disabled=true;$('talk').disabled=true;return;
@@ -1446,50 +1497,67 @@ function updateHud(){
   $('district').textContent=clinicBuilding.name;$('mode').textContent='Salle de réveil';
   $('near').textContent='Rétabli · progression conservée';
   $('navigationCue').textContent='Hôpital · reprends la visite quand tu es prêt';
-  $('enter').disabled=false;$('enter').textContent='Sortir · E';$('talk').disabled=true;return;
+  $('enter').disabled=false;$('enter').textContent=gameLocale.t('exitKey');$('talk').disabled=true;return;
  }
  const inMuseum=inside?.b.id==='museum',presentation=mapPresentation({building:inside?.b.id||null,shared:!!inside?.museum,stair:!!inside?.stair,museum:inMuseum});
- if(map.dataset.presentation!==presentation.id){
-  map.dataset.presentation=presentation.id;$('museumPlan').hidden=!inMuseum;$('mapTitle').textContent=presentation.title;
+ const mapKind=presentation.id==='street'?'City':presentation.id.endsWith(':passage')?'Passage':presentation.id.endsWith(':shared')?(inMuseum?'Museum':'Building'):'Room';const mapTitle=ht('map'+mapKind),mapKey=ht('map'+(mapKind==='Museum'&&inside?.museum?'Building':mapKind)+'Key');
+ if(map.dataset.presentation!==presentation.id||map.dataset.presentationLocale!==gameLocale.lang){
+  map.dataset.presentation=presentation.id;map.dataset.presentationLocale=gameLocale.lang;$('museumPlan').hidden=!inMuseum;localizedElement('mapTitle',mapTitle);
   $('city-directory').classList.toggle('museum-directory',inMuseum);$('cityMapLegend').hidden=!presentation.legend;
-  $('mapEyebrow').textContent=presentation.eyebrow;$('mapKey').textContent=presentation.key;
-  $('map').setAttribute('aria-label',presentation.title+' · flèche blanche : ta position');
-  $('menuToggle').setAttribute('aria-label',presentation.title+' et carnet');
+  localizedElement('mapEyebrow',ht(mapKind==='City'?'mapUrban':'mapIndoor'));localizedElement('mapKey',mapKey);
+  $('map').setAttribute('aria-label',mapTitle+' · '+mapKey);
+  $('menuToggle').setAttribute('aria-label',mapTitle+' · '+gameLocale.t('notebook'));
   map.height=presentation.height;
  }
- const mapGuideKey=presentation.key+(exitCue?' Trait vert clair : itinéraire piéton vers la sortie.':'');if($('mapKey').textContent!==mapGuideKey)$('mapKey').textContent=mapGuideKey;
+ const mapGuideKey=mapKey+(exitCue?' '+ht('mapExitKey'):'');if($('mapKey').textContent!==mapGuideKey)localizedElement('mapKey',mapGuideKey);
  if(inMuseum){
   const r=inside.room,position=(r.floor?'Étage 1':'RDC')+' · '+museumLocation(r,player);
   const missionCue=waveCompleted?'':r.zone==='hall'?' · Mission : porte 01':r.zone==='wing'?' · Cherche le cartel à droite':'';
-  const museumCue=position+missionCue+(target&&target.id!=='museum'?' · après la sortie : '+target.name:'')+(exitCue?' · '+exitCue:terminalCue?' · '+terminalCue:'');
+  const museumCue=(narrativeStep?'Mission '+narrativeStep.index+'/48 · ':'')+position+missionCue+(target&&target.id!=='museum'?' · après la sortie : '+target.name:'')+(exitCue?' · '+exitCue:terminalCue?' · '+terminalCue:'');
   if($('navigationCue').textContent!==museumCue)$('navigationCue').textContent=museumCue;
   if($('museumPosition').textContent!==position)$('museumPosition').textContent=position;
  }
- if(inside?.stair){const plan=inside.stair.plan,landing=connectorLanding(inside.museum,plan,player);$('artWallButton').hidden=true;$('galleryWorkshop').hidden=true;$('district').textContent=inside.b.name;$('mode').textContent=plan.steps?'Escalier · '+connectorHeight(plan,player.x).toFixed(2)+' m':'Passage · galerie';$('near').textContent=landing?'E · Rejoindre le palier':'Monter ou descendre à pied';$('enter').disabled=!landing;$('enter').textContent='Palier · E';$('waypoint').textContent=plan.steps?'RDC ↔ Étage 1':'Couloir ↔ Galerie';$('museumPosition').textContent=$('mode').textContent;$('navigationCue').textContent=exitCue||(plan.steps?'Suivre les marches':'Suivre le passage');return}
- if(inside?.room.mallScene){const r=inside.room,unit=mallNearUnit(r,player),at=mallUnitAt(r,player),forum=mallInForum(r,player),exit=nearMuseumExit(r,player),ready=forum&&nearTerminal(r,player),station=forum&&nearbyStation(r,player);$('district').textContent='Galerie des Horizons';$('mode').textContent='RDC · '+(forum?'Forum des spectacles':at?at.id+' · '+at.name:'Atrium marchand');$('near').textContent=exit?'E · Sortir vers la rue':unit?'E · Fiche du local '+unit.id:ready?'E · Service du Forum':station?'E · '+station.label:forum?'Forum · terminal au fond':'8 locaux de projet · entre par les portes ouvertes';$('enter').disabled=screenActive||(!exit&&!unit&&!ready&&!station);$('enter').textContent=exit?'Sortir · E':unit?'Fiche · E':ready?'Forum · E':station?'Découvrir · E':'Interagir · E';mallNavigation();const goal=mallStop(mallDestination),arrived=mallDestination==='GH-04'?unit?.id==='GH-04':ready;$('waypoint').textContent=(arrived?'Arrivée · ':'RDC · ')+goal.name;$('navigationCue').textContent=exitCue?exitCue:arrived?'Interagis avec le guide ou le terminal · E':mallNav.length>1?'Suis le trait vert sur le plan · '+goal.name:goal.name+' · utilise les portes ouvertes';if(exitCue)$('waypoint').textContent='Après la sortie : '+target.name;return}
- if(inside?.room.lunarScene){const r=inside.room,exit=nearMuseumExit(r,player),floor=lunarFloorAction(r,player),station=nearbyStation(r,player);$('district').textContent=inside.b.name;$('mode').textContent=(r.floor?'Étage 1':'RDC')+' · '+r.title;$('near').textContent=exit?'E · Retour à la passerelle':floor?'E · '+r.portals[0].label:station?'E · '+station.label:'Galerie libre · passage par palier';$('enter').disabled=!exit&&!floor&&!station;$('enter').textContent=exit?'Sortir · E':floor?'Passer · E':station?'Observer · E':'Interagir · E';$('waypoint').textContent=r.desk;$('talk').disabled=true;return}
- if(inside){$('district').textContent=inside.b.name;$('mode').textContent='Intérieur · '+(inside.room.floor?'Étage 1':'RDC')+' · '+inside.room.title;const ready=nearTerminal(inside.room,player),station=nearbyStation(inside.room,player),loot=nearbyTreasure(inside.room,player),portal=loot?null:((gl&&program?innerDoorNear(inside.room,player,!!inside.museum):null)||nearbyRoomPortal(inside.room,player)),exit=nearMuseumExit(inside.room,player);$('near').textContent=exit?(inside.b.id==='venues'?'E · Sortie porte '+gateLabel(inside.access):'E · Sortir vers la rue'):portal?((gl&&program)?(museumDoorStatus(inside.room,portal)?.opening===1?'Franchir · ':'Porte automatique · '):'E · ')+portal.label:loot?'E · '+(loot.kind==='key'?'Énigme':'Coffre'):ready?'E · Guide et terminal':station?'E · '+station.label+(progress.inspected.includes(station.id)?' · découvert':' · découvrir'):inMuseum?'Portes numérotées · plan du musée':'Repères violets · portes bleues · terminal vert';$('enter').disabled=screenActive||(!ready&&!station&&!portal&&!loot&&!exit);$('enter').textContent=exit?'Sortir · E':portal?(gl&&program?(inside.portalAssist?'Passage…':museumDoorStatus(inside.room,portal)?.opening===1?'Avancer · E':'Porte auto · E'):'Passer · E'):loot?'Interagir · E':ready?'Guide · E':station?'Découvrir · E':'Interagir · E';$('waypoint').textContent=target&&target.id!==inside.b.id?'Après la sortie : '+target.name:inside.room.desk;return}
+ if(inside?.stair){const plan=inside.stair.plan,landing=connectorLanding(inside.museum,plan,player);$('artWallButton').hidden=true;$('galleryWorkshop').hidden=true;localizedElement('district',placeName(inside.b));$('mode').textContent=plan.steps?'Escalier · '+connectorHeight(plan,player.x).toFixed(2)+' m':'Passage · galerie';$('near').textContent=landing?'E · Rejoindre le palier':'Monter ou descendre à pied';$('enter').disabled=!landing;$('enter').textContent='Palier · E';$('waypoint').textContent=plan.steps?'RDC ↔ Étage 1':'Couloir ↔ Galerie';$('museumPosition').textContent=$('mode').textContent;$('navigationCue').textContent=exitCue||(plan.steps?'Suivre les marches':'Suivre le passage');return}
+ if(inside?.room.mallScene){const r=inside.room,unit=mallNearUnit(r,player),at=mallUnitAt(r,player),forum=mallInForum(r,player),exit=nearMuseumExit(r,player),ready=forum&&nearTerminal(r,player),station=forum&&nearbyStation(r,player);$('district').textContent='Galerie des Horizons';$('mode').textContent='RDC · '+(forum?'Forum des spectacles':at?at.id+' · '+at.name:'Atrium marchand');$('near').textContent=exit?'E · Sortir vers la rue':unit?'E · Fiche du local '+unit.id:ready?'E · Service du Forum':station?'E · '+station.label:forum?'Forum · terminal au fond':'8 locaux de projet · entre par les portes ouvertes';$('enter').disabled=screenActive||(!exit&&!unit&&!ready&&!station);$('enter').textContent=exit?gameLocale.t('exitKey'):unit?'Fiche · E':ready?'Forum · E':station?gameLocale.t('discover'):gameLocale.t('interact');mallNavigation();const goal=mallStop(mallDestination),arrived=mallDestination==='GH-04'?unit?.id==='GH-04':ready;$('waypoint').textContent=(arrived?'Arrivée · ':'RDC · ')+goal.name;$('navigationCue').textContent=exitCue?exitCue:arrived?'Interagis avec le guide ou le terminal · E':mallNav.length>1?'Suis le trait vert sur le plan · '+goal.name:goal.name+' · utilise les portes ouvertes';if(exitCue)$('waypoint').textContent='Après la sortie : '+target.name;return}
+ if(inside?.room.lunarScene){const r=inside.room,exit=nearMuseumExit(r,player),floor=lunarFloorAction(r,player),station=nearbyStation(r,player);localizedElement('district',placeName(inside.b));$('mode').textContent=(r.floor?'Étage 1':'RDC')+' · '+r.title;$('near').textContent=exit?'E · Retour à la passerelle':floor?'E · '+r.portals[0].label:station?'E · '+station.label:'Galerie libre · passage par palier';$('enter').disabled=!exit&&!floor&&!station;$('enter').textContent=exit?gameLocale.t('exitKey'):floor?gameLocale.t('pass'):station?gameLocale.t('observe'):gameLocale.t('interact');$('waypoint').textContent=r.desk;$('talk').disabled=true;return}
+ if(inside){localizedElement('district',placeName(inside.b));const hall=displayRoomTitle(inside.room,inside.b),labels=moduleLabels[hall.locale];$('mode').textContent=labels[3]+' · '+labels[inside.room.floor?5:4]+' · '+hall.title;markModule($('mode'),hall.locale);const ready=nearTerminal(inside.room,player),station=nearbyStation(inside.room,player),loot=nearbyTreasure(inside.room,player),portal=loot?null:((gl&&program?innerDoorNear(inside.room,player,!!inside.museum):null)||nearbyRoomPortal(inside.room,player)),exit=nearMuseumExit(inside.room,player);$('near').textContent=exit?(inside.b.id==='venues'?'E · Sortie porte '+gateLabel(inside.access):ht('exitStreet')):portal?((gl&&program)?(museumDoorStatus(inside.room,portal)?.opening===1?'Franchir · ':'Porte automatique · '):'E · ')+portal.label:loot?'E · '+(loot.kind==='key'?'Énigme':'Coffre'):ready?ht('guideTerminal'):station?'E · '+station.label+(progress.inspected.includes(station.id)?' · découvert':' · découvrir'):inMuseum?ht('museumDoors'):ht('markers');$('enter').disabled=screenActive||(!ready&&!station&&!portal&&!loot&&!exit);$('enter').textContent=exit?gameLocale.t('exitKey'):portal?(gl&&program?(inside.portalAssist?ht('passage'):museumDoorStatus(inside.room,portal)?.opening===1?gameLocale.t('advance'):gameLocale.t('door')):gameLocale.t('pass')):loot?gameLocale.t('interact'):ready?gameLocale.t('guide'):station?gameLocale.t('discover'):gameLocale.t('interact');localizedElement('waypoint',target&&target.id!==inside.b.id?ht('afterExit',{place:placeName(target)}):hall.title,hall.locale);if(!portal&&!station&&!loot&&(exit?inside.b.id!=='venues':true))gameLocale.mark($('near'));else{$('near').lang='fr';$('near').dir='ltr'}return}
  if(flying(flight)){const status=flight.mode==='climb'?'Montée':flight.mode==='landing'?'Atterrissage':'Vol plané';$('mode').textContent=status+' · '+flight.height.toFixed(1)+' m';$('near').textContent='AIGLE R-01 · énergie jeu '+Math.ceil(eagleEnergy)+' % · '+(flight.mode==='landing'?'Dirige-toi vers un espace libre':'Maintiens Battre / Espace · relâche pour planer · H : atterrir');$('enter').disabled=true;$('vehicle').disabled=true;$('talk').disabled=true;return;}
  if(inElectric){$('district').textContent='Couloir aérien · ville';$('mode').textContent=(electricFlight.phase==='climb'?'Décollage':electricFlight.phase==='landing'?'Atterrissage':'Vol électrique')+' · '+electricFlight.height.toFixed(1)+' m · '+Math.round(Math.abs(car.speed)*3.6)+' km/h';$('near').textContent=electricFlight.notice||flightTrialHint(flightTrial)||'Vol fictif · flèches/joystick · Maj : frein · R : atterrir à l’arrêt';$('enter').disabled=true;$('vehicle').disabled=true;$('talk').disabled=true;return;}
- if(lunarRegion(player)){const t=lunarTowerNear(player);$('district').textContent=silverMoon.name;$('mode').textContent='Passerelle piétonne';$('near').textContent=t?'E · Entrer : '+t.name:'Suivre la passerelle et les marches · trois tours';$('enter').disabled=!t;$('enter').textContent=t?'Entrer · E':'À pied';$('vehicle').disabled=true;$('talk').disabled=true;$('waypoint').textContent=target?target.name+' · '+Math.round(routeLength(route))+' m':'Choisis une tour dans le carnet';return}
+ if(lunarRegion(player)){const t=lunarTowerNear(player);$('district').textContent=silverMoon.name;$('mode').textContent='Passerelle piétonne';$('near').textContent=t?'E · Entrer : '+t.name:'Suivre la passerelle et les marches · trois tours';$('enter').disabled=!t;$('enter').textContent=t?gameLocale.t('enter'):gameLocale.t('walk');$('vehicle').disabled=true;$('talk').disabled=true;$('waypoint').textContent=target?target.name+' · '+Math.round(routeLength(route))+' m':'Choisis une tour dans le carnet';return}
  $('vehicle').disabled=false;
  const privateDraft=!pageEmbed&&!driving&&nearDraft(localDraft,player);
- const store=!driving?nearbyShopping(player):null,n=nearest(player),marketAtDoor=n?.building.id==='market'&&!!gl,marketAligned=marketAtDoor&&!driving&&marketEntryAligned(marketEntry,player),autoDoor=n&&n.building.id!=='market'&&!!gl&&!driving,autoAligned=autoDoor&&entranceAligned(n.building,player),autoOpen=autoDoor?(entranceStates.get(gateKey(n.building))||0):0,plot=!pageEmbed&&!driving?freeParcelHere():null,kiosk=!driving?nearbyGardenKiosk(player):null,d=districtAt(player.x,player.z),moon=moonNearby(),physicsHere=!!(gl&&program&&!inside&&!driving&&!flying(flight)&&!recovery&&!isAirborne(jump)&&practiceNear(player)),outdoorArt=!inside&&!driving&&outdoorArtNear(player),secretCartel=!inside&&!driving&&secretPathCartelNear(player),secretHere=!inside&&!driving&&secretPathNear(player),waterBook=!inside&&!driving&&waterMemoryBookNear(player),waterHere=!inside&&waterMemoryNear(player),art=exhibitionSites.find(site=>Math.hypot(site.x-player.x,site.z-player.z)<8),civic=!driving&&civicLandmarkNear(player);$('district').textContent=onPromenade(player,antibesState)?'Terrasses des horizons':onAntibes()?antibesSite.name:secretHere||secretCartel?secretPathSite.name:waterHere?waterMemorySite.name:moon?silverMoon.name:districtDisplay[d.id]||d.name;$('mode').textContent=driving?'Véhicule · '+Math.round(Math.abs(car.speed)*3.6)+' km/h':'À pied';$('near').textContent=driving&&roadCondition.car===0?'Voiture immobilisée · Récupérer':driving&&!inElectric&&car.obstruction?'Passage bloqué · relâche le frein, recule et contourne (flèches / joystick)':driving&&electricFlight.notice?electricFlight.notice:driving&&electricAirway(car)?'Électrique · R pour décoller à l’arrêt':onPromenade(player,antibesState)?('Promenade piétonne · '+antibesState.promenade.open+'/'+PROMENADE_SEGMENTS+' portions ouvertes UTC'):onAntibes()?'Territoire piéton · escaliers et rampe':physicsHere?(practiceBall?practiceChallengeHint(practiceChallenge):practiceHint(practiceBall)):secretCartel?'E · Voir le dessin original':secretHere?(secretPathFrontierNear(player)&&secretPathSession.open<SECRET_PATH_SEGMENTS?'Chemin en construction · prochaine portion demain UTC':secretPathSession.open+'/'+SECRET_PATH_SEGMENTS+' portions ouvertes · promenade'):outdoorArt?'E · Lire le cartel : '+outdoorArt.name:waterBook?'E · Lire le livre des eaux':waterHere?'Promenade · quais et pont':privateDraft?'E · Galerie privée (brouillon local)':store?'E · Entrer : '+store.name:marketAtDoor?(!marketAligned?'Marché · place-toi face à la porte':entryAssist?'Marché · passage…':marketEntryOpen===1?'Marché · avance pour entrer':marketEntryRequested?'Marché · ouverture…':'Marché · porte automatique'):autoDoor?(!autoAligned?'Face à la porte · '+n.building.name:entryAssist?'Passage · '+n.building.name:autoOpen===1?'Porte ouverte'+(n.building.id==='venues'?' · '+gateLabel(n.building):'')+' · avance ou E':'Porte automatique · '+n.building.name+(n.building.id==='venues'?' · '+gateLabel(n.building):'')):n?'E · Entrer : '+n.building.name:plot?'Parcelle · '+plotById(plot.id)?.name+' · conception gratuite':kiosk?'E · '+kiosk.name:moon?'Belvédère · trois tours et croissant d’argent':elapsed<brakeNoticeUntil?'Freinage · un véhicule te laisse passer':civic?civic.name+' · visite extérieure':art?'Exposition · '+art.name:'Entrées lumineuses · parcelles vertes';$('enter').disabled=physicsHere?false:secretCartel?false:outdoorArt?false:waterBook?false:privateDraft||store?false:marketAtDoor?(!marketAligned||!!entryAssist):autoDoor?(!autoAligned||!!entryAssist):n&&gl&&driving?true:(!n&&!plot&&!kiosk&&!moon)||(driving&&Math.abs(car.speed)>1);$('enter').textContent=physicsHere?'Remettre · E':secretCartel?'Dessin · E':outdoorArt?'Cartel · E':waterBook?'Lire · E':privateDraft?'Atelier privé · E':store?'Entrer · E':marketAtDoor?(entryAssist?'Passage…':marketEntryOpen===1?'Entrer · E':'Porte auto · E'):autoDoor?(entryAssist?'Passage…':autoOpen===1?'Entrer · E':'Porte auto · E'):!n&&plot?'Concevoir · E':!n&&kiosk?'Consulter · E':!n&&moon?'Observer · E':'Entrer · E';if(physicsHere&&practiceBall)canvas.dataset.practicePhysics=JSON.stringify({x:practiceBall.x,y:practiceBall.y,z:practiceBall.z,vx:practiceBall.vx,vy:practiceBall.vy,vz:practiceBall.vz,contacts:practiceBall.contacts,bounces:practiceBall.bounces,rimHits:practiceBall.rimHits,travel:practiceBall.travel,challenge:practiceChallenge.done});else delete canvas.dataset.practicePhysics;$('waypoint').textContent=target?target.name+' · '+(route.length>1?'trajet ~'+Math.round(routeLength(route))+' m':'repère · '+Math.round(Math.hypot(player.x-target.door.x,player.z-target.door.z))+' m à vol d’oiseau'):'Aucune destination';}
+ const store=!driving?nearbyShopping(player):null,n=nearest(player),marketAtDoor=n?.building.id==='market'&&!!gl,marketAligned=marketAtDoor&&!driving&&marketEntryAligned(marketEntry,player),autoDoor=n&&n.building.id!=='market'&&!!gl&&!driving,autoAligned=autoDoor&&entranceAligned(n.building,player),autoOpen=autoDoor?(entranceStates.get(gateKey(n.building))||0):0,plot=!pageEmbed&&!driving?freeParcelHere():null,kiosk=!driving?nearbyGardenKiosk(player):null,d=districtAt(player.x,player.z),moon=moonNearby(),physicsHere=!!(gl&&program&&!inside&&!driving&&!flying(flight)&&!recovery&&!isAirborne(jump)&&practiceNear(player)),outdoorArt=!inside&&!driving&&outdoorArtNear(player),secretCartel=!inside&&!driving&&secretPathCartelNear(player),secretHere=!inside&&!driving&&secretPathNear(player),waterBook=!inside&&!driving&&waterMemoryBookNear(player),waterHere=!inside&&waterMemoryNear(player),art=exhibitionSites.find(site=>Math.hypot(site.x-player.x,site.z-player.z)<8),civic=!driving&&civicLandmarkNear(player);$('district').textContent=onPromenade(player,antibesState)?'Terrasses des horizons':onAntibes()?antibesSite.name:secretHere||secretCartel?secretPathSite.name:waterHere?waterMemorySite.name:moon?silverMoon.name:districtName(d.id)||d.name;$('mode').textContent=driving?'Véhicule · '+Math.round(Math.abs(car.speed)*3.6)+' km/h':gameLocale.t('walk');$('near').textContent=driving&&roadCondition.car===0?'Voiture immobilisée · Récupérer':driving&&!inElectric&&car.obstruction?'Passage bloqué · relâche le frein, recule et contourne (flèches / joystick)':driving&&electricFlight.notice?electricFlight.notice:driving&&electricAirway(car)?'Électrique · R pour décoller à l’arrêt':onPromenade(player,antibesState)?('Promenade piétonne · '+antibesState.promenade.open+'/'+PROMENADE_SEGMENTS+' portions ouvertes UTC'):onAntibes()?'Territoire piéton · escaliers et rampe':physicsHere?(practiceBall?practiceChallengeHint(practiceChallenge):practiceHint(practiceBall)):secretCartel?'E · Voir le dessin original':secretHere?(secretPathFrontierNear(player)&&secretPathSession.open<SECRET_PATH_SEGMENTS?'Chemin en construction · prochaine portion demain UTC':secretPathSession.open+'/'+SECRET_PATH_SEGMENTS+' portions ouvertes · promenade'):outdoorArt?'E · Lire le cartel : '+outdoorArt.name:waterBook?'E · Lire le livre des eaux':waterHere?'Promenade · quais et pont':privateDraft?'E · Galerie privée (brouillon local)':store?'E · Entrer : '+store.name:marketAtDoor?(!marketAligned?'Marché · place-toi face à la porte':entryAssist?'Marché · passage…':marketEntryOpen===1?'Marché · avance pour entrer':marketEntryRequested?'Marché · ouverture…':'Marché · porte automatique'):autoDoor?(!autoAligned?'Face à la porte · '+n.building.name:entryAssist?'Passage · '+n.building.name:autoOpen===1?'Porte ouverte'+(n.building.id==='venues'?' · '+gateLabel(n.building):'')+' · avance ou E':'Porte automatique · '+n.building.name+(n.building.id==='venues'?' · '+gateLabel(n.building):'')):n?'E · Entrer : '+n.building.name:plot?'Parcelle · '+plotById(plot.id)?.name+' · conception gratuite':kiosk?'E · '+kiosk.name:moon?'Belvédère · trois tours et croissant d’argent':elapsed<brakeNoticeUntil?'Freinage · un véhicule te laisse passer':civic?civic.name+' · visite extérieure':art?'Exposition · '+art.name:'Entrées lumineuses · parcelles vertes';$('enter').disabled=physicsHere?false:secretCartel?false:outdoorArt?false:waterBook?false:privateDraft||store?false:marketAtDoor?(!marketAligned||!!entryAssist):autoDoor?(!autoAligned||!!entryAssist):n&&gl&&driving?true:(!n&&!plot&&!kiosk&&!moon)||(driving&&Math.abs(car.speed)>1);$('enter').textContent=physicsHere?'Remettre · E':secretCartel?'Dessin · E':outdoorArt?'Cartel · E':waterBook?'Lire · E':privateDraft?'Atelier privé · E':store?gameLocale.t('enter'):marketAtDoor?(entryAssist?'Passage…':marketEntryOpen===1?gameLocale.t('enter'):gameLocale.t('door')):autoDoor?(entryAssist?'Passage…':autoOpen===1?gameLocale.t('enter'):gameLocale.t('door')):!n&&plot?'Concevoir · E':!n&&kiosk?'Consulter · E':!n&&moon?gameLocale.t('observe'):gameLocale.t('enter');if(physicsHere&&practiceBall)canvas.dataset.practicePhysics=JSON.stringify({x:practiceBall.x,y:practiceBall.y,z:practiceBall.z,vx:practiceBall.vx,vy:practiceBall.vy,vz:practiceBall.vz,contacts:practiceBall.contacts,bounces:practiceBall.bounces,rimHits:practiceBall.rimHits,travel:practiceBall.travel,challenge:practiceChallenge.done});else delete canvas.dataset.practicePhysics;$('waypoint').textContent=target?target.name+' · '+(route.length>1?'trajet ~'+Math.round(routeLength(route))+' m':'repère · '+Math.round(Math.hypot(player.x-target.door.x,player.z-target.door.z))+' m à vol d’oiseau'):ht('noDestination');}
 function open(b,quizOnly=false){
- const guide=guidanceFor(b);accessibleQuizOpen=quizOnly;opened=b;clear();$('buildingName').textContent=b.name;$('buildingArea').textContent=inside?inside.room.role:districtDisplay[b.group]||districts.find(d=>d.id===b.group).name;updatePlaceInformation();$('moduleLink').href=guide?.classic||b.path+'/?view=page';$('architectLink').hidden=b.id!=='makers-house'||inside?.b.id!==b.id;$('arcadeLink').hidden=b.id!=='venues'||inside?.b.id!==b.id;$('casinoLink').hidden=$('arcadeLink').hidden;$('arenaLink').hidden=$('arcadeLink').hidden;$('towerJournalOpen').hidden=b.id!=='lia'||!progress.visited.includes('lia');$('towerVaultOpen').hidden=$('towerJournalOpen').hidden;
+ const guide=guidanceFor(b);accessibleQuizOpen=quizOnly;opened=b;clear();updatePortalIdentity(b);updatePlaceInformation();$('moduleLink').href=gameLocale.href(guide?.classic||b.path+'/?view=page');$('architectLink').hidden=b.id!=='makers-house'||inside?.b.id!==b.id;$('arcadeLink').hidden=b.id!=='venues'||inside?.b.id!==b.id;$('casinoLink').hidden=$('arcadeLink').hidden;$('arenaLink').hidden=$('arcadeLink').hidden;$('towerJournalOpen').hidden=b.id!=='lia'||!progress.visited.includes('lia');$('towerVaultOpen').hidden=$('towerJournalOpen').hidden;
  $('artEditor').hidden=!!inside||driving||!canPaint(b,player);$('tagText').value=wallArt[b.id]?.text||'';$('tagColor').value=wallArt[b.id]?.color||'violet';$('tagFeedback').textContent='';
- $('visitInterior').hidden=!!inside;$('serviceOpen').hidden=!inside;$('serviceOpen').textContent=pageEmbed?'Utiliser le service de cette page':'Utiliser le terminal dans le lieu';$('portalText').textContent=guide?'À faire ici : '+guide.action+'. '+guide.limit+' Terminal · aucune transaction automatique.':inside?inside.room.desk+' · Accède au module sans transaction automatique.':'Entre dans le bâtiment en 3D ou ouvre le module xArtists.';
- const q=inside?inside.room.quest:null;activeQuest=q?b.id:null;$('quest').hidden=!q;$('questAnswers').replaceChildren();$('questFeedback').textContent='';
- const clue=$('questClue'),source=$('questSource');
- clue.hidden=!q?.clue;clue.textContent=q?.clue?q.theme+' · Indice : '+q.clue:'';
- source.hidden=true;source.removeAttribute('href');source.textContent='';
- const revealSource=()=>{if(q?.source){source.href=q.source.href;source.textContent='Source : '+q.source.label;source.hidden=false}};
- if(q){$('questTitle').textContent=q.title;$('questQuestion').textContent=q.question;
- if(progress.solved.includes(b.id)){$('questFeedback').textContent='Mission accomplie. '+q.explanation;revealSource()}
- else q.answers.forEach((text,i)=>{const a=document.createElement('button');a.type='button';a.textContent=text;a.onclick=()=>{if(answer(progress,b.id,i)){save();if(guidedJourney&&target?.id===b.id){target=nextJourneyPlace(guidedJourney);refreshRoute(true);if((!gl||!program)&&target)$('accessiblePlace').value=target.id}updateJournal();$('questFeedback').textContent='+100 XP · '+q.explanation;revealSource();$('questAnswers').replaceChildren();updateHud()}else $('questFeedback').textContent='Essaie une autre réponse.'};$('questAnswers').append(a)})}
+ $('visitInterior').hidden=!!inside;$('serviceOpen').hidden=!inside;$('serviceOpen').textContent=pageEmbed?'Utiliser le service de cette page':'Utiliser le terminal dans le lieu';updatePortalModuleText(b,quizOnly);
+ renderQuest(b,quizOnly,true);
  $('moduleLink').hidden=quizOnly||!inside;
- if(quizOnly){for(const id of ['serviceOpen','towerJournalOpen','towerVaultOpen','architectLink','arcadeLink','casinoLink','arenaLink'])$(id).hidden=true;$('portalText').textContent='Mission de culture générale · gratuite, sans compte.'}
+ if(quizOnly){for(const id of ['serviceOpen','towerJournalOpen','towerVaultOpen','architectLink','arcadeLink','casinoLink','arenaLink'])$(id).hidden=true;$('portalText').textContent=gameLocale.t('quizFree');gameLocale.mark($('portalText'))}
  $('portal').showModal();
+}
+let questPresentation={id:null,result:null,mission:null};
+function renderQuest(b,quizOnly,reset=false){
+ const canonical=inside?.room.quest||null,shown=canonical?localizeQuizFromSource(b.id,canonical,gameLocale.lang):null,q=shown?.quiz||canonical,lang=shown?.language||'fr',nt=(k,v)=>narrativeText(gameLocale.lang,k,v);
+ if(reset||questPresentation.id!==b.id)questPresentation={id:b.id,result:null,mission:guidedJourney===NARRATIVE_ID?narrativeStatus(progress).next?.id===b.id?narrativeStatus(progress).next:null:null};
+ activeQuest=q?b.id:null;$('quest').hidden=!q;$('questAnswers').replaceChildren();$('questFeedback').textContent='';
+ const mark=(el,l=lang)=>{el.lang=l;el.dir=l==='ar'?'rtl':'ltr';};
+ const clue=$('questClue'),source=$('questSource'),mission=questPresentation.mission?localizeNarrativeMission(questPresentation.mission,gameLocale.lang):null;
+ clue.hidden=!q?.clue&&!mission;clue.textContent=[mission?.reason,q?.clue?q.theme+' · '+gameLocale.t('clue')+': '+q.clue:''].filter(Boolean).join(' · ');mark(clue);
+ source.hidden=true;source.removeAttribute('href');source.textContent='';
+ const revealSource=()=>{if(q?.source){source.href=q.source.href;source.textContent=gameLocale.t('source')+' : '+q.source.label;source.hidden=false;mark(source,gameLocale.lang)}};
+ if(!q)return;
+ $('questTitle').textContent=mission?nt('mission')+' '+mission.index+'/48 · '+q.title:q.title;$('questQuestion').textContent=q.question;mark($('questTitle'));mark($('questQuestion'));mark($('questFeedback'));
+ $('quest').dataset.speechLocale=quizSpeechLocale(lang);
+ if(gameLocale.lang!=='fr'&&lang==='fr')clue.textContent+=(clue.textContent?' · ':'')+nt('quizNotice');
+ function feedback(){
+  if(questPresentation.result==='wrong'){$('questFeedback').textContent=gameLocale.t('quizWrong');mark($('questFeedback'),gameLocale.lang);return;}
+  if(progress.solved.includes(b.id)){const next=guidedJourney===NARRATIVE_ID?localizedNarrativeStatus(progress,gameLocale.lang).next:null;
+   $('questFeedback').textContent=(questPresentation.result==='correct'?'+100 XP · ':gameLocale.t('quizDone')+' ')+q.explanation+(questPresentation.result==='correct'&&guidedJourney===NARRATIVE_ID?(next?' · '+nt('next',{n:next.index})+' — '+next.title:' · '+nt('completed')):'');revealSource();}
+ }
+ feedback();
+ if(!progress.solved.includes(b.id))q.answers.forEach((text,i)=>{const a=document.createElement('button');a.type='button';a.textContent=text;mark(a);a.onclick=()=>{if(answer(progress,b.id,i)){questPresentation.result='correct';save();if(guidedJourney&&(target?.id===b.id||guidedJourney===NARRATIVE_ID)){target=nextJourneyPlace(guidedJourney);refreshRoute(true);if((!gl||!program)&&target)$('accessiblePlace').value=target.id}updateJournal();feedback();$('questAnswers').replaceChildren();updateHud()}else{questPresentation.result='wrong';feedback()}};$('questAnswers').append(a)})
+ if(quizOnly){$('portalText').textContent=gameLocale.t('quizFree');gameLocale.mark($('portalText'))}
 }
 function openCommercialService(){
  const b=opened;if(!b||inside?.stair||inspection||moduleHost.active||parentPaused)return false;
@@ -1868,9 +1936,9 @@ function frame(now){
   }
   refreshRoute();if(elapsed-lastSave>3){lastSave=elapsed;saveCheckpoint()}
  }
- if(!document.hidden&&!moduleHost.active&&!parentPaused&&!$('talkDialog').open&&$('city-directory').hidden){
+ if(!document.hidden&&!moduleHost.active&&!parentPaused&&(!$('talkDialog').open||(conversationScene&&(conversationDirty||conversationVoice.active&&now-conversationRenderAt>=85)))&&$('city-directory').hidden){
   if(!paused&&clock.frameMs>0){qualitySampleFrames++;qualitySampleMs+=clock.frameMs;meanMs=meanMs*.95+clock.frameMs*.05;qualityElapsed+=clock.frameMs/1000;const urgent=emergencyAutoScale(renderScale,clock.frameMs,qualityMode);if(urgent<renderScale){renderScale=urgent;qualityElapsed=2}if(qualityElapsed>=2){qualityElapsed=0;renderScale=nextScale(renderScale,meanMs,qualityMode);qualityFps=qualitySampleFrames>=3?1000*qualitySampleFrames/qualitySampleMs:null;qualitySampleFrames=0;qualitySampleMs=0}}
-  render();if(now-hudAt>=100){hudAt=now;minimap();updateHud()}
+  render();if(conversationScene){conversationDirty=false;conversationRenderAt=now;}if(now-hudAt>=100){hudAt=now;minimap();updateHud()}
  }requestAnimationFrame(frame)
 }
 window.addEventListener('keydown',e=>{if(film){if(e.key==='Escape'){e.preventDefault();finishFilm('cancelled')}else if(!e.repeat&&e.key.toLowerCase()==='m'){e.preventDefault();toggleFilmSound()}else if(film.at!==null&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();film.at=Math.max(0,Math.min(HEIST_CINEMATIC_DURATION,film.at+(e.key==='ArrowRight'?10:-10)))}return;}if(intro){if(e.key==='Escape'){e.preventDefault();finishIntro()}else if(e.key==='ArrowRight'){e.preventDefault();$('introNext').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('introPrev').click()}return;}if($('mallUnitDialog').open||$('artWallDialog').open||$('vendingDialog').open||$('waterMemoryDialog').open||$('secretPathDialog').open||$('outdoorArtDialog').open)return;if(inspection){if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&['Escape','e','E'].includes(e.key)){e.preventDefault();closeInspection()}return}if(!$('city-directory').hidden){
@@ -1879,6 +1947,7 @@ window.addEventListener('keydown',e=>{if(film){if(e.key==='Escape'){e.preventDef
  return
 }if(e.key==='Escape'){const tool=document.querySelector('.play-dock > details[open]');if(tool&&!gameplayPaused()){e.preventDefault();tool.open=false;tool.querySelector('summary').focus();return}}if(e.ctrlKey||e.altKey||e.metaKey||gameplayPaused()||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='m'&&!e.repeat){e.preventDefault();setDrawer(true,'map');return}if(k===' '&&!driving&&!/BUTTON|A|SUMMARY/.test(e.target.tagName)){e.preventDefault();keys.add(k);if(!e.repeat)requestJump();return}if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='r'&&!e.repeat){e.preventDefault();toggleElectricFlight()}else if(k==='h'&&!e.repeat&&!/BUTTON|A|SUMMARY/.test(e.target.tagName)){e.preventDefault();requestEagle()}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}else if(k==='g'&&!e.repeat){e.preventDefault();talkToCitizen()}else if(k==='pageup'||k==='pagedown'||k==='home'){e.preventDefault();if(k==='home')resetLook();else changeLook(k==='pageup'?.35:-.35)}else if(k==='c'&&!e.repeat&&inside){e.preventDefault();toggleEyeView()}else if(k==='v'&&!e.repeat){e.preventDefault();toggleCameraView()}else if(k==='+'||k==='='||k==='-'){e.preventDefault();changeZoom(k==='-'?1:-1)}});
 const moduleHost=createModuleHost({
+ localizeTarget:gameLocale.target,
  dialog:$('serviceDialog'),frame:$('serviceFrame'),title:$('serviceTitle'),status:$('serviceStatus'),classic:$('serviceClassic'),close:$('serviceClose'),
  onPause:()=>{clear();saveCheckpoint()},
  onResume:target=>{
@@ -2122,7 +2191,7 @@ function updateCameraControls(){
  eye.title=eye.getAttribute('aria-label');
  $('skyLook').disabled=!!inspection||screenActive;
  const looking=lookElevation!==null&&lookElevation>.2&&!overview;
- $('skyLook').setAttribute('aria-pressed',String(looking));$('skyLook').textContent=looking?(inside?'Retour ↓':'Horizon ↓'):inside?'Plafond ↑':'Ciel ↑';
+ $('skyLook').setAttribute('aria-pressed',String(looking));gameLocale.mark($('skyLook'));$('skyLook').textContent=looking?(inside?ht('back'):ht('horizon')):inside?ht('ceiling'):ht('sky');
  $('cameraStatus').textContent=(overview?'Vue aérienne':wideView?'Vue large':chosen?'Vue subjective':auto?'Vue rapprochée · obstacle':'3e personne')+' · '+Math.round(100/zoom)+' %';
  $('zoomIn').disabled=zoom<=.60001;$('zoomOut').disabled=zoom>=1.79999;
 }
@@ -2231,22 +2300,71 @@ $('muralOpen').onclick=()=>{
  open(b);$('visitInterior').hidden=true;$('portalText').textContent='Ajoute une signature à la fresque. Elle reste sur cet appareil.';
 };
 $('closePortal').onclick=()=>$('portal').close();$('portal').addEventListener('close',()=>{const returnToTour=accessibleQuizOpen;accessibleQuizOpen=false;opened=null;activeQuest=null;clear();if(returnToTour){setDrawer(true);$('accessibleQuiz').focus()}});
-let talkLauncher='talk';
+let talkLauncher='talk',conversationScene=null,conversationText='',conversationSpeechLocale='fr-FR',conversationDirty=false,conversationRenderAt=-Infinity,conversationPresentation=null;
+function markDialogue(el,lang){el.lang=lang;el.dir=lang==='ar'?'rtl':'ltr';return el}
+function localizedCopy(el,copy){el.textContent=copy.text;markDialogue(el,copy.language);return el}
+const dialogueCopy=(source)=>dialogueText(source,gameLocale.lang);
+function dialogueSpan(copy){return localizedCopy(document.createElement('span'),copy)}
+function setDialogueVoice(copy){conversationText=copy?.text||'';conversationSpeechLocale=copy?.speechLocale||'fr-FR';$('talkVoice').dataset.speechLocale=conversationSpeechLocale;$('talkVoiceControls').hidden=!conversationText;}
+function dialogueStatus(){return conversationScene?.speechAnimation==='aperture'?'Voix locale facultative · texte toujours disponible · ouverture abstraite approximative.':conversationScene?.lips?'Voix locale facultative · texte toujours disponible · lèvres approximatives.':conversationScene?'Voix locale facultative · avatar sans lèvres animables · texte disponible.':'Voix locale facultative · texte toujours disponible.'}
+function refreshDialogueControls(){for(const [id,source] of [['talkTitle','Conversation de quartier'],['talkRoute','Suivre le conseil'],['talkClose','Retour au jeu']])localizedCopy($(id),dialogueCopy(source));localizedCopy($('talkArtworkDetails').querySelector('summary'),dialogueCopy('Dessin original · Informations'));localizedCopy($('talkVoice'),dialogueCopy('Écouter'));markDialogue($('talkVoiceControls'),gameLocale.lang);}
+function presentConversation(canonical,citizen=null,localCanonical=null,activity=''){const view=canonical===localCanonical?localizedResidentStory(canonical,citizen,buildings,gameLocale.lang,placeName):localizedScriptedDialogue(canonical,gameLocale.lang);const message=$('talkMessage');message.replaceChildren(dialogueSpan(view.role.language===gameLocale.lang?view.role:localizedResidentRole(canonical.role,gameLocale.lang)));if(activity){const label=dialogueSpan(localizedActivityLabel(activity,gameLocale.lang));message.append(document.createTextNode(' · '),label)}message.append(document.createTextNode(' : '),dialogueSpan(view.text));markDialogue(message,view.text.language);message.dataset.dialogueLanguage=view.text.language;if(gameLocale.lang!==view.text.language)message.append(document.createElement('br'),dialogueSpan(dialogueFallbackNotice(gameLocale.lang)));setDialogueVoice(view.text);refreshDialogueControls();return view.text;}
+function rememberConversation(canonical,citizen=null,localCanonical=null,activity='',portrait=null){conversationPresentation={canonical,citizen,localCanonical,activity,portrait};return presentConversation(canonical,citizen,localCanonical,activity)}
+function refreshConversationLanguage(){conversationVoice.stop();if(!conversationPresentation)return;const {canonical,citizen,localCanonical,activity,portrait}=conversationPresentation;presentConversation(canonical,citizen,localCanonical,activity);showGenesisDialogue(portrait,citizen,localCanonical);localizedCopy($('talkVoiceStatus'),dialogueCopy(dialogueStatus()));conversationDirty=true;}
+const conversationVoice=createLocalDialogueVoice({onState:s=>{
+ const b=$('talkVoice');localizedCopy(b,dialogueCopy(s.state==='pending'||s.state==='speaking'?'Arrêter la voix':'Écouter'));b.setAttribute('aria-pressed',String(s.state==='pending'||s.state==='speaking'));
+ const detail=conversationScene?.speechAnimation==='aperture'?s.detail.replace('lèvres approximatives','ouverture abstraite approximative'):conversationScene?.lips?s.detail:s.detail.replace(' · lèvres approximatives','');localizedCopy($('talkVoiceStatus'),dialogueCopy(detail));conversationDirty=true;
+}});
+function conversationMouth(id){return conversationScene?.id===id&&conversationScene.lips?conversationVoice.mouth(reducedFX):0}
+const shotOptions=(scene,aspect)=>({aspect,blocked:scene.room?(x,z,r)=>insideBlocked(scene.room,x,z,r):(x,z,r)=>blocked(x,z,r),ground:scene.room?()=>0:p=>.15+worldGround(p),residentHeight:scene.height,residentRadius:scene.radius,residentFocusHeight:scene.focusHeight});
+function stopConversationScene(){
+ conversationVoice.stop();conversationScene=null;conversationText='';conversationSpeechLocale='fr-FR';conversationPresentation=null;delete $('talkVoice').dataset.speechLocale;conversationDirty=false;
+ $('talkDialog').classList.remove('cinematic-dialogue');$('talkVoiceControls').hidden=true;$('talkArtworkDetails').open=true;
+ delete canvas.dataset.conversationResident;delete canvas.dataset.conversationMouth;
+}
+function conversationCamera(aspect){
+ const s=conversationScene;if(!s)return null;
+ if(Math.abs(s.aspect-aspect)>.035){const next=conversationShot(s.player,s.resident,shotOptions(s,aspect));if(!next){stopConversationScene();return null;}s.shot=next;s.aspect=aspect;}
+ canvas.dataset.conversationResident=s.id;canvas.dataset.conversationMouth=conversationMouth(s.id).toFixed(3);
+ return s.shot;
+}
+function startConversationScene(citizen,portrait,text,lesson){
+ setDialogueVoice(text);localizedCopy($('talkVoiceStatus'),dialogueCopy(dialogueStatus()));
+ if(!citizen||!gl||!program||inside?.stair||overview||inspection||isAirborne(jump))return false;
+ const form=residentForm(portrait?.index),height=Number.isFinite(citizen.dialogueHeight)?citizen.dialogueHeight:1.72*(form?.scale?.[1]||citizen.bodyScale?.[1]||1);
+ const s={id:citizen.id,player:{x:player.x,z:player.z},resident:{x:citizen.x,z:citizen.z},height,radius:Number.isFinite(citizen.dialogueRadius)?citizen.dialogueRadius:.36,focusHeight:Number.isFinite(citizen.dialogueFocusHeight)?citizen.dialogueFocusHeight:undefined,text,room:inside?.room||null,lips:citizen.lips!==false&&(!genesisCharacter(citizen.id)||Number.isFinite(citizen.dialogueHeight)),speechAnimation:citizen.dialogueSpeechAnimation==='aperture'?'aperture':null,aspect:canvas.width/Math.max(1,canvas.height),shot:null};
+ s.shot=conversationShot(s.player,s.resident,shotOptions(s,s.aspect));if(!s.shot)return false;
+ conversationScene=s;conversationDirty=true;conversationRenderAt=-Infinity;
+ $('talkDialog').classList.add('cinematic-dialogue');$('talkArtworkDetails').open=false;$('talkVoiceControls').hidden=false;
+ localizedCopy($('talkVoiceStatus'),dialogueCopy(dialogueStatus()));
+ return true;
+}
+$('talkVoice').onclick=e=>{
+ if(!e.isTrusted||!conversationText||!$('talkDialog').open)return;
+ if(conversationVoice.active)conversationVoice.stop();else conversationVoice.start(conversationText,conversationSpeechLocale);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('talkDialog').open){stopConversationScene();}});
+window.addEventListener('pagehide',()=>{if($('talkDialog').open)stopConversationScene();});
+window.addEventListener('resize',()=>{if(conversationScene)conversationDirty=true;});
+window.addEventListener('blur',()=>{if(conversationVoice.active)conversationVoice.stop();});
+canvas.addEventListener('webglcontextlost',()=>{if(conversationScene)stopConversationScene();});
 const academyDialogue=createAcademyNpcDialogue($('talkDialog'),{
+ getLocale:()=>gameLocale.lang,
  onMemory:memory=>{academyMemory=memory;try{localStorage.setItem(academyMemoryKey,JSON.stringify(memory))}catch{}},
- onDestination:id=>{suggestedPlace=buildings.find(b=>b.id===id)||null;$('talkRoute').hidden=!suggestedPlace;}
+ onDestination:id=>{suggestedPlace=buildings.find(b=>b.id===id)||null;$('talkRoute').hidden=!suggestedPlace;},
+ onVoiceText:copy=>{if($('talkDialog').open&&copy?.text?.trim()){conversationVoice.stop();setDialogueVoice(copy);localizedCopy($('talkVoiceStatus'),dialogueCopy(dialogueStatus()));}}
 });
-function showGenesisDialogue(genesis){
- const card=$('genesisPortraitCard'),img=$('genesisPortrait');card.hidden=!genesis;
+function showGenesisDialogue(genesis,citizen=null,localCanonical=null){
+ const card=$('genesisPortraitCard'),img=$('genesisPortrait'),details=$('talkArtworkDetails');card.hidden=!genesis;details.hidden=!genesis;details.open=true;
  card.dataset.portraitId=genesis?.id??'';
  img.hidden=true;img.getContext('2d')?.clearRect(0,0,img.width,img.height);
  if(!genesis)return;
- $('genesisPortraitTitle').textContent=genesis.id+' · Dessin original de Nelson Tuduri';
- $('genesisPortraitMotifs').textContent=genesis.motifs+' Histoire du personnage : fiction. Le statut physique et NFT n’est pas attesté par ce dialogue.';
+ const title=$('genesisPortraitTitle'),motifs=$('genesisPortraitMotifs');title.replaceChildren(document.createTextNode(genesis.id+' · '),dialogueSpan(dialogueCopy('Dessin original de Nelson Tuduri')));markDialogue(title,gameLocale.lang);
+ const motif=localCanonical&&citizen?localizedResidentStory(localCanonical,citizen,buildings,gameLocale.lang,placeName).portrait:dialogueCopy(genesis.motifs);motifs.replaceChildren(dialogueSpan(motif),document.createTextNode(' '),dialogueSpan(dialogueCopy('Histoire du personnage : fiction. Le statut physique et NFT n’est pas attesté par ce dialogue.')));markDialogue(motifs,motif.language);
  void genesisArtwork(genesis.index).then(art=>{
   if(!art||card.dataset.portraitId!==genesis.id||card.hidden)return;
   const {bitmap,crop}=art;img.width=crop?crop[2]:bitmap.width;img.height=crop?crop[3]:bitmap.height;
-  img.setAttribute('aria-label','Portrait original '+genesis.id);
+  const label=dialogueTemplate('Portrait original '+genesis.id,'Portrait original {name}',{name:genesis.id},gameLocale.lang);img.setAttribute('aria-label',label.text);markDialogue(img,label.language);
   if(crop)img.getContext('2d')?.drawImage(bitmap,...crop,0,0,img.width,img.height);
   else img.getContext('2d')?.drawImage(bitmap,0,0);
   img.hidden=false;
@@ -2257,9 +2375,9 @@ function openMuseumArchivist(launcher='talk'){
  academyDialogue.reset();
  const response=archivistMuseumResponse(progress,mysteryMemory);
  mysteryMemory=response.memory;try{localStorage.setItem(mysteryMemoryKey,JSON.stringify(mysteryMemory))}catch{}
- talkLauncher=launcher;suggestedPlace=null;showGenesisDialogue(genesisRoster('mystery-archivist'));$('talkRoute').hidden=true;$('talkMessage').textContent=response.role+' : '+response.text;
+ talkLauncher=launcher;suggestedPlace=null;const portrait=genesisRoster('mystery-archivist');showGenesisDialogue(portrait);$('talkRoute').hidden=true;const spoken=rememberConversation(response,null,null,'',portrait);
  if(launcher==='accessibleArchivist')setDrawer(false);
- clear();$('talkDialog').showModal();$('talkClose').focus();return true;
+ const actor=launcher==='talk'?museumArchivist(inside.room,player,elapsed,reducedFX):null;startConversationScene(actor?{...actor,id:'museum-archivist'}:null,null,spoken,null);syncDialogueMission();clear();$('talkDialog').showModal();$('talkClose').focus();return true;
 }
 function openIntelligenceGuide(launcher='talk'){
  if(!inside||inside.stair||$('talkDialog').open)return false;
@@ -2267,9 +2385,9 @@ function openIntelligenceGuide(launcher='talk'){
  if(!resident||(launcher==='talk'&&!resident.close))return false;
  const response=intelligenceDialogue(resident);if(!response)return false;
  academyDialogue.reset();talkLauncher=launcher;suggestedPlace=null;showGenesisDialogue(null);$('talkRoute').hidden=true;
- $('talkMessage').textContent=response.role+' : '+response.text;
+ const spoken=rememberConversation(response);
  if(launcher==='accessibleArchivist')setDrawer(false);
- clear();$('talkDialog').showModal();$('talkClose').focus();return true;
+ startConversationScene(launcher==='talk'?{...resident,lips:false,dialogueHeight:1.88}:null,null,spoken,null);syncDialogueMission();clear();$('talkDialog').showModal();$('talkClose').focus();return true;
 }
 function talkToCitizen(){
  if(flying(flight)||driving||gameplayPaused())return;
@@ -2285,10 +2403,10 @@ function talkToCitizen(){
  if(localResponse){neighborhoodMemory=localResponse.memory;try{localStorage.setItem(neighborhoodMemoryKey,JSON.stringify(neighborhoodMemory))}catch{}}
  talkLauncher='talk';suggestedPlace=buildings.find(b=>b.id===dialogue.destination)||null;
  const lesson=academyDialogue.open(citizen,progress,academyMemory,placeCatalog);
- $('talkMessage').textContent=(lesson?.role||dialogue.role)+' · '+citizen.activity+' : '+(lesson?.text||dialogue.text);
- const portrait=genesisRoster(citizen.id);showGenesisDialogue(portrait&&localResponse?{...portrait,motifs:localResponse.portraitNote}:portrait);
+ const portrait=genesisRoster(citizen.id),displayPortrait=portrait&&localResponse?{...portrait,motifs:localResponse.portraitNote}:portrait;showGenesisDialogue(displayPortrait,citizen,localResponse);
+ const spoken=rememberConversation(lesson||dialogue,citizen,localResponse,citizen.activity,displayPortrait);
  $('talkRoute').hidden=!suggestedPlace;
- clear();$('talkDialog').showModal();(suggestedPlace?$('talkRoute'):$('talkClose')).focus();lesson?.focus();
+ startConversationScene(isXA0268(citizen)?{...citizen,dialogueHeight:XA0268_BOUNDS.maxY,dialogueRadius:XA0268_BOUNDS.radius,dialogueFocusHeight:XA0268_FOCUS_HEIGHT,dialogueSpeechAnimation:'aperture',lips:true}:isXA0264(citizen)?{...citizen,dialogueHeight:XA0264_BOUNDS.maxY,dialogueRadius:XA0264_BOUNDS.radius,dialogueFocusHeight:XA0264_FOCUS_HEIGHT,lips:true}:isXA0267(citizen)?{...citizen,dialogueHeight:XA0267_BOUNDS.maxY,dialogueRadius:XA0267_BOUNDS.radius,lips:true}:citizen,portrait,spoken,lesson);syncDialogueMission();clear();$('talkDialog').showModal();(suggestedPlace?$('talkRoute'):$('talkClose')).focus();lesson?.focus();
 }
 $('talk').onclick=talkToCitizen;
 $('talkClose').onclick=()=>$('talkDialog').close();
@@ -2300,8 +2418,20 @@ function restoreDialogueFocus(launcher){
  launcher.focus({preventScroll:true});
  requestAnimationFrame(()=>{if(available()&&(document.activeElement===document.body||document.activeElement===document.documentElement))launcher.focus({preventScroll:true})});
 }
-$('talkDialog').addEventListener('close',()=>{const fromAccessible=talkLauncher==='accessibleArchivist',launcher=$(talkLauncher);talkLauncher='talk';suggestedPlace=null;academyDialogue.reset();clear();last=0;updateHud();if(fromAccessible)setDrawer(true);restoreDialogueFocus(launcher)});
-$('talkRoute').onclick=()=>{if(!suggestedPlace||inside||driving)return;target=suggestedPlace;refreshRoute(true);$('talkDialog').close();updateHud()};
+$('talkDialog').addEventListener('close',()=>{stopConversationScene();const fromAccessible=talkLauncher==='accessibleArchivist',launcher=$(talkLauncher);talkLauncher='talk';suggestedPlace=null;academyDialogue.reset();clear();last=0;updateHud();if(fromAccessible)setDrawer(true);restoreDialogueFocus(launcher)});
+function currentDialogueMission(){return narrativeStatus(progress).next||null;}
+function syncDialogueMission(){const step=currentDialogueMission(),b=step&&buildings.find(b=>b.id===step.id),control=$('talkMission');control.hidden=!b;control.textContent=b?narrativeText(gameLocale.lang,'mission')+' '+step.index+'/48 · '+placeName(b):narrativeText(gameLocale.lang,'resume');gameLocale.mark(control);}
+function chooseDialogueRoute(action){
+ if(driving)return;
+ const mission=currentDialogueMission(),choice=dialogueRouteChoice({action,adviceId:inside?null:suggestedPlace?.id,missionId:mission?.id,storyActive:guidedJourney===NARRATIVE_ID,allowResume:true,validIds:ids});
+ if(!choice)return;
+ target=buildings.find(b=>b.id===choice.id);if(!target)return;
+ if(choice.pauseStory){storeGuidedJourney(null);activeJourney=null;$('journeySelect').value='';updateJournal();}
+ if(action==='mission'){storeGuidedJourney(NARRATIVE_ID);activeJourney=NARRATIVE_ID;$('journeySelect').value=NARRATIVE_ID;updateJournal();}
+ refreshRoute(true);$('talkDialog').close();updateHud();
+}
+$('talkRoute').onclick=()=>chooseDialogueRoute('advice');
+$('talkMission').onclick=()=>chooseDialogueRoute('mission');
 function openDiscoveredService(b){
  if(!progress.visited.includes(b.id)||screenActive||inspection||moduleHost.active)return false;
  const target=moduleTarget(buildings,b.id);if(!target)return false;
@@ -2329,7 +2459,7 @@ const favorites=readFavorites(buildings);
 let onlyFavorites=false;
 function refreshFavoriteFilter(){
  const filter=$('favoriteFilter');
- filter.textContent='★ Favoris · '+favorites.size;
+ filter.textContent=ht('favorites')+' · '+favorites.size;gameLocale.mark(filter);
  filter.setAttribute('aria-pressed',String(onlyFavorites));
 }
 $('favoriteFilter').onclick=()=>{onlyFavorites=!onlyFavorites;directory()};
@@ -2350,18 +2480,18 @@ function directory(){
  $('clearRoute').hidden=!target;
  $('city-directory').dataset.navigationView=navigationView;
  for(const button of document.querySelectorAll('[data-notebook-theme]'))button.setAttribute('aria-pressed',String(button.dataset.notebookTheme===navigationCategory));
- $('notebookPlacesTitle').textContent=navigationView==='map'?'Explorer les lieux':navigationView==='services'?'Services des lieux visités':'Lieux découverts';
- const here=inside?.b.name||(onAntibes()?antibesSite.name:(districtDisplay[districtAt(player.x,player.z).id]||districtAt(player.x,player.z).name));
- $('notebookLocation').textContent='Tu es ici · '+here;
+ localizedElement('notebookPlacesTitle',ht(navigationView==='map'?'explorePlaces':navigationView==='services'?'visitedServices':'visitedPlaces'));
+ const here=inside?placeName(inside.b):onAntibes()?antibesSite.name:districtName(districtAt(player.x,player.z).id);
+ localizedElement('notebookLocation',ht('herePlace',{place:here}));
  $('firstJourney').hidden=discovered.length>0;
  $('notebookFilters').hidden=false;$('notebookAvailabilityRow').hidden=navigationView!=='map';
  $('notebookClearFilters').hidden=!onlyFavorites&&!String(q).trim()&&group==='all'&&navigationCategory==='all'&&(navigationView!=='map'||availability==='all');
  $('directoryEmpty').hidden=matches.length>0;
  $('notebookExploreAll').hidden=matches.length>0;
- $('notebookExploreAll').textContent='Voir les '+buildings.length+' lieux';
- $('directoryEmpty').textContent=onlyFavorites?'Aucun favori dans cette sélection. Utilise ☆ sur la carte pour en ajouter.':navigationView==='map'?'Aucune destination ne correspond à cette recherche.':discovered.length?'Aucun lieu visité ne correspond à cette recherche.':'Aucun lieu visité. Explore la carte : le trajet reste libre.';
+ localizedElement('notebookExploreAll',ht('allPlaces',{n:buildings.length}));
+ localizedElement('directoryEmpty',ht(!onlyFavorites&&navigationView!=='map'&&!discovered.length?'empty':'emptyFilter'));
  const visitedMatches=matches.filter(r=>r.discovered).length;
- $('navigationSummary').textContent=matches.length+' lieu'+(matches.length===1?'':'x')+' · '+(navigationView==='map'?visitedMatches+' visité(s), '+(matches.length-visitedMatches)+' à découvrir. Un itinéraire ne déverrouille pas un service.':'Services des lieux déjà visités.')+(inside?' Distances depuis la sortie.':' Distances à vol d’oiseau.');
+ localizedElement('navigationSummary',ht(navigationView==='map'?'mapSummary':'listSummary',{n:matches.length,visited:visitedMatches,remaining:matches.length-visitedMatches}));
  $('count').textContent=discovered.length+' / '+buildings.length;
  $('towerNotebook').hidden=!progress.visited.includes('lia');
  $('notebookStudio').hidden=!progress.visited.includes('makers-house');
@@ -2378,28 +2508,28 @@ function directory(){
   const {building:b,discovered:unlocked,here,distance,category}=entry;
   const row=document.createElement('li'),name=document.createElement('span');
   row.dataset.placeId=b.id;row.dataset.discovered=String(unlocked);row.dataset.routeCurrent=String(target?.id===b.id);
-  name.textContent=b.name;
+  name.textContent=placeName(b);gameLocale.mark(name);
   const detail=document.createElement('small');detail.className='notebook-distance';
-  detail.textContent=navigationThemes[category]+' · '+navigationDistanceLabel(distance,{here,inside:!!inside})+(unlocked?' · Visité':'');
+  detail.textContent=ht(category)+' · '+localizedDistance(distance,{here,inside:!!inside},gameLocale.lang)+(unlocked?' · '+ht('visitFlag'):'');
   name.append(detail);
   if(unlocked){
    const button=document.createElement('button'),action=document.createElement('span');
    button.id='notebook-'+b.id;button.type='button';button.className='notebook-place';
-   const guide=guidanceFor(b);if(guide){const purpose=document.createElement('small');purpose.className='notebook-purpose';purpose.textContent=guide.action;name.append(purpose);button.setAttribute('aria-description',guide.action+'. '+guide.limit);}
-   action.textContent='Ouvrir';action.className='notebook-action';action.setAttribute('aria-hidden','true');
-   button.setAttribute('aria-label','Ouvrir le service : '+b.name);button.onclick=()=>openDiscoveredService(b);button.append(name,action);row.append(button);
+   const guide=guidanceFor(b);if(guide){const purpose=document.createElement('small');purpose.className='notebook-purpose';purpose.textContent=guide.action;markModule(purpose,guide.locale);name.append(purpose);button.setAttribute('aria-description',guide.action+'. '+guide.limit);}
+   action.textContent=ht('open');gameLocale.mark(action);action.className='notebook-action';action.setAttribute('aria-hidden','true');
+   button.setAttribute('aria-label',ht('openService',{place:placeName(b)}));button.onclick=()=>openDiscoveredService(b);button.append(name,action);row.append(button);
   }else{
-   const lock=document.createElement('small');lock.className='notebook-lock';lock.textContent='À découvrir · service verrouillé';name.className='notebook-locked';name.append(lock);row.append(name);
+   const lock=document.createElement('small');lock.className='notebook-lock';lock.textContent=ht('locked');gameLocale.mark(lock);name.className='notebook-locked';name.append(lock);row.append(name);
   }
   const routeButton=document.createElement('button');routeButton.type='button';routeButton.className='notebook-route';
-  routeButton.textContent=here?'Sur place':gl&&program?(target?.id===b.id?'Suivi ✓':'Itinéraire'):'Visite accessible';
+  routeButton.textContent=ht(here?'here':gl&&program?(target?.id===b.id?'tracking':'route'):'tour');gameLocale.mark(routeButton);
   routeButton.disabled=here;
   if(target?.id===b.id)routeButton.setAttribute('aria-current','true');
-  if(!here)routeButton.setAttribute('aria-label',(gl&&program?'Itinéraire vers ':'Visite accessible : ')+b.name);
+  if(!here)routeButton.setAttribute('aria-label',ht(gl&&program?'routeTo':'tourTo',{place:placeName(b)}));
   routeButton.onclick=()=>unlocked?routeToDiscovered(b):routeToPlace(b);row.append(routeButton);
   const pin=document.createElement('button');
   pin.type='button';pin.className='notebook-pin';
-  pin.setAttribute('aria-label','Favori · '+b.name);
+  pin.setAttribute('aria-label',ht('favorite',{place:placeName(b)}));
   const updatePin=()=>{pin.textContent=favorites.has(b.id)?'★':'☆';pin.setAttribute('aria-pressed',String(favorites.has(b.id)))};
   updatePin();
   pin.onclick=()=>{
@@ -2426,7 +2556,7 @@ $('notebookFind').onclick=()=>{selectNavigationView('map');focusNotebookControl(
 $('notebookExploreAll').onclick=()=>{clearNavigationFilters();selectNavigationView('map');focusNotebookControl($('search'))};
 $('navigationAvailability').addEventListener('change',directory);
 for(const b of buildings){
- const option=document.createElement('option');option.value=b.id;option.textContent=b.name;
+ const option=document.createElement('option');option.value=b.id;option.textContent=placeName(b);gameLocale.mark(option);
  $('accessiblePlace').append(option);
 }
 $('accessiblePlace').value='museum';
@@ -2445,7 +2575,10 @@ $('accessibleQuiz').onclick=()=>{
  setDrawer(false);open(inside.b,true);
 };
 $('accessibleTour').addEventListener('toggle',()=>{if($('accessibleTour').open)clear()});
-for(const [label,routes] of [['Découverte rapide',learningRoutes],['Parcours complets',completeLearningRoutes]]){const group=document.createElement('optgroup');group.label=label;for(const j of routes){const option=document.createElement('option');option.value=j.id;option.textContent=j.title;group.append(option)}$('journeySelect').append(group)}
+for(const [label,routes] of [['story',[narrativeRoute]],['quick',learningRoutes],['fullRoutes',completeLearningRoutes]]){const group=document.createElement('optgroup');group.dataset.localeLabel=label;group.label=narrativeText(gameLocale.lang,label);for(const j of routes){const option=document.createElement('option');option.value=j.id;option.textContent=j.id===NARRATIVE_ID?localizedNarrativeRoute(gameLocale.lang).title:j.title;group.append(option)}$('journeySelect').append(group)}
+function refreshHudDrawer(){const selectors={'#notebookFind':'searchPlace','#cityAtlasNotebook':'atlas','#heritageAtlasOpen':'worldMap','label[for=filter]':'district','#filter option[value=all]':'allDistricts','label[for=search]':'searchPlace','label[for=navigationAvailability]':'visitState','#navigationAvailability option[value=all]':'allLocations','#navigationAvailability option[value=undiscovered]':'undiscovered','#navigationAvailability option[value=discovered]':'visited','#notebookClearFilters':'clear','#favoriteFilter':'favorites','#city-directory .xa-pass p':'noWallet'};for(const [selector,key] of Object.entries(selectors)){const el=document.querySelector(selector);if(el){el.textContent=ht(key);gameLocale.mark(el)}}for(const el of document.querySelectorAll('[data-notebook-theme]')){el.textContent=ht(el.dataset.notebookTheme);gameLocale.mark(el)}for(const el of $('filter').options)if(el.value!=='all'){el.textContent=districtName(el.value);gameLocale.mark(el)}$('search').placeholder=ht('searchHint');$('menuClose').setAttribute('aria-label',ht('closeNotebook'));}
+function refreshLocaleRoutes(){refreshHudDrawer();for(const option of $('accessiblePlace').options){const b=buildings.find(b=>b.id===option.value);if(b){option.textContent=placeName(b);gameLocale.mark(option)}}const select=$('journeySelect');for(const group of select.querySelectorAll('optgroup[data-locale-label]'))group.label=narrativeText(gameLocale.lang,group.dataset.localeLabel);const story=select.querySelector('option[value='+NARRATIVE_ID+']'),free=select.querySelector('option[value=""]');if(story)story.textContent=localizedNarrativeRoute(gameLocale.lang).title;if(free)free.textContent=narrativeText(gameLocale.lang,'free');if(!$('city-directory').hidden)directory();if(opened)updatePortalModuleText(opened,accessibleQuizOpen);if(inside)updateTerminalGuidance()}
+refreshLocaleRoutes();
 $('journeySelect').value=activeJourney||'';
 $('journeySelect').addEventListener('change',()=>{
  activeJourney=$('journeySelect').value||null;
@@ -2483,8 +2616,8 @@ function routeToJourney(){
  storeGuidedJourney(activeJourney);refreshRoute(true);updateHud();
  if(!gl||!program){$('accessiblePlace').value=target.id;$('accessibleTour').open=true;$('accessibleVisit').focus();return}
  setDrawer(false);
- if(inside?.b.id!==target.id)showDiscovery(target.name+' · suis le repère sur la carte');
- else showDiscovery('Rejoins le guide du lieu pour sa mission');
+ if(inside?.b.id!==target.id)showDiscovery(ht('followMap',{place:placeName(target)}),gameLocale.lang);
+ else showDiscovery(ht('quizGuide'),gameLocale.lang);
 }
 $('journeyNext').onclick=routeToJourney;
 function startLearningRoute(id){
@@ -2504,9 +2637,9 @@ function accessibleScene(show){
  $('miniMapPanel').hidden=show;$('fallbackStage').hidden=!show;$('world').hidden=show;$('labels').hidden=show;
  document.querySelector('.play-dock').hidden=show;
 }
-try{init();syncLocalDraft();$('renderStatus').textContent='Ville 3D locale · aucune transaction'}
-catch{gl=null;program=null;$('renderStatus').textContent='WebGL indisponible : visite accessible.';accessibleScene(true);openAccessibleTour()}
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();museumPbr.reset();if(electricInFlight(electricFlight)){if(electricLaunch){Object.assign(car,electricLaunch);Object.assign(player,{x:car.x,z:car.z});}electricFlight=electricGround();electricLaunch=null;flightTrial=flightTrialIdle();driving=false;saveCheckpoint();}if(onAntibes()){saveCheckpoint();try{antibesSaved=JSON.parse(localStorage.getItem(ANTIBES_CHECKPOINT_KEY)||'null')}catch{}Object.assign(player,ANTIBES_RETURN)}antibesState=null;setTerrainOverride(null);antibesNearBuffer=antibesFarBuffer=antibesConnectorBuffer=null;antibesFailed=false;$('antibesRoute').disabled=true;$('antibesPromenadeRoute').disabled=true;canvas.dataset.promenadeOpen='0';canvas.dataset.antibesState='unavailable';if(film)finishFilm('context-lost');closeInspection(false);closeWorldScreen();$('worldScreen').hidden=true;museumStone?.dispose();museumStone=null;streetAshlar?.dispose();streetAshlar=null;wheelSurfaceFX?.suspend();hdrEnvironment?.dispose();hdrEnvironment=null;surfacePack?.dispose();surfacePack=null;starSky?.dispose();starSky=null;canalReflection?.dispose();canalReflection=null;waterMemoryBuffer=null;waterMemoryFallbackBuffer=null;gl=null;program=null;marketScreens=null;genesisRenderer=null;genesisQueue=[];interiorBuffer=null;ceilingBuffer=null;ceilingRoom=null;museumDoorBuffer=null;draftBuffer=null;accessibleScene(true);$('renderStatus').textContent='Rendu interrompu : ouvre le carnet pour utiliser la visite accessible.'});canvas.addEventListener('webglcontextrestored',()=>{try{init();syncLocalDraft();accessibleScene(false);$('renderStatus').textContent='Rendu rétabli'}catch{gl=null;program=null}});
+try{init();syncLocalDraft();renderStatus('rendered')}
+catch{gl=null;program=null;renderStatus('accessible');accessibleScene(true);openAccessibleTour()}
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();museumPbr.reset();if(electricInFlight(electricFlight)){if(electricLaunch){Object.assign(car,electricLaunch);Object.assign(player,{x:car.x,z:car.z});}electricFlight=electricGround();electricLaunch=null;flightTrial=flightTrialIdle();driving=false;saveCheckpoint();}if(onAntibes()){saveCheckpoint();try{antibesSaved=JSON.parse(localStorage.getItem(ANTIBES_CHECKPOINT_KEY)||'null')}catch{}Object.assign(player,ANTIBES_RETURN)}antibesState=null;setTerrainOverride(null);antibesNearBuffer=antibesFarBuffer=antibesConnectorBuffer=null;antibesFailed=false;$('antibesRoute').disabled=true;$('antibesPromenadeRoute').disabled=true;canvas.dataset.promenadeOpen='0';canvas.dataset.antibesState='unavailable';if(film)finishFilm('context-lost');closeInspection(false);closeWorldScreen();$('worldScreen').hidden=true;museumStone?.dispose();museumStone=null;streetAshlar?.dispose();streetAshlar=null;wheelSurfaceFX?.suspend();hdrEnvironment?.dispose();hdrEnvironment=null;surfacePack?.dispose();surfacePack=null;starSky?.dispose();starSky=null;canalReflection?.dispose();canalReflection=null;waterMemoryBuffer=null;waterMemoryFallbackBuffer=null;gl=null;program=null;marketScreens=null;genesisRenderer=null;genesisQueue=[];interiorBuffer=null;ceilingBuffer=null;ceilingRoom=null;museumDoorBuffer=null;draftBuffer=null;accessibleScene(true);renderStatus('interrupted')});canvas.addEventListener('webglcontextrestored',()=>{try{init();syncLocalDraft();accessibleScene(false);renderStatus('restored')}catch{gl=null;program=null}});
 for(const q of museumDoors()){const row=document.createElement('li');row.textContent=q.number+' · '+q.label;$('museumDoorList').append(row)}
 function openOutdoorArt(work){
  clear();$('outdoorArtTitle').textContent=work.name+' · '+work.subtitle;

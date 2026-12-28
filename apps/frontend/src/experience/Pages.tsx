@@ -27,14 +27,14 @@ export function NetworkStrip(){
  return <section className="xa-network-strip" aria-label={c('liveData')}><div className="xa-network-brand"><span className="xa-network-glyph">✳</span><div><b>MultiversX</b><small>{c('liveData')}</small></div></div><div><span>{c('price')}</span><b>{valid(data?.price)?new Intl.NumberFormat(lang,{style:'currency',currency:'USD',maximumFractionDigits:2}).format(data.price):loading?'···':'—'}</b></div><div><span>{c('supply')}</span><b>{valid(data?.circulatingSupply)?nf.format(data.circulatingSupply):loading?'···':'—'}<small>EGLD</small></b></div><div><span>{c('block')}</span><b>{valid(data?.epoch)?nf.format(data.epoch):loading?'···':'—'}</b></div><button className="xa-icon-button" onClick={load} disabled={loading} aria-label={c('refresh')} title={error?c('unavailable'):c('refresh')}><Icon name="refresh" size={17}/></button>{error&&<small className="xa-data-status" role="status">{c('unavailable')}</small>}</section>
 }
 export function Home(){
- const c=useCopy(), {lang}=useI18n(), fr=lang==='fr'
+ const c=useCopy(), {lang}=useI18n(), fr=lang==='fr',[gameParams]=useSearchParams()
  return <div className="xa-container xa-first-visit xa-workspace-home xa-editorial-v3">
   <section className="xa-first-hero xa-home-editorial" aria-labelledby="xa-first-title"><div className="xa-home-editorial-copy">
    <p className="xa-eyebrow">xArtists · {fr?'Explore. Crée. Construis.':'Explore. Create. Build.'}</p>
    <h1 id="xa-first-title">{c('navHomeTitle')}</h1>
    <p className="xa-first-lead">{c('navHomeIntro')}</p>
   <section className="xa-home-feature" aria-labelledby="xa-culture-city-title">
-   <a href="/game/" className="xa-home-feature-card" data-feature="culture-city">
+   <a href={'/game/'+(lang==='fr'&&!gameParams.has('lang')?'':'?lang='+lang)} className="xa-home-feature-card" data-feature="culture-city">
     <span className="xa-home-feature-badge"><img src="/brands/xartists-dimension.svg" alt="" width="31" height="22"/>xArtists · ALPHA</span>
     <h2 id="xa-culture-city-title">{fr?'L’expérience culturelle en 3D':'The cultural 3D experience'}</h2>
     <p>{fr?'Explorez une ville culturelle, découvrez ses quêtes et ses univers. Alpha gratuite, sans wallet ni paiement.':'Explore a cultural city, discover its quests and worlds. Free alpha, no wallet or payment required.'}</p>

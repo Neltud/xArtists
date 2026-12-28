@@ -37,7 +37,7 @@ test('six introductory paths retain all five original routes and the new seven-s
  assert.deepEqual(journeys.map(j=>j.id),canonicalIds);
  assert.equal(completeLearningRoutes.length,9);
  assert.deepEqual(completeLearningRoutes.map(j=>j.id),canonicalIds.map(id=>'parcours-'+id));
- assert.equal(allLearningRoutes.length,15);assert.equal(new Set(allLearningRoutes.map(j=>j.id)).size,15);
+ assert.equal(allLearningRoutes.length,16);assert.equal(new Set(allLearningRoutes.map(j=>j.id)).size,16);assert.equal(allLearningRoutes[0].id,'chroniques-xartists');
  assert.equal(buildings.length,48);assert.equal(new Set(buildings.map(b=>b.id)).size,48);
  assert.deepEqual(new Set(completeLearningRoutes.flatMap(j=>j.stops)),new Set(buildings.map(b=>b.id)));
  for(const complete of completeLearningRoutes){const canonical=journeys.find(j=>'parcours-'+j.id===complete.id);assert.deepEqual(complete.stops,canonical.stops);for(const id of complete.stops)assert(Object.hasOwn(quests,id),id);assert.equal(journeyStatus(complete,freshProgress()).done,0)}
