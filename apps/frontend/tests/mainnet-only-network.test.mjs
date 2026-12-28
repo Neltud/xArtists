@@ -20,7 +20,12 @@ test('chain guard rejects foreign receiver, ambiguous chain and closed fallback 
  for(const tx of [{receiver,chainID:'D'},{receiver,chainID:'1',chainId:'solana'},{receiver,chainID:'T'},{receiver,network:'solana'},{receiver:'SolanaAddress'}])assert(!mainnetBatchAllowed([tx]))
  assert(!mainnetBatchAllowed([]))
  const bridge=read('providers/bootstrapSendTx.ts')
- assert(bridge.indexOf('if(!mainnetLocationAllowed()||!mainnetBatchAllowed(requested))')<bridge.indexOf('const preferWc'))
+ const gate=bridge.indexOf('if(!mainnetLocationAllowed()||!mainnetBatchAllowed(requested))')
+ assert(gate>=0)
+ for(const boundary of ['const transport=chooseSdkV5Transport','await ensureXPortalSession()','return await sdkV5SendOnce']){
+  const at=bridge.indexOf(boundary,bridge.indexOf('w.__xartistsSendTx = async'))
+  assert(at>gate,`mainnet guard must precede ${boundary}`)
+ }
  assert.match(read('lib/xportalWc.ts'),/if\(!mainnetLocationAllowed\(\)\|\|!mainnetBatchAllowed\(plains\)\)/)
  assert.match(read('hooks/useSendTransaction.ts'),/!mainnetBatchAllowed\(transactions\)/)
 })

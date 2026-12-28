@@ -4,8 +4,7 @@
  * Signature : wallet utilisateur uniquement (callback signAndSend).
  */
 import {mainnetLocationAllowed,MAINNET_ONLY} from '../lib/liveNetwork.mjs'
-import { ApiNetworkProvider } from '@multiversx/sdk-network-providers'
-import { Address } from '@multiversx/sdk-core'
+import { ApiNetworkProvider, Address } from '@multiversx/sdk-core'
 import type { ExecutionResult, Intent, NetworkMode } from '../types/intent'
 import { validateIntent } from '../core/doctrine'
 import { canonicalIntentType } from '../types/intent'

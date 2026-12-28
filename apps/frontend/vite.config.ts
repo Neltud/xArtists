@@ -4,9 +4,6 @@ import { accessApiCspPlugin } from './scripts/accessApiCsp.mjs'
 import { publicAvailabilityPlugin } from './scripts/publicAvailability.mjs'
 import {gameMarketplaceReader} from './scripts/gameMarketplaceReader.mjs'
 
-const isSdkDapp = (id: string) =>
-  id === '@multiversx/sdk-dapp' || id.startsWith('@multiversx/sdk-dapp/')
-
 export default defineConfig(({ mode }) => ({
   plugins: [react(), accessApiCspPlugin(process.env.VITE_ACCESS_API_BASE || loadEnv(mode, process.cwd(), 'VITE_ACCESS_API_BASE').VITE_ACCESS_API_BASE), publicAvailabilityPlugin(), gameMarketplaceReader()],
   // Custom GitHub Pages domain serves the app at its origin root.
@@ -39,7 +36,6 @@ export default defineConfig(({ mode }) => ({
       transformMixedEsModules: true,
     },
     rollupOptions: {
-      external: (id) => isSdkDapp(id),
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return

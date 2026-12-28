@@ -1685,3 +1685,26 @@ test('Studio exports a private physical artwork distribution ZIP on mobile witho
  expect(writes).toEqual([])
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(12)
 })
+
+// A fresh guest may explore the classic entry and open the wallet screen without
+// loading the heavy WalletConnect dependency or starting a pairing/transaction.
+for(const width of [390,1440]){
+  test(`cold guest at ${width}px does not download the WalletConnect chunk`,async({page})=>{
+    const manifest=JSON.parse(readFileSync(new URL('../apps/frontend/dist/.vite/manifest.json',import.meta.url),'utf8')) as Record<string,{file:string,imports?:string[]}>
+    const wcFiles=new Set(Object.values(manifest).filter(v=>/^assets\/wc-[\w-]+\.js$/.test(v.file)).map(v=>'/'+v.file))
+    expect(wcFiles.size).toBeGreaterThan(0)
+    const checked=new Set<string>(),queue=['index.html']
+    while(queue.length){const key=queue.shift()!;if(checked.has(key))continue;checked.add(key);const chunk=manifest[key];expect(chunk).toBeTruthy();expect(wcFiles.has('/'+chunk.file)).toBe(false);queue.push(...(chunk.imports??[]))}
+    const requested:string[]=[],walletTraffic:string[]=[]
+    page.on('request',req=>{const url=new URL(req.url());requested.push(url.pathname);if(/walletconnect/i.test(url.hostname)||req.method()==='POST'&&/\/transactions(?:\/|$)/.test(url.pathname))walletTraffic.push(url.hostname+url.pathname)})
+    await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:4173'||route.request().url().startsWith('data:')?route.continue():route.abort())
+    await page.setViewportSize({width,height:900})
+    await visit(page,'/?view=page&lang=fr')
+    await page.waitForLoadState('load')
+    await visit(page,'/wallet/?view=page&lang=fr')
+    await page.waitForLoadState('load')
+    expect(requested.some(path=>path.startsWith('/assets/index-'))).toBe(true)
+    expect(requested.filter(path=>wcFiles.has(path))).toEqual([])
+    expect(walletTraffic).toEqual([])
+  })
+}

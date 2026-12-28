@@ -2,9 +2,9 @@
  * xPortal / WalletConnect V2 — login + multi-TX + session stability.
  */
 import { sdkDappConfig, WALLET_CONNECT_V2_RELAY_URL, WALLET_CONNECT_V2_FALLBACK_RELAY_URL } from '../config/sdkDapp'
-import * as WcNs from '@multiversx/sdk-wallet-connect-provider'
 import type { Message } from '@multiversx/sdk-core'
-import {activateWalletSession,withDeadline} from './walletSession'
+import { sdkV5Signables, sdkV5ExpectedWire, sdkV5CheckSignedBatch } from './sdkV5Signable'
+import {activateWalletSession,withDeadline,guardedWalletLoad} from './walletSession'
 import {safeXPortalLoginError} from './xportalDiagnostics'
 import {parseXPortalAccountNonce,validateXPortalSignBatch,validateXPortalSignedBatch,safeXPortalSignError} from './xportalSignGuards.mjs'
 
@@ -53,6 +53,7 @@ type WcCtor = new (
 let activeProvider: XcProvider | null = null
 let activeAddress: string | null = null
 let restorePromise: Promise<boolean> | null = null
+let sessionGeneration=0
 let signingLock = 0
 let lastPing = 0
 let loginInFlight=false
@@ -100,6 +101,7 @@ export function getXPortalSession(): { address: string; provider: XcProvider } |
 
 export function clearXPortalSession(): void {
   cancelXPortalLogin()
+  sessionGeneration++
   try {
     Promise.resolve(activeProvider?.logout?.()).catch(()=>{})
   } catch {
@@ -110,7 +112,8 @@ export function clearXPortalSession(): void {
   persistAddr(null)
 }
 
-function resolveWalletConnectCtor(): WcCtor | null {
+async function resolveWalletConnectCtor(): Promise<WcCtor | null> {
+  const WcNs=await import('@multiversx/sdk-wallet-connect-provider')
   const roots: unknown[] = [WcNs, (WcNs as { default?: unknown }).default]
   for (const root of roots) {
     if (!root || typeof root !== 'object') continue
@@ -160,6 +163,7 @@ function makeCallbacks(getProvider:()=>XcProvider) {
         console.warn('[xArtists] WC logout ignored during sign')
         return
       }
+      sessionGeneration++
       activeProvider = null
       activeAddress = null
       persistAddr(null)
@@ -183,86 +187,66 @@ async function readProviderAddress(provider: XcProvider): Promise<string> {
 
 /** Soft ping — keeps session warm on mobile after app switch */
 export async function pingXPortalSession(): Promise<boolean> {
-  if(loginInFlight)return false
-  const now = Date.now()
-  if (now - lastPing < 8000 && activeProvider && activeAddress) return true
-  lastPing = now
-  if (!activeProvider) {
-    return ensureXPortalSession()
-  }
-  try {
-    if (typeof activeProvider.ping === 'function') {
-      await activeProvider.ping()
-    }
-    const a = await readProviderAddress(activeProvider)
-    if (a && /^erd1[a-z0-9]{58}$/i.test(a)) {
-      activeAddress = a
-      persistAddr(a)
-      return true
-    }
-  } catch {
-    /* fall through restore */
-  }
-  activeProvider = null
-  activeAddress = null
+  if(loginInFlight||!mainnetLocationAllowed())return false
+  const now=Date.now()
+  if(now-lastPing<8000&&activeProvider&&activeAddress)return true
+  lastPing=now
+  if(!activeProvider||!activeAddress)return ensureXPortalSession()
+  const provider=activeProvider,address=activeAddress,generation=sessionGeneration
+  const current=()=>activeProvider===provider&&activeAddress===address&&generation===sessionGeneration&&mainnetLocationAllowed()
+  try{
+    if(typeof provider.ping==='function')await provider.ping()
+    if(!current())return false
+    const observed=await readProviderAddress(provider)
+    if(!current())return false
+    if(/^erd1[a-z0-9]{58}$/i.test(observed)&&observed.toLowerCase()===address.toLowerCase())return true
+  }catch{ /* fall through only if the same session is still current */ }
+  if(!current())return false
+  activeProvider=null
+  activeAddress=null
   return ensureXPortalSession()
 }
 
 export async function ensureXPortalSession(): Promise<boolean> {
-  if(loginInFlight)return false
+  if(loginInFlight||!mainnetLocationAllowed())return false
   if (activeProvider && activeAddress) {
+    const provider=activeProvider,address=activeAddress,generation=sessionGeneration
     try {
-      const a = await readProviderAddress(activeProvider)
-      if (a && a.toLowerCase() === activeAddress.toLowerCase()) {
+      const a = await readProviderAddress(provider)
+      if (a && a.toLowerCase() === address.toLowerCase() && activeProvider===provider && activeAddress===address && generation===sessionGeneration && mainnetLocationAllowed()) {
         lastPing = Date.now()
         return true
       }
-    } catch {
-      /* restore */
-    }
+    } catch { /* restore */ }
   }
-
   if (restorePromise) return restorePromise
-  if (!readPersistedAddr())return false
-
-  restorePromise = (async () => {
-    const projectId = sdkDappConfig.walletConnectV2ProjectId
-    if (!projectId || projectId.length < 32) return false
-
-    const WalletConnectV2Provider = resolveWalletConnectCtor()
-    if (!WalletConnectV2Provider) return false
-
+  const persisted=readPersistedAddr()
+  if (!persisted||!mainnetLocationAllowed())return false
+  const generation=sessionGeneration
+  const current=()=>generation===sessionGeneration&&mainnetLocationAllowed()&&readPersistedAddr()===persisted
+  const task=Promise.resolve().then(async()=>{
+    let candidate:XcProvider|null=null,accepted=false
     try {
-      const provider = makeProvider(WalletConnectV2Provider,projectId)
-      const initialized=await withDeadline(provider.init(),15000,'Relais WalletConnect indisponible.')
-      if(!initialized)return false
-
-      let address = ''
-      try {
-        address = await readProviderAddress(provider)
-      } catch {
-        address = ''
-      }
-
-      if (!/^erd1[a-z0-9]{58}$/i.test(address)) {
-        return false
-      }
-
-      activeProvider = provider
-      activeAddress = address
+      const projectId=sdkDappConfig.walletConnectV2ProjectId
+      if (!projectId || projectId.length < 32||!current()) return false
+      const WalletConnectV2Provider=await guardedWalletLoad(resolveWalletConnectCtor,current)
+      if(!WalletConnectV2Provider||!current())return false
+      candidate=makeProvider(WalletConnectV2Provider,projectId)
+      const initialized=await withDeadline(candidate.init(),15000,'Relais WalletConnect indisponible.')
+      if(!initialized||!current())return false
+      const address=await readProviderAddress(candidate)
+      if(!current()||!/^erd1[a-z0-9]{58}$/i.test(address)||address.toLowerCase()!==persisted.toLowerCase())return false
+      activeProvider=candidate
+      activeAddress=address
       persistAddr(address)
-      lastPing = Date.now()
-      console.info('[xArtists] xPortal session restored', address.slice(0, 12) + '…')
+      lastPing=Date.now()
+      accepted=true
       return true
-    } catch (e) {
-      console.warn('[xArtists] xPortal restore failed', e)
-      return false
-    } finally {
-      restorePromise = null
-    }
-  })()
-
-  return restorePromise
+    }catch{ return false }
+    finally{if(!accepted&&candidate)await retireRelayCandidate(candidate)}
+  })
+  restorePromise=task
+  try{return await task}finally{if(restorePromise===task)restorePromise=null}
 }
 
 /** Call on pageshow / visibility — mobile return from xPortal */
@@ -312,14 +296,6 @@ export async function loginWithXPortalMainnet(
     }
   }
 
-  const WalletConnectV2Provider = resolveWalletConnectCtor()
-  if (!WalletConnectV2Provider) {
-    return {
-      ok: false,
-      error: 'Module WalletConnect indisponible — utilise Web Wallet.',
-    }
-  }
-
   if(loginInFlight)return {ok:false,error:'Une connexion xPortal est déjà en cours.'}
   if (activeProvider && activeAddress) {
     onProgress?.({ phase: 'done', message: activeAddress })
@@ -329,14 +305,20 @@ export async function loginWithXPortalMainnet(
   loginInFlight=true
   loginAbort=new AbortController()
   const signal=loginAbort.signal
+  const generation=sessionGeneration
+  const current=()=>generation===sessionGeneration&&mainnetLocationAllowed()&&!signal.aborted
+  let openedProvider:XcProvider|null=null
 
   try {
     onProgress?.({ phase: 'init', message: 'Initialisation WalletConnect…' })
     // Await a boot restoration, while keeping cancellation available to the dialog.
     if(restorePromise){
       await withDeadline(restorePromise,16000,'Relais WalletConnect indisponible.',signal)
+      if(!current())throw Error('Connexion annulée.')
       if(activeProvider&&activeAddress){onProgress?.({phase:'done',message:activeAddress});return {ok:true,address:activeAddress}}
     }
+    const WalletConnectV2Provider=await guardedWalletLoad(resolveWalletConnectCtor,current,signal)
+    if(!WalletConnectV2Provider||!current())throw Error('Module WalletConnect indisponible.')
     activeProvider=null
     activeAddress=null
     // The primary relay sometimes never returns a pairing URI in mobile
@@ -348,6 +330,7 @@ export async function loginWithXPortalMainnet(
     const relayUrls=[WALLET_CONNECT_V2_RELAY_URL,WALLET_CONNECT_V2_FALLBACK_RELAY_URL]
     for(let n=0;n<relayUrls.length;n++){
       if(signal.aborted)throw new Error('Connexion annulée.')
+      if(!current())throw Error('Connexion annulée.')
       // Public progress is deliberately coarse; never expose pairing URI or project ID.
       onProgress?.({phase:'init',message:`Relais WalletConnect ${n+1}/${relayUrls.length} : initialisation…`})
       let relayPhase:'init'|'pairing'='init'
@@ -356,13 +339,16 @@ export async function loginWithXPortalMainnet(
       try {
         candidate=makeProvider(WalletConnectV2Provider,projectId,relayUrls[n])
         const initialized=await withDeadline(candidate.init(),12000,'Relais WalletConnect indisponible.',signal)
+        if(!current())throw Error('Connexion annulée.')
         if(!initialized)throw new Error('Initialisation WalletConnect impossible.')
         relayPhase='pairing'
         onProgress?.({phase:'pairing',message:`Relais ${n+1}/${relayUrls.length} prêt. Génération du QR xPortal…`})
         const session=await withDeadline(candidate.connect(),12000,'Aucune proposition WalletConnect reçue.',signal)
+        if(!current())throw Error('Connexion annulée.')
         if(typeof session.uri!=='string'||!/^wc:[^\s]{8,2048}$/.test(session.uri)||
             typeof session.approval!=='function')throw new Error('Proposition WalletConnect invalide.')
         provider=candidate
+        openedProvider=candidate
         uri=session.uri
         approval=session.approval
         accepted=true
@@ -380,6 +366,7 @@ export async function loginWithXPortalMainnet(
       if(accepted)break
     }
     if(!provider||!uri||!approval)throw new Error('Connexion WalletConnect indisponible.')
+    if(!current())throw Error('Connexion annulée.')
 
     if (uri) {
       onProgress?.({
@@ -399,6 +386,7 @@ export async function loginWithXPortalMainnet(
     })
 
     const address=await activateWalletSession(provider,approval,signal)
+    if(!current())throw Error('Connexion annulée.')
 
     activeProvider = provider
     activeAddress = address
@@ -408,6 +396,7 @@ export async function loginWithXPortalMainnet(
     onProgress?.({ phase: 'done', message: address })
     return { ok: true, address }
   } catch (e) {
+    if(openedProvider&&openedProvider!==activeProvider)await retireRelayCandidate(openedProvider)
     activeProvider = null
     activeAddress = null
     persistAddr(null)
@@ -436,52 +425,11 @@ async function fetchAccountNonce(address: string): Promise<number> {
   }
 }
 
-async function toSignableTx(plain: PlainTx, sender: string, nonce: number): Promise<unknown> {
-  try {
-    const core = await import('@multiversx/sdk-core')
-    const Transaction = (core as unknown as { Transaction?: new (o: Record<string, unknown>) => unknown }).Transaction
-    const Address = (core as { Address?: { fromBech32: (s: string) => unknown } }).Address
-    const TransactionPayload = (
-      core as {
-        TransactionPayload?: {
-          fromString?: (s: string) => unknown
-        }
-      }
-    ).TransactionPayload
-    if (Transaction && Address) {
-      let dataField: unknown = plain.data || ''
-      if (TransactionPayload?.fromString && plain.data) {
-        dataField = TransactionPayload.fromString(plain.data)
-      }
-      return new Transaction({
-        nonce,
-        value: plain.value || '0',
-        receiver: Address.fromBech32(plain.receiver || ''),
-        sender: Address.fromBech32(sender),
-        gasLimit: Number(plain.gasLimit ?? 12_000_000),
-        chainID: plain.chainID || MAINNET,
-        data: dataField,
-      })
-    }
-  } catch {
-    /* */
-  }
-  return {
-    nonce,
-    value: plain.value || '0',
-    receiver: plain.receiver,
-    sender,
-    gasLimit: Number(plain.gasLimit ?? 12_000_000),
-    chainID: plain.chainID || MAINNET,
-    data: plain.data || '',
-    version: 1,
-  }
-}
-
 export async function signWithXPortalSession(
-  plains: PlainTx[],
+  plains: PlainTx[], expectedAddress: string,
 ): Promise<{ ok: true; signed: unknown[] } | { ok: false; error: string }> {
   if(!mainnetLocationAllowed()||!mainnetBatchAllowed(plains))return {ok:false,error:MAINNET_ONLY}
+  if(signingLock>0)return {ok:false,error:'Une signature est déjà en cours.'}
   signingLock += 1
   try {
     const warm = await pingXPortalSession()
@@ -494,12 +442,14 @@ export async function signWithXPortalSession(
 
     const session = getXPortalSession()!
     const { provider, address } = session
+    if(address!==expectedAddress)throw new Error('xportal_session_changed')
     const nonce = await fetchAccountNonce(address)
-    const valid=validateXPortalSignBatch(plains,address,nonce)
-    const signables: unknown[] = []
-    for (let i = 0; i < valid.length; i++) {
-      signables.push(await toSignableTx(valid[i], address, nonce + i))
-    }
+    if (getXPortalSession()?.provider !== provider || getXPortalSession()?.address !== address) throw new Error('xportal_session_changed')
+    validateXPortalSignBatch(plains,address,nonce)
+    const current=()=>mainnetLocationAllowed()&&getXPortalSession()?.provider===provider&&getXPortalSession()?.address===address
+    if(!current())throw Error('xportal_session_changed')
+    const signables = sdkV5Signables(plains,address,nonce)
+    const expected = sdkV5ExpectedWire(signables)
 
     let signed: unknown[]
     if (typeof provider.signTransactions === 'function') {
@@ -511,6 +461,8 @@ export async function signWithXPortalSession(
     }
     // Prevent a single signed transaction from masquerading as a signed batch.
     validateXPortalSignedBatch(signed,signables.length)
+    sdkV5CheckSignedBatch(signed,expected)
+    if (!current()) throw new Error('xportal_session_changed')
 
     activeProvider = provider
     activeAddress = address
@@ -550,9 +502,9 @@ export async function broadcastSignedTx(signed: unknown): Promise<{ hash?: strin
     })
     const j = await r.json()
     const hash = j?.data?.txHash || j?.txHash
-    if (hash) return { hash: String(hash) }
-    return { error: j?.error || j?.message || 'Broadcast échoué' }
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : 'broadcast failed' }
+    if (r.ok && typeof hash==='string' && /^[0-9a-f]{64}$/i.test(hash)) return { hash }
+    return { error: 'Diffusion non confirmée. Vérifie Explorer avant de réessayer.' }
+  } catch {
+    return { error: 'Diffusion non confirmée. Vérifie Explorer avant de réessayer.' }
   }
 }

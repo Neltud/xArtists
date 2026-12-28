@@ -31,3 +31,14 @@ export async function activateWalletSession(provider:LoginProvider,approval:()=>
  if(!/^erd1[a-z0-9]{58}$/i.test(address))throw new Error('Adresse xPortal invalide — réessayez la connexion.')
  return address
 }
+
+/** Load a heavy wallet dependency only while the same trusted operation is current.
+ * Dynamic imports cannot be cancelled by the browser; discard late resolution.
+ */
+export async function guardedWalletLoad<T>(load:()=>Promise<T>,allowed:()=>boolean,signal?:AbortSignal):Promise<T>{
+ const check=()=>{if(signal?.aborted||!allowed())throw Error('Connexion annulée.')}
+ check()
+ const value=await withDeadline(load(),15000,'Module WalletConnect indisponible.',signal)
+ check()
+ return value
+}

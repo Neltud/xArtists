@@ -1,6 +1,7 @@
 import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phraseRuntime'
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
 import { setEmpireWallet } from '../store/empireStore'
+import {clearV5Session,sdkV5CurrentSession} from '../providers/sdkV5Runtime'
 import {useWalletNetwork} from './NetworkContext'
 import {mainnetLocationAllowed,MAINNET_ONLY} from '../lib/liveNetwork.mjs'
 import {readonlyWalletObservation,restoreWalletObservation,walletSignEligibility} from '../lib/walletObservation.mjs'
@@ -128,6 +129,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }
 
   const clearAll = () => {
+    clearV5Session()
     clearXPortalSession()
     clearStorage()
     setState({ connected: false, address: '', method: null, sessionLive: false })
@@ -225,6 +227,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         error: 'Session xPortal absente ou adresse différente — reconnecte le wallet.',
       }
     }
+    if(method==='defi_wallet' && (sdkV5CurrentSession()?.type!=='extension'||sdkV5CurrentSession()?.address!==addr))return {ok:false,error:'Session extension non vérifiée.'}
+    if(method==='defi_wallet')clearXPortalSession()
+    if(method==='xportal')clearV5Session()
     // Unauthenticated direct Web Wallet callbacks, pasted addresses, PEM and
     // legacy wallet_connect calls remain read-only until independently proven.
     const safeMethod:WalletState['method'] =
@@ -260,7 +265,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const isLiaAddress = state.address.toLowerCase() === LIA_WALLET.toLowerCase()
   const canAttemptSign = network==='multiversx' && !isLiaAddress && walletSignEligibility({
     connected:state.connected,address:state.address,method:state.method,
-    sessionLive:state.sessionLive,
+    sessionLive:state.method==='defi_wallet'?state.sessionLive&&sdkV5CurrentSession()?.address===state.address:state.sessionLive,
     pairedAddress:state.method==='xportal' ? getXPortalSession()?.address : null,
   })
 

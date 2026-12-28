@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {chooseSdkV5Transport as choose,sdkV5SendOnce as once} from '../src/lib/sdkV5TransportPolicy.mjs';
+const A='erd1'+'a'.repeat(58),B='erd1'+'b'.repeat(58);
+const base={mode:'direct',method:'xportal',connectedAddress:A};
+test('current xPortal session only',()=>{assert.equal(choose({...base,sessionAddress:A}),'wc');assert.throws(()=>choose({...base,sessionAddress:B}));assert.throws(()=>choose({...base,connectedAddress:null}));});
+test('native webview requires matching confirmed SDK account',()=>{assert.equal(choose({...base,sdkAddress:A,sdkType:'webview'}),'sdk');assert.throws(()=>choose({...base,sdkAddress:B,sdkType:'webview'}));assert.throws(()=>choose({...base,sdkAddress:A,sdkType:'extension'}));});
+test('read only or incompatible explicit mode cannot sign',()=>{for(const method of [null,'paste_readonly','pem'])assert.throws(()=>choose({...base,method,sessionAddress:A}));assert.throws(()=>choose({...base,mode:'hook',sessionAddress:A}));});
+test('web wallet only via explicit matching mode and no old session',()=>{assert.equal(choose({...base,method:'web_wallet'}),'hook');assert.throws(()=>choose({...base,method:'web_wallet',sessionAddress:B}));assert.throws(()=>choose({...base,method:'web_wallet',mode:'wc'}));});
+for(const error of ['rejected','timeout','partial batch','unknown gateway state'])test('no fallback after '+error,async()=>{let calls=0;await assert.rejects(once({transport:'wc',handlers:{wc:async()=>{calls++;throw Error(error)},sdk:async()=>{calls++;return {sessionId:'wrong'}},hook:async()=>{calls++;return {sessionId:'wrong'}}}}));assert.equal(calls,1);});
+test('missing or empty receipt is not success',async()=>{for(const value of [null,{}, {sessionId:''}])await assert.rejects(once({transport:'sdk',handlers:{sdk:async()=>value}}));});
