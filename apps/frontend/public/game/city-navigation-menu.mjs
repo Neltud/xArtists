@@ -26,13 +26,14 @@ const groupWords=Object.freeze({
  community:'communauté quartier collectif gouvernance'
 });
 export const normalizeNavigationSearch=value=>String(value??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
-export function navigationRows(buildings,{visited=[],view='notebook',theme='all',group='all',availability='all',query='',position=null,insideId=null}={}){
+export function navigationRows(buildings,{visited=[],view='notebook',theme='all',group='all',availability='all',query='',position=null,insideId=null,labelFor=b=>b.name}={}){
  const safeView=Object.hasOwn(navigationViews,view)?view:'notebook',seen=new Set(Array.isArray(visited)?visited:[]),terms=normalizeNavigationSearch(query).split(/\s+/).filter(Boolean);
  const status=safeView==='map'&&Object.hasOwn(navigationAvailability,availability)?availability:'all',rows=[];
  for(const b of Array.isArray(buildings)?buildings:[]){
   const discovered=seen.has(b.id),category=navigationTheme(b);
   if(safeView!=='map'&&!discovered||theme!=='all'&&category!==theme||group!=='all'&&b.group!==group||status==='discovered'&&!discovered||status==='undiscovered'&&discovered)continue;
-  const text=normalizeNavigationSearch([b.name,placeWords[b.id]||'',b.id.replace(/-/g,' '),b.group,navigationThemes[category],groupWords[b.group]||''].join(' '));
+  const label=typeof labelFor==='function'?labelFor(b):b.name;
+  const text=normalizeNavigationSearch([b.name,typeof label==='string'?label:'',placeWords[b.id]||'',b.id.replace(/-/g,' '),b.group,navigationThemes[category],groupWords[b.group]||''].join(' '));
   if(!terms.every(q=>text.includes(q)))continue;
   const here=insideId===b.id;
   const distance=here?0:position&&[position.x,position.z,b.door.x,b.door.z].every(Number.isFinite)?Math.round(Math.hypot(position.x-b.door.x,position.z-b.door.z)):null;

@@ -66,3 +66,41 @@ export function reconcileMerchDelivery({order,events=[],invoice,finance,now}={})
     (contribution?'archive_reconciliation':'reconcile_invoice_and_returns'):'wait_for_verified_provider_event',
    dispatchAllowed:false,notifyAllowed:false};
 }
+
+
+// Customer service is a separate verified case linked to an existing paid order.
+// No automatic returns rejection, refund, supplier remake or external message.
+const caseKinds=new Set(['delay','lost','damaged','wrong_item','withdrawal_request','quality','other']);
+const caseStates=['opened','evidence_received','supplier_review','resolution_proposed','closed'];
+export function reviewMerchAfterSales({order,contactCase,events=[],now}={}){
+ if(!id(order?.id)||!id(contactCase?.id)||contactCase.orderId!==order.id||!caseKinds.has(contactCase.kind)
+   ||!time(contactCase.openedAt)||!time(now)||contactCase.openedAt>now||!Array.isArray(events)||events.length>100)
+   throw new TypeError('invalid_support_case');
+ const blockers=[],seen=new Map(),valid=[];
+ for(const e of events){
+  if(e?.verified!==true||!id(e.eventId)||e.caseId!==contactCase.id||e.orderId!==order.id
+    ||!sha(e.evidenceSha256)||!time(e.at)||e.at<contactCase.openedAt||e.at>now||!caseStates.includes(e.stage)){
+   blockers.push('unverified_or_mismatched_support_event');continue;
+  }
+  const signature=JSON.stringify([e.stage,e.at,e.evidenceSha256]);
+  if(seen.has(e.eventId)){if(seen.get(e.eventId)!==signature)blockers.push('conflicting_support_event');continue;}
+  seen.set(e.eventId,signature);valid.push(e);
+ }
+ valid.sort((a,b)=>a.at-b.at||caseStates.indexOf(a.stage)-caseStates.indexOf(b.stage));
+ let state='opened',closedAt=null;
+ for(const e of valid){
+  const next=caseStates.indexOf(e.stage),previous=caseStates.indexOf(state);
+  if(next<previous||next>previous+1){blockers.push('support_state_transition_invalid');continue;}
+  if(state!=='closed'&&e.stage==='closed')closedAt=e.at;
+  state=e.stage;
+ }
+ const status=blockers.length?'exception':state;
+ let nextAction='collect_case_evidence';
+ if(status==='exception')nextAction='operator_exception_review';
+ else if(state==='evidence_received')nextAction=contactCase.kind==='withdrawal_request'?'review_customer_return_policy':'request_supplier_review';
+ else if(state==='supplier_review')nextAction='prepare_resolution_for_operator';
+ else if(state==='resolution_proposed')nextAction='operator_resolution_review';
+ else if(state==='closed')nextAction='reconcile_case_costs_with_ledger';
+ return {caseId:contactCase.id,orderId:order.id,kind:contactCase.kind,status,closedAt:status==='closed'?closedAt:null,blockers:[...new Set(blockers)],nextAction,
+  refundAllowed:false,returnDenied:false,remakeAllowed:false,notifyAllowed:false,dispatchAllowed:false};
+}

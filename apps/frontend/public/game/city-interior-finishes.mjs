@@ -1,3 +1,4 @@
+import {artDirection,blendArt} from './city-place-art-direction.mjs';
 import {marketplaceHall,marketplaceLightFixtures,addMarketplaceHallVault,marketplaceVaultHeight} from './city-marketplace-hall.mjs';
 import {addAssemblyDome} from './city-parliament-chamber.mjs';
 // Original, deterministic architectural finishes. These surfaces are render-only:
@@ -59,7 +60,9 @@ function floorPolygon(m,poly,y,c){
 
 export function interiorFinishProfile(room,building){
  const s=seedOf((room.id||building.id)+':'+(room.zone||'hall'));
- const p=palette[building.group]||palette.workspace;
+ const base=palette[building.group]||palette.workspace,a=artDirection(building.id);
+ const preserve=room.archiveScene||room.libraryScene||room.materialScene||room.mallScene||room.assemblyDome||room.architecture==='museum-corridor'||room.architecture==='museum-gallery'||room.lunarScene;
+ const p=a&&!preserve?{...base,floor:blendArt(base.floor,a.stone,.38),ceiling:blendArt(base.ceiling,a.stone,.23),trim:blendArt(base.trim,a.trim,.55),lamp:blendArt(base.lamp,a.lamp,.72)}:base;
  const floorKind=room.form?.material==='wood'?'wood':p.slab;
  const ceilingKind=room.form?.material==='metal'?'metal':p.relief;
  const museumHall=room.architecture==='museum-corridor';

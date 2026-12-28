@@ -7,7 +7,7 @@ test('all product design masters are local SVG files; no third-party imagery or 
   const svg=readFileSync(new URL('../public'+path,import.meta.url),'utf8');
   assert.match(svg,/<svg /);assert.doesNotMatch(svg,/<script|<image|<text|href=|url\(/i);
  }
- assert.equal(merchCollection.length,6);
+ assert.equal(merchCollection.length,12);
 });
 test('existing marketplace links to showroom, uses same canonical catalog, fail-closed renderer',()=>{
  const panel=readFileSync(new URL('../src/components/market/MerchCollectionPanel.tsx',import.meta.url),'utf8');
@@ -18,3 +18,4 @@ test('existing marketplace links to showroom, uses same canonical catalog, fail-
  assert.match(panel,/asset\('\/game\/'\)/);
  assert.match(page,/selected==='art'&&<MerchCollectionPanel\/>/);
 });
+

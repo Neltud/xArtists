@@ -1,3 +1,4 @@
+import {hallTitle} from './city-room-titles.mjs';
 import {withWallTerminal} from './city-wall-terminal.mjs';
 import {marketplaceMountFixtures} from './city-marketplace-hall.mjs';
 import {libraryRoom} from './city-library.mjs';
@@ -258,10 +259,10 @@ function rawRoomFor(b,requested='hall'){
   const z=base.entry.z,x=base.width/2-1.6;
   if(continuousModule(b)){
    const design=moduleDesigns[b.id];
-   return {...base,zone,floor:0,title:b.id==='dao'?'Galerie d’honneur du Parlement':'Accueil',architecture:'module-hall',design,exit:{x:0,z:base.depth/2-1,label:'Rue'},
+   return {...base,zone,floor:0,title:hallTitle(b.id),architecture:'module-hall',design,exit:{x:0,z:base.depth/2-1,label:'Rue'},
     portals:[{to:'wing',label:labels[0],x:-x,z,side:-1,number:'01'},{to:'upper',label:'Étage 1 · '+labels[1],x,z,side:1,number:'02'}]};
   }
-  return {...base,zone,floor:0,title:b.id==='venues'?'Grand foyer des tribunes':'Accueil',exit:{x:0,z:base.depth/2-1,label:'Rue'},portals:[{to:'wing',label:labels[0],x:-x,z},{to:'upper',label:'Étage 1 · '+labels[1],x,z}]};
+  return {...base,zone,floor:0,title:hallTitle(b.id),exit:{x:0,z:base.depth/2-1,label:'Rue'},portals:[{to:'wing',label:labels[0],x:-x,z},{to:'upper',label:'Étage 1 · '+labels[1],x,z}]};
  }
  const extra=zone==='modern'||zone==='cabinet', n=zone==='upper'?2:1;
  const design=moduleDesigns[b.id],extension=design?.[zone];

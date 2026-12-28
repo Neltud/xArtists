@@ -36,7 +36,7 @@ test('idle residents can be approached and renderer uses actual activity state',
  assert(idle);
  assert(nearbyCitizen(idle,0,.1));
  const engine=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');
- assert(engine.includes('p.color,p.moving,p.phase,p.facing'));
- assert(engine.includes('p.speed,p.skin'));
+ assert.match(engine,/person\(m,p\.x,p\.z,form\?portraitPalettes\[art\.index-1\]\|\|p\.color:p\.color,speaking\?false:p\.moving,p\.phase,speaking\?conversationScene\.shot\.residentFacing:p\.facing,detail,speaking\?0:p\.speed,p\.skin/);
+ assert.match(engine,/speaking=conversationScene\?\.id===p\.id/);assert.match(engine,/conversationMouth\(p\.id\)/);
  assert(engine.includes('citizen.activity'));
 });

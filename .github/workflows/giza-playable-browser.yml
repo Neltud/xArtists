@@ -1,0 +1,58 @@
+name: Giza playable expedition — actual browser proof
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/heritage/**'
+      - 'apps/frontend/scripts/*giza*'
+      - 'apps/frontend/tests/*giza*'
+      - 'apps/frontend/tests/sphinx-geometry.test.mjs'
+      - 'apps/frontend/tests/guided-archaeology.test.mjs'
+      - '.github/workflows/giza-playable-browser.yml'
+permissions:
+  contents: read
+jobs:
+  playable-giza:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [960, 390]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+      TEST_WIDTH: ${{ matrix.width }}
+      FALLBACK_BOTH: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact frontend and test authored session
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/giza-*.test.mjs tests/guided-archaeology.test.mjs tests/sphinx-geometry.test.mjs
+          npm run build
+      - name: Install isolated Playwright Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-guide" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-guide/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Test full PBR geometry movement, native mission interaction and fallback
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-guide/node_modules/playwright/index.mjs"
+          node scripts/check-combined-giza-browser.mjs dist
+          node scripts/check-game-giza.mjs dist ${{ matrix.width }}
+      - name: Preserve actual browser proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: giza-proof-${{ matrix.width }}
+          path: |
+            apps/frontend/combined-giza-proof/
+            apps/frontend/giza-browser-proof/
+          if-no-files-found: warn
+          retention-days: 7

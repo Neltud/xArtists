@@ -8,7 +8,7 @@ import {buildings} from '../public/game/city-map.mjs';
 
 test('240 resident micro-stories stay distinct, fictional, and linked to genuine artwork palettes',()=>{
  const people=neighborhoodResidents(0),text=new Set();
- for(const p of people){const a=neighborhoodDialogue(p);assert.equal(a.destination,p.place);assert(a.text.includes(buildings.find(b=>b.id===p.place).name));assert.match(a.portraitNote,/inventée/);assert.match(a.portraitNote,/sculpture anatomique individuelle en attente/);assert.equal(a.accent,portraitAccentName(p.color));text.add(a.text)}
+ for(const p of people){const a=neighborhoodDialogue(p);assert.equal(a.destination,p.place);assert(a.text.includes(buildings.find(b=>b.id===p.place).name));assert.match(a.portraitNote,/inventée/);if(p.id==='local-234')assert.match(a.portraitNote,/cube blanc.*œil flottant/);else if(p.id==='local-230')assert.match(a.portraitNote,/plumage ocre tacheté/);else if(p.id==='local-233')assert.match(a.portraitNote,/poisson jaune et olive/);else assert.match(a.portraitNote,/sculpture anatomique individuelle en attente/);assert.equal(a.accent,portraitAccentName(p.color));text.add(a.text)}
  assert.equal(text.size,240);
  assert.equal(portraitAccentName([.1,.1,.1]),'minéral');assert.equal(portraitAccentName([.8,.15,.15]),'carmin');
 });

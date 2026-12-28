@@ -1355,7 +1355,8 @@ for (const width of [390,1440]) {
    await expect(page.locator('.xa-v3-universes a[href="/explore/museum"]')).toBeVisible()
    const cityFeature=page.locator('.xa-home-feature-card[data-feature="culture-city"]')
    await expect(cityFeature).toBeVisible()
-   await expect(cityFeature).toHaveAttribute('href','/game/')
+   // Explicit locale selection must survive the classic-to-game navigation.
+   await expect(cityFeature).toHaveAttribute('href','/game/?lang=fr')
    await expect(cityFeature).toContainText('xArtists · ALPHA')
    await expect(cityFeature).toContainText('sans wallet ni paiement')
    await expect(hero.locator('.xa-home-feature-card[data-feature="culture-city"]')).toHaveCount(1)
@@ -1696,7 +1697,11 @@ test('merch collection uses the actual local catalog and brand masters at 360px'
  const panel=page.locator('#xa-merch-collection')
  await panel.scrollIntoViewIfNeeded()
  await expect(panel.getByRole('heading',{name:'Collection xArtists · Atelier'})).toBeVisible()
- await expect(panel.locator('li')).toHaveCount(6)
+ await expect(panel.locator('li')).toHaveCount(12)
+ await panel.getByRole('button',{name:'Textile',exact:true}).click()
+ await expect(panel.locator('li')).toHaveCount(4)
+ await panel.getByRole('button',{name:'Tout',exact:true}).click()
+ await expect(panel.locator('li')).toHaveCount(12)
  await expect(panel).toContainText('Aucun article disponible à la commande')
  await expect(panel.getByRole('link',{name:'Visiter le showroom 3D'})).toHaveAttribute('href',/\/game\/$/)
  for(const image of await panel.locator('img').all()){
@@ -1704,7 +1709,7 @@ test('merch collection uses the actual local catalog and brand masters at 360px'
   await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true)
  }
  expect(await panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2)
- await expect(panel.getByRole('button')).toHaveCount(0)
+ await expect(panel.getByRole('button',{name:/acheter|payer|commander/i})).toHaveCount(0)
  expect(supplierCalls).toEqual([])
  await panel.screenshot({path:'artifacts/ux-mobile/merch-collection-360.png'})
 })
@@ -1721,3 +1726,4 @@ test('private merch operator dashboard at mobile width does not overflow or inve
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2)
  await page.screenshot({fullPage:true,path:'artifacts/ux-mobile/merch-private-dashboard-360.png'})
 })
+

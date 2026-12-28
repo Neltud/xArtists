@@ -1,3 +1,4 @@
+import {moduleTopic} from './city-module-locales.mjs';
 import {buildings} from './city-map.mjs';
 import {journeys} from './city-journeys.mjs';
 import {NEIGHBORHOOD_COUNT} from './city-neighborhood-sites.mjs';
@@ -51,7 +52,22 @@ export function residentStory(p,progress={},rawMemory=null){
   if(next){destination=next;cue='Tu peux poursuivre vers '+places.get(next).name+'.'}
   else{destination=null;cue='Tu as terminé les étapes liées à mon lieu. Explore librement !';}
  }
+ if(p.id==='local-234'&&p.artIndex===268){
+  const intro=encounters===0?'Près de '+place.name+', j’observe les formes et leurs perspectives.':encounters===1?'Nous nous retrouvons ; mon œil flotte au-dessus des lignes de la ville.':'Bonjour à nouveau ; je continue à examiner les formes du quartier.';
+  return {role:'Œil-cube fantastique · XA-0268',text:intro+' '+cue,destination,memory,accent,portraitNote:'Interprétation fantastique 3D du dessin : cube blanc, signes rouges et noirs, œil flottant et ruban doré ; histoire inventée.'};
+ }
+ if(p.id==='local-230'&&p.artIndex===264){
+  const intro=encounters===0?'Près de '+place.name+', je recueille les histoires du quartier dans mes plumes dorées.':encounters===1?'Nous nous retrouvons, au pied de la galerie.':'Bonjour à nouveau ; j’écoute toujours les histoires de mon quartier.';
+  return {role:'Oiseau fantastique · XA-0264',text:intro+' '+cue,destination,memory,accent,portraitNote:'Interprétation fantastique 3D du dessin : plumage ocre tacheté, ailes jaunes et vertes, masque indigo, bec doré ; histoire inventée.'};
+ }
+ if(p.id==='local-233'&&p.artIndex===267){
+  const intro=encounters===0?'Près de '+place.name+', je nage dans l’air comme dans une mer imaginaire, entre les dessins et les rues.':encounters===1?'Nous nous retrouvons, au fil de mon courant d’air.':'Bonjour à nouveau ; mon courant me ramène dans le quartier.';
+  return {role:'Poisson fantastique · XA-0267',text:intro+' '+cue,destination,memory,accent,portraitNote:'Interprétation fantastique 3D du dessin : poisson jaune et olive, museau vermillon, motifs d’encre et pipe indigo imaginaire. Son vol relève de la fiction ; histoire inventée.'};
+ }
  const intro=encounters===0?origin+' près de '+place.name+'.':encounters===1?'On se retrouve près de '+place.name+'.':'Bonjour à nouveau, je suis toujours dans mon quartier.';
- return {role:'Résident '+p.name,text:intro+' '+cue,destination,memory,accent,
+ // One of the five existing residents per site has a distinct editorial specialty.
+ // Sfumato retains its five authored educator occupations and dialogue service.
+ const specialty=i%5===1&&place.id!=='academy'?moduleTopic(place.id,'fr'):null;
+ return {role:'Résident '+p.name+(specialty?' · '+specialty.title:''),...(specialty?{specialty:place.id}:{}),text:intro+' '+cue,destination,memory,accent,
   portraitNote:'Accent '+accent+' extrait de la palette du dessin et repris dans la tenue. Histoire du résident inventée ; sculpture anatomique individuelle en attente.'};
 }

@@ -1,4 +1,5 @@
 // Original growing city: botanical detail constrained to existing planters and skyline.
+import {gardenTreeProfile,gardenTreePoint} from './city-garden-botany.mjs';
 import {gardenSites} from './city-map.mjs';
 import {materialColor,foliageColor,scaleMaterial} from './city-luxury.mjs';
 const TAU=Math.PI*2;
@@ -10,6 +11,41 @@ function leaflet(m,x,y,z,a,length,width,color,rise){
  const l=[mid[0]-dz*width,mid[1]-.025,mid[2]+dx*width],r=[mid[0]+dz*width,mid[1]-.025,mid[2]-dx*width];
  m.tri([x,y,z],l,mid,color);m.tri([x,y,z],mid,r,scaleMaterial(color,.81));
  m.tri(l,tip,mid,color);m.tri(mid,tip,r,scaleMaterial(color,.86));
+}
+// Four tapered boughs, each carrying a fan of seven folded leaves.
+// The wind anchor matches the garden crowns in city-luxury.
+function gardenBoughs(m,x,z,seed,form){
+ // One static transform for both wood and leaf facets, preserving their joins.
+ const original=m;
+ m={tri(a,b,c,color){original.tri(...[a,b,c].map(q=>gardenTreePoint(q,x,z,form)),color)}};
+ const turn=rand(seed)*TAU;
+ const bark=foliageColor(form.bark,1.8,.85);
+ for(let j=0;j<4;j++){
+  const a=turn+j*2.399963,dx=Math.cos(a),dz=Math.sin(a);
+  const reach=1.07+rand(seed+31*j)*.14;
+  const height=2.35+j*.39+rand(seed+11*j)*.14;
+  const fork=1.53+.16*j;
+  const point=t=>[x+dx*reach*t,fork+(height-fork)*t,z+dz*reach*t];
+  const ring=(t,r)=>Array.from({length:3},(_,k)=>{
+   const [px,py,pz]=point(t),angle=k*TAU/3,lateral=r*Math.cos(angle);
+   return [px-dz*lateral,py+r*Math.sin(angle),pz+dx*lateral];
+  });
+  const root=ring(0,.068),tip=ring(1,.018);
+  for(let k=0;k<3;k++){
+   const next=(k+1)%3,color=scaleMaterial(bark,k===0?1.18:.82);
+   m.tri(root[k],tip[k],root[next],color);
+   m.tri(root[next],tip[k],tip[next],color);
+  }
+  const tone=form.leaf.map(v=>v*(.94+.12*rand(seed+j*19)));
+  for(let k=0;k<7;k++){
+   const t=1-.042*Math.abs(k-3),[px,py,pz]=point(t);
+   const length=.28+.18*rand(seed+17*j+k);
+   const angle=a+(k-3)*.51;
+   const rise=(k%2 ? .24:-.09)+.09*rand(seed-k);
+   const color=scaleMaterial(foliageColor(tone,1.8,.85),.82+.08*j+.12*(k%2));
+   leaflet(m,px,py,pz,angle,length,length*.22*form.width,color,rise);
+  }
+ }
 }
 export function addBotanicalCanopies(m){
  for(const [i,g] of gardenSites.entries())for(const side of [-1,1])for(const dz of [-3.6,3.6]){
@@ -23,11 +59,7 @@ export function addBotanicalCanopies(m){
    const flower=petals[(i+j)%petals.length];
    if(j%2===0)for(let k=0;k<5;k++)leaflet(m,px,.48+h,pz,k*TAU/5,.065,.028,flower,.015);
   }
-  // Layered individual leaves break the cone silhouette above head height.
-  for(let j=0;j<34;j++){
-   const a=j*2.399963,rad=.24+rand(seed+j*5)*.81,y=2.58+rand(seed+j*6)*1.25;
-   leaflet(m,x+Math.cos(a)*rad,y,z+Math.sin(a)*rad,a+.35,.24+rand(j+seed)*.30,.065,foliageColor(greens[(i+j)%greens.length],1.8,.85),.11+.10*Math.sin(j));
-  }
+  gardenBoughs(m,x,z,seed,gardenTreeProfile(g,side,dz));
  }
 }
 export function addEcoSkyline(m,bounds){

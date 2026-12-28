@@ -11,6 +11,9 @@ import {createAntibesSession} from '../public/game/city-antibes-placement.mjs'
 import {PROMENADE_ID} from '../public/game/city-antibes-promenade.mjs'
 import {waterMeshGroups} from '../public/game/city-water-memory-pack.mjs'
 import {navigationRows,navigationTheme,navigationThemes,navigationAvailability,navigationDistanceLabel,notebookControlScroll} from '../public/game/city-navigation-menu.mjs'
+import {mountGameLocale} from '../public/game/city-locale.mjs'
+import {hudText,localizedDistance} from '../public/game/city-hud-locale.mjs'
+import {localizedBuildingName,localizedDistrictName} from '../public/game/city-place-names-locale.mjs'
 const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8')
 const html=readFileSync(new URL('../public/game/index.html',import.meta.url),'utf8')
 const css=readFileSync(new URL('../public/game/city-interface.css',import.meta.url),'utf8')
@@ -152,25 +155,26 @@ test('module choice is first primary content and shortcut focuses the real searc
  assert.match(source,/\$\('notebookFind'\)\.onclick=\(\)=>\{selectNavigationView\('map'\);focusNotebookControl\(\$\('search'\)\)\}/);
  assert.match(source,/\$\('notebookExploreAll'\)\.onclick=\(\)=>\{clearNavigationFilters\(\);selectNavigationView\('map'\);focusNotebookControl\(\$\('search'\)\)\}/);
  assert.match(source,/routeButton\.onclick=\(\)=>unlocked\?routeToDiscovered\(b\):routeToPlace\(b\)/);
- assert.match(source,/À découvrir · service verrouillé/);assert.match(source,/\(unlocked\?' · Visité':''\)/);
+ assert.match(source,/lock\.textContent=ht\('locked'\)/);assert.equal(hudText('fr','locked'),'À découvrir · service verrouillé');assert.match(source,/\(unlocked\?' · '\+ht\('visitFlag'\):''\)/);assert.equal(hudText('fr','visitFlag'),'Visité');
  assert.match(css,/data-navigation-view=notebook.*#cityMapSection/);
  assert.match(css,/data-navigation-view=services\]>.city-route-strip\{display:flex\}/);
 });
 
 test('actual directory renders locked and visited rows differently, with one canonical route action and no automatic visit',()=>{
  const start=source.indexOf('function directory(){'),end=source.indexOf("\nfor(const button of document.querySelectorAll('[data-notebook-view]'))",start);
- assert(start>=0&&end>start);const code=source.slice(source.indexOf('function refreshFavoriteFilter(){'),source.indexOf("$('favoriteFilter').onclick="))+source.slice(start,end),calls=[],nodes=new Map();
+ assert(start>=0&&end>start);const helperStart=source.indexOf('const ht=(key,vars)=>'),helperEnd=source.indexOf('function renderStatus(',helperStart);assert(helperStart>=0&&helperEnd>helperStart);const code=source.slice(helperStart,helperEnd)+source.slice(source.indexOf('function refreshFavoriteFilter(){'),source.indexOf("$('favoriteFilter').onclick="))+source.slice(start,end),calls=[],nodes=new Map();
  function element(tag){return {tag,value:'',hidden:false,disabled:false,dataset:{},attrs:{},children:[],textContent:'',append(...children){this.children.push(...children)},replaceChildren(...children){this.children=children},setAttribute(k,v){this.attrs[k]=v}}}
  function $(id){if(!nodes.has(id))nodes.set(id,element('mock'));return nodes.get(id)}
  $('filter').value='all';$('search').value='academie sfumato';$('navigationAvailability').value='undiscovered';
- const ctx={$,onlyFavorites:false,favorites:new Set(),toggleFavorite,document:{querySelectorAll:()=>[],createElement:element},refreshRelics:null,refreshShops:null,refreshArtxLedger:()=>{},progress:{visited:['museum']},buildings,navigationRows,navigationThemes,
+ const gameLocale=mountGameLocale({document:{querySelectorAll:()=>[],documentElement:{dataset:{}}},location:new URL('https://xartists.art/game/'),storage:()=>null,history:null});
+ const ctx={$,gameLocale,hudText,localizedDistance,localizedBuildingName,localizedDistrictName,onlyFavorites:false,favorites:new Set(),toggleFavorite,document:{querySelectorAll:()=>[],createElement:element},refreshRelics:null,refreshShops:null,refreshArtxLedger:()=>{},progress:{visited:['museum']},buildings,navigationRows,navigationThemes,
   navigationCategory:'all',navigationView:'map',inside:null,player:{x:0,z:0},target:null,onAntibes:()=>false,antibesSite,districtAt,districtDisplay,
   gl:true,program:true,intelligenceResident:()=>null,waveCompleted:false,guidanceFor:()=>null,navigationDistanceLabel,
   routeToPlace:b=>calls.push(['route',b]),routeToDiscovered:b=>calls.push(['visited-route',b]),openDiscoveredService:b=>calls.push(['service',b]),stadiumGates:()=>[]};
- const directory=()=>runInNewContext(code+'\ndirectory()',ctx);
+ const directory=()=>runInNewContext('(function(){'+code+'\ndirectory()})()',ctx);
  directory();let rows=$('directory').children;
  assert.equal(rows.length,1);assert.equal(rows[0].dataset.placeId,'academy');assert.equal(rows[0].dataset.discovered,'false');
- assert.equal(rows[0].children[0].className,'notebook-locked');assert.equal(rows[0].children[1].attrs['aria-label'],'Itinéraire vers Académie Sfumato');
+ assert.equal(rows[0].children[0].className,'notebook-locked');assert.equal(rows[0].children[0].children.find(n=>n.className==='notebook-lock').textContent,'À découvrir · service verrouillé');assert.equal(rows[0].children[1].attrs['aria-label'],'Itinéraire vers Académie Sfumato');
  assert(!rows[0].children.some(n=>n.className==='notebook-place'));assert.equal($('notebookAvailabilityRow').hidden,false);assert.equal($('notebookExploreAll').hidden,true);
  const pin=rows[0].children[2];
  assert.equal(pin.attrs['aria-pressed'],'false');pin.onclick();
@@ -184,4 +188,5 @@ test('actual directory renders locked and visited rows differently, with one can
  directory();rows=$('directory').children;assert.equal(rows.length,1);assert.equal(rows[0].dataset.discovered,'true');assert.equal(rows[0].children[0].className,'notebook-place');assert(rows[0].children[1].disabled);
  assert.equal($('notebookLocation').textContent,'Tu es ici · '+museum.name);
  assert.equal(calls.length,1,'merely rendering a visited or locked row never opens a service');
+ gameLocale.choose('ar');ctx.navigationView='map';ctx.inside=null;$('search').value='academie sfumato';$('navigationAvailability').value='undiscovered';directory();rows=$('directory').children;assert.equal(rows.length,1);assert.equal(rows[0].dataset.placeId,'academy');assert.equal(rows[0].children[0].textContent,localizedBuildingName(buildings.find(b=>b.id==='academy'),'ar'));assert.equal(rows[0].children[0].children.find(n=>n.className==='notebook-lock').textContent,hudText('ar','locked'));assert.equal(rows[0].children[1].attrs['aria-label'],hudText('ar','routeTo',{place:localizedBuildingName('academy','ar')}));assert.equal(rows[0].children[1].lang,'ar');assert.deepEqual(ctx.progress.visited,['museum']);assert.equal(calls.length,1);rows[0].children[1].onclick();assert.deepEqual(calls.at(-1),['route',buildings.find(b=>b.id==='academy')]);assert.deepEqual(ctx.progress.visited,['museum']);
 });

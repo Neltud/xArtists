@@ -31,13 +31,26 @@ export async function checkGenesis(browser,origin){
    assert(roster.every(Boolean),'all six original-art atlases decode');
   }
   if(process.env.GENESIS_SCREEN_DIR){await page.locator('#menuToggle').click({timeout:30000});await page.locator('#city-directory').waitFor({state:'visible'});await page.locator('#world').screenshot({path:process.env.GENESIS_SCREEN_DIR+'/genesis-'+device+'.png',timeout:60000}).catch(e=>console.log('optional scene capture:',e.message));await page.locator('#menuClose').click({timeout:30000});}
-  // Existing resident interaction remains authoritative, now shows the portrait card.
+  // Existing resident interaction remains authoritative. Cinematic framing
+  // intentionally folds the artwork into a real disclosure; inspect it using
+  // the same visible summary that a player uses, without forcing any DOM state.
   await page.locator('#talk').click({timeout:30000});
-  await page.locator('#talkDialog').waitFor({state:'visible'});
-  assert.match(await page.locator('#talkMessage').textContent(),/XA-0032|XA-0037|XA-0054|XA-0095|XA-0136|XA-0176/);
-  assert(await page.locator('#genesisPortraitCard').isVisible());
-  await page.locator('#genesisPortrait').waitFor({state:'visible',timeout:15000});assert(await page.locator('#genesisPortrait').evaluate(c=>c.width>1&&c.height>1&&c.getContext('2d').getImageData(0,0,1,1).data[3]>0));
-  assert.match(await page.locator('#genesisPortraitMotifs').textContent(),/fiction/);
+  const dialogue=page.locator('#talkDialog');await dialogue.waitFor({state:'visible'});
+  const resident=(await page.locator('#talkMessage').textContent()).match(/XA-0032|XA-0037|XA-0054|XA-0095|XA-0136|XA-0176/)?.[0];assert(resident,'conversation must identify the actual Genesis resident');
+  const artwork=page.locator('#talkArtworkDetails'),summary=artwork.locator('summary'),card=page.locator('#genesisPortraitCard');
+  assert(await artwork.isVisible(),'original artwork disclosure is available');
+  assert.equal(await summary.textContent(),'Dessin original · Informations');
+  const cinematic=await dialogue.evaluate(el=>el.classList.contains('cinematic-dialogue'));
+  assert.equal(await artwork.evaluate(el=>el.open),!cinematic,'cinematic conversation initially folds artwork only');
+  if(cinematic){assert.equal(await card.isVisible(),false);await summary.click({timeout:30000});}
+  assert.equal(await artwork.evaluate(el=>el.open),true);
+  await card.waitFor({state:'visible',timeout:15000});
+  assert.equal(await card.getAttribute('data-portrait-id'),resident);
+  assert.equal(await page.locator('#genesisPortraitTitle').textContent(),resident+' · Dessin original de Nelson Tuduri');
+  const portrait=page.locator('#genesisPortrait');await portrait.waitFor({state:'visible',timeout:15000});
+  assert.equal(await portrait.getAttribute('aria-label'),'Portrait original '+resident);
+  assert(await portrait.evaluate(c=>c.width>1&&c.height>1&&c.getContext('2d').getImageData(0,0,1,1).data[3]>0));
+  assert.match(await page.locator('#genesisPortraitMotifs').textContent(),/Histoire du personnage : fiction\. Le statut physique et NFT n’est pas attesté par ce dialogue\./);
   if(process.env.GENESIS_SCREEN_DIR)await page.screenshot({path:process.env.GENESIS_SCREEN_DIR+'/genesis-dialog-'+device+'.png',timeout:60000}).catch(e=>console.log('optional dialogue capture:',e.message));
   await page.locator('#talkClose').click();assert.equal(await page.locator('#talkDialog').isVisible(),false);
   assert.deepEqual(errors,[]);console.log('PASS Genesis '+device+': six real skinned meshes, '+lods+', artwork conversation, no WebGL/page errors');await ctx.close()

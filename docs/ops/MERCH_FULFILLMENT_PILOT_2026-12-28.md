@@ -125,6 +125,33 @@ underlying commerce gates pass. Do not add a paid integration platform.
   added to the existing responsive workflow. Local 38 targeted Node tests
   passed; local Chromium unavailable (executable missing), browser CI pending.
 
+## Sprint 5 — consolidation, collection and customer support
+- Merge main snapshot 9be2fd4 into PR #930 without rewriting history or undoing
+  other agents' work. Both mobile locale and merch browser test changes are
+  retained. The heritage/joystick PR #931 stays separate.
+- Expand the existing catalog to 12 concept SKUs (4 textile, 3 art, 5 accessories).
+  Keep original six rack items and add two bounded torso mannequins to GH-03's
+  existing plinth; specialize the existing guide role and greeting. The guide
+  is stationary; this does not add a new NPC system. Filters on Marketplace
+  reuse the canonical collection. New product concepts remain unpriced.
+- Explicit classification of all 48 canonical building ids in
+  city-merch-module-routes.mjs. Only relevant cultural/design/retail sites
+  receive supplier-family hints, with no confirmed partner or sale; other
+  modules have support/digital/finance roles and no invented supplier.
+  The existing information card adds a qualification hint in French/English,
+  leaving the other languages and original fact/source untouched.
+- Private support cases reference the exact order and case; reject invalid or
+  inconsistent evidence sequences. Return, remake, refund and communication
+  remain locked. Open cases or closed cases without subsequent dated finance
+  closure suppress the realized contribution on the private dashboard.
+- Dot handoff: same repo and same commercial PR, operator imports canonical
+  partner IDs + dated verified evidence from private exports. Do not copy
+  personal correspondence into Git or repeat existing outreach. Gmail/Drive
+  review did not identify a current Dot export. Printful token not configured;
+  no live authentication attempted. Keep the read-only CLI and spend gates.
+- 43 targeted local tests pass; the refreshed CI (including browser) must
+  validate the merge candidate before any publication.
+
 ## Implementation boundary
 The pure preflight and supplier desk cover candidate evaluation, arithmetic, RFQ drafting,
 exact quote binding and supplier comparison. The separate read-only Printful
@@ -146,3 +173,4 @@ Reference sites (commercial pricing and availability must be confirmed per SKU):
 - https://www.tpop.com/
 - https://www.gelato.com/
 - https://www.economie.gouv.fr/dgccrf
+

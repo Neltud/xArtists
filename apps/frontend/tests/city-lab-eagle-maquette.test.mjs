@@ -43,7 +43,7 @@ test('actual runtime inspection rebuilds and disposes 3D buffers; accessible mod
  const bindings={mul:scaleMaterial,EAGLE_MAQUETTE,EAGLE_MAQUETTE_STATION,appendEagleMaquette,eagleMaquetteState,eagleMaquetteReading,moveEagleMaquette,inspectionSubject,inspectionDescription,roomFinish:()=>({light:[1,1,1]})};
  const run=new Function(...Object.keys(bindings),code+`
  return (b,room,station,webgl=true)=>{
-  const inside={b,room},before=JSON.stringify(inside);let inspection=null,inspectionZoom=0,inspectionBounds=null,inspectionBuffer=null,last=0;
+  const inside={b,room},before=JSON.stringify(inside),guidedJourney=null;let inspection=null,inspectionZoom=0,inspectionBounds=null,inspectionBuffer=null,last=0;
   const screenActive=false,opened=false,parentPaused=false,moduleHost={active:false},program=webgl?{}:null,deleted=[],gl=webgl?{STATIC_DRAW:1,deleteBuffer:v=>deleted.push(v)}:null,uploaded=[];
   const elements=new Map(),$=id=>{if(!elements.has(id))elements.set(id,{parentElement:{},focus(){},setAttribute(k,v){this[k]=v}});return elements.get(id)},document={querySelector:s=>$(s)};
   const clear=()=>{},isWaveStation=()=>false,updateHud=()=>{},upload=m=>{uploaded.push(m);return m};

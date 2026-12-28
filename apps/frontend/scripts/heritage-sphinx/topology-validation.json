@@ -1,0 +1,83 @@
+{
+  "status": "PASS",
+  "models": [
+    {
+      "id": "hd",
+      "triangles": 54000,
+      "vertices": 33301,
+      "weldedVertices": 27000,
+      "surfaceEdges": 81000,
+      "nonManifoldEdges": 0,
+      "degenerateFaces": 0,
+      "signedVolumeM3": 8972.17,
+      "dimensionsM": [
+        72.55000305175781,
+        20.219999313354492,
+        19.100000381469727
+      ],
+      "backMaxM": 12.380000114440918,
+      "maxWidthRearX": [
+        -28.290977478027344,
+        -27.5349063873291
+      ],
+      "groups": [
+        85080,
+        24321,
+        52599
+      ],
+      "minDoubleArea": 1.1137694322371772e-08
+    },
+    {
+      "id": "mobile",
+      "triangles": 16000,
+      "vertices": 10620,
+      "weldedVertices": 8000,
+      "surfaceEdges": 24000,
+      "nonManifoldEdges": 0,
+      "degenerateFaces": 0,
+      "signedVolumeM3": 8969.79,
+      "dimensionsM": [
+        72.55000305175781,
+        20.219999313354492,
+        19.100000381469727
+      ],
+      "backMaxM": 12.380000114440918,
+      "maxWidthRearX": [
+        -28.435073852539062,
+        -27.13041114807129
+      ],
+      "groups": [
+        27066,
+        6546,
+        14388
+      ],
+      "minDoubleArea": 1.1137694322371772e-08
+    },
+    {
+      "id": "far",
+      "triangles": 5500,
+      "vertices": 4050,
+      "weldedVertices": 2750,
+      "surfaceEdges": 8250,
+      "nonManifoldEdges": 0,
+      "degenerateFaces": 0,
+      "signedVolumeM3": 8959.68,
+      "dimensionsM": [
+        72.55000305175781,
+        20.219999313354492,
+        19.100000381469727
+      ],
+      "backMaxM": 12.380000114440918,
+      "maxWidthRearX": [
+        -28.75360107421875,
+        -27.499895095825195
+      ],
+      "groups": [
+        9417,
+        2298,
+        4785
+      ],
+      "minDoubleArea": 0.016468508169054985
+    }
+  ]
+}

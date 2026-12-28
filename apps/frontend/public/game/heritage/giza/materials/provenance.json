@@ -1,0 +1,56 @@
+{
+  "sandstone_cracks_diff.webp": {
+    "original_file": "sandstone_cracks_diff_1k.jpg",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_cracks/sandstone_cracks_diff_1k.jpg",
+    "license": "CC0",
+    "sha256_source": "cf381bbcf60aac570ce895719025a2b7adae7c03369b3d545b4f52f94e57e0e9",
+    "sha256_webp": "0120b6af27022420103245056035fa8bec405a78c0f2dc6be0e8ea99c4696ba3",
+    "width": 1024,
+    "height": 1024
+  },
+  "gravelly_sand_nor_gl.webp": {
+    "original_file": "gravelly_sand_nor_gl_1k.jpg",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravelly_sand/gravelly_sand_nor_gl_1k.jpg",
+    "license": "CC0",
+    "sha256_source": "7ccb08525d46520a6d00262f4f73483b3569cc6cbc2908da069f033290d1c2f8",
+    "sha256_webp": "e34c27b10ef5e7586494fbb5dd1f70146a02f55d9d48ee68a581dc1e59d8b61b",
+    "width": 1024,
+    "height": 1024
+  },
+  "sandstone_blocks_05_diff.webp": {
+    "original_file": "sandstone_blocks_05_diff_1k.jpg",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_blocks_05/sandstone_blocks_05_diff_1k.jpg",
+    "license": "CC0",
+    "sha256_source": "d17c322d9e793ab9fc198948a34f2632595560471ff8714f2b0e052bc75c9ee3",
+    "sha256_webp": "8f3a6f0ac0634b1e289804c624441bdfee6f8e38ddd035ab5fad708c92b8e60a",
+    "width": 1024,
+    "height": 1024
+  },
+  "sandstone_cracks_nor_gl.webp": {
+    "original_file": "sandstone_cracks_nor_gl_1k.jpg",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_cracks/sandstone_cracks_nor_gl_1k.jpg",
+    "license": "CC0",
+    "sha256_source": "cb983540cae33979e79862fe27b4ec23a5d41c627230d3730e9d5ff6671859f9",
+    "sha256_webp": "4d2b1f2f5799717f77aa4ad59d890e2ebd06b623a532853ba82a0604f1958b78",
+    "width": 1024,
+    "height": 1024
+  },
+  "sandstone_blocks_05_nor_gl.webp": {
+    "original_file": "sandstone_blocks_05_nor_gl_1k.jpg",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_blocks_05/sandstone_blocks_05_nor_gl_1k.jpg",
+    "license": "CC0",
+    "sha256_source": "ab42361855310d8de9b11470c6b21e512c9926decd5548dc9e9d72bd6cc06f3e",
+    "sha256_webp": "554e32d877511d92c0ac00859212ac37c03b7c2a9ccc2b85f2eb999e51907017",
+    "width": 1024,
+    "height": 1024
+  },
+  "gravelly_sand_diff.webp": {
+    "original_file": "gravelly_sand_diff_1k.jpg",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravelly_sand/gravelly_sand_diff_1k.jpg",
+    "license": "CC0",
+    "sha256_source": "bc1624594ce807f04eaa023f6f9df93ffefd20904570cd46ca302b954ef80eec",
+    "sha256_webp": "0937ea07734812d92ddf95af3de5baaa395ff80a17e15def01c2cf79e222901e",
+    "width": 1024,
+    "height": 1024
+  }
+}

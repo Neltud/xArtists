@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react'
-type Concept={sku:string;name:string;technique:string;targetCents:number|null;designPath:string}
+type Family='textile'|'art'|'accessoires'
+type Concept={family:Family;sku:string;name:string;technique:string;targetCents:number|null;designPath:string}
 const allowedDesigns=new Set(['/brands/merch/xartists-cross-print.svg','/brands/merch/xartists-cross-embroidery.svg','/brands/merch/xartists-atelier-edition.svg'])
 const base=import.meta.env.BASE_URL
 const asset=(path:string)=>base.replace(/\/$/,'')+path
@@ -10,10 +11,11 @@ function isConcept(value:unknown):value is Concept{
  return typeof p.sku==='string'&&/^XART-[A-Z]+$/.test(p.sku)&&typeof p.name==='string'&&p.name.length<=100
   &&typeof p.technique==='string'&&p.technique.length<=80&&typeof p.designPath==='string'&&allowedDesigns.has(p.designPath)
   &&(p.targetCents===null||(typeof p.targetCents==='number'&&Number.isSafeInteger(p.targetCents)&&p.targetCents>0))
-  &&p.status==='concept'&&p.checkoutEnabled===false&&p.stock===null&&p.artworkApproved===false
+  &&['textile','art','accessoires'].includes(String(p.family))&&p.status==='concept'&&p.checkoutEnabled===false&&p.stock===null&&p.artworkApproved===false
 }
 export default function MerchCollectionPanel(){
  const [items,setItems]=useState<Concept[]>([])
+ const [family,setFamily]=useState<Family|'all'>('all')
  const [status,setStatus]=useState<'loading'|'ready'|'unavailable'>('loading')
  useEffect(()=>{
   let active=true
@@ -22,7 +24,7 @@ export default function MerchCollectionPanel(){
   const path=asset('/game/city-merch-catalog.mjs')
   import(/* @vite-ignore */ path).then((module)=>{
    const rows:unknown=module.merchCollection
-   if(!Array.isArray(rows)||rows.length!==6||!rows.every(isConcept)||new Set(rows.map(x=>x.sku)).size!==rows.length)throw Error('catalog_unavailable')
+   if(!Array.isArray(rows)||rows.length!==12||module.MERCH_SKU_COUNT!==12||!rows.every(isConcept)||new Set(rows.map(x=>x.sku)).size!==rows.length)throw Error('catalog_unavailable')
    if(active){setItems(rows);setStatus('ready')}
   }).catch(()=>{if(active)setStatus('unavailable')})
   return ()=>{active=false}
@@ -35,8 +37,13 @@ export default function MerchCollectionPanel(){
   </header>
   <p className="text-xs text-zinc-400">Galerie des Horizons, RDC · Salon des étoffes GH-03. Les visuels sont des masters de marquage, pas des photos de produits certifiés.</p>
   {status!=='ready'&&<p role="status" className="text-sm text-zinc-300">{status==='loading'?'Chargement de la collection…':'Catalogue momentanément indisponible.'}</p>}
+  {status==='ready'&&<div className="flex flex-wrap gap-2" role="group" aria-label="Collections">
+   {(['all','textile','art','accessoires'] as const).map(f=><button type="button" key={f} onClick={()=>setFamily(f)} aria-pressed={family===f}
+    className={'min-h-[44px] rounded-lg border px-3 text-sm '+(family===f?'border-violet-300 text-white':'border-white/10 text-zinc-300')}>
+    {f==='all'?'Tout':f==='textile'?'Textile':f==='art'?'Art':'Accessoires'}</button>)}
+  </div>}
   {status==='ready'&&<ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-   {items.map(p=><li key={p.sku} className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#21182c]">
+   {items.filter(p=>family==='all'||p.family===family).map(p=><li key={p.sku} className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#21182c]">
     <img src={asset(p.designPath)} alt={'Master de marquage · '+p.name} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-contain p-3 bg-[#14101d]"/>
     <div className="p-3 space-y-1"><h3 className="text-white font-medium text-sm break-words">{p.name}</h3>
      <p className="text-zinc-400 text-xs">{p.technique}</p>
@@ -46,3 +53,4 @@ export default function MerchCollectionPanel(){
   </ul>}
  </section>
 }
+

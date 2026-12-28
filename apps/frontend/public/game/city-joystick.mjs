@@ -15,6 +15,7 @@ export function attachJoystick(base, canMove) {
     const dx = event.clientX - (rect.left + rect.width / 2);
     const dz = event.clientY - (rect.top + rect.height / 2);
     const radius = Math.max(1, (rect.width - thumb.getBoundingClientRect().width) / 2 - 4);
+    if (![dx, dz, radius].every(Number.isFinite)) { reset(); return; }
     const distance = Math.hypot(dx, dz);
     const travel = Math.min(1, distance / radius);
     const magnitude = Math.max(0, (travel - DEAD_ZONE) / (1 - DEAD_ZONE));
@@ -34,20 +35,22 @@ export function attachJoystick(base, canMove) {
     stick.z = 0;
     base.classList.remove('joystick-active');
     moveThumb(0, 0);
-    if (base.hasPointerCapture(released)) base.releasePointerCapture(released);
+    // A native capture can disappear between checking and releasing it.
+    try { if (base.hasPointerCapture(released)) base.releasePointerCapture(released); } catch {}
   }
 
   base.addEventListener('pointerdown', event => {
     if (event.button !== 0 || pointerId !== null || !canMove()) return;
-    base.setPointerCapture(event.pointerId);
+    // Never start movement if the browser did not accept capture.
+    try { base.setPointerCapture(event.pointerId); } catch { return; }
     pointerId = event.pointerId;
     base.classList.add('joystick-active');
     update(event);
   });
   base.addEventListener('pointermove', event => {
     if (event.pointerId !== pointerId) return;
-    if (canMove()) update(event);
-    else reset();
+    if (!canMove() || (event.pointerType === 'mouse' && !(event.buttons & 1))) reset();
+    else update(event);
   });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     base.addEventListener(type, event => {

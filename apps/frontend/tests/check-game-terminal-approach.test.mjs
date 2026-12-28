@@ -24,11 +24,13 @@ test('terminal budget follows real wall routes and remains finite; every segment
  assert.equal(terminalApproachTimeout({entry:{x:0,z:0},terminal:{x:0,z:1000}}),360000)
  assert(terminalApproachTimeout(hall('studio'))<terminalApproachTimeout(hall('dao')))
 })
-function fixture(room,advance=0,{falseReady=false}={}){
+function fixture(room,advance=0,{falseReady=false,locale='fr',nearText}={}){
  let now=0,p={...room.entry,zone:'hall'},keys=[],clicks=[],direction={x:0,z:0}
- const near={filter({hasText}){assert.equal(hasText,'Guide et terminal');return this},async waitFor({timeout}){now+=timeout;p={...p,x:p.x+direction.x*advance,z:p.z+direction.z*advance};if(falseReady||dist(p,room.terminal)<=2.1)return;const e=Error('timeout');e.name='TimeoutError';throw e}}
+ const guide=locale==='en'?'E · Guide and terminal':'E · Guide et terminal'
+ const near={filter({hasText}){assert.equal(hasText,guide);return this},async textContent(){return nearText??guide},async waitFor({timeout}){now+=timeout;p={...p,x:p.x+direction.x*advance,z:p.z+direction.z*advance};if(falseReady||dist(p,room.terminal)<=2.1)return;const e=Error('timeout');e.name='TimeoutError';throw e}}
  const root={locator(selector){
   if(selector.startsWith('#map'))return {async waitFor({state}){assert.equal(state,'attached')},async evaluate(){return {...p}}}
+  if(selector==='html')return {async getAttribute(name){assert.equal(name,'data-game-locale');return locale}}
   if(selector==='#world')return {async click(opts){clicks.push(opts)}}
   if(selector==='#near')return near
   throw Error('unexpected selector '+selector)
@@ -55,5 +57,30 @@ test('actual progress may continue past 20s; same exact HUD and physical radius 
   const bad=fixture(straight,0,{falseReady:true});Date.now=bad.now
   await assert.rejects(approachTerminal(bad.root,bad.page,straight,{drive:bad.drive}),/outside physical access radius/)
   assert.deepEqual(bad.keys.at(-1),{x:0,z:0})
+ }finally{Date.now=original}
+})
+
+test('English native terminal uses its exact localized guidance and the same physical walk',async()=>{
+ const original=Date.now
+ try{
+  const room=hall('market'),f=fixture(room,.16,{locale:'en'});Date.now=f.now
+  const arrived=await approachTerminal(f.root,f.page,room,{drive:f.drive,lang:'en'})
+  assert(f.now()>20000&&f.now()<=arrived.timeout);assert(dist(arrived.reached,room.terminal)<=2.1)
+  assert(f.keys.some(k=>Math.abs(k.x)>.1),'must steer toward offset wall')
+  assert.deepEqual(f.keys.at(-1),{x:0,z:0})
+ }finally{Date.now=original}
+})
+test('wrong actual locale is rejected before focusing or steering; unsupported locale also rejected',async()=>{
+ const f=fixture(straight,.2,{locale:'en'})
+ await assert.rejects(approachTerminal(f.root,f.page,straight,{drive:f.drive}),/actual terminal locale must match the test/)
+ await assert.rejects(approachTerminal(f.root,f.page,straight,{drive:f.drive,lang:'xx'}),/Unsupported terminal HUD locale/)
+ assert.deepEqual(f.clicks,[]);assert.deepEqual(f.keys,[]);assert.equal(f.now(),0)
+})
+test('near text with an extra claim is rejected even when a partial locator matched and radius is valid',async()=>{
+ const original=Date.now
+ try{
+  const f=fixture(straight,.25,{locale:'en',nearText:'E · Guide and terminal · unexpected claim'});Date.now=f.now
+  await assert.rejects(approachTerminal(f.root,f.page,straight,{drive:f.drive,lang:'en'}),/exact localized terminal guidance/)
+  assert.deepEqual(f.keys.at(-1),{x:0,z:0})
  }finally{Date.now=original}
 })
