@@ -91,8 +91,14 @@ export function compactRoomMarkers(markers,player,width,scale,measure){
 /** Fit the actual isolated mesh's bounding sphere, without walls or NPCs. */
 export function isolatedInspectionPose(bounds,zoom=1,aspect=1.6){
  if(!bounds||!Array.isArray(bounds.lo)||!Array.isArray(bounds.hi)||bounds.lo.length!==3||bounds.hi.length!==3||![...bounds.lo,...bounds.hi,aspect].every(Number.isFinite)||aspect<=0||bounds.hi.some((v,i)=>v<bounds.lo[i]))return null;
- const center=bounds.lo.map((v,i)=>(v+bounds.hi[i])/2),radius=Math.max(.15,Math.hypot(...bounds.hi.map((v,i)=>(v-bounds.lo[i])/2)));
- const fov=Math.PI/3,half=Math.min(fov/2,Math.atan(Math.tan(fov/2)*aspect)),distance=Math.max(radius+.25,radius/Math.sin(half)*1.12/clamp(Number.isFinite(zoom)?zoom:1,.7,1.6));
+ const center=bounds.lo.map((v,i)=>(v+bounds.hi[i])/2),radius=Math.max(.005,Math.hypot(...bounds.hi.map((v,i)=>(v-bounds.lo[i])/2)));
+ // Keep the entire bounding sphere inside the narrower view, even on a phone.
+ // Small tools no longer inherit a 15 cm radius floor / 25 cm camera gap.
+ // The world near plane is .1 m: retain .12 m clearance and narrow the lens
+ // rather than moving through the surface when inspecting very small objects.
+ const fraction=clamp(.72*clamp(Number.isFinite(zoom)?zoom:1,.7,1.6),.48,.93),narrow=Math.min(1,aspect),limit=Math.atan(Math.tan(Math.PI/6)*narrow*fraction);
+ const distance=Math.max(radius+.12,radius/Math.sin(limit)),angular=Math.asin(radius/distance);
+ const fov=Math.max(Math.PI/30,Math.min(Math.PI/3,2*Math.atan(Math.tan(angular)/(narrow*fraction))));
  const az=.55,tilt=.20,eye=[center[0]+distance*Math.sin(az)*Math.cos(tilt),center[1]+distance*Math.sin(tilt),center[2]+distance*Math.cos(az)*Math.cos(tilt)];
  return {eye,center,fov};
 }

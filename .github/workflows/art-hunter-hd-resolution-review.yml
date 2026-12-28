@@ -1,0 +1,52 @@
+name: ART HUNTER — HD resolution review
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/city-overlay-resolution.mjs'
+      - 'apps/frontend/public/game/city-performance.mjs'
+      - 'apps/frontend/public/game/city-inspection.mjs'
+      - 'apps/frontend/public/game/city.mjs'
+      - 'apps/frontend/public/game/index.html'
+      - 'apps/frontend/public/game/city-interface.css'
+      - 'apps/frontend/public/game/city-polish.css'
+      - 'apps/frontend/tests/city-overlay-resolution.test.mjs'
+      - 'apps/frontend/scripts/check-game-hd-resolution.mjs'
+      - '.github/workflows/art-hunter-hd-resolution-review.yml'
+permissions:
+  contents: read
+jobs:
+  hd-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate resolution budgets, native labels and safe inspection frustum
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/city-overlay-resolution.test.mjs tests/city-inspection.test.mjs
+          npm run build
+      - name: Install exact isolated browser dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Actual desktop and mobile preset changes in built city
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          export HD_PROOF_DIR="$RUNNER_TEMP/hd-browser-proof"
+          node scripts/check-game-hd-resolution.mjs dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hd-resolution-browser-proof
+          path: ${{ runner.temp }}/hd-browser-proof/
+          if-no-files-found: warn

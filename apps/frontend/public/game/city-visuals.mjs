@@ -39,7 +39,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying mediump vec4 solarShadowClip;uniform sampler2D solarShadowMap;uniform float solarShadowReady;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform sampler2D hdrEnvironment;uniform float hdrEnvironmentReady;uniform sampler2D surfacePack;uniform float surfacePackReady;uniform sampler2D canalReflectionMap;uniform float canalReflectionPass;uniform float canalReflectionReady;uniform vec2 canalReflectionViewport;uniform sampler2D starSkyMap;uniform float starSkyReady;uniform mat3 starSkyBasis;uniform float waterMemoryNight;uniform vec4 skyWeather;uniform vec4 shadowCasters[8];uniform float shadowGroundY;uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
+export const fragmentSource=`precision mediump float;varying mediump vec4 solarShadowClip;uniform sampler2D solarShadowMap;uniform float solarShadowReady;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform sampler2D hdrEnvironment;uniform float hdrEnvironmentReady;uniform sampler2D surfacePack;uniform float surfacePackReady;uniform sampler2D canalReflectionMap;uniform float canalReflectionPass;uniform float canalReflectionReady;uniform vec2 canalReflectionViewport;uniform sampler2D starSkyMap;uniform float starSkyReady;uniform mat3 starSkyBasis;uniform float waterMemoryNight;uniform vec4 skyWeather;uniform vec4 shadowCasters[8];uniform float shadowGroundY;uniform float interiorContactReady;uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 // Continuous, world-aligned material patterns, with low-order noise only.
 // No new textures, downloads, derivatives, time-dependent flicker or geometry.
@@ -128,7 +128,7 @@ float walnutDetail(vec2 p,float grain){
 vec2 groundShadow(vec3 pos,vec3 n,float kind){
  // No extra draw pass and no dark floating mesh. Real ground pixels receive
  // modulated direct illumination; retain indoor legacy receiver limits.
- if(interior>.5){if(detailLevel<.5||pos.y>.045||pos.y<-.02)return vec2(1.);}
+ if(interior>.5){if(interiorContactReady>.5||detailLevel<.5||pos.y>.045||pos.y<-.02)return vec2(1.);}
  else if(pos.y<shadowGroundY-.22||pos.y>shadowGroundY+.075||n.y<.55||abs(kind-8.)<.5)return vec2(1.);
  vec2 shade=vec2(1.);
  float cloud=skyWeather.x*(1.-interior),dayWeight=interior>.5?1.:smoothstep(.04,.40,daylight);
@@ -157,6 +157,25 @@ vec2 groundShadow(vec3 pos,vec3 n,float kind){
   float v=mix(core,1.,smoothstep(max(.015,radius-soft),radius+soft,dist));
   if(actor)shade.y=min(shade.y,mix(1.,v,dayWeight));
   else shade.x=min(shade.x,interior>.5?v:mix(1.,v,dayWeight));
+ }
+ return shade;
+}
+
+// Soft object/foot contact on the actual room floor. The caster footprint
+// is slightly biased away from an actual bound architectural fixture by CPU.
+// No fake outdoor sun projection, stacked opaque polygon or extra light pass.
+float roomContact(vec3 pos,vec3 n,float kind){
+ if(interiorContactReady<.5||pos.y<-.025||pos.y>.085||n.y<.55||abs(kind-6.)<.5)return 1.;
+ float shade=1.;
+ for(int i=0;i<8;i++){
+  if(detailLevel<.5&&i>=4)break;
+  vec4 c=shadowCasters[i];if(c.z<=0.)continue;
+  vec2 halfSize=vec2(c.z,abs(c.w)),offset=abs(pos.xz-c.xy);
+  if(any(greaterThan(offset,halfSize+vec2(.34))))continue;
+  float weight;
+  if(c.w<0.)weight=1.-smoothstep(.72,1.56,length(offset/max(halfSize,vec2(.03))));
+  else weight=1.-smoothstep(.015,.32,length(max(offset-halfSize,0.)));
+  shade=min(shade,1.-weight*(c.w<0.?.34:.32));
  }
  return shade;
 }
@@ -540,6 +559,7 @@ void main(){
    float grazing=pow(1.-ndv,4.);
    lit+=base*vec3(.18,.16,.13)*grazing*(1.-roughness)*.45;
   }
+  lit*=roomContact(worldPos,n,kind);
  }
  if(kind>16.5&&kind<17.5&&detailLevel>.5){
   float coat=.10+.58*pow(1.-ndv,4.);

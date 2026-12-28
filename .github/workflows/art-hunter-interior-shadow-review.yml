@@ -1,0 +1,54 @@
+name: ART HUNTER — interior ground-contact review
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/city.mjs'
+      - 'apps/frontend/public/game/city-visuals.mjs'
+      - 'apps/frontend/public/game/city-interior-contact.mjs'
+      - 'apps/frontend/public/game/city-architectural-light.mjs'
+      - 'apps/frontend/public/game/city-character.mjs'
+      - 'apps/frontend/public/game/city-rooms.mjs'
+      - 'apps/frontend/public/game/city-interior-finishes.mjs'
+      - 'apps/frontend/tests/city-interior-contact.test.mjs'
+      - 'apps/frontend/tests/city-ground-shadow.test.mjs'
+      - 'apps/frontend/tests/city-material-response.test.mjs'
+      - 'apps/frontend/scripts/check-game-interior-shadows.mjs'
+      - '.github/workflows/art-hunter-interior-shadow-review.yml'
+permissions:
+  contents: read
+jobs:
+  interior-shadow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Interior and exterior regression tests and full frontend build
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/city-interior-contact.test.mjs tests/city-ground-shadow.test.mjs tests/city-material-response.test.mjs tests/city-character.test.mjs tests/city-solar-shadow.test.mjs
+          npm run build
+      - name: Install isolated pinned browser dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Real Studio interior fixture and actor contacts
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          export INTERIOR_SHADOW_SCREENSHOTS="$RUNNER_TEMP/interior-shadow-proof"
+          node scripts/check-game-interior-shadows.mjs dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interior-shadow-proof
+          path: ${{ runner.temp }}/interior-shadow-proof/
+          if-no-files-found: warn
