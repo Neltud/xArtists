@@ -14,9 +14,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: [01-descent, 02-orb, 03-incarnation, 04-walk, 05-sculpture, 06-museum, 07-art]
+        shot: [05-sculpture]
     env:
-      EXPECTED_SOURCE: dcbff0a199911a7d204e58b8b8611c79cffabd97
+      EXPECTED_SOURCE: 4170a502a93a89fae3bd769967288d562cee8dd6
       VITE_LIA_LIVE_TRADING: '0'
       VITE_PAYBOX_ENABLED: 'false'
       VITE_MINT_LIVE_ENABLED: 'false'
