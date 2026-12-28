@@ -1,3 +1,4 @@
+import {completeLearningRoutes,routeFromPage} from '../public/game/city-orientation.mjs';
 import {mountGameLocale,localizeGameHref} from '../public/game/city-locale.mjs';
 import {createMuseumSession} from '../public/game/city-museum-session.mjs';
 import * as wallTerminal from '../public/game/city-wall-terminal.mjs';
@@ -168,7 +169,27 @@ test('each module page has a 3D entrance and discovered services open within the
  const shell=read('../src/experience/Shell.tsx'),engine=read('../public/game/city.mjs');
  assert(shell.includes('<SpatialModule module={spatial}>'));const spatial=read('../src/experience/SpatialModule.tsx');assert(spatial.includes("'/game/?place='+encodeURIComponent(place)+'&embed=page'"));
  assert.match(engine,/new URLSearchParams\(location\.search\)/);assert.match(engine,/locationParams\.get\('place'\)/);
- assert(engine.includes("history.replaceState(null,'',b?placeUrl(b):pageEmbed?'/game/?embed=page':'/game/')"));
+ assert(engine.includes("history.replaceState(null,'',gameLocale.href(b?placeUrl(b):pageEmbed?'/game/?embed=page':'/game/'))"));
+ // Exercise these exact runtime functions, rather than accepting a new
+ // source literal alone: the locale wrapper must preserve canonical IDs,
+ // the real journey membership rule, embed, and the same-origin path.
+ const historySource=engine.match(/^function placeUrl\(b\)\{[^\n]*\nfunction syncPlace\(b\)\{[^\n]*/m)?.[0];
+ assert(historySource,'canonical history functions must remain present');
+ const canonicalRoute=completeLearningRoutes.find(j=>j.stops.length>0&&j.stops.length<buildings.length),first=buildings.find(b=>b.id===canonicalRoute.stops[0]),other=buildings.find(b=>!canonicalRoute.stops.includes(b.id));
+ assert(first&&other);
+ const origin='https://xartists.art',sync=(b,{lang='fr',explicit=false,pageEmbed=false,guidedJourney=null}={})=>{
+  const writes=[],history={replaceState:(state,title,url)=>writes.push({state,title,url})},gameLocale={href:raw=>localizeGameHref(raw,{lang,explicit},origin)};
+  const run=new Function('pageEmbed','guidedJourney','routeFromPage','history','gameLocale',historySource+'\nreturn syncPlace')(pageEmbed,guidedJourney,routeFromPage,history,gameLocale);
+  run(b);assert.equal(writes.length,1);const [write]=writes;assert.equal(write.state,null);assert.equal(write.title,'');assert.equal(new URL(write.url,origin).origin,origin);return write.url;
+ };
+ assert.equal(sync(null),'/game/');
+ assert.equal(sync(first),'/game/?place='+encodeURIComponent(first.id));
+ assert.equal(sync(first,{guidedJourney:canonicalRoute.id,lang:'ar',explicit:true}),'/game/?place='+encodeURIComponent(first.id)+'&journey='+encodeURIComponent(canonicalRoute.id)+'&lang=ar');
+ assert.equal(sync(other,{guidedJourney:canonicalRoute.id,lang:'es',explicit:true}),'/game/?place='+encodeURIComponent(other.id)+'&lang=es');
+ assert.equal(sync(first,{guidedJourney:canonicalRoute.id,pageEmbed:true,lang:'uk',explicit:true}),'/game/?place='+encodeURIComponent(first.id)+'&embed=page&lang=uk');
+ assert.equal(sync(null,{pageEmbed:true,lang:'ar',explicit:true}),'/game/?embed=page&lang=ar');
+ assert.equal(sync(null,{lang:'fr',explicit:true}),'/game/?lang=fr');
+ assert.equal(sync(null,{lang:'invalid',explicit:true}),'/game/');
  assert(engine.includes("if(!progress.visited.includes(b.id)||screenActive||inspection||moduleHost.active)return false;"));
  assert(engine.includes("moduleHost.open({...target,restore:{trigger:'notebook-'+b.id,place:null}})"));
 });

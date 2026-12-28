@@ -487,7 +487,9 @@ try{
  assert(new URL(page.url()).searchParams.get('room')==='wing')
  await wait(page,'#near','Retour à l’accueil')
  await page.keyboard.press('e')
- await wait(page,'#mode','Accueil')
+ // The hall now has its own editorial title, but the canonical room is still hall.
+ await wait(page,'#mode',/^Intérieur · RDC · Atelier des œuvres$/)
+ await page.locator('#map[data-local-zone="hall"]').waitFor({state:'attached',timeout:20000})
  assert.equal(new URL(page.url()).searchParams.get('room'),null)
  await page.goto(origin+'/game/?place=studio&room=upper',{waitUntil:'domcontentloaded'})
  await wait(page,'#mode','Étage 1')
