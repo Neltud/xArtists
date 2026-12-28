@@ -10,6 +10,20 @@ export function gait(seconds,speed=0,phase=0){
  const wave=Math.sin(t),lift=Math.max(0,Math.cos(t))
  return {stride:wave*.23*s,lift:lift*.10*s,oppositeLift:Math.max(0,-Math.cos(t))*.10*s,bob:s*Math.abs(wave)*.028,arm:wave*.20*s}
 }
+// Smoothly blend listening/observation into the walk pose, without extra
+// joints, triangles, per-actor timers or modifications of collision/locomotion.
+export function idleAttention(gesture,speed,seconds,phase,sign){
+ const s=Number.isFinite(speed)?Math.max(0,speed):1;
+ const u=Math.max(0,Math.min(1,1-s/.25)),weight=u*u*(3-2*u);
+ const wave=Math.sin((Number.isFinite(seconds)?seconds:0)*2.3+(Number.isFinite(phase)?phase:0));
+ if(gesture==='sketch'){
+  // Keep the existing held tablet pose and visibility contract.
+  const active=s<.1?1:0;return {reach:active*(.12+.035*wave),forward:active*.21,height:active*(1.12-.811+.035*wave)};
+ }
+ if(sign!==1||gesture==='none')return {reach:0,forward:0,height:0};
+ if(gesture==='listen')return {reach:weight*.027,forward:weight*(.045+.012*wave),height:weight*(.075+.012*wave)};
+ return {reach:weight*(.12+.035*wave),forward:weight*.21,height:weight*((gesture==='observe'?1.285:1.12)-.811+.035*wave)};
+}
 // Per-vertex normals remove the angular appearance without increasing polygon count.
 function smoothSurface(m,start,normals){if(normals.length)(m.normalOverrides??=[]).push({start,normals:new Float32Array(normals)})}
 function oval(m,center,radii,color,segments,rings){
@@ -70,7 +84,8 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
  const faceWidth=mystery?.92:.95+.05*Math.sin(phase*2.7),eyeColor=[[.23,.36,.33],[.30,.20,.12],[.19,.25,.40],[.38,.29,.15]][Math.abs(Math.floor(phase*10))%4];
  const {stride:baseStride,lift,oppositeLift,arm:baseArm,bob:stepBob}=gait(seconds*(form?.cadence||1),speed,phase);
  const stride=baseStride*(form?.stride||1),arm=baseArm*(form?.arm||1);
- const bob=stepBob+(detail&&speed<.1?Math.sin(seconds*2.15+phase)*.006:0);
+ const idle=Math.max(0,Math.min(1,1-(Number.isFinite(speed)?Math.max(0,speed):1)/.25));
+ const bob=stepBob+(detail?Math.sin(seconds*2.15+phase)*.006*idle*idle*(3-2*idle):0);
  const baseCloth=profile.base||shade(color,.74),baseTrim=profile.trim||shade(color,1.15);
  const cloth=mystery?materialColor([.19,.25,.30],'worsted'):portraitAccent?baseCloth.map((v,i)=>v*.38+color[i]*.62):baseCloth,trim=mystery?materialColor([.65,.53,.32],'metal'):portraitAccent?baseTrim.map((v,i)=>v*.65+color[i]*.35):baseTrim;
  const future=style==='future',vintage=style==='vintage',astral=style==='astral',eagle=style==='eagle';
@@ -315,11 +330,9 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
   if(astral||eagle){
    for(const toeX of [-.048,0,.048])m.box(sign*.13+toeX,.045+stepLift,toe+.14,.023,.023,.042,eagle?[.87,.66,.35]:[.91,.73,.60]);
   }else if(detail)m.box(sign*.13,.042+stepLift,toe+.135,.09,.024,.021,shade(trim,.66));
-  const gesturing=speed<.1&&gesture!=='none'&&gesture!=='listen';
-  const raised=gesturing&&(gesture==='sketch'||sign===1);
-  const reach=raised?.12+.035*Math.sin(seconds*2.3+phase):0;
-  const shoulder=profile.shoulder,elbow=sign*(shoulder+.056),wrist=sign*(shoulder+.033-reach),dz=-sign*arm+(raised?.21:0);
-  const handY=raised?(gesture==='observe'?1.285:1.12)+.035*Math.sin(seconds*2.3+phase):.811;
+  const attention=idleAttention(gesture,speed,seconds,phase,sign);
+  const shoulder=profile.shoulder,elbow=sign*(shoulder+.056),wrist=sign*(shoulder+.033-attention.reach),dz=-sign*arm+attention.forward;
+  const handY=.811+attention.height;
   loft(m,[[wrist,handY+.043+bob,dz,.054,.054],[elbow,1.078+bob,dz*.43,.068,.071],
    [sign*(shoulder-.011),1.252+bob,dz*.12,.087,.088],[sign*(shoulder-(mystery?.032:.01)),1.338+bob,0,.078,.076],
    ...(mystery?[[sign*(shoulder-.096),1.369+bob,0,.067,.067]]:[])],cloth,n);
