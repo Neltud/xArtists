@@ -85,7 +85,7 @@ import {waterMemorySite,waterMemoryLocal,waterMemoryNear,waterMemoryInView,water
 import {museumPortalForStep} from './city-museum-doors.mjs';
 import {innerDoorKey,innerDoorNear,innerDoorFrame,innerDoorOpening,innerDoorStep,innerDoorArrival,addInnerDoorFrame,addInnerDoorLeaves} from './city-inner-doors.mjs';
 import {museumWorld,toMuseum,fromMuseum,connectorHeight,connectorWalkable,connectorMove,connectorLanding,appendMuseumMesh,addMuseumConnectors} from './city-museum-world.mjs';
-import {artWallFrames,activeArtRow,selectArtRows,budgetRows,ART_AGE_MS} from './city-art-wall.mjs';
+import {artWallFrames,activeArtRow,selectArtRows,artWallPage,ART_AGE_MS,createArtRailTransition,advanceArtRail,artRailFrames} from './city-art-wall.mjs';
 import {createNeltudExhibition} from './city-neltud-exhibits.mjs';
 import {vendingCopy} from './city-vending-paper.mjs';
 import {appendSignatureAvatar} from './city-signature-rig.mjs';
@@ -211,19 +211,23 @@ const footScope=()=>inside?inside.b.id+':'+inside.room.zone:'world';
 let carry=0,walkX=0,walkZ=0,heading=0,cameraDt=0,qualityMode='auto',renderScale=1,meanMs=16.7,qualityElapsed=0,hudAt=-1,locations=null;
 let marketScreens=null,ambience=null,audioAt=-1,genesisRenderer=null,genesisQueue=[];
 const luxuryLandmarks=urbanLandmarks(districts,bounds);
-let artWallRows=[],artWallImages=new Map(),artWallState='idle',lastArtRead=0,artDialogSignature='',artExpiryTimer=0,artTrigger='artWallButton';
+let artWallRows=[],artWallVisibleRows=[],artWallPageIndex=0,artRailTransition=null,artWallImages=new Map(),artWallState='idle',lastArtRead=0,artDialogSignature='',artExpiryTimer=0,artTrigger='artWallButton';
+const artRailMotionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
 const neltudExhibits=createNeltudExhibition({onBuy:row=>openCityCommerce('buy',artTrigger,row)});
 function updateArtDialog(){
  const fresh=artWallRows.filter(row=>activeArtRow(row));artDialogSignature=fresh.map(row=>row.listingId).join(',');
  clearTimeout(artExpiryTimer);artExpiryTimer=0;
  if($('artWallDialog').open&&fresh.length)artExpiryTimer=setTimeout(updateArtDialog,Math.max(1,Math.min(...fresh.map(row=>row.checkedAt))+ART_AGE_MS+1-Date.now()));
  const items=$('artWallItems'),focusLost=items.contains(document.activeElement);items.replaceChildren();
- const matches=budgetRows(fresh,$('artBudget').value);
- $('artBudget').setAttribute('aria-invalid',String(matches===null));
+ const page=artWallPage(fresh,$('artBudget').value,artWallPageIndex);
+ artWallPageIndex=page.page;artWallVisibleRows=page.rows;const matches=page.rows;
+ $('artWallPrev').disabled=page.page===0;$('artWallNext').disabled=page.page+1>=page.pages;
+ $('artWallPage').textContent=page.pages?'Page '+(page.page+1)+' / '+page.pages+' · '+page.total+' annonce(s)':'Aucune page';
+ $('artBudget').setAttribute('aria-invalid',String(page.invalid));
  const budget=$('artBudget').value.trim(),partial=artWallState==='partial'?' · inventaire partiel':'';
  $('artWallStatus').textContent=artWallState==='loading'?'Vérification…':artWallState==='error'?'Catalogue momentanément indisponible.':fresh.length?(fresh.length===1?'1 annonce vérifiée':fresh.length+' annonces vérifiées')+' · prix à revérifier'+partial:artWallRows.length?'Vérification expirée. Actualise.':artWallState==='partial'?'Inventaire partiel · aucune annonce vérifiée dans ce rayon.':'Aucune annonce vérifiée dans ce rayon.';
- if(matches===null){$('artWallStatus').textContent='Montant invalide. Saisis jusqu’à 18 décimales, par exemple 0,25.';if(focusLost)$('artBudget').focus();return}
- if(budget&&fresh.length)$('artWallStatus').textContent=(matches.length?matches.length+' / '+fresh.length+' dans le budget · prix à revérifier':'Aucune œuvre dans ce budget parmi les annonces affichées.')+partial;
+ if(page.invalid){$('artWallStatus').textContent='Montant invalide. Saisis jusqu’à 18 décimales, par exemple 0,25.';if(focusLost)$('artBudget').focus();return}
+ if(budget&&fresh.length)$('artWallStatus').textContent=(page.total?page.total+' / '+fresh.length+' dans le budget · prix à revérifier':'Aucune œuvre dans ce budget parmi les annonces affichées.')+partial;
  for(const row of matches){const card=document.createElement('article');
   if(row.image){const img=document.createElement('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=row.image;card.append(img)}
   const item=document.createElement('a');item.href='https://explorer.multiversx.com/nfts/'+encodeURIComponent(row.identifier);item.target='_blank';item.rel='noopener noreferrer';item.textContent=row.title+' · '+row.priceEgld+' EGLD ↗';
@@ -235,8 +239,8 @@ function updateArtDialog(){
 }
 async function refreshArtWall(){
  if(artWallState==='loading'||Date.now()-lastArtRead<30000)return;
- lastArtRead=Date.now();artWallState='loading';artWallRows=[];artWallImages.clear();$('artWallRefresh').disabled=true;updateArtDialog();
- try{const {readLiveMarketplaceListings}=await import('./verified-marketplace.mjs');const result=await readLiveMarketplaceListings({request:(url,opts)=>fetch(url,{...opts,credentials:'omit',referrerPolicy:'no-referrer'})});artWallRows=selectArtRows(result.listings);artWallState=result.limited?'partial':'ready';
+ lastArtRead=Date.now();artWallState='loading';artWallRows=[];artWallVisibleRows=[];artWallPageIndex=0;artWallImages.clear();$('artWallRefresh').disabled=true;updateArtDialog();
+ try{const {readLiveMarketplaceListings}=await import('./verified-marketplace.mjs');const result=await readLiveMarketplaceListings({request:(url,opts)=>fetch(url,{...opts,credentials:'omit',referrerPolicy:'no-referrer'})});artWallRows=selectArtRows(result.listings,Date.now(),20);artWallState=result.limited?'partial':'ready';
  for(const row of artWallRows)if(row.image){const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.src=row.image;artWallImages.set(row.listingId,img)}
  }catch{artWallState='error'}finally{updateArtDialog();setTimeout(()=>{$('artWallRefresh').disabled=false},30000)}
 }
@@ -281,7 +285,12 @@ function drawMarketScreens(v,p,eye){
  const panels=places.flatMap(b=>{const symbol=marketSymbol(b),rect=inside?interiorScreen(b,inside.room):facadeScreen(b);return symbol&&rect?[{symbol,rect,buildingId:b.id}]:[]});
  updateMarketReadout(panels);
  const exhibitRows=neltudExhibits.wallRows();
- const art=inside?artWallFrames(inside.room).map((rect,i)=>inside.b.id==='market'?({symbol:'art-'+i,rect,art:true,row:artWallRows[i],image:artWallImages.get(artWallRows[i]?.listingId),state:artWallState}):({symbol:'art-'+i,rect,catalog:true,row:exhibitRows[i],image:neltudExhibits.imageFor(exhibitRows[i]),state:neltudExhibits.state()})):[];
+ const frameNow=Date.now(),marketGallery=inside?.b.id==='market';
+ const rail=advanceArtRail(artRailTransition,artWallVisibleRows,frameNow,marketGallery&&!$('artWallDialog').open,artRailMotionQuery.matches);
+ artRailTransition=rail.transition;
+ const frameRects=inside?artWallFrames(inside.room):[];
+ const visibleRects=marketGallery?artRailFrames(frameRects,rail.progress,rail.direction):frameRects;
+ const art=inside?visibleRects.map((rect,i)=>inside.b.id==='market'?({symbol:'art-'+i,rect,art:true,row:artWallVisibleRows[i],image:artWallImages.get(artWallVisibleRows[i]?.listingId),state:artWallState}):({symbol:'art-'+i,rect,catalog:true,row:exhibitRows[i],image:neltudExhibits.imageFor(exhibitRows[i]),state:neltudExhibits.state()})):[];
  const interiorData=inside?interiorInformationPanel(inside.b,inside.room):null;
  const street=inside?(interiorData?[interiorData]:[]):streetInformationPanels(places,player);
  if(street.length)void streetInformation.refresh();
@@ -2609,8 +2618,19 @@ for(const type of ['pointerup','click','keydown'])window.addEventListener(type,u
 canvas.addEventListener('webglcontextlost',()=>ambientPreference.suspend());
 
 $('cityMarket').onclick=()=>openArtDialog('cityMarket');
-$('artBudget').oninput=updateArtDialog;
-$('artBudgetReset').onclick=()=>{$('artBudget').value='';updateArtDialog();$('artBudget').focus()};
+$('artBudget').oninput=()=>{artWallPageIndex=0;updateArtDialog()};
+function turnArtWallPage(direction){
+ const previous=artWallPageIndex;
+ artWallPageIndex+=direction;updateArtDialog();
+ if(inside?.b.id==='market'&&previous!==artWallPageIndex)
+  artRailTransition=createArtRailTransition(artWallVisibleRows,direction,Date.now(),artRailMotionQuery.matches);
+ // Genuine grid transition only; the fixed 3D frames switch their displayed works.
+ const items=$('artWallItems');
+ if(typeof items.animate==='function'&&!artRailMotionQuery.matches)
+  items.animate([{transform:'translateX('+direction*14+'px)',opacity:.45},{transform:'translateX(0)',opacity:1}],{duration:220,easing:'ease-out'});
+}
+$('artWallPrev').onclick=()=>turnArtWallPage(-1);$('artWallNext').onclick=()=>turnArtWallPage(1);
+$('artBudgetReset').onclick=()=>{$('artBudget').value='';artWallPageIndex=0;updateArtDialog();$('artBudget').focus()};
 for(const [id,action] of [['artBrowse','buy'],['artSell','sell'],['artRecover','recover']])$(id).onclick=()=>openCityCommerce(action,artTrigger);
 $('artWallButton').onclick=showArtWall;$('artWallRefresh').onclick=refreshArtWall;$('artWallClose').onclick=()=>$('artWallDialog').close();
 let vendingTrigger='artVending';
