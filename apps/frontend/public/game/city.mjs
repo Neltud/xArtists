@@ -51,7 +51,7 @@ import {signPixels,monumentSignPixels} from './city-retail.mjs';
 import {plotCatalogue,plotById,parcelSaleInfo} from './city-parcels.mjs';
 import {exteriorSignagePanels} from './city-exterior-signage.mjs';
 import {loadPlaceCatalog,placeInformation,setPlaceInfoCard,addPlacePlaque} from './city-place-info.mjs';
-import {localizedPurpose,localizedHallTitle} from './city-module-locales.mjs';
+import {localizedPurpose,localizedHallTitle,localizedPlaceInfo,moduleLocaleLabels} from './city-module-locales.mjs';
 import {mountRelics} from './city-relics.mjs';
 import {archivistMuseumResponse,archivistName,museumArchivist} from './city-archivist.mjs';
 import {appendIntelligenceAvatar,intelligenceResident,intelligenceDialogue} from './city-intelligence-avatars.mjs';
@@ -345,7 +345,10 @@ function drawMarketScreens(v,p,eye){
  updateStreetInformation(street);
  // A street panel replaces a legacy façade sign on the same building only. Interiors retain their existing gate.
  const legacy=inside?panels:panels.filter(panel=>!streetInformationKind({id:panel.buildingId}));
- const signs=inside||overview?[]:exteriorSignagePanels(buildings,shoppingSites,eye);
+ const signs=inside||overview?[]:exteriorSignagePanels(buildings,shoppingSites,eye,b=>{
+  const id=b.service||b.id,info=localizedPlaceInfo(placeInformation(placeCatalog,id),id,gameLocale.lang);
+  return {name:placeName(b),subtitle:districtName(b.group)||moduleLocaleLabels(gameLocale.lang).context,caption:info?.title||moduleLocaleLabels(gameLocale.lang).context};
+ });
  if(!legacy.length&&!art.length&&!street.length&&!signs.length){canvas.dataset.streetPanelCount='0';canvas.dataset.interiorPanelCount='0';return;}
  try{const renderedSigns=[];const count=String(marketScreens.draw({panels:[...legacy,...art,...street,...signs],rows:marketRows,v,p,eye,onDraw:panel=>{
   if(!panel.signage)return;
@@ -1857,7 +1860,7 @@ function frame(now){
  const clock=advanceClock(last,now,carry);last=now;cameraDt=clock.dt;
  const paused=gameplayPaused();
  if(ambience&&now-audioAt>200){audioAt=now;ambience.update({player,inside:!!inside,paused,landmarks:luxuryLandmarks,hour:daylightTime(elapsed).hour})}
- if(paused){carry=0}else{
+ if(paused){carry=0;joystick.reset()}else{
   carry=clock.carry;elapsed+=clock.steps*STEP;tickMuseumDoors(clock.steps*STEP);
   if(!inside&&gl){marketEntryRequested=!driving&&!flying(flight)&&!recovery&&!isAirborne(jump)&&marketEntryAligned(marketEntry,player);marketEntryOpen=marketEntryOpening(marketEntryOpen,clock.steps*STEP,marketEntryRequested,reducedFX);
    const active=!driving&&!flying(flight)&&!recovery&&!isAirborne(jump)?approachEntrance(cityEntrances,player):null;

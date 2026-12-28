@@ -12,16 +12,20 @@ export function adRectangles(b){
  const w=4.2,h=2.1;
  return [1,-1].map(facing=>({x:b.x-facing*3.65,y:3.02,z:b.z+facing*(b.depth*.5+1.63),w,h,facing}));
 }
-export function plaqueContent(b){return Object.freeze({kind:'wayfinding',name:b.name,subtitle:districtNames[b.group]||'COMMERCE & CULTURE',caption:'REPÈRE DU LIEU · INFORMATIONS'});}
+export function plaqueContent(b,description){
+ // The caller supplies only the existing localized editorial catalogue; no feed,
+ // price, wallet state or external text is requested by the physical sign.
+ return Object.freeze({kind:'wayfinding',name:description?.name||b.name,subtitle:description?.subtitle||districtNames[b.group]||'COMMERCE & CULTURE',caption:description?.caption||'REPÈRE DU LIEU · INFORMATIONS'});
+}
 export const placeholderContent=Object.freeze({kind:'ad-placeholder',name:'VOTRE ANNONCE ICI',subtitle:'ESPACE PUBLICITAIRE · MAQUETTE',caption:'Aucun annonceur · Aucune réservation'});
-export function exteriorSignagePanels(buildings,shops,eye){
+export function exteriorSignagePanels(buildings,shops,eye,describe=null){
  if(!Array.isArray(eye)||!eye.every(Number.isFinite))return [];
  const all=[...buildings.filter(b=>b.id!=='venues'),...shops].flatMap(b=>[
-  {symbol:'sign-place-'+b.id,rect:plaqueRect(b),signage:plaqueContent(b)},...adRectangles(b).map((rect,i)=>({symbol:'sign-placeholder-'+i,rect,signage:placeholderContent}))
+  {symbol:'sign-place-'+b.id,rect:plaqueRect(b),place:b},...adRectangles(b).map((rect,i)=>({symbol:'sign-placeholder-'+i,rect,signage:placeholderContent}))
  ]);
  // Only nearby/front-facing boards; bounded textures and draw calls on every device.
  return all.filter(({rect})=>(eye[2]-rect.z)*rect.facing>0&&Math.hypot(eye[0]-rect.x,eye[2]-rect.z)<36)
-  .sort((a,b)=>Math.hypot(eye[0]-a.rect.x,eye[2]-a.rect.z)-Math.hypot(eye[0]-b.rect.x,eye[2]-b.rect.z)).slice(0,8);
+  .sort((a,b)=>Math.hypot(eye[0]-a.rect.x,eye[2]-a.rect.z)-Math.hypot(eye[0]-b.rect.x,eye[2]-b.rect.z)).slice(0,8).map(({place,...panel})=>place?{...panel,signage:plaqueContent(place,describe?.(place))}:panel);
 }
 export function addAdvertisingMounts(m,b,M,signPixels){
  for(const r of adRectangles(b)){
@@ -45,7 +49,7 @@ export function addAdvertisingMounts(m,b,M,signPixels){
 }
 function fitted(ctx,text,y,size,color,weight='bold',max=462){
  ctx.font=weight+' '+size+'px sans-serif';while(ctx.measureText(text).width>max&&size>15){size--;ctx.font=weight+' '+size+'px sans-serif';}
- ctx.fillStyle=color;ctx.fillText(text,256,y);
+ ctx.fillStyle=color;ctx.fillText(text,256,y,max);
 }
 export function drawExteriorSignage(ctx,content){
  // 512x256 physical sign texture; no image/network dependencies or text from untrusted ads.
@@ -60,7 +64,7 @@ export function drawExteriorSignage(ctx,content){
  }else{
   // Preserve the real full place name. Greedy two-line split at spaces if needed.
   ctx.font='bold 35px sans-serif';
-  let lines=[content.name];if(ctx.measureText(content.name).width>440){const words=content.name.split(' ');let best=1,score=Infinity;for(let i=1;i<words.length;i++){const a=ctx.measureText(words.slice(0,i).join(' ')).width,b=ctx.measureText(words.slice(i).join(' ')).width;if(Math.max(a,b)<score){score=Math.max(a,b);best=i;}}lines=[words.slice(0,best).join(' '),words.slice(best).join(' ')].filter(Boolean);}
+  let lines=[content.name];if(ctx.measureText(content.name).width>440){const words=content.name.includes(' ')?content.name.split(' '):Array.from(content.name);let best=1,score=Infinity;for(let i=1;i<words.length;i++){const sep=content.name.includes(' ')?' ':'';const a=ctx.measureText(words.slice(0,i).join(sep)).width,b=ctx.measureText(words.slice(i).join(sep)).width;if(Math.max(a,b)<score){score=Math.max(a,b);best=i;}}const sep=content.name.includes(' ')?' ':'';lines=[words.slice(0,best).join(sep),words.slice(best).join(sep)].filter(Boolean);}
   lines.forEach((text,i)=>fitted(ctx,text,lines.length===1?125:105+i*46,41,'#fff4d9','bold'));
  }
  fitted(ctx,content.caption,213,18,'#c3d6d5','normal');

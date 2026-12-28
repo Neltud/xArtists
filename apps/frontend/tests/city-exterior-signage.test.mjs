@@ -39,3 +39,12 @@ test('real Canvas draw instructions retain complete original French names and ex
  for(const b of [...buildings,...shoppingSites]){ctx.texts=[];drawExteriorSignage(ctx,plaqueContent(b));assert.equal(ctx.texts.slice(1,-1).join(' '),b.name,b.id);}
  ctx.texts=[];drawExteriorSignage(ctx,placeholderContent);assert(ctx.texts.includes('VOTRE ANNONCE'));assert(ctx.texts.includes('ICI'));assert(ctx.texts.some(x=>x.includes('Aucune réservation')));
 });
+
+test('nearby plaques resolve only visible places, preserve generic fallback and bound localized text',()=>{
+ const b=buildings.find(b=>b.id==='museum'),eye=[b.door.x,1.8,b.door.z+2],seen=[];
+ const list=exteriorSignagePanels(buildings,shoppingSites,eye,p=>{seen.push(p.id);return {name:p.id==='museum'?'美术馆与文化收藏展示中心':'',subtitle:'文化',caption:'艺术作品的来源与历史'};});
+ assert(seen.length>0&&seen.length<=8);const museum=list.find(p=>p.symbol==='sign-place-museum');assert(museum);assert.equal(museum.signage.caption,'艺术作品的来源与历史');
+ const texts=[],ctx={font:'',clearRect(){},fillRect(){},strokeRect(){},measureText(s){return {width:Array.from(s).length*40}},fillText(s,x,y,max){texts.push(s);assert(max<=462)}};
+ drawExteriorSignage(ctx,museum.signage);assert.equal(texts.slice(1,-1).join(''),museum.signage.name);assert.equal(texts.at(-1),museum.signage.caption);
+ assert.equal(plaqueContent(b,{}).name,b.name);assert.equal(plaqueContent(b,{}).caption,plaqueContent(b).caption);
+});
