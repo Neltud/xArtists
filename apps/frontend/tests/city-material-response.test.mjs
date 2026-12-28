@@ -29,7 +29,19 @@ test('simulated environment colors and material transmissions remain bounded app
  }
  assert.match(fragmentSource,/vec3 skyEnvironment\(vec3 r,float rough\)/);
  assert.match(fragmentSource,/skyEnvironment\(reflected,\.38\)/);
- assert.match(fragmentSource,/float soft=\.12\+c.z\*\.20\+t\*\(\.65\+\.70\*cloud\)/);
+ // Ground-shadow V2 retains the old exact static/interior penumbra while
+ // distinguishing dynamic actors. Cloud/day coefficients are hoisted once.
+ const shadow=fragmentSource.match(/vec2 groundShadow\(vec3 pos,vec3 n,float kind\)\{[\s\S]*?\n return shade;\n\}/)?.[0];
+ assert.ok(shadow,'production ground-shadow shader function missing');
+ assert.match(shadow,/float cloud=skyWeather\.x\*\(1\.-interior\),dayWeight=interior>\.5\?1\.:smoothstep\(\.04,\.40,daylight\);/);
+ assert.match(shadow,/bool actor=c\.w<0\.;/);
+ assert.match(shadow,/float radius=actor\?c\.z\*mix\(1\.,\.68,t\):c\.z;/);
+ assert.match(shadow,/float soft=actor\?\.075\+c\.z\*\.15\+t\*\(\.16\+\.21\*cloud\):\.12\+c\.z\*\.20\+t\*\(\.65\+\.70\*cloud\);/);
+ assert.match(shadow,/float reach=c\.z\+\(actor\?\.075\+c\.z\*\.15\+\.16\+\.21\*cloud:\.12\+c\.z\*\.20\+\.65\+\.70\*cloud\);/);
+ assert.match(shadow,/float core=actor\?mix\(\.38,\.76,cloud\):mix\(\.53,\.73,cloud\);/);
+ assert.match(shadow,/float v=mix\(core,1\.,smoothstep\(max\(\.015,radius-soft\),radius\+soft,dist\)\);/);
+ assert.match(shadow,/if\(actor\)shade\.y=min\(shade\.y,mix\(1\.,v,dayWeight\)\);\s*else shade\.x=min\(shade\.x,interior>\.5\?v:mix\(1\.,v,dayWeight\)\);/);
+ assert.match(shadow,/for\(int i=0;i<8;i\+\+\)\{\s*if\(detailLevel<\.5&&i>=4\)break;/);
  assert.match(fragmentSource,/transmission=clamp\(back\*\.11\+wrap\*\.15,0\.,\.16\)/);
  assert.match(fragmentSource,/if\(detailLevel>\.5&&kind>18\.5&&kind<19\.5\)/);
 });
