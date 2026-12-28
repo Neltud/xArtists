@@ -119,19 +119,29 @@ export function addLuxuryLandscape(m,districts,bounds){
    for(const dz of [-3.6,3.6]){
     m.prism(x+s*5.8,.03,z+dz,.66,.39,stone,10);
     m.prism(x+s*5.8,.42,z+dz,.15,2.1,[.27,.20,.14],8);
-    // Irregular, overlapping rounded crowns instead of a single cone. Lower
-    // boughs and three sculpted leaf masses share the same anchored wind field.
-    const tx=x+s*5.8,tz=z+dz,base=1.8,R=1.25,H=2.25,phase=tx*.19+tz*.17;
-    const bark=M([.31,.236,.153],'wood');
-    m.box(tx-.055,.56,tz+.12,.028,1.82,.028,bark);
-    const crown=(px,py,pz,r,h,col,top)=>m.prism(px,py,pz,r,h,foliageColor(col,base,.85),9,top);
-    crown(tx,base,tz,R*.53,H*.25,[.15,.28,.18],R*.85);
-    crown(tx,base+H*.25,tz,R*.85,H*.38,[.20,.38,.24],R*.92);
-    crown(tx,base+H*.63,tz,R*.92,H*.37,[.27,.46,.28],R*.19);
-    for(let i=0;i<2;i++){
-     const a=phase+i*Math.PI*.86,px=tx+Math.cos(a)*R*.43,pz=tz+Math.sin(a)*R*.43,y=base+H*(.24+i*.12),r=R*(.51-i*.055);
-     crown(px,y,pz,r*.6,H*.20,[.18+i*.035,.35+i*.035,.211],r);
-     crown(px,y+H*.20,pz,r,H*.29,[.29+i*.018,.47+i*.015,.27],r*.14);
+    // Seven asymmetric tufts overlap into a layered crown. Each uses 24
+    // triangles, below the 27 used by each previous capped prism.
+    const tx=x+s*5.8,tz=z+dz,phase=tx*.19+tz*.17;
+    for(let i=0;i<7;i++){
+     const a=phase+i*2.399963,reach=i===6 ? .09:.69+.11*Math.sin(3*a);
+     const px=tx+Math.cos(a)*reach,pz=tz+Math.sin(a)*reach;
+     const py=i===6 ? 3.47:2.43+i*.16+.12*Math.sin(a);
+     const r=i===6 ? .78:.66+.07*Math.cos(a*4),h=.67+.08*Math.sin(2*a);
+     const bottom=[px,py-h,pz],top=[px+.12*Math.cos(a),py+h,pz+.12*Math.sin(a)];
+     const ring=level=>Array.from({length:6},(_,k)=>{
+      const theta=a+k*Math.PI/3+level*.19;
+      const radius=r*(.91+.13*Math.cos(theta*3+phase+level));
+      return [px+Math.cos(theta)*radius,py+h*(level*.37+.13*Math.sin(theta*2)),pz+Math.sin(theta)*radius];
+     });
+     const low=ring(-1),high=ring(1);
+     const leaf=foliageColor([.18+.013*i,.34+.021*i,.19+.009*i],1.8,.85);
+     for(let k=0;k<6;k++){
+      const n=(k+1)%6,light=.94+.12*Math.cos(a+k*Math.PI/3);
+      m.tri(bottom,low[k],low[n],scaleMaterial(leaf,light*.68));
+      m.tri(low[k],high[k],low[n],scaleMaterial(leaf,light*.87));
+      m.tri(low[n],high[k],high[n],scaleMaterial(leaf,light));
+      m.tri(high[k],top,high[n],scaleMaterial(leaf,light*1.17));
+     }
     }
     m.box(x+s*7.2,-.03,z+dz,.11,2.6,.11,bronze);
     m.box(x+s*7.2,2.57,z+dz,.31,.16,.31,light);
