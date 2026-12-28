@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {gardenTreeProfile,gardenTreeShadow} from '../public/game/city-garden-botany.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {streetWind,foliageOffset,streetRouteMarkers,addStreetRouteMarkers} from '../public/game/city-street-polish.mjs';
@@ -50,7 +51,7 @@ test('near tree shadows use fixed eight-caster budget and follow the gust subtly
  const g=gardenSites[0],player={x:g.x+6.9,z:g.z+3.6},first=streetWind(3),next=streetWind(19);
  const a=shadowCasters(buildings,null,player,first),b=shadowCasters(buildings,null,player,next);
  assert.equal(a.length,32);assert(a.every(Number.isFinite));assert.notDeepEqual(a,b);
- assert([...a].some((v,i)=>i%4===2&&Math.abs(v-.94)<1e-5));
+ assert([...a].some((v,i)=>i%4===2&&Math.abs(v-gardenTreeShadow(gardenTreeProfile(g,1,3.6)).r)<1e-5));
  assert.deepEqual(shadowCasters(buildings,{objects:[]},player,first),shadowCasters(buildings,{objects:[]},player,next));
 });
 test('forward route chevrons are bounded, collision-checked, align with turns and never invent a route',()=>{
@@ -71,7 +72,7 @@ test('forward route chevrons are bounded, collision-checked, align with turns an
 
 test('all 24 garden trees have multi-lobed crowns with roots and bounded static foliage detail',async()=>{
  const {addLuxuryLandscape}=await import('../public/game/city-luxury.mjs');const {districts,bounds}=await import('../public/game/city-map.mjs');
- const trees=gardenSites.flatMap(g=>[-1,1].flatMap(s=>[-3.6,3.6].map(dz=>({x:g.x+s*5.8,z:g.z+dz,faces:[],trunk:false}))));
+ const trees=gardenSites.flatMap(g=>[-1,1].flatMap(s=>[-3.6,3.6].map(dz=>({x:g.x+s*5.8,z:g.z+dz,form:gardenTreeProfile(g,s,dz),faces:[],trunk:false}))));
  addLuxuryLandscape({box(){},quad(){},prism(x,y,z,r,h){
   const tree=trees.find(t=>t.x===x&&t.z===z);
   if(tree&&y===.42&&r===.15&&h>=2)tree.trunk=true;
@@ -96,7 +97,7 @@ test('all 24 garden trees have multi-lobed crowns with roots and bounded static 
    const vertices=tree.faces.slice(i*24,(i+1)*24).flat();
    const peak=vertices.reduce((a,b)=>a[1]>b[1]?a:b);
    peaks.push(peak.join(','));
-   assert(Math.max(...vertices.map(v=>v[1]))-Math.min(...vertices.map(v=>v[1]))>.9);
+   assert(Math.max(...vertices.map(v=>v[1]))-Math.min(...vertices.map(v=>v[1]))>.9*tree.form.sy);
   }
   assert.equal(new Set(peaks).size,7);
  }

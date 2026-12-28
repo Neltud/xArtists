@@ -2,6 +2,7 @@
 import {addRetailShop} from './city-retail.mjs';
 import {gardenSites,gardenShops} from './city-map.mjs';
 import {foliageOffset} from './city-street-polish.mjs';
+import {gardenTreeProfile,gardenTreePoint,gardenTreeShadow} from './city-garden-botany.mjs';
 import {createFootfallAudio} from './city-footfall.mjs';
 export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8,sky:9,asphalt:14,paving:15,limestone:16,carPaint:17,plaster:18,skin:19,worsted:20,foliage:21,ashlar:22,architecturalGlass:23,celestialMoon:24});
 const profiles={
@@ -87,7 +88,7 @@ export function addLuxuryInterior(m,room,b){
 }
 // Eight bounded analytic shadow casters, used only near the ground in high/auto
 // detail. This is a soft projected capsule approximation, not a shadow map.
-const gardenShadowTrees=gardenSites.flatMap(g=>[-1,1].flatMap(s=>[-3.6,3.6].map(dz=>({x:g.x+s*5.8,z:g.z+dz,r:.94,h:3.75}))));
+const gardenShadowTrees=gardenSites.flatMap(g=>[-1,1].flatMap(s=>[-3.6,3.6].map(dz=>({x:g.x+s*5.8,z:g.z+dz,...gardenTreeShadow(gardenTreeProfile(g,s,dz))}))));
 export function shadowCasters(buildings,room,player,wind){
  const valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
  const values=new Float32Array(32);
@@ -118,7 +119,8 @@ export function addLuxuryLandscape(m,districts,bounds){
    m.box(x+s*5.2,.046,z,4.3,.012,.07,bronze);
    for(const dz of [-3.6,3.6]){
     m.prism(x+s*5.8,.03,z+dz,.66,.39,stone,10);
-    m.prism(x+s*5.8,.42,z+dz,.15,2.1,[.27,.20,.14],8);
+    const form=gardenTreeProfile(p,s,dz);
+    m.prism(x+s*5.8,.42,z+dz,.15,2.1,M(form.bark,'wood'),8);
     // Seven asymmetric tufts overlap into a layered crown. Each uses 24
     // triangles, below the 27 used by each previous capped prism.
     const tx=x+s*5.8,tz=z+dz,phase=tx*.19+tz*.17;
@@ -135,13 +137,14 @@ export function addLuxuryLandscape(m,districts,bounds){
       return [px+Math.cos(theta)*radius,py+h*(level*.37+.13*Math.sin(theta*2)),pz+Math.sin(theta)*radius];
      });
      const low=ring(-1),high=ring(1);
-     const leaf=foliageColor([.18+.013*i,.34+.021*i,.19+.009*i],1.8,.85);
+     const leaf=foliageColor(form.leaf.map((v,k)=>v+i*[.012,.018,.008][k]),1.8,.85);
+     const face=(a,b,c,color)=>m.tri(...[a,b,c].map(q=>gardenTreePoint(q,tx,tz,form)),color);
      for(let k=0;k<6;k++){
       const n=(k+1)%6,light=.94+.12*Math.cos(a+k*Math.PI/3);
-      m.tri(bottom,low[k],low[n],scaleMaterial(leaf,light*.68));
-      m.tri(low[k],high[k],low[n],scaleMaterial(leaf,light*.87));
-      m.tri(low[n],high[k],high[n],scaleMaterial(leaf,light));
-      m.tri(high[k],top,high[n],scaleMaterial(leaf,light*1.17));
+      face(bottom,low[k],low[n],scaleMaterial(leaf,light*.68));
+      face(low[k],high[k],low[n],scaleMaterial(leaf,light*.87));
+      face(low[n],high[k],high[n],scaleMaterial(leaf,light));
+      face(high[k],top,high[n],scaleMaterial(leaf,light*1.17));
      }
     }
     m.box(x+s*7.2,-.03,z+dz,.11,2.6,.11,bronze);

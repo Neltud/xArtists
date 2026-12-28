@@ -1,4 +1,5 @@
 // Original growing city: botanical detail constrained to existing planters and skyline.
+import {gardenTreeProfile,gardenTreePoint} from './city-garden-botany.mjs';
 import {gardenSites} from './city-map.mjs';
 import {materialColor,foliageColor,scaleMaterial} from './city-luxury.mjs';
 const TAU=Math.PI*2;
@@ -13,9 +14,12 @@ function leaflet(m,x,y,z,a,length,width,color,rise){
 }
 // Four tapered boughs, each carrying a fan of seven folded leaves.
 // The wind anchor matches the garden crowns in city-luxury.
-function gardenBoughs(m,x,z,seed){
+function gardenBoughs(m,x,z,seed,form){
+ // One static transform for both wood and leaf facets, preserving their joins.
+ const original=m;
+ m={tri(a,b,c,color){original.tri(...[a,b,c].map(q=>gardenTreePoint(q,x,z,form)),color)}};
  const turn=rand(seed)*TAU;
- const bark=foliageColor([.28,.19,.12],1.8,.85);
+ const bark=foliageColor(form.bark,1.8,.85);
  for(let j=0;j<4;j++){
   const a=turn+j*2.399963,dx=Math.cos(a),dz=Math.sin(a);
   const reach=1.07+rand(seed+31*j)*.14;
@@ -32,14 +36,14 @@ function gardenBoughs(m,x,z,seed){
    m.tri(root[k],tip[k],root[next],color);
    m.tri(root[next],tip[k],tip[next],color);
   }
-  const tone=greens[Math.floor(rand(seed+j*19)*greens.length)];
+  const tone=form.leaf.map(v=>v*(.94+.12*rand(seed+j*19)));
   for(let k=0;k<7;k++){
    const t=1-.042*Math.abs(k-3),[px,py,pz]=point(t);
    const length=.28+.18*rand(seed+17*j+k);
    const angle=a+(k-3)*.51;
    const rise=(k%2 ? .24:-.09)+.09*rand(seed-k);
    const color=scaleMaterial(foliageColor(tone,1.8,.85),.82+.08*j+.12*(k%2));
-   leaflet(m,px,py,pz,angle,length,length*.22,color,rise);
+   leaflet(m,px,py,pz,angle,length,length*.22*form.width,color,rise);
   }
  }
 }
@@ -55,7 +59,7 @@ export function addBotanicalCanopies(m){
    const flower=petals[(i+j)%petals.length];
    if(j%2===0)for(let k=0;k<5;k++)leaflet(m,px,.48+h,pz,k*TAU/5,.065,.028,flower,.015);
   }
-  gardenBoughs(m,x,z,seed);
+  gardenBoughs(m,x,z,seed,gardenTreeProfile(g,side,dz));
  }
 }
 export function addEcoSkyline(m,bounds){

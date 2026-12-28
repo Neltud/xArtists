@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {gardenTreeProfile} from '../public/game/city-garden-botany.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {buildings,bounds,blocked,gardenSites} from '../public/game/city-map.mjs';
@@ -100,13 +101,13 @@ test('garden boughs stay attached, wind anchored and within the original canopy 
  assert.equal(faces.length,gardenSites.length*4*136);
  let index=0;
  for(const g of gardenSites)for(const side of [-1,1])for(const dz of [-3.6,3.6]){
-  const x=g.x+side*5.8,z=g.z+dz;
+  const x=g.x+side*5.8,z=g.z+dz,form=gardenTreeProfile(g,side,dz);
   const radius=([px,,pz])=>Math.hypot(px-x,pz-z);
   for(let branch=0;branch<4;branch++){
    const group=faces.slice(index,index+34);
    index+=34;
    const [root,tip]=group[0].vertices;
-   assert(radius(root)<.15 && radius(tip)>1);
+   assert(radius(root)<.15 && radius(tip)>Math.min(form.sx,form.sz)*1.0);
    for(const {vertices,wind} of group){
     assert.deepEqual(wind,[21,1.8,.85]);
     for(const v of vertices)assert(radius(v)<1.68 && v[1]>1.4 && v[1]<4.1);
