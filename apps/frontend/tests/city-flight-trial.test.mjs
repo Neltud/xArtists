@@ -51,3 +51,18 @@ test('transient traffic nudge preserves armed challenge but never relaxes launch
  assert(!flightTrialCanRemainReady(initial,ground,()=>false));
  assert(!flightTrialCanRemainReady(initial,cruise,clear));
 });
+
+test('actual analogue precision correction reaches finish after slow frame samples and coasting',()=>{
+ for(const x of [14,16,17.4,18.3,20,21,23]){
+  let car={x,z:(x-5)*3/28,heading:Math.PI/2+Math.atan(3/28),speed:0},f=cruise,s={phase:'flying',count:x<18?2:3,time:0},dt=1/120;
+  const frame=throttle=>{for(let i=0;i<12;i++){
+   const prev=car,old=f,q=stepElectricFlight(f,car,dt,{throttle,steer:0,clear,landingClear:free});car=q.car;f=q.state;s=advanceFlightTrial(s,prev,car,old,f,dt);assert(clear(car));
+  }};
+  const until=(throttle,predicate)=>{for(let i=0;i<400&&!predicate(car);i++)frame(throttle);assert(predicate(car));for(let i=0;i<50&&Math.abs(car.speed)>.001;i++)frame(0);assert(Math.abs(car.speed)<.001);};
+  for(let i=0;i<5&&(s.count!==3||Math.hypot(car.x-18,car.z-18*3/28)>1.8);i++){
+   if(s.count<3){if(car.x>=18)until(-.18,v=>v.x<=17.55);else until(.18,v=>v.x>=18.05)}
+   else if(car.x>18.3)until(-.18,v=>v.x<=18.3);else if(car.x<17.7)until(.18,v=>v.x>=17.7);else break;
+  }
+  assert.equal(s.count,3);assert(Math.hypot(car.x-18,car.z-18*3/28)<=1.8);assert(clear(car));
+ }
+});

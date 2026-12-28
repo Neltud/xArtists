@@ -60,13 +60,42 @@ try {
     try{return await wait(predicate);}finally{if(cdp){await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}else await page.keyboard.up(key);}
    };
    await driveUntil(false,s=>s.x>=14.0);let q=await wait(s=>Math.abs(s.speed)<.001);assert(q.count>=2);
-   // Make a short correction if needed, without writing any gameplay state.
+   // Full throttle, even after release, can coast past the finish on a
+   // slow touch renderer. Use the actual analogue joystick for the final
+   // correction, not a shorter simulated interval or an injected position.
+   // At 18% magnitude maximum forward speed is 1.8 m/s (reverse .81 m/s);
+   // normal 8m/s² release plus a bounded frame is under 0.4m.
+   const fineDriveUntil=async(reverse,predicate)=>{
+    const stick=page.locator('#moveJoystick'),box=await stick.boundingBox(),thumb=await stick.locator('.joystick-thumb').boundingBox();
+    assert(box&&thumb,'joystick precision control must be visible');
+    const radius=Math.max(1,(box.width-thumb.width)/2-4),travel=.14+.86*.18;
+    const x=box.x+box.width/2,y=box.y+box.height/2+(reverse?1:-1)*radius*travel;
+    let cdp;
+    if(mobile){cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});}
+    else{await page.mouse.move(x,y);await page.mouse.down();}
+    try{
+     await page.locator('#moveJoystick.joystick-active').waitFor({state:'visible',timeout:15000});
+     return await wait(predicate);
+    }finally{
+     if(cdp){await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+     else await page.mouse.up();
+    }
+   };
+   console.log('actual stopped approach',mobile?'mobile':'desktop',JSON.stringify(q));
    for(let i=0;i<5&&(q.count!==3||Math.hypot(q.x-18,q.z-18*3/28)>1.8);i++){
-    if(q.x>19){await driveUntil(true,s=>s.x<=18.7);}
-    else{await driveUntil(false,s=>s.x>=18.05);}
+    if(q.count<3){
+     // The final gate needs a genuine forward crossing of x=18, not merely
+     // a stop within the circle's radius. If we overshot without scoring,
+     // physically back up first and retry the forward crossing.
+     if(q.x>=18)await fineDriveUntil(true,s=>s.x<=17.55);
+     else await fineDriveUntil(false,s=>s.x>=18.05);
+    }else if(q.x>18.3){await fineDriveUntil(true,s=>s.x<=18.3);}
+    else if(q.x<17.7){await fineDriveUntil(false,s=>s.x>=17.7);}
+    else break;
     q=await wait(s=>Math.abs(s.speed)<.001);
+    console.log('actual stopped precision correction',i,JSON.stringify(q));
    }
-   assert.equal(q.count,3);assert(corridor(q));assert(Math.hypot(q.x-18,q.z-18*3/28)<=1.8,'within real finish circle');
+   assert.equal(q.count,3);assert(corridor(q));assert(Math.hypot(q.x-18,q.z-18*3/28)<=1.8,'within real finish circle '+JSON.stringify(q));
    await screenshot('finish');
    for(let i=0;i<25;i++){
     if(await flightButton.getAttribute('aria-pressed')==='false')break;
