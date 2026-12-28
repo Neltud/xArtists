@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-27T19:26:58.507Z",
+  "updatedAt": "2026-12-28T00:36:15.055Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798399618034",
-      "timestamp": "19:26",
+      "id": "egld-1798418174494",
+      "timestamp": "00:36",
       "source": "EGLD",
-      "title": "Cotation publique · $2.42 (API MultiversX economics)",
+      "title": "Cotation publique · $2.40 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
@@ -79,6 +79,13 @@
       "source": "CoinDesk",
       "title": "Inside Venice, bitcoin pioneer Erik Voorhees’ $1 billion private AI company",
       "link": "https://www.coindesk.com/business/2026/12/25/inside-venice-bitcoin-pioneer-erik-voorhees-usd1-billion-private-ai-company"
+    },
+    {
+      "id": "egld-1798399618034",
+      "timestamp": "19:26",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.42 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "egld-1798375362625",
@@ -191,13 +198,6 @@
       "source": "CoinDesk",
       "title": "Sanctioned Russian banking giant Sberbank rolls out bitcoin trading to all clients",
       "link": "https://www.coindesk.com/markets/2026/12/25/sanctioned-russian-banking-giant-sberbank-rolls-out-bitcoin-trading-to-all-clients"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798198200000",
-      "timestamp": "11:30",
-      "source": "CoinDesk",
-      "title": "Ripple brings forward XRP’s quantum security upgrade with March 2027 vote target",
-      "link": "https://www.coindesk.com/tech/2026/12/24/ripple-brings-forward-xrp-s-quantum-security-upgrade-with-march-2027-vote-target"
     }
   ]
 }
