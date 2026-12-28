@@ -14,6 +14,7 @@ import MarketplaceDiscoveryGrid from '../components/market/MarketplaceDiscoveryG
 import MarketplaceVerifiedBuy from '../components/market/MarketplaceVerifiedBuy'
 import MarketplaceLiveShelf from '../components/market/MarketplaceLiveShelf'
 import FeaturedArtGallery from '../components/market/FeaturedArtGallery'
+import MerchCollectionPanel from '../components/market/MerchCollectionPanel'
 import NetworkSelector from '../components/NetworkSelector'
 import NetworkClosed from '../components/NetworkClosed'
 import {useWalletNetwork} from '../context/NetworkContext'
@@ -225,6 +226,7 @@ function MultiversxMarketplace(){
     </section>}
 
 
+    {selected==='art'&&<MerchCollectionPanel/>}
     <MainnetJourney current="market" />
 
     <footer className="flex flex-wrap gap-3 border-t border-white/10 pt-5 text-xs text-zinc-400">
@@ -238,3 +240,4 @@ function MultiversxMarketplace(){
     </footer>
   </div>
 }
+

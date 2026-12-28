@@ -95,6 +95,36 @@ underlying commerce gates pass. Do not add a paid integration platform.
 - Tests: supplier and logistics tests use mocked responses. All local tests
   specific to the three merch sprints pass; no end-to-end live dispatch test.
 
+## Sprint 4 — private operator dashboard, token scope probe and brand masters
+- Printful token verification calls official v1 GET /oauth/scopes only. Reject
+  unknown/write scopes for shipping estimate; no orders/file access. Run in
+  the private server environment after injecting a store-level read-only token:
+  `MERCH_PRINTFUL_READ_ONLY=1 node services/access-api/scripts/probe-merch-printful.mjs`.
+  PRINTFUL_PRIVATE_TOKEN must be injected by the operator's secret store; never
+  paste a token into Git, chat, shell history, URLs, frontend env or a report.
+  Live credential test is pending.
+- The private operator/Dot reconciliation merges evidence-linked canonical
+  partner IDs, picks newer nonregressing records, quarantines discrepancies,
+  and proposes next actions without sending emails. An authorized private
+  register export is still needed. No private records in Git.
+- Local dashboard generator:
+  `node services/access-api/scripts/render-merch-dashboard.mjs /private/merch-register.json > /private/merch-dashboard.html`.
+  Input schema: xartists_merch_private_import/v1, operatorContacts, dotContacts
+  and deliveries. Contacts use partnerId, verified, stage, lastAt,
+  evidenceSha256; deliveries use the logistics desk contract. Only explicitly
+  verified/accounted order subsets contribute to displayed margin. Never expose
+  the private HTML from public hosting; unknown values are not zero.
+- Three local original artwork masters based on the existing project-owned
+  xartists-dimension.svg: transparent print cross, monochrome cross for supplier
+  digitization, and geometric Atelier art edition. Artwork vectors are not
+  stitch machine data; supplier must confirm actual file/placement and sample.
+  The six concept SKUs map to these assets; artworkApproved remains false.
+- The original GH-03 rack receives geometric logo details without moving fixtures.
+  The existing public Marketplace page reads the same canonical game catalog
+  and links to the showroom; no new module or checkout. Mobile browser tests
+  added to the existing responsive workflow. Local 38 targeted Node tests
+  passed; local Chromium unavailable (executable missing), browser CI pending.
+
 ## Implementation boundary
 The pure preflight and supplier desk cover candidate evaluation, arithmetic, RFQ drafting,
 exact quote binding and supplier comparison. The separate read-only Printful

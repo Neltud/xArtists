@@ -47,6 +47,25 @@ async function request(path, { method = 'GET', headers = {}, body, fetchImpl, ti
   return { result: json.result, sourceEvidenceSha256: hash(bytes) };
 }
 
+
+const READ_SCOPES = new Set(['orders/read','sync_products/read','file_library/read','webhooks/read','product_templates/read']);
+
+/** Verify a server-configured private token's actual permissions. No order data is read. */
+export async function inspectPrintfulReadOnlyToken({token, operatorAuthorized,
+  fetchImpl=globalThis.fetch,timeoutMs=8000,now=Date.now}={}) {
+  if(operatorAuthorized!==true||typeof token!=='string'||!/^[\x21-\x7e]{1,2048}$/.test(token))
+    throw new TypeError('printful_token_preflight_required');
+  const {result,sourceEvidenceSha256}=await request('/oauth/scopes',{
+    headers:{authorization:'Bearer '+token},fetchImpl,timeoutMs});
+  if(!Array.isArray(result.scopes)||result.scopes.length>50||
+    result.scopes.some(x=>typeof x?.scope!=='string'||x.scope.length>80))throw new Error('printful_bad_scopes');
+  const scopes=[...new Set(result.scopes.map(x=>x.scope))].sort();
+  const readOnly=scopes.length>0&&scopes.every(x=>READ_SCOPES.has(x));
+  return {provider:'printful',observedAt:now(),tokenAuthenticated:true,
+    readOnly,scopeCount:scopes.length,readScopes:scopes.filter(x=>READ_SCOPES.has(x)),
+    sourceEvidenceSha256,checkoutAllowed:false,dispatchAllowed:false};
+}
+
 /** Public GET, no account needed; price/stock are observations, never a sales quote. */
 export async function fetchPrintfulVariant(variantId, { fetchImpl = globalThis.fetch, timeoutMs = 8000, now = Date.now } = {}) {
   if (!positiveId(variantId)) throw new TypeError('invalid_variant');
@@ -72,6 +91,8 @@ export async function estimatePrintfulShipping({ variantId, quantity, country, t
   if (operatorAuthorized !== true || typeof token !== 'string' || !/^[\x21-\x7e]{1,2048}$/.test(token)
     || !positiveId(variantId) || !Number.isInteger(quantity) || quantity < 1 || quantity > 100 || country !== 'FR'
     || (storeId !== undefined && !positiveId(storeId))) throw new TypeError('shipping_preflight_required');
+  const permissions=await inspectPrintfulReadOnlyToken({token,operatorAuthorized,fetchImpl,timeoutMs,now});
+  if(!permissions.readOnly)throw new Error('printful_read_only_token_required');
   const { result, sourceEvidenceSha256 } = await request('/shipping/rates', {
     method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json',
       ...(storeId === undefined ? {} : { 'X-PF-Store-Id': String(storeId) }) },

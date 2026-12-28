@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchPrintfulVariant, estimatePrintfulShipping } from '../src/merchPrintfulReadOnly.mjs';
+import { fetchPrintfulVariant, estimatePrintfulShipping, inspectPrintfulReadOnlyToken } from '../src/merchPrintfulReadOnly.mjs';
 const catalog = { code: 200, result: { variant: { id: 4018, product_id: 71, name:'Blank shirt',
   size:'L', color:'Black', price:'11.95', in_stock:true, availability_status:[{region:'EU',status:'in_stock'}] },
   product: { id:71, currency:'EUR', techniques:[{key:'DTG'}] } } };
@@ -31,6 +31,7 @@ test('no shipping request without explicit authorization, token, correct country
 test('shipping endpoint sends only country and variant, never order or address; estimates remain blocked', async () => {
   const x = await estimatePrintfulShipping({variantId:4018,quantity:1,country:'FR',token:'secret',
     operatorAuthorized:true, address:'private address', fetchImpl:async(url, opts)=>{
+      if(url.endsWith('/oauth/scopes'))return response({code:200,result:{scopes:[{scope:'orders/read'}]}});
       assert.equal(url,'https://api.printful.com/shipping/rates');
       assert.equal(opts.method,'POST');assert.equal(opts.headers.authorization,'Bearer secret');
       assert.deepEqual(JSON.parse(opts.body),{recipient:{country_code:'FR'},items:[{variant_id:4018,quantity:1}],currency:'EUR'});
@@ -44,5 +45,17 @@ test('API failures, non-EUR shipping and oversized payload are not silently acce
   await assert.rejects(fetchPrintfulVariant(4018,{fetchImpl:async()=>new Response('',{status:429})}),/429/);
   await assert.rejects(fetchPrintfulVariant(4018,{fetchImpl:async()=>new Response('x'.repeat(1000001))}),/bad_body/);
   await assert.rejects(estimatePrintfulShipping({variantId:4018,quantity:1,country:'FR',token:'test',operatorAuthorized:true,
-    fetchImpl:async()=>response({code:200,result:[{id:'STANDARD',rate:'1.00',currency:'USD'}]})}),/bad_shipping_rate/);
+    fetchImpl:async(url)=>url.endsWith('/oauth/scopes')?response({code:200,result:{scopes:[{scope:'orders/read'}]}}):response({code:200,result:[{id:'STANDARD',rate:'1.00',currency:'USD'}]})}),/bad_shipping_rate/);
+});
+
+test('authenticated token probe rejects unknown or write permissions without exposing token',async()=>{
+ const fetchImpl=async(url,opts)=>{
+  assert.equal(url,'https://api.printful.com/oauth/scopes');assert.equal(opts.method,'GET');
+  return response({code:200,result:{scopes:[{scope:'orders/read'},{scope:'orders'}]}});
+ };
+ const r=await inspectPrintfulReadOnlyToken({token:'secret',operatorAuthorized:true,fetchImpl});
+ assert.equal(r.tokenAuthenticated,true);assert.equal(r.readOnly,false);
+ assert.ok(!JSON.stringify(r).includes('secret'));
+ await assert.rejects(estimatePrintfulShipping({variantId:4018,quantity:1,country:'FR',token:'secret',
+ operatorAuthorized:true,fetchImpl}),/read_only_token_required/);
 });

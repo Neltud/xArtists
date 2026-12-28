@@ -1685,3 +1685,39 @@ test('Studio exports a private physical artwork distribution ZIP on mobile witho
  expect(writes).toEqual([])
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(12)
 })
+
+
+test('merch collection uses the actual local catalog and brand masters at 360px',async({page})=>{
+ await page.setViewportSize({width:360,height:844})
+ await page.emulateMedia({reducedMotion:'reduce'})
+ const supplierCalls:string[]=[]
+ page.on('request',req=>{if(req.url().includes('api.printful.com'))supplierCalls.push(req.url())})
+ await visit(page,'/marketplace/?lang=fr')
+ const panel=page.locator('#xa-merch-collection')
+ await panel.scrollIntoViewIfNeeded()
+ await expect(panel.getByRole('heading',{name:'Collection xArtists · Atelier'})).toBeVisible()
+ await expect(panel.locator('li')).toHaveCount(6)
+ await expect(panel).toContainText('Aucun article disponible à la commande')
+ await expect(panel.getByRole('link',{name:'Visiter le showroom 3D'})).toHaveAttribute('href',/\/game\/$/)
+ for(const image of await panel.locator('img').all()){
+  await image.scrollIntoViewIfNeeded()
+  await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true)
+ }
+ expect(await panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2)
+ await expect(panel.getByRole('button')).toHaveCount(0)
+ expect(supplierCalls).toEqual([])
+ await panel.screenshot({path:'artifacts/ux-mobile/merch-collection-360.png'})
+})
+
+test('private merch operator dashboard at mobile width does not overflow or invent margin',async({page})=>{
+ await page.setViewportSize({width:360,height:844})
+ // Local fixture, neither provider data nor actual user records.
+ const {buildMerchOperatorDashboard,renderMerchDashboardHtml}=await import('../services/access-api/src/merchOperatorDashboard.mjs')
+ const html=renderMerchDashboardHtml(buildMerchOperatorDashboard({now:Date.now()}))
+ await page.setContent(html)
+ await expect(page.getByRole('heading',{name:'Gestion commerciale xArtists'})).toBeVisible()
+ await expect(page.getByText('Aucun registre importé.')).toBeVisible()
+ await expect(page.getByText('Aucune commande importée.')).toBeVisible()
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2)
+ await page.screenshot({fullPage:true,path:'artifacts/ux-mobile/merch-private-dashboard-360.png'})
+})
