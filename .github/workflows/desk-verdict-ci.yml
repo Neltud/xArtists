@@ -4,19 +4,23 @@ on:
   pull_request:
     paths:
       - services/access-api/src/deskVerdict.mjs
+      - services/access-api/src/totalGoLive.mjs
       - services/access-api/src/commandPlan.mjs
       - services/access-api/src/publicGoLive.mjs
       - services/access-api/src/sovereignReadiness.mjs
       - services/access-api/tests/deskVerdict.test.mjs
+      - services/access-api/tests/totalGoLive.test.mjs
       - .github/workflows/desk-verdict-ci.yml
   push:
     branches: [main]
     paths:
       - services/access-api/src/deskVerdict.mjs
+      - services/access-api/src/totalGoLive.mjs
       - services/access-api/src/commandPlan.mjs
       - services/access-api/src/publicGoLive.mjs
       - services/access-api/src/sovereignReadiness.mjs
       - services/access-api/tests/deskVerdict.test.mjs
+      - services/access-api/tests/totalGoLive.test.mjs
       - .github/workflows/desk-verdict-ci.yml
 
 permissions:
@@ -32,4 +36,4 @@ jobs:
         with:
           node-version: "22"
       - name: Paper desk cannot authorize a total go-live
-        run: node --test services/access-api/tests/deskVerdict.test.mjs services/access-api/tests/publicGoLive.test.mjs services/access-api/tests/commandPlan.test.mjs
+        run: node --test services/access-api/tests/deskVerdict.test.mjs services/access-api/tests/totalGoLive.test.mjs services/access-api/tests/publicGoLive.test.mjs services/access-api/tests/commandPlan.test.mjs
