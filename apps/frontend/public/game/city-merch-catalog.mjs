@@ -1,0 +1,52 @@
+// Display concepts only. No supplier stock, actual design, checkout or price promise.
+// One collection displayed inside the existing GH-03 showroom, not a new module.
+export const MERCH_UNIT_ID='GH-03';
+const F=Object.freeze;
+export const merchCollection=F([
+ F({sku:'XART-TEE',name:'T-shirt xArtists',technique:'Impression',targetCents:2990,shape:'shirt'}),
+ F({sku:'XART-HOOD',name:'Sweat xArtists',technique:'Broderie',targetCents:5990,shape:'hoodie'}),
+ F({sku:'XART-CAP',name:'Casquette xArtists',technique:'Broderie',targetCents:2990,shape:'cap'}),
+ F({sku:'XART-BAG',name:'Sac xArtists',technique:'Impression',targetCents:null,shape:'bag'}),
+ F({sku:'XART-PRINT',name:'Reproduction xArtists',technique:'Impression d’art',targetCents:2490,shape:'print'}),
+ F({sku:'XART-NOTE',name:'Carnet xArtists',technique:'Couverture imprimée',targetCents:null,shape:'notebook'})
+].map(p=>F({...p,currency:'EUR',status:'concept',stock:null,checkoutEnabled:false,artworkApproved:false})));
+export const MERCH_DISCLOSURE='Collection en préparation · concepts 3D, tarifs indicatifs TTC · aucun produit disponible à la commande.';
+export function merchDossier(){
+ return merchCollection.map(p=>p.name+' · '+p.technique+' · '+(p.targetCents===null?'prix à confirmer':(p.targetCents/100).toFixed(2).replace('.',',')+' € indicatifs')).join(' | ');
+}
+// Original stylized display props, confined to existing rack; no new collision.
+export function addMerchShelf(m,o,y,level,M,P){
+ const side=Math.sign(o.x),x=o.x-side*.14,z=o.z;
+ const ink=M([.09,.12,.17],'fabric'),cream=M([.88,.82,.68],'fabric'),gold=P.bronze;
+ const B=(dx,dy,dz,w,h,d,c)=>m.box(x+side*dx,y+dy,z+dz,w,h,d,c);
+ const face=-.23;
+ for(let j=0;j<2;j++){
+  const dz=j?1.09:-1.09,p=merchCollection[level*2+j];
+  if(!p)continue;
+  if(p.shape==='shirt'||p.shape==='hoodie'){
+   const c=p.shape==='shirt'?cream:ink;
+   B(0,.09,dz,.29,.45,.48,c);
+   for(const a of [-1,1])B(0,.35,dz+a*.31,.28,.16,.17,c);
+   B(face,.26,dz-.11,.018,.13,.12,gold);
+   if(p.shape==='hoodie')B(.04,.48,dz,.35,.15,.22,ink);
+  }else if(p.shape==='cap'){
+   B(0,.09,dz,.43,.13,.42,ink);
+   B(-.27,.09,dz,.23,.04,.32,ink);
+   B(-.224,.17,dz,.018,.045,.10,gold);
+  }else if(p.shape==='bag'){
+   B(0,.09,dz,.28,.39,.42,cream);
+   for(const a of [-1,1])B(0,.48,dz+a*.11,.08,.15,.04,cream);
+   B(0,.60,dz,.08,.035,.25,cream);
+   B(face,.23,dz,.018,.12,.12,gold);
+  }else if(p.shape==='print'){
+   B(0,.09,dz,.13,.54,.48,P.walnut);
+   B(-.077,.13,dz,.025,.46,.40,P.white);
+   B(-.094,.18,dz-.07,.014,.29,.13,gold);
+   B(-.094,.33,dz+.09,.014,.17,.12,P.dark);
+  }else{
+   B(0,.09,dz,.20,.39,.32,ink);
+   B(-.11,.12,dz,.015,.32,.26,gold);
+   B(-.122,.18,dz,.01,.17,.14,ink);
+  }
+ }
+}

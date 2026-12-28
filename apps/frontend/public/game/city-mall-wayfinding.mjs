@@ -1,3 +1,4 @@
+import {MERCH_UNIT_ID,MERCH_DISCLOSURE,merchDossier} from './city-merch-catalog.mjs';
 // Local visitor information, never a new service/parcel or an entitlement.
 import {mallUnits,MALL_STATUS} from './city-mall.mjs';
 import {insideBlocked} from './city-life.mjs';
@@ -40,4 +41,5 @@ export function mallVisitMemory(){const seen=new Set(),marked=new Set();return O
  has:id=>marked.has(id),toggle(id){if(!mallUnits.some(u=>u.id===id))return false;if(marked.has(id)){marked.delete(id);return false;}marked.add(id);return true;},
  greeting(id){if(!mallUnits.some(u=>u.id===id))return '';const returning=seen.has(id);seen.add(id);return returning?(marked.has(id)?'Guide du local : bon retour ! Ton repère reste dans ce carnet de session.':'Guide du local : ravi de te revoir dans cette galerie.'):'Guide du local : bienvenue ! Découvre le projet, sans engagement.';}
 });}
-export function mallDossier(unit){if(!mallUnits.includes(unit))return null;return {title:unit.id+' · '+unit.name,details:unit.area.toFixed(2).replace('.',',')+' m² bruts · '+unit.theme+' · RDC',status:MALL_STATUS+'. Aucune réservation, location, priorité ou transaction n’est activée.'};}
+export function mallDossier(unit){if(!mallUnits.includes(unit))return null;return {title:unit.id+' · '+unit.name,details:unit.area.toFixed(2).replace('.',',')+' m² bruts · '+unit.theme+' · RDC'+(unit.id===MERCH_UNIT_ID?' · '+merchDossier():''),status:(unit.id===MERCH_UNIT_ID?MERCH_DISCLOSURE+' ': '')+MALL_STATUS+'. Aucune réservation, location, priorité ou transaction n’est activée.'};}
+

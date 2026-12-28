@@ -20,8 +20,8 @@ function sumCosts(costs, keys) {
   }
   return keys.reduce((sum, key) => sum + costs[key], 0);
 }
-export function calculateMerchMargin({ revenueExTaxCents, supplierCosts, businessCosts }) {
-  if (!CENTS(revenueExTaxCents) || revenueExTaxCents === 0) {
+export function calculateMerchMargin({ revenueExTaxCents, supplierCosts, businessCosts, allowZeroRevenue = false }) {
+  if (!CENTS(revenueExTaxCents) || (revenueExTaxCents === 0 && allowZeroRevenue !== true)) {
     throw new TypeError('Positive sales revenue excluding VAT required');
   }
   const supplierCostCents = sumCosts(supplierCosts, SUPPLIER_COSTS);
@@ -29,7 +29,7 @@ export function calculateMerchMargin({ revenueExTaxCents, supplierCosts, busines
   const totalCostCents = supplierCostCents + businessCostCents;
   const contributionCents = revenueExTaxCents - totalCostCents;
   return { supplierCostCents, businessCostCents, totalCostCents, contributionCents,
-    marginBps: Math.floor(contributionCents * 10_000 / revenueExTaxCents) };
+    marginBps: revenueExTaxCents === 0 ? null : Math.floor(contributionCents * 10_000 / revenueExTaxCents) };
 }
 
 // The normalized quote is immutable by content, not merely by supplier quote ID.

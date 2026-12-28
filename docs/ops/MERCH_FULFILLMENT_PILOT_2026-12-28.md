@@ -66,10 +66,40 @@ underlying commerce gates pass. Do not add a paid integration platform.
   No real quotes, provider contacts, payments, stock reservations or orders
   are created by these modules. All send/dispatch flags remain false.
 
+## Sprint 3 — Printful adapter, showroom and logistics task planner
+- Public catalog adapter: Printful v1 GET products/variant/{id}; fixed HTTPS
+  origin, no redirects, bounded response size and timeout, source fingerprint,
+  provider currency preserved. A catalog price, stock flag or technique is an
+  observation, not a quote or confirmed availability. Reference public variant
+  4018 (Black/L) was inspected via web; no production credential was used.
+- Authenticated shipping estimate: fixed POST shipping/rates, operator gate
+  and server token; FR country only, no address or artwork sent. Dates and rate
+  are partial estimates, no confirmed arrival or final quote. This endpoint
+  remains uncalled with real credentials. Do not poll it as a catalog feed.
+- Contact reconciliation: private canonical partner id and dated evidence,
+  shared with Dot; wait after outreach, draft follow-up only after configurable
+  interval, inspect replies and compare offers. Never log email threads or
+  personal information in public Git and never send a duplicate automatically.
+  Default seven-day waiting period is a proposed operator setting.
+- DAppGame: reuse the existing GH-03 Salon des étoffes in Galerie des Horizons;
+  six concept SKUs and stylized merchandise props inside the existing rack,
+  accessible to a walking player via its original desk dossier. No new building,
+  checkout, design-right claim or live inventory. Four proposed TTC targets;
+  bags and notebooks unpriced. No auto route or rendered browser validation yet.
+- Logistics: pure next-action planner, authenticated evidence required from future
+  private store. Reconcile stage progression, duplicate/conflicting events,
+  delivery deadline and costed verified invoices with closed finance ledger.
+  For actual reconciliation, use realized costs (including incurred return costs
+  rather than forecasts) and revenue after refunds excluding VAT; full refund
+  yields a loss and undefined percentage. No webhook or persistent order writes.
+- Tests: supplier and logistics tests use mocked responses. All local tests
+  specific to the three merch sprints pass; no end-to-end live dispatch test.
+
 ## Implementation boundary
-The pure preflight and supplier desk in access-api and 19 node tests cover candidate
-evaluation, arithmetic, RFQ drafting, exact quote binding and supplier comparison. It does NOT authenticate evidence, persist records,
-make any provider call, charge, place an order or enable catalog sales. Always
+The pure preflight and supplier desk cover candidate evaluation, arithmetic, RFQ drafting,
+exact quote binding and supplier comparison. The separate read-only Printful
+adapter can retrieve public observations and gated shipping estimates; it does
+NOT authenticate operator evidence, persist records, charge, place an order or enable catalog sales. Always
 returns dispatchAllowed=false. The stable request key is not a deployed
 idempotency guarantee. Server integration must source evidence from trusted
 stores, not client JSON; quote details must be immutable and approval bound

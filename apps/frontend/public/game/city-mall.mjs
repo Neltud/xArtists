@@ -1,3 +1,4 @@
+import {MERCH_UNIT_ID,addMerchShelf} from './city-merch-catalog.mjs';
 // Grand Galerie des Horizons: one actual pedestrian floor in an existing
 // cultural retail site. Units are physical design references only: NOT
 // cadastral parcels, available offers, leases, ownership or financial claims.
@@ -114,7 +115,9 @@ function furniture(m,o,M,P){
      const c=M(placements[(i+2+o.index)%8][2],'plaster');
      m.prism(px,y+.08,zz,.16,.13,c,10,.21);m.prism(px,y+.21,zz,.21,.23,c,10,.12);m.prism(px,y+.44,zz,.12,.08,bronze,10,.15);
     }
-   }else if(o.index===2||o.index===7){ // Cloth displays, hanging sculptural textiles.
+   }else if(o.unit===MERCH_UNIT_ID){ // xArtists collection preview in existing textile showroom.
+    addMerchShelf(m,o,y,i,M,P);
+   }else if(o.index===7){ // Cloth displays, hanging sculptural textiles.
     for(let j=0;j<4;j++){const zz=z+(j-1.5)*.92,c=M(placements[(i+j+3)%8][2],'fabric');
      m.box(px,y+.08,zz,.37,.11,.44,walnut);
      m.box(px,y+.19,zz,.31,.39,.33,c);m.box(px,y+.53,zz,.31,.075,.49,c);m.box(px,y+.61,zz,.27,.11,.29,bronze);
@@ -227,3 +230,4 @@ export function addMallExterior(m,s,signPixels,M){
  B(0,.024,Z+2.25,w,.012,4.5,stone);B(0,.04,Z+2.4,2.3,.017,2.20,bronze);
  return true;
 }
+
