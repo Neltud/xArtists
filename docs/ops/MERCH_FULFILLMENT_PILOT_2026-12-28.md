@@ -40,9 +40,35 @@ underlying commerce gates pass. Do not add a paid integration platform.
    exceptions routed to operator/customer support. No silent supplier fallback,
    tax or date changes. Seller retains responsibility for consumer delivery.
 
+## Sprint 2 — supplier desk, no outbound calls
+- `prepareMerchRfq` drafts a structured request for samples or customer fulfillment:
+  exact product/material, base color, print, embroidery, woven label or sewn
+  patch, placement, dimensions, colors and neutral/branded packaging. The draft
+  does not send anything, transmit artwork or expose private customer details.
+  Country alone is insufficient for a final carrier quote: authorized destination
+  details are resolved separately by the future adapter and bound by reference.
+- `compareMerchOffers` compares replies recorded by an operator or future authenticated
+  adapter, not invented prices. It checks matching production and destination
+  fingerprints, provenance, validity, availability, direct delivery, cost and
+  arrival window. Ranking maximizes contribution on customer orders and minimizes
+  landed cost for samples, with arrival date as tie-breaker. Missing approval or
+  payment remains explicitly pending even for a sourcing-eligible offer.
+  Conflicting snapshots under the same supplier/quote ID cannot be preferred.
+- Quote v2 fingerprints cover amount components, total debit, source evidence,
+  exact specs, destination, delivery and validity. Any change requires a new
+  approval. QC must match the exact production specification. Money thresholds
+  now compare the actual supplier cash debit (including recoverable VAT when
+  charged) against the cap, not merely the accounting cost. Economic margin
+  still excludes recoverable VAT. No hash authenticates the supplier by itself.
+- Input scope: canonical EUR integer cents; sourceKind is supplier_api or
+  written_supplier_reply; sourceEvidenceSha256 identifies a privately retained,
+  operator-attested reply. An LLM's interpretation is not verified evidence.
+  No real quotes, provider contacts, payments, stock reservations or orders
+  are created by these modules. All send/dispatch flags remain false.
+
 ## Implementation boundary
-The new pure preflight module in access-api and nine node tests cover candidate
-evaluation and arithmetic. It does NOT authenticate evidence, persist records,
+The pure preflight and supplier desk in access-api and 19 node tests cover candidate
+evaluation, arithmetic, RFQ drafting, exact quote binding and supplier comparison. It does NOT authenticate evidence, persist records,
 make any provider call, charge, place an order or enable catalog sales. Always
 returns dispatchAllowed=false. The stable request key is not a deployed
 idempotency guarantee. Server integration must source evidence from trusted
@@ -50,7 +76,7 @@ stores, not client JSON; quote details must be immutable and approval bound
 to the exact quote snapshot.
 Next: reconcile existing Dot proposals and contacts before creating more.
 Approve supplier accounts/credentials and data processing terms, connect read-only
-quote adapter; persist RFQs/sample QC and consent; integrate checkout and inventory
+quote adapter; persist RFQs/sample QC and consent in the existing operator workflow; integrate checkout and inventory
 only after end-to-end sandbox and legal review. Confirm tax/returns, product
 safety, branding and fulfillment contract for each market. No purchase yet.
 

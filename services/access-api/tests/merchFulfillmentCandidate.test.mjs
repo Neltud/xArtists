@@ -1,25 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateMerchMargin, reviewMerchCandidate } from '../src/merchFulfillmentCandidate.mjs';
+import { calculateMerchMargin, reviewMerchCandidate, merchQuoteFingerprint } from '../src/merchFulfillmentCandidate.mjs';
 
 const now = Date.UTC(2026, 11, 28);
 const day = 86_400_000;
 const art = 'a'.repeat(64);
 function fixture(kind = 'customer') {
   const request = { id: 'order-1', kind, variant: 'shirt-black-M', artworkSha256: art,
+    productionSpecSha256: 'c'.repeat(64), destinationSha256: 'd'.repeat(64),
     country: 'FR', quantity: 1, latestArrival: now + 10 * day, grossPaidCents: 2990,
     revenueExTaxCents: 2492, businessCosts: { paymentFee: 90, returnsReserve: 100,
       marketing: 100, royalty: 0, allocatedOverhead: 60 } };
   const quote = { id: 'quote-1', supplier: 'printful', currency: 'EUR', variant: request.variant,
-    artworkSha256: art, quantity: 1, country: 'FR', issuedAt: now - 1000, expiresAt: now + day,
+    artworkSha256: art, productionSpecSha256: request.productionSpecSha256,
+    destinationSha256: request.destinationSha256, sourceKind: 'written_supplier_reply',
+    sourceEvidenceSha256: 'e'.repeat(64), supplierCashCents: 1680, quantity: 1, country: 'FR', issuedAt: now - 1000, expiresAt: now + day,
     availabilityConfirmed: true, directFulfillmentConfirmed: true,
     etaEarliest: now + 3 * day, etaLatest: now + 8 * day,
     costs: { product: 800, decoration: 200, branding: 0, shipping: 350,
       packaging: 50, nonrecoverableTaxAndDuty: 0 } };
   const evidence = { rightsApproved: true,
     payment: { verified: true, orderId: request.id, currency: 'EUR', amountCents: 2990 },
-    sampleQc: { approved: true, supplier: quote.supplier, variant: request.variant, artworkSha256: art },
-    approval: { approved: true, requestId: request.id, quoteId: quote.id, supplier: quote.supplier,
+    sampleQc: { approved: true, supplier: quote.supplier, variant: request.variant, artworkSha256: art, productionSpecSha256: request.productionSpecSha256 },
+    approval: { approved: true, requestId: request.id, quoteId: quote.id, quoteFingerprint: merchQuoteFingerprint(quote), supplier: quote.supplier,
       variant: request.variant, artworkSha256: art, quantity: 1, country: 'FR',
       maxSupplierCostCents: 2000, expiresAt: now + day } };
   const policy = { maxQuoteAgeMs: day, maxSampleCostCents: 2000,
@@ -65,6 +68,7 @@ test('changed artwork, missing supplier confirmation and wrong payment are block
 test('low margin, increased supplier cost, missing QC and operator approval block', () => {
   const input = fixture();
   input.quote.costs.product += 900;
+  input.quote.supplierCashCents += 900;
   input.evidence.sampleQc.approved = false;
   input.evidence.approval.approved = false;
   const result = reviewMerchCandidate(input);
@@ -96,4 +100,26 @@ test('missing evidence, invalid quantity, and expired approval fail closed', () 
   for (const reason of ['invalid_request', 'design_rights_unapproved', 'operator_approval_missing'])
     assert.ok(result.reasons.includes(reason));
   assert.equal(result.dispatchAllowed, false);
+});
+
+test('the gross supplier debit cannot exceed the authorization even with sufficient ex-tax margin', () => {
+  const input = fixture();
+  input.policy.maxOrderCostCents = 1500;
+  assert.ok(reviewMerchCandidate(input).reasons.includes('budget_exceeded_or_unknown'));
+  input.quote.supplierCashCents = undefined;
+  assert.ok(reviewMerchCandidate(input).reasons.includes('supplier_cash_unknown'));
+});
+test('a same-ID quote change invalidates approval, even when it stays below the budget', () => {
+  const input = fixture();
+  input.quote.etaLatest += 1;
+  assert.ok(reviewMerchCandidate(input).reasons.includes('operator_approval_missing'));
+});
+test('destination, source and physical production specification must be bound', () => {
+  const input = fixture();
+  input.quote.destinationSha256 = 'f'.repeat(64);
+  input.quote.sourceEvidenceSha256 = '';
+  input.evidence.sampleQc.productionSpecSha256 = 'b'.repeat(64);
+  const result = reviewMerchCandidate(input);
+  for (const reason of ['quote_mismatch', 'missing_supplier_source', 'sample_not_approved'])
+    assert.ok(result.reasons.includes(reason));
 });

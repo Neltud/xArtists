@@ -32,6 +32,20 @@ export function calculateMerchMargin({ revenueExTaxCents, supplierCosts, busines
     marginBps: Math.floor(contributionCents * 10_000 / revenueExTaxCents) };
 }
 
+// The normalized quote is immutable by content, not merely by supplier quote ID.
+// Hashes are binding identifiers, not authentication or digital signatures.
+export function merchQuoteFingerprint(quote = {}) {
+  const keys = ['id', 'supplier', 'currency', 'variant', 'artworkSha256',
+    'productionSpecSha256', 'destinationSha256', 'quantity', 'country',
+    'issuedAt', 'expiresAt', 'etaEarliest', 'etaLatest',
+    'availabilityConfirmed', 'directFulfillmentConfirmed', 'supplierCashCents',
+    'sourceKind', 'sourceEvidenceSha256'];
+  return createHash('sha256').update(JSON.stringify([
+    'merch-quote/v2', ...keys.map(key => quote[key] ?? null),
+    ...SUPPLIER_COSTS.map(key => quote.costs?.[key] ?? null),
+  ])).digest('hex');
+}
+
 // Server-side preview ONLY. Evidence MUST subsequently come from authenticated
 // payment records, supplier replies/adapters and operator decisions, never a browser.
 // Does not persist, contact a supplier, reserve stock, charge or dispatch.
@@ -41,16 +55,21 @@ export function reviewMerchCandidate({ request = {}, quote = {}, evidence = {}, 
   const sample = request.kind === 'sample';
   need(sample || request.kind === 'customer', 'invalid_kind');
   need(ID(request.id) && ID(request.variant) && SHA(request.artworkSha256)
+    && SHA(request.productionSpecSha256) && SHA(request.destinationSha256)
     && COUNTRY(request.country) && Number.isInteger(request.quantity)
     && request.quantity >= 1 && request.quantity <= 100, 'invalid_request');
   need(ID(quote.id) && ID(quote.supplier) && quote.currency === 'EUR'
     && quote.variant === request.variant && quote.artworkSha256 === request.artworkSha256
+    && quote.productionSpecSha256 === request.productionSpecSha256
+    && quote.destinationSha256 === request.destinationSha256
     && quote.quantity === request.quantity && quote.country === request.country,
     'quote_mismatch');
   need(TIME(now) && TIME(quote.issuedAt) && TIME(quote.expiresAt)
     && Number.isSafeInteger(policy.maxQuoteAgeMs) && policy.maxQuoteAgeMs > 0
     && quote.issuedAt <= now && quote.expiresAt > now && quote.expiresAt > quote.issuedAt
     && now - quote.issuedAt <= policy.maxQuoteAgeMs, 'quote_stale');
+  need(['supplier_api', 'written_supplier_reply'].includes(quote.sourceKind)
+    && SHA(quote.sourceEvidenceSha256), 'missing_supplier_source');
   need(quote.availabilityConfirmed === true && quote.directFulfillmentConfirmed === true,
     'fulfillment_unconfirmed');
   need(TIME(quote.etaEarliest) && TIME(quote.etaLatest) && TIME(request.latestArrival)
@@ -61,15 +80,20 @@ export function reviewMerchCandidate({ request = {}, quote = {}, evidence = {}, 
   let margin = null;
   try { supplierCostCents = sumCosts(quote.costs, SUPPLIER_COSTS); }
   catch { reasons.push('missing_supplier_costs'); }
+  // Cash cap includes recoverable VAT and any other actual supplier debit.
+  const supplierCashCents = CENTS(quote.supplierCashCents) ? quote.supplierCashCents : null;
+  need(supplierCashCents !== null && supplierCostCents !== null
+    && supplierCashCents >= supplierCostCents, 'supplier_cash_unknown');
   const cap = sample ? policy.maxSampleCostCents : policy.maxOrderCostCents;
-  need(CENTS(cap) && supplierCostCents !== null && supplierCostCents <= cap, 'budget_exceeded_or_unknown');
+  need(CENTS(cap) && supplierCashCents !== null && supplierCashCents <= cap, 'budget_exceeded_or_unknown');
   if (sample) {
     need(Number.isInteger(policy.maxSampleQuantity) && policy.maxSampleQuantity >= 1
       && request.quantity <= policy.maxSampleQuantity, 'sample_quantity_exceeded');
   } else {
     const qc = evidence.sampleQc;
     need(qc?.approved === true && qc.supplier === quote.supplier
-      && qc.variant === request.variant && qc.artworkSha256 === request.artworkSha256,
+      && qc.variant === request.variant && qc.artworkSha256 === request.artworkSha256
+      && qc.productionSpecSha256 === request.productionSpecSha256,
       'sample_not_approved');
     const payment = evidence.payment;
     need(payment?.verified === true && payment.orderId === request.id
@@ -87,17 +111,19 @@ export function reviewMerchCandidate({ request = {}, quote = {}, evidence = {}, 
   }
   // Approval must cover the exact quoted scope and maximum supplier spend.
   const approval = evidence.approval;
+  const quoteFingerprint = merchQuoteFingerprint(quote);
   need(approval?.approved === true && approval.requestId === request.id
-    && approval.quoteId === quote.id && approval.supplier === quote.supplier
+    && approval.quoteId === quote.id && approval.quoteFingerprint === quoteFingerprint
+    && approval.supplier === quote.supplier
     && approval.variant === request.variant && approval.artworkSha256 === request.artworkSha256
     && approval.quantity === request.quantity && approval.country === request.country
-    && CENTS(approval.maxSupplierCostCents) && supplierCostCents !== null
-    && supplierCostCents <= approval.maxSupplierCostCents
+    && CENTS(approval.maxSupplierCostCents) && supplierCashCents !== null
+    && supplierCashCents <= approval.maxSupplierCostCents
     && TIME(approval.expiresAt) && approval.expiresAt > now, 'operator_approval_missing');
   return {
     candidateReady: reasons.length === 0,
     dispatchAllowed: false,
-    reasons, supplierCostCents, margin,
+    reasons, supplierCostCents, supplierCashCents, quoteFingerprint, margin,
     etaLatest: TIME(quote.etaLatest) ? quote.etaLatest : null,
     // Stable across quote refreshes. Future database must enforce uniqueness.
     idempotencyKey: ID(request.id) && (sample || request.kind === 'customer')
