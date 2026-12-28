@@ -4,9 +4,21 @@ import {materialColor} from './city-luxury.mjs';
 // Their station IDs, action routing and inspection model remain unchanged.
 const families=new Set(['archive','rack','vault','desk','console','counter','screen','panel','display','bench','lounge','podium','stall']);
 const color=(a,k=1)=>a.map(v=>Math.max(0,Math.min(1,v*k)));
-export function addActivityFurniture(mesh,o,room,b){
+const actions=Object.freeze({
+ vault:['Ouvrir la porte coulissante','Refermer la porte'],
+ archive:['Tirer le casier','Rentrer le casier'],
+ rack:['Extraire le module','Rentrer le module'],
+ desk:['Ouvrir le tiroir','Fermer le tiroir'],
+ console:['Ouvrir le tiroir technique','Fermer le tiroir technique']
+});
+export const activityFurnitureControl=kind=>Object.hasOwn(actions,kind)?actions[kind]:null;
+export function activityFurnitureMotion(from,to,ms,reduced=false){
+ const t=reduced?1:Math.max(0,Math.min(1,(Number.isFinite(ms)?ms:0)/420));
+ return from+(to-from)*t*t*(3-2*t);
+}
+export function addActivityFurniture(mesh,o,room,b,openness=0){
  const art=artDirection(b?.id);if(!art||!families.has(o.kind)||room?.retail)return false;
- const {x,z,w,h,d,kind}=o;
+ const {x,z,w,h,d,kind}=o,open=Number.isFinite(openness)?Math.max(0,Math.min(1,openness)):0;
  const variant=[...b.id].reduce((n,c)=>n+c.charCodeAt(0),0)%3;
  const frame=materialColor(color(art.trim,.72),'metal'),surface=materialColor(color(art.stone,.87),'wood'),
  pane=materialColor([.10,.19,.23],'glass'),signal=materialColor(art.lamp,'light'),dark=materialColor([.12,.14,.17],'metal');
@@ -17,15 +29,17 @@ export function addActivityFurniture(mesh,o,room,b){
  if(kind==='archive'||kind==='rack'||kind==='vault'){
   B(0,0,0,.98,1,.96,frame);B(0,.06,.47,.86,.88,.025,dark);
   if(kind==='vault'){
-   B(0,.12,.485,.72,.76,.025,surface);
-   B(.15,.43,.472,.16,.12,.052,frame);B(.15,.465,.482,.065,.045,.025,signal);
+   B(.68*open,.12,.485,.72,.76,.025,surface);
+   B(.15+.68*open,.43,.472,.16,.12,.052,frame);B(.15+.68*open,.465,.482,.065,.045,.025,signal);
    for(const y of [.22,.68])B(-.35,y,.475,.085,.12,.035,dark);
   }else{
    const rows=kind==='rack'?5:4;
    for(let i=0;i<rows;i++){
     const y=.12+i*.72/rows;B(0,y,.484,.78,.045,.025,surface);
-    if(kind==='rack'){B(-.12,y+.055,.485,.48,.035,.025,dark);for(let k=0;k<3;k++)B(.21+k*.045,y+.055,.485,.018,.024,.025,signal)}
-    else for(let j=0;j<4;j++)B(-.29+j*.18,y+.055,.485,.12,.105,.025,j===variant?signal:surface);
+    const slide=i===1?open*.32:0;
+    if(i===1&&open>0)B(0,y+.045,.31+slide*.5,.76,.065,.32+slide,frame);
+    if(kind==='rack'){B(-.12,y+.055,.485+slide,.48,.035,.025,dark);for(let k=0;k<3;k++)B(.21+k*.045,y+.055,.485+slide,.018,.024,.025,signal)}
+    else for(let j=0;j<4;j++)B(-.29+j*.18,y+.055,.485+slide,.12,.105,.025,j===variant?signal:surface);
    }
   }
  }else if(['screen','panel','display'].includes(kind)){
@@ -50,7 +64,11 @@ export function addActivityFurniture(mesh,o,room,b){
    B(0,.08,.28,.84,.70,.20,frame);B(0,.48,.395,.60,.055,.025,signal);
   }else{
    B(.30,.12,0,.29,.62,.75,frame);
-   for(const y of [.25,.47,.64])B(.30,y,.38,.20,.035,.025,signal);
+   for(const y of [.25,.47,.64]){
+    const slide=y===.47?open*.38:0;
+    B(.30,y-.065,.35+slide*.5,.25,.13,.09+slide,frame);
+    B(.30,y,.38+slide,.20,.035,.025,signal);
+   }
   }
   if(kind==='console'){
    B(0,.71,-.25,.78,.27,.25,pane);

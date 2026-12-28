@@ -31,8 +31,27 @@ test('six walkable gardens avoid plots, have real collisions and accessible serv
   assert(buildings.some(b=>b.id===p.service));assert(findRoute({x:0,z:0},p.approach).length>1);
  }
  assert.equal(gardenSites.length,6);for(const b of buildings)assert(!blocked(b.door.x,b.door.z));
- let staticCount=0,signQuads=0;addLuxuryLandscape({box(){staticCount++},prism(){staticCount++},quad(){signQuads++}},districts,bounds);assert(staticCount>120&&staticCount<850);assert(signQuads>0&&signQuads<1500);
+ let staticCount=0,signQuads=0;addLuxuryLandscape({tri(){},box(){staticCount++},prism(){staticCount++},quad(){signQuads++}},districts,bounds);assert(staticCount>120&&staticCount<850);assert(signQuads>0&&signQuads<1500);
  const collect=(seconds,reduced,performance)=>{const a=[];addFountainEffects({prism(...args){a.push(args)}},points,points[0],seconds,reduced,performance);return a};
  assert.equal(collect(0,false,true).length,0);assert.equal(collect(0,false,false).length,9);assert.deepEqual(collect(0,true,false),collect(10,true,false));
 });
 test('ambient controller fails closed when Web Audio is unavailable',async()=>{const audio=createLuxuryAmbience(undefined);assert.equal(await audio.toggle(),false);audio.update({player:{x:0,z:0},paused:false});audio.silence();assert.equal(await audio.stop(),false)});
+
+test('garden crowns have closed, non-degenerate tufts within the old triangle budget',()=>{
+ const edges=new Map();
+ let count=0;
+ addLuxuryLandscape({box(){},prism(){},quad(){},tri(a,b,c,color){
+  if(color.material?.[0]!==MATERIAL.foliage)return;
+  count++;
+  assert.deepEqual(color.material,[MATERIAL.foliage,1.8,.85]);
+  const u=b.map((v,i)=>v-a[i]),v=c.map((q,i)=>q-a[i]);
+  assert(Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])>1e-6);
+  for(const [p,q] of [[a,b],[b,c],[c,a]]){
+   const key=p.join(',')+'|'+q.join(',');
+   assert(!edges.has(key));
+   edges.set(key,q.join(',')+'|'+p.join(','));
+  }
+ }},districts,bounds);
+ assert.equal(count,gardenSites.length*4*7*24);
+ for(const reverse of edges.values())assert(edges.has(reverse));
+});
