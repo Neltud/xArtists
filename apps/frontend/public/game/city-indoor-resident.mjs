@@ -1,3 +1,4 @@
+import {personality} from './city-social.mjs';
 import {insideBlocked,stationPoints} from './city-life.mjs';
 import {artDirection} from './city-place-art-direction.mjs';
 // One resident on a checked service-side patrol. No second crowd system or
@@ -26,7 +27,7 @@ export function indoorServiceResident(room,player,seconds=0,reduced=false){
  let state=rooms.get(room);
  if(state===undefined){
   const route=indoorServiceRoute(room);
-  state=route?{route,x:route[0].x,z:route[0].z,target:1,dwell:2.6,last:null,facing:.35}:null;
+  state=route?{traits:personality('guide-'+room.id),route,x:route[0].x,z:route[0].z,target:1,dwell:2.6,last:null,facing:.35}:null;
   rooms.set(room,state);
  }
  if(!state)return null;
@@ -39,7 +40,7 @@ export function indoorServiceResident(room,player,seconds=0,reduced=false){
  else if(!reduced&&state.route.length>1){
   state.dwell=Math.max(0,state.dwell-dt);
   if(!state.dwell){
-   const goal=state.route[state.target],dx=goal.x-state.x,dz=goal.z-state.z,len=Math.hypot(dx,dz),step=Math.min(len,.85*dt);
+   const goal=state.route[state.target],dx=goal.x-state.x,dz=goal.z-state.z,len=Math.hypot(dx,dz),step=Math.min(len,(.72+.13*state.traits.energy)*dt);
    if(len>.001){
     goalFacing=Math.atan2(dx,dz);
     const p={x:state.x+dx/len*step,z:state.z+dz/len*step};
@@ -47,7 +48,7 @@ export function indoorServiceResident(room,player,seconds=0,reduced=false){
      state.x=p.x;state.z=p.z;walking=true;
     }
    }
-   if(distance(state,goal)<.002){state.target=1-state.target;state.dwell=3.1;}
+   if(distance(state,goal)<.002){state.target=1-state.target;state.dwell=2.4+1.4*state.traits.curiosity;}
   }
  }
  if(!reduced&&dt>0){const diff=Math.atan2(Math.sin(goalFacing-state.facing),Math.cos(goalFacing-state.facing));state.facing+=Math.max(-5*dt,Math.min(5*dt,diff));}

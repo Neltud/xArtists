@@ -1,5 +1,6 @@
 // Fixed-step, presentation-independent local crowd spacing. No new agents, RNG or services.
 import {avoidCitizenBodies,PEDESTRIAN_CLEARANCE} from './city-pedestrian-contact.mjs';
+import {personality,socialEngine} from './city-social.mjs';
 const CLEAR=.40,SPACING=.92,MAX_OFFSET=1.30,MAX_SPEED=1.35,MAX_WALK_SPEED=1.75,TURN_RATE=5.0,CELL=1.4;
 const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
 const key=(x,z)=>x+':'+z;
@@ -30,6 +31,7 @@ export function nearestCrowdCitizen(player,citizens,radius=2.8){
  return best;
 }
 export function createStreetCrowd(){
+ const react=socialEngine();
  let last=null,state=new Map(),sample=[];
  return {
   sample(time,citizens,{blocked=()=>false,vehicles=[],pedestrian=null,pedestrianOverlaps=()=>true}={}){
@@ -82,6 +84,9 @@ export function createStreetCrowd(){
      if(d>.001){dx+=sx*f/d;dz+=sz*f/d}
      else dx+=i>b.i?f:-f;
     }
+    const traits=old?.traits??personality(p.id??i);
+    const action=react({...p,x,z,traits},neighbors,time);
+    if(action){dx+=action.dx;dz+=action.dz;}
     for(const v of nearbyVehicles){
      if(!Number.isFinite(v.speed)||Math.abs(v.speed)<1.25||!Number.isFinite(v.heading))continue;
      const sign=Math.sign(v.speed),fx=Math.sin(v.heading)*sign,fz=-Math.cos(v.heading)*sign;
@@ -122,11 +127,15 @@ export function createStreetCrowd(){
     }
     accepted.set(i,{x:nx,z:nz});
     const pose=p.recoiling?{facing:rawFacing(p),moving:!!p.moving,speed:p.speed||0}:motionPose(p,old,nx,nz,dt);
-    state.set(p.id??i,{x:nx,z:nz,bx:p.x,bz:p.z,dx:nx-p.x,dz:nz-p.z,...pose});
+    state.set(p.id??i,{x:nx,z:nz,traits,bx:p.x,bz:p.z,dx:nx-p.x,dz:nz-p.z,...pose});
     // Minimal stationary callers retain their shape; real resident records
     // publish one coherent position, facing and gait to rendering/contact.
     if(nx===p.x&&nz===p.z&&!Number.isFinite(p.facing)&&p.moving===undefined&&!pose.moving)return p;
-    return {...p,x:nx,z:nz,...pose};
+    if(action)return {...p,traits,x:nx,z:nz,...pose,gesture:action.gesture,social:action.mode,interlocutor:action.with};
+    // A small individual offset breaks synchronized idle gestures without
+    // changing authored speech, animation speed or the collision anchor.
+    const phase=Number.isFinite(p.phase)?p.phase+.35*(traits.energy-.5):p.phase;
+    return {...p,traits,phase,x:nx,z:nz,...pose};
    });
    return sample;
   }

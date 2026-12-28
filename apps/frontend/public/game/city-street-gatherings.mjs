@@ -1,3 +1,4 @@
+import {personality} from './city-social.mjs';
 // Local, deterministic street programming. Sources are original authored scenes.
 const site=(id,x,z,title,destination,names)=>Object.freeze({id,x,z,title,destination,names:Object.freeze(names)});
 export const streetGatherings=Object.freeze([
@@ -11,6 +12,7 @@ const residents=[
  {color:[.24,.47,.44],skin:[.46,.29,.21],style:'visitor'},
  {color:[.40,.33,.62],skin:[.88,.69,.56],style:'architect'}
 ];
+const speakers=new Map(streetGatherings.map(s=>[s,s.names.map((_,i)=>personality('gather-'+s.id+'-'+i))]));
 const RADIUS=1.04,ring=2.23,TAU=Math.PI*2;
 const wrap=t=>((t%48)+48)%48;
 export function streetGatheringBlocked(x,z,r){
@@ -24,14 +26,14 @@ export function gatheringResidents(time,blocked){
   for(let i=0;i<3;i++){
    // Small arrivals around the ring, without walking through its planter or
    // another person's authored slot. Position, talk and car sweeps share it.
-   const u=wrap(phase+i*1.6),t=Math.max(0,Math.min(1,(u-36)/7));
+   const u=wrap(phase+i*1.6+.6*speakers.get(s)[i].energy),t=Math.max(0,Math.min(1,(u-36)/7));
    const progress=t*t*(3-2*t);
    const shift=.33*Math.sin(progress*Math.PI);
    const direction=.38+index*.17+i*TAU/3+shift;
    const x=s.x+Math.cos(direction)*ring,z=s.z+Math.sin(direction)*ring;
    if(blocked(x,z,.65))continue;
    const moving=t>0&&t<1,lead=(slot%3)===i;
-   const gesture=moving?'none':lead?['talk','sketch','observe','talk'][slot]:'listen';
+   const gesture=moving?'none':lead?['talk','sketch','observe','talk'][slot]:speakers.get(s)[i].curiosity>.7?'observe':'listen';
    const turn=progress<.5?1:-1;
    const face=moving?Math.atan2(-Math.sin(direction)*turn,-Math.cos(direction)*turn):Math.atan2(s.x-x,s.z-z);
    result.push({...residents[i],id:'gather-'+s.id+'-'+i,name:s.names[i],gathering:s,phase:i*2.7+index,
