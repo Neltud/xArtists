@@ -6,19 +6,15 @@
  *
  * PAPER / SANDBOX: no payment execution in this module.
  */
+import { getPack } from './packCatalog.mjs'
+export { PACK_FIAT_CENTS } from './packCatalog.mjs'
+
 export const RULE1 = Object.freeze({
   margin: 0.04,
   egldDecimals: 4,
   toleranceEur: 0.02,
   quoteTtlMs: 12 * 60 * 1000,
   currency: 'EUR',
-})
-
-/** Client-facing anchors (centimes). */
-export const PACK_FIAT_CENTS = Object.freeze({
-  pulse: 11000,
-  yield: 7500,
-  sentinel: 5000,
 })
 
 /** On-chain reference list (EGLD) — informational; not the quote authority. */
@@ -43,13 +39,7 @@ export function ceilDp(n, dp) {
  * @param {{ pack_id: string, rate_eur_per_egld: number, now?: number }} input
  */
 export function buildPackQuote(input) {
-  const packId = String(input.pack_id || '').toLowerCase()
-  const listCents = PACK_FIAT_CENTS[packId]
-  if (!listCents) {
-    const err = new Error('unknown_pack_id')
-    err.statusCode = 400
-    throw err
-  }
+  const { id: packId, price_cents: listCents } = getPack(input.pack_id)
   const rate = Number(input.rate_eur_per_egld)
   if (!Number.isFinite(rate) || rate <= 0) {
     const err = new Error('invalid_fx_rate')

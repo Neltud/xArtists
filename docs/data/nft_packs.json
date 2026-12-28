@@ -39,7 +39,7 @@
       "tier_label": "LIMITÉ · DEFI",
       "max_supply": 500,
       "price_egld": 15,
-      "price_eur": 68,
+      "price_eur": 75,
       "features": ["room_3d", "command_room_yield", "defi_sleeve", "agent_stake"],
       "limits": ["no_tca", "no_trading_hf", "no_lia_full", "no_command_hub"],
       "attributes": [
@@ -58,7 +58,7 @@
       "tier_label": "LIMITÉ · GUARD",
       "max_supply": 777,
       "price_egld": 10,
-      "price_eur": 45,
+      "price_eur": 50,
       "features": ["room_3d", "command_room_sentinel", "risk_alerts", "agent_stake"],
       "limits": ["no_tca", "no_trading_hf", "no_lia_full", "no_command_hub", "no_defi_active"],
       "attributes": [

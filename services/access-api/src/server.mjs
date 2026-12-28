@@ -38,6 +38,7 @@ import {
 } from './orders.mjs'
 import { resolveAuthenticatedBuyer } from './buyerAuth.mjs'
 import { buildPackQuote } from './quote.mjs'
+import { PACK_CATALOG, getPack } from './packCatalog.mjs'
 import { genesisCatalog, genesisPreview } from './genesisPreview.mjs'
 import { loadDailySignal } from './signals.mjs'
 import { mintDispatchConfig, probeMintJobsStore } from './mintDispatch.mjs'
@@ -82,12 +83,6 @@ const PAYBOX = payboxConfig()
 const MINT_CFG = mintDispatchConfig()
 const moonpayLimiter = createMoonpayRateLimiter()
 const rentalEligibilityLimiter = createMoonpayRateLimiter({maxPerNetwork:12,maxPerOrigin:120})
-
-const PACK_CATALOG = {
-  pulse: { id: 'pulse', name: 'Pulse Pack (Gold)', price_eur: 110, price_cents: 11000 },
-  yield: { id: 'yield', name: 'Yield Pack (Silver)', price_eur: 75, price_cents: 7500 },
-  sentinel: { id: 'sentinel', name: 'Sentinel Pack (Platinum)', price_eur: 50, price_cents: 5000 },
-}
 
 // Single P0 paper path: the backend owns the fiat catalogue, Rule1 quote and JWT wallet identity.
 // Existing PSP checkout remains independently gated; this never calls createOrder or mint.
@@ -165,12 +160,6 @@ function liaSimpleOriginAllowed(origin) {
       (CORS !== '*' && origin === CORS)) return true
   return process.env.NODE_ENV !== 'production' &&
     /^http:\/\/(?:127\.0\.0\.1|localhost):\d{2,5}$/.test(origin)
-}
-
-function getPack(packId) {
-  const p = PACK_CATALOG[(packId || '').toLowerCase()]
-  if (!p) throw new Error(`unknown_pack_id: ${packId}`)
-  return p
 }
 
 function envFxRate() {
@@ -843,7 +832,7 @@ async function handleRequest(req, res) {
 
   if (req.method === 'POST' && pth === '/v1/checkout/paybox') {
     const { body } = await readRawAndBody(req)
-    const packId = (body.pack_id || body.packId || '').trim()
+    const packId = body.pack_id ?? body.packId
     const artistRaw = typeof (body.artist_beneficiary || body.artistBeneficiary) === 'string'
       ? (body.artist_beneficiary || body.artistBeneficiary).trim() : ''
     try {
