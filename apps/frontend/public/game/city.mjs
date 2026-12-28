@@ -1894,6 +1894,11 @@ function openLocalActivity(kind,trigger,parcel=null){
  if(drawer)setDrawer(false);
  return moduleHost.open({...activity,restore:{trigger,place,drawer}});
 }
+$('heritageAtlasOpen').onclick=()=>{
+ const status=$('heritageAtlasStatus');if($('city-directory').hidden||pageEmbed||electricInFlight(electricFlight)||driving||flying(flight)||recovery||isAirborne(jump)||inside?.stair||screenActive||inspection||moduleHost.active||parentPaused||opened){status.textContent='Termine le passage, atterris ou arrête le véhicule pour explorer.';return;}
+ const url=new URL('./heritage/world-atlas/index.html',location.href);if(url.origin!==location.origin)return;status.textContent='';setDrawer(false);
+ if(!moduleHost.open({id:'heritage-atlas',title:'Carte mondiale · Expéditions',classic:url.href,immersive:url.href,localReader:true,compact:true,restore:{trigger:'heritageAtlasOpen',drawer:true}}))setDrawer(true,'map');
+};
 $('notebookArchitecture').onclick=()=>openLocalActivity('architecture','notebookArchitecture');
 $('notebookOfferPlanner').onclick=()=>openLocalActivity('offerPlanner','notebookOfferPlanner');
 $('notebookPlayCasino').onclick=()=>openLocalActivity('casino','notebookPlayCasino');

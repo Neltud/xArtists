@@ -1,0 +1,156 @@
+[
+  {
+    "Site": "Gavrinis",
+    "Pays / région": "Bretagne",
+    "Mesures documentées": "Couloir >13 m, largeur ~0,8 m, hauteur ~1,5 m ; chambre 2,55 × 2,1–2,45 × 1,7 m",
+    "Source primaire / institution": "https://archeologie.culture.gouv.fr/megalithes/fr/larchitecture-interieure",
+    "Priorité et limites": "A — terrain IGN livré ; plan intérieur publié, relevé pierre par pierre non acquis"
+  },
+  {
+    "Site": "Er-Grah",
+    "Pays / région": "Bretagne",
+    "Mesures documentées": "Tumulus restauré 140 m ; largeurs 16 et 26 m ; hauteur <2 m",
+    "Source primaire / institution": "https://archeologie.culture.gouv.fr/megalithes/fr/le-tumulus-der-grah",
+    "Priorité et limites": "A — emprise moderne distincte du monument ancien"
+  },
+  {
+    "Site": "Table-des-Marchands",
+    "Pays / région": "Bretagne",
+    "Mesures documentées": "Chambre ~2,5 m ; parement intérieur 18–20 m de diamètre",
+    "Source primaire / institution": "https://archeologie.culture.gouv.fr/megalithes/fr/la-table-des-marchands",
+    "Priorité et limites": "A — hauteur ancienne 5–6 m hypothétique"
+  },
+  {
+    "Site": "Grand Menhir brisé",
+    "Pays / région": "Bretagne",
+    "Mesures documentées": "Monolithe originel ~21 m et estimation 300–330 t ; quatre fragments",
+    "Source primaire / institution": "https://www.monuments-nationaux.fr/content/download/124140/file/document_communique_fr_cp.locmariaquer.pdf",
+    "Priorité et limites": "A — géométrie des fragments à mesurer"
+  },
+  {
+    "Site": "Carnac Ménec",
+    "Pays / région": "Bretagne",
+    "Mesures documentées": "Enceinte ovale 70 × 90 m ; 11 files sur ~100 m",
+    "Source primaire / institution": "https://archeologie.culture.gouv.fr/megalithes/fr/du-menec-toul-chigan",
+    "Priorité et limites": "B — positions individuelles à vérifier"
+  },
+  {
+    "Site": "Kerlescan",
+    "Pays / région": "Bretagne",
+    "Mesures documentées": "Longueur 350 m",
+    "Source primaire / institution": "https://archeologie.culture.gouv.fr/megalithes/fr/carnackerlescan",
+    "Priorité et limites": "B — positions et dimensions individuelles manquantes"
+  },
+  {
+    "Site": "Petit-Mont",
+    "Pays / région": "Bretagne",
+    "Mesures documentées": "Ancienne butte 49 × 15 × 1,6 m ; cairn II ~40 × 30 × 30 m ; cairn III 50 × 53 m",
+    "Source primaire / institution": "https://archeologie.culture.gouv.fr/megalithes/fr/le-cairn-iii",
+    "Priorité et limites": "B — distinguer phases archéologiques ; https://archeologie.culture.gouv.fr/megalithes/fr/le-cairn-ii"
+  },
+  {
+    "Site": "Barnenez",
+    "Pays / région": "Bretagne",
+    "Mesures documentées": "72 m long, 13–28 m large, 6 m haut actuel, 11 dolmens",
+    "Source primaire / institution": "https://www.barnenez.fr/decouvrir/une-architecture-monumentale",
+    "Priorité et limites": "B — hauteur ancienne estimée séparément"
+  },
+  {
+    "Site": "Sanctuaire de Corseul",
+    "Pays / région": "Bretagne",
+    "Mesures documentées": "Ensemble 108 × 98 m ; portique reconstitué 6 m",
+    "Source primaire / institution": "https://www.dinan-agglomeration.fr/wp-content/uploads/2025/01/Dossier-enseignant-Coriosolis.pdf",
+    "Priorité et limites": "B — périmètre du fanum différent ; état restitué séparé"
+  },
+  {
+    "Site": "Pont du Gard",
+    "Pays / région": "France",
+    "Mesures documentées": "48,77 m de haut ; trois rangées ; arche principale 24,50 m",
+    "Source primaire / institution": "https://pontdugard.fr/sites/default/files/2023-05/lepontdugard.pdf",
+    "Priorité et limites": "B — plan complet et profil à vérifier"
+  },
+  {
+    "Site": "Arènes de Nîmes",
+    "Pays / région": "France",
+    "Mesures documentées": "133 × 101 m ; arène 68 × 38 m ; 60 arcades",
+    "Source primaire / institution": "https://www.arenes-nimes.com/histoire-des-arenes/",
+    "Priorité et limites": "B — relevé tribunes et entrées à acquérir"
+  },
+  {
+    "Site": "Théâtre d’Orange",
+    "Pays / région": "France",
+    "Mesures documentées": "Mur de scène 103 × 37 m ; scène 61 m",
+    "Source primaire / institution": "https://theatre-antique.com/wp-content/uploads/2026/01/Dossier-Pedagogique-Enseignants.pdf",
+    "Priorité et limites": "B — plan des niveaux à compléter"
+  },
+  {
+    "Site": "Temple de Taffeh",
+    "Pays / région": "Égypte / musée de Leyde",
+    "Mesures documentées": "4,5 × 8,25 × 6,3 m, ordre des axes à confirmer",
+    "Source primaire / institution": "https://www.rmo.nl/en/collection/highlights-collection/temple-of-taffeh/",
+    "Priorité et limites": "A — scan officiel CC0 1,45 M faces ; téléchargement authentifié non acquis https://sketchfab.com/3d-models/tempel-van-taffeh-31b1d3dc77b14af8a5bb84d6e24a2271"
+  },
+  {
+    "Site": "El Castillo, Chichén Itzá",
+    "Pays / région": "Mexique",
+    "Mesures documentées": "Base ~55,5 m ; hauteur ~30 m ; neuf niveaux et quatre escaliers",
+    "Source primaire / institution": "https://www.inah.gob.mx/foto-del-dia/el-castillo-de-chichen-itza-arquitectura-astronomia-y-tiempo",
+    "Priorité et limites": "B — scan CC BY-NC exclu du produit commercial sans licence"
+  },
+  {
+    "Site": "Panthéon",
+    "Pays / région": "Rome",
+    "Mesures documentées": "Diamètre et hauteur intérieurs un peu >43 m ; oculus 8,92 m ; 5×28 caissons",
+    "Source primaire / institution": "https://www.turismoroma.it/en/places/pantheon",
+    "Priorité et limites": "B — scan CC BY-NC-SA exclu du produit commercial sans licence"
+  },
+  {
+    "Site": "Stonehenge",
+    "Pays / région": "Angleterre",
+    "Mesures documentées": "Anneau sarsen diamètre 30 m ; hauteur 4 m ; six linteaux présents",
+    "Source primaire / institution": "https://www.english-heritage.org.uk/visit/places/stonehenge/things-to-do/stone-circle/stones-of-stonehenge",
+    "Priorité et limites": "B — atlas laser officiel, droits et fichiers à confirmer https://historicengland.org.uk/research/results/reports/32-2012"
+  },
+  {
+    "Site": "Grande pyramide de Gizeh",
+    "Pays / région": "Égypte",
+    "Mesures documentées": "Hauteur originelle 146,5 m ; trois chambres ; côtés de base irréguliers à relever",
+    "Source primaire / institution": "https://egymonuments.gov.eg/monuments/the-great-pyramid/",
+    "Priorité et limites": "B — base théorique ne vaut pas relevé exact"
+  },
+  {
+    "Site": "Colisée",
+    "Pays / région": "Rome",
+    "Mesures documentées": "Hauteur historique ~50 m",
+    "Source primaire / institution": "https://colosseo.it/en/southern-ambulatories/",
+    "Priorité et limites": "C — plan elliptique précis non acquis"
+  },
+  {
+    "Site": "Forum de Pompéi",
+    "Pays / région": "Italie",
+    "Mesures documentées": "Dimensions non vérifiées",
+    "Source primaire / institution": "https://openheritage3d.org/project.php?id=88jt-yz94",
+    "Priorité et limites": "C — scan CC BY-NC-SA, pas d'intégration commerciale sans droits"
+  },
+  {
+    "Site": "Angkor Wat",
+    "Pays / région": "Cambodge",
+    "Mesures documentées": "Dimensions non vérifiées",
+    "Source primaire / institution": "https://openheritage3d.org/project.php?id=vngf-1h12",
+    "Priorité et limites": "C — scan chaussée ouest CC BY-NC-SA, pas d'intégration commerciale sans droits"
+  },
+  {
+    "Site": "Huaca Cao Viejo",
+    "Pays / région": "Pérou",
+    "Mesures documentées": "120 × 100 × 30 m rapportés ; à corroborer par institution",
+    "Source primaire / institution": "https://openheritage3d.org/project.php?id=3bev-wa81",
+    "Priorité et limites": "C — scan CC BY-NC-SA, mesures à corroborer"
+  },
+  {
+    "Site": "Arc d’Hadrien",
+    "Pays / région": "Athènes",
+    "Mesures documentées": "18 m de haut, 13 m de large",
+    "Source primaire / institution": "https://www.thisisathens.org/antiquities/hadrians-arch",
+    "Priorité et limites": "B — modèles amateurs sans certification métrique"
+  }
+]

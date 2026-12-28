@@ -1,0 +1,49 @@
+name: ART HUNTER — heritage expeditions review
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/heritage/**'
+      - 'apps/frontend/public/game/city.mjs'
+      - 'apps/frontend/public/game/index.html'
+      - 'apps/frontend/scripts/build-heritage-survey.mjs'
+      - 'apps/frontend/scripts/check-game-heritage-expeditions.mjs'
+      - 'apps/frontend/tests/heritage-*.test.mjs'
+      - '.github/workflows/art-hunter-heritage-review.yml'
+permissions:
+  contents: read
+jobs:
+  heritage-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify measured data and build exact frontend
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/heritage-*.test.mjs
+          npm run build
+      - name: Install browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Enter from the city, walk actual terrain, restore guest without writes
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          export HERITAGE_PROOF_DIR="$RUNNER_TEMP/heritage-browser-proof"
+          node scripts/check-game-heritage-expeditions.mjs dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: heritage-browser-proof
+          path: ${{ runner.temp }}/heritage-browser-proof/
+          if-no-files-found: warn
