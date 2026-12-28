@@ -1,5 +1,5 @@
 import {addWallTerminal,terminalCameraPose} from './city-wall-terminal.mjs';
-import {roomExitGuide,connectorExitGuide,indoorExitCue} from './city-exit-guidance.mjs';
+import {roomExitGuide,connectorExitGuide,indoorExitCue,roomTerminalGuide,indoorTerminalCue} from './city-exit-guidance.mjs';
 import {normalizeSkyMode,skyWeather} from './city-sky-weather.mjs';
 import {flightTrialIdle,flightTrialActive,flightTrialCanStart,flightTrialCanRemainReady,startFlightTrial,advanceFlightTrial,flightTrialHint,appendFlightTrialMarker} from './city-flight-trial.mjs';
 import {openHdrEnvironment} from './city-hdr-environment.mjs';
@@ -271,6 +271,7 @@ function updateMarketReadout(panels){
  if(readout.textContent!==text)readout.textContent=text;
 }
 function drawMarketScreens(v,p,eye){
+ canvas.dataset.exteriorSignageVisible='';
  neltudExhibits.sync(inside?.room.id);
  if(!marketScreens||screenActive||inspection){updateMarketReadout([]);updateStreetInformation([]);canvas.dataset.streetPanelCount='0';canvas.dataset.interiorPanelCount='0';return;}
  const places=inside?[inside.b]:buildings.filter(b=>Math.hypot(b.x-player.x,b.z-player.z)<45);
@@ -287,7 +288,11 @@ function drawMarketScreens(v,p,eye){
  const legacy=inside?panels:panels.filter(panel=>!streetInformationKind({id:panel.buildingId}));
  const signs=inside||overview?[]:exteriorSignagePanels(buildings,shoppingSites,eye);
  if(!legacy.length&&!art.length&&!street.length&&!signs.length){canvas.dataset.streetPanelCount='0';canvas.dataset.interiorPanelCount='0';return;}
- try{const count=String(marketScreens.draw({panels:[...legacy,...art,...street,...signs],rows:marketRows,v,p,eye})||0);canvas.dataset.streetPanelCount=inside?'0':count;canvas.dataset.interiorPanelCount=inside?count:'0'}catch{marketScreens=null;canvas.dataset.streetPanelCount='0';canvas.dataset.interiorPanelCount='0';updateMarketReadout([]);updateStreetInformation([])}
+ try{const renderedSigns=[];const count=String(marketScreens.draw({panels:[...legacy,...art,...street,...signs],rows:marketRows,v,p,eye,onDraw:panel=>{
+  if(!panel.signage)return;
+  const r=panel.rect,d=r.facing===-1?-1:1,x=r.x-d*r.w/2,X=r.x+d*r.w/2,y=r.y,Y=r.y+r.h;
+  if(projectScreen([[x,Y,r.z],[X,Y,r.z],[X,y,r.z],[x,y,r.z]],v,p,canvas.width,canvas.height))renderedSigns.push(panel.symbol);
+ }})||0);canvas.dataset.exteriorSignageVisible=renderedSigns.join(',');canvas.dataset.streetPanelCount=inside?'0':count;canvas.dataset.interiorPanelCount=inside?count:'0'}catch{marketScreens=null;canvas.dataset.streetPanelCount='0';canvas.dataset.interiorPanelCount='0';updateMarketReadout([]);updateStreetInformation([])}
  finally{gl.useProgram(program)}
 }
 let recovery=null,brakeNoticeUntil=0;
@@ -310,6 +315,16 @@ function currentExitGuide(){
  const previous=same?exitGuideCache.guide:null;
  const guide=inside.stair?connectorExitGuide(model,player,previous):roomExitGuide(model,player,previous);
  exitGuideCache={model,origin:{x:player.x,z:player.z},at:now,guide};return guide;
+}
+let terminalGuideCache=null;
+function terminalGuideLabel(){
+ if(!inside?.room.wallScreen||inside.stair||inside.room.mallScene||inspection||screenActive||!gl||!program){terminalGuideCache=null;return ''}
+ const model=inside.room,now=elapsed,origin=terminalGuideCache?.origin,same=terminalGuideCache?.model===model;
+ if(!same||(now-terminalGuideCache.at>=.5&&Math.hypot(player.x-origin.x,player.z-origin.z)>=.45)){
+  const guide=roomTerminalGuide(model,player,same?terminalGuideCache.guide:null);
+  terminalGuideCache={model,origin:{x:player.x,z:player.z},at:now,guide};
+ }
+ return indoorTerminalCue(terminalGuideCache.guide,player,yaw);
 }
 function exitGuideLabel(){const guide=currentExitGuide();return guide?indoorExitCue(guide,player,yaw):'';}
 function drawExitPath(ctx,X,Z,transform=p=>p){
@@ -1391,7 +1406,7 @@ function updateHud(){
  $('talk').disabled=!citizen&&!archivistNearby&&!intelligenceNearby?.close;
  const academyTeacher=academyResident(citizen),talkLabel=intelligenceNearby?.close?'Parler à '+intelligenceNearby.name+' · G':archivistNearby?'Parler à l’Archiviste · G':academyTeacher?'Étudier · G':'Parler · G';
  if($('talk').textContent!==talkLabel)$('talk').textContent=talkLabel;
- $('talk').setAttribute('aria-label',intelligenceNearby?.close?'Parler à '+intelligenceNearby.name:archivistNearby?'Parler à '+archivistName:academyTeacher?'Étudier avec '+academyTeacher.name+' · '+academyTeacher.role:'Parler à un habitant');if((inside||driving)&&suggestedPlace){suggestedPlace=null;$('talkRoute').hidden=true;$('talkMessage').textContent=''}const cue=!inside&&target&&!overview?navigationCue(player,route,yaw,driving):null;const exitCue=exitGuideLabel();const label=guidanceText(target,{cue,routeReady:route.length>1,inside:inside?.b.id,arrived:!inside&&!!target&&(target.shop?!driving&&atShop(target,player):Math.hypot(player.x-target.door.x,player.z-target.door.z)<(driving?4:target.id?.startsWith('canal-') ? .9 : 3.5))});const fullLabel=exitCue?label+' · '+exitCue:label;if($('navigationCue').textContent!==fullLabel)$('navigationCue').textContent=fullLabel;const hour=Math.floor(daylightTime(elapsed).hour);$('clock').textContent=String(hour).padStart(2,'0')+':00 · heure du jeu';$('progress').textContent=xp(progress)+' XP · '+progress.visited.length+'/'+ids.length+' lieux · '+progress.solved.length+'/'+Object.keys(quests).length+' missions';
+ $('talk').setAttribute('aria-label',intelligenceNearby?.close?'Parler à '+intelligenceNearby.name:archivistNearby?'Parler à '+archivistName:academyTeacher?'Étudier avec '+academyTeacher.name+' · '+academyTeacher.role:'Parler à un habitant');if((inside||driving)&&suggestedPlace){suggestedPlace=null;$('talkRoute').hidden=true;$('talkMessage').textContent=''}const cue=!inside&&target&&!overview?navigationCue(player,route,yaw,driving):null;const exitCue=exitGuideLabel();const label=guidanceText(target,{cue,routeReady:route.length>1,inside:inside?.b.id,arrived:!inside&&!!target&&(target.shop?!driving&&atShop(target,player):Math.hypot(player.x-target.door.x,player.z-target.door.z)<(driving?4:target.id?.startsWith('canal-') ? .9 : 3.5))});const terminalCue=!exitCue?terminalGuideLabel():'';const fullLabel=exitCue?label+' · '+exitCue:terminalCue?label+' · '+terminalCue:label;if($('navigationCue').textContent!==fullLabel)$('navigationCue').textContent=fullLabel;const hour=Math.floor(daylightTime(elapsed).hour);$('clock').textContent=String(hour).padStart(2,'0')+':00 · heure du jeu';$('progress').textContent=xp(progress)+' XP · '+progress.visited.length+'/'+ids.length+' lieux · '+progress.solved.length+'/'+Object.keys(quests).length+' missions';
  if(recovery){
   $('mode').textContent='Chute';$('near').textContent='Secours · transfert vers l’hôpital';
   $('enter').disabled=true;$('vehicle').disabled=true;$('talk').disabled=true;return;

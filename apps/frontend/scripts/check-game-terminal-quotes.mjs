@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import {approachTerminal} from './check-game-terminal-approach.mjs'
+import {buildings} from '../public/game/city-map.mjs'
+import {roomFor} from '../public/game/city-rooms.mjs'
 
 // Network guard covers the external providers and the bundled headline files.
 // NFT listing and read-only chain traffic are deliberately not quote matches.
@@ -23,8 +26,7 @@ export async function checkGameTerminalQuotes(browser, origin){
    await page.goto(origin+'/game/?place='+place,{waitUntil:'domcontentloaded'})
    await wait(page,'#renderStatus','Ville 3D locale')
    const placeLabel=await page.locator('#mode').innerText()
-   await page.keyboard.down('ArrowUp')
-   try{await wait(page,'#near','Guide et terminal')}finally{await page.keyboard.up('ArrowUp')}
+   await approachTerminal(page,page,roomFor(buildings.find(b=>b.id===place),'hall'))
    await page.locator('#enter').tap()
    await page.locator('#serviceOpen').tap()
    const frame=page.frameLocator('#serviceFrame')

@@ -93,7 +93,7 @@ export function createMarketScreens(gl){
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface);
   textures.set(symbol,{texture,key});return texture;
  }
- return {draw({panels,rows,v,p,eye,now=Date.now()}){
+ return {draw({panels,rows,v,p,eye,now=Date.now(),onDraw=null}){
   const visible=panels.filter(({rect})=>(eye[2]-rect.z)*(rect.facing===-1?-1:1)>0&&Math.hypot(eye[0]-rect.x,eye[2]-rect.z)<75);
   if(!visible.length)return 0;
   gl.useProgram(program);gl.uniformMatrix4fv(view,false,v);gl.uniformMatrix4fv(projection,false,p);gl.uniform1i(sampler,0);gl.activeTexture(gl.TEXTURE0);
@@ -101,7 +101,7 @@ export function createMarketScreens(gl){
   gl.vertexAttribPointer(position,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);
   for(const panel of visible){const {rect,symbol}=panel;
    gl.bufferData(gl.ARRAY_BUFFER,screenVertices(rect),gl.DYNAMIC_DRAW);
-   gl.bindTexture(gl.TEXTURE_2D,textureFor(symbol,rows[symbol],now,panel));gl.drawArrays(gl.TRIANGLES,0,6);
+   gl.bindTexture(gl.TEXTURE_2D,textureFor(symbol,rows[symbol],now,panel));gl.drawArrays(gl.TRIANGLES,0,6);onDraw?.(panel);
   }
   gl.disableVertexAttribArray(position);gl.disableVertexAttribArray(uv);
   return visible.filter(panel=>panel.street).length;

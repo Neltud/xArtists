@@ -361,7 +361,7 @@ try{
  for(const id of pilots){
   await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
   await wait(page,'#renderStatus','Ville 3D locale')
-  await page.locator('#worldScreen').waitFor({state:'visible'})
+  await wait(page,'#navigationCue','Écran mural')
   if(id==='studio'){
    assert.equal(await page.locator('.play-more').getAttribute('open'),null)
    await page.locator('.play-more > summary').click()
@@ -398,7 +398,8 @@ try{
   // distance and observed forward movement under software rendering.
   const b=buildings.find(b=>b.id===id)
   await approachTerminal(page,page,roomFor(b,'hall'))
-  await page.locator('#screenActivate').click()
+  // Wall screens may be off-axis from the walking camera. The existing physical guide opens the same projected service.
+  await page.locator('#enter').click();await page.locator('#serviceOpen').click()
   await page.locator('#screenLive').waitFor({state:'visible'})
   assert(await page.locator('.controls.play-dock').evaluate(el=>el.inert))
   assert.equal(await page.locator('#screenLive').getAttribute('src'),b.path+'/?view=immersive')
@@ -617,7 +618,7 @@ try{
  assert(await spatialFrame.evaluate(el=>el.dataset.testIdentity==='same'))
  console.log('PASS expanded native scene without replacing iframe')
  await approachTerminal(city,page,roomFor(buildings.find(b=>b.id==='studio'),'hall'))
- await city.locator('#screenActivate').click()
+ await city.locator('#enter').click();await city.locator('#serviceOpen').click()
  await page.locator('.xa-spatial-service-open').waitFor()
  await page.keyboard.press('Escape')
  await page.locator('.xa-spatial-service-open').waitFor({state:'hidden'})
@@ -824,9 +825,14 @@ try{
    return !el.classList.contains('joystick-active')&&thumb.style.getPropertyValue('--joystick-x')==='0px'&&thumb.style.getPropertyValue('--joystick-z')==='0px'
   }),'joystick must return to center')
  }
- await startJoystick(0,-.55)
- try{await wait(m,'#near','Guide et terminal')}finally{await endJoystick('touchEnd')}
- await m.locator('#screenActivate').click()
+ let terminalTouch=false;
+ await approachTerminal(m,m,roomFor(buildings.find(b=>b.id==='market'),'hall'),{focus:false,drive:async ({x,z})=>{
+  if(!x&&!z){if(terminalTouch){await endJoystick('touchEnd');terminalTouch=false}return;}
+  if(!terminalTouch){await startJoystick(x*.44,z*.44);terminalTouch=true;return}
+  const rect=await joystick.boundingBox();assert(rect)
+  await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:rect.x+rect.width/2+x*.44*rect.width,y:rect.y+rect.height/2+z*.44*rect.height}]})
+ }});
+ await m.locator('#enter').tap();await m.locator('#serviceOpen').tap()
  await m.locator('#serviceDialog').waitFor({state:'visible'})
  await m.locator('#serviceClose').click()
  await m.locator('#serviceDialog').waitFor({state:'hidden'})

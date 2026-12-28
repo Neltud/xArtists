@@ -4,52 +4,56 @@ import {approachTerminal,terminalApproachTimeout} from '../scripts/check-game-te
 import {buildings} from '../public/game/city-map.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {HUMAN_INDOOR_SPEED,HUMAN_WALK_SPEED} from '../public/game/city-human-locomotion.mjs'
-
+import {roomTerminalGuide,interiorSegmentClear} from '../public/game/city-exit-guidance.mjs'
+import {insideBlocked} from '../public/game/city-life.mjs'
 const hall=id=>roomFor(buildings.find(b=>b.id===id),'hall')
-test('terminal browser budget follows actual hall metres and remains bounded',()=>{
- const studio=terminalApproachTimeout(hall('studio')),market=terminalApproachTimeout(hall('market')),dao=terminalApproachTimeout(hall('dao'))
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
+test('terminal budget follows real wall routes and remains finite; every segment traversable',()=>{
  assert(HUMAN_INDOOR_SPEED<HUMAN_WALK_SPEED)
- const expected=room=>{const metres=Math.max(0,Math.hypot(room.entry.x-room.terminal.x,room.entry.z-room.terminal.z)-2.1);return Math.max(20000,Math.min(120000,(Math.ceil(10*(metres/HUMAN_INDOOR_SPEED+.4))+10)*1600))}
- for(const id of ['studio','market','dao','wallet'])assert.equal(terminalApproachTimeout(hall(id)),expected(hall(id)))
- const zero={entry:{x:0,z:0},terminal:{x:0,z:0}};assert.equal(terminalApproachTimeout(zero),expected(zero));assert(terminalApproachTimeout(zero)>=20000)
- assert.equal(terminalApproachTimeout({entry:{x:0,z:0},terminal:{x:0,z:1000}}),120000)
- assert(studio<market&&market<dao&&dao<=120000)
- assert.equal(terminalApproachTimeout(hall('wallet')),market)
+ for(const id of ['studio','nft-factory','market','dao','wallet','trading','editions']){
+  const room=hall(id),g=roomTerminalGuide(room,room.entry)
+  assert(g.path.length>=2,id);assert.deepEqual(g.path[0],room.entry)
+  let length=0;for(let i=1;i<g.path.length;i++){
+   assert(interiorSegmentClear(g.path[i-1],g.path[i],(x,z)=>!insideBlocked(room,x,z)),id)
+   length+=dist(g.path[i-1],g.path[i])
+  }
+  assert.deepEqual(g.goal,room.terminal)
+  assert.equal(terminalApproachTimeout(room),Math.max(20000,Math.min(360000,(Math.ceil((Math.max(0,length-2.1)/HUMAN_INDOOR_SPEED+.4)/.1)+10)*1600)))
+ }
+ assert.equal(terminalApproachTimeout({entry:{x:0,z:0},terminal:{x:0,z:0}}),22400)
+ assert.equal(terminalApproachTimeout({entry:{x:0,z:0},terminal:{x:0,z:1000}}),360000)
+ assert(terminalApproachTimeout(hall('studio'))<terminalApproachTimeout(hall('dao')))
 })
-
 function fixture(room,advance=0,{falseReady=false}={}){
- let now=0,p={...room.entry,zone:'hall'},keys=[],clicks=[]
- const near={filter({hasText}){assert.equal(hasText,'Guide et terminal');return this},async waitFor({timeout}){now+=timeout;p={...p,z:p.z-advance};if(falseReady||Math.hypot(p.x-room.terminal.x,p.z-room.terminal.z)<=2.1)return;const e=Error('timeout');e.name='TimeoutError';throw e}}
+ let now=0,p={...room.entry,zone:'hall'},keys=[],clicks=[],direction={x:0,z:0}
+ const near={filter({hasText}){assert.equal(hasText,'Guide et terminal');return this},async waitFor({timeout}){now+=timeout;p={...p,x:p.x+direction.x*advance,z:p.z+direction.z*advance};if(falseReady||dist(p,room.terminal)<=2.1)return;const e=Error('timeout');e.name='TimeoutError';throw e}}
  const root={locator(selector){
   if(selector.startsWith('#map'))return {async waitFor({state}){assert.equal(state,'attached')},async evaluate(){return {...p}}}
   if(selector==='#world')return {async click(opts){clicks.push(opts)}}
   if(selector==='#near')return near
   throw Error('unexpected selector '+selector)
  }}
- const page={keyboard:{async down(key){keys.push(['down',key])},async up(key){keys.push(['up',key])}}}
- return {root,page,keys,clicks,now:()=>now}
+ return {root,page:{},keys,clicks,now:()=>now,drive:async d=>{direction=d;keys.push(d)}}
 }
-
-test('stationary or wrong-way walk is rejected by watchdog and releases ArrowUp',async()=>{
+const straight={entry:{x:0,z:12},terminal:{x:0,z:0}}
+test('stationary or wrong-way walk is rejected by watchdog and releases input',async()=>{
  const original=Date.now
- try{
-  for(const advance of [0,-.2]){
-   const f=fixture(hall('market'),advance);Date.now=f.now
-   await assert.rejects(approachTerminal(f.root,f.page,hall('market')),/stalled.*no recent progress/)
-   assert.equal(f.now(),15000);assert.deepEqual(f.keys,[['down','ArrowUp'],['up','ArrowUp']])
-  }
- }finally{Date.now=original}
+ try{for(const advance of [0,-.2]){
+  const f=fixture(straight,advance);Date.now=f.now
+  await assert.rejects(approachTerminal(f.root,f.page,straight,{drive:f.drive}),/stalled.*no recent progress/)
+  assert.equal(f.now(),15000);assert.deepEqual(f.keys.at(-1),{x:0,z:0})
+ }}finally{Date.now=original}
 })
-test('actual progress may continue past 20s; same exact HUD and physical radius are mandatory',async()=>{
+test('actual progress may continue past 20s; same exact HUD and physical radius mandatory',async()=>{
  const original=Date.now
  try{
-  const room=hall('market'),f=fixture(room,.35);Date.now=f.now
-  const arrived=await approachTerminal(f.root,f.page,room)
-  assert(f.now()>20000&&f.now()<=arrived.timeout)
-  assert(Math.hypot(arrived.reached.x-room.terminal.x,arrived.reached.z-room.terminal.z)<=2.1)
-  assert.deepEqual(f.keys,[['down','ArrowUp'],['up','ArrowUp']])
-  const bad=fixture(room,0,{falseReady:true});Date.now=bad.now
-  await assert.rejects(approachTerminal(bad.root,bad.page,room),/outside physical access radius/)
-  assert.deepEqual(bad.keys,[['down','ArrowUp'],['up','ArrowUp']])
+  const room=hall('market'),f=fixture(room,.16);Date.now=f.now
+  const arrived=await approachTerminal(f.root,f.page,room,{drive:f.drive})
+  assert(f.now()>20000&&f.now()<=arrived.timeout);assert(dist(arrived.reached,room.terminal)<=2.1)
+  assert(f.keys.some(k=>Math.abs(k.x)>.1),'must steer toward offset wall')
+  assert.deepEqual(f.keys.at(-1),{x:0,z:0})
+  const bad=fixture(straight,0,{falseReady:true});Date.now=bad.now
+  await assert.rejects(approachTerminal(bad.root,bad.page,straight,{drive:bad.drive}),/outside physical access radius/)
+  assert.deepEqual(bad.keys.at(-1),{x:0,z:0})
  }finally{Date.now=original}
 })

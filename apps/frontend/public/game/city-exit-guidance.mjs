@@ -71,6 +71,26 @@ export function roomExitGuide(room,player,previous=null){
  const path=reusePath(previous,player,goal,walkable)??solve(room,[-room.width/2,-room.depth/2,room.width/2,room.depth/2],player,goal,walkable);
  return {kind,path,goal:point(goal.x,goal.z),label:kind==='street'?'Sortie vers la rue':room.lunarScene?'Retour au rez-de-chaussée':'Retour au hall'};
 }
+// A separate routing grid allows extra steering clearance without changing
+// the existing exit route's collision grid or the physical activation radius.
+const terminalModels=new WeakMap();
+export function roomTerminalGuide(room,player,previous=null){
+ if(!room||!valid(player)||!valid(room.terminal)||!Number.isFinite(room.width)||!Number.isFinite(room.depth))return null;
+ const goal=point(room.terminal.x,room.terminal.z),bounds=[-room.width/2,-room.depth/2,room.width/2,room.depth/2];
+ let models=terminalModels.get(room);if(!models){models=[{},{}];terminalModels.set(room,models)}
+ let path=[];
+ for(const [i,radius] of [.75,.55].entries()){
+  const walkable=(x,z)=>!insideBlocked(room,x,z,radius);
+  path=reusePath(previous,player,goal,walkable)??solve(models[i],bounds,player,goal,walkable);
+  if(path.length)break;
+ }
+ return {kind:'terminal',path,goal,label:'Écran mural'};
+}
+export function indoorTerminalCue(guide,player,yaw){
+ if(!guide||!valid(player)||!Number.isFinite(yaw))return '';
+ if(dist(player,guide.goal)<=2.1)return 'Écran mural · interagir (E)';
+ return indoorExitCue(guide,player,yaw);
+}
 export function connectorExitGuide(plan,player,previous=null){
  const goal=plan?.vestibules?.find(p=>p.zone==='hall');
  if(!valid(goal)||!valid(player)||!plan.rects?.length)return null;
