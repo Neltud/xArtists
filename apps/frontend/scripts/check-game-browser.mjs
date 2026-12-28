@@ -32,6 +32,8 @@ import {checkWaterMemory,checkWaterMemoryStreet} from './check-game-water-memory
 import {checkCulturalAtlas,checkDailyArtLab} from './check-game-cultural-atlas.mjs'
 import {roomFor} from '../public/game/city-rooms.mjs'
 import {approachTerminal} from './check-game-terminal-approach.mjs'
+import {roomTerminalGuide,interiorSegmentClear} from '../public/game/city-exit-guidance.mjs'
+import {insideBlocked} from '../public/game/city-life.mjs'
 import {walkRoomAxis,walkMuseumHallAxis,sampleSoftwareFrameBudget,walkShopThreshold} from './check-game-room-walk.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
@@ -413,13 +415,27 @@ try{
   await wait(page,'#district',b.name)
   console.log('PASS projected terminal:',id)
  }
- // All physical addresses must load the actual game and show their corresponding screen.
+ // All 48 physical addresses must load the correct room, wall screen and
+ // a visible collision-checked cue. A side-facing screen can legitimately
+ // be outside the camera at the doorway; it must not open before the walk.
  for(const b of buildings){
+  const room=roomFor(b,'hall'),guide=roomTerminalGuide(room,room.entry)
+  assert(room.wallScreen&&guide?.path.length>=2,'missing actual wall route for '+b.id)
+  for(let i=1;i<guide.path.length;i++)assert(interiorSegmentClear(guide.path[i-1],guide.path[i],(x,z)=>!insideBlocked(room,x,z)),'blocked route '+b.id)
   await page.goto(origin+'/game/?place='+b.id,{waitUntil:'domcontentloaded'})
   await wait(page,'#renderStatus','Ville 3D locale')
   await wait(page,'#district',b.name)
-  await wait(page,'#screenName',b.name)
+  await wait(page,'#navigationCue','Écran mural')
+  await page.locator('#screenName').filter({hasText:b.name}).waitFor({state:'attached',timeout:20000})
+  const map=page.locator('#map[data-local-zone="hall"][data-local-x][data-local-z]')
+  await map.waitFor({state:'attached',timeout:20000})
+  const start=await map.evaluate(el=>({x:Number(el.dataset.localX),z:Number(el.dataset.localZ)}))
+  assert(Math.hypot(start.x-room.entry.x,start.z-room.entry.z)<.30,'address did not enter the actual hall '+b.id)
+  assert(await page.locator('#screenLive').isHidden())
+  assert.equal(await page.locator('#screenLive').getAttribute('src'),null)
+  assert.equal(await page.locator('#serviceDialog').getAttribute('open'),null)
  }
+ console.log('PASS all 48 actual hall addresses, physical wall routes, visible cues and closed services before walking')
  // Walk around the actual Studio furniture and use an observation point.
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale')
