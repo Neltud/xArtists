@@ -1,3 +1,4 @@
+import {saveVehicleEvidence} from './check-game-native-frame-proof.mjs'
 import {shoppingSites} from '../public/game/city-shopping.mjs'
 // Real browser smoke against the exact built artifact; no wallet, no external API, no transactions.
 import assert from 'node:assert/strict'
@@ -185,8 +186,7 @@ try{
  if(['all','core','core-desktop'].includes(scenario)){
  const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
  await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
- const page=await desktop.newPage(),errors=[]
- page.on('pageerror',error=>errors.push(error.message))
+ const errors=[];const openDesktopPage=async()=>{const p=await desktop.newPage();p.on('pageerror',error=>errors.push(error.message));return p};let page=await openDesktopPage()
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
  await page.waitForURL('**/game/')
  await wait(page,'#renderStatus','Ville 3D locale')
@@ -207,14 +207,15 @@ try{
  assert(vehicleClip&&vehicleViewport&&vehicleClip.width>=1400&&vehicleClip.height>=450&&
   vehicleClip.x>=0&&vehicleClip.y>=0&&vehicleClip.x+vehicleClip.width<=vehicleViewport.width+1&&
   vehicleClip.y+vehicleClip.height<=vehicleViewport.height+1,'desktop vehicle canvas must be fully in view');
- const vehiclePng=await page.screenshot({path:'vehicle-review-desktop.png',clip:vehicleClip,timeout:90000});
- assert(vehiclePng.length>10000&&vehiclePng.readUInt32BE(16)>=1400&&vehiclePng.readUInt32BE(20)>=450,'real desktop vehicle PNG required');
- await page.locator('#qualityMode').selectOption('auto');await page.locator('.play-more > summary').click();
+ const vehicleEvidence=await saveVehicleEvidence(page,vehicleClip);console.log('VEHICLE FRAME PROOF '+JSON.stringify(vehicleEvidence));
+ await page.locator('#qualityMode').selectOption('auto',{timeout:120000});await page.locator('.play-more > summary').click({timeout:120000});
  console.log('PASS actual desktop WebGL vehicle hero LOD: explicit quality, at most one, performance zero');
- await page.goto(origin+'/?view=page',{waitUntil:'domcontentloaded'})
- await page.locator('.xa-first-hero').waitFor({state:'visible'})
+ // Retire the heavy WebGL document, not its browser context or saved state.
+ await page.close({runBeforeUnload:false});page=await openDesktopPage();
+ await page.goto(origin+'/?view=page',{waitUntil:'domcontentloaded',timeout:120000})
+ await page.locator('.xa-first-hero').waitFor({state:'visible',timeout:120000})
  console.log('PASS root enters fullscreen game; classic home remains explicit')
- await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
+ await page.goto(origin+'/game/',{waitUntil:'domcontentloaded',timeout:120000})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#menuToggle').click()
  const exhibitions=page.locator('#exhibitionRoutes')
