@@ -8,6 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 import {readCheckpoint} from '../public/game/city-motion.mjs';
 import {blocked,blockedVehicle} from '../public/game/city-map.mjs';
+import {installNpcAtlasObserver} from './npc-atlas-observer.mjs';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const root=resolve(process.argv[2]||'dist'),output=resolve(process.env.NPC_ROUTINE_PROOF||'npc-routine-proof');
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.css':'text/css','.glb':'model/gltf-binary','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.ttf':'font/ttf','.mp3':'audio/mpeg','.wav':'audio/wav'};
@@ -43,14 +44,6 @@ async function snapshot(detail){
    moving:d.observedMoving==='true',trail:Number(d.observedTrailSize),text:el.textContent};
  });
 }
-async function waitForSnapshot(detail,id,previousAt=-Infinity,deadline=Date.now()+timeout){
- while(Date.now()<deadline){
-  const sample=await snapshot(detail);
-  if(sample?.id===id&&sample.at>previousAt)return sample;
-  await delay(120);
- }
- throw Error('Timed out waiting for a fresh accepted atlas sample '+id+' after '+previousAt);
-}
 function verifySample(sample,id,label){
  assert.equal(sample.id,id);
  assert([sample.at,sample.x,sample.z,sample.trail].every(Number.isFinite));
@@ -75,28 +68,71 @@ async function verifyCyanMarker(canvas){
  assert(result.cyan>=15,'tracked marker is not really drawn in center: '+JSON.stringify(result));
  return result;
 }
-async function capturePhase(page,canvas,detail,name,expectedMoving,id,label){
- // Preserve UI evidence: one full screenshot with actual selected detail
- // visible (mobile may need internal scroll), one actual atlas canvas image.
- // Bracket the detail screenshot with real observations, so a phase change
- // during slow software capture is never mislabeled as movement or pause.
- await detail.scrollIntoViewIfNeeded();
- const panel=page.locator('#cityAtlasPanel'),dr=await detail.boundingBox(),pr=await panel.boundingBox();
- assert(dr&&pr&&dr.y>=pr.y-2&&dr.y+dr.height<=pr.y+pr.height+2,'selected detail is clipped');
- const before=await snapshot(detail);
- if(!before||before.id!==id||before.moving!==expectedMoving)return null;
- verifySample(before,id,label);
- await page.screenshot({path:resolve(output,name+'-detail.png'),timeout:90000});
- const after=await snapshot(detail);
- if(!after||after.id!==id||after.moving!==expectedMoving)return null;
- verifySample(after,id,label);
- await canvas.scrollIntoViewIfNeeded();
- const cr=await canvas.boundingBox(),ar=await panel.boundingBox();
- assert(cr&&ar&&cr.y>=ar.y-2&&cr.y+cr.height<=ar.y+ar.height+2,'tracked atlas canvas is clipped');
- await canvas.screenshot({path:resolve(output,name+'-atlas.png'),timeout:90000});
- const marker=await verifyCyanMarker(canvas);
- return {name,before,after,marker};
+function verifyEvidence(proof,id,label){
+ assert.deepEqual(proof.issues,[]);
+ assert(proof.walkEvidence,'did not show actual walking displacement');
+ assert(proof.restEvidence,'did not show a real observed pause');
+ assert.equal(proof.captures.length,2);
+ for(const [i,row] of proof.samples.entries()){
+  verifySample(row,id,label);
+  assert.equal(row.selected,id);assert(row.follow&&row.people);assert.match(row.summary,/simulation locale$/);
+  if(i)assert(row.at>proof.samples[i-1].at,'native samples must be distinct and ordered');
+ }
+ const {walkEvidence:w,restEvidence:r}=proof;
+ const group=e=>proof.samples.slice(e.firstIndex,e.lastIndex+1);
+ for(const e of [w,r]){
+  assert.deepEqual(proof.samples[e.firstIndex],e.first);assert.deepEqual(proof.samples[e.lastIndex],e.last);
+  assert(e.firstIndex<e.lastIndex);
+ }
+ assert(group(w).every(p=>p.moving)&&distance(w.first,w.last)>=.35&&w.last.trail>=2);
+ const rest=group(r);
+ assert.equal(rest.length,r.observations);assert(rest.length>=3&&r.last.at-r.first.at>=550);
+ assert(rest.every(p=>!p.moving&&distance(r.first,p)<=.025),'actual consecutive stationary positions changed');
+ for(const phase of ['movement','pause']){
+  const c=proof.captures.find(q=>q.phase===phase),e=phase==='movement'?w:r;
+  assert(c,'missing synchronous '+phase+' canvas evidence');assert.deepEqual(c.sample,e.last);
+  assert.deepEqual(c.after,c.sample,'observed state changed during synchronous canvas capture');
+  assert(c.detailVisibility.visible,'actual detail was clipped or hidden at capture');
+  assert(c.marker.cyan>=15&&c.marker.width>0&&c.marker.height>0&&c.marker.displayWidth>0&&c.marker.displayHeight>0);
+  assert(c.png.startsWith('data:image/png;base64,'));
+ }
 }
+async function collectObserved(page,detail,id,label,device){
+ // Native DOM is observed in the page itself, even while the Playwright
+ // driver is slow. Poll only compact completion status; never take a
+ // compositor screenshot or scroll during the required motion/stop groups.
+ await detail.scrollIntoViewIfNeeded();
+ await page.evaluate(installNpcAtlasObserver,{id,label});
+ const deadline=Date.now()+timeout;
+ while(Date.now()<deadline){
+  const status=await page.evaluate(()=>{const p=window.__npcAtlasObserver?.proof;return p?{finished:p.finished,count:p.samples.length,issues:p.issues}:null;});
+  if(status?.finished)break;
+  await delay(350);
+ }
+ const proof=await page.evaluate(()=>{const o=window.__npcAtlasObserver;if(!o)return null;o.stop();return o.proof;});
+ assert(proof,'missing browser-side native observer');
+ // Keep the entire observed evidence on disk before asserting; a failure
+ // can be diagnosed without trying to recreate the motion.
+ const metadata=()=>({...proof,captures:proof.captures.map(({png,...c})=>c)});
+ await writeFile(resolve(output,device+'-observer.json'),JSON.stringify(metadata(),null,2));
+ for(const c of proof.captures){
+  if(c.png.startsWith('data:image/png;base64,')){
+   await writeFile(resolve(output,device+'-'+c.phase+'-atlas.png'),Buffer.from(c.png.slice('data:image/png;base64,'.length),'base64'));
+   await writeFile(resolve(output,device+'-'+c.phase+'-observation.json'),JSON.stringify({...c,png:undefined},null,2));
+  }
+ }
+ verifyEvidence(proof,id,label);
+ return metadata();
+}
+// A real full-window screenshot remains available for context only. It is
+// explicitly phase-unclassified; compositor readback can outlive a pause.
+async function rawContextScreenshot(page,detail,device){
+ const before=await snapshot(detail);
+ try{await page.screenshot({path:resolve(output,device+'-context-unclassified.png'),timeout:60000});
+  return {file:device+'-context-unclassified.png',classification:'unclassified',before,after:await snapshot(detail)};
+ }catch(e){return {file:null,classification:'unavailable',before,error:String(e?.message||e)};}
+}
+
 try{
  browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
  for(const mobile of [false,true]){
@@ -145,36 +181,10 @@ try{
    const zoom=page.locator('#cityAtlasZoomIn');await click(zoom);await click(zoom);
    assert(await follow.isChecked(),'zoom does not cancel actual tracking');
    await canvas.scrollIntoViewIfNeeded();await verifyCyanMarker(canvas);
-   const deadline=Date.now()+timeout;
-   let last=-Infinity,previous=null,walkStart=null,restStart=null,restSamples=0,walkEvidence=null,restEvidence=null;
-   while(Date.now()<deadline&&(!walkEvidence||!restEvidence)){
-    const row=await waitForSnapshot(detail,wanted,last,deadline);last=row.at;verifySample(row,wanted,label);
-    assert.equal(await selector.inputValue(),wanted,'tracked resident disappears or changes identity');
-    assert(await follow.isChecked(),'follow unexpectedly disengaged');
-    assert.match(await summary.textContent(),/simulation locale$/,'atlas must observe an active simulation');
-    samples.push(row);
-    if(row.moving){
-     if(!previous?.moving)walkStart=row;
-     else walkStart??=previous;
-     restStart=null;restSamples=0;
-     if(!walkEvidence&&walkStart&&distance(row,walkStart)>=.35&&row.trail>=2){
-      const capture=await capturePhase(page,canvas,detail,device+'-movement',true,wanted,label);
-      if(capture){walkEvidence={first:walkStart,last:row,displacement:distance(row,walkStart)};captures.push(capture);}
-     }
-    }else{
-     walkStart=null;
-     if(!restStart||distance(row,restStart)>.025){restStart=row;restSamples=1}
-     else restSamples++;
-     if(!restEvidence&&restStart&&restSamples>=3&&row.at-restStart.at>=550){
-      const capture=await capturePhase(page,canvas,detail,device+'-pause',false,wanted,label);
-      if(capture){restEvidence={first:restStart,last:row,observations:restSamples,displacement:distance(row,restStart)};captures.push(capture);}
-     }
-    }
-    previous=row;
-   }
-   assert(walkEvidence,device+' did not show actual walking displacement');assert(restEvidence,device+' did not show a real observed pause');
-   assert(samples.some(r=>r.moving)&&samples.some(r=>!r.moving));
-   assert(captures.length===2);
+   const observed=await collectObserved(page,detail,wanted,label,device);
+   samples.push(...observed.samples);captures.push(...observed.captures);
+   const {walkEvidence,restEvidence}=observed;
+   const contextScreenshot=await rawContextScreenshot(page,detail,device);
    await click(page.locator('#cityAtlasClose'));await panel.waitFor({state:'hidden'});
    assert.equal(await detail.getAttribute('data-resident-id'),null,'closed map must clear prior observed identity');
    assert.equal(await follow.isChecked(),false);
@@ -185,7 +195,7 @@ try{
    assert(requestLog.every(r=>['GET','HEAD'].includes(r.method)));
    passed=true;
    console.log('PASS actual '+device+' atlas '+wanted+' '+label+' movement '+walkEvidence.displacement.toFixed(3)+'m, real stationary update samples '+restEvidence.observations);
-   await writeFile(resolve(output,device+'-proof.json'),JSON.stringify({device,passed,actor:wanted,label,walkEvidence,restEvidence,samples,captures,external,writes,errors},null,2));
+   await writeFile(resolve(output,device+'-proof.json'),JSON.stringify({device,passed,actor:wanted,label,walkEvidence,restEvidence,samples,captures,contextScreenshot,external,writes,errors},null,2));
   }finally{
    if(!passed){
     if(page)await page.screenshot({path:resolve(output,device+'-failure.png'),timeout:20000}).catch(()=>{});

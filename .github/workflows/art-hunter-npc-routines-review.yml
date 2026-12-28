@@ -16,6 +16,8 @@ on:
       - 'apps/frontend/tests/city-resident-routines.test.mjs'
       - 'apps/frontend/tests/city-atlas.test.mjs'
       - 'apps/frontend/scripts/check-game-npc-routines.mjs'
+      - 'apps/frontend/scripts/npc-atlas-observer.mjs'
+      - 'apps/frontend/tests/npc-atlas-observer.test.mjs'
       - '.github/workflows/art-hunter-npc-routines-review.yml'
 permissions:
   contents: read
@@ -37,7 +39,7 @@ jobs:
         working-directory: apps/frontend
         run: |
           npm ci
-          node --test tests/city-resident-routines.test.mjs tests/city-neighborhood-population.test.mjs tests/city-academy-npcs.test.mjs tests/city-urban-life.test.mjs tests/city-crowd.test.mjs tests/city-crowd-motion.test.mjs tests/city-pedestrian-contact.test.mjs tests/city-pedestrian-yield.test.mjs tests/city-atlas.test.mjs
+          node --test tests/city-resident-routines.test.mjs tests/city-neighborhood-population.test.mjs tests/city-academy-npcs.test.mjs tests/city-urban-life.test.mjs tests/city-crowd.test.mjs tests/city-crowd-motion.test.mjs tests/city-pedestrian-contact.test.mjs tests/city-pedestrian-yield.test.mjs tests/city-atlas.test.mjs tests/npc-atlas-observer.test.mjs
           npm run build
       - name: Install isolated browser test dependency
         run: |

@@ -38,10 +38,10 @@ test('independent exact corner oracle validates every skipped range at perspecti
 test('only exterior static world uses ranges; user quality/camera/actor buffers unchanged',()=>{
  const js=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');
  assert(js.includes("world.cullPlan=buildStaticCullRanges(world.arrays?.p,world.arrays?.mat)"));
- assert(js.includes("get('staticCull')!=='off'"));assert(js.includes('if(inside)drawMesh(interiorBuffer||world);else drawStaticWorld(v,p)'));
+ assert(js.includes("get('staticCull')!=='off'"));assert(js.includes('if(inside)drawMesh(interiorBuffer||world);else drawStaticWorld(v,p,{eye,sun:sun.direction,tint:sun.tint,sky,day:d})'));
  assert(js.includes('if(indoor)drawMesh(filmInterior(p.place));else drawStaticWorld(v,projection)'));
  assert(js.includes('update(actor,actorMesh(eyeView),gl.DYNAMIC_DRAW);drawMesh(actor)'));
  assert(js.includes('function actorMesh(hideLocalAvatar=false)'));
- assert(!js.includes('drawStaticWorld(actor'));
+ assert(!js.includes('drawStaticWorld(actor'));assert(js.includes('const ranges=museumPbr.ranges({gl,ranges:visible,count:world.count,span:world.museumSpan,eligible,tier'));assert(js.includes('drawMesh(world,ranges)'));assert(js.includes("const eligible=near&&!inside&&!overview&&!inspection&&!introCamera&&!film&&!onAntibes()&&qualityMode!=='performance'&&!!pbrFrame"));
  assert(js.includes('world.arrays.p.subarray(0,world.count*3)'));assert(js.includes('staticSubmittedTriangles'));
 });

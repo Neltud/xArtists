@@ -34,7 +34,7 @@ import {roomFor} from '../public/game/city-rooms.mjs'
 import {approachTerminal} from './check-game-terminal-approach.mjs'
 import {roomTerminalGuide,interiorSegmentClear} from '../public/game/city-exit-guidance.mjs'
 import {insideBlocked} from '../public/game/city-life.mjs'
-import {walkRoomAxis,walkMuseumHallAxis,sampleSoftwareFrameBudget,walkShopThreshold} from './check-game-room-walk.mjs'
+import {walkRoomAxis,walkMuseumHallAxis,sampleSoftwareFrameBudget,walkShopThreshold,roomAxisTimeout} from './check-game-room-walk.mjs'
 import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
@@ -505,13 +505,27 @@ try{
   // The fixed-step clock intentionally slows on overloaded software WebGL
   // runners. Give a long physical crossing more wall time, but fail if
   // telemetry stops making forward progress. Do not inject positions.
-  const deadline=Date.now()+90000;let p,best=Infinity,progressAt=Date.now();
+  const started=Date.now(),initial=await readMuseum();
+  assert(initial&&Number.isFinite(initial[axis]),'Museum stair telemetry unavailable');
+  const initialDistance=Math.abs(initial[axis]-goal);
+  const ceiling=360000;
+  let deadline=started+Math.max(90000,roomAxisTimeout(initialDistance,{frameBudgetMs:museumFrameBudget,maxTimeoutMs:ceiling}));
+  let p,best=Infinity,progressAt=started;
   while(Date.now()<deadline){
    p=await readMuseum();if(!p){await page.waitForTimeout(100);continue}
    const approachTolerance=axis==='z'?.29:.18;
    if(zone?p.zone===zone:Math.abs(p[axis]-goal)<approachTolerance)return p;
    const remaining=Math.abs(p[axis]-goal);
-   if(remaining<best-.05){best=remaining;progressAt=Date.now()}
+   if(remaining<best-.05){
+    best=remaining;progressAt=Date.now();
+    // Calibrate only after real monotonic progress; the slope may be slower
+    // than the flat hall. Keep the 18s stall guard and hard six-minute cap.
+    const advanced=initialDistance-remaining;
+    if(advanced>=2){
+     const measured=Math.min(ceiling,Math.ceil((progressAt-started)/advanced*initialDistance*1.35+20000));
+     deadline=Math.max(deadline,started+measured);
+    }
+   }
    assert(Date.now()-progressAt<18000,'Museum route stopped progressing toward '+(zone||axis+'='+goal)+' from '+JSON.stringify(p));
    // Recenter laterally on the stair lane before advancing; real keyboard input only.
    const lateral=axis==='x'&&zone&&p.zone==='passage:upper'&&Math.abs(p.z-upperLink.vestibules[0].z)>.22;
