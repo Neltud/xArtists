@@ -184,7 +184,8 @@ try{
  // Run vehicle timing in its own browser process, not before the spatial smoke.
  if(scenario==='vehicle-timing')await compareVehicleFrames(browser);
  if(['all','core','core-desktop'].includes(scenario)){
- const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
+ // React uses the browser locale; the stand-alone game defaults to French.
+ const desktop=await browser.newContext({viewport:{width:1440,height:1000},locale:'en-US'})
  await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const errors=[];const openDesktopPage=async()=>{const p=await desktop.newPage();p.on('pageerror',error=>errors.push(error.message));return p};let page=await openDesktopPage()
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
@@ -653,9 +654,15 @@ try{
  await wait(page,'#draftStatus','Brouillon local effacé')
  console.log('PASS community architecture draft fit, persistence and export availability')
  await page.goto(origin+'/create/studio/',{waitUntil:'domcontentloaded'})
- const city=page.frameLocator('.xa-spatial-frame')
- await wait(city,'#renderStatus','Ville 3D locale')
- const spatialFrame=page.locator('.xa-spatial-frame')
+ await page.locator('html[lang="en"]').waitFor({state:'attached'})
+ const city=page.frameLocator('.xa-spatial-frame'),spatialFrame=page.locator('.xa-spatial-frame')
+ await spatialFrame.waitFor({state:'visible'})
+ assert.equal(await spatialFrame.getAttribute('src'),'/game/?place=studio&embed=page&lang=en')
+ await city.locator('html[data-game-locale="en"]').waitFor({state:'attached'})
+ await wait(city,'#renderStatus',/^Local 3D city · no transaction$/)
+ assert.equal(await city.locator('#renderStatus').getAttribute('data-status-key'),'rendered')
+ assert.equal(await city.locator('#renderStatus').getAttribute('lang'),'en')
+ assert.equal(await city.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
  const before=await spatialFrame.evaluate(el=>{el.dataset.testIdentity='same';return el.getBoundingClientRect().height})
  await page.getByRole('button',{name:/Agrandir la scène|Expand scene/}).click()
  assert(await spatialFrame.evaluate(el=>el.dataset.testIdentity==='same'))
@@ -663,7 +670,7 @@ try{
  await page.getByRole('button',{name:/Réduire la scène|Reduce scene/}).click()
  assert(await spatialFrame.evaluate(el=>el.dataset.testIdentity==='same'))
  console.log('PASS expanded native scene without replacing iframe')
- await approachTerminal(city,page,roomFor(buildings.find(b=>b.id==='studio'),'hall'))
+ await approachTerminal(city,page,roomFor(buildings.find(b=>b.id==='studio'),'hall'),{lang:'en'})
  await city.locator('#enter').click();await city.locator('#serviceOpen').click()
  await page.locator('.xa-spatial-service-open').waitFor()
  await page.keyboard.press('Escape')

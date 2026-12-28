@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {HUMAN_INDOOR_SPEED} from '../public/game/city-human-locomotion.mjs'
 import {canUseScreen} from '../public/game/spatial-screen.mjs'
 import {roomTerminalGuide} from '../public/game/city-exit-guidance.mjs'
+import {hudText,HUD_LOCALES} from '../public/game/city-hud-locale.mjs'
 
 // Real input only. Planned paths are read-only geometry, never player state.
 const SIMULATION_FRAME_SECONDS=.1
@@ -34,7 +35,8 @@ function keyDriver(page){
   keys=next
  }
 }
-export async function approachTerminal(root,page,room,{drive=keyDriver(page),focus=true,fromDoor=false}={}){
+export async function approachTerminal(root,page,room,{drive=keyDriver(page),focus=true,fromDoor=false,lang='fr'}={}){
+ assert(HUD_LOCALES.includes(lang),'Unsupported terminal HUD locale');
  assert(room?.entry&&room?.terminal,'physical hall plan required')
  const map=root.locator('#map[data-local-x][data-local-z][data-local-zone="hall"]')
  const readPosition=async()=>{
@@ -43,10 +45,12 @@ export async function approachTerminal(root,page,room,{drive=keyDriver(page),foc
   return p
  }
  await map.waitFor({state:'attached',timeout:60000})
+ assert.equal(await root.locator('html').getAttribute('data-game-locale'),lang,'actual terminal locale must match the test')
  const initial=await readPosition()
  assert(distance(initial,room.entry)<.30||(fromDoor&&room.exit&&distance(initial,room.exit)<2.5),'terminal walk must start at the actual hall entrance or crossed doorway')
  if(focus)await root.locator('#world').click({position:{x:12,y:12}})
- const near=root.locator('#near').filter({hasText:'Guide et terminal'}),timeout=terminalApproachTimeout(room,initial),deadline=Date.now()+timeout
+ const guideText=hudText(lang,'guideTerminal');assert(guideText);
+ const near=root.locator('#near').filter({hasText:guideText}),timeout=terminalApproachTimeout(room,initial),deadline=Date.now()+timeout
  let p=initial,route=routeFor(room,p),best=length(route.path),lastProgress=Date.now()
  try{
   for(;;){
@@ -67,6 +71,7 @@ export async function approachTerminal(root,page,room,{drive=keyDriver(page),foc
    }
   }
  }finally{await drive({x:0,z:0})}
+ assert.equal(await near.textContent(),guideText,'exact localized terminal guidance')
  const reached=await readPosition()
  assert(canUseScreen(room,reached),'terminal HUD appeared outside physical access radius')
  return {initial,reached,timeout}

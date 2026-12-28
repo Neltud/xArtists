@@ -1355,7 +1355,8 @@ for (const width of [390,1440]) {
    await expect(page.locator('.xa-v3-universes a[href="/explore/museum"]')).toBeVisible()
    const cityFeature=page.locator('.xa-home-feature-card[data-feature="culture-city"]')
    await expect(cityFeature).toBeVisible()
-   await expect(cityFeature).toHaveAttribute('href','/game/')
+   // Explicit locale selection must survive the classic-to-game navigation.
+   await expect(cityFeature).toHaveAttribute('href','/game/?lang=fr')
    await expect(cityFeature).toContainText('xArtists · ALPHA')
    await expect(cityFeature).toContainText('sans wallet ni paiement')
    await expect(hero.locator('.xa-home-feature-card[data-feature="culture-city"]')).toHaveCount(1)
