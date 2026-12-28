@@ -959,11 +959,14 @@ try{
  const reader=await fetch(origin+'/game/verified-marketplace.mjs').then(r=>{assert(r.ok);return r.text()})
  assert.equal(reader,await readFile(new URL('../src/lib/verifiedMarketplaceBuy.mjs',import.meta.url),'utf8'))
  const artContext=await browser.newContext({viewport:{width:1440,height:1000}})
- const artCalls=[],artErrors=[]
+ const artCalls=[],artErrors=[];let multiArtFixture=false
  const contract='erd1qqqqqqqqqqqqqpgqx0araa285cdepdsfe8s23mer30r3dh9lvhxqq8txmm'
  const uint=(n,size)=>{const b=Buffer.alloc(size);let v=BigInt(n);for(let i=size-1;i>=0;i--){b[i]=Number(v&255n);v>>=8n}return b}
  const token='ART-abcdef',identifier=token+'-01',t=Buffer.from(token),price=uint('250000000000000001',8)
  const listing=Buffer.concat([Buffer.alloc(32,1),uint(t.length,4),t,uint(1,8),uint(price.length,4),price,uint(200,2),Buffer.alloc(32),uint(1,1)]).toString('base64')
+ const fixtureId=n=>token+'-'+n.toString(16).padStart(2,'0')
+ const fixtureListing=n=>Buffer.concat([Buffer.alloc(32,1),uint(t.length,4),t,uint(n,8),uint(price.length,4),price,uint(200,2),Buffer.alloc(32),uint(1,1)]).toString('base64')
+ const fixtureRows=()=>Array.from({length:multiArtFixture?6:1},(_,i)=>i+1)
  const media='https://media.multiversx.com/nfts/asset/test-art'
  await artContext.route('**/*',route=>{
   const req=route.request(),url=req.url();if(url.startsWith(origin+'/'))return route.continue()
@@ -972,11 +975,11 @@ try{
   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type'}})
   if(url===media){assert.equal(req.method(),'GET');return route.fulfill({status:200,contentType:'image/png',headers:{'access-control-allow-origin':'*'},body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==','base64')})}
   if(url==='https://api.multiversx.com/accounts/'+contract)return json({address:contract,codeHash:'8TTszCmNyPZXjrzQ/fSKXX8+QzW7wFtCfdmiKsZBgFc=',isPayable:true,code:'abcd'})
-  if(url==='https://api.multiversx.com/accounts/'+contract+'/nfts?size=100')return json([{identifier,collection:token,balance:'1',nonce:1,name:'Œuvre vérifiée de test',media:[{url:media}]}])
-  if(url.startsWith('https://api.multiversx.com/accounts/'+contract+'/transactions?function=listNft'))return json([{status:'success',function:'listNft',sender:'erd1'+'q'.repeat(58),logs:{events:[{address:contract,identifier:'listNft',topics:['bGlzdA==',uint(1,8).toString('base64'),Buffer.alloc(32).toString('base64')]}]}}])
+  if(url==='https://api.multiversx.com/accounts/'+contract+'/nfts?size=100')return json(fixtureRows().map(n=>({identifier:fixtureId(n),collection:token,balance:'1',nonce:n,name:'Œuvre vérifiée de test '+n,media:[{url:media}]})))
+  if(url.startsWith('https://api.multiversx.com/accounts/'+contract+'/transactions?function=listNft'))return json(fixtureRows().map(n=>({status:'success',function:'listNft',sender:'erd1'+'q'.repeat(58),logs:{events:[{address:contract,identifier:'listNft',topics:['bGlzdA==',uint(n,8).toString('base64'),Buffer.alloc(32).toString('base64')]}]}})))
   if(url==='https://gateway.multiversx.com/vm-values/query'||url==='https://api.multiversx.com/query'){
    assert.equal(req.method(),'POST');const body=req.postDataJSON();assert.equal(body.scAddress,contract);assert(['isPaused','getFeeBps','getListing'].includes(body.funcName))
-   const data=body.funcName==='isPaused'?['']:body.funcName==='getFeeBps'?['ZA==']:[listing]
+   const data=body.funcName==='isPaused'?['']:body.funcName==='getFeeBps'?['ZA==']:[multiArtFixture?fixtureListing(Number.parseInt(body.args[0],16)):listing]
    return json(url.includes('gateway.')?{code:'successful',data:{data:{ReturnCode:0,ReturnData:data}}}:{returnCode:0,returnData:data})
   }
   return route.abort()
@@ -1033,6 +1036,34 @@ try{
  // Native dialog close dispatches its close handler asynchronously after hiding.
  await artPage.locator('#cityMarket:focus').waitFor({state:'attached',timeout:20000})
  assert.equal(await artPage.locator('#cityMarket').evaluate(el=>el===document.activeElement),true)
+ assert.deepEqual(artErrors,[])
+ assert(artCalls.filter(x=>x.method==='POST').every(x=>x.url.endsWith('/query')))
+ // Separate synthetic six-listing fixture tests pagination, not actual mainnet stock.
+ multiArtFixture=true
+ await artPage.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
+ await wait(artPage,'#renderStatus','Ville 3D locale')
+ await artPage.locator('#artWallButton').click()
+ await wait(artPage,'#artWallStatus','6 annonces vérifiées')
+ await wait(artPage,'#artWallPage','Page 1 / 2')
+ assert.equal(await artPage.locator('#artWallItems article').count(),4)
+ assert.equal(await artPage.locator('#artWallItems').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),2)
+ const offerColors=await artPage.locator('#artWallItems a[href^="/marketplace/"]').first().evaluate(e=>({fg:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor}))
+ assert.deepEqual(offerColors,{fg:'rgb(23, 19, 13)',bg:'rgb(201, 174, 126)'})
+ assert((await artPage.locator('#artWallPrev').boundingBox()).y<(await artPage.locator('#artWallItems').boundingBox()).y)
+ assert(await artPage.locator('#artWallPrev').isDisabled())
+ await artPage.locator('#artWallNext').click()
+ await wait(artPage,'#artWallPage','Page 2 / 2')
+ assert.equal(await artPage.locator('#artWallItems article').count(),2)
+ const nextOffers=await artPage.locator('#artWallItems a[href^="/marketplace/"]').evaluateAll(links=>links.map(a=>new URL(a.href).searchParams.get('cityListing')))
+ assert.deepEqual(nextOffers,['5.ART-abcdef-05','6.ART-abcdef-06'])
+ assert(await artPage.locator('#artWallNext').isDisabled())
+ await artPage.locator('#artWallPrev').click()
+ await wait(artPage,'#artWallPage','Page 1 / 2')
+ await artPage.setViewportSize({width:390,height:844})
+ assert.equal(await artPage.locator('#artWallItems').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),1)
+ await artPage.locator('#artBudget').fill('0,25')
+ await wait(artPage,'#artWallPage','Aucune page')
+ assert.equal(await artPage.locator('#artWallItems article').count(),0)
  assert.deepEqual(artErrors,[])
  assert(artCalls.filter(x=>x.method==='POST').every(x=>x.url.endsWith('/query')))
  await artContext.close()
