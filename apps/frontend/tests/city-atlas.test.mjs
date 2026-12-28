@@ -66,9 +66,14 @@ test('nonmodal atlas mounts, tracks selected real samples, clears disappearance 
   const model={scope:'street',title:'Culture City',extent,features,districts,roads,residents:[{id:'p',name:'Nila',x:0,z:0,moving:true}],player:{x:1,z:2},heading:0,live:true,routeEnabled:true}
   atlas.update(model,0,true);assert.match(summary.textContent,/48 bâtiments · 1 PNJ/);assert(draws>0)
   resident.value='p';resident.onchange();follow.checked=true;follow.onchange();assert.match(detail.textContent,/Nila : X 0.0 \/ Z 0.0/)
+  assert.equal(detail.dataset.residentId,'p');assert.equal(detail.dataset.observedX,'0');assert.equal(detail.dataset.observedMoving,'true')
   atlas.update({...model,residents:[{id:'p',name:'Nila',x:4,z:2,moving:true}]},250,true);assert.match(detail.textContent,/Nila : X 4.0 \/ Z 2.0/)
-  atlas.update({...model,residents:[]},500,true);assert.equal(resident.value,'');assert(!follow.checked);assert.match(status.textContent,/ne fait plus partie/)
-  place.value='market';place.onchange();assert(!routeButton.disabled);routeButton.click();assert.equal(selected,buildings.find(b=>b.id==='market'));assert(!atlas.open())
+  assert.equal(detail.dataset.observedAt,'250');assert.equal(detail.dataset.observedX,'4');assert.equal(detail.dataset.observedZ,'2')
+  atlas.update({...model,residents:[{id:'p',name:'Nila',x:4,z:2,moving:false}]},500,true)
+  assert.equal(detail.dataset.observedAt,'500');assert.equal(detail.dataset.observedMoving,'false');assert.match(detail.textContent,/immobile/)
+  atlas.update({...model,residents:[]},750,true);assert.equal(resident.value,'');assert(!follow.checked);assert.match(status.textContent,/ne fait plus partie/)
+  assert.deepEqual(detail.dataset,{})
+  place.value='market';place.onchange();assert(!routeButton.disabled);routeButton.click();assert.equal(selected,buildings.find(b=>b.id==='market'));assert(!atlas.open());assert.deepEqual(detail.dataset,{})
  }finally{globalThis.document=previous}
 })
 test('runtime uses actual engine snapshot without invoking extra street crowd and atlas is in flow',()=>{
