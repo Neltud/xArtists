@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "id": "museum-v2-rebuilt",
+      "runtimeStatus": "candidate-reconstructed-not-imported",
+      "quality": {
+        "file": "museum-v2-rebuilt-quality.glb",
+        "sha256": "ceff103e87b18a503ce937f591ef7ed288f332acfa5b8efcd22a42da74da7d6c"
+      },
+      "mobile": {
+        "file": "museum-v2-rebuilt-mobile.glb",
+        "sha256": "cc8e3a20bfedbdf1fc215d7a5c7390271ec4037c444858dc4def382a8c5f4d24"
+      },
+      "provenance": [
+        {
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_blocks_03/medieval_blocks_03_diff_2k.jpg",
+          "license": "CC0",
+          "sha256": "63cc2220ed9e72c8dda620474c10fc26657552c5309c77c114b5ac725edfb902"
+        },
+        {
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_blocks_03/medieval_blocks_03_nor_gl_2k.jpg",
+          "license": "CC0",
+          "sha256": "16c8a4e4828752992725a57b2b69d32021f15dbc3548bced3f786a03e40cf5fe"
+        },
+        {
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_blocks_03/medieval_blocks_03_arm_2k.jpg",
+          "license": "CC0",
+          "sha256": "50b7486187a39cf92bdd27f2723b45d048458dae8eca20723f447bbfe7057b8c"
+        },
+        {
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_03/medieval_blocks_03_diff_1k.jpg",
+          "license": "CC0",
+          "sha256": "3852b4a60e0f62d2914c895f884df8d58d8d12d788851d814859dae05b7620cf"
+        },
+        {
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_03/medieval_blocks_03_nor_gl_1k.jpg",
+          "license": "CC0",
+          "sha256": "52350ed4b577c9fd6b03effda069181ca0ed39ee99d88b912685266f6270c943"
+        },
+        {
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_03/medieval_blocks_03_arm_1k.jpg",
+          "license": "CC0",
+          "sha256": "23da19a147a3425ddff969b32f6a4502600e785e06c9a0398d4f1ffc20b676db"
+        }
+      ]
+    }
+  ]
+}

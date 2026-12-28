@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "assetManifestSha256": "04d383f85c7217cb1a65b73b3800f81d754e2f3dbf52f6335ac4c83aa20e5b6b",
+  "assets": [
+    {
+      "tier": "quality",
+      "asset": "museum-v2-rebuilt-quality.glb",
+      "bytes": 14986908,
+      "sha256": "ceff103e87b18a503ce937f591ef7ed288f332acfa5b8efcd22a42da74da7d6c",
+      "chunkRawBytes": 2400000,
+      "parts": [
+        {
+          "file": "part-00.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "f916f090c8fcab505f530a96ab74aac9dfb9c8ab25ad285df12b8f7937b373dc",
+          "encodedSha256": "075c25fc6cb60427bf8562076efe57922d8d7c56bea1bb6e694d8a5d83564568"
+        },
+        {
+          "file": "part-01.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "5e49338ea3de1d4c4a756274bcec7cf0e90958409f901d5947efe5891df38c34",
+          "encodedSha256": "d7023a2d6855da58ca3f9df4647c7ec496d8f347baa146a879709ec434e384d1"
+        },
+        {
+          "file": "part-02.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "a202e4f8686f406d6c0453a1946718bb09c862ebe5692765def40dfc14c64939",
+          "encodedSha256": "b63ad6085ec4d58f33b164a8b399e869d4b167d13f615261b7f56cae94021c8f"
+        },
+        {
+          "file": "part-03.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "9b0d7d2d9db86e9a16e78c59b3e52d46df8aeb2f3c28631aa9e9671bc814eb5c",
+          "encodedSha256": "e5733abc483201c6e6fe2e78935ece808cbf75f5b90ce01fb0f60c959c16c33a"
+        },
+        {
+          "file": "part-04.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "7d5360617d611c7bf2fb1599a5482cbfa36f2d3161f4c2912d3f82d94e775afb",
+          "encodedSha256": "6a2cb7768223a14a192a5b13bdc2e6377bbd6d2701c502d2b23ec75bf7b22531"
+        },
+        {
+          "file": "part-05.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "5b8334b73e731a384741d036bf27dcb241a16b18a695d1c7119b2e4a2ed4609e",
+          "encodedSha256": "ed09b00ca53d36e07bddecfe07fcbd596531759d3e6c6c956663ddcee57a7dfe"
+        },
+        {
+          "file": "part-06.b64",
+          "rawBytes": 586908,
+          "encodedBytes": 782544,
+          "rawSha256": "43fe2507caf2ea02990cdcc26a5fb2283b0bdf9c3aa1ae76cd5ad6e7bcee0410",
+          "encodedSha256": "f978b25053721872e30dbe82cde858b1bcbfe69cfb5ad36cdf2bb0c28fb39b3e"
+        }
+      ]
+    },
+    {
+      "tier": "mobile",
+      "asset": "museum-v2-rebuilt-mobile.glb",
+      "bytes": 3448128,
+      "sha256": "cc8e3a20bfedbdf1fc215d7a5c7390271ec4037c444858dc4def382a8c5f4d24",
+      "chunkRawBytes": 2400000,
+      "parts": [
+        {
+          "file": "part-00.b64",
+          "rawBytes": 2400000,
+          "encodedBytes": 3200000,
+          "rawSha256": "4027bc1320dfff80ed2a7120a2648cc20ed90019612e193ed4c31e9d404dd6b2",
+          "encodedSha256": "b46533007af1b61c905088a26c8ae0bd07f02c4cbde276a826bf4860c45ceeb3"
+        },
+        {
+          "file": "part-01.b64",
+          "rawBytes": 1048128,
+          "encodedBytes": 1397504,
+          "rawSha256": "ce3a22cc4c40ac921e17954e54ea1305a8140fe884a0f48663d4b198a5fc2012",
+          "encodedSha256": "0696c8ea273ead214d4b0f223e533a9b5b990e87266098fbaccdea57ae9a3c42"
+        }
+      ]
+    }
+  ]
+}
