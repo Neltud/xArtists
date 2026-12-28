@@ -1,0 +1,45 @@
+name: ART HUNTER — favorites and wayfinding review
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/city-wayfinding.mjs'
+      - 'apps/frontend/public/game/city-navigation-menu.mjs'
+      - 'apps/frontend/scripts/check-game-navigation-favorites.mjs'
+      - '.github/workflows/art-hunter-navigation-review.yml'
+permissions:
+  contents: read
+jobs:
+  navigation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate navigation rules, build exact frontend
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/city-navigation-menu.test.mjs scripts/city-wayfinding.test.mjs
+          npm run build
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Real guest navigation proof desktop and mobile
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          export NAVIGATION_SCREEN_DIR="$RUNNER_TEMP/navigation-proof"
+          node scripts/check-game-navigation-favorites.mjs dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: navigation-proof
+          path: ${{ runner.temp }}/navigation-proof/
+          if-no-files-found: error
