@@ -37,3 +37,7 @@ const labels={
  ar:['غرض الخدمة وسياقها','سياق تعليمي','المصدر: ','ملاحظة تعليمية · إعادة صياغة أصلية، حقوق المصادر محفوظة'],
 };
 export function moduleLocaleLabels(locale){const [aria,context,source,note]=labels[normalize(locale)];return {aria,context,source,note}}
+
+// A specialist's subject is the already reviewed local educational heading.
+// This is an editorial topic, not a professional credential or payment capability.
+export function moduleTopic(id,locale){const c=canonical(id);return c?localizedPlaceInfo({...c.info,source:c.source,reviewedOn:REVIEWED_ON},id,locale):null;}

@@ -1,3 +1,4 @@
+import {moduleTopic} from './city-module-locales.mjs';
 import {buildings} from './city-map.mjs';
 import {journeys} from './city-journeys.mjs';
 import {NEIGHBORHOOD_COUNT} from './city-neighborhood-sites.mjs';
@@ -64,6 +65,9 @@ export function residentStory(p,progress={},rawMemory=null){
   return {role:'Poisson fantastique · XA-0267',text:intro+' '+cue,destination,memory,accent,portraitNote:'Interprétation fantastique 3D du dessin : poisson jaune et olive, museau vermillon, motifs d’encre et pipe indigo imaginaire. Son vol relève de la fiction ; histoire inventée.'};
  }
  const intro=encounters===0?origin+' près de '+place.name+'.':encounters===1?'On se retrouve près de '+place.name+'.':'Bonjour à nouveau, je suis toujours dans mon quartier.';
- return {role:'Résident '+p.name,text:intro+' '+cue,destination,memory,accent,
+ // One of the five existing residents per site has a distinct editorial specialty.
+ // Sfumato retains its five authored educator occupations and dialogue service.
+ const specialty=i%5===1&&place.id!=='academy'?moduleTopic(place.id,'fr'):null;
+ return {role:'Résident '+p.name+(specialty?' · '+specialty.title:''),...(specialty?{specialty:place.id}:{}),text:intro+' '+cue,destination,memory,accent,
   portraitNote:'Accent '+accent+' extrait de la palette du dessin et repris dans la tenue. Histoire du résident inventée ; sculpture anatomique individuelle en attente.'};
 }

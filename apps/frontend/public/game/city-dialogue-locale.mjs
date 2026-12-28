@@ -1,3 +1,4 @@
+import {moduleTopic} from './city-module-locales.mjs';
 // Original FR strings are keys; translations are display-only and exact-source guarded.
 export const DIALOGUE_LANGS=Object.freeze(['fr','en','es','de','ru','uk','zh','ar']);
 const ROWS=Object.freeze({
@@ -1995,7 +1996,15 @@ export function localizedResidentStory(canonical,citizen,places,lang,displayName
    for(const template of ['On se retrouve près de {place}.','Près de {place}, je nage dans l’air comme dans une mer imaginaire, entre les dessins et les rues.','Près de {place}, je recueille les histoires du quartier dans mes plumes dorées.','Près de {place}, j’observe les formes et leurs perspectives.'])if(fill(template,{place})===intro)translated=dialogueTemplate(intro,template,{place},lang,{place:translatedPlace});
    text=joined(source,[translated,cuet],lang);
   }
-  if(typeof citizen?.name==='string'&&canonical.role==='Résident '+citizen.name)role=dialogueTemplate(canonical.role,'Résident {name}',{name:citizen.name},lang);
+  if(typeof citizen?.name==='string'){
+   const base='Résident '+citizen.name;
+   if(canonical.role===base)role=dialogueTemplate(canonical.role,'Résident {name}',{name:citizen.name},lang);
+   else if(canonical.specialty===citizen.place){
+    const original=moduleTopic(canonical.specialty,'fr'),topic=moduleTopic(canonical.specialty,lang);
+    const label=dialogueTemplate(base,'Résident {name}',{name:citizen.name},lang);
+    if(original&&topic?.locale===lang&&label.language===lang&&canonical.role===base+' · '+original.title)role=result(canonical.role,label.text+' · '+topic.title,lang,true);
+   }
+  }
   if(typeof canonical.accent==='string'){
    const template='Accent {accent} extrait de la palette du dessin et repris dans la tenue. Histoire du résident inventée ; sculpture anatomique individuelle en attente.';
    if(fill(template,{accent:canonical.accent})===canonical.portraitNote){const acc=dialogueText(canonical.accent,lang);if(acc.language===lang)portrait=dialogueTemplate(canonical.portraitNote,template,{accent:canonical.accent},lang,{accent:acc.text});}
