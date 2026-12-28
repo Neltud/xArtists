@@ -1,0 +1,37 @@
+{
+  "dataset": "https://www.data.gouv.fr/datasets/immeubles-proteges-au-titre-des-monuments-historiques-2",
+  "license": "Ministère de la Culture, Licence Ouverte 2.0",
+  "query": "https://tabular-api.data.gouv.fr/api/resources/3a52af4a-f9da-4dcc-8110-b07774dfb3bc/data/?Reference__in=PA00091386%2CPA00091390%2CPA00091391&columns=Reference%2CTitre_editorial_de_la_notice%2CCommune_forme_index%2CCadastre%2Ccoordonnees_au_format_WGS84%2CPrecision_de_la_localisation%2CDate_de_la_derniere_mise_a_jour&page_size=20",
+  "raw_response_sha256": "577a16513b2a9572c49e54b6bbf344126c106c2f1bcd3b39b5ab8d3390e85445",
+  "retrieved_utc": "2026-12-28T17:57:47.408915+00:00",
+  "records": [
+    {
+      "Reference": "PA00091390",
+      "Titre_editorial_de_la_notice": "Grand menhir de Men-er-Grah",
+      "Commune_forme_index": "Locmariaquer",
+      "Cadastre": "G 1158;1998 BE 279",
+      "coordonnees_au_format_WGS84": "47.5713364808736,-2.9501842385692",
+      "Precision_de_la_localisation": null,
+      "Date_de_la_derniere_mise_a_jour": "2026-12-15"
+    },
+    {
+      "Reference": "PA00091391",
+      "Titre_editorial_de_la_notice": "Tumulus",
+      "Commune_forme_index": "Locmariaquer",
+      "Cadastre": "N 775, 776;1998 BD non cadastré;domaine public",
+      "coordonnees_au_format_WGS84": "47.5720241331955,-2.9505574176226603",
+      "Precision_de_la_localisation": null,
+      "Date_de_la_derniere_mise_a_jour": "2026-07-24"
+    },
+    {
+      "Reference": "PA00091386",
+      "Titre_editorial_de_la_notice": "Dolmen dit Table-des-Marchands",
+      "Commune_forme_index": "Locmariaquer",
+      "Cadastre": "G 776 à 778;1998 BE 279",
+      "coordonnees_au_format_WGS84": "47.5716222894093,-2.94976092260777",
+      "Precision_de_la_localisation": null,
+      "Date_de_la_derniere_mise_a_jour": "2026-12-15"
+    }
+  ],
+  "note": "Published point locators, not survey-corner coordinates; precision field null. The previous CMN visitor-access GPS tile is separate."
+}

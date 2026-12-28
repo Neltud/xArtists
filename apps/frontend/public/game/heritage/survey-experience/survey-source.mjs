@@ -1,7 +1,8 @@
 // Actual IGN data files, authenticated before decoding or changing the terrain.
 export const SURVEY_FILES=Object.freeze({
  gavrinis:Object.freeze({path:'gavrinis-terrain.json',bytes:458330,sha256:'598b248e04b55b54da7f9304f63d68d870159a25348b335f9348828defabc671'}),
- locmariaquer:Object.freeze({path:'locmariaquer-terrain.json',bytes:709705,sha256:'af05ae3928a3dd18b06d623f7e239f5ca77025e080df57129274a5aa2c235b81'})});
+ locmariaquer:Object.freeze({path:'locmariaquer-monuments-terrain.json',bytes:710626,sha256:'cd1a789352c6c1dac01767d948d9c70d8c0b433f397e0f43a9d63f5865fcbbad'}),
+ 'locmariaquer-access':Object.freeze({path:'locmariaquer-terrain.json',bytes:709705,sha256:'af05ae3928a3dd18b06d623f7e239f5ca77025e080df57129274a5aa2c235b81'})});
 export async function fetchSurvey(id,{base=globalThis.location?.href,fetcher=globalThis.fetch,cryptoImpl=globalThis.crypto}={}){
  if(!Object.hasOwn(SURVEY_FILES,id)||!base||!cryptoImpl?.subtle)throw new Error('Relevé non autorisé');
  const entry=SURVEY_FILES[id],url=new URL(entry.path,base),expected=new URL(base);if(url.origin!==expected.origin)throw Error('Origine non autorisée');
