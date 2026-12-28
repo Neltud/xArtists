@@ -17,9 +17,23 @@ test('seeded wind has real changing gusts, is bounded and continuous at interval
 });
 test('material-tagged animated crown and leaf geometry bends coherently and keeps root stationary',()=>{
  const green=foliageColor([.2,.4,.3],1.8,.85);assert.equal(green.material[0],MATERIAL.foliage);assert.deepEqual(scaleMaterial(green,.81).material,green.material);
- let foliage=0,all=0;
- addBotanicalCanopies({tri(a,b,c,material){all++;if(material.material?.[0]===21){foliage++;assert.equal(material.material[1],1.8);assert.equal(material.material[2],.85);assert([a,b,c].every(p=>p[1]>2.5))}}});
- assert(foliage>1000&&all>foliage&&all<10000);
+ let foliage=0,all=0,rootVertices=0,movingVertices=0;
+ const wind=streetWind(3);
+ addBotanicalCanopies({tri(a,b,c,material){
+  all++;
+  if(material.material?.[0]!==MATERIAL.foliage)return;
+  foliage++;
+  assert.deepEqual(material.material,[MATERIAL.foliage,1.8,.85]);
+  for(const [x,y,z] of [a,b,c]){
+   assert([x,y,z].every(Number.isFinite));
+   assert(y>1.4&&y<4.1);
+   const shift=foliageOffset(x,y,z,1.8,.85,wind);
+   if(y<=1.8){rootVertices++;assert.deepEqual(shift,[0,0]);}
+   else if(y>=2.5){movingVertices++;assert(Math.hypot(...shift)>0&&Math.hypot(...shift)<.3);}
+  }
+ }});
+ assert.equal(foliage,gardenSites.length*4*136);
+ assert(rootVertices>0&&movingVertices>0&&all>foliage&&all<10000);
  const a=streetWind(3),b=streetWind(19),x=11,z=-20;
  assert.deepEqual(foliageOffset(x,1.8,z,1.8,.85,a),[0,0]);
  const d=foliageOffset(x,4,z,1.8,.85,a),d2=foliageOffset(x,4,z,1.8,.85,b);
@@ -57,13 +71,36 @@ test('forward route chevrons are bounded, collision-checked, align with turns an
 
 test('all 24 garden trees have multi-lobed crowns with roots and bounded static foliage detail',async()=>{
  const {addLuxuryLandscape}=await import('../public/game/city-luxury.mjs');const {districts,bounds}=await import('../public/game/city-map.mjs');
- const crowns=[];addLuxuryLandscape({box(){},quad(){},prism(x,y,z,r,h,c,n,top){if(c.material?.[0]===21)crowns.push({x,y,z,r,h,n,top})}},districts,bounds);
- assert.equal(crowns.length,24*7);assert(crowns.every(c=>c.y>=1.8&&c.y+c.h<=4.05+.01));
- assert(crowns.every(c=>c.r<=1.25&&c.n===9&&c.top<=1.25));
- // The two asymmetric boughs give each tree genuinely separate silhouettes.
- const g=gardenSites[0],x=g.x-5.8,z=g.z-3.6;
- assert(crowns.some(c=>Math.hypot(c.x-x,c.z-z)>.4&&Math.hypot(c.x-x,c.z-z)<.6));
- assert(crowns.reduce((sum,c)=>sum+c.n*3,0)<4600);
+ const trees=gardenSites.flatMap(g=>[-1,1].flatMap(s=>[-3.6,3.6].map(dz=>({x:g.x+s*5.8,z:g.z+dz,faces:[],trunk:false}))));
+ addLuxuryLandscape({box(){},quad(){},prism(x,y,z,r,h){
+  const tree=trees.find(t=>t.x===x&&t.z===z);
+  if(tree&&y===.42&&r===.15&&h>=2)tree.trunk=true;
+ },tri(a,b,c,color){
+  if(color.material?.[0]!==MATERIAL.foliage)return;
+  assert.deepEqual(color.material,[MATERIAL.foliage,1.8,.85]);
+  const tree=trees.find(t=>[a,b,c].every(v=>Math.hypot(v[0]-t.x,v[2]-t.z)<1.65));
+  assert(tree,'every crown triangle belongs to its actual garden tree');
+  for(const v of [a,b,c]){
+   assert(v.every(Number.isFinite));
+   assert(v[1]>=1.8&&v[1]<=4.06,'preserve crown height and pedestrian clearance');
+  }
+  tree.faces.push([a,b,c]);
+ }},districts,bounds);
+ assert.equal(trees.length,24);
+ for(const tree of trees){
+  assert(tree.trunk);
+  assert.equal(tree.faces.length,7*24);
+  // Seven closed, distinct tufts: each has its own pair of height extrema.
+  const peaks=[];
+  for(let i=0;i<7;i++){
+   const vertices=tree.faces.slice(i*24,(i+1)*24).flat();
+   const peak=vertices.reduce((a,b)=>a[1]>b[1]?a:b);
+   peaks.push(peak.join(','));
+   assert(Math.max(...vertices.map(v=>v[1]))-Math.min(...vertices.map(v=>v[1]))>.9);
+  }
+  assert.equal(new Set(peaks).size,7);
+ }
+ assert(trees.reduce((sum,t)=>sum+t.faces.length,0)<4600);
  const engine=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');assert.match(engine,/cht\*\.60,z,r\*\.92,cht\*\.40/);
 });
 test('route guide caches collision checks within one route and refreshes on displacement or rerouting',async()=>{

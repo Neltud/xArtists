@@ -125,8 +125,9 @@ export function addLuxuryLandscape(m,districts,bounds){
     for(let i=0;i<7;i++){
      const a=phase+i*2.399963,reach=i===6 ? .09:.69+.11*Math.sin(3*a);
      const px=tx+Math.cos(a)*reach,pz=tz+Math.sin(a)*reach;
-     const py=i===6 ? 3.47:2.43+i*.16+.12*Math.sin(a);
-     const r=i===6 ? .78:.66+.07*Math.cos(a*4),h=.67+.08*Math.sin(2*a);
+     // Preserve the existing pedestrian clearance and crown height envelope.
+     const py=i===6 ? 3.35:2.58+i*.145+.09*Math.sin(a);
+     const r=i===6 ? .78:.66+.07*Math.cos(a*4),h=.57+.07*Math.sin(2*a);
      const bottom=[px,py-h,pz],top=[px+.12*Math.cos(a),py+h,pz+.12*Math.sin(a)];
      const ring=level=>Array.from({length:6},(_,k)=>{
       const theta=a+k*Math.PI/3+level*.19;
