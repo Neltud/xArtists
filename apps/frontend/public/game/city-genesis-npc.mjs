@@ -1,3 +1,4 @@
+import {braiseGaitPose,BRAISE_GAIT} from './city-braise-gait.mjs';
 // Nineteen original artist-authorized Genesis characters. Same collision anchors and
 // gameplay residents as before; only the visual renderer and art dialogue change.
 // Static, bounded GPU asset format from rigged GLBs and source-specific generated sculptures.
@@ -171,7 +172,7 @@ export function createGenesisRenderer(gl){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);throw Error('Genesis shader link')}
  const attributes=Object.fromEntries(['aPos','aNormal','aUV','aColor','aJoint','aWeight','aSurface'].map(k=>[k,gl.getAttribLocation(program,k)]));
  const uniforms=Object.fromEntries(['v','proj','bones[0]','model','skinMap','sunDir','sunTint','eyePos','sky','daylight','appearance'].map(k=>[k,gl.getUniformLocation(program,k)]));
- const cache=new Map(),pending=new Map(),failed=new Set(),poses=new Float32Array(320);
+ const cache=new Map(),pending=new Map(),failed=new Set(),poses=new Float32Array(320),idlePose=new Float32Array(320),walkPose=new Float32Array(320);
  const upload=pack=>{
   const lods={};for(const [key,a] of Object.entries(pack.lods)){const vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,a.vertex,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,a.index,gl.STATIC_DRAW);lods[key]={vb,ib,count:a.count}}
   return lods;
@@ -201,7 +202,13 @@ export function createGenesisRenderer(gl){
      const a=cache.get(p.index);if(!a)continue;const lod=a.lods[p.lod];gl.bindBuffer(gl.ARRAY_BUFFER,lod.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,lod.ib);gl.bindTexture(gl.TEXTURE_2D,a.texture);
      attrib('aPos',3,gl.SHORT,false,0);attrib('aNormal',3,gl.BYTE,true,6);attrib('aUV',2,gl.UNSIGNED_SHORT,true,10);attrib('aColor',4,gl.UNSIGNED_BYTE,true,14);attrib('aJoint',4,gl.UNSIGNED_BYTE,false,18);attrib('aWeight',4,gl.UNSIGNED_BYTE,true,22);attrib('aSurface',2,gl.UNSIGNED_BYTE,true,26);
      gl.uniform1f(uniforms.appearance,Number.isFinite(p.reveal)?Math.max(0,Math.min(1,p.reveal)):1);
-     const clip=a.clips[p.moving?'Walk_Loop':'Idle_Loop'];genesisPose(clip,p.seconds*(p.moving?Math.max(.35,Math.min(1.25,p.speed||.6)):.65)+p.phase,poses);
+     if(p.index===37&&p.moving&&Number.isFinite(p.walkDistance)&&Number.isFinite(p.walkTotal)){
+      genesisPose(a.clips.Idle_Loop,p.seconds*.65,idlePose);
+      genesisPose(a.clips.Walk_Loop,(p.walkDistance/BRAISE_GAIT.cycleMetres+.25)*a.clips.Walk_Loop.duration,walkPose);
+      braiseGaitPose({distance:p.walkDistance,speed:p.speed,total:p.walkTotal},idlePose,walkPose,poses);
+     }else{
+      const clip=a.clips[p.moving?'Walk_Loop':'Idle_Loop'];genesisPose(clip,p.seconds*(p.moving?Math.max(.35,Math.min(1.25,p.speed||.6)):.65)+p.phase,poses);
+     }
      gl.uniformMatrix4fv(uniforms['bones[0]'],false,poses);gl.uniform4f(uniforms.model,p.x,p.ground,p.z,p.facing);gl.drawElements(gl.TRIANGLES,lod.count,gl.UNSIGNED_SHORT,0);count++;
     }
    }finally{for(const loc of Object.values(attributes))if(loc>=0)gl.disableVertexAttribArray(loc);gl.bindTexture(gl.TEXTURE_2D,bound);gl.activeTexture(unit);gl.useProgram(previous)}

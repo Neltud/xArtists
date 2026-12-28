@@ -44,5 +44,10 @@ export function heistWalkPath(shot,b,room){
 export function sampleHeistWalk(path,seconds,duration){
  if(!path||path.length!==2)return null;
  const [a,b]=path,t=Math.max(0,Math.min(1,seconds/duration));
- return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,facing:Math.atan2(b.x-a.x,a.z-b.z),speed:t<1?Math.hypot(b.x-a.x,b.z-a.z)/duration:0};
+ // Ease only the outer 12% of the move; integrate velocity exactly so the
+ // published endpoints and straight, collision-checked path stay unchanged.
+ const edge=.12,den=1-edge,len=Math.hypot(b.x-a.x,b.z-a.z);
+ const u=t<edge?(t*t/(2*edge))/den:t>1-edge?1-((1-t)**2/(2*edge))/den:(t-edge/2)/den;
+ const rate=t<edge?t/edge:t>1-edge?(1-t)/edge:1;
+ return {x:a.x+(b.x-a.x)*u,z:a.z+(b.z-a.z)*u,facing:Math.atan2(b.x-a.x,b.z-a.z),speed:len/duration*rate/den,walkDistance:u*len,walkTotal:len};
 }
