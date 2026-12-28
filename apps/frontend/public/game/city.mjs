@@ -212,7 +212,8 @@ let carry=0,walkX=0,walkZ=0,heading=0,cameraDt=0,qualityMode='auto',renderScale=
 let marketScreens=null,ambience=null,audioAt=-1,genesisRenderer=null,genesisQueue=[];
 const luxuryLandmarks=urbanLandmarks(districts,bounds);
 let artWallRows=[],artWallVisibleRows=[],artWallPageIndex=0,artRailTransition=null,artWallImages=new Map(),artWallState='idle',lastArtRead=0,artDialogSignature='',artExpiryTimer=0,artTrigger='artWallButton';
-const artRailMotionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
+// Geometry-only environments and older hosts without matchMedia use the static gallery.
+const artRailMotionQuery=typeof window!=='undefined'&&typeof window.matchMedia==='function'?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:true};
 const neltudExhibits=createNeltudExhibition({onBuy:row=>openCityCommerce('buy',artTrigger,row)});
 function updateArtDialog(){
  const fresh=artWallRows.filter(row=>activeArtRow(row));artDialogSignature=fresh.map(row=>row.listingId).join(',');

@@ -74,6 +74,18 @@ const media='https://media.multiversx.com/nfts/asset/test-art'
 const cors={'access-control-allow-origin':'*'}
 const queryEndpoints=['https://gateway.multiversx.com/vm-values/query','https://api.multiversx.com/query']
 const market='https://api.multiversx.com/accounts/'+contract
+const near=(a,b)=>Math.abs(a-b)<1e-5
+// A minimally sampled trace is not a completed animation. A faster compositor
+// may produce four valid intermediate draws before the 720ms rail reaches rest.
+function railObservationComplete(trace,frames,start,reduced){
+  return [5,6].every((id,i)=>{
+    const rows=trace.filter(x=>x.listingId===id&&x.active)
+    if(rows.length<4)return false
+    if(reduced)return rows.every(x=>near(x.x,frames[i].x))
+    const startIndex=rows.findIndex(x=>near(x.x,start[i].x))
+    return startIndex>=0&&rows.slice(startIndex+1).some(x=>near(x.x,frames[i].x))
+  })
+}
 async function scenario(browser,{name,reduced=false,uiOnly=false,viewport={width:640,height:480}}){
   const requests=[],forbidden=[],errors=[]
   const context=await browser.newContext({viewport,reducedMotion:reduced?'reduce':'no-preference',serviceWorkers:'block'})
@@ -143,17 +155,21 @@ async function scenario(browser,{name,reduced=false,uiOnly=false,viewport={width
       // Observe after close, with no screenshot or forced timing in the critical path.
       await page.evaluate(()=>{window.__galleryRailTrace=[]})
       await page.locator('#artWallClose').click()
-      const deadline=Date.now()+30000
+      const frames=artWallFrames(roomFor(buildings.find(b=>b.id==='market'),'hall'))
+      const start=artRailFrames(frames,0,1)
+      const waitBegan=Date.now(),deadline=waitBegan+30000
+      let waitReason='timeout'
       while(Date.now()<deadline){
-        if(await page.evaluate(()=>window.__galleryRailTrace?.filter(x=>x.listingId===5&&x.active).length>=4))break
+        const trace=await page.evaluate(()=>window.__galleryRailTrace||[])
+        if(railObservationComplete(trace,frames,start,reduced)){waitReason='observed';break}
+        const quoteStamps=trace.filter(x=>x.active&&(x.listingId===5||x.listingId===6)).map(x=>x.checkedAt)
+        if(quoteStamps.length&&Date.now()>=Math.min(...quoteStamps)+ART_AGE_MS){waitReason='quote_expired';break}
         await new Promise(r=>setTimeout(r,200))
       }
+      result.observationWait={reason:waitReason,elapsedMs:Date.now()-waitBegan}
       const observed=await page.evaluate(()=>({trace:window.__galleryRailTrace,gl:document.querySelector('#world').getContext('webgl')?.getError()}))
       result.observed=observed
       assert.equal(observed.gl,0)
-      const frames=artWallFrames(roomFor(buildings.find(b=>b.id==='market'),'hall'))
-      const start=artRailFrames(frames,0,1)
-      const near=(a,b)=>Math.abs(a-b)<1e-5
       const samples=[]
       for(const [i,id] of [5,6].entries()){
         const rows=observed.trace.filter(x=>x.listingId===id&&x.active)
