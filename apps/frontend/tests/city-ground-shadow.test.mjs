@@ -29,7 +29,7 @@ test('receiver shader uses actual horizontal surface, soft penumbra, dynamic con
  assert.match(s,/min\(solarVisibility\(n,key,projectedShadow.x\*buildingOcclusion\),projectedShadow.y\)/);
  assert.match(s,/slope=-sunDir.xz\/sunY/);assert.match(s,/delta=slope\*min\(abs\(c.w\),limit\*sunY\)/);
  assert.match(s,/smoothstep\(max\(\.015,radius-soft\),radius\+soft,dist\)/);
- assert.match(city,/if\(detail&&inside\)contactShadow/);
+ assert.match(city,/if\(detail&&inside&&!interiorContactEligible\(\{inside,inspection,overview,introCamera,film\}\)\)contactShadow/);
  assert(!city.includes('contactShadow(m,p.x,p.z,.15'));assert(!city.includes('contactShadow(m,car.x,car.z,.02'));
  assert.match(city,/inside\?0:\.15\+worldGround\(player\)/);
  assert.match(city,/exteriorShadowCasters\(\{focus:player,player,actors:streetCitizens\(elapsed\)/);

@@ -54,6 +54,7 @@ jobs:
           name: vehicle-render-${{ matrix.scenario }}
           path: |
             apps/frontend/vehicle-review-*.png
+            apps/frontend/vehicle-review-desktop-proof.json
             apps/frontend/vehicle-frame-timings.json
           if-no-files-found: warn
           retention-days: 7

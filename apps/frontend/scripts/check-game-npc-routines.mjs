@@ -156,9 +156,16 @@ try{
    const settings=page.locator('.play-more>summary');
    await click(settings);await page.locator('#qualityMode').selectOption('performance');
    assert.equal(await page.locator('#qualityMode').inputValue(),'performance');await click(settings);
-   // Independent of the pending HDR/render lot: use existing native quality
-   // control and actual render status, not a feature-specific shader flag.
-   await page.locator('#qualityStatus').filter({hasText:/65 % · mesure locale/}).waitFor({state:'attached'});
+   // Actual native Fluidité preset and local raster status, not the old
+   // pre-HD wording. Verify both displayed dimensions against real backing
+   // stores and the WebGL drawing buffer; keep the exact 65% governor gate.
+   const fluidStatus=/^Fluidité · (\d+) × (\d+) px · libellés (\d+) × (\d+) px · échelle 65 %(?: · \d+ i\/s mesurées)?$/;
+   await page.locator('#world[data-render-mode="performance"]').waitFor({state:'attached'});
+   await page.locator('#qualityStatus').filter({hasText:fluidStatus}).waitFor({state:'attached'});
+   const resolution=await page.locator('#world').evaluate(c=>{const labels=document.getElementById('labels'),gl=c.getContext('webgl');return {status:document.getElementById('qualityStatus').textContent,world:[c.width,c.height],labels:[labels.width,labels.height],worldPixels:c.dataset.renderPixels,labelPixels:c.dataset.labelPixels,mode:c.dataset.renderMode,gl:gl?[gl.drawingBufferWidth,gl.drawingBufferHeight,gl.getError()]:null};});
+   const reported=resolution.status.match(fluidStatus);assert(reported,'real Fluidité status changed');
+   assert.equal(resolution.mode,'performance');assert.deepEqual(resolution.world,reported.slice(1,3).map(Number));assert.deepEqual(resolution.labels,reported.slice(3,5).map(Number));
+   assert.deepEqual(resolution.gl,[...resolution.world,0]);assert.equal(resolution.worldPixels,resolution.world.join('x'));assert.equal(resolution.labelPixels,resolution.labels.join('x'));
    assert.match(await page.locator('#mode').innerText(),/À pied/);
    assert.match(await page.locator('#progress').innerText(),/0\/48 lieux/);
    const mini=page.locator('#cityAtlasOpen'),panel=page.locator('#cityAtlasPanel'),canvas=page.locator('#cityAtlasCanvas'),detail=page.locator('#cityAtlasDetail');
