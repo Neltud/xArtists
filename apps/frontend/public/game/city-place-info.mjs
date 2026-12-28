@@ -1,3 +1,4 @@
+import {coverageForPlace,currentWorldCoverage,hasPlaceCoverage} from './city-world-coverage.mjs';
 import {addAdvertisingMounts} from './city-exterior-signage.mjs';
 // Read-only editorial catalogue shared by the standalone city and the dApp.
 // Dated, original factual paraphrases, not a feed or a rights transfer.
@@ -40,6 +41,23 @@ export function placeInformation(catalog,id){
 export function setPlaceInfoCard(card,catalog,id,name=''){
  if(!card)return;
  const info=placeInformation(catalog,id),key=info?JSON.stringify([id,name,info.reviewedOn]):'';
+ // Refresh live context independently of the static plaque's cache key.
+ const liveBox=card.querySelector('[data-info-live]');
+ if(liveBox){
+  const feed=info&&hasPlaceCoverage(id)?currentWorldCoverage():null;
+  const liveKey=feed?JSON.stringify([id,feed.at,feed.items]):'';
+  if(card.dataset.liveInfoKey!==liveKey){
+   card.dataset.liveInfoKey=liveKey;
+   const live=coverageForPlace(id,feed);
+   liveBox.hidden=!live;
+   if(live){
+    card.querySelector('[data-info-live-title]').textContent=live.title;
+    card.querySelector('[data-info-live-text]').textContent=live.text;
+    card.querySelector('[data-info-live-note]').textContent=live.note;
+    const link=card.querySelector('[data-info-live-source]');link.href=live.source.url;link.textContent='Source : '+live.source.name;
+   }
+  }
+ }
  if(card.dataset.infoKey===key){card.hidden=!info;return}
  card.dataset.infoKey=key;card.hidden=!info;
  if(!info)return;
