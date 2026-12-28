@@ -1,5 +1,5 @@
 // Fixed-step, presentation-independent local crowd spacing. No new agents, RNG or services.
-import {avoidCitizenBodies} from './city-pedestrian-contact.mjs';
+import {avoidCitizenBodies,PEDESTRIAN_CLEARANCE} from './city-pedestrian-contact.mjs';
 const CLEAR=.40,SPACING=.92,MAX_OFFSET=1.30,MAX_SPEED=1.35,MAX_WALK_SPEED=1.75,TURN_RATE=5.0,CELL=1.4;
 const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
 const key=(x,z)=>x+':'+z;
@@ -55,14 +55,28 @@ export function createStreetCrowd(){
     if(!buckets.has(k))buckets.set(k,[]);
     buckets.get(k).push(a);
    }
-   const nearbyVehicles=vehicles.filter(finite);
+   const nearbyVehicles=vehicles.filter(finite),accepted=new Map();
+   // One spatial neighborhood serves both mild anticipation and collision
+   // reservations. Earlier residents reserve their accepted position; later
+   // residents sweep against those plus the other residents' real origins.
+   // There is no per-frame random priority swap or all-pairs collision scan.
    sample=people.map(a=>{
     const {p,i,x,z,old}=a;
     let dx=(p.x-x)*.12,dz=(p.z-z)*.12;
-    const cx=Math.floor(x/CELL),cz=Math.floor(z/CELL);
+    const cx=Math.floor(x/CELL),cz=Math.floor(z/CELL),neighbors=[];
     for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)for(const b of buckets.get(key(cx+j,cz+k))||[]){
-     if(b.i===i||p.partner===b.p.id)continue;
+     if(b.i===i||p.partner===b.p.id||b.p.partner===p.id)continue;
+     neighbors.push(b);
      const sx=x-b.x,sz=z-b.z,d=Math.hypot(sx,sz);
+     // A small right-hand steering hint when two actual moving intentions
+     // converge. Only within a short horizon, and world/crowd sweeps below
+     // remain the authority. Idle groups keep their authored conversation.
+     if(old&&b.old&&p.moving&&b.p.moving&&d>.01&&d<1.6){
+      const vx=p.x-old.bx,vz=p.z-old.bz,bx=b.p.x-b.old.bx,bz=b.p.z-b.old.bz,vm=Math.hypot(vx,vz);
+      if(vm>1e-5&&sx*(vx-bx)+sz*(vz-bz)<0){
+       const steer=(1.6-d)*.26;dx+=vz/vm*steer;dz-=vx/vm*steer;
+      }
+     }
      if(d>=SPACING)continue;
      const f=(SPACING-d)*.75;
      if(d>.001){dx+=sx*f/d;dz+=sz*f/d}
@@ -85,11 +99,28 @@ export function createStreetCrowd(){
     if(old){const limit=MAX_WALK_SPEED*dt,[dx,dz]=bounded(nx-old.x,nz-old.z,limit);nx=old.x+dx;nz=old.z+dz;}
     const origin=old||{x,z};
     if(blocked(nx,nz,CLEAR)||blocked((nx+origin.x)/2,(nz+origin.z)/2,CLEAR)){nx=origin.x;nz=origin.z;}
+    // Resolve the accepted path against actual resident positions, not just
+    // their goals. Skip explicit social partners and existing recoil poses.
+    // Always retain the fixed-step maximum displacement after recovery.
+    if(old&&dt&&!p.recoiling){
+     const reach=Math.hypot(nx-origin.x,nz-origin.z)+PEDESTRIAN_CLEARANCE+.07;
+     const solid=neighbors.map(b=>accepted.get(b.i)||b.old||b)
+      .filter(q=>Math.hypot(q.x-origin.x,q.z-origin.z)<=reach);
+     if(solid.length){
+      const q=avoidCitizenBodies(origin,{x:nx,z:nz},solid,(x,z)=>blocked(x,z,CLEAR));
+      const [rx,rz]=bounded(q.x-origin.x,q.z-origin.z,MAX_WALK_SPEED*dt);
+      const safe={x:origin.x+rx,z:origin.z+rz};
+      if(!blocked(safe.x,safe.z,CLEAR)&&!blocked((safe.x+origin.x)/2,(safe.z+origin.z)/2,CLEAR)){
+       nx=safe.x;nz=safe.z;
+      }else{nx=origin.x;nz=origin.z;}
+     }
+    }
     // Existing player body sweep remains the final authority, including
     // recovery from an initial overlap. No phase/teleport through people.
     if(finite(pedestrian)&&pedestrianOverlaps(p)){
      const q=avoidCitizenBodies(origin,{x:nx,z:nz},[pedestrian],(x,z)=>blocked(x,z,CLEAR));nx=q.x;nz=q.z;
     }
+    accepted.set(i,{x:nx,z:nz});
     const pose=p.recoiling?{facing:rawFacing(p),moving:!!p.moving,speed:p.speed||0}:motionPose(p,old,nx,nz,dt);
     state.set(p.id??i,{x:nx,z:nz,bx:p.x,bz:p.z,dx:nx-p.x,dz:nz-p.z,...pose});
     // Minimal stationary callers retain their shape; real resident records

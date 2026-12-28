@@ -5,6 +5,7 @@ import {portraitPalettes} from './city-genesis-palettes.mjs';
 import {residentForm} from './city-resident-form.mjs';
 import {residentStory} from './city-resident-lore.mjs';
 import {academyRoutine} from './city-academy-npcs.mjs';
+import {localGoalPose,LOCAL_MAX_GOAL_RANGE} from './city-resident-routines.mjs';
 
 // 30 existing city residents + 12 gathering residents + 6 museum guests.
 export const PERMANENT_RESIDENTS=48+NEIGHBORHOOD_COUNT;
@@ -24,18 +25,17 @@ const profiles=neighborhoodSites.map(([place,x,z,dx,dz],i)=>{
 });
 const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
 export function neighborhoodResidents(seconds,player=null,radius=54){
- const t=Number.isFinite(seconds)?seconds:0,limit=finite(player)&&Number.isFinite(radius)&&radius>0?(radius+1)**2:Infinity;
+ const t=Number.isFinite(seconds)?seconds:0,hasCenter=finite(player)&&Number.isFinite(radius)&&radius>0,limit=hasCenter?(radius+1)**2:Infinity;
  return profiles.flatMap((p,i)=>{
-  if(finite(player)&&(p.x-player.x)**2+(p.z-player.z)**2>limit)return [];
-  // Continuous short strolls with pauses. Every anchor and travel segment was
-  // validated away from roads, entrances, and sale plots.
-  const omega=speedPhase(i),a=t*omega+p.phase,s=Math.sin(a),v=Math.cos(a),walking=Math.abs(v)>.18;
-  const routine=academyRoutine(p,t,s,omega*v);
-  let x=routine?.x??p.x+p.dx*s,z=routine?.z??p.z+p.dz*s;
-  if(blocked(x,z,.44)){x=p.x;z=p.z;if(blocked(x,z,.44))return [];}
-  const dx=p.dx*v,dz=p.dz*v;
-  return [{...p,moving:walking,speed:walking?.22+Math.abs(v)*.23:0,
-   facing:Math.atan2(dx,-dz),gesture:walking?'none':i%3===0?'observe':'listen',...routine,x,z}];
+  if(hasCenter&&(p.x-player.x)**2+(p.z-player.z)**2>(radius+1+LOCAL_MAX_GOAL_RANGE)**2)return [];
+  // Academy retains its authored meetings and educational routines. Other
+  // locals now choose verified local goals, ease their gait and pause.
+  const omega=speedPhase(i),a=t*omega+p.phase,s=Math.sin(a),v=Math.cos(a);
+  const pose=academyRoutine(p,t,s,omega*v)??localGoalPose(p,t);
+  let {x,z}=pose;
+  if(blocked(x,z,.44)){x=p.x;z=p.z;if(blocked(x,z,.44))return [];Object.assign(pose,{moving:false,speed:0,gesture:'observe'});}
+  if(hasCenter&&(x-player.x)**2+(z-player.z)**2>limit)return [];
+  return [{...p,...pose,x,z}];
  });
 }
 export const neighborhoodDialogue=(p,progress={},memory=null)=>residentStory(p,progress,memory);

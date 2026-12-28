@@ -5,6 +5,7 @@ import {isWaveStation,waveMission} from './city-observation.mjs';
 import {slideMove} from './city-collision.mjs';
 import {buildings} from './city-map.mjs';
 import {findRoute,routeLength} from './city-motion.mjs';
+import {journeyTiming,journeyPose} from './city-resident-routines.mjs';
 // Local cultural progression and bounded interior layouts. No financial or wallet state.
 export const quests={
  museum:{title:"Les formes du regard",question:"Quel mouvement artistique représente plusieurs points de vue dans une même composition ?",answers:["Le cubisme","Le pointillisme","Le fauvisme"],correct:0,explanation:"Le cubisme déconstruit la perspective unique, notamment chez Braque et Picasso."},
@@ -100,7 +101,7 @@ function scheduleCitizens(){
   const speed=.83+(i%5)*.11,dwell=7+(i%4)*3;
   const length=routeLength(path);
   const legs=path.slice(1).map((p,j)=>({a:path[j],b:p,length:Math.hypot(p.x-path[j].x,p.z-path[j].z)})).filter(l=>l.length>0);
-  return {a,b,activity,speed,dwell,length,legs};
+  return {a,b,activity,speed,dwell,length,legs,timing:journeyTiming('citizen-'+i,length,speed,dwell)};
  });
  return citizenSchedules;
 }
@@ -121,12 +122,9 @@ export function pedestrians(seconds){
   const base={id:'citizen-'+i,color:citizenClothes[i%citizenClothes.length],phase:i*1.73,style:['visitor','curator','architect'][i%3],skin:citizenSkins[i%citizenSkins.length],activity:s.activity};
   // Keep the resident at a verified door if a future map makes the journey unreachable.
   if(!s.length)return {...base,...s.a.door,facing:0,moving:false,speed:0,destination:s.a.id};
-  const travel=s.length/s.speed,cycle=2*(travel+s.dwell);
-  const time=((t+i*17.3)%cycle+cycle)%cycle;
-  if(time<s.dwell)return {...base,...walkCitizen(s,0,false),moving:false,speed:0,destination:s.a.id};
-  if(time<s.dwell+travel)return {...base,...walkCitizen(s,(time-s.dwell)*s.speed,false),moving:true,speed:.42+(i%5)*.06,destination:s.b.id};
-  if(time<2*s.dwell+travel)return {...base,...walkCitizen(s,0,true),moving:false,speed:0,destination:s.b.id};
-  return {...base,...walkCitizen(s,(time-2*s.dwell-travel)*s.speed,true),moving:true,speed:.42+(i%5)*.06,destination:s.a.id};
+  const intent=journeyPose(s.timing,t,i*17.3,s.length);
+  return {...base,...walkCitizen(s,intent.distance,intent.reverse),moving:intent.moving,
+   speed:intent.moving?intent.pace/1.95:0,destination:(intent.travelling?(intent.reverse?s.a:s.b):(intent.reverse?s.b:s.a)).id};
  });
 }
 

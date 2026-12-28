@@ -149,6 +149,10 @@ export function mountCityAtlas({panel,trigger,close,canvas,place,resident,follow
   select.replaceChildren(option('',empty),...rows.map(r=>option(r.id,r.name)));
   select.value=rows.some(r=>r.id===selection)?selection:'';
  }
+ // Read-only observation of the exact selected actor already drawn on the
+ // visible atlas. Coordinates and stamp are from the accepted engine sample,
+ // not from a guessed trajectory. A hidden/closed atlas retains no trace.
+ const clearObservation=()=>{for(const key of ['residentId','observedAt','observedX','observedZ','observedMoving','observedTrailSize'])delete detail.dataset[key]};
  function render(){
   if(!state||panel.hidden)return;
   const w=Math.max(300,Math.min(1200,Math.round(canvas.clientWidth||600))),h=Math.max(140,Math.min(480,Math.round(canvas.clientHeight||220)));
@@ -160,6 +164,7 @@ export function mountCityAtlas({panel,trigger,close,canvas,place,resident,follow
   const description=f?f.name+' · X '+f.x.toFixed(1)+' / Z '+f.z.toFixed(1)+(f.door?' · entrée '+f.door.x.toFixed(1)+' / '+f.door.z.toFixed(1):''):r?'PNJ sélectionné':'Sélectionne un lieu sur le plan ou dans la liste.';
   const selectedText=r?(' · '+r.name+' : X '+r.x.toFixed(1)+' / Z '+r.z.toFixed(1)+' · '+(r.moving?'en déplacement':'immobile')):'';
   const nextDetail=description+selectedText;if(detail.textContent!==nextDetail)detail.textContent=nextDetail;
+  if(r&&track)Object.assign(detail.dataset,{residentId:r.id,observedAt:String(track.time),observedX:String(r.x),observedZ:String(r.z),observedMoving:String(r.moving),observedTrailSize:String(track.points.length)});else clearObservation();
   routeButton.disabled=!f?.route||!state.routeEnabled||state.insideId===f?.id;
   const count=state.insideId?state.features.length+' repères de salle':state.features.filter(x=>x.kind==='building').length+' bâtiments';
   const nextSummary=state.title+' · '+count+' · '+state.residents.length+' PNJ observés'+(state.live?(state.paused?' · simulation en pause':' · simulation locale'):' · positions PNJ non disponibles');
@@ -190,7 +195,7 @@ export function mountCityAtlas({panel,trigger,close,canvas,place,resident,follow
  const pan=(x,z)=>{if(!transform||!state)return;follow.checked=false;center={x:transform.center.x+x*canvas.width/transform.scale*.22,z:transform.center.z+z*canvas.height/transform.scale*.22};render()};
  const zoomBy=factor=>{zoom=clamp(zoom*factor,1,8);render()};
  trigger.onclick=()=>{panel.hidden=false;trigger.setAttribute('aria-expanded','true');canvas.focus({preventScroll:true});render()};
- close.onclick=()=>{panel.hidden=true;trigger.setAttribute('aria-expanded','false');track=null;tracked='';follow.checked=false;last=-Infinity;scope=null;onClose();trigger.focus({preventScroll:true})};
+ close.onclick=()=>{panel.hidden=true;trigger.setAttribute('aria-expanded','false');track=null;tracked='';clearObservation();follow.checked=false;last=-Infinity;scope=null;onClose();trigger.focus({preventScroll:true})};
  place.onchange=()=>select(place.value);resident.onchange=()=>{tracked=resident.value;track=null;follow.checked=false;if(state&&tracked){track=trackAtlasResident(null,{scope,id:tracked,rows:state.residents,time:performance.now()});if(track){center=track.row;zoom=Math.max(zoom,4.5)}}follow.disabled=!track;render()};
  follow.onchange=()=>{if(track){center=track.row;if(follow.checked){zoom=Math.max(zoom,5);people.checked=true}}render()};
  people.onchange=()=>{if(!people.checked)follow.checked=false;render()};zoomIn.onclick=()=>zoomBy(1.5);zoomOut.onclick=()=>zoomBy(1/1.5);

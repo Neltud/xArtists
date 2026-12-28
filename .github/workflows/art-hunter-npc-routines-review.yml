@@ -1,0 +1,57 @@
+name: ART HUNTER — NPC routines review
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/public/game/city-resident-routines.mjs'
+      - 'apps/frontend/public/game/city-resident-goals.mjs'
+      - 'apps/frontend/public/game/city-neighborhood-population.mjs'
+      - 'apps/frontend/public/game/city-life.mjs'
+      - 'apps/frontend/public/game/city-crowd.mjs'
+      - 'apps/frontend/public/game/city-pedestrian-contact.mjs'
+      - 'apps/frontend/public/game/city-atlas.mjs'
+      - 'apps/frontend/public/game/city-map.mjs'
+      - 'apps/frontend/public/game/city.mjs'
+      - 'apps/frontend/public/game/index.html'
+      - 'apps/frontend/public/game/city-atlas.css'
+      - 'apps/frontend/tests/city-resident-routines.test.mjs'
+      - 'apps/frontend/tests/city-atlas.test.mjs'
+      - 'apps/frontend/scripts/check-game-npc-routines.mjs'
+      - '.github/workflows/art-hunter-npc-routines-review.yml'
+permissions:
+  contents: read
+jobs:
+  npc-routines:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate resident paths, contacts, identities and exact build
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          node --test tests/city-resident-routines.test.mjs tests/city-neighborhood-population.test.mjs tests/city-academy-npcs.test.mjs tests/city-urban-life.test.mjs tests/city-crowd.test.mjs tests/city-crowd-motion.test.mjs tests/city-pedestrian-contact.test.mjs tests/city-pedestrian-yield.test.mjs tests/city-atlas.test.mjs
+          npm run build
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Actual desktop and touch atlas, observed NPC walking and pause
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
+          export NPC_ROUTINE_PROOF="$RUNNER_TEMP/npc-routine-proof"
+          node scripts/check-game-npc-routines.mjs dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npc-routine-proof
+          path: ${{ runner.temp }}/npc-routine-proof/
+          if-no-files-found: error
