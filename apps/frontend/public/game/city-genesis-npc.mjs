@@ -56,6 +56,10 @@ export function genesisRoster(id,day=sessionDay){
  let index=fixedRoster[id];const local=/^local-(\d+)$/.exec(id??'');if(!index&&local)index=neighborhoodPortraits[Number(local[1])];const match=/^citizen-(\d+)$/.exec(id??'');
  if(!index&&match&&Number(match[1])<15){const d=Number.isFinite(day)?Math.trunc(day):0;index=rotating[((d*15+Number(match[1]))%rotating.length+rotating.length)%rotating.length]}
  if(!index)return null;
+ // A native procedural sculpture is not a packed/rigged Genesis asset.
+ if(id==='local-234'&&index===268)return {index,id:'XA-0268',sculpted:false,proceduralSculpted:true,motifs:'Cube blanc creux, traits d’encre et de rouge, œil flottant, courbes blanches et ruban d’or ; interprétation fantastique 3D du dessin.'};
+ if(id==='local-230'&&index===264)return {index,id:'XA-0264',sculpted:false,proceduralSculpted:true,motifs:'Oiseau ocre tacheté, ailes jaunes bordées de vert, masque et cimier indigo, bec doré ; interprétation fantastique 3D du dessin.'};
+ if(id==='local-233'&&index===267)return {index,id:'XA-0267',sculpted:false,proceduralSculpted:true,motifs:'Corps jaune et olive, lignes d’encre, nageoires, museau vermillon et pipe indigo ; interprétation fantastique 3D du dessin.'};
  return {index,id:'XA-'+String(index).padStart(4,'0'),sculpted:false,motifs:'Dessin original associé à ce résident. Sa sculpture 3D individuelle reste à réaliser.'};
 }
 const atlases=[

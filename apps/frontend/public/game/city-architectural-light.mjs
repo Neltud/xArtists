@@ -37,9 +37,19 @@ export function galleryFixtures(room,{ceiling=true}={}){
 export function packArchitecturalLights(room,observer,transform=p=>p,out=new Float32Array(16),options={}){
  out.fill(0);
  if(!observer||![observer.x,observer.z].every(Number.isFinite))return out;
- galleryFixtures(room,options).map(p=>({...p,score:((p.x-observer.x)**2+(p.z-observer.z)**2)/Math.sqrt(Math.abs(p.power)||1)}))
-  .sort((a,b)=>a.score-b.score).slice(0,4).forEach((p,i)=>{
-   const q=transform(p);out.set([q.x,q.y,q.z,p.power],i*4);
-  });
+ // Bounded selection: no per-fixture object copies or full sort every frame.
+ const selected=[],scores=[];
+ for(const p of galleryFixtures(room,options)){
+  const score=((p.x-observer.x)**2+(p.z-observer.z)**2)/Math.sqrt(Math.abs(p.power)||1);
+  let i=0;while(i<scores.length&&scores[i]<=score)i++;
+  if(i>=4)continue;selected.splice(i,0,p);scores.splice(i,0,score);
+  if(selected.length>4){selected.pop();scores.pop()}
+ }
+ const night=Number.isFinite(options.night)?Math.max(0,Math.min(1,options.night)):0;
+ const gain=1+.18*night;
+ for(let i=0;i<selected.length;i++){
+  const p=selected[i],q=transform(p),j=i*4;
+  out[j]=q.x;out[j+1]=q.y;out[j+2]=q.z;out[j+3]=p.power*gain;
+ }
  return out;
 }

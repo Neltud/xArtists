@@ -1,3 +1,4 @@
+import {artDirection,blendArt,BESPOKE_EXTERIORS} from './city-place-art-direction.mjs';
 import {appendFacadeWindows} from './city-fenestration.mjs';
 import {addLibraryExterior} from './city-library.mjs';
 // Original, self-contained glTF 2.0 authoring. No imported artwork or network.
@@ -90,7 +91,8 @@ export function facadeIdentity(b){
  const seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7);
  const {ratio}=s,variation=1+(seed%7-3)*.035;
  const mix=(a,b)=>a.map((v,i)=>Math.min(1,Math.max(0,(v*.73+b[i]*.27)*variation)));
- return {id,stone:mix(s.stone,p.stone),trim:mix(s.trim,p.trim),glass:mix(s.glass,p.glass),wood:s.wood,ratio,variation};
+ const authored=artDirection(b.id),custom=authored&&!BESPOKE_EXTERIORS.includes(b.id);
+ return {id,stone:custom?blendArt(mix(s.stone,p.stone),authored.stone,.58):mix(s.stone,p.stone),trim:custom?blendArt(mix(s.trim,p.trim),authored.trim,.60):mix(s.trim,p.trim),glass:mix(s.glass,p.glass),wood:s.wood,ratio,variation};
 }
 function museumPavilion(g,w,d,h){
  const {box,chamfer}=g,front=d*.49,inner=d*.36,top=h*.81;
@@ -353,7 +355,7 @@ export function pitchedRoofSupport(b){
 }
 export function signatureBuilding(b){
  if(!b||typeof b.id!=='string'||![b.w,b.depth,b.height].every(v=>Number.isFinite(v)&&v>=6)||b.height>35||(b.id==='venues'?b.w>150||b.depth>120:b.id==='editions'?b.w>32||b.depth>40:b.w>35||b.depth>35))throw Error('Invalid building');
- const p=luxuryProfile(b.group),identity=facadeIdentity(b),heritage=heritageProfile(b.id),blend=(a,c,k)=>a.map((v,i)=>v*(1-k)+c[i]*k),colors=[blend(identity.stone,heritage.stone,.30),p.floor,blend(identity.trim,heritage.accent,.35),identity.glass,identity.wood,[.95,.80,.52]],materials=palette.map(([name,kind,roughness,metallic],i)=>({name,kind,color:colors[i],roughness,metallic}));
+ const p=luxuryProfile(b.group),identity=facadeIdentity(b),heritage=heritageProfile(b.id),blend=(a,c,k)=>a.map((v,i)=>v*(1-k)+c[i]*k),colors=[blend(identity.stone,heritage.stone,.30),p.floor,blend(identity.trim,heritage.accent,.35),identity.glass,identity.wood,(!BESPOKE_EXTERIORS.includes(b.id)&&artDirection(b.id)?.lamp)||[.95,.80,.52]],materials=palette.map(([name,kind,roughness,metallic],i)=>({name,kind,color:colors[i],roughness,metallic}));
  if(b.id==='dao'){materials[0]={name:'Pierre blonde du palais',kind:'limestone',color:[.83,.77,.64],roughness:.76,metallic:0};materials[4]={name:'Ardoise bleue',kind:'stone',color:[.15,.22,.29],roughness:.77,metallic:0};materials[2]={name:'Bronze doré',kind:'metal',color:[.68,.49,.25],roughness:.30,metallic:.82};}
  if(b.id==='venues'){materials[0]={name:'Travertin ivoire',kind:'limestone',color:[.88,.84,.74],roughness:.78,metallic:0};materials[1]={name:'Céramique argentée',kind:'marble',color:[.75,.80,.83],roughness:.65,metallic:0};materials[2]={name:'Bronze champagne',kind:'metal',color:[.62,.45,.26],roughness:.30,metallic:.82};materials[3]={name:'Pelouse',kind:'stone',color:[.17,.40,.22],roughness:.81,metallic:0};materials[4]={name:'Émail indigo et vitrage',kind:'glass',color:[.12,.24,.39],roughness:.24,metallic:.12};materials[5]={name:'Marquages et projecteurs',kind:'light',color:[.96,.94,.77],roughness:.14,metallic:0};}
  if(b.id==='editions'){materials[0]={name:'Pierre bibliothèque',kind:'limestone',color:[.80,.73,.60],roughness:.76,metallic:0};materials[1]={...materials[1],color:[.94,.88,.77]};materials[2]={...materials[2],color:[.62,.49,.30]};materials[3]={...materials[3],color:[.33,.47,.50]};materials[4]={...materials[4],color:[.22,.16,.12]};}

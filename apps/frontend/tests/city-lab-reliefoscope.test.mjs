@@ -38,7 +38,7 @@ test('actual city inspection functions rebuild only the virtual object, release 
  const bindings={mul:scaleMaterial,LAB_RELIEFOSCOPE,LAB_RELIEFOSCOPE_STATION,appendLabReliefoscope,labObjectState,moveLabObject,labObjectReading,inspectionSubject,inspectionDescription,roomFinish:()=>({light:[1,1,1]})};
  const run=new Function(...Object.keys(bindings),code+`
  return (b,room,station)=>{
-  const inside={b,room},before=JSON.stringify(inside);let inspection=null,inspectionZoom=0,inspectionBounds=null,inspectionBuffer=null,last=0;
+  const inside={b,room},before=JSON.stringify(inside),guidedJourney=null;let inspection=null,inspectionZoom=0,inspectionBounds=null,inspectionBuffer=null,last=0;
   const screenActive=false,opened=false,parentPaused=false,moduleHost={active:false},program={},deleted=[],gl={STATIC_DRAW:1,deleteBuffer:v=>deleted.push(v)},uploaded=[];
   const elements=new Map(),$=id=>{if(!elements.has(id))elements.set(id,{parentElement:{},focus(){}});return elements.get(id)},document={querySelector:s=>$(s)};
   const clear=()=>{},isWaveStation=()=>false,updateHud=()=>{},upload=m=>{uploaded.push(m);return m};

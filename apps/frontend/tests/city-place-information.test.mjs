@@ -6,6 +6,7 @@ import {shoppingSites} from '../public/game/city-shopping.mjs';
 import {clinicBuilding} from '../public/game/city-recovery.mjs';
 import {signPixels} from '../public/game/city-retail.mjs';
 import {entrySign} from '../public/game/city-entry.mjs';
+import {localizedPlaceInfo,moduleLocaleLabels} from '../public/game/city-module-locales.mjs';
 import {validatePlaceCatalog,loadPlaceCatalog,placeInformation,setPlaceInfoCard,addPlacePlaque,placePlaqueLabel} from '../public/game/city-place-info.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const data=JSON.parse(read('public/game/place-information.json'));
@@ -31,13 +32,14 @@ test('catalog rejects unsafe links and missing citations, and fails closed if un
 });
 test('context card updates text and source on each place change, and hides unknown information',()=>{
  const nodes=new Map();
- const card={dataset:{},hidden:true,querySelector(q){if(!nodes.has(q))nodes.set(q,{});return nodes.get(q)}};
+ const card={dataset:{},attrs:{},hidden:true,setAttribute(k,v){this.attrs[k]=v},querySelector(q){if(!nodes.has(q))nodes.set(q,{});return nodes.get(q)}};
  setPlaceInfoCard(card,data,'museum','Musée');
  assert.equal(card.hidden,false);
  assert.equal(nodes.get('[data-info-text]').textContent,data.places.museum.fr);
  assert.equal(nodes.get('[data-info-source]').href,data.sources.xartists.url);
  setPlaceInfoCard(card,data,'daily','Rédaction');
  assert.equal(nodes.get('[data-info-source]').href,data.sources.gdelt.url);
+ setPlaceInfoCard(card,data,'daily','Rédaction','ar');const translated=localizedPlaceInfo(placeInformation(data,'daily'),'daily','ar');assert.equal(nodes.get('[data-info-text]').textContent,translated.text);assert.equal(nodes.get('[data-info-text]').lang,translated.locale);assert.equal(nodes.get('[data-info-text]').dir,translated.locale==='ar'?'rtl':'ltr');assert.equal(nodes.get('[data-info-source]').href,data.sources.gdelt.url);assert.equal(card.attrs['aria-label'],moduleLocaleLabels('ar').context);
  setPlaceInfoCard(card,data,'missing');assert.equal(card.hidden,true);
 });
 test('every building plaque emits finite non-solid geometry and the INFO glyph includes F',()=>{

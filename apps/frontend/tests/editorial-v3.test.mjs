@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
 const read=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8')
 test('editorial home links to existing working routes without a duplicate wallet CTA',()=>{
  const src=read('experience/Pages.tsx'), home=src.slice(src.indexOf('export function Home'),src.indexOf('const LEGACY_GROUP_AREA'))
@@ -30,9 +31,9 @@ test('xArtists has one free alpha entry before the four worlds',()=>{
  const feature=home.indexOf('className="xa-home-feature"')
  assert.ok(feature>home.indexOf('className="xa-first-hero'))
  assert.ok(feature<home.indexOf('className="xa-v3-universes"'))
- assert.equal((home.match(/href="\/game\/"/g)||[]).length,1)
+ const gameLinks=[...home.matchAll(/href=\{([^{}]*'\/game\/'[^{}]*)\}/g)];assert.equal(gameLinks.length,1);assert.equal((home.match(/href="\/game\/"/g)||[]).length,0,'no duplicate locale-bypassing game link');
  const banner=home.slice(feature,home.indexOf('className="xa-first-journeys"'))
- assert.match(banner,/href="\/game\/" className="xa-home-feature-card"/)
+ assert.match(banner,/href=\{[^{}]*'\/game\/'[^{}]*\} className="xa-home-feature-card"/);const expr=gameLinks[0][1];for(const lang of ['fr','en','es','de','ru','uk','zh','ar']){const href=runInNewContext(expr,{lang,gameParams:new URLSearchParams()});assert.equal(href,lang==='fr'?'/game/':'/game/?lang='+lang);assert.equal(runInNewContext(expr,{lang,gameParams:new URLSearchParams('lang=fr')}),'/game/?lang='+lang)}
  for(const marker of ['xArtists · ALPHA','sans wallet ni paiement','no wallet or payment required','Entrer dans la ville','Enter the city'])assert.ok(banner.includes(marker),marker)
  assert.equal((home.match(/data-world="/g)||[]).length,4)
  assert.doesNotMatch(banner,/sendTransaction|signTransaction|connectWallet|checkout/i)

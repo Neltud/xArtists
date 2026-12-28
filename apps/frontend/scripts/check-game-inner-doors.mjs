@@ -31,7 +31,8 @@ export async function checkInnerDoors(browser,origin){
  console.log('actual Studio entered',mobile,await read());
  await page.screenshot({path:'/tmp/xa-inner-studio-'+(mobile?'mobile':'desktop')+'-entered.png'});
  // Camera rotates through 180° at receiving portal; reverse the held direction.
- await move(0,-1,()=>wait('#mode','Accueil'));assert.equal(new URL(page.url()).searchParams.get('room'),null);
+ await move(0,-1,()=>wait('#mode',/^Intérieur · RDC · Atelier des œuvres$/));
+ await page.locator('#map[data-local-zone="hall"]').waitFor({state:'attached',timeout:120000});assert.equal(new URL(page.url()).searchParams.get('room'),null);
  console.log('actual Studio returned',mobile,await read());
  await wait('#near','Franchir');await page.locator('#enter').click();await wait('#mode','Atelier des matières');
  assert.equal(new URL(page.url()).searchParams.get('room'),'wing');assert.deepEqual(errors,[]);assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl').getError()),0);

@@ -416,11 +416,11 @@
       "en": "Accessible community interfaces allow people with differing abilities to contribute."
     },
     "collective-gallery": {
-      "titleFr": "Collections participatives",
-      "titleEn": "Participatory collections",
+      "titleFr": "Galerie partagée",
+      "titleEn": "Shared gallery",
       "source": "xartists",
-      "fr": "La galerie communautaire présente les créations et leurs histoires. Chaque participant contribue à la mémoire artistique commune.",
-      "en": "The community gallery presents creations and their stories. Participants contribute to a shared artistic memory."
+      "fr": "Une galerie communautaire permet de découvrir les créations et leur contexte. Une visite ne publie pas une œuvre et ne transfère aucun droit.",
+      "en": "A community gallery lets visitors discover artworks and their context. A visit neither publishes an artwork nor transfers rights."
     },
     "makers-house": {
       "titleFr": "Partager sa création",

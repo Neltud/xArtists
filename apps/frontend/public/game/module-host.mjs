@@ -44,7 +44,7 @@ export function localActivityTarget(kind,visited,parcel=null){
  const path=activity.path+(parcel?'?parcel='+encodeURIComponent(parcel):'');
  return {id:activity.id,title:activity.title,classic:path,immersive:path,localReader:true,compact:true};
 }
-export function createModuleHost({dialog,frame,title,status,classic,close,onPause,onResume,eventTarget=globalThis,origin=globalThis.location?.origin}){
+export function createModuleHost({dialog,frame,title,status,classic,close,onPause,onResume,eventTarget=globalThis,origin=globalThis.location?.origin,localizeTarget=target=>target}){
  let active=null,ready=false;
  const finish=()=>{const previous=active;frame.removeAttribute('src');active=null;ready=false;status.textContent='';onResume(previous)};
  close.addEventListener('click',()=>dialog.close());
@@ -53,6 +53,7 @@ export function createModuleHost({dialog,frame,title,status,classic,close,onPaus
  eventTarget.addEventListener?.('message',event=>{if(!active||event.origin!==origin||event.source!==frame.contentWindow||event.data?.type!=='xa:immersive-ready'||event.data?.id!==active.id)return;ready=true;status.textContent=active.compact?'':'Module xArtists prêt. Pour une signature ou une navigation externe, utilise la page complète si nécessaire.'});
  return {get active(){return active!==null},open(target){
   if(!target||active)return false;
+  target=localizeTarget(target);if(!target)return false;
   active=target;onPause();title.textContent=target.title;classic.href=target.classic;classic.hidden=!!target.compact;
   status.textContent='Chargement du module xArtists…';
   frame.title=target.title+' — interface xArtists';dialog.showModal();frame.src=target.immersive;close.focus();return true;

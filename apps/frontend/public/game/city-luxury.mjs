@@ -2,7 +2,9 @@
 import {addRetailShop} from './city-retail.mjs';
 import {gardenSites,gardenShops} from './city-map.mjs';
 import {foliageOffset} from './city-street-polish.mjs';
+import {gardenTreeProfile,gardenTreePoint,gardenTreeShadow} from './city-garden-botany.mjs';
 import {createFootfallAudio} from './city-footfall.mjs';
+import {roomSoundscape} from './city-room-sound.mjs';
 export const MATERIAL=Object.freeze({stone:1,marble:2,metal:3,glass:4,wood:5,light:6,fabric:7,water:8,sky:9,asphalt:14,paving:15,limestone:16,carPaint:17,plaster:18,skin:19,worsted:20,foliage:21,ashlar:22,architecturalGlass:23,celestialMoon:24});
 const profiles={
  explore:{stone:[.78,.65,.53],trim:[.70,.57,.36],glass:[.19,.28,.37],floor:[.71,.69,.65],wall:[.43,.40,.36],style:'palazzo'},
@@ -87,7 +89,7 @@ export function addLuxuryInterior(m,room,b){
 }
 // Eight bounded analytic shadow casters, used only near the ground in high/auto
 // detail. This is a soft projected capsule approximation, not a shadow map.
-const gardenShadowTrees=gardenSites.flatMap(g=>[-1,1].flatMap(s=>[-3.6,3.6].map(dz=>({x:g.x+s*5.8,z:g.z+dz,r:.94,h:3.75}))));
+const gardenShadowTrees=gardenSites.flatMap(g=>[-1,1].flatMap(s=>[-3.6,3.6].map(dz=>({x:g.x+s*5.8,z:g.z+dz,...gardenTreeShadow(gardenTreeProfile(g,s,dz))}))));
 export function shadowCasters(buildings,room,player,wind){
  const valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
  const values=new Float32Array(32);
@@ -118,20 +120,33 @@ export function addLuxuryLandscape(m,districts,bounds){
    m.box(x+s*5.2,.046,z,4.3,.012,.07,bronze);
    for(const dz of [-3.6,3.6]){
     m.prism(x+s*5.8,.03,z+dz,.66,.39,stone,10);
-    m.prism(x+s*5.8,.42,z+dz,.15,2.1,[.27,.20,.14],8);
-    // Irregular, overlapping rounded crowns instead of a single cone. Lower
-    // boughs and three sculpted leaf masses share the same anchored wind field.
-    const tx=x+s*5.8,tz=z+dz,base=1.8,R=1.25,H=2.25,phase=tx*.19+tz*.17;
-    const bark=M([.31,.236,.153],'wood');
-    m.box(tx-.055,.56,tz+.12,.028,1.82,.028,bark);
-    const crown=(px,py,pz,r,h,col,top)=>m.prism(px,py,pz,r,h,foliageColor(col,base,.85),9,top);
-    crown(tx,base,tz,R*.53,H*.25,[.15,.28,.18],R*.85);
-    crown(tx,base+H*.25,tz,R*.85,H*.38,[.20,.38,.24],R*.92);
-    crown(tx,base+H*.63,tz,R*.92,H*.37,[.27,.46,.28],R*.19);
-    for(let i=0;i<2;i++){
-     const a=phase+i*Math.PI*.86,px=tx+Math.cos(a)*R*.43,pz=tz+Math.sin(a)*R*.43,y=base+H*(.24+i*.12),r=R*(.51-i*.055);
-     crown(px,y,pz,r*.6,H*.20,[.18+i*.035,.35+i*.035,.211],r);
-     crown(px,y+H*.20,pz,r,H*.29,[.29+i*.018,.47+i*.015,.27],r*.14);
+    const form=gardenTreeProfile(p,s,dz);
+    m.prism(x+s*5.8,.42,z+dz,.15,2.1,M(form.bark,'wood'),8);
+    // Seven asymmetric tufts overlap into a layered crown. Each uses 24
+    // triangles, below the 27 used by each previous capped prism.
+    const tx=x+s*5.8,tz=z+dz,phase=tx*.19+tz*.17;
+    for(let i=0;i<7;i++){
+     const a=phase+i*2.399963,reach=i===6 ? .09:.69+.11*Math.sin(3*a);
+     const px=tx+Math.cos(a)*reach,pz=tz+Math.sin(a)*reach;
+     // Preserve the existing pedestrian clearance and crown height envelope.
+     const py=i===6 ? 3.35:2.58+i*.145+.09*Math.sin(a);
+     const r=i===6 ? .78:.66+.07*Math.cos(a*4),h=.57+.07*Math.sin(2*a);
+     const bottom=[px,py-h,pz],top=[px+.12*Math.cos(a),py+h,pz+.12*Math.sin(a)];
+     const ring=level=>Array.from({length:6},(_,k)=>{
+      const theta=a+k*Math.PI/3+level*.19;
+      const radius=r*(.91+.13*Math.cos(theta*3+phase+level));
+      return [px+Math.cos(theta)*radius,py+h*(level*.37+.13*Math.sin(theta*2)),pz+Math.sin(theta)*radius];
+     });
+     const low=ring(-1),high=ring(1);
+     const leaf=foliageColor(form.leaf.map((v,k)=>v+i*[.012,.018,.008][k]),1.8,.85);
+     const face=(a,b,c,color)=>m.tri(...[a,b,c].map(q=>gardenTreePoint(q,tx,tz,form)),color);
+     for(let k=0;k<6;k++){
+      const n=(k+1)%6,light=.94+.12*Math.cos(a+k*Math.PI/3);
+      face(bottom,low[k],low[n],scaleMaterial(leaf,light*.68));
+      face(low[k],high[k],low[n],scaleMaterial(leaf,light*.87));
+      face(low[n],high[k],high[n],scaleMaterial(leaf,light));
+      face(high[k],top,high[n],scaleMaterial(leaf,light*1.17));
+     }
     }
     m.box(x+s*7.2,-.03,z+dz,.11,2.6,.11,bronze);
     m.box(x+s*7.2,2.57,z+dz,.31,.16,.31,light);
@@ -170,6 +185,12 @@ export function createLuxuryAmbience(Context){
  let nodes=null,pendingContext=null;
  const set=(param,value,time)=>param.setTargetAtTime(value,time,.18);
  const position=(node,x,y,z)=>{if(node.positionX){node.positionX.value=x;node.positionY.value=y;node.positionZ.value=z}else node.setPosition?.(x,y,z)};
+ const orient=(node,yaw)=>{
+  if(!Number.isFinite(yaw))return;
+  const x=-Math.sin(yaw),z=-Math.cos(yaw);
+  if(node.forwardX){node.forwardX.value=x;node.forwardY.value=0;node.forwardZ.value=z;node.upX.value=0;node.upY.value=1;node.upZ.value=0}
+  else node.setOrientation?.(x,0,z,0,1,0);
+ };
  async function stop(){const old=nodes,opening=pendingContext;nodes=null;pendingContext=null;if(old){try{old.source.stop();await old.ctx.close()}catch{}}if(opening&&opening!==old?.ctx){try{if(opening.state!=='closed')await opening.close()}catch{}}return false}
  return {
   async toggle(){
@@ -184,15 +205,25 @@ export function createLuxuryAmbience(Context){
     master.gain.value=0;waterGain.gain.value=0;panner.panningModel='equalpower';panner.distanceModel='inverse';panner.refDistance=5;panner.maxDistance=50;panner.rolloffFactor=1.5;
     source.connect(filter);filter.connect(master);source.connect(water);water.connect(waterGain);waterGain.connect(panner);panner.connect(master);master.connect(ctx.destination);
     source.start();await ctx.resume();if(ctx.state!=='running'||pendingContext!==ctx)throw Error('audio not running');
-    pendingContext=null;nodes={ctx,source,filter,master,waterGain,panner,footfalls:createFootfallAudio(ctx,master)};return true;
+    pendingContext=null;nodes={ctx,source,filter,master,water,waterGain,panner,footfalls:createFootfallAudio(ctx,master)};return true;
    }catch{if(pendingContext===ctx)pendingContext=null;try{if(ctx&&ctx.state!=='closed')await ctx.close()}catch{}return false}
   },
-  update({player,inside,paused,landmarks=[],hour=12}){
-   if(!nodes)return;const {ctx,filter,master,waterGain,panner}=nodes,t=ctx.currentTime;
+  update({player,inside,room,paused,landmarks=[],hour=12,yaw=0}){
+   if(!nodes)return;const {ctx,filter,master,water,waterGain,panner}=nodes,t=ctx.currentTime;
    const silent=paused||!player||![player.x,player.z].every(Number.isFinite);
    set(master.gain,silent?0:inside?.055:.085,t);
    set(filter.frequency,inside?105:hour<6||hour>=18?155:235,t);
-   if(silent||inside){set(waterGain.gain,0,t);return}
+   if(silent){set(waterGain.gain,0,t);return}
+   orient(ctx.listener,yaw);
+   if(inside){
+    const sound=roomSoundscape(room,player,hour);
+    if(!sound){set(waterGain.gain,0,t);return}
+    position(ctx.listener,player.x,1.6,player.z);position(panner,sound.x,sound.y,sound.z);
+    panner.refDistance=sound.refDistance;
+    set(filter.frequency,sound.floor,t);set(water.frequency,sound.frequency,t);set(water.Q,sound.Q,t);
+    set(waterGain.gain,sound.gain,t);return;
+   }
+   panner.refDistance=5;set(water.frequency,1150,t);set(water.Q,.75,t);
    const nearest=landmarks.filter(p=>p.fountain).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];
    if(nearest){position(ctx.listener,player.x,1.6,player.z);position(panner,nearest.x,1.1,nearest.z);set(waterGain.gain,Math.hypot(nearest.x-player.x,nearest.z-player.z)<45?.32:0,t)}
    else set(waterGain.gain,0,t);

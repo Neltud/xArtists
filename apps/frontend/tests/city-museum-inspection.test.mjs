@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {buildings} from '../public/game/city-map.mjs';
+import {addActivityFurniture,activityFurnitureControl,activityFurnitureMotion} from '../public/game/city-activity-furniture.mjs';
 import {roomFor} from '../public/game/city-rooms.mjs';
 import {stationPoints} from '../public/game/city-life.mjs';
 import {addMuseumPremiumObject} from '../public/game/city-museum-premium.mjs';
@@ -23,15 +24,15 @@ function section(start,end){
 }
 const renderCode=section('function mesh(){','// X Dimension:')+
  section('function appendRoomObject(','function interiorGeometry(');
-const openCode=section('function openInspection(station){','function closeInspection(');
-const bindings={mul:scaleMaterial,addMuseumPremiumObject,addMarketplaceHallObject,addLibraryObject,archiveObject,addMaterialGalleryObject,appendCityAsset,cityAssetForKind,cityAssetScale,roomFinish,inspectionSubject,inspectionDescription};
+const openCode=section('function activityInspectionMesh(value){','function closeInspection(');
+const bindings={addActivityFurniture,activityFurnitureControl,activityFurnitureMotion,mul:scaleMaterial,addMuseumPremiumObject,addMarketplaceHallObject,addLibraryObject,archiveObject,addMaterialGalleryObject,appendCityAsset,cityAssetForKind,cityAssetScale,roomFinish,inspectionSubject,inspectionDescription};
 const factory=new Function(...Object.keys(bindings),`${renderCode}
  return (b,room,station)=>{
-   const inside={b,room},before=JSON.stringify(inside);
-   const screenActive=false,opened=false,parentPaused=false,moduleHost={active:false},gl={STATIC_DRAW:1},program={};
+   const inside={b,room},before=JSON.stringify(inside),guidedJourney=null;
+   const screenActive=false,opened=false,parentPaused=false,moduleHost={active:false},gl={STATIC_DRAW:1,DYNAMIC_DRAW:2},program={};
    let inspection=null,inspectionZoom=0,inspectionBounds=null,inspectionBuffer=null,cleared=0,focused=false;
-   const elements=new Map(),$=id=>{if(!elements.has(id))elements.set(id,{focus(){focused=true}});return elements.get(id)};
-   const document={querySelector:s=>$(s)};
+   const elements=new Map(),$=id=>{if(!elements.has(id))elements.set(id,{focus(){focused=true},before(){},setAttribute(){}});return elements.get(id)};
+   const document={querySelector:s=>$(s),createElement:()=>({setAttribute(){}})};
    const clear=()=>cleared++,isWaveStation=()=>false;
    const upload=m=>m;
    // Bind the production function to the test's state and rendering boundary.
@@ -40,14 +41,14 @@ const factory=new Function(...Object.keys(bindings),`${renderCode}
    const subject=inspectionSubject(room,station);
    const expected=mesh(),index=Number(station.id.split(':').at(-1));
    const authored= addMuseumPremiumObject(expected,room.objects[index],room,b)||addMarketplaceHallObject(expected,room.objects[index],room);
-   if(!authored)appendRoomObject(expected,room.objects[index],index,b.color,roomFinish(b.group).light);
+   if(!authored)appendRoomObject(expected,room.objects[index],index,b.color,roomFinish(b.group).light,room,b);
    return {expected,authored,inspection,subject,inspectionZoom,inspectionBounds,inspectionBuffer,
      unchanged:JSON.stringify(inside)===before,cleared,focused,elements};
  };`);
 const verify=factory(...Object.values(bindings));
 function check(b,room,station,authored){
  const v=verify(b,room,station);
- assert.equal(v.authored,authored);assert.deepEqual(v.inspection,v.subject);
+ assert.equal(v.authored,authored);const {activity,...identity}=v.inspection;assert.deepEqual(identity,v.subject);if(activity){assert.equal(activity.kind,v.subject.kind);assert.equal(activity.value,0);assert.equal(activity.target,0);assert(activityFurnitureControl(activity.kind));}
  assert(v.inspectionBuffer.p.length>0,station.id);
  assert.equal(v.inspectionBuffer.p.length,v.expected.p.length,station.id+' vertex count');
  for(const key of ['p','c','mat','normalOverrides'])assert.deepEqual(v.inspectionBuffer[key],v.expected[key],station.id+' '+key);

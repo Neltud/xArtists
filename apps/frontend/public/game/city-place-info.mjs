@@ -1,4 +1,5 @@
 import {coverageForPlace,currentWorldCoverage,hasPlaceCoverage} from './city-world-coverage.mjs';
+import {localizedPlaceInfo,moduleLocaleLabels} from './city-module-locales.mjs';
 import {addAdvertisingMounts} from './city-exterior-signage.mjs';
 // Read-only editorial catalogue shared by the standalone city and the dApp.
 // Dated, original factual paraphrases, not a feed or a rights transfer.
@@ -38,36 +39,39 @@ export function placeInformation(catalog,id){
  if(!place||!source)return null;
  return {...place,source,reviewedOn:catalog.reviewedOn};
 }
-export function setPlaceInfoCard(card,catalog,id,name=''){
+export function setPlaceInfoCard(card,catalog,id,name='',locale='fr'){
  if(!card)return;
- const info=placeInformation(catalog,id),key=info?JSON.stringify([id,name,info.reviewedOn]):'';
+ const original=placeInformation(catalog,id),info=localizedPlaceInfo(original,id,locale),labels=moduleLocaleLabels(locale),key=info?JSON.stringify([id,name,locale,info.title,info.text,info.source.name,info.source.url,info.reviewedOn]):'';
  // Refresh live context independently of the static plaque's cache key.
  const liveBox=card.querySelector('[data-info-live]');
  if(liveBox){
   const feed=info&&hasPlaceCoverage(id)?currentWorldCoverage():null;
-  const liveKey=feed?JSON.stringify([id,feed.at,feed.items]):'';
+  const liveKey=feed?JSON.stringify([id,locale,feed.at,feed.items]):'';
   if(card.dataset.liveInfoKey!==liveKey){
    card.dataset.liveInfoKey=liveKey;
-   const live=coverageForPlace(id,feed);
+   const live=coverageForPlace(id,feed,Date.now(),locale==='fr');
+   liveBox.lang=locale==='fr'?'fr':'en';liveBox.dir='ltr';
    liveBox.hidden=!live;
    if(live){
     card.querySelector('[data-info-live-title]').textContent=live.title;
     card.querySelector('[data-info-live-text]').textContent=live.text;
     card.querySelector('[data-info-live-note]').textContent=live.note;
-    const link=card.querySelector('[data-info-live-source]');link.href=live.source.url;link.textContent='Source : '+live.source.name;
+    const link=card.querySelector('[data-info-live-source]');link.href=live.source.url;link.textContent=(locale==='fr'?'Source : ':'Source: ')+live.source.name;
    }
   }
  }
  if(card.dataset.infoKey===key){card.hidden=!info;return}
  card.dataset.infoKey=key;card.hidden=!info;
  if(!info)return;
- card.querySelector('[data-info-title]').textContent=(name?name+' · ':'')+info.titleFr;
- card.querySelector('[data-info-text]').textContent=info.fr;
- const a=card.querySelector('[data-info-source]');a.textContent='Source : '+info.source.name;a.href=info.source.url;
- card.querySelector('[data-info-note]').textContent='Repère pédagogique · '+info.reviewedOn+' · reformulation originale · droits des sources réservés';
+ const title=card.querySelector('[data-info-title]'),body=card.querySelector('[data-info-text]');
+ title.textContent=(name?name+' · ':'')+info.title;body.textContent=info.text;
+ for(const el of [title,body]){el.lang=info.locale;el.dir=info.locale==='ar'?'rtl':'ltr';}
+ const a=card.querySelector('[data-info-source]');a.textContent=labels.source+info.source.name;a.href=info.source.url;a.lang=locale;a.dir=locale==='ar'?'rtl':'ltr';
+ const note=card.querySelector('[data-info-note]');note.textContent=labels.note+' · '+info.reviewedOn;note.lang=locale;note.dir=locale==='ar'?'rtl':'ltr';
+ card.setAttribute('aria-label',labels.context);
 }
 // Concise wayfinding names are attached to a canonical address, not invented services.
-const names=Object.freeze({maison:'MAISON',daily:'DAILY',museum:'MUSEE',auction:'ENCHERES',rwa:'ART RWA',market:'MARCHE',tours:'VOYAGES',analytics:'ANALYSES',editions:'EDITIONS',venues:'STADE',guide:'ACCUEIL','world-rights':'DROITS',studio:'STUDIO','gallery-builder':'GALERIES','nft-factory':'NFT LAB',twin:'JUMEAUX',academy:'ACADEMIE',ads:'AFFICHES',lia:'LIA',agents:'AGENTS',command:'VEILLE',lightning:'ECLAIRS',lab:'LABO',simulation:'SIMULER',entities:'RESEAUX',trading:'TRADING',tro:'TRO','tro-crosschain':'PASSAGE',staking:'STAKING',liquidity:'RESERVES',hatom:'HATOM',burnify:'BURNIFY',dao:'DAO',sale:'OFFRES',tip:'MECENAT',app:'SERVICES',wallet:'WALLET',portfolio:'ACTIFS',packs:'PACKS',account:'COMPTE',identity:'IDENTITE',payments:'PAIEMENT',history:'ARCHIVES',status:'ETAT',legal:'JUSTICE','civic-hall':'FORUM','collective-gallery':'GALERIE','makers-house':'CREATEUR'});
+const names=Object.freeze({maison:'MAISON',daily:'DAILY',museum:'MUSEE',auction:'ENCHERES',rwa:'ART RWA',market:'MARCHE',tours:'VOYAGES',analytics:'ANALYSES',editions:'EDITIONS',venues:'STADE',guide:'ACCUEIL','world-rights':'DROITS',studio:'STUDIO','gallery-builder':'GALERIES','nft-factory':'NFT LAB',twin:'JUMEAUX',academy:'ACADEMIE',ads:'AFFICHES',lia:'XORUS',agents:'AGENTS',command:'VEILLE',lightning:'ECLAIRS',lab:'LABO',simulation:'SIMULER',entities:'RESEAUX',trading:'PAPER',tro:'TRO','tro-crosschain':'TRO INFO',staking:'STAKING',liquidity:'RESERVES',hatom:'HATOM',burnify:'BURNIFY',dao:'DAO',sale:'OFFRES',tip:'MECENAT',app:'SERVICES',wallet:'WALLET',portfolio:'ACTIFS',packs:'PACKS',account:'COMPTE',identity:'IDENTITE',payments:'JOURNAL',history:'ARCHIVES',status:'ETAT',legal:'JUSTICE','civic-hall':'FORUM','collective-gallery':'GALERIE','makers-house':'CREATEUR'});
 export function placePlaqueLabel(b){return names[b.id]||String(b.signText||'INFO').toUpperCase().replace(/[^A-Z ]/g,'').slice(0,8)||'INFO'}
 // Shallow enamel plaque: clear name and separate INFO cue, no blank billboard,
 // no change to collisions or availability of financial/commerce features.

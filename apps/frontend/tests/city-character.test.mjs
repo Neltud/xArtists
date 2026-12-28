@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {characterMesh,gait,contactShadow} from '../public/game/city-character.mjs'
+import {characterMesh,gait,contactShadow,idleAttention} from '../public/game/city-character.mjs'
 import {solarLighting} from '../public/game/city-visuals.mjs'
 import {pedestrians} from '../public/game/city-life.mjs'
 const mesh=()=>({p:[],tri(a,b,c){this.p.push(...a,...b,...c)},quad(a,b,c,d){this.tri(a,b,c);this.tri(a,c,d)},box(){}})
@@ -92,4 +92,20 @@ test('wardrobe choices stay independent, bounded and safe with malformed saved v
   });
   assert.equal(new Set(bodies.map(p=>p.join(','))).size,avatarOutfits.length);
  }
+});
+
+test('listening and observing blend continuously into walking with no additional geometry',()=>{
+ for(const gesture of ['listen','observe']){
+  assert(idleAttention(gesture,0,3,.4,1).height>0);
+  assert.deepEqual(idleAttention(gesture,.25,3,.4,1),{reach:0,forward:0,height:0});
+  assert.deepEqual(idleAttention(gesture,0,3,.4,-1),{reach:0,forward:0,height:0});
+  for(const detail of [false,true]){
+   const pose=(speed,mode=gesture)=>{const m=mesh();characterMesh(m,{x:0,z:0,color:[.5,.4,.8],detail,seconds:3,phase:.4,speed,gesture:mode});return m.p};
+   const a=pose(.0999),b=pose(.1001),neutral=pose(.25,'none'),walk=pose(.25);
+   assert.equal(a.length,b.length);assert.equal(a.length,pose(.0999,'none').length);
+   assert(Math.max(...a.map((v,i)=>Math.abs(v-b[i])))<.005);
+   assert.deepEqual(walk,neutral);assert.notDeepEqual(pose(0),pose(0,'none'));
+  }
+ }
+ assert(Object.values(idleAttention('observe',NaN,NaN,NaN,1)).every(Number.isFinite));
 });

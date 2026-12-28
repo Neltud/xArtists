@@ -1,3 +1,4 @@
+import {narrativeRoute} from './city-narrative.mjs';
 import {journeys} from './city-journeys.mjs';
 // Short introductions to the city. Stopping at a place only grants local
 // discovery; quizzes, wallet permissions and services keep their existing rules.
@@ -13,7 +14,7 @@ export const learningRoutes=Object.freeze([
 // Keep five short learning introductions, plus the same nine canonical
 // service journeys also shown on the dApp pages. IDs cannot collide.
 export const completeLearningRoutes=Object.freeze(journeys.map(j=>route('parcours-'+j.id,j.title,'Parcours complet · visite chaque lieu et réponds à son quiz. Les services conservent leurs propres conditions d’accès.',j.stops)));
-export const allLearningRoutes=Object.freeze([...learningRoutes,...completeLearningRoutes]);
+export const allLearningRoutes=Object.freeze([narrativeRoute,...learningRoutes,...completeLearningRoutes]);
 export function routeFromPage(id,place){
  return completeLearningRoutes.find(j=>j.id===id&&j.stops.includes(place))||null;
 }

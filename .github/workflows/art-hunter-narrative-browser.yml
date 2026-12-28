@@ -1,0 +1,59 @@
+name: ART HUNTER — ordered story browser
+on:
+  pull_request:
+    paths:
+      - 'apps/frontend/**'
+      - '.github/workflows/art-hunter-narrative-browser.yml'
+permissions:
+  contents: read
+jobs:
+  narrative-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [accessible, street, cinematic, bird, cube, localized, localized-dialogue, localized-modules]
+    env:
+      VITE_LIA_LIVE_TRADING: '0'
+      VITE_PAYBOX_ENABLED: 'false'
+      VITE_MINT_LIVE_ENABLED: 'false'
+      VITE_GENESIS_COMMERCIAL_GO: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact frontend artifact
+        working-directory: apps/frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Install pinned isolated Playwright
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xa-narrative-browser" --no-save --ignore-scripts playwright@1.51.1
+          node "$RUNNER_TEMP/xa-narrative-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Run actual guest story and inspect only local static GET requests
+        working-directory: apps/frontend
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-narrative-browser/node_modules/playwright/index.mjs"
+          if [ "${{ matrix.scenario }}" = localized ]; then
+            export LOCALE_ARTIFACT_DIR=narrative-browser-proof
+            node scripts/check-game-localized-missions.mjs dist
+          elif [ "${{ matrix.scenario }}" = localized-dialogue ]; then
+            export DIALOGUE_ARTIFACT_DIR=narrative-browser-proof
+            node scripts/check-game-localized-dialogue.mjs dist
+          elif [ "${{ matrix.scenario }}" = localized-modules ]; then
+            export MODULE_LOCALE_ARTIFACT_DIR=narrative-browser-proof
+            node scripts/check-game-module-locales.mjs dist
+          else
+            node scripts/check-game-narrative.mjs dist "${{ matrix.scenario }}"
+          fi
+      - name: Preserve actual screenshots and result (cinematic evidence is JSON)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: narrative-browser-${{ matrix.scenario }}
+          path: apps/frontend/narrative-browser-proof/
+          if-no-files-found: warn
+          retention-days: 7

@@ -164,7 +164,9 @@ try{
     const timing=await page.evaluate(()=>new Promise(resolve=>{
      let last=null,id=0,done=false;const samples=[];
      const finish=()=>{if(done)return;done=true;cancelAnimationFrame(id);clearTimeout(timer);resolve(samples)};
-     const timer=setTimeout(finish,24000);
+     // SwiftShader CI is a software renderer; retain the exact interval gate
+     // while allowing enough wall time for actual slow frames. Do not infer FPS.
+     const timer=setTimeout(finish,60000);
      const cb=now=>{if(last!==null)samples.push(now-last);last=now;if(samples.length>=12)finish();else id=requestAnimationFrame(cb)};
      id=requestAnimationFrame(cb);
     }));
@@ -184,7 +186,8 @@ try{
  // Run vehicle timing in its own browser process, not before the spatial smoke.
  if(scenario==='vehicle-timing')await compareVehicleFrames(browser);
  if(['all','core','core-desktop'].includes(scenario)){
- const desktop=await browser.newContext({viewport:{width:1440,height:1000}})
+ // React uses the browser locale; the stand-alone game defaults to French.
+ const desktop=await browser.newContext({viewport:{width:1440,height:1000},locale:'en-US'})
  await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const errors=[];const openDesktopPage=async()=>{const p=await desktop.newPage();p.on('pageerror',error=>errors.push(error.message));return p};let page=await openDesktopPage()
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
@@ -238,19 +241,24 @@ try{
  await page.locator('#menuToggle').click()
  // Observe the actual notification at emission, even if a slow software
  // renderer hides it again before the browser driver finishes the click.
- await page.locator('#discoveryToast').evaluate(node=>{
+ assert.equal(await page.locator('html').getAttribute('lang'),'fr');
+ const guidedToast='Creator Studio · suis le tracé sur le plan';
+ await page.locator('#discoveryToast').evaluate((node,expected)=>{
   const observer=new MutationObserver(()=>{
-   if(!node.hidden&&node.textContent.includes('suis le repère')){
+   if(!node.hidden&&node.lang==='fr'&&node.textContent===expected){
     node.dataset.testJourneyToast=node.textContent;observer.disconnect();
    }
   });
   observer.observe(node,{attributes:true,childList:true,characterData:true,subtree:true});
- })
+ },guidedToast)
  await page.locator('[data-start-journey="artiste"]').click()
- await page.locator('#discoveryToast[data-test-journey-toast*="suis le repère"]').waitFor({state:'attached',timeout:20000})
+ await page.locator('#discoveryToast[data-test-journey-toast]').waitFor({state:'attached',timeout:20000})
+ assert.equal(await page.locator('#discoveryToast').getAttribute('data-test-journey-toast'),guidedToast)
  assert.equal(await page.locator('#journeySelect').inputValue(),'artiste')
  assert.match(await page.locator('#waypoint').textContent(), /Creator Studio/)
  await wait(page,'#navigationCue','prochain passage')
+ assert.match(await page.locator('#navigationCue').textContent(),/^[↑↗→↘↓↙←↖] .+ · \d+ m jusqu’au prochain passage · Creator Studio$/);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('culture-city-journey-v1')),'artiste');
  await page.locator('#city-directory').waitFor({state:'hidden'})
  await page.locator('#menuToggle').click()
  await page.locator('#notebookRoutes').click()
@@ -264,6 +272,7 @@ try{
  await wait(page,'#renderStatus','Ville 3D locale')
  await wait(page,'#navigationCue','Maison xPortal')
  assert.equal(await page.locator('#journeySelect').inputValue(),'crypto')
+ assert.equal(await page.evaluate(()=>localStorage.getItem('culture-city-journey-v1')),'crypto');
  assert.equal(await page.locator('#directory li').count(),0)
  assert.equal(await page.locator('#city-directory').isVisible(),false)
  console.log('PASS theme explains the crypto route and gives a named direction without opening a service')
@@ -481,7 +490,9 @@ try{
  assert(new URL(page.url()).searchParams.get('room')==='wing')
  await wait(page,'#near','Retour à l’accueil')
  await page.keyboard.press('e')
- await wait(page,'#mode','Accueil')
+ // The hall now has its own editorial title, but the canonical room is still hall.
+ await wait(page,'#mode',/^Intérieur · RDC · Atelier des œuvres$/)
+ await page.locator('#map[data-local-zone="hall"]').waitFor({state:'attached',timeout:20000})
  assert.equal(new URL(page.url()).searchParams.get('room'),null)
  await page.goto(origin+'/game/?place=studio&room=upper',{waitUntil:'domcontentloaded'})
  await wait(page,'#mode','Étage 1')
@@ -645,9 +656,15 @@ try{
  await wait(page,'#draftStatus','Brouillon local effacé')
  console.log('PASS community architecture draft fit, persistence and export availability')
  await page.goto(origin+'/create/studio/',{waitUntil:'domcontentloaded'})
- const city=page.frameLocator('.xa-spatial-frame')
- await wait(city,'#renderStatus','Ville 3D locale')
- const spatialFrame=page.locator('.xa-spatial-frame')
+ await page.locator('html[lang="en"]').waitFor({state:'attached'})
+ const city=page.frameLocator('.xa-spatial-frame'),spatialFrame=page.locator('.xa-spatial-frame')
+ await spatialFrame.waitFor({state:'visible'})
+ assert.equal(await spatialFrame.getAttribute('src'),'/game/?place=studio&embed=page&lang=en')
+ await city.locator('html[data-game-locale="en"]').waitFor({state:'attached'})
+ await wait(city,'#renderStatus',/^Local 3D city · no transaction$/)
+ assert.equal(await city.locator('#renderStatus').getAttribute('data-status-key'),'rendered')
+ assert.equal(await city.locator('#renderStatus').getAttribute('lang'),'en')
+ assert.equal(await city.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
  const before=await spatialFrame.evaluate(el=>{el.dataset.testIdentity='same';return el.getBoundingClientRect().height})
  await page.getByRole('button',{name:/Agrandir la scène|Expand scene/}).click()
  assert(await spatialFrame.evaluate(el=>el.dataset.testIdentity==='same'))
@@ -655,7 +672,7 @@ try{
  await page.getByRole('button',{name:/Réduire la scène|Reduce scene/}).click()
  assert(await spatialFrame.evaluate(el=>el.dataset.testIdentity==='same'))
  console.log('PASS expanded native scene without replacing iframe')
- await approachTerminal(city,page,roomFor(buildings.find(b=>b.id==='studio'),'hall'))
+ await approachTerminal(city,page,roomFor(buildings.find(b=>b.id==='studio'),'hall'),{lang:'en'})
  await city.locator('#enter').click();await city.locator('#serviceOpen').click()
  await page.locator('.xa-spatial-service-open').waitFor()
  await page.keyboard.press('Escape')

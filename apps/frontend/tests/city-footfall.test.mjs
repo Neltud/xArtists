@@ -61,6 +61,6 @@ test('city only calls footfalls in collision-accepted fixed-step walking; option
  const audio=readFileSync(new URL('../public/game/city-luxury.mjs',import.meta.url),'utf8');
  assert.match(city,/if\(inside\?\.stair\|\|recovery\|\|isAirborne\(jump\)\)playerLocomotion=null;\s*else\{[\s\S]{1,200}const previousFeet=playerLocomotion;/);
  assert.match(city,/stepHumanLocomotion\(previousFeet,\{x:player\.x,z:player\.z,facing:avatarFacing\(heading\)\},STEP,footScope\(\)\);\s*if\(ambience&&!document\.hidden\)\{const contact=acceptedFootfall\(previousFeet,playerLocomotion\);if\(contact\)ambience\.footstep\(contact,!!inside\)/);
- assert.match(audio,/nodes=\{ctx,source,filter,master,waterGain,panner,footfalls:createFootfallAudio\(ctx,master\)\}/);
+ assert.match(audio,/nodes=\{ctx,source,filter,master,water,waterGain,panner,footfalls:createFootfallAudio\(ctx,master\)\}/);
  assert.match(audio,/footstep\(contact,inside=false\)\{return nodes\?\.footfalls\.play\(contact,inside\)\?\?false\}/);
 });
