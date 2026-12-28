@@ -6,7 +6,22 @@ export const mallStops=Object.freeze([{id:'GH-04',name:'GH-04 · Café des voyag
 export const mallStop=id=>mallStops.find(q=>q.id===id)||null;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const point=(x,z)=>({x,z});
-function clear(room,a,b){const n=Math.max(1,Math.ceil(distance(a,b)/.22));for(let i=0;i<=n;i++){const t=i/n;if(insideBlocked(room,a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,.65))return false;}return true;}
+// Exact swept line against the expanded solid furniture AABBs. Sample-only
+// clearance can miss a very short diagonal corner crossing after relocation.
+function sweptBox(a,b,x0,z0,x1,z1){
+ let lo=0,hi=1;
+ for(const [p,q,min,max] of [[a.x,b.x,x0,x1],[a.z,b.z,z0,z1]]){
+  const d=q-p;if(Math.abs(d)<1e-10){if(p<=min||p>=max)return false;continue;}
+  const t0=(min-p)/d,t1=(max-p)/d;lo=Math.max(lo,Math.min(t0,t1));hi=Math.min(hi,Math.max(t0,t1));if(hi<=lo+1e-10)return false;
+ }return hi>lo+1e-10;
+}
+function clear(room,a,b){
+ if(insideBlocked(room,a.x,a.z,.65)||insideBlocked(room,b.x,b.z,.65))return false;
+ for(const o of [...room.objects,...(room.fixtures||[])])if(sweptBox(a,b,o.x-o.w/2-.65,o.z-o.d/2-.65,o.x+o.w/2+.65,o.z+o.d/2+.65))return false;
+ const s=room.wallScreen;if(s){const local=p=>({x:(p.x-s.mount.x)*s.tangent[0]+(p.z-s.mount.z)*s.tangent[1],z:(p.x-s.mount.x)*s.normal[0]+(p.z-s.mount.z)*s.normal[1]});if(sweptBox(local(a),local(b),-s.width/2-.725,-.675,s.width/2+.725,.92))return false;}
+ else if(sweptBox(a,b,-3.47,room.terminal.z-1.6-.77,3.47,room.terminal.z-1.6+.77))return false;
+ return true;
+}
 const staticEdges=new WeakMap();
 // Visibility graph of the real walking aisles and doors. No position writes.
 export function mallPath(room,from,stop){

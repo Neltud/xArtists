@@ -1,3 +1,4 @@
+import {addWallTerminal,terminalCameraPose} from './city-wall-terminal.mjs';
 import {roomExitGuide,connectorExitGuide,indoorExitCue} from './city-exit-guidance.mjs';
 import {normalizeSkyMode,skyWeather} from './city-sky-weather.mjs';
 import {flightTrialIdle,flightTrialActive,flightTrialCanStart,flightTrialCanRemainReady,startFlightTrial,advanceFlightTrial,flightTrialHint,appendFlightTrialMarker} from './city-flight-trial.mjs';
@@ -43,6 +44,7 @@ import {groundJump,pressControlledJump,stepControlledJump,isAirborne,JUMP_MAX,di
 import {shoppingSites,nearbyShopping,shoppingEntry,shoppingRoom,addShoppingBuilding} from './city-shopping.mjs';
 import {signPixels,monumentSignPixels} from './city-retail.mjs';
 import {plotCatalogue,plotById,parcelSaleInfo} from './city-parcels.mjs';
+import {exteriorSignagePanels} from './city-exterior-signage.mjs';
 import {loadPlaceCatalog,placeInformation,setPlaceInfoCard,addPlacePlaque} from './city-place-info.mjs';
 import {mountRelics} from './city-relics.mjs';
 import {archivistMuseumResponse,archivistName,museumArchivist} from './city-archivist.mjs';
@@ -283,8 +285,9 @@ function drawMarketScreens(v,p,eye){
  updateStreetInformation(street);
  // A street panel replaces a legacy façade sign on the same building only. Interiors retain their existing gate.
  const legacy=inside?panels:panels.filter(panel=>!streetInformationKind({id:panel.buildingId}));
- if(!legacy.length&&!art.length&&!street.length){canvas.dataset.streetPanelCount='0';canvas.dataset.interiorPanelCount='0';return;}
- try{const count=String(marketScreens.draw({panels:[...legacy,...art,...street],rows:marketRows,v,p,eye})||0);canvas.dataset.streetPanelCount=inside?'0':count;canvas.dataset.interiorPanelCount=inside?count:'0'}catch{marketScreens=null;canvas.dataset.streetPanelCount='0';canvas.dataset.interiorPanelCount='0';updateMarketReadout([]);updateStreetInformation([])}
+ const signs=inside||overview?[]:exteriorSignagePanels(buildings,shoppingSites,eye);
+ if(!legacy.length&&!art.length&&!street.length&&!signs.length){canvas.dataset.streetPanelCount='0';canvas.dataset.interiorPanelCount='0';return;}
+ try{const count=String(marketScreens.draw({panels:[...legacy,...art,...street,...signs],rows:marketRows,v,p,eye})||0);canvas.dataset.streetPanelCount=inside?'0':count;canvas.dataset.interiorPanelCount=inside?count:'0'}catch{marketScreens=null;canvas.dataset.streetPanelCount='0';canvas.dataset.interiorPanelCount='0';updateMarketReadout([]);updateStreetInformation([])}
  finally{gl.useProgram(program)}
 }
 let recovery=null,brakeNoticeUntil=0;
@@ -604,11 +607,11 @@ function interiorGeometry(room,b){
 }
 function appendRoomTerminalAndPortals(m,room,light,b){
  const sz=room.terminal.z-1.6;
- if(addMuseumPremiumTerminal(m,room,b)||addMarketplaceHallTerminal(m,room)){}else if(room.libraryScene||room.archiveScene||room.materialScene){const brass=materialColor([.75,.52,.25],'metal'),walnut=materialColor([.37,.22,.12],'wood');m.box(0,1.00,sz-.12,5.6,2.85,.22,walnut);m.box(0,1.05,sz+.002,5.4,2.75,.012,materialColor([.64,.52,.36],'limestone'));for(const x of [-2.82,2.82])m.box(x,1,sz,.09,2.85,.1,brass);for(const y of [1,3.8])m.box(0,y,sz,5.65,.07,.12,brass);}else{
+ if(addWallTerminal(m,room,light,materialColor([.38,.33,.29],'metal'),materialColor([.10,.14,.18],'glass'))||addMuseumPremiumTerminal(m,room,b)||addMarketplaceHallTerminal(m,room)){}else if(room.libraryScene||room.archiveScene||room.materialScene){const brass=materialColor([.75,.52,.25],'metal'),walnut=materialColor([.37,.22,.12],'wood');m.box(0,1.00,sz-.12,5.6,2.85,.22,walnut);m.box(0,1.05,sz+.002,5.4,2.75,.012,materialColor([.64,.52,.36],'limestone'));for(const x of [-2.82,2.82])m.box(x,1,sz,.09,2.85,.1,brass);for(const y of [1,3.8])m.box(0,y,sz,5.65,.07,.12,brass);}else{
  m.box(0,1.00,sz-.12,5.6,2.85,.22,[.16,.13,.24]);m.box(0,1.05,sz+.002,5.4,2.75,.012,[.12,.16,.25]);
  for(const x of [-2.82,2.82])m.box(x,1,sz,.08,2.85,.1,light);
  for(const y of [1,3.8])m.box(0,y,sz,5.65,.055,.12,light);}
- if(!addMuseumPremiumFloorMarkers(m,room,b)&&!addMarketplaceHallFloorMarkers(m,room)){m.box(0,.02,room.terminal.z,2.4,.05,2.4,light);m.box(0,.02,room.entry.z,2.6,.05,1.4,[.85,.9,.98]);}
+ if(room.wallScreen){m.prism(room.terminal.x,.015,room.terminal.z,.34,.025,light,24,.34);}else if(!addMuseumPremiumFloorMarkers(m,room,b)&&!addMarketplaceHallFloorMarkers(m,room)){m.box(0,.02,room.terminal.z,2.4,.05,2.4,light);m.box(0,.02,room.entry.z,2.6,.05,1.4,[.85,.9,.98]);}
  for(const portal of room.portals||[]){
   if(portal.side){if(room.continuous)addInnerDoorFrame(m,room,portal,true);continue;}
   const color=portal.to==='upper'?[.77,.67,1]:[.30,.82,.87];
@@ -892,7 +895,7 @@ function actorMesh(hideLocalAvatar=false){if(inside||inspection||introCamera||fi
  }
  // Clearly decorative signals, never market prices or transaction state.
  const tz=inside.room.terminal.z;
- m.prism(0,.1,tz,.82,.055,light,24,.82);m.prism(0,1.85+Math.sin(elapsed*2)*.12,tz,.20,.42,light,6,.02);
+ if(!inside.room.wallScreen){m.prism(0,.1,tz,.82,.055,light,24,.82);m.prism(0,1.85+Math.sin(elapsed*2)*.12,tz,.20,.42,light,6,.02);}
  for(const o of inside.room.objects){
   if(['screen','console','desk','scanner','rack'].includes(o.kind)){
    const y=o.kind==='screen'?o.h*.6:o.kind==='rack'?o.h*.55:o.h+.14;
@@ -1032,7 +1035,7 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
  gl.uniform4fv(locations.uniforms['reflectorBounds[0]'],vehicleLight.bounds);gl.uniform4fv(locations.uniforms['reflectorFacades[0]'],vehicleLight.facades);gl.uniform4fv(locations.uniforms['trafficLights[0]'],vehicleLight.traffic);cameraZoom=approachVelocity(cameraZoom,zoom*(driving&&!inside&&!reducedFX&&car.braking?.95:1),12,cameraDt);if(inside||driving||overview||wideView||flying(flight)||inspection||screenActive||introCamera)streetCameraDistance=null;let center,eye,eyeView=false,fov=inside?.room.architecture==='museum-corridor'?Math.PI/2.75:Math.PI/3;
  const focus=inspection&&inspectionBounds?isolatedInspectionPose(inspectionBounds,inspectionZoom,w/h):null;
  if(focus){({center,eye,fov}=focus)}
- else if(screenActive&&inside){center=[0,2.42,inside.room.terminal.z-1.6];eye=[0,2.42,inside.room.terminal.z+4.4]}
+ else if(screenActive&&inside){({center,eye}=terminalCameraPose(inside.room,w/h));fov=Math.PI/3;}
  else if(inside?.stair){const plan=inside.stair.plan;({center,eye,fov,eyeView}=enclosedConnectorCamera({player,yaw,zoom:cameraZoom,aspect:w/h,walkable:(x,z,r)=>connectorWalkable(plan,x,z,r),height:x=>connectorHeight(plan,x),firstPerson:interiorEye,elevation:lookElevation}));}
  else if(!inside&&!driving&&!overview&&!wideView&&Math.abs(Math.sin(yaw/2))>.99&&Math.hypot(player.x-silverMoon.door.x,player.z-silverMoon.door.z)<7){
    const portrait=w/h<1;
@@ -1134,7 +1137,7 @@ function drawRoomMarkers(v,p,w,h){
  const active=nearbyStation(inside.room,player),ready=nearTerminal(inside.room,player);
  lc.font='600 '+font+'px system-ui';lc.textAlign='center';lc.textBaseline='middle';
  const raw=stationPoints(inside.room).map((s,i)=>({...s,y:Math.max(.95,inside.room.objects[i].h+.25),text:(active?.id===s.id?'E · ':'')+(progress.inspected.includes(s.id)?'✓ ':'')+s.label,active:active?.id===s.id&&!ready,done:progress.inspected.includes(s.id)}));
- if(!inside.room.lunarScene)raw.push({x:inside.room.terminal.x,z:inside.room.terminal.z,y:2.1,text:(ready?'E · ':'')+'Terminal du service',active:ready,terminal:true});
+ if(!inside.room.lunarScene)raw.push({x:inside.room.terminal.x,z:inside.room.terminal.z,y:2.1,text:(ready?'E · ':'')+'Écran mural du service',active:ready,terminal:true});
  const portal=nearbyRoomPortal(inside.room,player);
  for(const q of inside.room.portals||[])raw.push({x:q.side?q.side*(inside.room.width/2-.45):q.x,z:q.z,y:q.side?2.45:1.55,text:(portal===q?'E · ':'')+(q.number?q.number+' · ':'')+q.label,active:portal===q});
  if(inside.room.exit&&(Math.cos(yaw)<-.35||nearMuseumExit(inside.room,player))){const e=inside.room.exit;raw.push({x:e.x,z:e.z,y:2.4,text:inside.b.id==='venues'&&!inside.retail?'Sortie · Porte '+gateLabel(inside.access):nearMuseumExit(inside.room,player)?'E · Sortir vers la rue':'Entrée · Rue',active:nearMuseumExit(inside.room,player)})}
@@ -1278,9 +1281,9 @@ function updateTerminalGuidance(){
  const text=guide?'À faire ici : '+guide.action:inside.room.desk;if(desk.textContent!==text)desk.textContent=text;
  if(limit){limit.hidden=!guide;const note=guide?.limit||'';if(limit.textContent!==note)limit.textContent=note;}
 }
-function updateWorldScreen(v,p){const el=$('worldScreen');if(!inside||inside.stair||inside.room.lunarScene||inspection||((inside.room.archiveScene||inside.room.materialScene)&&!screenActive&&Math.hypot(player.x-inside.room.terminal.x,player.z-inside.room.terminal.z)>5.5)){el.hidden=true;return}$('screenName').textContent=inside.b.name;updateTerminalGuidance();if(screenActive&&screenExpanded){el.hidden=false;return}const rect=canvas.getBoundingClientRect(),points=projectScreen(screenCorners(inside.room),v,p,rect.width,rect.height),transform=screenTransform(points,960,480);if(!transform){el.hidden=true;return}el.style.transform=transform;el.hidden=false;const ready=canUseScreen(inside.room,player);el.classList.toggle('screen-distant',!ready&&!screenActive);$('screenActivate').disabled=!ready;$('screenActivate').textContent=ready?'Utiliser le terminal':'Approche du terminal vert';$('screenName').textContent=inside.b.name;updateTerminalGuidance();}
+function updateWorldScreen(v,p){const el=$('worldScreen');if(!inside||inside.stair||inside.room.lunarScene||inspection||((inside.room.archiveScene||inside.room.materialScene)&&!screenActive&&Math.hypot(player.x-inside.room.terminal.x,player.z-inside.room.terminal.z)>5.5)){el.hidden=true;return}$('screenName').textContent=inside.b.name;updateTerminalGuidance();if(screenActive&&screenExpanded){el.hidden=false;return}const rect=canvas.getBoundingClientRect(),points=projectScreen(screenCorners(inside.room),v,p,rect.width,rect.height),transform=screenTransform(points,960,480);if(!transform){el.hidden=true;return}el.style.transform=transform;el.hidden=false;const ready=canUseScreen(inside.room,player);el.classList.toggle('screen-distant',!ready&&!screenActive);$('screenActivate').disabled=!ready;$('screenActivate').textContent=ready?'Utiliser l’écran mural':'Approche de l’écran mural';$('screenName').textContent=inside.b.name;updateTerminalGuidance();}
 function closeWorldScreen(){if(!screenActive)return;screenActive=false;screenExpanded=false;document.querySelector('.controls').inert=false;document.querySelector('.panel').inert=false;$('worldScreen').classList.remove('expanded');$('screenExpand').textContent='Agrandir le service';$('screenLive').removeAttribute('src');$('screenLive').hidden=true;$('screenWelcome').hidden=false;$('screenToolbar').hidden=true;clear();last=0;updateHud();$('enter').focus()}
-function launchWorldScreen(){if(!inside||inside.stair||inspection||!canUseScreen(inside.room,player)||screenActive||moduleHost.active)return false;const t=moduleTarget(buildings,inside.b.id);if(!t)return false;if($('portal').open)$('portal').close();if(openNativeService(inside.b))return true;if(!gl||!canProjectTerminal(canvas.clientWidth,canvas.clientHeight,window.innerHeight))return moduleHost.open(t);screenActive=true;document.querySelector('.controls').inert=true;document.querySelector('.panel').inert=true;clear();saveCheckpoint();$('screenWelcome').hidden=true;$('screenLive').hidden=false;$('screenLive').src=t.immersive;$('screenClassic').href=t.classic;$('screenToolbar').hidden=false;$('screenClose').focus();return true}
+function launchWorldScreen(){if(!inside||inside.stair||inspection||!canUseScreen(inside.room,player)||screenActive||moduleHost.active)return false;const t=moduleTarget(buildings,inside.b.id);if(!t)return false;if($('portal').open)$('portal').close();if(openNativeService(inside.b))return true;if(!gl||!canProjectTerminal(canvas.clientWidth,canvas.clientHeight,window.innerHeight))return moduleHost.open(t);const q=terminalCameraPose(inside.room,canvas.clientWidth/canvas.clientHeight);if(q.safe===false||!projectScreen(screenCorners(inside.room),camera(q.eye,q.center),perspective(canvas.clientWidth/canvas.clientHeight),canvas.clientWidth,canvas.clientHeight))return moduleHost.open(t);screenActive=true;document.querySelector('.controls').inert=true;document.querySelector('.panel').inert=true;clear();saveCheckpoint();$('screenWelcome').hidden=true;$('screenLive').hidden=false;$('screenLive').src=t.immersive;$('screenClassic').href=t.classic;$('screenToolbar').hidden=false;$('screenClose').focus();return true}
 function storeGuidedJourney(id){
  guidedJourney=allLearningRoutes.some(j=>j.id===id)?id:null;
  try{if(guidedJourney)localStorage.setItem(journeyKey,guidedJourney);else localStorage.removeItem(journeyKey)}catch{}

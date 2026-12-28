@@ -1,3 +1,4 @@
+import {addAdvertisingMounts} from './city-exterior-signage.mjs';
 // Read-only editorial catalogue shared by the standalone city and the dApp.
 // Dated, original factual paraphrases, not a feed or a rights transfer.
 const catalogueURL=new URL('./place-information.json',import.meta.url);
@@ -58,8 +59,9 @@ export function addPlacePlaque(m,b,materialColor,signPixels){
  m.box(x,y-.07,z,W,H,.11,dark);m.box(x,y-.07,z+.075,W,.036,.055,glow);
  m.box(x,y+H-.11,z+.075,W,.036,.055,glow);
  const write=(text,py,limit,color)=>{const {width,pixels}=signPixels(text),unit=Math.min(limit,(W-.22)/width);
-  for(const [col,row] of pixels){const px=x+(col-(width-1)/2)*unit,Y=py+(2-row)*unit,pz=z+.085,r=unit*.41;
+  for(const [col,row] of pixels){const px=x+(col-(width-1)/2)*unit,Y=py+(2-row)*unit,pz=z+.067,r=unit*.41;
    m.quad([px-r,Y-r,pz],[px+r,Y-r,pz],[px+r,Y+r,pz],[px-r,Y+r,pz],color)}
  };
  write(placePlaqueLabel(b),y+.52,.075,glow);write('INFO',y+.14,.042,info);
+ addAdvertisingMounts(m,b,materialColor,signPixels);
 }

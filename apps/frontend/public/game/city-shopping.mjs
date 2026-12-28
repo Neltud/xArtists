@@ -1,3 +1,4 @@
+import {withWallTerminal} from './city-wall-terminal.mjs';
 import {mallRoom,addMallExterior} from './city-mall.mjs';
 import {retailFixtures} from './city-retail-interiors.mjs';
 // Four original walk-in cultural stores. Canonical services are not duplicated.
@@ -28,16 +29,16 @@ export function shoppingEntry(from,to){
  })||null;
 }
 export function shoppingRoom(site,base){
- const mall=mallRoom(site,base);if(mall)return mall;
+ const mall=mallRoom(site,base);if(mall)return withWallTerminal({...mall,wallScreen:undefined});
  const width=site.w-.36,depth=site.depth-.36,height=site.height-.35;
  // Use canonical service furniture and labels, but an independent, single-floor plan.
  const side=width/2-2.0;
  const objects=base.objects.map((o,i)=>({...o,x:i===0?-side:side,z:i===2?-depth/2+.95:1.0,
   w:Math.min(o.w,2.1),d:Math.min(o.d,1.35),h:Math.min(o.h,2.2),libraryRole:undefined}));
  // Boutique layout is independent; do not inherit the 952m² library scene/station coordinates.
- return {...base,libraryScene:false,archiveScene:false,materialScene:false,architecture:undefined,form:undefined,stationLocations:undefined,stationLabels:undefined,width,depth,height,objects,fixtures:retailFixtures(site,width,depth),retail:true,zone:'hall',floor:0,title:site.name,role:'Boutique culturelle',
+ return withWallTerminal({...base,wallScreen:undefined,libraryScene:false,archiveScene:false,materialScene:false,architecture:undefined,form:undefined,stationLocations:undefined,stationLabels:undefined,width,depth,height,objects,fixtures:retailFixtures(site,width,depth),retail:true,zone:'hall',floor:0,title:site.name,role:'Boutique culturelle',
   desk:'Terminal · '+site.name,quest:null,portals:[],entry:{x:0,z:depth/2-2.1},
-  exit:{x:0,z:depth/2-1.0,label:'Rue'},terminal:{x:0,z:-depth/2+3.3}};
+  exit:{x:0,z:depth/2-1.0,label:'Rue'},terminal:{x:0,z:-depth/2+3.3}});
 }
 export function addShoppingBuilding(m,s,M,signPixels){
  if(addMallExterior(m,s,signPixels,M))return;

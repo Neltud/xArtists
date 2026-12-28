@@ -39,9 +39,9 @@ export function interiorInformationPanel(b,room){
   rect={x:o.x,y,z:o.z+o.d/2+.102,w,h};mount={kind:'cabinet',object:o};
  }
  if(rect.y+rect.h>room.height-.15||rect.w<=1||rect.h<=.45)return null;
- // Keep every selected display clear of the terminal's central plane.
- const terminalZ=room.terminal.z-1.6;
- if(Math.abs(rect.z-terminalZ)<.45&&Math.abs(rect.x)-rect.w/2<2.9)return null;
+ // Keep secondary data displays clear of the actual wall-mounted service.
+ if(room.wallScreen){const s=room.wallScreen;for(let x=rect.x-rect.w/2;x<=rect.x+rect.w/2+.01;x+=.12){const dx=x-s.face.x,dz=rect.z-s.face.z;const u=dx*s.tangent[0]+dz*s.tangent[1],v=dx*s.normal[0]+dz*s.normal[1];if(Math.abs(u)<s.width/2+.15&&Math.abs(v)<.45)return null;}}
+ else {const terminalZ=room.terminal.z-1.6;if(Math.abs(rect.z-terminalZ)<.45&&Math.abs(rect.x)-rect.w/2<2.9)return null;}
  return {symbol:'module-'+b.id,street:kind,interiorData:true,rect,mount,buildingId:b.id};
 }
 

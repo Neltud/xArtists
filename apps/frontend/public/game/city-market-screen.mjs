@@ -1,3 +1,4 @@
+import {drawExteriorSignage} from './city-exterior-signage.mjs';
 import {drawMarketPanel,marketSymbol,marketStatus} from './city-market.mjs';
 import {drawArtPanel,activeArtRow} from './city-art-wall.mjs';
 import {drawNeltudPanel} from './city-neltud-exhibits.mjs';
@@ -36,10 +37,21 @@ export function createMarketScreens(gl){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);throw Error('market screen program');}
  const position=gl.getAttribLocation(program,'p'),uv=gl.getAttribLocation(program,'uv');
  const view=gl.getUniformLocation(program,'v'),projection=gl.getUniformLocation(program,'proj'),sampler=gl.getUniformLocation(program,'screen');
- const buffer=gl.createBuffer(),textures=new Map();
+ const buffer=gl.createBuffer(),textures=new Map(),signTextures=new Map();
  const surface=document.createElement('canvas');surface.width=512;surface.height=256;
  const ctx=surface.getContext('2d');if(!ctx)throw Error('market screen canvas');
  function textureFor(symbol,row,now,panel){
+  if(panel.signage){
+   const key=JSON.stringify(panel.signage),current=signTextures.get(symbol);
+   if(current?.key===key){signTextures.delete(symbol);signTextures.set(symbol,current);return current.texture;}
+   const texture=current?.texture||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
+   for(const [name,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,name,value);
+   if(surface.height!==256)surface.height=256;drawExteriorSignage(ctx,panel.signage);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface);
+   signTextures.delete(symbol);signTextures.set(symbol,{texture,key});
+   if(signTextures.size>12){const [id,old]=signTextures.entries().next().value;gl.deleteTexture(old.texture);signTextures.delete(id);}
+   return texture;
+  }
   if(panel.street&&panel.content){
    const key=streetInformationText(panel.content),current=textures.get(symbol);
    if(current?.key===key)return current.texture;

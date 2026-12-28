@@ -24,6 +24,6 @@ test('large assembly chamber, clear aisles, actual seating collision and physica
 
 import {roomCameraBlocked,followCamera} from '../public/game/city-camera.mjs';
 test('ceremonial approach is continuously clear and the camera stays inside closed floor portals',()=>{
- const {rooms}=moduleWorld(b),r=rooms.hall.room;for(let z=r.entry.z;z>=r.terminal.z;z-=.25)assert(!insideBlocked(r,0,z));assert(nearTerminal(r,{x:0,z:r.terminal.z+1.5}));
+ const {rooms}=moduleWorld(b),r=rooms.hall.room;for(let z=r.entry.z;z>=1.6;z-=.25)assert(!insideBlocked(r,0,z));assert(r.wallScreen);assert(nearTerminal(r,r.terminal));assert(!insideBlocked(r,r.terminal.x,r.terminal.z));
  for(const frame of [rooms.wing,rooms.upper]){const room=frame.room;assert(roomCameraBlocked(room,0,room.depth/2));const pose=followCamera({player:room.entry,yaw:0,room,aspect:.75,isBlocked:(x,z)=>roomCameraBlocked(room,x,z)});assert(pose.eye[2]<room.depth/2-.17);assert(pose.distance>0);}
 });
