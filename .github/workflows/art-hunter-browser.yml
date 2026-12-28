@@ -12,7 +12,7 @@ jobs:
     # Desktop's complete spatial suite has more scenes than the other shards.
     # Expansion also includes prolonged physical routes and fallback checks.
     # Keep every assertion and per-step watchdog on software WebGL.
-    timeout-minutes: ${{ matrix.scenario == 'core-desktop' && 35 || matrix.scenario == 'expansion' && 30 || 20 }}
+    timeout-minutes: ${{ matrix.scenario == 'core-desktop' && 45 || matrix.scenario == 'expansion' && 30 || 20 }}
     strategy:
       fail-fast: false
       matrix:

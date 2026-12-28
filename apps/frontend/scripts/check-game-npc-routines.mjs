@@ -76,8 +76,8 @@ async function verifyCyanMarker(canvas){
  return result;
 }
 async function capturePhase(page,canvas,detail,name,expectedMoving,id,label){
- // Preserve UI evidence: one full screenshot with actual selected detail
- // visible (mobile may need internal scroll), one actual atlas canvas image.
+ // Preserve UI evidence: actual selected detail (full window for movement,
+ // clipped DOM for rest), and an actual rendered atlas canvas image.
  // Bracket the detail screenshot with real observations, so a phase change
  // during slow software capture is never mislabeled as movement or pause.
  await detail.scrollIntoViewIfNeeded();
@@ -86,15 +86,29 @@ async function capturePhase(page,canvas,detail,name,expectedMoving,id,label){
  const before=await snapshot(detail);
  if(!before||before.id!==id||before.moving!==expectedMoving)return null;
  verifySample(before,id,label);
- await page.screenshot({path:resolve(output,name+'-detail.png'),timeout:90000});
+ // A clipped, actual DOM screenshot reduces raster readback while retaining
+ // the entire selected-detail UI. Capture rest on first observation (below),
+ // not after its third sample, so a short pause is not spent on screenshot work.
+ if(expectedMoving)await page.screenshot({path:resolve(output,name+'-detail.png'),timeout:90000});
+ else await detail.screenshot({path:resolve(output,name+'-detail.png'),timeout:90000});
  const after=await snapshot(detail);
  if(!after||after.id!==id||after.moving!==expectedMoving)return null;
  verifySample(after,id,label);
+ if(!expectedMoving&&distance(before,after)>.025)return null;
+ // Preserve actual rendered canvas pixels directly, independently of slow
+ // full-window compositor readback. For pause evidence, check the selected
+ // actor again while taking those pixels; never label a moving image as rest.
  await canvas.scrollIntoViewIfNeeded();
  const cr=await canvas.boundingBox(),ar=await panel.boundingBox();
  assert(cr&&ar&&cr.y>=ar.y-2&&cr.y+cr.height<=ar.y+ar.height+2,'tracked atlas canvas is clipped');
- await canvas.screenshot({path:resolve(output,name+'-atlas.png'),timeout:90000});
  const marker=await verifyCyanMarker(canvas);
+ if(expectedMoving)await canvas.screenshot({path:resolve(output,name+'-atlas.png'),timeout:90000});
+ else{
+  const shot=await canvas.evaluate(c=>({png:c.toDataURL('image/png'),state:document.getElementById('cityAtlasDetail').dataset.observedMoving,id:document.getElementById('cityAtlasDetail').dataset.residentId,x:Number(document.getElementById('cityAtlasDetail').dataset.observedX),z:Number(document.getElementById('cityAtlasDetail').dataset.observedZ)}));
+  if(shot.state!=='false'||shot.id!==id||distance(before,shot)>.025)return null;
+  assert(shot.png.startsWith('data:image/png;base64,'));
+  await writeFile(resolve(output,name+'-atlas.png'),Buffer.from(shot.png.slice('data:image/png;base64,'.length),'base64'));
+ }
  return {name,before,after,marker};
 }
 try{
@@ -146,7 +160,7 @@ try{
    assert(await follow.isChecked(),'zoom does not cancel actual tracking');
    await canvas.scrollIntoViewIfNeeded();await verifyCyanMarker(canvas);
    const deadline=Date.now()+timeout;
-   let last=-Infinity,previous=null,walkStart=null,restStart=null,restSamples=0,walkEvidence=null,restEvidence=null;
+   let last=-Infinity,previous=null,walkStart=null,restStart=null,restSamples=0,walkEvidence=null,restEvidence=null,restCapture=null;
    while(Date.now()<deadline&&(!walkEvidence||!restEvidence)){
     const row=await waitForSnapshot(detail,wanted,last,deadline);last=row.at;verifySample(row,wanted,label);
     assert.equal(await selector.inputValue(),wanted,'tracked resident disappears or changes identity');
@@ -156,18 +170,24 @@ try{
     if(row.moving){
      if(!previous?.moving)walkStart=row;
      else walkStart??=previous;
-     restStart=null;restSamples=0;
+     restStart=null;restSamples=0;restCapture=null;
      if(!walkEvidence&&walkStart&&distance(row,walkStart)>=.35&&row.trail>=2){
       const capture=await capturePhase(page,canvas,detail,device+'-movement',true,wanted,label);
       if(capture){walkEvidence={first:walkStart,last:row,displacement:distance(row,walkStart)};captures.push(capture);}
      }
     }else{
      walkStart=null;
-     if(!restStart||distance(row,restStart)>.025){restStart=row;restSamples=1}
+     if(!restStart||distance(row,restStart)>.025){restStart=row;restSamples=1;restCapture=null}
      else restSamples++;
-     if(!restEvidence&&restStart&&restSamples>=3&&row.at-restStart.at>=550){
+     // Start capture as soon as the real actor stops. Only accept it after
+     // three distinct fresh observations at the same position, over 550ms.
+     // Screenshot before/after states also have to agree with the rest group.
+     if(!restEvidence&&!restCapture){
       const capture=await capturePhase(page,canvas,detail,device+'-pause',false,wanted,label);
-      if(capture){restEvidence={first:restStart,last:row,observations:restSamples,displacement:distance(row,restStart)};captures.push(capture);}
+      if(capture&&distance(capture.before,restStart)<=.025&&distance(capture.after,restStart)<=.025)restCapture=capture;
+     }
+     if(!restEvidence&&restCapture&&restStart&&restSamples>=3&&row.at-restStart.at>=550){
+      restEvidence={first:restStart,last:row,observations:restSamples,displacement:distance(row,restStart)};captures.push(restCapture);
      }
     }
     previous=row;
