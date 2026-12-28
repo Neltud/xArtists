@@ -1,0 +1,64 @@
+const svgNS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+const [land,sites]=await Promise.all([fetch('./land.json').then(r=>r.json()),fetch('./catalogue.json').then(r=>r.json())]);
+const groups=[
+ {name:'Bretagne',lon:-3.1,lat:47.8,ids:[0,1,2,3,4,5,6,7,8]},
+ {name:'Sud de la France',lon:4.7,lat:43.9,ids:[9,10,11]},
+ {name:'Leyde',lon:4.5,lat:52.2,ids:[12]}, // temple actuellement au musée
+ {name:'Yucatán',lon:-88.6,lat:20.7,ids:[13]},
+ {name:'Rome / Campanie',lon:13.6,lat:41.5,ids:[14,17,18]},
+ {name:'Angleterre',lon:-1.8,lat:51.2,ids:[15]},
+ {name:'Gizeh',lon:31.1,lat:30.0,ids:[16]},
+ {name:'Cambodge',lon:103.9,lat:13.4,ids:[19]},
+ {name:'Nord du Pérou',lon:-79.2,lat:-7.9,ids:[20]},
+ {name:'Athènes',lon:23.7,lat:38.0,ids:[21]}
+];
+const measured=[{name:'Gavrinis',lon:-2.8985801313109625,lat:47.57202018475885,ids:[0],terrain:true},{name:'Locmariaquer',lon:-2.9564,lat:47.5727,ids:[1,2,3],terrain:true}];
+const project=(lon,lat)=>[(lon+180)*3,(90-lat)*3];
+const svg=$('map'),scene=$('scene'),markers=$('markers');
+const path=land.map(r=>r.map(([x,y],i)=>{const [a,b]=project(x,y);return (i?'L':'M')+a.toFixed(2)+','+b.toFixed(2)}).join('')+'Z').join('');
+$('land').setAttribute('d',path);
+function el(tag,attrs={},text){const e=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text)e.textContent=text;return e}
+for(let x=0;x<=1080;x+=90)$('grids').append(el('line',{x1:x,x2:x,y1:0,y2:540,class:'grid'}));
+for(let y=0;y<=540;y+=90)$('grids').append(el('line',{y1:y,y2:y,x1:0,x2:1080,class:'grid'}));
+let scale=1,tx=0,ty=0,selected=0,filter=null,drag=null;
+const n=(s)=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+function clamp(){tx=Math.min(0,Math.max(1080-1080*scale,tx));ty=Math.min(0,Math.max(540-540*scale,ty))}
+function focus(lon,lat,s){scale=s;const [x,y]=project(lon,lat);tx=540-x*scale;ty=270-y*scale;draw()}
+function draw(){
+ clamp();scene.setAttribute('transform',`translate(${tx} ${ty}) scale(${scale})`);markers.replaceChildren();
+ const basePoints=scale>=64?groups.filter(x=>x.name!=='Bretagne').concat(measured):groups;
+ const factor=1/Math.max(.18,Math.min(svg.clientWidth/1080,svg.clientHeight/540));
+ // Aggregate closely spaced world/regional symbols; at local scale keep
+ // measured anchors separate. Every site is always accessible via the list.
+ const points=[];
+ for(const raw of basePoints){
+  const [rx,ry]=project(raw.lon,raw.lat);
+  const neighbor=scale>=64?null:points.find(q=>Math.hypot((rx-project(q.lon,q.lat)[0])*scale,(ry-project(q.lon,q.lat)[1])*scale)<33*factor);
+  if(neighbor){neighbor.ids=neighbor.ids.concat(raw.ids);neighbor.name='Régions regroupées';neighbor.cluster=true}
+  else points.push({...raw,ids:[...raw.ids]});
+ }
+ for(const g of points){const p=project(g.lon,g.lat),x=p[0]*scale+tx,y=p[1]*scale+ty;
+ if(x<0||x>1080||y<0||y>540)continue;
+ const active=g.ids.includes(selected),m=el('g',{class:'marker'+(active?' active':''),transform:`translate(${x} ${y}) scale(${factor})`,role:'button',tabindex:0,'aria-label':g.name+' : '+g.ids.length+' destinations'+(g.terrain?' terrain géoréférencé':' repère régional')});
+ const c=el('circle',{r: g.terrain?9:Math.min(17,9+g.ids.length),style:g.terrain?'fill:#a7d6a0':''});
+ m.append(c,el('text',{},g.terrain?'•':String(g.ids.length)),el('title',{},g.name+' — '+(g.terrain?'centre de terrain':'repère régional')));
+ const pick=()=>{filter=g.ids;select(g.ids[0],false);if(g.name==='Bretagne')focus(-2.927,47.572,1500);else if(g.cluster)focus(g.lon,g.lat,Math.min(32,scale*4));else if(!g.terrain&&scale<3)focus(g.lon,g.lat,3);else draw()};
+ m.addEventListener('click',pick);m.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});markers.append(m);
+ }
+}
+function select(i,panning=true){selected=i;const s=sites[i],d=$('details');d.replaceChildren();
+ const h=document.createElement('h2');h.textContent=s.Site;d.append(h);
+ const p=document.createElement('p');p.textContent=s['Pays / région']+' · '+s['Mesures documentées'];d.append(p);
+ const p2=document.createElement('p');p2.textContent=s['Priorité et limites'];d.append(p2);
+ const a=document.createElement('a');a.textContent='Source institutionnelle ↗';a.href=s['Source primaire / institution'];a.target='_blank';a.rel='noopener';d.append(a);
+ if(i===0||i===1){const img=document.createElement('img');img.className='map-preview';img.src=i===0?'./Gavrinis-topographie.png':'./Locmariaquer-topographie.png';img.alt='Aperçu du terrain IGN mesuré';d.append(img);const walk=document.createElement('a');walk.href='../survey-experience/?site='+(i===0?'gavrinis':'locmariaquer');walk.textContent='Explorer le relief 3D à l’échelle réelle →';walk.style.display='block';walk.style.marginTop='10px';d.append(walk);}
+ renderList();if(panning){const g=groups.find(g=>g.ids.includes(i));if([0,1,2,3].includes(i)){const m=measured[i===0?0:1];focus(m.lon,m.lat,1500)}else focus(g.lon,g.lat,3)}else draw();
+}
+function renderList(){const term=n($('search').value),container=$('sites');container.replaceChildren();sites.forEach((s,i)=>{if((filter&&!filter.includes(i))||!n(s.Site+' '+s['Pays / région']).includes(term))return;const b=document.createElement('button');b.className='site'+(selected===i?' selected':'');b.dataset.site=i;const t=document.createElement('b');t.textContent=s.Site;const sub=document.createElement('small');sub.textContent=s['Pays / région'];b.append(t,sub);if(i===0||i===1){const badge=document.createElement('span');badge.className='badge';badge.textContent='Terrain IGN';b.append(badge)}b.addEventListener('click',()=>select(i));container.append(b)});if(!container.children.length)container.textContent='Aucun résultat';}
+function zoom(f){const prev=scale;scale=Math.min(2500,Math.max(1,scale*f));tx=540-(540-tx)*scale/prev;ty=270-(270-ty)*scale/prev;draw()}
+$('plus').onclick=()=>zoom(2);$('minus').onclick=()=>zoom(.5);$('world').onclick=()=>{filter=null;scale=1;tx=ty=0;renderList();draw()};$('bretagne').onclick=()=>{filter=groups[0].ids;select(0,false);focus(-2.927,47.572,1500)};$('search').oninput=()=>{filter=null;renderList()};
+const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+svg.addEventListener('pointerdown',e=>{if(e.target.closest('.marker'))return;const p=pt(e);drag={id:e.pointerId,x:p.x,y:p.y,tx,ty};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;const p=pt(e);tx=drag.tx+p.x-drag.x;ty=drag.ty+p.y-drag.y;draw()});
+svg.addEventListener('pointerup',()=>drag=null);svg.addEventListener('pointercancel',()=>drag=null);svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.32:1/1.32)},{passive:false});
+window.addEventListener('resize',draw);select(0,false);draw();
