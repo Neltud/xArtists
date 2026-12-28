@@ -95,9 +95,9 @@ try {
   let cdp,held=false;
   try {
     if(mobile){
-      const box=await p.locator('[data-k=KeyW]').boundingBox();assert(box&&box.width>0&&box.height>0);
+      const box=await p.locator('#heritageJoystick').boundingBox();assert(box&&box.width>0&&box.height>0);
       cdp=await context.newCDPSession(p);
-      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});held=true;
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height*.12}]});held=true;
     }else{await p.keyboard.down('ArrowUp');held=true;}
     const deadline=Date.now()+90000;
     while(Date.now()<deadline){const current=await read();if(Math.hypot(current.x-start.x,current.z-start.z)>.1)break;await p.waitForTimeout(150);}
