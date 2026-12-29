@@ -14,3 +14,14 @@
 .xa-client-intent-content .xa-button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;white-space:normal;text-align:center;overflow-wrap:anywhere;max-width:100%}
 .xa-client-intent summary:focus-visible,.xa-client-intent-content a:focus-visible{outline:2px solid var(--xa-accent);outline-offset:-3px}
 @media(max-width:680px){.xa-client-intents{grid-template-columns:minmax(0,1fr)}}
+.xa-guide-progressive,.xa-guide-languages{margin-block:24px;padding:14px 16px;border:1px solid var(--xa-border);border-radius:14px;min-width:0;background:var(--xa-panel);color:var(--xa-text)}
+.xa-guide-progressive>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;list-style:none;cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+.xa-guide-progressive>summary::-webkit-details-marker{display:none}
+.xa-guide-progressive>summary svg,.xa-guide-language-actions svg{flex-shrink:0}
+.xa-guide-progressive[open]>summary svg{transform:rotate(180deg)}
+.xa-guide-progressive>summary:focus-visible,.xa-guide-language-actions a:focus-visible{outline:2px solid var(--xa-accent);outline-offset:3px}
+.xa-guide-progressive-content{padding-block-start:12px}
+.xa-guide-intent-notice,.xa-guide-languages p{color:var(--xa-muted);line-height:1.6;margin-block:0 12px;overflow-wrap:anywhere}
+.xa-guide-languages h2{font-size:clamp(18px,2vw,22px);margin-block:0 8px;overflow-wrap:anywhere}
+.xa-guide-language-actions{display:flex;flex-wrap:wrap;gap:10px}
+.xa-guide-language-actions a{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
