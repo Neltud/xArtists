@@ -24,6 +24,7 @@ import {PROMENADE_ID,PROMENADE_SEGMENTS,promenadeDay,promenadeGeometryTriangles}
 import {buildStaticCullRanges,staticVisibleRanges} from './city-static-culling.mjs';
 import {openHeistScore} from './city-heist-score.mjs';
 import {HEIST_CINEMATIC_DURATION,heistCinematicPose,heistFilmClock,addHeistSetProp} from './city-heist-cinematic.mjs';
+import {HEIST_FILM_CHAPTERS,heistFilmChapterAt} from './city-heist-film-catalog.mjs';
 import {createCinematicOrbRenderer,cinematicCodeEdges} from './city-cinematic-orb.mjs';
 import {introScenes,INTRO_SECONDS,introIndex,introPose} from './city-intro.mjs';
 import {createOriginalMusic,originalMusicVenue} from './city-original-music.mjs';
@@ -1779,7 +1780,7 @@ function finishFilm(reason='finished'){
  if(!film)return;
  film.scoreAbort?.abort();film.score?.dispose();
  if(gl){film.orb?.dispose();for(const b of [...film.rooms.values(),film.streetBuffer].filter(Boolean))for(const k of ['p','c','n','mat'])gl.deleteBuffer(b[k]);}
- film=null;document.documentElement.classList.remove('film-active');$('filmVeil').style.removeProperty('opacity');$('filmArt').style.removeProperty('opacity');
+ film=null;$('filmSkyControls').hidden=true;document.documentElement.classList.remove('film-active');$('filmVeil').style.removeProperty('opacity');$('filmArt').style.removeProperty('opacity');
  canvas.dataset.filmState=reason;delete canvas.dataset.filmPhase;delete canvas.dataset.filmTime;delete canvas.dataset.filmActorDrawn;delete canvas.dataset.filmAudio;delete canvas.dataset.filmTrafficDrawn;delete canvas.dataset.filmTrafficHero;
  ($('filmOpen').hidden?$('introOpen'):$('filmOpen')).focus();last=0;updateHud();
 }
@@ -1793,7 +1794,7 @@ function startFilm(at=null,wantsScore=false){
   orb.setEdges(cinematicCodeEdges(world.arrays.p.subarray(0,world.count*3),target));
   genesisRenderer.prepare(37);keys.clear();joystick.reset();cameraPointers.clear();ambience?.silence();
   film={trading,museum,tradingRoom,museumRoom,orb,rooms:new Map(),streetTraffic:createFilmTraffic(),streetBuffer:null,clock:null,readySince:null,started:performance.now(),at:Number.isFinite(at)?Math.min(HEIST_CINEMATIC_DURATION,Math.max(0,at)):null,artDrawn:false};
-  document.documentElement.classList.add('film-active');canvas.dataset.filmState='preparing';canvas.dataset.filmAudio='silent';
+  document.documentElement.classList.add('film-active');$('filmSkyControls').hidden=false;$('filmPause').textContent='Pause';canvas.dataset.filmState='preparing';canvas.dataset.filmAudio='silent';
   // This flag is passed only by the explicit HUD Start click, never by URL.
   if(wantsScore&&film.at===null){
    const active=film,controller=new AbortController();active.scoreAbort=controller;active.scorePending=true;canvas.dataset.filmAudio='verifying';
@@ -1828,9 +1829,10 @@ function renderFilm(now){
  if(document.hidden){film.clock=heistFilmClock(film.clock,now,true);if(film.score?.audio&&!film.score.audio.paused){film.score.audio.pause();film.scoreResume=true}return}
  if(film.scorePending&&now-film.started<8000){resizeScene();gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.025,.034,.06,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);return}
  if(film.scorePending){film.scoreAbort?.abort();film.scorePending=false;canvas.dataset.filmAudio='silent'}
- film.clock=heistFilmClock(film.clock,now,false);
+ film.clock=heistFilmClock(film.clock,now,!!film.paused);
  const t=film.at??film.clock.elapsed,p=heistCinematicPose(t,{...film,aspect:canvas.clientWidth/Math.max(1,canvas.clientHeight),reducedMotion:reducedFX});
  if(!p){finishFilm('unavailable');return}
+ $('filmPosition').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')+' / 01:14';
  const captureKey=film.at===null?null:[t,canvas.clientWidth,canvas.clientHeight,renderScale,qualityMode,reducedFX].join(':');
  if(captureKey&&captureKey===film.lastCaptureKey)return;
  if(film.score&&film.at===null){
@@ -1877,6 +1879,11 @@ function toggleFilmSound(){
 }
 // Experimental preview stays silent until a new soundtrack and visual direction are approved.
 $('filmOpen').onclick=()=>startFilm(null,false);
+$('filmPause').onclick=()=>{if(!film)return;film.paused=!film.paused;$('filmPause').textContent=film.paused?'Reprendre':'Pause';};
+$('filmExit').onclick=()=>finishFilm('cancelled');
+function seekFilmChapter(direction){if(!film)return;const at=film.at??film.clock?.elapsed??0;const current=HEIST_FILM_CHAPTERS.findIndex(c=>c.id===heistFilmChapterAt(at)?.id);const next=HEIST_FILM_CHAPTERS[Math.max(0,Math.min(HEIST_FILM_CHAPTERS.length-1,current+direction))];if(!next)return;film.at=null;film.clock={elapsed:next.start,last:performance.now()};film.lastCaptureKey=null;}
+$('filmBack').onclick=()=>seekFilmChapter(-1);
+$('filmNext').onclick=()=>seekFilmChapter(1);
 let filmTap=-Infinity;canvas.addEventListener('pointerup',e=>{if(!film||e.pointerType!=='touch')return;const now=performance.now();if(now-filmTap<350){filmTap=-Infinity;finishFilm('cancelled')}else{filmTap=now;toggleFilmSound()}});
 function frame(now){
  syncMusic();
