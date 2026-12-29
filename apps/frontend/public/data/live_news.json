@@ -1,35 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-28T22:00:00.098Z",
+  "updatedAt": "2026-12-29T06:00:32.891Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798495199566",
-      "timestamp": "21:59",
+      "id": "egld-1798524032362",
+      "timestamp": "06:00",
       "source": "EGLD",
-      "title": "Cotation publique · $2.43 (API MultiversX economics)",
+      "title": "Cotation publique · $2.45 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1798492485000",
+      "id": "rss-CoinTelegraph-0-1798520250000",
+      "timestamp": "04:57",
+      "source": "CoinTelegraph",
+      "title": "Coinbase hacker probed crypto exchanges for 19 months before attack",
+      "link": "https://cointelegraph.com/news/coinbase-hacker-probed-crypto-exchanges-for-19-months-before-attack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798503645000",
+      "timestamp": "00:20",
+      "source": "CoinTelegraph",
+      "title": "Aave proposal seeks to accelerate $477M leveraged ETH unwind",
+      "link": "https://cointelegraph.com/news/aave-proposal-seeks-to-accelerate-477m-leveraged-eth-unwind?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798495147000",
+      "timestamp": "21:59",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1798492485000",
       "timestamp": "21:14",
       "source": "CoinTelegraph",
       "title": "Bitget Wallet denies breach after discovery of fake AI agent tools",
       "link": "https://cointelegraph.com/news/bitget-wallet-denies-breach-discovery-fake-ai-agent-tools?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1798491372000",
+      "id": "rss-CoinTelegraph-4-1798491372000",
       "timestamp": "20:56",
       "source": "CoinTelegraph",
       "title": "Aave approves up to $63M to settle Kelp exploit debt on Ethereum",
       "link": "https://cointelegraph.com/news/aave-approves-up-to-63m-settle-kelp-exploit-debt-ethereum?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1798486806000",
+      "id": "rss-CoinTelegraph-5-1798486806000",
       "timestamp": "19:40",
       "source": "CoinTelegraph",
       "title": "Ethereum L2 HPP to shut down mainnet, migrate to Base",
       "link": "https://cointelegraph.com/news/ethereum-l2-hpp-shut-down-mainnet-migrate-base?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1798490064000",
+      "timestamp": "20:34",
+      "source": "CoinDesk",
+      "title": "Crypto, tokenized assets could be coming to a brokerage account near you under SEC proposal",
+      "link": "https://www.coindesk.com/tokenization/2026/12/28/crypto-tokenized-assets-could-be-coming-to-a-brokerage-account-near-you-under-sec-proposal"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798453249000",
+      "timestamp": "10:20",
+      "source": "CoinDesk",
+      "title": "Lido moves $400 million in ether after contractor breach cuts staking returns",
+      "link": "https://www.coindesk.com/markets/2026/12/28/lido-moves-usd400-million-in-ether-after-contractor-breach-cuts-staking-returns"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798446930000",
+      "timestamp": "08:35",
+      "source": "CoinDesk",
+      "title": "Defunct exchange Mt. Gox moves $1.6 billion in bitcoin, ending six-months of inactivity",
+      "link": "https://www.coindesk.com/markets/2026/12/28/mt-gox-wallets-move-usd1-6-billion-in-btc-ending-six-months-of-inactivity"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798444470000",
+      "timestamp": "07:54",
+      "source": "CoinDesk",
+      "title": "U.S. launches military strike on Cuba. Bitcoin and gold drop",
+      "link": "https://www.coindesk.com/markets/2026/12/28/u-s-attacks-cuba-bitcoin-and-gold-drop"
+    },
+    {
+      "id": "egld-1798495199566",
+      "timestamp": "21:59",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.43 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-3-1798485430000",
@@ -51,27 +107,6 @@
       "source": "CoinTelegraph",
       "title": "Strategy pauses Bitcoin purchases, buys back $243M in STRC shares",
       "link": "https://cointelegraph.com/news/strategy-skips-bitcoin-buy-243m-strc-repurchase?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1798453249000",
-      "timestamp": "10:20",
-      "source": "CoinDesk",
-      "title": "Lido moves $400 million in ether after contractor breach cuts staking returns",
-      "link": "https://www.coindesk.com/markets/2026/12/28/lido-moves-usd400-million-in-ether-after-contractor-breach-cuts-staking-returns"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798446930000",
-      "timestamp": "08:35",
-      "source": "CoinDesk",
-      "title": "Defunct exchange Mt. Gox moves $1.6 billion in bitcoin, ending six-months of inactivity",
-      "link": "https://www.coindesk.com/markets/2026/12/28/mt-gox-wallets-move-usd1-6-billion-in-btc-ending-six-months-of-inactivity"
-    },
-    {
-      "id": "rss-CoinDesk-2-1798444470000",
-      "timestamp": "07:54",
-      "source": "CoinDesk",
-      "title": "U.S. launches military strike on Cuba. Bitcoin and gold drop",
-      "link": "https://www.coindesk.com/markets/2026/12/28/u-s-attacks-cuba-bitcoin-and-gold-drop"
     },
     {
       "id": "rss-CoinDesk-3-1798441671000",
@@ -100,13 +135,6 @@
       "source": "CoinTelegraph",
       "title": "China warns of crypto mining malware targeting AI developers",
       "link": "https://cointelegraph.com/news/china-ai-malware-mine-30-cryptocurrencies?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1798437600000",
-      "timestamp": "06:00",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-3-1798433419000",
@@ -170,34 +198,6 @@
       "source": "CoinTelegraph",
       "title": "The $10B question: Where is crypto safe after 2026?",
       "link": "https://cointelegraph.com/magazine/the-10b-question-where-crypto-safe-after-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1798380000000",
-      "timestamp": "14:00",
-      "source": "CoinTelegraph",
-      "title": "The West is building walls. Build your plan B first",
-      "link": "https://cointelegraph.com/opinion/west-is-building-walls-build-your-plan-b-first?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1798372800000",
-      "timestamp": "12:00",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin’s government adoption came with a hefty price tag in 2026",
-      "link": "https://cointelegraph.com/magazine/bitcoins-government-adoption-hefty-price-tag-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1798308000000",
-      "timestamp": "18:00",
-      "source": "CoinTelegraph",
-      "title": "US crypto regulation: The year in review and what’s at stake in 2027",
-      "link": "https://cointelegraph.com/magazine/us-crypto-regulation-2026-review-whats-stake-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798286400000",
-      "timestamp": "12:00",
-      "source": "CoinTelegraph",
-      "title": "EU’s MiCA crypto register shows cracks 2 years after rollout",
-      "link": "https://cointelegraph.com/magazine/eu-mica-register-cracks-two-years-rollout?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
