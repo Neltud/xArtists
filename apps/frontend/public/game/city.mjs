@@ -1249,7 +1249,8 @@ function drawRoomMarkers(v,p,w,h){
  const loot=inside.room.mallScene||inside.room.lunarScene?null:treasureSpot(inside.room);if(loot)raw.push({...loot,y:1.55,text:(nearbyTreasure(inside.room,player)?'E · ':'')+(loot.kind==='key'?'Énigme':'Coffre'),active:!!nearbyTreasure(inside.room,player)});
  const markers=[];
  for(const a of raw){const pt=projectMarker([a.x,a.y,a.z],v,p,w,h);if(!pt)continue;markers.push({...a,...pt,worldX:a.x,worldZ:a.z,height})}
- for(const a of layoutMarkers(compactRoomMarkers(markers,player,w,scale,text=>lc.measureText(text).width),w,h)){lc.fillStyle=a.active?'rgba(26,35,23,.94)':'rgba(18,12,30,.89)';lc.fillRect(a.x,a.y,a.width,a.height);lc.strokeStyle=a.terminal||a.active?'#e1ff9d':a.done?'#8be2ac':'#c3a2f5';lc.strokeRect(a.x,a.y,a.width,a.height);lc.fillStyle=a.active||a.terminal?'#e1ff9d':'#fff';lc.fillText(a.text,a.x+a.width/2,a.y+a.height/2,Math.max(1,a.width-8*scale))}
+ const projectedTerminal=$('worldScreen').hidden?null:projectScreen(screenCorners(inside.room),v,p,w,h);
+ for(const a of layoutMarkers(compactRoomMarkers(markers,player,w,scale,text=>lc.measureText(text).width),w,h,projectedTerminal)){lc.fillStyle=a.active?'rgba(26,35,23,.94)':'rgba(18,12,30,.89)';lc.fillRect(a.x,a.y,a.width,a.height);lc.strokeStyle=a.terminal||a.active?'#e1ff9d':a.done?'#8be2ac':'#c3a2f5';lc.strokeRect(a.x,a.y,a.width,a.height);lc.fillStyle=a.active||a.terminal?'#e1ff9d':'#fff';lc.fillText(a.text,a.x+a.width/2,a.y+a.height/2,Math.max(1,a.width-8*scale))}
  lc.textBaseline='alphabetic';
 }
 const mapExtent=()=>antibesState?.active&&(onAntibes()||isAntibesTarget(target?.id))?antibesState.extent:[bounds.minX,bounds.minZ,bounds.maxX,lunarRegion(player)||isLunarTower(target?.id)?LUNAR_EXTENT[3]:bounds.maxZ];

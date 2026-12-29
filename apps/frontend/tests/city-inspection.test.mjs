@@ -66,3 +66,13 @@ test('isolated mesh lens cannot enter its bounding sphere, at all tested aspect 
  for(const [w,s] of [[320,1],[640,1],[560,.7],[1200,1]]){const chosen=compactRoomMarkers(raw,{x:0,z:0},w,s,measure);assert(chosen[0].active);assert(chosen.length<=(w/s<=900?3:5));for(const m of chosen)assert(m.width<=Math.min(w*.42,(w/s<=900?166:224)*s)+1e-8);assert(chosen[0].text.endsWith('…'));}
  assert.equal(raw[0].text,'Porte active · Bibliothèque des savoirs');
  });
+
+test('mobile Creator Studio keeps easel and workbench labels clear of the projected service screen',()=>{
+ const screen=[{x:109,y:208},{x:204,y:209},{x:204,y:253},{x:109,y:255}];
+ const labels=[{x:82,y:257,width:150,height:18,depth:4,active:true},{x:272,y:282,width:120,height:18,depth:5,active:false}];
+ const placed=layoutMarkers(labels,390,499,screen);
+ assert.equal(placed.length,2);
+ assert(placed[0].y+placed[0].height<=203||placed[0].y>=260);
+ assert.deepEqual(placed[1],layoutMarkers(labels,390,499)[1]);
+ assert.equal(layoutMarkers(labels,390,499,[{x:0,y:0},{x:390,y:0},{x:390,y:499},{x:0,y:499}]).length,0);
+});
