@@ -299,3 +299,11 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
 @media(max-width:850px){
  #city-directory .drawer-head{position:relative;top:auto}
 }
+
+/* Film controls float in the sky region without obstructing the actors. */
+#filmSkyControls{position:absolute;z-index:60;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;width:min(96%,720px);padding:9px;border:1px solid #d5c59b80;border-radius:18px;background:#081324d9;backdrop-filter:blur(14px);color:#fff;box-shadow:0 10px 28px #0006}
+#filmSkyControls[hidden]{display:none!important}
+#filmSkyControls button{min-height:44px;padding:8px 12px;border:1px solid #d5c59b88;border-radius:12px;background:#24344a;color:#fff;cursor:pointer}
+#filmSkyControls button:focus-visible{outline:3px solid #e8c779;outline-offset:2px}
+#filmPosition{font:600 13px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+@media(max-width:600px){#filmSkyControls{top:max(6px,env(safe-area-inset-top));gap:4px;padding:5px;border-radius:12px}#filmSkyControls button{font-size:12px;padding:6px 8px}#filmPosition{font-size:11px}}
