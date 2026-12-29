@@ -27,7 +27,7 @@ test('both sides blocked produces no board',()=>assert.deepEqual(planDirectional
 test('short route and invalid point fail closed',()=>{assert.deepEqual(planDirectionalSigns([{x:0,z:0},{x:1,z:0}],{x:0,z:0},flat),[]);assert.deepEqual(planDirectionalSigns(route,{x:NaN,z:0},flat),[])});
 test('actual viewer passes live collisions and target, retains ground arrows',()=>{
  const after=readFileSync(new URL('../public/game/heritage/giza/viewer.mjs',import.meta.url),'utf8');
- assert.match(after,/createVirtualSigns\(\{scene,ground,blocked,obstacles:collision,mobile:mobileMaterial\}\)/);
+ assert.match(after,/createVirtualSigns\(\{scene,ground,blocked,obstacles:collision,mobile:mobileMaterial,translate:tr\}\)/);
  assert.ok(after.includes('virtualSigns.update(route,at,label,!!route,l?.target?{x:l.target[0],z:l.target[2]}:null)'));
  assert.match(after,/updateGroundArrows\(at\)/);
 });
