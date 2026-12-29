@@ -111,7 +111,7 @@ try {
   await shot('giza-walk');await click(p.locator('.atlas-back'));
   await p.locator('#sites .site.selected[data-site="16"]').waitFor();
   assert.match(await p.locator('#details h2').innerText(),/Plateau de Gizeh/);
-  assert.equal(await cards.count(),22);result.selectedReturn=16;
+  await assertAtlasCatalogueDOM(p,context.request,origin);result.selectedReturn=16;
   await shot('giza-return');
   for(const k of ['errors','writes','external','httpErrors'])assert.deepEqual(result[k],[],k);
   result.passed=true;console.log('PASS actual built Giza',width,result.distance);
