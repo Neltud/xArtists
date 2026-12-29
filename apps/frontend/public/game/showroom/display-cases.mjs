@@ -1,0 +1,16 @@
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+// Two real authorized existing static Genesis source sculptures at exhibition
+// scale. No sale, NFT ownership, external brand, or new sculpt claim.
+export const CASE_STUDIES=Object.freeze([
+ Object.freeze({artId:'XA-0002',name:'Ivoire',caseX:-3.55,x:-2.95,y:.968,z:1.5,yaw:0}),
+ Object.freeze({artId:'XA-0003',name:'Solstice',caseX:3.55,x:2.95,y:.968,z:1.5,yaw:0})
+]);
+export const CASE_HEIGHT=.72;
+export function caseRecord(manifest,study){const r=manifest?.models?.find(x=>x.artId===study.artId&&x.name===study.name);if(!r||!r.staticOnly||!/^assets\/previews\/XA-\d{4}\.glb$/.test(r.file)||!/^[a-f0-9]{64}$/.test(r.sha256)||!Number.isInteger(r.bytes)||r.triangles>12000)throw Error('Verified case source missing');return r}
+export function fitCaseModel(model,study){model.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(model),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());if(![s.x,s.y,s.z].every(Number.isFinite)||s.y<=0)throw Error('Case model bounds unavailable');const scale=Math.min(CASE_HEIGHT/s.y,1.30/Math.max(.001,s.x),.90/Math.max(.001,s.z));const anchor=new THREE.Group();anchor.name='case-study-'+study.artId;anchor.position.set(study.x,study.y,study.z);anchor.rotation.y=study.yaw;model.scale.multiplyScalar(scale);model.position.set(-c.x*scale,-b.min.y*scale,-c.z*scale);anchor.add(model);anchor.userData={sourceArtId:study.artId,scale,staticOnly:true,displayOnly:true,commercial:false};return anchor}
+export async function loadCaseStudies({manifest,scene,verified,dispose,signal}){let loaded=[];for(const study of CASE_STUDIES){try{if(signal?.aborted)break;const record=caseRecord(manifest,study),bytes=await verified(record),gltf=await new Promise((ok,fail)=>new GLTFLoader().parse(bytes,'',ok,fail));if(signal?.aborted){dispose(gltf.scene);break}const anchor=fitCaseModel(gltf.scene,study);scene.add(anchor);loaded.push(anchor)}catch{/* Empty case remains explicitly labelled; no fake individual fallback. */}}return loaded}
+
+// Actual third source collection sculpture, no physical inventory or sale.
+export const HERO_STUDY=Object.freeze({artId:'XA-0004',name:'Sillon'});
+export async function loadHeroStudy({manifest,verified,dispose,signal}){let model;try{const record=caseRecord(manifest,HERO_STUDY);if(signal?.aborted)return null;const bytes=await verified(record),gltf=await new Promise((ok,fail)=>new GLTFLoader().parse(bytes,'',ok,fail));model=gltf.scene;if(signal?.aborted){dispose(model);return null}model.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(model),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());if(![s.x,s.y,s.z].every(Number.isFinite)||s.y<=0)throw Error('Hero bounds');const scale=Math.min(1,1.82/s.y,1.9/Math.max(.001,s.x),1.9/Math.max(.001,s.z));model.scale.multiplyScalar(scale);model.position.set(-c.x*scale,-b.min.y*scale,-c.z*scale);const group=new THREE.Group();group.name='hero-study-'+HERO_STUDY.artId;group.add(model);group.userData={sourceArtId:HERO_STUDY.artId,scale,staticOnly:true,displayOnly:true,commercial:false};return group}catch{if(model)dispose(model);return null}}
