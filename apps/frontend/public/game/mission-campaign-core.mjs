@@ -45,9 +45,11 @@ export function validateCampaign(pack){
     npcIds.add(n.id);
    }
    for(const t of st.tasks){
-    if(!text(t.id,100)||taskIds.has(t.id)||!['inspect','talk','arrive'].includes(t.kind)||!text(t.label,180)||!text(t.result,600)||!finite(t.radius)||t.radius<.6||t.radius>3.0)throw Error('Invalid task');
+    if(!text(t.id,100)||taskIds.has(t.id)||!['inspect','talk','arrive','collect','choice'].includes(t.kind)||!text(t.label,180)||!text(t.result,600)||!finite(t.radius)||t.radius<.6||t.radius>3.0)throw Error('Invalid task');
     if(t.kind==='talk'){if(!npcIds.has(t.npc)||!Array.isArray(t.dialogue)||!t.dialogue.length||t.dialogue.length>12||!t.dialogue.every(l=>text(l.speaker,100)&&text(l.text,600)))throw Error('Invalid dialogue');}
     else if(!pointIds.has(t.point))throw Error('Invalid task point');
+    if(t.kind==='collect'&&(!text(t.evidence?.title,160)||!text(t.evidence?.note,600)))throw Error('Invalid evidence');
+    if(t.kind==='choice'&&(!text(t.question,300)||!Array.isArray(t.options)||t.options.length<2||t.options.length>5||!t.options.every(o=>text(o,240))||new Set(t.options).size!==t.options.length||!Number.isInteger(t.correct)||t.correct<0||t.correct>=t.options.length||!text(t.feedback,300)))throw Error('Invalid choice');
     taskIds.add(t.id);
    }
   }
@@ -109,12 +111,13 @@ export function isInRange(pack,state,options={}){
 }
 function complete(pack,state,result){
  const i=state.taskIndex+1,stage=currentStage(pack,state);
- return {...state,taskIndex:i,mode:i>=stage.tasks.length?'stage-complete':'play',dialogueIndex:0,message:result};
+ return {...state,taskIndex:i,mode:i>=stage.tasks.length?'stage-complete':'play',cleared:i>=stage.tasks.length?[...new Set([...state.cleared,stage.id])]:state.cleared,dialogueIndex:0,message:result};
 }
 export function interactCampaign(pack,state,options={}){
  if(state.mode!=='play'||state.paused||state.done)return state;
  const t=currentTask(pack,state);if(!t||!isInRange(pack,state,options))return {...state,message:'Approchez-vous du repère de l’objectif.'};
  if(t.kind==='talk')return {...state,mode:'dialogue',dialogueIndex:0,message:''};
+ if(t.kind==='choice')return {...state,mode:'choice',message:''};
  return complete(pack,state,t.result);
 }
 export function continueDialogue(pack,state){
@@ -122,11 +125,18 @@ export function continueDialogue(pack,state){
  if(state.dialogueIndex+1<t.dialogue.length)return {...state,dialogueIndex:state.dialogueIndex+1};
  return complete(pack,state,t.result);
 }
+export function answerCampaignChoice(pack,state,option){
+ if(state.mode!=='choice'||state.paused||state.done)return state;
+ const t=currentTask(pack,state);
+ if(t?.kind!=='choice'||!Number.isInteger(option)||option<0||option>=t.options.length)return state;
+ if(option!==t.correct)return {...state,message:t.feedback};
+ return complete(pack,state,t.result);
+}
 export function getDialogueLine(pack,state){return state.mode==='dialogue'?currentTask(pack,state).dialogue[state.dialogueIndex]:null;}
 export function skipCinematic(state){return state.mode==='cinematic'?{...state,mode:'play',cinematicElapsed:3}:state;}
 export function togglePause(state){return {...state,paused:!state.paused};}
 export function stepCampaign(pack,state,controls={},dt=0){
- if(state.paused||state.done||state.mode==='dialogue'||state.mode==='stage-complete')return state;
+ if(state.paused||state.done||state.mode==='dialogue'||state.mode==='choice'||state.mode==='stage-complete')return state;
  const t=clamp(dt,0,.10),elapsed=state.elapsed+t;
  if(state.mode==='cinematic'){const ct=state.cinematicElapsed+t;return {...state,elapsed,cinematicElapsed:ct,mode:ct>=3?'play':'cinematic'};}
  return {...state,elapsed,player:movePlayer(currentScene(pack,state),state.player,controls,t)};
