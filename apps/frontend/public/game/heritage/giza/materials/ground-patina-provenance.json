@@ -1,0 +1,19 @@
+{
+  "schema": "xartists-giza-ground-patina/v1",
+  "status": "Original deterministic authored exterior terrain color field only; no mapped sediment type or measured site cover",
+  "base": "sphinx-archive-realism-next/work/exterior",
+  "referencePhoto": {
+    "url": "https://commons.wikimedia.org/wiki/File:Pyramids_of_Giza_from_the_desert,_Egypt,_2020.jpg",
+    "author": "Middle East Minorities",
+    "license": "CC BY 4.0",
+    "sourceSHA256": "beee70f945677492e5db1472f673c967c7605eb76f0f725e781802ec10e8b274",
+    "runtime": "existing photo-derived sand maps unchanged; see photo-analog/cinematic-photo-provenance.json"
+  },
+  "referenceArchive": {
+    "url": "https://doi.org/10.6078/M7CZ356B",
+    "license": "CC BY 4.0",
+    "scope": "Historical projected contours and dimensional context only; no new archive pixels, model or mesh imported"
+  },
+  "effect": "Original non-periodic 96/38/8m color field and reduced existing desert macro sinus; no shader/sampler addition, collision, geometry, DEM, UV, monuments, source asset or route change",
+  "limitations": "No excavation geometry or exact earth composition; SRTM cannot resolve details. No real access advice. Sphinx archive/masonry/mission02 unchanged."
+}

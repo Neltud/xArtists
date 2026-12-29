@@ -1,0 +1,10 @@
+// Virtual-only ascent of the interpreted 3D pyramid. This is a designed game
+// route, not a reconstruction or instruction for accessing the real monument.
+export function createVirtualAscent(p,levels){if(!p||![p.width,p.depth,p.current,p.original,p.baseElevation,p.x,p.z].every(Number.isFinite)||!Array.isArray(levels)||levels.length!==204||levels[0]!==0||Math.abs(levels.at(-1)-p.current)>.001||levels.some((v,i)=>!Number.isFinite(v)||i>0&&v<=levels[i-1]))throw Error('invalid virtual ascent geometry');
+ const count=levels.length-1,depth=y=>p.depth/2*(1-y/p.original);function rest(i){if(i===0)return{x:p.x,y:p.baseElevation,z:p.z+p.depth/2+.6};const y=levels[i];return{x:p.x,y:p.baseElevation+y,z:p.z+(depth(levels[i-1])+depth(y))/2}}
+ let index=0,flight=null,elapsed=0,summit=false;const lerp=(a,b,t)=>a+(b-a)*t;const smooth=x=>x*x*(3-2*x);
+ function snapshot(){let a=rest(index),t=0;if(flight){const b=rest(flight.to),u=Math.max(0,Math.min(1,elapsed/flight.duration));t=u;let first=Math.min(1,u/.62),second=Math.max(0,(u-.62)/.38);if(flight.to>index){a.y=lerp(a.y,b.y,smooth(first));a.z=lerp(a.z,b.z,smooth(second));}else{a.z=lerp(a.z,b.z,smooth(first));a.y=lerp(a.y,b.y,smooth(second));}}return {course:index,total:count,progress:Math.round(index/count*100),moving:!!flight,summit,position:a,eyeY:a.y+1.65,stepProgress:t,virtualOnly:true,physicalClimbNotRepresented:true}}
+ function request(direction){if(flight||summit||![1,-1].includes(direction))return false;let to=index+direction;if(to<0||to>count)return false;const h=Math.abs(levels[to]-levels[index]);flight={to,duration:Math.min(1.7,.45+h*.66)};elapsed=0;return true}
+ function advance(dt){if(!Number.isFinite(dt)||dt<0||dt>.15)throw Error('invalid fixed-step game time');if(flight){elapsed=Math.min(flight.duration,elapsed+dt);if(elapsed>=flight.duration){index=flight.to;flight=null;elapsed=0;}}return snapshot()}
+ function finishAtSummit(){if(index!==count||flight)return false;summit=true;return true}
+ return Object.freeze({snapshot,request,advance,finishAtSummit});}
