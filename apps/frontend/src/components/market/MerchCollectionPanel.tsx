@@ -1,4 +1,3 @@
-import './MerchCollectionPanel.css'
 import {useEffect,useState} from 'react'
 type Family='textile'|'art'|'accessoires'
 type Concept={family:Family;sku:string;name:string;technique:string;targetCents:number|null;designPath:string}
