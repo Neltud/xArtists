@@ -2,6 +2,8 @@
 import {parseLocationManifest,buildLocationCampaign,MAX_MANIFEST_BYTES} from './mission-campaign-location-atlas.mjs';
 import {validateCampaign,isWalkable,segmentWalkable,currentTask,currentStage,taskTarget,interactCampaign,continueDialogue,answerCampaignChoice,advanceStage,skipCinematic} from './mission-campaign-core.mjs';
 
+import {validateFilmDirection} from './mission-campaign-director.mjs';
+
 export const STORY_SCHEMA='xartists.private-story.v1';
 export const MAX_STORY_BYTES=512*1024;
 const ID=/^[a-z0-9][a-z0-9-]{0,69}$/;
@@ -37,7 +39,7 @@ export function parseStoryManifest(raw){
  need(Array.isArray(p.stages)&&p.stages.length>0&&p.stages.length<=150,'Étapes invalides');
  const ids=new Set(),covered=new Set();
  const stages=p.stages.map(s=>{
-  keys(s,['id','chapter','location','title','period','transition','intro','cast','dialogue','mission']);
+  keys(s,['id','chapter','location','title','period','transition','intro','cast','dialogue','mission','direction']);
   need(validId(s.id)&&!ids.has(s.id)&&locs.has(s.location)&&str(s.chapter,64)&&str(s.title,140)&&str(s.period,80)&&str(s.intro,500),'Étape invalide ou dupliquée');
   ids.add(s.id);covered.add(s.location);
   keys(s.transition,['kind','label']);need(kinds.has(s.transition.kind)&&str(s.transition.label,180),'Transition invalide');
@@ -45,11 +47,12 @@ export function parseStoryManifest(raw){
   need(Array.isArray(s.dialogue)&&s.dialogue.length>=2&&s.dialogue.length<=8,'Dialogue invalide');
   const dialogue=s.dialogue.map(l=>{keys(l,['speaker','text']);need((s.cast.includes(l.speaker)||l.speaker==='player')&&str(l.text,500),'Réplique invalide');return Object.freeze({...l})});
   need(dialogue.some(l=>l.speaker===s.cast[0]),'PNJ principal sans réplique');
+  const direction=validateFilmDirection(s.direction,dialogue.length);
   keys(s.mission,['kind','label','note','question','options','correct','feedback']);
   const m=s.mission;need(taskKinds.has(m.kind)&&str(m.label,160)&&str(m.note,500),'Mission invalide');
   if(m.kind==='choice')need(str(m.question,240)&&Array.isArray(m.options)&&m.options.length>=2&&m.options.length<=4&&new Set(m.options).size===m.options.length&&m.options.every(o=>str(o,160))&&Number.isInteger(m.correct)&&m.correct>=0&&m.correct<m.options.length&&str(m.feedback,200),'Choix invalide');
   else need(['question','options','correct','feedback'].every(k=>m[k]===undefined),'Choix inattendu');
-  return Object.freeze({...s,transition:Object.freeze({...s.transition}),cast:Object.freeze([...s.cast]),dialogue:Object.freeze(dialogue),mission:Object.freeze({...m,...(m.options?{options:Object.freeze([...m.options])}:{})})});
+  return Object.freeze({...s,...(direction?{direction}:{}),transition:Object.freeze({...s.transition}),cast:Object.freeze([...s.cast]),dialogue:Object.freeze(dialogue),mission:Object.freeze({...m,...(m.options?{options:Object.freeze([...m.options])}:{})})});
  });
  need(covered.size===locs.size,'Chaque lieu doit figurer dans le parcours');
  return Object.freeze({schema:STORY_SCHEMA,id:p.id,title:p.title,atlas,characters:Object.freeze(characters),stages:Object.freeze(stages)});

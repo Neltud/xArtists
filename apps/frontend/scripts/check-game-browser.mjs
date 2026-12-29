@@ -1,4 +1,4 @@
-import {checkCampaignStory} from './check-campaign-story.mjs'
+import {checkCampaignStory,checkCampaignCinematics} from './check-campaign-story.mjs'
 import {checkCampaignLocationAtlas} from './check-campaign-location-atlas.mjs'
 import {saveVehicleEvidence} from './check-game-native-frame-proof.mjs'
 import {shoppingSites} from '../public/game/city-shopping.mjs'
@@ -69,6 +69,7 @@ try{
  if(['all','expansion'].includes(scenario)){
  await checkCampaignLocationAtlas(browser,origin)
  await checkCampaignStory(browser,origin)
+ await checkCampaignCinematics(browser,origin)
  await checkExploration(browser,origin)
  await checkMovingJump(browser,origin)
  await checkModuleFloors(browser,origin)
