@@ -21,18 +21,31 @@ export function routeCue(player,yaw,route){
  const dx=next.x-player.x,dz=next.z-player.z,relative=Math.atan2(-dx,-dz)-yaw;
  return {meters,next,arrived:meters<2,turnDegrees:-Math.atan2(Math.sin(relative),Math.cos(relative))*180/Math.PI};
 }
-// Low-poly ground arrows projected onto the actual accepted virtual route.
-// Each arrow vertex is checked against the scene collision and actual terrain.
-export function makeGroundArrows(route,player,{ground,blocked,maxArrows=9,spacing=4,maxRange=42}={}){
- if(!Array.isArray(route)||route.length<2||!route.every(finite)||!finite(player)||typeof ground!=='function'||typeof blocked!=='function')return {positions:[],count:0};
- const positions=[];let count=0;
+// Compact ground arrows projected onto the accepted virtual route. Sizes in
+// metres, with a near-eye clearance budget that includes cached player motion.
+export const GROUND_ARROW=Object.freeze({spacing:4.5,maxRange:42,minCenter:5.5,cacheMovement:1,scaleMin:.50,scaleMax:.80});
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+export function groundArrowStyle(distance,maxRange=GROUND_ARROW.maxRange){
+ const scale=GROUND_ARROW.scaleMin+(GROUND_ARROW.scaleMax-GROUND_ARROW.scaleMin)*clamp((distance-GROUND_ARROW.minCenter)/24,0,1);
+ const nearFade=.35+.33*clamp((distance-GROUND_ARROW.minCenter)/4.5,0,1),farFade=.35+.65*clamp((maxRange-distance)/10,0,1);
+ return {scale,alpha:nearFade*farFade};
+}
+export function makeGroundArrows(route,player,{ground,blocked,maxArrows=9,spacing=GROUND_ARROW.spacing,maxRange=GROUND_ARROW.maxRange}={}){
+ const positions=[],colors=[];let count=0;
+ if(!Array.isArray(route)||route.length<2||!route.every(finite)||!finite(player)||typeof ground!=='function'||typeof blocked!=='function'||!Number.isFinite(spacing)||spacing<2||!Number.isFinite(maxRange)||maxRange<=GROUND_ARROW.minCenter||!Number.isSafeInteger(maxArrows)||maxArrows<1)return {positions,colors,count};
  for(let i=1;i<route.length&&count<maxArrows;i++){const a=route[i-1],b=route[i],len=dist(a,b);if(len<.1)continue;const dx=(b.x-a.x)/len,dz=(b.z-a.z)/len,rx=-dz,rz=dx;
-  for(let n=spacing*.5;n<len-1.0&&count<maxArrows;n+=spacing){const x=a.x+dx*n,z=a.z+dz*n;if(dist({x,z},player)>maxRange||dist({x,z},player)<2)continue;
+  for(let n=spacing*.5;n<len-1.0&&count<maxArrows;n+=spacing){const x=a.x+dx*n,z=a.z+dz*n,d=dist({x,z},player);if(d>maxRange||d<GROUND_ARROW.minCenter)continue;
+   const {scale,alpha}=groundArrowStyle(d,maxRange);
    const local=[[-.20,-.68],[.20,-.68],[.20,.10],[-.20,.10],[-.57,.05],[0,.83],[.57,.05]];
-   const pts=local.map(([r,f])=>{let px=x+rx*r+dx*f,pz=z+rz*r+dz*f,y=ground(px,pz);return {x:px,y:y+.055,z:pz,ok:Number.isFinite(y)&&!blocked(px,pz)}});if(blocked(x,z)||pts.some(p=>!p.ok))continue;
+   const pts=local.map(([r,f])=>{let px=x+rx*r*scale+dx*f*scale,pz=z+rz*r*scale+dz*f*scale,y=ground(px,pz);return {x:px,y:y+.055,z:pz,ok:Number.isFinite(y)&&!blocked(px,pz)}});if(blocked(x,z)||pts.some(p=>!p.ok))continue;
    const h=ground(x,z);if(!Number.isFinite(h)||pts.some(p=>Math.abs(p.y-h)>.8))continue;
-   for(const j of [0,1,2,0,2,3,4,5,6]){let p=pts[j];positions.push(p.x,p.y,p.z)}count++;
+   const faces=[0,1,2,0,2,3,4,5,6];
+   // Reject interior triangle samples as well as vertices; the actual route
+   // remains independently collision-certified by findVirtualRoute.
+   let clear=true;for(let j=0;j<faces.length&&clear;j+=3){const q=faces.slice(j,j+3).map(k=>pts[k]);for(let a=0;a<=4&&clear;a++)for(let b=0;b<=4-a;b++){const u=a/4,v=b/4,px=q[0].x*(1-u-v)+q[1].x*u+q[2].x*v,pz=q[0].z*(1-u-v)+q[1].z*u+q[2].z*v,y=ground(px,pz);if(blocked(px,pz)||!Number.isFinite(y)||Math.abs(y-h)>.8){clear=false;break}}}
+   if(!clear)continue;
+   for(const j of faces){let p=pts[j];positions.push(p.x,p.y,p.z);colors.push(1,1,1,alpha)}count++;
   }
  }
- return{positions,count};
+ return{positions,colors,count};
 }
