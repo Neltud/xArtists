@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {WORLD21,createMission21State,mission21Step,mission21Objective} from '../public/game/mission-21-terres-world.mjs';
+test('mission contains three separate areas and sequential objectives',()=>{assert.equal(WORLD21.zones.length,3);assert.equal(WORLD21.targets.length,3);assert.equal(mission21Objective(createMission21State()).id,'signal')});
+test('movement is normalized, collision-aware and capped',()=>{const s=createMission21State();const a=mission21Step(s,{dx:1,dy:1,dt:100});assert.ok(Math.hypot(a.x-s.x,a.y-s.y)<=9.51);assert.ok(a.x<78);assert.equal(s.x,62)});
+test('interaction requires proximity and completion order',()=>{let s=createMission21State();s=mission21Step(s,{interact:true});assert.equal(s.done.length,0);for(const t of WORLD21.targets){s={...s,x:t.x,y:t.y};s=mission21Step(s,{interact:true})}assert.deepEqual(s.done,['signal','tools','gate']);assert.equal(s.active,false)});
