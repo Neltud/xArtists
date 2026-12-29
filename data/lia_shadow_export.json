@@ -1,16 +1,12 @@
 {
   "schema": "lia_shadow_export/v1",
-  "ts": "2026-12-28T15:59:11Z",
+  "ts": "2026-12-29T00:35:20Z",
   "paper": true,
-  "fills": 279,
-  "shadow_pnl_usd": 12.2031,
-  "win_rate": 0.5914,
-  "equity_now_usd": 1012.2031,
+  "fills": 280,
+  "shadow_pnl_usd": 12.0731,
+  "win_rate": 0.5893,
+  "equity_now_usd": 1012.0731,
   "equity_curve": [
-    {
-      "ts": "2026-11-14T08:46:55Z",
-      "equity": 1007.1462
-    },
     {
       "ts": "2026-11-14T16:27:27Z",
       "equity": 1007.3204
@@ -486,19 +482,15 @@
     {
       "ts": "2026-12-28T15:59:11Z",
       "equity": 1012.2031
+    },
+    {
+      "ts": "2026-12-29T00:35:20Z",
+      "equity": 1012.0731
     }
   ],
   "day_index": 7,
   "sprint_status": "complete",
   "last_shadow": [
-    {
-      "id": "fa568e24-821",
-      "side": "BUY",
-      "asset": "TRO",
-      "strategy": "STRAT_YIELD_OPTIMIZER",
-      "pnl_usd": -0.121239,
-      "ts": "2026-12-26T18:41:47Z"
-    },
     {
       "id": "92e6e4ce-7f4",
       "side": "BUY",
@@ -554,6 +546,14 @@
       "strategy": "STRAT_YIELD_OPTIMIZER",
       "pnl_usd": -0.085427,
       "ts": "2026-12-28T15:59:11Z"
+    },
+    {
+      "id": "4e3d72b5-dfa",
+      "side": "BUY",
+      "asset": "EGLD",
+      "strategy": "STRAT_YIELD_OPTIMIZER",
+      "pnl_usd": -0.144127,
+      "ts": "2026-12-29T00:35:20Z"
     }
   ],
   "friction_model": {
