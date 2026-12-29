@@ -1,6 +1,7 @@
 // Presentation only. Canonical routes, geometry, room names and XP unchanged.
 const locales=['fr','en','es','de','ru','uk','zh','ar'];
 const rows=Object.freeze({
+ heritageWait:'Termine le passage, atterris ou arrête le véhicule pour explorer.|Finish the passage, land or stop the vehicle to explore.|Termina el paso, aterriza o detén el vehículo para explorar.|Beende den Durchgang, lande oder halte das Fahrzeug an, um zu erkunden.|Заверши переход, приземлись или останови транспорт для исследования.|Заверши перехід, приземлися або зупини транспорт для дослідження.|完成通道、降落或停车后再探索。|أكمل العبور أو اهبط أو أوقف المركبة للاستكشاف.',
  free:'Exploration libre · choisis un parcours dans le carnet|Free exploration · choose a route in the journal|Exploración libre · elige una ruta en el cuaderno|Freies Erkunden · wähle eine Route im Stadtbuch|Свободное исследование · выбери маршрут в журнале|Вільне дослідження · обери маршрут у щоденнику|自由探索 · 在手册中选择路线|استكشاف حر · اختر مسارًا في الدفتر',
  accessible:'WebGL indisponible : visite accessible.|WebGL unavailable: accessible tour.|WebGL no disponible: visita accesible.|WebGL nicht verfügbar: barrierefreier Besuch.|WebGL недоступен: доступная экскурсия.|WebGL недоступний: доступна екскурсія.|WebGL 不可用：无障碍导览。|WebGL غير متاح: جولة ميسّرة.',
  rendered:'Ville 3D locale · aucune transaction|Local 3D city · no transaction|Ciudad 3D local · sin transacciones|Lokale 3D-Stadt · keine Transaktion|Локальный 3D-город · без транзакций|Локальне 3D-місто · без транзакцій|本地3D城市 · 无交易|مدينة ثلاثية الأبعاد محلية · بلا معاملات',
