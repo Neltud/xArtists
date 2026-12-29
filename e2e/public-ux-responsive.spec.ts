@@ -1727,3 +1727,22 @@ test('private merch operator dashboard at mobile width does not overflow or inve
  await page.screenshot({fullPage:true,path:'artifacts/ux-mobile/merch-private-dashboard-360.png'})
 })
 
+
+for(const theme of ['light','dark'] as const){
+ test('merch titles, techniques and prices stay readable at 360px in '+theme,async({page})=>{
+  await page.addInitScript(t=>localStorage.setItem('xa-theme',t),theme)
+  await page.setViewportSize({width:360,height:844})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await visit(page,'/marketplace/?lang=fr')
+  await expect(page.locator('html')).toHaveAttribute('data-theme',theme)
+  const cards=page.locator('#xa-merch-collection .xa-merch-item')
+  await expect(cards).toHaveCount(12)
+  const colors=await cards.evaluateAll(items=>items.flatMap(item=>
+   Array.from(item.querySelectorAll('h3,p'),el=>({
+    label:el.textContent,ink:getComputedStyle(el).color,paper:getComputedStyle(item).backgroundColor
+   }))
+  ))
+  expect(colors).toHaveLength(36)
+  for(const sample of colors)expect(contrastRatio(sample.ink,sample.paper),sample.label||theme).toBeGreaterThanOrEqual(4.5)
+ })
+}

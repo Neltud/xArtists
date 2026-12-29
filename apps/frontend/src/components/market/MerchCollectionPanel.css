@@ -1,0 +1,18 @@
+/* Pair the copy and its surface in both themes. The light theme also
+   remaps utility text colours, so a fixed dark tile can hide the name. */
+#xa-merch-collection .xa-merch-item {
+  --merch-paper: #21182c;
+  --merch-ink: #fffaff;
+  --merch-detail: #c9c0da;
+  --merch-price: #e1ccff;
+  background-color: var(--merch-paper) !important;
+}
+html[data-theme="light"] #xa-merch-collection .xa-merch-item {
+  --merch-paper: #f7f3ff;
+  --merch-ink: #271a39;
+  --merch-detail: #564767;
+  --merch-price: #6024a2;
+}
+#xa-merch-collection .xa-merch-item h3 { color: var(--merch-ink) !important; }
+#xa-merch-collection .xa-merch-item p { color: var(--merch-detail) !important; }
+#xa-merch-collection .xa-merch-item p:last-child { color: var(--merch-price) !important; }

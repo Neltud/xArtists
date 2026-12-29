@@ -1,3 +1,4 @@
+import './MerchCollectionPanel.css'
 import {useEffect,useState} from 'react'
 type Family='textile'|'art'|'accessoires'
 type Concept={family:Family;sku:string;name:string;technique:string;targetCents:number|null;designPath:string}
@@ -43,7 +44,7 @@ export default function MerchCollectionPanel(){
     {f==='all'?'Tout':f==='textile'?'Textile':f==='art'?'Art':'Accessoires'}</button>)}
   </div>}
   {status==='ready'&&<ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-   {items.filter(p=>family==='all'||p.family===family).map(p=><li key={p.sku} className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#21182c]">
+   {items.filter(p=>family==='all'||p.family===family).map(p=><li key={p.sku} className="xa-merch-item min-w-0 overflow-hidden rounded-xl border border-white/10">
     <img src={asset(p.designPath)} alt={'Master de marquage · '+p.name} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-contain p-3 bg-[#14101d]"/>
     <div className="p-3 space-y-1"><h3 className="text-white font-medium text-sm break-words">{p.name}</h3>
      <p className="text-zinc-400 text-xs">{p.technique}</p>
