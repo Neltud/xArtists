@@ -316,7 +316,7 @@ export default function ArtWorldMap({ locations }: { locations?: ArtLocation[] |
       const m = L.marker([loc.lat, loc.lng], { icon })
       const is21Terres = loc.id === 'bucegi-21-terres'
       m.bindPopup(
-        `<strong>${popupText(loc.city)}</strong> · ${popupText(loc.country)}<br/><span style="opacity:.7">${popupText(loc.focus)}</span><br/><span style="opacity:.55;font-size:11px">${is21Terres ? 'Destination narrative · développement' : 'Capitale artistique'}</span>${is21Terres ? '<br/><a href="/game/mission-21-terres-preview.html">Essayer le prototype</a>' : ''}`,
+        `<strong>${popupText(loc.city)}</strong> · ${popupText(loc.country)}<br/><span style="opacity:.7">${popupText(loc.focus)}</span><br/><span style="opacity:.55;font-size:11px">${is21Terres ? 'Destination narrative · développement' : 'Capitale artistique'}</span>${is21Terres ? '<br/><a href="/game/mission-21-terres-preview.html">Mission jouable 2D</a><br/><a href="/game/mission-21-terres-bucegi-preview.html">Explorer le relief 3D</a>' : ''}`,
       )
       m.on('click', () => {
         setSelectedCity(loc.city)
