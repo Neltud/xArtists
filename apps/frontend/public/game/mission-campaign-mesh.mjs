@@ -56,7 +56,9 @@ export function addCampaignCharacter(mesh,profile,pose,{detail=true}={}){
  const cub=(center,size,color,pitch=0,pivot=null)=>{faces+=part(mesh,'box',scl(center),scl(size),color,root,heading,detail,pitch,pivot?scl(pivot):null)};
  const sph=(center,size,color)=>{faces+=part(mesh,'sphere',scl(center),scl(size),color,root,heading,detail)};
  // Torso, pelvis and head; deliberately stylised and visually distinct.
- cub([0,1.10,0],[.44,.50,.235],profile.shirt);
+ sph([0,1.115,0],[.43,.53,.27],profile.shirt);
+ cub([0,1.02,0],[.35,.27,.235],profile.shirt);
+ cub([0,.91,0],[.35,.052,.247],profile.accent);
  cub([0,.83,0],[.35,.20,.235],profile.pants);
  sph([0,1.49,0],[.29,.34,.29],profile.skin);
  cub([0,1.31,0],[.14,.11,.14],profile.skin);
@@ -68,14 +70,17 @@ export function addCampaignCharacter(mesh,profile,pose,{detail=true}={}){
  cub([0,1.47,-.15],[.035,.04,.034],profile.skin);
  cub([0,1.43,-.14],[.054,.012,.018],[.25,.13,.10]);
  // Accent collar/bag/badge is profile-specific colour only.
- cub([0,1.19,-.126],[.14,.10,.025],profile.accent);
+ cub([0,1.22,-.139],[.12,.075,.022],profile.accent);
+ cub([0,1.32,-.113],[.17,.045,.10],profile.shirt);
+ cub([.105,1.08,-.13],[.10,.10,.025],profile.shirt.map(v=>v*.82));
  for(const sign of [-1,1]){
   const legPitch=sign*step,hip=[sign*.105,.76,0],shoulder=[sign*.26,1.33,0];
-  cub([sign*.105,.48,0],[.18,.52,.19],profile.pants,legPitch,hip);
+  cub([sign*.105,.48,0],[.16,.52,.17],profile.pants,legPitch,hip);
   cub([sign*.105,.16,-.04],[.19,.17,.27],[.055,.065,.075],legPitch,hip);
-  const armPitch=-legPitch*.8+(walking?0:.025*Math.sin(phase));
-  cub([sign*.27,1.10,0],[.15,.42,.16],profile.shirt,armPitch,shoulder);
-  cub([sign*.27,.88,0],[.13,.14,.14],profile.skin,armPitch,shoulder);
+  const armPitch=-legPitch*.8+(walking?0:.035*Math.sin(phase))+(pose.gesture&&sign===1?-.30:0);
+  faces+=part(mesh,'sphere',scl([sign*.24,1.27,0]),scl([.19,.21,.23]),profile.shirt,root,heading,detail,armPitch,scl(shoulder));
+  faces+=part(mesh,'sphere',scl([sign*.27,1.10,0]),scl([.15,.38,.16]),profile.shirt,root,heading,detail,armPitch,scl(shoulder));
+  faces+=part(mesh,'sphere',scl([sign*.27,.88,0]),scl([.13,.16,.13]),profile.skin,root,heading,detail,armPitch,scl(shoulder));
  }
  return {quads:faces,triangles:faces*2};
 }
