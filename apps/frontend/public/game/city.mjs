@@ -1,3 +1,4 @@
+import {attachRoomControls} from './city-room-access.mjs';
 import {interiorContactEligible,packInteriorContacts} from './city-interior-contact.mjs';
 import {conversationShot,createLocalDialogueVoice,dialogueRouteChoice} from './city-npc-conversation.mjs';
 import {dialogueText,dialogueTemplate,dialogueFallbackNotice,localizedResidentStory,localizedScriptedDialogue} from './city-dialogue-locale.mjs';
@@ -200,6 +201,7 @@ const museumPbr=createMuseumSession({canvas,enabled:new URLSearchParams(location
 // A legible morning on arrival; the same simulated day and night cycle continues.
 const daylightTime=seconds=>cityLight(seconds+35);
 const checkpointKey='culture-city-checkpoint-v1';let checkpointRaw=null;try{checkpointRaw=localStorage.getItem(checkpointKey)}catch{}const checkpoint=readCheckpoint(checkpointRaw),player=checkpoint.player,car=checkpoint.car;let driving=false,yaw=checkpoint.yaw,overview=false,target=null,opened=null,last=0,drag=null,gl=null,program=null,world=null,actor=null;
+const roomAccess=attachRoomControls($('brake'),$('screenToolbar'),$('screenLive'),$('screenExpand'));
 const keys=new Set(),brakePointers=new Set(),eagleFlapPointers=new Set(),jumpHoldPointers=new Set(),cameraPointers=new Map();
 let localDraft=null,draftBuffer=null;
 let jump=groundJump(),jumpBuffer=0;
@@ -1492,7 +1494,7 @@ function updateHud(){
  $('cityCommerce').hidden=pageEmbed||!inside||inside.b.id!=='market'||!!inside.stair||!!inspection||screenActive;
  $('stadiumAction').hidden=inside?.b.id!=='venues'||inside.room.zone!=='hall'||!!inspection||screenActive||!!inside.stair||!!inside.room.mallScene&&!mallInForum(inside.room,player);
  if(inspection)return;
- const brakeLabel=driving?gameLocale.t('brake'):gameLocale.t('run');
+ roomAccess.update(!!driving);const brakeLabel=driving?gameLocale.t('brake'):gameLocale.t('run');
  if($('brake').textContent!==brakeLabel)$('brake').textContent=brakeLabel;
  const citizen=!inside&&!driving?nearestCrowdCitizen(player,streetCitizens(elapsed)):null;
  const archivistNearby=!!(gl&&program&&inside?.b.id==='museum'&&!inside.stair&&!screenActive&&museumArchivist(inside.room,player,elapsed,reducedFX)?.close);
@@ -1940,7 +1942,7 @@ function frame(now){
     }else{if(flightTrial.phase==='ready'&&!flightTrialCanRemainReady(car,electricFlight,electricAirway))flightTrial=flightTrialIdle();driveStreet(-z,x,shifting||keys.has(' '),time);if(Math.abs(car.speed)>.8&&electricFlight.notice)electricFlight=electricGround();Object.assign(player,{x:car.x,z:car.z});}
     heading=car.heading;walkX=walkZ=0}
    else{const origin={x:player.x,z:player.z,facing:avatarFacing(heading)},scope=footScope();
-    const l=Math.max(1,Math.hypot(x,z)),speed=inside?.stair?HUMAN_STAIR_SPEED:inside||roadCondition.person>0?(shifting?HUMAN_RUN_SPEED:inside?HUMAN_INDOOR_SPEED:HUMAN_WALK_SPEED)*(inside||time>=stumbleUntil?1:.24):0,angle=inside&&wideView?Math.max(-.75,Math.min(.75,yaw)):yaw;
+    const l=Math.max(1,Math.hypot(x,z)),speed=inside?.stair?HUMAN_STAIR_SPEED:inside||roadCondition.person>0?((shifting||roomAccess.enabled())?HUMAN_RUN_SPEED:inside?HUMAN_INDOOR_SPEED:HUMAN_WALK_SPEED)*(inside||time>=stumbleUntil?1:.24):0,angle=inside&&wideView?Math.max(-.75,Math.min(.75,yaw)):yaw;
     let tx=(x*Math.cos(angle)+z*Math.sin(angle))/l*speed,tz=(-x*Math.sin(angle)+z*Math.cos(angle))/l*speed;
     if(inside?.portalAssist){const f=innerDoorFrame(inside.room,inside.portalAssist.portal,!!inside.museum),dx=f.x-player.x,dz=f.z-player.z,n=Math.hypot(dx,dz)||1;tx=dx/n*HUMAN_ASSIST_SPEED;tz=dz/n*HUMAN_ASSIST_SPEED;}
     if(entryAssist){yaw=approachAngle(yaw,gateYaw(entryAssist.b),8,STEP);const aim=entranceAssistPoint(entryAssist.b),dx=aim.x-player.x,dz=aim.z-player.z,n=Math.hypot(dx,dz)||1;tx=dx/n*HUMAN_ASSIST_SPEED;tz=dz/n*HUMAN_ASSIST_SPEED;}
