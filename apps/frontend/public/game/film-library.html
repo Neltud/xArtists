@@ -5,25 +5,25 @@
 :root{color-scheme:dark;font:16px system-ui,sans-serif;background:#0a101b;color:#f5f2ea}
 *{box-sizing:border-box}body{margin:0 auto;max-width:1100px;padding:clamp(16px,4vw,48px)}
 a{color:#d9c28d}header{margin-bottom:20px}p{line-height:1.55;color:#bac4d1}
-iframe{width:100%;aspect-ratio:16/9;border:1px solid #536173;border-radius:12px;background:#050a12}
+
 button{background:#1b293c;border:1px solid #64748b;border-radius:8px;color:white;padding:12px;text-align:left;cursor:pointer}
 button:focus-visible{outline:3px solid #e8c779}button[aria-current=true]{border-color:#e8c779;background:#34445c}
 #chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:18px 0}
 small{display:block;color:#bbc8d5;margin-top:5px}
 </style></head><body>
 <header><h1>Cinémathèque xArtists</h1><p>Braise et l’Archiviste — 74 secondes, neuf plans originaux du jeu. Version muette, sans dialogues ni export vidéo préenregistré. Le lecteur utilise le moteur 3D et nécessite WebGL.</p></header>
-<iframe id="screen" title="Film Braise et l’Archiviste dans le moteur 3D xArtists" allow="autoplay; fullscreen" src="./index.html?film=heist"></iframe>
+<p>Choisissez une séquence pour ouvrir le lecteur WebGL natif du jeu. Le film ne fonctionne pas dans un lecteur intégré lorsque le mode embarqué est désactivé.</p>
 <h2>Chapitres</h2><nav id="chapters" aria-label="Choisir une séquence du film"></nav>
 <p id="status" role="status">Film intégral sélectionné.</p>
 <p><a href="./index.html?film=heist">Ouvrir le film en plein écran</a></p>
 <script type="module">
 import {HEIST_FILM_CHAPTERS} from './city-heist-film-catalog.mjs';
-const frame=document.getElementById('screen'),nav=document.getElementById('chapters'),status=document.getElementById('status');
+const nav=document.getElementById('chapters'),status=document.getElementById('status');
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 function select(at,button){
  const url=new URL('./index.html',location.href);url.searchParams.set('film','heist');
  if(at!==null)url.searchParams.set('filmAt',String(at));
- frame.src=url.href;
+ window.location.assign(url.href);
  for(const el of nav.querySelectorAll('button'))el.setAttribute('aria-current',String(el===button));
  status.textContent=at===null?'Film intégral sélectionné.':'Lecture à partir de '+fmt(at)+'.';
 }
