@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "site": "Giza — Great Sphinx",
+  "project": {
+    "title": "ARCE Sphinx Project 1979–1983 Archive",
+    "doi": "https://doi.org/10.6078/M7CZ356B",
+    "canonical": "https://opencontext.org/projects/141e814a-ba2d-4560-879f-80f1afb019e9",
+    "fieldwork": "https://aeraweb.org/projects/sphinx/",
+    "editors": [
+      "Mark Lehner",
+      "Megan Flowers",
+      "Rebekah Miracle"
+    ],
+    "yearPublished": 2017
+  },
+  "retrievedDate": "2026-12-29",
+  "status": "Source documentation verified via public preservation record and local byte check. Independent xArtists reconstruction is in development; no institutional partnership, certified geometry, survey access, or gameplay release implied.",
+  "records": [
+    {
+      "id": "d-gen-006",
+      "title": "Drawing d-gen-006 from Egypt/Giza",
+      "canonicalRecord": "https://opencontext.org/media/693ab8ac-ad01-4521-8c86-c4cac938851d",
+      "preservationRecord": "https://archive.org/details/opencontext-101-drawing-d-gen-006",
+      "download": "https://archive.org/download/opencontext-101-drawing-d-gen-006/101-drawing-d-gen-006.jpg",
+      "publication": "ARCE Sphinx Project 1979–1983 Archive, Open Context (2017), editors Mark Lehner, Megan Flowers and Rebekah Miracle",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "file": {
+        "name": "101-drawing-d-gen-006.jpg",
+        "format": "JPEG derivative of archived TIFF",
+        "bytes": 24433752,
+        "dimensionsPixels": [
+          28222,
+          9200
+        ],
+        "md5": "9a3280dabe23908e341de1d9cdf7e0d2",
+        "sha256": "82d5d32b1e48d0e2b60e501d8ada1abff61e9508cbe3f123dd3ff099a90961b3"
+      },
+      "use": "archival reference for independent visual reconstruction; not a modern scan or certified 3D model; source images not redistributed here"
+    },
+    {
+      "id": "d-gen-004",
+      "title": "Drawing d-gen-004 from Egypt/Giza",
+      "canonicalRecord": "https://opencontext.org/media/eb55be29-458d-40fa-ab14-31c0a190209b",
+      "preservationRecord": "https://archive.org/details/opencontext-101-drawing-d-gen-004",
+      "download": "https://archive.org/download/opencontext-101-drawing-d-gen-004/101-drawing-d-gen-004.jpg",
+      "publication": "ARCE Sphinx Project 1979–1983 Archive, Open Context (2017), editors Mark Lehner, Megan Flowers and Rebekah Miracle",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "file": {
+        "name": "101-drawing-d-gen-004.jpg",
+        "format": "JPEG derivative of archived TIFF",
+        "bytes": 18161200,
+        "dimensionsPixels": [
+          11070,
+          8453
+        ],
+        "md5": "fa940d8a99c6505c20328e9e3ed1e7c7",
+        "sha256": "c2e5c66bd8a1aab0c3429284484dc63abe74f618239520477696a99c4e806c69"
+      },
+      "use": "archival reference for independent visual reconstruction; not a modern scan or certified 3D model; source images not redistributed here"
+    },
+    {
+      "id": "d-h-001",
+      "title": "Drawing d-h-001 from Egypt/Giza",
+      "canonicalRecord": "https://opencontext.org/media/0383c237-2414-4767-81e0-464351c29854",
+      "preservationRecord": "https://archive.org/details/opencontext-101-drawing-d-h-001",
+      "download": "https://archive.org/download/opencontext-101-drawing-d-h-001/101-drawing-d-h-001.jpg",
+      "publication": "ARCE Sphinx Project 1979–1983 Archive, Open Context (2017), editors Mark Lehner, Megan Flowers and Rebekah Miracle",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "file": {
+        "name": "101-drawing-d-h-001.jpg",
+        "format": "JPEG derivative of archived TIFF",
+        "bytes": 1423147,
+        "dimensionsPixels": [
+          2900,
+          4200
+        ],
+        "md5": "40183bde55a3e0ecabd581ffeda92b18",
+        "sha256": "69a9952a2bbd7988d4df82e055defd5300f04259eb3d8259459e73179d06b15f"
+      },
+      "use": "archival reference for independent visual reconstruction; not a modern scan or certified 3D model; source images not redistributed here"
+    },
+    {
+      "id": "d-h-002",
+      "title": "Drawing d-h-002 from Egypt/Giza",
+      "canonicalRecord": "https://opencontext.org/media/4696c664-2917-444a-9953-d7356cbd81ae",
+      "preservationRecord": "https://archive.org/details/opencontext-101-drawing-d-h-002",
+      "download": "https://archive.org/download/opencontext-101-drawing-d-h-002/101-drawing-d-h-002.jpg",
+      "publication": "ARCE Sphinx Project 1979–1983 Archive, Open Context (2017), editors Mark Lehner, Megan Flowers and Rebekah Miracle",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "file": {
+        "name": "101-drawing-d-h-002.jpg",
+        "format": "JPEG derivative of archived TIFF",
+        "bytes": 1684659,
+        "dimensionsPixels": [
+          6802,
+          4598
+        ],
+        "md5": "937d9899ba689231849ac87dd6f345a6",
+        "sha256": "c04cda6faf16edf2c3421d92cd2784585c9cc1237893fe094032702c2bcb4dcd"
+      },
+      "use": "archival reference for independent visual reconstruction; not a modern scan or certified 3D model; source images not redistributed here"
+    },
+    {
+      "id": "d-h-003",
+      "title": "Drawing d-h-003 from Egypt/Giza",
+      "canonicalRecord": "https://opencontext.org/media/7ac89e01-51de-444d-96b5-65d5a18a46b0",
+      "preservationRecord": "https://archive.org/details/opencontext-101-drawing-d-h-003",
+      "download": "https://archive.org/download/opencontext-101-drawing-d-h-003/101-drawing-d-h-003.jpg",
+      "publication": "ARCE Sphinx Project 1979–1983 Archive, Open Context (2017), editors Mark Lehner, Megan Flowers and Rebekah Miracle",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "file": {
+        "name": "101-drawing-d-h-003.jpg",
+        "format": "JPEG derivative of archived TIFF",
+        "bytes": 1640417,
+        "dimensionsPixels": [
+          6802,
+          4598
+        ],
+        "md5": "167a818690f9bf0666601ca35b1313a9",
+        "sha256": "278cdfc32dfc8a076484e60f2b05cac6398d520f92988c90382e2adbb3778488"
+      },
+      "use": "archival reference for independent visual reconstruction; not a modern scan or certified 3D model; source images not redistributed here"
+    },
+    {
+      "id": "d-h-008",
+      "title": "Drawing d-h-008 from Egypt/Giza",
+      "canonicalRecord": "https://opencontext.org/media/a268696e-0e14-4a90-8d89-16b367aa2e8c",
+      "preservationRecord": "https://archive.org/details/opencontext-101-drawing-d-h-008",
+      "download": "https://archive.org/download/opencontext-101-drawing-d-h-008/101-drawing-d-h-008.jpg",
+      "publication": "ARCE Sphinx Project 1979–1983 Archive, Open Context (2017), editors Mark Lehner, Megan Flowers and Rebekah Miracle",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "file": {
+        "name": "101-drawing-d-h-008.jpg",
+        "format": "JPEG derivative of archived TIFF",
+        "bytes": 3505527,
+        "dimensionsPixels": [
+          5600,
+          3400
+        ],
+        "md5": "3616d57a3e49c0d28975132c049f29f1",
+        "sha256": "8d87df1020613644e1a5b8481dc8b39bb09b422649483213fe701bbe1f6073ba"
+      },
+      "use": "archival reference for independent visual reconstruction; not a modern scan or certified 3D model; source images not redistributed here"
+    },
+    {
+      "id": "d-h-009",
+      "title": "Drawing d-h-009 from Egypt/Giza",
+      "canonicalRecord": "https://opencontext.org/media/0c7e2517-186d-406a-9b5c-50f859d76e37",
+      "preservationRecord": "https://archive.org/details/opencontext-101-drawing-d-h-009",
+      "download": "https://archive.org/download/opencontext-101-drawing-d-h-009/101-drawing-d-h-009.jpg",
+      "publication": "ARCE Sphinx Project 1979–1983 Archive, Open Context (2017), editors Mark Lehner, Megan Flowers and Rebekah Miracle",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "file": {
+        "name": "101-drawing-d-h-009.jpg",
+        "format": "JPEG derivative of archived TIFF",
+        "bytes": 2148272,
+        "dimensionsPixels": [
+          5600,
+          3400
+        ],
+        "md5": "7655945b7a7f9e487bcccb43def379f9",
+        "sha256": "f763438a19e295f5325e57b38235067d25a55ff24f1195c5d89063c7a5ae63ac"
+      },
+      "use": "archival reference for independent visual reconstruction; not a modern scan or certified 3D model; source images not redistributed here"
+    },
+    {
+      "id": "d-h-010",
+      "title": "Drawing d-h-010 from Egypt/Giza",
+      "canonicalRecord": "https://opencontext.org/media/ae6905a1-4afd-4856-a88f-9cb18cdece75",
+      "preservationRecord": "https://archive.org/details/opencontext-101-drawing-d-h-010",
+      "download": "https://archive.org/download/opencontext-101-drawing-d-h-010/101-drawing-d-h-010.jpg",
+      "publication": "ARCE Sphinx Project 1979–1983 Archive, Open Context (2017), editors Mark Lehner, Megan Flowers and Rebekah Miracle",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "file": {
+        "name": "101-drawing-d-h-010.jpg",
+        "format": "JPEG derivative of archived TIFF",
+        "bytes": 3495746,
+        "dimensionsPixels": [
+          3400,
+          4608
+        ],
+        "md5": "2f39ea02d6ca51917a163e0b58faa9d2",
+        "sha256": "419fb78a6fa1b08d6cda016e3611214d0b435221e53bd5edca5fb6e0aa76d8b2"
+      },
+      "use": "archival reference for independent visual reconstruction; not a modern scan or certified 3D model; source images not redistributed here"
+    }
+  ]
+}
