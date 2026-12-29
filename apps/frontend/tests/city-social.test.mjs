@@ -10,6 +10,7 @@ import {neighborhoodResidents} from '../public/game/city-neighborhood-population
 import {blocked,buildings} from '../public/game/city-map.mjs';
 import {gatheringResidents} from '../public/game/city-street-gatherings.mjs';
 import {renderEncounter} from '../public/game/heritage/world-atlas/encounter.mjs';
+import {atlasText} from '../public/game/heritage/world-atlas/atlas-locale.mjs';
 
 test('all 288 profiles are stable, unique and independent of ordering',()=>{
  const door=buildings.find(b=>b.id==='museum').door;
@@ -72,5 +73,27 @@ test('all original 22 atlas encounter destinations support escalation, resolutio
  assert.deepEqual(bucegi.children.map(el=>el.tag),['p','a']);assert.match(bucegi.children[0].textContent,/Sans vente, transaction ni trajet réel/);assert.equal(bucegi.children[1].href,'../bucegi/?mode=story');
  // Actual atlas dispatch intentionally excludes Bucegi from the legacy encounter renderer.
  const atlasSource=readFileSync(new URL('../public/game/heritage/world-atlas/atlas.mjs',import.meta.url),'utf8');
- assert.match(atlasSource,/if\(isBucegiIndex\(i\)\)renderBucegiPortal\(d\);else renderEncounter\(d,s.Site,i,worldLife,sites\)/);
+ assert.match(atlasSource,/if\(isBucegiIndex\(i\)\)renderBucegiPortal\(d,t\);else renderEncounter\(d,s.Site,i,worldLife,sites,t\)/);
+ // Both branches receive the same presentation translator. Verify the complete
+ // original encounter cycle again in English, with canonical identities intact.
+ const english=fr=>atlasText('en',fr);
+ sites.slice(0,LEGACY_ATLAS_NAMES.length).forEach(({Site},i)=>{
+  const root=element();
+  renderEncounter(root,Site,i,null,sites,english);
+  const [title,,log,listen,,press,reset]=root.children[0].children;
+  assert.equal(title.textContent,'Fictional scene · '+Site);
+  assert.equal(listen.textContent,'Listen to each person');
+  assert.equal(press.textContent,'Rush the group');
+  press.onclick();
+  for(let j=0;j<5&&reset.hidden;j++)listen.onclick();
+  assert.match(log.textContent,/Agreement reached/);
+  assert.equal(reset.textContent,'Replay the scene');
+  reset.onclick();assert(reset.hidden&&!listen.hidden);
+ });
+ const bucegiEN=element();bucegiEN.ownerDocument=globalThis.document;
+ assert.equal(renderBucegiPortal(bucegiEN,english),'../bucegi/?mode=story');
+ assert.deepEqual(bucegiEN.children.map(el=>el.tag),['p','a']);
+ assert.match(bucegiEN.children[0].textContent,/No sale, transaction or real journey/);
+ assert.equal(bucegiEN.children[1].href,'../bucegi/?mode=story');
+ assert.equal(bucegiEN.children[1].textContent,'Explore the Bucegi →');
 });
