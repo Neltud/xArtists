@@ -1,3 +1,4 @@
+import {checkCampaignLocationAtlas} from './check-campaign-location-atlas.mjs'
 import {saveVehicleEvidence} from './check-game-native-frame-proof.mjs'
 import {shoppingSites} from '../public/game/city-shopping.mjs'
 // Real browser smoke against the exact built artifact; no wallet, no external API, no transactions.
@@ -65,6 +66,7 @@ try{
  const avatarResponse=await fetch(origin+'/game/assets/signature/avatar.glb');assert(avatarResponse.ok);const avatarBytes=Buffer.from(await avatarResponse.arrayBuffer());assert.equal(avatarBytes.length,signature.avatar.bytes);const avatarJson=JSON.parse(avatarBytes.subarray(20,20+avatarBytes.readUInt32LE(12)).toString());assert.equal(avatarJson.skins[0].joints.length,17);assert.deepEqual(avatarJson.animations.map(a=>a.name),['Idle','Walk','Run']);
  console.log('PASS all 48 original Signature architecture GLB models and skinned avatar in build')
  if(['all','expansion'].includes(scenario)){
+ await checkCampaignLocationAtlas(browser,origin)
  await checkExploration(browser,origin)
  await checkMovingJump(browser,origin)
  await checkModuleFloors(browser,origin)
@@ -1180,3 +1182,4 @@ try{
  await checkGameMarketEntry(browser,origin)
  }
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
+

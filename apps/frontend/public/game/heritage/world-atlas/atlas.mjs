@@ -67,3 +67,9 @@ svg.addEventListener('pointerdown',e=>{if(e.target.closest('.marker'))return;con
 svg.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;const p=pt(e);tx=drag.tx+p.x-drag.x;ty=drag.ty+p.y-drag.y;draw()});
 svg.addEventListener('pointerup',()=>drag=null);svg.addEventListener('pointercancel',()=>drag=null);svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.32:1/1.32)},{passive:false});
 window.addEventListener('resize',draw);if(new URLSearchParams(location.search).get('site')==='giza')select(16);else{select(0,false);draw()};
+
+// Private scenario import is discoverable in local development only; no story data is embedded.
+if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+ const entry=document.createElement('a');entry.href='../../mission-campaign-location-atlas.html';entry.textContent='Atlas narratif local — importer les lieux';entry.style.display='block';entry.style.margin='12px 0';$('sites').before(entry);
+}
+

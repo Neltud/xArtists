@@ -405,6 +405,15 @@ export default function ArtWorldMap({ locations }: { locations?: ArtLocation[] |
         </span>
       </div>
 
+      {import.meta.env.DEV && (
+        <a
+          href={import.meta.env.BASE_URL + 'game/mission-campaign-location-atlas.html'}
+          className="inline-flex min-h-11 items-center rounded-lg border border-amber-400/40 px-3 py-2 text-sm text-amber-200 hover:bg-amber-500/10"
+        >
+          {xaRender('Atlas narratif local — importer les lieux')}
+        </a>
+      )}
+
       <div className="flex flex-wrap gap-1.5">
         {xaRender(
           (['osm', 'relief', 'satellite'] as BasemapId[]).map(id => (
