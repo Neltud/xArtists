@@ -23,6 +23,7 @@ export const EN=Object.freeze([
 ['Cambodia','Dimensions not verified','C — CC BY-NC-SA west causeway scan; no commercial integration without rights'],
 ['Peru','120 × 100 × 30 m reported; requires institutional corroboration','C — CC BY-NC-SA scan; measurements require corroboration'],
 ['Athens','18 m high, 13 m wide','B — amateur models without metric certification'],
-['Romania · Southern Carpathians','Regional alpine terrain; naturally eroded conglomerate formations. Babele marker ~2200 m, Sfinxul ~2225 m according to the park; exact dimensions not surveyed.','Virtual route · regional Copernicus GLO-30 terrain, approximate markers and interpreted rocks; real Peștera Ialomiței, with educational then fictional interior scenes. No collection or transaction.']
+['Romania · Southern Carpathians','Regional alpine terrain; naturally eroded conglomerate formations. Babele marker ~2200 m, Sfinxul ~2225 m according to the park; exact dimensions not surveyed.','Virtual route · regional Copernicus GLO-30 terrain, approximate markers and interpreted rocks; real Peștera Ialomiței, with educational then fictional interior scenes. No collection or transaction.'],
+['Peru · Cusco','Three zigzag terraces with massive stone walls; the park is distinct from the city of Cusco. Published geographic reference.','Investigation 01 · documentary reference. Interpreted terrain and architecture; the story passage/chamber is fictional. Portal status below.'],
 ].map(Object.freeze));
 export function catalogueDisplay(s,i,lang){if(lang!=='en')return s;const e=EN[i];if(!e)throw new Error('Untranslated atlas row');return {...s,'Pays / région':e[0],'Mesures documentées':e[1],'Priorité et limites':e[2]}}
