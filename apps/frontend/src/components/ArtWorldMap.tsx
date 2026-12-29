@@ -39,6 +39,7 @@ declare global {
 }
 
 export const DEFAULT_ART_LOCATIONS: ArtLocation[] = [
+  { id: 'bucegi-21-terres', city: 'Monts Bucegi', country: 'Roumanie', lat: 45.4, lng: 25.45, focus: '21 Terres · prototype narratif (non publié)', region: 'europe' },
   { id: 'paris', city: 'Paris', country: 'France', lat: 48.86, lng: 2.34, focus: 'Louvre · Orsay · Pompidou', region: 'europe' },
   { id: 'london', city: 'London', country: 'UK', lat: 51.51, lng: -0.13, focus: 'National Gallery · Tate', region: 'europe' },
   { id: 'nyc', city: 'New York', country: 'USA', lat: 40.78, lng: -73.96, focus: 'Met · MoMA', region: 'americas' },
@@ -74,6 +75,7 @@ function regionStyle(region?: string) {
 }
 
 const MONUMENT_GLYPH: Record<string, string> = {
+  'bucegi-21-terres': '🏔️',
   paris: '🏛️',
   london: '🏛️',
   nyc: '🗽',
@@ -312,8 +314,9 @@ export default function ArtWorldMap({ locations }: { locations?: ArtLocation[] |
         popupAnchor: [0, -36],
       })
       const m = L.marker([loc.lat, loc.lng], { icon })
+      const is21Terres = loc.id === 'bucegi-21-terres'
       m.bindPopup(
-        `<strong>${popupText(loc.city)}</strong> · ${popupText(loc.country)}<br/><span style="opacity:.7">${popupText(loc.focus)}</span><br/><span style="opacity:.55;font-size:11px">Capitale artistique</span>`,
+        `<strong>${popupText(loc.city)}</strong> · ${popupText(loc.country)}<br/><span style="opacity:.7">${popupText(loc.focus)}</span><br/><span style="opacity:.55;font-size:11px">${is21Terres ? 'Destination narrative · développement' : 'Capitale artistique'}</span>${is21Terres ? '<br/><a href="/game/mission-21-terres-preview.html">Essayer le prototype</a>' : ''}`,
       )
       m.on('click', () => {
         setSelectedCity(loc.city)
