@@ -17,7 +17,7 @@ function localeRow(key) {
   return JSON.parse(m[1])
 }
 
-test('guide promises exactly four beginner choices, while all eight destinations stay accessible',()=>{
+test('guide intent choices are accessible with clear language fallback; legacy locale keys remain complete',()=>{
   const labels=localeRow('guideTitle')
   const intro=localeRow('guideIntro')
   assert.equal(labels.length,8)
@@ -28,10 +28,12 @@ test('guide promises exactly four beginner choices, while all eight destinations
   assert.match(labels[1],/four steps/)
   assert.match(labels[2],/cuatro pasos/)
   assert.match(labels[7],/أربع خطوات/)
-  assert.match(guide,/<ol className="xa-guide-steps">/)
+  assert.match(guide,/<div className="xa-client-intents">/)
+  assert.match(guide,/<details key=\{intent.id\}/)
   assert.match(guide,/<details className="xa-guide-advanced">/)
-  assert.match(guide,/guideSaleNotice/)
-  assert.ok(guide.indexOf('const steps = [') < guide.indexOf('const extra = ['))
+  assert.match(guide,/c\.notice/)
+  assert.match(guide,/lang=\{language\} dir="ltr"/)
+  assert.ok(guide.indexOf('xa-client-intents') < guide.indexOf('xa-guide-advanced'))
 })
 
 test('all eight languages explain failed directory filters and how to recover',()=>{

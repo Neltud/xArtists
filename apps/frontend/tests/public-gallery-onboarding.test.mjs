@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const pages = read('../src/experience/Pages.tsx')
 const guide = read('../src/pages/DemoTourPage.tsx')
+const guideData=read('../src/experience/clientGuide.ts')
 const market = read('../src/pages/MarketplacePage.tsx')
 const shell = read('../src/experience/Shell.tsx')
 const locale = read('../src/experience/locale.ts')
@@ -21,16 +22,16 @@ test('Home exposes exhibition creation inside the creator workflow',()=>{
 })
 
 test('guide exposes private gallery and owner listing paths without implying commerce', () => {
-  assert.match(guide, /to: '\/create\/gallery'/)
+  assert.match(guideData, /create: '\/create\/gallery'/)
   assert.match(guide, /className="xa-guide-owner"/)
-  assert.match(guide, /to="\/marketplace#xa-market-sell"/)
-  assert.match(guide, /c\('guideOwnNftDesc'\)/)
-  assert.match(guide, /to: '\/dao'/)
+  assert.match(guide, /classicGuidePath\("\/explore\/market#xa-market-sell"/)
+  assert.match(guide, /c\.sellerDesc/)
+  assert.match(guideData, /to:'\/dao'/)
   assert.doesNotMatch(guide, /sendTransaction|requestOpenConnect|buyNft|createCheckout/)
 })
 
 test('gallery aliases select Studio consistently across navigation',()=>{
-  assert.match(guide, /to: '\/create\/gallery'/)
+  assert.match(guideData, /create: '\/create\/gallery'/)
   assert.doesNotMatch(market, /<Link to="\/create\/gallery"/, 'avoid redundant creation CTA in artwork browsing')
   for(const path of ['/create/gallery','/gallery/create','/exposition'])assert.equal(n.currentPrimarySection(path,catalogue),'studio')
   assert.match(shell,/currentPrimarySection\(location.pathname,modules\)/)

@@ -109,7 +109,7 @@ function MultiversxMarketplace(){
   // Preserve deep links into verified listings and personal selling when the
   // editorial gallery is otherwise the simple default experience.
   useEffect(()=>{
-    const reveal=()=>{if(params.has('buy')||params.has('list')||/^#xa-market-(grid|sell)$/.test(window.location.hash))marketDepthRef.current?.setAttribute('open','');if(window.location.hash==='#xa-market-live-shelf'&&selected==='art')document.getElementById('xa-market-live-shelf')?.scrollIntoView({block:'start',behavior:'instant'})}
+    const reveal=()=>{if(params.has('buy')||params.has('list')||/^#xa-market-(grid|sell)$/.test(window.location.hash))marketDepthRef.current?.setAttribute('open','');if(window.location.hash==='#xa-market-live-shelf'&&selected==='art')document.getElementById('xa-market-live-shelf')?.scrollIntoView({block:'start',behavior:'instant'});if(window.location.hash==='#city-purchase'&&selected==='art')document.getElementById('city-purchase')?.scrollIntoView({block:'start',behavior:'instant'})}
     reveal();window.addEventListener('hashchange',reveal)
     return()=>window.removeEventListener('hashchange',reveal)
   },[params,selected])
