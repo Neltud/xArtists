@@ -16,9 +16,9 @@ export function catalogEntries(c,tab){
  if(tab==='models')return [...modelMap.values()].map(m=>{const r=data.records.find(q=>q.id===m.residentId);return {entryId:'model:'+m.artId,title:m.name,subtitle:m.artId+' · aperçu 3D statique',kind:'model',category:'Modèle 3D Genesis',artIndex:r?.artIndex||null,artId:m.artId,residentId:m.residentId,preview:m,description:'Pose statique du maillage Genesis source, niveau de détail distant; pas un nouveau modèle ou objet commercial.'}});
  return data.portraits.map(p=>({...p,entryId:(tab==='nft-demo'?'demo:':'painting:')+p.id,title:p.title,subtitle:p.assignment,kind:tab==='nft-demo'?'nft-demo':'painting',category:tab==='nft-demo'?'Fiche NFT de démonstration':'Tableau autorisé',artIndex:p.index,artId:p.id,preview:tab==='nft-demo'?null:modelMap.get(p.id)||null}));
 }
-export function catalogState(c,{tab='people',type='',job='',query='',page=0}={}){
+export function catalogState(c,{tab='people',type='',job='',query='',page=0}={},display=x=>x){
  if(!TABS.includes(tab))tab='people';const all=catalogEntries(c,tab),types=[...new Set(all.map(v=>v.typeLabel).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr')),jobs=[...new Set(all.map(v=>v.job).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
- const q=fold(query.trim().slice(0,100)),filtered=all.filter(e=>(!type||e.typeLabel===type)&&(!job||e.job===job)&&(!q||fold([e.title,e.id,e.artId,e.subtitle,e.role,e.place?.label,e.workPlace?.label].join(' ')).includes(q)));
+ const q=fold(query.trim().slice(0,100)),filtered=all.filter(e=>(!type||e.typeLabel===type)&&(!job||e.job===job)&&(!q||fold([e.title,e.id,e.artId,e.subtitle,e.role,e.place?.label,e.workPlace?.label,display(e.subtitle),display(e.job),display(e.role),display(e.typeLabel),display(e.place?.label),display(e.workPlace?.label)].join(' ')).includes(q)));
  const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE)),safePage=Math.min(pages-1,Math.max(0,Number.isInteger(page)?page:0));
  return {tab,type,job,query,page:safePage,pages,total:filtered.length,all:all.length,entries:filtered.slice(safePage*PAGE_SIZE,(safePage+1)*PAGE_SIZE),types,jobs};
 }
