@@ -1,0 +1,518 @@
+{
+  "scope": "19 actual authorized Genesis source far LOD packs, static decoded idle pose with sampled vertex colour; no rig/animation or new sculpture claim",
+  "models": [
+    {
+      "artId": "XA-0002",
+      "residentId": "social-0",
+      "name": "Ivoire",
+      "vertices": 8657,
+      "triangles": 11166,
+      "sourcePack": "art/genesis-npc/xa-0002.mjs",
+      "sourcePackSHA256": "18df4deba13197d91c2135b913ff6441e4955088410806c5cf2aa8bfa47dd06c",
+      "sourceOriginalSHA256": "01f931f7ca96b3486deda7a2653c56c6547b0c0098aae3278fd13572bcdefbee",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0002.glb",
+      "sha256": "eaedb7128fe4c094cc5a0d16125f5d2a4c23e3cda1d53f06ce6335da7b55fb16",
+      "bytes": 380404,
+      "bounds": [
+        [
+          -0.3260497450828552,
+          6.067744917626072e-11,
+          -0.12048337608575821
+        ],
+        [
+          0.3264159560203552,
+          1.8077396154403687,
+          0.25048863887786865
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0003",
+      "residentId": "social-1",
+      "name": "Solstice",
+      "vertices": 7946,
+      "triangles": 10081,
+      "sourcePack": "art/genesis-npc/xa-0003.mjs",
+      "sourcePackSHA256": "8da3fe734e4810e16c8ef8463d8e843354483be14a9cd05298385176968b7ed6",
+      "sourceOriginalSHA256": "8a8e0dfc63973885849636c60ebe47b28d86c7812746b60319591715501741a0",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0003.glb",
+      "sha256": "85b4ded29751f0cccc11a12dabf219764a542a6ef9915184e65f9cb860cef8a1",
+      "bytes": 348296,
+      "bounds": [
+        [
+          -0.3260497450828552,
+          9.161749137120978e-11,
+          -0.18444813787937164
+        ],
+        [
+          0.3259276747703552,
+          1.9973143339157104,
+          0.25048863887786865
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0004",
+      "residentId": "social-2",
+      "name": "Sillon",
+      "vertices": 8333,
+      "triangles": 10829,
+      "sourcePack": "art/genesis-npc/xa-0004.mjs",
+      "sourcePackSHA256": "bdb16ee9fd2cba90a08dae8f0d3d551dc5c0d6d7f322d8131675a4049f5eab89",
+      "sourceOriginalSHA256": "c6d24c006fd0fac8faeed86d2de939b9c9326b7e4ce75bef88ed11aa43c27eb5",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0004.glb",
+      "sha256": "5facb2d2836763f06191b04ddf7b5e34f95cadee7a9e481a2c39b6fdda9c528d",
+      "bytes": 366716,
+      "bounds": [
+        [
+          -0.3260497450828552,
+          9.161749137120978e-11,
+          -0.16540516912937164
+        ],
+        [
+          0.3259276747703552,
+          1.8167724609375,
+          0.25048863887786865
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0005",
+      "residentId": "social-3",
+      "name": "\u00c9clat",
+      "vertices": 8297,
+      "triangles": 10581,
+      "sourcePack": "art/genesis-npc/xa-0005.mjs",
+      "sourcePackSHA256": "11e52a3973b55aca32f252d864d02849dc0cf36462c4e56ff2feea7947a3f940",
+      "sourceOriginalSHA256": "5ace7b94dd965d7833bf0c8fe754d1c747aec8068f2b88792dbd8a39fcdeb6da",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0005.glb",
+      "sha256": "08338514810d161fe9a2339dbc65a6ec461df1a4729261c81f7a976f9a4e94f6",
+      "bytes": 363932,
+      "bounds": [
+        [
+          -0.3641356825828552,
+          1.0482330281558205e-10,
+          -0.12841801345348358
+        ],
+        [
+          0.3646239638328552,
+          1.7852784395217896,
+          0.2667236924171448
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0006",
+      "residentId": "social-4",
+      "name": "Fr\u00e9quence",
+      "vertices": 8498,
+      "triangles": 10001,
+      "sourcePack": "art/genesis-npc/xa-0006.mjs",
+      "sourcePackSHA256": "aa71407c106d45d27d9f8a4a4d6b5d2aa43e54d32451edb9b438f9cb8953ee86",
+      "sourceOriginalSHA256": "856c5b40f1176b2fe6fd903e11fe063b128dae7b10565b05644b2cb9ef2aa7ba",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0006.glb",
+      "sha256": "517f6f142b44220556f110f85dc90a42d713b257959d082af882764a19b1af7e",
+      "bytes": 367688,
+      "bounds": [
+        [
+          -0.3441161811351776,
+          9.161749137120978e-11,
+          -0.12048337608575821
+        ],
+        [
+          0.3442382514476776,
+          1.843505859375,
+          0.2504884600639343
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0007",
+      "residentId": "social-5",
+      "name": "Tresse",
+      "vertices": 8077,
+      "triangles": 10389,
+      "sourcePack": "art/genesis-npc/xa-0007.mjs",
+      "sourcePackSHA256": "373f41bc43dc974473c3b7b748d128578450b97ade4ca7158b0ee058aaaa9e9b",
+      "sourceOriginalSHA256": "0a69c83bcd1ff2712e2de78231e32f90c49a24aed792c36f31f44c9dbb2dc582",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0007.glb",
+      "sha256": "b907945e8baa9cd8456dae85fc2230b651b0d51dfda2d1f383b24a3c446303ba",
+      "bytes": 354860,
+      "bounds": [
+        [
+          -0.3260497450828552,
+          9.161749137120978e-11,
+          -0.12048337608575821
+        ],
+        [
+          0.3259276747703552,
+          1.826416254043579,
+          0.25048863887786865
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0008",
+      "residentId": "social-6",
+      "name": "Liser\u00e9",
+      "vertices": 7710,
+      "triangles": 9284,
+      "sourcePack": "art/genesis-npc/xa-0008.mjs",
+      "sourcePackSHA256": "4ec855782f784928ad9185bae701795b766b90c14a5e5930509ecab1172fb9de",
+      "sourceOriginalSHA256": "277ad426f8c0c4ca67af9fc5ae5c48cc376411dbd27725ca3757e2ee5c1b1a8c",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0008.glb",
+      "sha256": "a9062ab7d01412fbb965dabd1a6ddbe3f1a2a8c9c642dd2932ce8c0a45811cea",
+      "bytes": 335016,
+      "bounds": [
+        [
+          -0.3140868544578552,
+          3.965426945140571e-11,
+          -0.11926267296075821
+        ],
+        [
+          0.3140868544578552,
+          1.9147950410842896,
+          0.24804677069187164
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0009",
+      "residentId": "social-7",
+      "name": "Onde",
+      "vertices": 7087,
+      "triangles": 8405,
+      "sourcePack": "art/genesis-npc/xa-0009.mjs",
+      "sourcePackSHA256": "acea40d797572ae54076d4b10f6aad66454b89406b053fe68c7fbed7a07a912d",
+      "sourceOriginalSHA256": "5ac907423f57a6218a34ff0b0cba30e0d3d7f7fab8daf5ee77cac370129316ea",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0009.glb",
+      "sha256": "ede7dbc4e99a95d8b376e5ee8bf0377cb317738214b3441b8ac3cce7f3cfdbd5",
+      "bytes": 307316,
+      "bounds": [
+        [
+          -0.3146972358226776,
+          9.161749137120978e-11,
+          -0.12451175600290298
+        ],
+        [
+          0.3146972358226776,
+          1.836181879043579,
+          0.25952157378196716
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0010",
+      "residentId": "social-8",
+      "name": "Aliz\u00e9",
+      "vertices": 7239,
+      "triangles": 11099,
+      "sourcePack": "art/genesis-npc/xa-0010.mjs",
+      "sourcePackSHA256": "ff9a20d766e2f85259129c452ebc0e9524f2e774db073bcaa4a730b3c205aed0",
+      "sourceOriginalSHA256": "0891c77a754a47c887d3ec1a1f50f5727bd4489885f5ea65bcee7b0c4c81c47d",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0010.glb",
+      "sha256": "b81b366c4076ac3b1aefeab06b575bdca4b9bd655b000c828a05773515cef41b",
+      "bytes": 328952,
+      "bounds": [
+        [
+          -0.3260497450828552,
+          9.161749137120978e-11,
+          -0.18188466131687164
+        ],
+        [
+          0.3259276747703552,
+          1.8150634765625,
+          0.25048863887786865
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0011",
+      "residentId": "social-9",
+      "name": "Or\u00e9e",
+      "vertices": 6872,
+      "triangles": 10411,
+      "sourcePack": "art/genesis-npc/xa-0011.mjs",
+      "sourcePackSHA256": "65acd3417a44d60c3a424c3387bf1d238ed900766bd35f152cbab9b3064545b3",
+      "sourceOriginalSHA256": "1b4faf33ae063351bb44afd6bf5a97cb63a1d508a1ce3b6cb275c45fc6562a29",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0011.glb",
+      "sha256": "1c3d79a45dae6e1461fc0327d56e748855ea5ee928ccfa7587e997690500b6fb",
+      "bytes": 311608,
+      "bounds": [
+        [
+          -0.3260497450828552,
+          9.161749137120978e-11,
+          -0.16540516912937164
+        ],
+        [
+          0.3259276747703552,
+          1.80810546875,
+          0.25048863887786865
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0012",
+      "residentId": "social-10",
+      "name": "\u00c9cume",
+      "vertices": 7101,
+      "triangles": 10621,
+      "sourcePack": "art/genesis-npc/xa-0012.mjs",
+      "sourcePackSHA256": "c631587b9a6a9a4e74107a3e747a9a15393f446726ef0a05dcef072954228d30",
+      "sourceOriginalSHA256": "597e75f1d8e81a8b91d10a6a86ffb85407f046427f034afcb2bb8a25e679386f",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0012.glb",
+      "sha256": "9d4881c10f1e46542754c6716dda8391db6fec3989f6abfd7858e8772284d46e",
+      "bytes": 321116,
+      "bounds": [
+        [
+          -0.3146972358226776,
+          9.161749137120978e-11,
+          -0.14880375564098358
+        ],
+        [
+          0.3146972358226776,
+          1.833130121231079,
+          0.25952157378196716
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0013",
+      "residentId": "social-11",
+      "name": "N\u00e9buleuse",
+      "vertices": 6147,
+      "triangles": 8831,
+      "sourcePack": "art/genesis-npc/xa-0013.mjs",
+      "sourcePackSHA256": "a6ea184e01a6de3e2c7ac9f402c65b0810ad6d6583658d855e2bb4e13cababc8",
+      "sourceOriginalSHA256": "46a293ffc2dd2a2afe24c3d5dde988eb5af7013b542e08244ff0756dcad6a631",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0013.glb",
+      "sha256": "b78dbc297df192d2dde5aa026e7ef78e9bb7cce6aee092157df224117bff6273",
+      "bytes": 276032,
+      "bounds": [
+        [
+          -0.3146972358226776,
+          9.161749137120978e-11,
+          -0.1276855170726776
+        ],
+        [
+          0.3146972358226776,
+          1.833130121231079,
+          0.25952157378196716
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0014",
+      "residentId": "social-12",
+      "name": "Bor\u00e9al",
+      "vertices": 7408,
+      "triangles": 10217,
+      "sourcePack": "art/genesis-npc/xa-0014.mjs",
+      "sourcePackSHA256": "345f84084156a6510375cc0b8951bec399dd3e63ddfe01b5e56054deadf308ec",
+      "sourceOriginalSHA256": "7587fee41f54c52954efa89681045972f84cd7dbb30ce8913ba6d461f53d4126",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0014.glb",
+      "sha256": "ad460effcc3e28696b6540dbf54878b12d4eb5ec63fc449673a572db9be2999c",
+      "bytes": 329740,
+      "bounds": [
+        [
+          -0.3441161811351776,
+          9.161749137120978e-11,
+          -0.12304685264825821
+        ],
+        [
+          0.3442382514476776,
+          1.8291015625,
+          0.2504884600639343
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0032",
+      "residentId": "museum-guest-a",
+      "name": "Astre",
+      "vertices": 8800,
+      "triangles": 10488,
+      "sourcePack": "art/genesis-npc/xa-0032.mjs",
+      "sourcePackSHA256": "185c3a9022a731d6077121855891c076b078a9cc24c742a435c26ad1e14de3a1",
+      "sourceOriginalSHA256": "3751378b7610e0447517c1fa193a07d42f4fa1f7d5d6a51fe68369361f0b0b07",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0032.glb",
+      "sha256": "61deaac985ff57de850385eacd14f9868cd1a7f63eff72bed40a1c339484fa1c",
+      "bytes": 381484,
+      "bounds": [
+        [
+          -0.3264159560203552,
+          1.209479461028451e-10,
+          -0.12048337608575821
+        ],
+        [
+          0.3264159560203552,
+          1.7999266386032104,
+          0.25048863887786865
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0037",
+      "residentId": "museum-guest-b",
+      "name": "Braise",
+      "vertices": 8692,
+      "triangles": 11581,
+      "sourcePack": "art/genesis-npc/xa-0037.mjs",
+      "sourcePackSHA256": "b5c923e19b0e7d5b41d5d95354402c28dc1d822779c03b08d9f87bca1cde5332",
+      "sourceOriginalSHA256": "0c0d0fd8facd4b6a9e36e00fa8f4d5e26976ce797ab084996fc5b1bde81c078f",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0037.glb",
+      "sha256": "6ef0253e4132090d64108c5cd755855e0d8e168bed319b0a883da37124a361b8",
+      "bytes": 384156,
+      "bounds": [
+        [
+          -0.3264159560203552,
+          1.209479461028451e-10,
+          -0.12048337608575821
+        ],
+        [
+          0.3264159560203552,
+          1.9508060216903687,
+          0.25048863887786865
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0054",
+      "residentId": "museum-guest-d",
+      "name": "Filigrane",
+      "vertices": 8513,
+      "triangles": 11234,
+      "sourcePack": "art/genesis-npc/xa-0054.mjs",
+      "sourcePackSHA256": "15a10f47791d66bc174afc4219cf6d86b5ab0e2387d579b727fef634e3273de9",
+      "sourceOriginalSHA256": "cd0c5e75131f7ae27f23a7485d624471172efadb41fa39096ba4ce5f5d52f160",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0054.glb",
+      "sha256": "2129513e01891ce17612e4b51f90f0e898c9554e239399ce4457e066c447117d",
+      "bytes": 375624,
+      "bounds": [
+        [
+          -0.3264159560203552,
+          1.209479461028451e-10,
+          -0.12048337608575821
+        ],
+        [
+          0.3264159560203552,
+          1.813720703125,
+          0.25048863887786865
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0095",
+      "residentId": "museum-guest-f",
+      "name": "Sillage",
+      "vertices": 7878,
+      "triangles": 10396,
+      "sourcePack": "art/genesis-npc/xa-0095.mjs",
+      "sourcePackSHA256": "87f8e9397311f4f03570bd48ab2b89847bbcd4a074d256d8624bd0f161d20e7c",
+      "sourceOriginalSHA256": "a4bfeea56c17917ad303bf5fff8bd4c13f59fd61b42351c082cb1499e22e3b5c",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0095.glb",
+      "sha256": "fc88c6d402bc2ebfd3fdec9b81d3b987d5442f1df1a064ecb2d767cfa44f37c0",
+      "bytes": 347740,
+      "bounds": [
+        [
+          -0.3260497450828552,
+          6.3576561550038324e-12,
+          -0.16296377778053284
+        ],
+        [
+          0.3259276747703552,
+          1.9483641386032104,
+          0.25048863887786865
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0136",
+      "residentId": "museum-guest-c",
+      "name": "Sylve",
+      "vertices": 10611,
+      "triangles": 11274,
+      "sourcePack": "art/genesis-npc/xa-0136.mjs",
+      "sourcePackSHA256": "256ffe12d67a00cd1efa8f7e845ba44ae2228e683f6f5afbbff186892bf739f5",
+      "sourceOriginalSHA256": "6d4f2b46cb652fb33936a3f264f6a1ca33c5cf0a3f171851a6b4835b996b81f1",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0136.glb",
+      "sha256": "ecab712ec3509ce0b73132d6de01e0b24ba10b704b8de141ad4df38a743d29b7",
+      "bytes": 451400,
+      "bounds": [
+        [
+          -0.3264159560203552,
+          1.209479461028451e-10,
+          -0.12048337608575821
+        ],
+        [
+          0.3264159560203552,
+          1.9097899198532104,
+          0.25048863887786865
+        ]
+      ],
+      "staticOnly": true
+    },
+    {
+      "artId": "XA-0176",
+      "residentId": "museum-guest-e",
+      "name": "Nacre",
+      "vertices": 8025,
+      "triangles": 10575,
+      "sourcePack": "art/genesis-npc/xa-0176.mjs",
+      "sourcePackSHA256": "b64a5aa650c96d9d78448c9056151b703953e0279ccdf028ae8e5b84ffaab2af",
+      "sourceOriginalSHA256": "ea7fb38c373d8ac0426d88db31e3f93d46687dea36f7fb02f3b6625284ffc963",
+      "pose": "Idle_Loop at t=0, far LOD decoded with canonical sculpt transforms",
+      "file": "assets/previews/XA-0176.glb",
+      "sha256": "f7d3c0d8b45a1b4c6f02c138c9b5e58cbb7cb41afab1b3d06007c5e02afc0fcd",
+      "bytes": 354104,
+      "bounds": [
+        [
+          -0.3264159560203552,
+          1.209479461028451e-10,
+          -0.12048337608575821
+        ],
+        [
+          0.3264159560203552,
+          1.8168944120407104,
+          0.25048863887786865
+        ]
+      ],
+      "staticOnly": true
+    }
+  ]
+}

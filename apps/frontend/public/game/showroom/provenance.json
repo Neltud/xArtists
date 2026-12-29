@@ -1,0 +1,147 @@
+{
+  "scope": "local read-only catalogue; no live orders, wallet interactions, NFT mint or token ownership assertions",
+  "sourceLocation": "city-main-integration-next runtime candidate",
+  "snapshot": {
+    "simulationSeconds": 0,
+    "artAssignmentDay": 0
+  },
+  "counts": {
+    "runtimeStreetAndLocal": 300,
+    "permanent": 288,
+    "stadiumTemporary": 12,
+    "serviceSeparate": 138,
+    "allDistinctIdentities": 438,
+    "authorAuthorizedPortraits": 291,
+    "uniqueAssignedSnapshot": 288,
+    "reservePortraits": 3,
+    "pilotIndividual": 19,
+    "proceduralIndividual": 3
+  },
+  "sourceFiles": [
+    {
+      "file": "city-map.mjs",
+      "sha256": "fb9ecc9b431c88bed333ddc3b51d945fb63d4f83400413e8d3d1c204e0d79f45"
+    },
+    {
+      "file": "city-life.mjs",
+      "sha256": "233e1c64b607056391cb254fa853ad1a70ee1ad476afb0ee6ac6d848db845757"
+    },
+    {
+      "file": "city-ambient-life.mjs",
+      "sha256": "38c0d231d3058cfea3e7cbccf326acf2de5a5be93f0de6039051c8194240c5c2"
+    },
+    {
+      "file": "city-neighborhood-population.mjs",
+      "sha256": "dbeda0be59d6ded99e7fa5bc4322f5d676c073cfb8d6723d45fcee1d82c72dd3"
+    },
+    {
+      "file": "city-neighborhood-sites.mjs",
+      "sha256": "ae4e265c753647c568da4541c3377ebbbf3b4c51383cb0f40d4a4cc8dc4541e6"
+    },
+    {
+      "file": "city-street-gatherings.mjs",
+      "sha256": "666c70512d461171fc02c70a3c6d67dd98b5e0988e15ccebb35d8f1b40a763f3"
+    },
+    {
+      "file": "city-crowd.mjs",
+      "sha256": "925680bdb7493b87aba9356515c1756fc8da21fa918c541b4b5124e20b25353a"
+    },
+    {
+      "file": "city-stadium-place.mjs",
+      "sha256": "56227915a359a38c11e75bf1d6181209d47094830e0a3de0d1ad260da41e3486"
+    },
+    {
+      "file": "social-sim.mjs",
+      "sha256": "8dc0841a477b7b96209250fcdf86743a86db13827d1bc6081a4709b4aff475c5"
+    },
+    {
+      "file": "city-genesis-npc.mjs",
+      "sha256": "d3c7214a7e8688f26c1cbe14b87475fb2c68cea4d5f350481bb73988fca6ff35"
+    },
+    {
+      "file": "room-service-memory-identities.mjs",
+      "sha256": "c2500978cb2c56b9227ddaf655336331b0a12d1a849a63a370add15a56a9e91b"
+    },
+    {
+      "file": "city-rooms.mjs",
+      "sha256": "2a4700b456e891f981f8b498f685372bfeb029f843f4d001b33b652ff8409c2c"
+    },
+    {
+      "file": "city-indoor-resident.mjs",
+      "sha256": "ce4ed1f5a7f14f63b54c17bd424ad13a0d7d24b9179ccbc95ad742a9ab4d66ed"
+    },
+    {
+      "file": "art/genesis-npc/README.md",
+      "sha256": "35796fe94cdc7e5407ba85e31a0e3266e170c25d806e1ed9619c7170e548d227"
+    }
+  ],
+  "atlasRights": "Nelson Tuduri original Genesis artworks author-permitted for existing game; no newly inferred token/title/copyright transfer",
+  "atlasSources": [
+    {
+      "page": 0,
+      "file": "assets/atlases/roster-1.webp",
+      "sha256": "f6dbfd4e9432d53d441fd3edf42d201632d0bbafa531fadb8e764edf6908cca3",
+      "bytes": 349938,
+      "source": "art/genesis-npc/roster-1.mjs",
+      "width": 1008,
+      "height": 1008,
+      "tile": 144
+    },
+    {
+      "page": 1,
+      "file": "assets/atlases/roster-2.webp",
+      "sha256": "e91c2086231c3f10d1f85ace2bcf873af2e4344b1ec2436d477d652bf9bd8fdd",
+      "bytes": 275342,
+      "source": "art/genesis-npc/roster-2.mjs",
+      "width": 1008,
+      "height": 1008,
+      "tile": 144
+    },
+    {
+      "page": 2,
+      "file": "assets/atlases/roster-3.webp",
+      "sha256": "c58eb2fd991d6779feb30bc2a3584a3b4baa7ec356b3cc452586627a20acdf73",
+      "bytes": 247942,
+      "source": "art/genesis-npc/roster-3.mjs",
+      "width": 1008,
+      "height": 1008,
+      "tile": 144
+    },
+    {
+      "page": 3,
+      "file": "assets/atlases/roster-4.webp",
+      "sha256": "98937e93bba7f4c37f56e48dad5934d68ddd634fb146058fa46451a0aaf700de",
+      "bytes": 232394,
+      "source": "art/genesis-npc/roster-4.mjs",
+      "width": 1008,
+      "height": 1008,
+      "tile": 144
+    },
+    {
+      "page": 4,
+      "file": "assets/atlases/roster-5.webp",
+      "sha256": "e0ef032e2ce78f99e606e51e66cee4dd8f9c4995b008b65ec935045860d21bb5",
+      "bytes": 225254,
+      "source": "art/genesis-npc/roster-5.mjs",
+      "width": 1008,
+      "height": 1008,
+      "tile": 144
+    },
+    {
+      "page": 5,
+      "file": "assets/atlases/roster-6.webp",
+      "sha256": "997fec92e3d2b1893c118e431bef4723a5b7bfd95b2f4ebd5a53b703e2f29b5c",
+      "bytes": 200514,
+      "source": "art/genesis-npc/roster-6.mjs",
+      "width": 1008,
+      "height": 1008,
+      "tile": 144
+    }
+  ],
+  "limitations": [
+    "Jobs only from explicit canonical local resident registry; other entries preserve role/activity without fabricating a profession.",
+    "300 actual authored runtime street/local/temporary IDs, 138 separately validated room-local service roles (not new permanent citizens or global identity).",
+    "291 artworks separate from people and dynamic rotation. Source preview tiles 144px, not full original; 19 individualized pilot geometry, 3 procedural individually sculpted source roles; others not claimed individually modeled."
+  ],
+  "catalogueSHA256": "0c79432e236f16e19e06c881514199f03978c7e7ea599e208175613e65ca5455"
+}

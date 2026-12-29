@@ -1,0 +1,77 @@
+{
+  "schema": "xartists.room-builder/v3",
+  "id": "maison-xartists-boutique",
+  "seed": 291300,
+  "dimensionsMeters": {
+    "width": 18,
+    "length": 26,
+    "height": 4.8
+  },
+  "entrance": {
+    "position": [
+      0,
+      0,
+      12.25
+    ],
+    "width": 3.4,
+    "height": 3
+  },
+  "spawn": {
+    "x": -2.8,
+    "z": 2.6,
+    "yaw": "towards left card slot 2",
+    "eyeHeight": 1.65
+  },
+  "walls": {
+    "color": "warm mineral ivory",
+    "structure": "matte dark graphite rail with warm brass frames"
+  },
+  "display": {
+    "type": "two inward-facing sliding wall grids",
+    "sides": 2,
+    "columns": 4,
+    "rows": 2,
+    "pageSize": 16,
+    "cardWidth": 2.38,
+    "cardHeight": 1.45,
+    "railTravelMeters": 2.6
+  },
+  "preview": {
+    "kind": "one selected existing static Genesis far-LOD pilot or explicitly generic procedural display model",
+    "position": [
+      0,
+      0,
+      -2.8
+    ],
+    "maxLoad": 1,
+    "maxTriangles": 12000
+  },
+  "navigation": {
+    "playerRadius": 0.35,
+    "firstPerson": true,
+    "joystick": true,
+    "keyboard": true,
+    "rayProximityMeters": 4.5,
+    "walkSpeed": 4.2
+  },
+  "accessibility": {
+    "semanticList": true,
+    "keyboardControls": true,
+    "reducedMotion": true,
+    "virtualizedPage": true,
+    "noExternalAssets": true
+  },
+  "ownershipIntent": "Local fictional showroom and educational catalogue only; no real-world title, token mint, purchase, sale, signature, investment or copyright transfer.",
+  "limits": {
+    "maxActiveCards": 16,
+    "maxActiveAtlasPages": 6,
+    "maxActivePreviewModels": 1
+  },
+  "showcase": {
+    "localOriginals": 6,
+    "initialOriginalsSplit": "three works on each wall; verified local thumbnails and intact original source drawing",
+    "glassCases": 2,
+    "caseContents": "empty presentation furniture; no commercial stock",
+    "materials": "deterministic synthetic stone and dark wood, gold metal, glass; original xArtists design"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schema": "xartists-showroom-finishes/v1",
+  "textures": [
+    {
+      "file": "assets/materials/clay_plaster-diff-512.webp",
+      "bytes": 2476,
+      "sha256": "4eb6a01269ff7885b703541298b4ae773c325958fdb3c0151dd460c8ca1944fd",
+      "size": 512,
+      "material": "wall",
+      "channel": "Diffuse",
+      "source": "https://polyhaven.com/a/clay_plaster",
+      "license": "CC0",
+      "author": {
+        "Amal Kumar": "All"
+      },
+      "license_url": "https://polyhaven.com/en/license",
+      "source_sha256": "82e43c68bddebb55a18577ae3cb0d01c02c23f086d342a854ff8a174d9f4fd73"
+    },
+    {
+      "file": "assets/materials/clay_plaster-normal-512.webp",
+      "bytes": 31346,
+      "sha256": "66ebb882f7876185150a97bb20ec35a92e17aa16f083ed79997871e83b0ff43b",
+      "size": 512,
+      "material": "wall",
+      "channel": "nor_gl",
+      "source": "https://polyhaven.com/a/clay_plaster",
+      "license": "CC0",
+      "author": {
+        "Amal Kumar": "All"
+      },
+      "license_url": "https://polyhaven.com/en/license",
+      "source_sha256": "359f814292005ab16be86807678a4a51e8256a87c282ebf5f5333ce18c428fba"
+    },
+    {
+      "file": "assets/materials/clay_plaster-rough-512.webp",
+      "bytes": 8090,
+      "sha256": "fe6da454d2918e75f7795bd89c83279f9cc13b7327db6545be82f6c37caca9c3",
+      "size": 512,
+      "material": "wall",
+      "channel": "Rough",
+      "source": "https://polyhaven.com/a/clay_plaster",
+      "license": "CC0",
+      "author": {
+        "Amal Kumar": "All"
+      },
+      "license_url": "https://polyhaven.com/en/license",
+      "source_sha256": "e91a6238456b54a82dbf2c025e0b046851c90e7e772fe2affd26a46b243ce7b7"
+    },
+    {
+      "file": "assets/materials/casing-color-512.webp",
+      "bytes": 10220,
+      "sha256": "dc75a2479db70b6e8f968c27bc91f884d044d8ae1ec98862014cd74e2121798d",
+      "size": 512,
+      "channel": "color",
+      "material": "floor",
+      "source": "original xArtists procedural casing limestone, repurposed as simulated stone finish",
+      "license": "original project asset, no third-party input"
+    },
+    {
+      "file": "assets/materials/casing-normal-512.webp",
+      "bytes": 323810,
+      "sha256": "c6b5393a174824892a224fbd7d4b7745a5afc0716545fc1f2062ca6100caccb5",
+      "size": 512,
+      "channel": "normal",
+      "material": "floor",
+      "source": "original xArtists procedural casing limestone, repurposed as simulated stone finish",
+      "license": "original project asset, no third-party input"
+    },
+    {
+      "file": "assets/materials/casing-roughness-512.webp",
+      "bytes": 81516,
+      "sha256": "78ee5537794f5d0a72817120e7401fe93588bee39e38a17419d06bdf9af222eb",
+      "size": 512,
+      "channel": "roughness",
+      "material": "floor",
+      "source": "original xArtists procedural casing limestone, repurposed as simulated stone finish",
+      "license": "original project asset, no third-party input"
+    }
+  ]
+}
