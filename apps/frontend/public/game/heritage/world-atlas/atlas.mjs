@@ -1,6 +1,7 @@
 import {localCommunity} from '../../city-community.mjs';
 const worldLife=localCommunity();
 import {renderEncounter} from './encounter.mjs';
+import {BUCEGI_SITE,isBucegiIndex,renderBucegiPortal} from './bucegi-portal.mjs';
 const svgNS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
 const [land,sites]=await Promise.all([fetch('./land.json').then(r=>r.json()),fetch('./catalogue.json').then(r=>r.json())]);
 const groups=[
@@ -13,7 +14,8 @@ const groups=[
  {name:'Gizeh',lon:31.134197803,lat:29.979182139,ids:[16]},
  {name:'Cambodge',lon:103.9,lat:13.4,ids:[19]},
  {name:'Nord du Pérou',lon:-79.2,lat:-7.9,ids:[20]},
- {name:'Athènes',lon:23.7,lat:38.0,ids:[21]}
+ {name:'Athènes',lon:23.7,lat:38.0,ids:[21]},
+ {name:BUCEGI_SITE.label,lon:BUCEGI_SITE.lon,lat:BUCEGI_SITE.lat,ids:[BUCEGI_SITE.catalogueIndex]}
 ];
 const measured=[{name:'Gavrinis',lon:-2.8985801313109625,lat:47.57202018475885,ids:[0],terrain:true},{name:'Locmariaquer · monuments',lon:-2.95017,lat:47.57168,ids:[1,2,3],terrain:true}];
 const project=(lon,lat)=>[(lon+180)*3,(90-lat)*3];
@@ -56,14 +58,14 @@ function select(i,panning=true){selected=i;const s=sites[i],d=$('details');d.rep
  const a=document.createElement('a');a.textContent='Source institutionnelle ↗';a.href=s['Source primaire / institution'];a.target='_blank';a.rel='noopener';d.append(a);
  if(i===0||i===1){const img=document.createElement('img');img.className='map-preview';img.src=i===0?'./Gavrinis-topographie.png':'./Locmariaquer-monuments-topographie.png';img.alt='Aperçu du terrain IGN mesuré';d.append(img);const walk=document.createElement('a');walk.href='../survey-experience/?site='+(i===0?'gavrinis':'locmariaquer');walk.textContent='Explorer le relief 3D et la photo IGN →';walk.style.display='block';walk.style.marginTop='10px';d.append(walk);const photo=document.createElement('a');photo.href='../survey-experience/'+(i===0?'gavrinis-ortho-512.webp':'locmariaquer-monuments-ortho-512.webp');photo.textContent='Voir la photographie aérienne IGN · Licence Ouverte 2.0';photo.style.display='block';photo.style.marginTop='8px';d.append(photo);if(i===1){const loc=document.createElement('p');loc.textContent='Recentré sur les trois points officiels Mérimée, distincts de l’ancien repère d’accès CMN.';d.append(loc)}}
  if(i===16){const giza=document.createElement('a');giza.className='giza-link';giza.href='../giza/';giza.textContent='Explorer le plateau 3D à l’échelle réelle →';d.append(giza);const guided=document.createElement('a');guided.className='giza-guided-link';guided.href='../giza/?guided=1';guided.textContent='Préparer une visite guidée à Gizeh →';d.append(guided)}
- renderEncounter(d,s.Site,i,worldLife,sites);
+ if(isBucegiIndex(i))renderBucegiPortal(d);else renderEncounter(d,s.Site,i,worldLife,sites);
  renderList();if(panning){const g=groups.find(g=>g.ids.includes(i));if([0,1,2,3].includes(i)){const m=measured[i===0?0:1];focus(m.lon,m.lat,1500)}else focus(g.lon,g.lat,3)}else draw();
 }
-function renderList(){const term=n($('search').value),container=$('sites');container.replaceChildren();sites.forEach((s,i)=>{if((filter&&!filter.includes(i))||!n(s.Site+' '+s['Pays / région']).includes(term))return;const b=document.createElement('button');b.className='site'+(selected===i?' selected':'');b.dataset.site=i;const t=document.createElement('b');t.textContent=s.Site;const sub=document.createElement('small');sub.textContent=s['Pays / région'];b.append(t,sub);if(i===0||i===1){const badge=document.createElement('span');badge.className='badge';badge.textContent='Terrain IGN';b.append(badge)}else if(i===16){const badge=document.createElement('span');badge.className='badge';badge.textContent='Maquette 3D';b.append(badge)}b.addEventListener('click',()=>select(i));container.append(b)});if(!container.children.length)container.textContent='Aucun résultat';}
+function renderList(){const term=n($('search').value),container=$('sites');container.replaceChildren();sites.forEach((s,i)=>{if((filter&&!filter.includes(i))||!n(s.Site+' '+s['Pays / région']).includes(term))return;const b=document.createElement('button');b.className='site'+(selected===i?' selected':'');b.dataset.site=i;const t=document.createElement('b');t.textContent=s.Site;const sub=document.createElement('small');sub.textContent=s['Pays / région'];b.append(t,sub);if(i===0||i===1){const badge=document.createElement('span');badge.className='badge';badge.textContent='Terrain IGN';b.append(badge)}else if(i===16){const badge=document.createElement('span');badge.className='badge';badge.textContent='Maquette 3D';b.append(badge)}else if(isBucegiIndex(i)){const badge=document.createElement('span');badge.className='badge';badge.textContent='Parcours virtuel';b.append(badge)}b.addEventListener('click',()=>select(i));container.append(b)});if(!container.children.length)container.textContent='Aucun résultat';}
 function zoom(f){const prev=scale;scale=Math.min(2500,Math.max(1,scale*f));tx=540-(540-tx)*scale/prev;ty=270-(270-ty)*scale/prev;draw()}
 $('plus').onclick=()=>zoom(2);$('minus').onclick=()=>zoom(.5);$('world').onclick=()=>{filter=null;scale=1;tx=ty=0;renderList();draw()};$('bretagne').onclick=()=>{filter=groups[0].ids;select(0,false);focus(-2.927,47.572,1500)};$('search').oninput=()=>{filter=null;renderList()};
 const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
 svg.addEventListener('pointerdown',e=>{if(e.target.closest('.marker'))return;const p=pt(e);drag={id:e.pointerId,x:p.x,y:p.y,tx,ty};svg.setPointerCapture(e.pointerId)});
 svg.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;const p=pt(e);tx=drag.tx+p.x-drag.x;ty=drag.ty+p.y-drag.y;draw()});
 svg.addEventListener('pointerup',()=>drag=null);svg.addEventListener('pointercancel',()=>drag=null);svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.32:1/1.32)},{passive:false});
-window.addEventListener('resize',draw);if(new URLSearchParams(location.search).get('site')==='giza')select(16);else{select(0,false);draw()};
+window.addEventListener('resize',draw);const requestedSite=new URLSearchParams(location.search).get('site');if(requestedSite==='giza')select(16);else if(requestedSite===BUCEGI_SITE.id)select(BUCEGI_SITE.catalogueIndex);else{select(0,false);draw()};

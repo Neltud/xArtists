@@ -1,0 +1,9 @@
+# Bucegi — sources, droits et limites
+
+Parcours standalone V3 Perf3. Le relief régional dérive du Copernicus DEM GLO-30 public, source et projection décrites dans [registry.json](registry.json), interpolation 25 m locale à partir d'une source nominale 30 m, rendu à 50 m. Altitudes orthométriques EGM2008, repères géographiques représentatifs et non mesures exactes du rocher ou de la cavité. Licence source : https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf.
+
+Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+
+[Matériaux et provenance](materials.json) : textures analogues Poly Haven CC0, ciel générique CC0 (Greg Zaal/Jarod Guest), extrait rocheux de la photo « Sfinx 2006 » d'Al at Dutch Wikipedia, domaine public dédié par l'auteur, [notice Commons](https://commons.wikimedia.org/wiki/File:Sfinx_2006.jpg). L'extrait est une adaptation de surface, ni albédo calibré ni scan; matériaux de Babele et grotte interprétés, voir chaque empreinte et recette dans le registre. Aucun pixel provenant des photographies sous share-alike étudiées séparément n'est importé. Three.js MIT : [licence](THREE-LICENSE.txt).
+
+[Registre géosites](geosites.json) : formations naturelles, contexte géologique documenté ; Sfinxul et Babele sont des volumes interprétés, pas un relevé laser. Aucune géométrie de scan protégé n'a été reprise. Le parcours dans la grotte est pédagogique puis expressément fictif; il ne représente aucune instruction d'accès physique. Récompense locale virtuelle uniquement, aucune transaction, vente, prélèvement, mobilité PNJ, aucun titre financier ni crédit hub.
