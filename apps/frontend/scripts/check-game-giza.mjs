@@ -70,6 +70,17 @@ try {
   assert(initial.walking,'default must be first-person walking');
   assert(Math.hypot(initial.x+440,initial.z+60)<.02&&Math.abs(initial.eye-1.72)<.01&&!initial.blocked,'actual first-person spawn and ground clearance');
   assert.equal(await p.locator('[data-place=overview].active').count(),1);
+  // Mobile walking now begins with a genuinely compact HUD. Test the
+  // explicit menu rather than reaching into the hidden controls.
+  const checkCompact=async()=>{
+    if(!mobile){assert(await p.locator('#panel').isVisible());assert(!(await p.locator('#mobileControls').isVisible()));return}
+    assert(await p.locator('#panel').evaluate(e=>e.hidden&&e.inert),'walking panel must be hidden and inert');
+    assert(await p.locator('#heritageJoystick').isVisible()&&await p.locator('#map').isVisible()&&await p.locator('#ascent-start').isVisible());
+    assert.equal(await p.locator('#compact-menu-toggle').getAttribute('aria-expanded'),'false');
+    const toggle=await p.locator('#compact-menu-toggle').boundingBox();assert(toggle&&toggle.width>=44&&toggle.height>=44);
+  };
+  await checkCompact();
+  if(mobile){await click(p.locator('#compact-menu-toggle'));assert(await p.locator('#panel').isVisible());assert.equal(await p.locator('#compact-menu-toggle').getAttribute('aria-expanded'),'true')}
   await click(p.locator('#walk'));
   const aerial=result.aerial=await read();assert(!aerial.walking&&aerial.gl===0);
   assert(Math.hypot(aerial.x-735,aerial.y-355,aerial.z-770)<0.2,'explicit aerial overview changed unexpectedly');
@@ -99,6 +110,7 @@ try {
   await click(p.locator('#closeDialog'));
   await click(p.locator('[data-place=khufu]'));await click(p.locator('#walk'));
   const start=result.start=await read();assert(start.walking&&Math.abs(start.eye-1.72)<.01&&!start.blocked&&start.gl===0);
+  await checkCompact();
   let cdp,held=false;
   try {
     if(mobile){
