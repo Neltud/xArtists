@@ -12,6 +12,11 @@
       "generated": false
     },
     {
+      "file": "bucegi-locale.mjs",
+      "sha256": "1ab274294331f9c8d98ab685cffc872332e667efe935ea1163dd4ddc5f4232bf",
+      "generated": false
+    },
+    {
       "file": "geosites.json",
       "sha256": "8f1ab1c37b46db83c80d33c39d69d562fca36a0008414e71df98932d2e4c00e0",
       "generated": false
@@ -23,7 +28,7 @@
     },
     {
       "file": "index.html",
-      "sha256": "24cf456eefdc00e0ebdaabddd87238c2771989fd6f76c4f10c299e84e2fb00b5",
+      "sha256": "6f1d0143360a4596c2137136a80ae8b6ce397cd1c6eef71f0009d43de68eb2d7",
       "generated": false
     },
     {
@@ -34,6 +39,11 @@
     {
       "file": "level.mjs",
       "sha256": "272622385dd5a12fdce59b0b45dd26e46ab0d02be4416a8be076758ba10ebf55",
+      "generated": false
+    },
+    {
+      "file": "locale-entry.mjs",
+      "sha256": "272f2678af55e29d66e83f7b9ca3d96c4f97a5c1e799bd980fd9fb8d3a1f9207",
       "generated": false
     },
     {
@@ -103,7 +113,7 @@
     },
     {
       "file": "mission.bundle.mjs",
-      "sha256": "c4b98606f28134c5150449666a66bd2b241c16c50680d46ff91ac833b3aecc0b",
+      "sha256": "c610a314b34cea8b5fa481826e7a6c40b1ffc68f740ae296c8434bf4fa346193",
       "generated": true
     },
     {
@@ -113,7 +123,7 @@
     },
     {
       "file": "mission.mjs",
-      "sha256": "e5f484a6e6bb1e93e7e3431cc4d1475989e5175bf9b54b8ed852187c4ef362a5",
+      "sha256": "455701fc64f188370b482780ce29cd8d4c52cc37b67f1d010502c2d372b4a65b",
       "generated": false
     },
     {
@@ -152,5 +162,11 @@
       "generated": false
     }
   ],
-  "bundleSHA256": "c4b98606f28134c5150449666a66bd2b241c16c50680d46ff91ac833b3aecc0b"
+  "bundleSHA256": "c610a314b34cea8b5fa481826e7a6c40b1ffc68f740ae296c8434bf4fa346193",
+  "dependencyFiles": [
+    {
+      "file": "public/game/city-locale.mjs",
+      "sha256": "36b6804c5e52160facca5178c9e87c5943dc05fe644f78caa3fce68f13aed518"
+    }
+  ]
 }

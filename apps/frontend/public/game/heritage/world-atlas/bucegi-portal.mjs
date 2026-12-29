@@ -2,14 +2,15 @@ import {BUCEGI_RELEASE_RECEIPT,BUCEGI_PUBLIC_ALLOWLIST} from './bucegi-release-p
 export const BUCEGI_SITE=Object.freeze({id:'bucegi',catalogueIndex:22,label:'Bucegi · Babele et Sfinxul',lat:45.40658,lon:25.47158,plannedPath:'../bucegi/?mode=story'});
 // Source-controlled release allowlist: exact verified artifact only, no
 // browser parameters, local state, external service, or arbitrary route.
-const BUNDLE='c4b98606f28134c5150449666a66bd2b241c16c50680d46ff91ac833b3aecc0b';
-const MOBILE='65a6b8c68afe4990ccc7421ca9eb9babddb423a4584621a3c33d0221a5861984';
-const DESKTOP_FRESH='69765133b6a2d686fc7eaa11ef000ab72708d8031349eb987e144df78cb40ae1';
-const DESKTOP_RESUME='4b7dea09afbc414312751afee3ac043690c2fa6b66a3720d342d647e25422b63';
-const LINKS=Object.freeze(['f06020e89c29210d59fb796a4888be679cff1b6d2aaac4cc51bca1fcb8efdfac','e250954e8b82b610b35f4ad1d180ba3d56df49fa495f7718bf87caf55bf1a8a2']);
+const BUNDLE='c610a314b34cea8b5fa481826e7a6c40b1ffc68f740ae296c8434bf4fa346193';
+const MOBILE_FRESH='281c6a420efb44b0c2d1e3b62f826e41bc00ad3128462b21b71a11bcdf1e88ca';
+const MOBILE_RESUME='f6b015f2981f0d41143b9c1a383c7383da3e361eaddcc91cfd67f6551f260d4b';
+const DESKTOP='3ffd8fcec56743a7d3693ea62c35b7a9d42056d7af73603992f7178ce5f166fd';
+const INTEGRATION='b4b460a8bb620487a2ff7f1685028f41f03831e47c4374b3e128e71f9109e45d';
+const SOURCE_MANIFEST='6228b17fa908736e58fcc9f2f42381ecbad247b7e5e38d893d298b20fce9471f';
 export function bucegiLaunchURL(){
  const p=BUCEGI_RELEASE_RECEIPT;
- if(p?.schema!=='xartists-bucegi-release-receipt/v1'||p?.integrationManifestSHA256!=='0bdc0e91764b8ad46c18d083c128dbab471434abf319d6e49a9014f11f381795'||p?.desktop?.summarySHA256!=='01aae9a6437d9f04945a5ff55e847aae98b68b9231fa608658c2ed4d4b570ce9'||p?.desktop?.continuity!=='13 fresh + 1 ordinary saved resume, not continuous'||BUCEGI_PUBLIC_ALLOWLIST.length!==1||BUCEGI_PUBLIC_ALLOWLIST[0]!==BUCEGI_SITE.id||p?.site!==BUCEGI_SITE.id||p.bundleSHA256!==BUNDLE||p.publicRoute!==BUCEGI_SITE.plannedPath||p.mobile?.width!==390||p.mobile?.count!==14||p.mobile?.fresh!==true||p.mobile?.receiptSHA256!==MOBILE||p.desktop?.width!==960||p.desktop?.count!==14||p.desktop?.freshSHA256!==DESKTOP_FRESH||p.desktop?.resumeSHA256!==DESKTOP_RESUME||p.integrated?.length!==2||!p.integrated.every((r,i)=>r.width===[390,960][i]&&r.firstObjective===1&&r.returnedAtlas===true&&r.receiptSHA256===LINKS[i]))return null;
+ if(p?.schema!=='xartists-bucegi-release-receipt/v1'||p?.integrationManifestSHA256!==INTEGRATION||p?.sourceManifestSHA256!==SOURCE_MANIFEST||BUCEGI_PUBLIC_ALLOWLIST.length!==1||BUCEGI_PUBLIC_ALLOWLIST[0]!==BUCEGI_SITE.id||p?.site!==BUCEGI_SITE.id||p.bundleSHA256!==BUNDLE||p.publicRoute!==BUCEGI_SITE.plannedPath||p.mobile?.width!==390||p.mobile?.language!=='fr'||p.mobile?.localeSource!=='default'||p.mobile?.count!==14||p.mobile?.continuity!=='7 fresh + 7 ordinary saved resume, not continuous'||p.mobile?.freshSHA256!==MOBILE_FRESH||p.mobile?.resumeSHA256!==MOBILE_RESUME||p.desktop?.width!==960||p.desktop?.language!=='en'||p.desktop?.localeSource!=='atlas-referrer'||p.desktop?.count!==14||p.desktop?.continuity!=='14 fresh continuous'||p.desktop?.receiptSHA256!==DESKTOP||p.integrated?.length!==2||!p.integrated.every((r,i)=>r.width===[390,960][i]&&r.language===['fr','en'][i]&&r.firstObjective===1&&r.returnedAtlas===true&&r.receiptSHA256===[MOBILE_RESUME,DESKTOP][i])||p.integrated[0].freshSHA256!==MOBILE_FRESH)return null;
  return BUCEGI_SITE.plannedPath;
 }
 export function isBucegiIndex(i){return i===BUCEGI_SITE.catalogueIndex;}
