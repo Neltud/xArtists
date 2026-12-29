@@ -1,5 +1,5 @@
 import {createNavigationWalker,createSceneDiscCollision,orientToObjective,look360,turnHeading} from './navigation.mjs';
-export const ROOM=Object.freeze({width:18,length:26,height:4.8,bounds:Object.freeze({minX:-8.9,maxX:8.9,minZ:-12.9,maxZ:12.9}),spawn:Object.freeze({x:0,z:10.8}),overview:Object.freeze({x:0,z:10.8,eyeY:1.65,yaw:0,pitch:-.015}),preview:Object.freeze({x:0,z:-2.8}),initialTarget:2,eyeHeight:1.65,cardRadius:4.5,cardWidth:2.38,cardHeight:1.45,pageSize:16});
+export const ROOM=Object.freeze({width:18,length:26,height:4.8,bounds:Object.freeze({minX:-8.9,maxX:8.9,minZ:-12.9,maxZ:12.9}),spawn:Object.freeze({x:0,z:10.8}),overview:Object.freeze({x:0,z:9.0,eyeY:1.65,yaw:0,pitch:-.035}),preview:Object.freeze({x:0,z:-2.8}),initialTarget:2,eyeHeight:1.65,cardRadius:4.5,cardWidth:2.38,cardHeight:1.45,pageSize:16});
 export const SOLIDS=Object.freeze([
  {id:'left-grid-envelope',x:-8.0,z:0,halfX:.48,halfZ:10.4},
  {id:'right-grid-envelope',x:8.0,z:0,halfX:.48,halfZ:10.4},
@@ -19,3 +19,11 @@ export function createShowroomWalker(){return createNavigationWalker({floorAt:()
 export function cardDistance(player,card){return Math.hypot(player.x-card.x,player.z-card.z)}
 export function validCardInteraction(player,slot,rayId,entry){return !!(entry&&slot&&rayId===entry.entryId&&player&&Number.isFinite(player.x)&&Number.isFinite(player.z)&&cardDistance(player,slot)<=ROOM.cardRadius)}
 export {orientToObjective,look360,turnHeading};
+
+// Editorial camera-only framing; never changes the walker or physical interaction.
+export function showroomFov(width,height,overview=false){return width<height?(overview?86:82):(overview?61:65)}
+
+// Separate editorial mobile framing; the wide overview remains available.
+export const PORTRAIT_OVERVIEW=Object.freeze({x:0,z:6.7,eyeY:1.75,yaw:0,pitch:.035});
+export function overviewView(width,height,wide=false){return width<height&&!wide?PORTRAIT_OVERVIEW:ROOM.overview}
+export function editorialFov(width,height,wide=false){return width<height&&!wide?72:showroomFov(width,height,true)}
