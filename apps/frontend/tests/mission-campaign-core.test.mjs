@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateCampaign,createCampaign,currentTask,currentScene,isWalkable,segmentWalkable,stepCampaign,skipCinematic,interactCampaign,getDialogueLine,continueDialogue,advanceStage,taskTarget,togglePause,npcPose,encodeCheckpoint,decodeCheckpoint,campaignProgress} from '../public/game/mission-campaign-core.mjs';
+import {validateCampaign,createCampaign,currentTask,currentScene,isWalkable,segmentWalkable,stepCampaign,skipCinematic,interactCampaign,getDialogueLine,continueDialogue,answerCampaignChoice,advanceStage,taskTarget,togglePause,npcPose,encodeCheckpoint,decodeCheckpoint,campaignProgress} from '../public/game/mission-campaign-core.mjs';
 import {addCampaignSet,addCampaignCharacter,createMeshCollector} from '../public/game/mission-campaign-mesh.mjs';
 const actor={name:'Guide de test',height:1.75,skin:[.6,.4,.3],shirt:[.1,.4,.5],pants:[.2,.2,.3],hair:[.1,.1,.1],accent:[.8,.7,.2],style:'cap'};
 const scene={id:'fixture',title:'Fixture',bounds:[-5,5,-5,5],spawn:[0,3,0],objects:[
@@ -43,4 +43,28 @@ test('checkpoints restore only matching valid local state',()=>{
 test('native mesh adapter emits actual finite geometry and animated characters',()=>{
  let p=fresh(),m=createMeshCollector();const r=addCampaignSet(m,scene,p.materials);assert.equal(r.objects,4);assert(m.triangleCount>30);assert(m.data().every(Number.isFinite));
  const a=createMeshCollector(),b=createMeshCollector();addCampaignCharacter(a,actor,{x:0,z:0,walking:true,phase:0},{});addCampaignCharacter(b,actor,{x:0,z:0,walking:true,phase:1.5},{});assert(a.data().every(Number.isFinite));assert.notDeepEqual(a.data(),b.data());
+});
+
+import {campaignAtlas,campaignJournal,preserveCampaignProgress} from '../public/game/mission-campaign-atlas.mjs';
+import {createCampaignSurfaceMesh} from '../public/game/mission-campaign-surface.mjs';
+
+test('collect and choice validate input, freeze movement, reject wrong choice, catalogue journal entry, and preserve progress',()=>{
+ let p=structuredClone(pack),st=p.missions[0].stages[0];st.tasks=[
+ {id:'c',kind:'collect',point:'p',label:'Collect',result:'Collected',radius:1.2,evidence:{title:'Note',note:'Fixture observation'}},
+ {id:'q',kind:'choice',point:'p',label:'Choice',result:'Correct',radius:1.2,question:'Question?',options:['A','B'],correct:1,feedback:'Try again'}];
+ p.scenes.fixture.region='Test region';p.scenes.fixture.atlasRegion='Proposed hub';p.scenes.fixture.atlasPlacement={kind:'proposed'};
+ validateCampaign(p);
+ for(const change of [q=>q.missions[0].stages[0].tasks[0].evidence.note='',q=>q.missions[0].stages[0].tasks[1].correct=2,q=>q.missions[0].stages[0].tasks[1].options=['A','A']]){const bad=structuredClone(p);change(bad);assert.throws(()=>validateCampaign(bad));}
+ let s=skipCinematic(createCampaign(p));assert.equal(interactCampaign(p,s).taskIndex,0);
+ s={...s,player:{...s.player,x:0,z:-1}};s=interactCampaign(p,s);assert.equal(campaignJournal(p,s).length,1);
+ s=interactCampaign(p,s);assert.equal(s.mode,'choice');assert.equal(stepCampaign(p,s,{forward:1},.1),s);assert.equal(answerCampaignChoice(p,s,9),s);
+ assert.equal(answerCampaignChoice(p,togglePause(s),1).taskIndex,1);s=answerCampaignChoice(p,s,0);assert.equal(s.mode,'choice');assert.equal(s.message,'Try again');
+ s=answerCampaignChoice(p,s,1);assert.equal(s.mode,'stage-complete');assert.equal(s.cleared.length,1);
+ const n=preserveCampaignProgress(s,createCampaign(p));assert.equal(campaignJournal(p,n).length,1);assert.equal(campaignAtlas(p,n).completed,1);assert.equal(campaignAtlas(p,n).groups[0].region,'Proposed hub');
+ assert.equal(decodeCheckpoint(p,encodeCheckpoint(p,s)).cleared.length,1);
+});
+test('surface projection preserves geometry count and encodes finite materials',()=>{
+ const p=fresh(),scene=p.scenes.fixture,m=createMeshCollector();addCampaignSet(m,scene,p.materials);
+ const data=createCampaignSurfaceMesh(scene,p.materials,createMeshCollector,addCampaignSet);
+ assert.equal(data.length,m.data().length);assert(data.every(Number.isFinite));assert.equal(data[9],3);
 });
