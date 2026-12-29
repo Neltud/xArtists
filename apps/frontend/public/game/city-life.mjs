@@ -120,7 +120,7 @@ function walkCitizen(schedule,distance,reverse){
 export function pedestrians(seconds){
  const t=Number.isFinite(seconds)?seconds:0;
  return scheduleCitizens().map((s,i)=>{
-  const base={id:'citizen-'+i,color:citizenClothes[i%citizenClothes.length],phase:i*1.73,style:['visitor','curator','architect'][i%3],skin:citizenSkins[i%citizenSkins.length],activity:s.activity};
+  const base={id:'citizen-'+i,home:s.a.id,work:s.b.id,color:citizenClothes[i%citizenClothes.length],phase:i*1.73,style:['visitor','curator','architect'][i%3],skin:citizenSkins[i%citizenSkins.length],activity:s.activity};
   // Keep the resident at a verified door if a future map makes the journey unreachable.
   if(!s.length)return {...base,...s.a.door,facing:0,moving:false,speed:0,destination:s.a.id};
   const intent=journeyPose(s.timing,t,i*17.3,s.length);

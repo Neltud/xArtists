@@ -1,3 +1,4 @@
+import {personality} from './city-social.mjs';
 import {MERCH_UNIT_ID,addMerchShelf,addMerchMannequins,MERCH_VENDOR_ROLE} from './city-merch-catalog.mjs';
 // Grand Galerie des Horizons: one actual pedestrian floor in an existing
 // cultural retail site. Units are physical design references only: NOT
@@ -52,11 +53,12 @@ export function mallRoom(site,base){
 export function mallNearUnit(room,p){if(!room?.mallScene||!p||![p.x,p.z].every(Number.isFinite))return null;return mallUnits.find(q=>Math.hypot(p.x-q.desk.x,p.z-q.desk.z)<=1.4)||null;}
 export function mallUnitAt(room,p){if(!room?.mallScene||!p)return null;return mallUnits.find(q=>p.x>q.rect[0]&&p.x<q.rect[2]&&p.z>q.rect[1]&&p.z<q.rect[3])||null;}
 export function mallInForum(room,p){return !!room?.mallScene&&p.z<-11.6;}
+const visitors=Array.from({length:6},(_,i)=>personality('visitor-'+i));
 export function mallResidents(room,elapsed,observer){
  if(!room?.mallScene||!observer||!Number.isFinite(elapsed))return [];
  const people=mallUnits.map((u,i)=>({id:u.id,x:u.guide.x,z:u.guide.z,facing:u.side>0?-Math.PI/2:Math.PI/2,role:u.id===MERCH_UNIT_ID?MERCH_VENDOR_ROLE:'Guide du local',color:u.color,phase:i,walking:false}));
  for(let i=0;i<6;i++){
-  const t=elapsed*.27+i*1.07,x=(i%2?8.2:-8.2)+.32*Math.sin(t*.8),z=11.2*Math.sin(t);
+  const t=elapsed*(.22+.05*visitors[i].energy)+i*1.07,x=(i%2?8.2:-8.2)+.32*Math.sin(t*.8),z=11.2*Math.sin(t);
   people.push({id:'visitor-'+i,x,z,facing:Math.cos(t)>0?Math.PI:0,role:'Visiteur',color:placements[i][2],phase:i+5,walking:true});
  }
  return people.sort((a,b)=>Math.hypot(a.x-observer.x,a.z-observer.z)-Math.hypot(b.x-observer.x,b.z-observer.z)).filter(p=>Math.hypot(p.x-observer.x,p.z-observer.z)<18).slice(0,8);

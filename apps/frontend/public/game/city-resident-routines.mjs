@@ -1,3 +1,4 @@
+import {personality,locomotion,progress,progressRate} from './city-social.mjs';
 // Seeded local intentions on actual authored pedestrian space. The crowd
 // model still owns accepted movement and collision; this only supplies goals.
 // No randomness from wall time, external AI, network, or graphics tier.
@@ -71,6 +72,8 @@ function localPlan(p){
  const row=residentGoalSites[Number(String(p.id).slice(6))];
  const goals=row&&row[0]===p.x&&row[1]===p.z&&row[2]===p.dx&&row[3]===p.dz
   ?row[4].map(([x,z])=>({x,z})):verifyLocalGoalSites(p);
+ const traits=personality(p.id),{kind,pace}=locomotion(p);
+ const maxRate={walk:1.5,bound:1.875,swim:1.71,glide:2}[kind];
  const random=rng(p.id+'-local-intention-v1'),legs=[];
  let total=0,last=-1,previousHeading=p.phase||0;
  // Every trip starts/ends at the same authored promenade anchor; pauses and
@@ -79,10 +82,10 @@ function localPlan(p){
   let index=Math.floor(random()*goals.length);
   if(index===last&&goals.length>1)index=(index+1+Math.floor(random()*(goals.length-1)))%goals.length;
   last=index;
-  const goal=goals[index],d=distance(p,goal),peak=.37+.13*random(),travel=Math.max(1.6,1.5*d/peak);
-  const out=heading(p,goal),back=heading(goal,p),pause=.95+random()*3.8,rest=1.6+random()*6.2;
+  const goal=goals[index],d=distance(p,goal),peak=Math.min(.5,.37+.07*random()+.055*traits.energy+.12*(pace-1)),travel=Math.max(1.6,maxRate*d/peak);
+  const out=heading(p,goal),back=heading(goal,p),pause=.95+random()*3.2+.6*traits.patience,rest=1.6+random()*5.2+traits.curiosity;
   for(const phase of [
-   {kind:'pause',a:p,b:p,duration:pause,from:previousHeading,to:out,gesture:i%3===0?'observe':'listen'},
+   {kind:'pause',a:p,b:p,duration:pause,from:previousHeading,to:out,gesture:i%3===0||traits.sociability<.25?'observe':'listen'},
    {kind:'walk',a:p,b:goal,duration:travel,from:out,to:out,gesture:'none'},
    {kind:'pause',a:goal,b:goal,duration:rest,from:out,to:back,gesture:i%3===1?'sketch':'observe'},
    {kind:'walk',a:goal,b:p,duration:travel,from:back,to:back,gesture:'none'}
@@ -91,14 +94,14 @@ function localPlan(p){
  }
  // Close the heading loop too, without a sudden spin at cycle wrap.
  if(legs.length)legs[0].from=previousHeading;
- const plan={goals,legs,total,offset:random()*total};
+ const plan={kind,goals,legs,total,offset:random()*total};
  plans.set(p.id,plan);return plan;
 }
 export function localGoalPose(p,seconds){
  const plan=localPlan(p);
  if(!plan.total)return {x:p.x,z:p.z,moving:false,speed:0,facing:p.phase||0,gesture:'observe',intention:'pause'};
  const t=wrap(finite(seconds)+plan.offset,plan.total),leg=plan.legs.find(l=>t<l.end)??plan.legs.at(-1),u=clamp((t-leg.start)/leg.duration,0,1);
- const f=leg.kind==='walk'?smooth(u):0,d=distance(leg.a,leg.b),speed=leg.kind==='walk'?6*u*(1-u)*d/leg.duration:0;
+ const f=leg.kind==='walk'?progress(plan.kind,u):0,d=distance(leg.a,leg.b),speed=leg.kind==='walk'?progressRate(plan.kind,u)*d/leg.duration:0;
  return {x:leg.a.x+(leg.b.x-leg.a.x)*f,z:leg.a.z+(leg.b.z-leg.a.z)*f,moving:speed>.045,
   speed:speed>.045?speed:0,facing:turn(leg.from,leg.to,smooth(u)),gesture:speed>.045?'none':leg.gesture==='none'?'observe':leg.gesture,
   intention:leg.kind,goal:leg.goal};
