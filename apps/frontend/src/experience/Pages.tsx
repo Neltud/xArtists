@@ -49,7 +49,7 @@ export function Home(){
     </Link>
     <figcaption>{fr?'Deux autres œuvres à découvrir sur MultiversX :':'Two other works to discover on MultiversX:'} <a href="https://explorer.multiversx.com/nfts/ALISTOR-a646bc-03" target="_blank" rel="noopener noreferrer">TRANSMUNDO 03 ↗</a> · <a href="https://explorer.multiversx.com/nfts/BGG-2b627c-05" target="_blank" rel="noopener noreferrer">Line Up #03 ↗</a></figcaption>
    </figure></section>
-  <section className="xa-first-journeys" aria-labelledby="xa-first-what"><div className="xa-first-heading"><h2 id="xa-first-what" tabIndex={-1}>{c('navHomeChoose')}</h2><Link to="/guide" className="xa-text-link">{c('help')}<Icon name="arrow" size={16}/></Link></div>
+  <section className="xa-first-journeys" aria-labelledby="xa-first-what"><div className="xa-first-heading"><h2 id="xa-first-what" tabIndex={-1}>{c('navHomeChoose')}</h2><Link to={'/guide?world=page&lang='+lang} className="xa-text-link">{c('help')}<Icon name="arrow" size={16}/></Link></div>
    <div className="xa-v3-universes">
     {PRIMARY_AREAS.map(area=>{
      switch(area.id){
