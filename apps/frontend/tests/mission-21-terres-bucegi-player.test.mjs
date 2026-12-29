@@ -1,4 +1,4 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createBucegiPlayer,stepBucegiPlayer,bucegiNextObjective,BUCEGI_OBJECTIVES} from '../public/game/mission-21-terres-bucegi-player.mjs';
 test('entry, objective order and no remote interactions',()=>{let p=createBucegiPlayer();assert.equal(bucegiNextObjective(p).id,'arrival');p=stepBucegiPlayer(p,{interact:true});assert.equal(p.completed.length,0);for(const t of BUCEGI_OBJECTIVES){p={...p,x:t.x,z:t.z};p=stepBucegiPlayer(p,{interact:true})}assert.deepEqual(p.completed,['arrival','entrance','gallery']);assert.equal(bucegiNextObjective(p),null)});
-test('player cannot leave narrow safe corridor and timestep is capped',()=>{const p=createBucegiPlayer();const n=stepBucegiPlayer(p,{strafe:1,dt:100});assert.ok(Math.abs(n.x-p.x)<=.401);let q={...p,x:3.1};q=stepBucegiPlayer(q,{strafe:1,dt:.05});assert.equal(q.x,3.1)});
+test('player cannot leave narrow safe corridor and timestep is capped',()=>{const p=createBucegiPlayer();const n=stepBucegiPlayer(p,{strafe:1,dt:100});assert.ok(Math.abs(n.x-p.x)<=.401);let q={...p,x:3.1};q=stepBucegiPlayer(q,{strafe:-1,dt:.05});assert.equal(q.x,3.1)});
