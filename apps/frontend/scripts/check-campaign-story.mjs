@@ -65,3 +65,39 @@ export async function checkCampaignCinematics(browser,origin){
   console.log('PASS private story cinematic: GPU scene and portrait, skip/replay, subtitle, reduced motion and unchanged mission ordering');
  }finally{await context.close()}
 }
+
+// Synthetic silent MP3, no story or production recording.
+const silentMP3='SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/4zjAAAAAAAAAAAAASW5mbwAAAA8AAAAMAAAEOABERERERERERFVVVVVVVVVVZmZmZmZmZmZ3d3d3d3d3d3eIiIiIiIiIiJmZmZmZmZmZqqqqqqqqqqqqu7u7u7u7u7vMzMzMzMzMzN3d3d3d3d3d3e7u7u7u7u7u//////////8AAAAATGF2YzYxLjE5AAAAAAAAAAAAAAAAJARRAAAAAAAABDgOcoI5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/4xjEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjEOwAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjEdgAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjEsQAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
+export async function checkCampaignWorldAudio(browser,origin){
+ const fixture=storyFixture();
+ fixture.atlas.locations[0].design={style:'metropolitan',motif:'arcade',ambience:'city',note:'Synthetic arcade detail'};
+ fixture.atlas.locations[1].design={style:'garden',motif:'lattice',ambience:'nature',note:'Synthetic garden detail'};
+ fixture.characters[0].appearance={outfit:'artisan',hair:'wavy',accessory:'satchel',facial:'stubble',accent:'ochre',note:'Synthetic wardrobe'};
+ const clip=label=>({label,mime:'audio/mpeg',data:silentMP3,seconds:.65});
+ const bank={schema:'xartists.private-ambient-bank.v1',clips:{city:clip('Fixture street'),nature:clip('Fixture nature')}};
+ const context=await browser.newContext({viewport:{width:1150,height:850},reducedMotion:'reduce'}),outbound=[],errors=[];
+ await context.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl'?null:original.call(this,type,...args)}});
+ await context.route('**/*',route=>{if(new URL(route.request().url()).origin===origin)return route.continue();outbound.push(route.request().url());return route.abort()});
+ const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));
+ try{
+  await page.goto(origin+'/game/mission-campaign-story.html');
+  await page.locator('#manifest').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+  await page.waitForFunction(()=>document.querySelector('#progress').textContent.includes('0 / 2'));
+  assert.equal(await page.locator('#architecture-note').innerText(),'Synthetic arcade detail');
+  await page.locator('#cast-box summary').click();assert.match(await page.locator('#cast-list').innerText(),/Synthetic wardrobe/);
+  assert(await page.locator('#sound-toggle').isDisabled());
+  await page.getByText('Banque sonore locale',{exact:true}).click();
+  await page.locator('#sound-bank').setInputFiles({name:'fixture-audio.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bank))});
+  await page.waitForFunction(()=>!document.querySelector('#sound-toggle').disabled);
+  await page.locator('#sound-toggle').click();
+  await page.waitForFunction(()=>document.querySelector('#sound-status').textContent==='Fixture street');
+  await page.locator('#reader-action').click();await page.locator('#dialogue-next').click();await page.locator('#dialogue-next').click();
+  await page.locator('#reader-action').click();await page.locator('#next-stage').click();
+  await page.waitForFunction(()=>document.querySelector('#sound-status').textContent==='Fixture nature');
+  assert.equal(await page.locator('#architecture-note').innerText(),'Synthetic garden detail');
+  await page.locator('#sound-toggle').click();assert.equal(await page.locator('#sound-status').innerText(),'Son désactivé');
+  await page.locator('#clear').click();assert(await page.locator('#sound-toggle').isDisabled());
+  assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
+  console.log('PASS private world architecture and actor design, gesture-activated local audio and scene transition');
+ }finally{await context.close()}
+}

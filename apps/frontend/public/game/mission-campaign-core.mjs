@@ -10,7 +10,7 @@ const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const vec=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(finite);
 const text=(x,max=600)=>typeof x==='string'&&x.length>0&&x.length<=max;
 const exists=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
-const shapeSet=new Set(['box','sphere','cylinder','cone','torus','pyramid','boulder','stalactite']);
+const shapeSet=new Set(['box','sphere','cylinder','cone','torus','pyramid','boulder','stalactite','arch']);
 export function validateCampaign(pack){
  if(!pack||pack.schema!==CAMPAIGN_SCHEMA||!text(pack.id,80)||!text(pack.revision,120)||!pack.scenes||!pack.materials||!pack.characters||!Array.isArray(pack.missions)||!pack.missions.length)throw Error('Invalid campaign schema');
  const scenes=Object.values(pack.scenes),chars=pack.characters,missionIds=new Set(),stageIds=new Set();

@@ -4,6 +4,8 @@ import {validateCampaign,isWalkable,segmentWalkable,currentTask,currentStage,tas
 
 import {validateFilmDirection} from './mission-campaign-director.mjs';
 
+import {validateCharacterAppearance,ACCENT_COLORS} from './mission-campaign-character-design.mjs';
+
 export const STORY_SCHEMA='xartists.private-story.v1';
 export const MAX_STORY_BYTES=512*1024;
 const ID=/^[a-z0-9][a-z0-9-]{0,69}$/;
@@ -32,9 +34,9 @@ export function parseStoryManifest(raw){
  const atlas=parseLocationManifest(serialized),locs=new Set(atlas.locations.map(l=>l.id));
  need(Array.isArray(p.characters)&&p.characters.length>0&&p.characters.length<=80,'Personnages invalides');
  const chars=new Set(),characters=p.characters.map(c=>{
-  keys(c,['id','name','palette','style','height']);
+  keys(c,['id','name','palette','style','height','appearance']);
   need(validId(c.id)&&!chars.has(c.id)&&str(c.name,80)&&Number.isInteger(c.palette)&&c.palette>=0&&c.palette<palette.length&&styles.has(c.style)&&typeof c.height==='number'&&Number.isFinite(c.height)&&c.height>=1.2&&c.height<=2.1,'Personnage invalide ou dupliqué');
-  chars.add(c.id);return Object.freeze({...c});
+  const appearance=validateCharacterAppearance(c.appearance);chars.add(c.id);return Object.freeze({...c,...(appearance?{appearance}:{})});
  });
  need(Array.isArray(p.stages)&&p.stages.length>0&&p.stages.length<=150,'Étapes invalides');
  const ids=new Set(),covered=new Set();
@@ -59,7 +61,7 @@ export function parseStoryManifest(raw){
 }
 export function buildStoryCampaign(story){
  const visits=buildLocationCampaign(story.atlas),scenes=visits.scenes;
- const characters=Object.fromEntries(story.characters.map(c=>{const [skin,shirt,pants,hair,accent]=palette[c.palette];return [c.id,{name:c.name,height:c.height,style:c.style,skin,shirt,pants,hair,accent}]}));
+ const characters=Object.fromEntries(story.characters.map(c=>{const [skin,shirt,pants,hair,accent]=palette[c.palette];return [c.id,{name:c.name,height:c.height,style:c.style,skin,shirt,pants,hair,accent:c.appearance?ACCENT_COLORS[c.appearance.accent]:accent,...(c.appearance?{appearance:c.appearance}:{})}]}));
  const stages=story.stages.map(s=>{
   const scene=scenes[s.location];
   const positions=[[1.15,5],[-1.4,1.3],[1.35,-3]];

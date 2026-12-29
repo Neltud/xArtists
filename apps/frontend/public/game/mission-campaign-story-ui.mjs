@@ -5,6 +5,8 @@ import {createCampaign,skipCinematic,stepCampaign,interactCampaign,continueDialo
 import {createMeshCollector,addCampaignSet,addCampaignCharacter} from './mission-campaign-mesh.mjs';
 import {LIGHTING_PRESETS,filmDirection,buildOpeningFilm,sampleOpeningFilm,playerFilmCamera,dialogueFilmCamera,directedActorPose} from './mission-campaign-director.mjs';
 
+import {parseAmbientBank,createAmbientMixer,ambienceForLocation,MAX_AMBIENT_BYTES} from './mission-campaign-ambient.mjs';
+
 const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
 const svg=(tag,attrs={},text)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e};
 const norm=s=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
@@ -14,6 +16,24 @@ const quiet=window.matchMedia('(prefers-reduced-motion: reduce)');
 let story=null,pack=null,state=null,reader=false,filterGroup=null,preview=null,revision=0,mapZoom=1,mapCenter=[540,270],mapDrag=null,last=0;
 let filmEnabled=!quiet.matches,opening=null,filmPlan=null,direction=null,performanceClock=0,lastShot='';
 const renderer=rendererFor(canvas);
+let soundRevision=0;
+const mixer=createAmbientMixer({onChange:syncSound});
+function syncSound(){
+ const s=mixer.snapshot();
+ $('sound-toggle').disabled=!story||!s.hasBank||s.activating;
+ $('sound-toggle').setAttribute('aria-pressed',String(s.enabled));
+ text('sound-toggle',s.activating?'Activation…':s.enabled?'Couper le son':'Activer le son');
+ text('sound-status',s.status);text('sound-label',s.label);
+}
+function loadAmbientBank(raw){mixer.setBank(parseAmbientBank(raw));syncSound()}
+$('sound-toggle').onclick=()=>{if(mixer.snapshot().enabled)mixer.disable();else void mixer.enable()};
+$('sound-volume').oninput=e=>mixer.setVolume(Number(e.target.value)/100);
+$('sound-bank').onchange=async()=>{const f=$('sound-bank').files?.[0];if(!f)return;const version=++soundRevision;try{if(f.size>MAX_AMBIENT_BYTES)throw Error('Banque sonore trop volumineuse');const raw=await f.text();if(version===soundRevision)loadAmbientBank(raw)}catch(e){if(version===soundRevision)text('sound-status','Import refusé : '+(e.message||'fichier invalide'))}};
+function renderCast(s){
+ const el=$('cast-list');el.replaceChildren();$('cast-box').hidden=!s;
+ if(!s)return;
+ for(const id of s.cast){const c=pack.characters[id],item=document.createElement('div'),name=document.createElement('strong');item.className='cast-item';name.textContent=c.name;item.append(name);if(c.appearance){const note=document.createElement('p');note.textContent=c.appearance.note;item.append(note)}el.append(item)}
+}
 for(let x=0;x<=1080;x+=90)$('grid').append(svg('line',{x1:x,y1:0,x2:x,y2:540,class:'grid'}));
 for(let y=0;y<=540;y+=90)$('grid').append(svg('line',{x1:0,y1:y,x2:1080,y2:y,class:'grid'}));
 fetch('./heritage/world-atlas/land.json',{credentials:'omit'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(land=>{
@@ -101,7 +121,7 @@ function header(){
  const s=current(),l=location(s.location);
  text('chapter','Scène '+s.chapter+' · '+s.period);text('scene-title',s.title);text('scene-meta',l.title+' · '+l.region+' · fiction');text('transition',s.transition.label);text('scene-intro',s.intro);
  $('story-head').classList.remove('arrival');void $('story-head').offsetWidth;$('story-head').classList.add('arrival');
- renderer.load(pack.scenes[s.location],pack.materials);direction=filmDirection(s,l);filmPlan=buildOpeningFilm(pack.scenes[s.location],currentStage(pack,state),direction);opening=null;performanceClock=0;lastShot='';text('direction-note',LIGHTING_PRESETS[direction.lighting].label+' · '+direction.note);held.clear();preview=null;$('preview').hidden=true;filterGroup=null;$('filter').value='';
+ renderer.load(pack.scenes[s.location],pack.materials);direction=filmDirection(s,l);filmPlan=buildOpeningFilm(pack.scenes[s.location],currentStage(pack,state),direction);opening=null;performanceClock=0;lastShot='';text('direction-note',LIGHTING_PRESETS[direction.lighting].label+' · '+direction.note);text('architecture-note',l.design?.note||'');renderCast(s);mixer.select(ambienceForLocation(l));syncSound();held.clear();preview=null;$('preview').hidden=true;filterGroup=null;$('filter').value='';
  renderMap();renderState();renderJournal();syncReader();filmUI();$('map-locate').disabled=!l.anchor;beginOpening();
 }
 function renderState(){
@@ -111,7 +131,7 @@ function renderState(){
  $('reset-camera').disabled=!play||reader||!renderer.ready;$('focus-map').disabled=!enabled;
  $('interact').disabled=!play||reader||!renderer.ready;$('reader-action').hidden=!reader||!play;
  $('filter').disabled=$('all').disabled=$('clear').disabled=$('restart').disabled=!enabled;
- filmUI();if(!enabled)return;
+ filmUI();mixer.setDucked(mode==='dialogue');syncSound();if(!enabled)return;
  const s=current(),task=currentTask(pack,state),done=state.cleared.length,total=story.stages.length;
  text('progress',done+' / '+total+' étapes terminées · étape '+(state.stageIndex+1));$('meter').setAttribute('aria-valuenow',String(Math.round(done/total*100)));$('meter-fill').style.width=(done/total*100)+'%';
  text('task-count',Math.min(state.taskIndex,2)+' / 2 objectifs');text('objective',task?.label||'Objectifs terminés');text('scene-status',state.message||(!renderer.ready?'Mode lecture disponible.':''));
@@ -152,7 +172,7 @@ function loadStory(raw){
  reader=!renderer.ready;text('page-title',story.title);text('load-status',story.stages.length+' étapes, '+story.atlas.locations.length+' lieux, '+story.characters.length+' profils de personnages importés localement.');$('load-status').classList.remove('error');header();
 }
 function clear(){
- revision++;story=pack=state=null;reader=false;opening=filmPlan=direction=null;performanceClock=0;lastShot='';text('direction-note','');held.clear();filterGroup=preview=null;mapZoom=1;mapCenter=[540,270];renderer.clear();
+ revision++;soundRevision++;mixer.setBank(null);$('sound-bank').value='';story=pack=state=null;reader=false;opening=filmPlan=direction=null;performanceClock=0;lastShot='';text('direction-note','');text('architecture-note','');renderCast(null);held.clear();filterGroup=preview=null;mapZoom=1;mapCenter=[540,270];renderer.clear();
  $('manifest').value='';$('filter').value='';$('preview').hidden=true;text('page-title','Campagne narrative locale');text('load-status','Aucune campagne importée.');$('load-status').classList.remove('error');text('chapter','Parcours narratif');text('scene-title','Décor 3D');text('scene-meta','En attente du manifeste.');text('transition','');text('scene-intro','');text('progress','0 étape terminée');$('meter-fill').style.width='0%';$('meter').setAttribute('aria-valuenow','0');$('map-locate').disabled=true;renderMap();mapView();renderState();renderJournal();syncReader();filmUI();
 }
 $('manifest').onchange=async()=>{const file=$('manifest').files?.[0];if(!file)return;const v=++revision;try{if(file.size>MAX_STORY_BYTES)throw Error('Fichier trop volumineux');const raw=await file.text();if(v!==revision)return;loadStory(raw)}catch(e){if(v!==revision)return;clear();text('load-status','Import refusé : '+(e.message||'fichier invalide'));$('load-status').classList.add('error')}};
