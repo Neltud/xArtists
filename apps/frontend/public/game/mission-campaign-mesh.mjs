@@ -20,6 +20,15 @@ function emitShape(mesh,shape,point,mat,detail){
   const rings=detail?8:5,sectors=detail?16:10;
   const p=(i,j)=>{let a=i*PI/rings,b=j*2*PI/sectors,f=shape==='sphere'?1:1+.11*Math.sin(3*a+5*b)*Math.sin(a)+.09*Math.cos(7*a-3*b)*Math.sin(a);return [.5*f*Math.sin(a)*Math.cos(b),.5*f*Math.cos(a),.5*f*Math.sin(a)*Math.sin(b)]};
   for(let i=0;i<rings;i++)for(let j=0;j<sectors;j++){if(i===0)tri(p(i,j),p(i+1,j+1),p(i+1,j));else if(i===rings-1)tri(p(i,j),p(i,j+1),p(i+1,j));else q(p(i,j),p(i,j+1),p(i+1,j+1),p(i+1,j));}
+ }else if(shape==='arch'){
+  // Extruded original semicircular architectural opening, generated as a hollow ring.
+  const segments=detail?20:12;
+  const p=(i,r,z)=>{const a=i*PI/segments;return [Math.cos(a)*.5*r,Math.sin(a)*.92*r-.46,z]};
+  for(let i=0;i<segments;i++){
+   const j=i+1;for(const z of [-.5,.5])q(p(i,1,z),p(j,1,z),p(j,.72,z),p(i,.72,z));
+   for(const r of [.72,1])q(p(i,r,-.5),p(j,r,-.5),p(j,r,.5),p(i,r,.5));
+  }
+  for(const i of [0,segments])q(p(i,1,-.5),p(i,1,.5),p(i,.72,.5),p(i,.72,-.5));
  }else if(shape==='torus'){
   const rings=detail?16:10,sides=detail?8:6;
   const p=(i,j)=>{let a=i*2*PI/rings,b=j*2*PI/sides;return [(.35+.12*Math.cos(b))*Math.cos(a),(.35+.12*Math.cos(b))*Math.sin(a),.12*Math.sin(b)]};
@@ -51,23 +60,48 @@ function part(mesh,shape,center,size,mat,root,heading,detail,pitch=0,pivot=null)
 export function addCampaignCharacter(mesh,profile,pose,{detail=true}={}){
  meshContract(mesh);
  const bounded=(x,a,b,d=0)=>Number.isFinite(x)?Math.max(a,Math.min(b,x)):d;
- const acting=typeof pose.expression==='string';
+ const acting=typeof pose.expression==='string',a=profile.appearance,wardrobe=a?.outfit,trim=profile.shirt.map(v=>v*.60),lining=profile.shirt.map(v=>Math.min(1,v*1.3+.045));
  const h=profile.height,scale=h/1.76,heading=pose.heading||0,phase=pose.phase||0,walking=pose.walking===true,step=walking?Math.sin(phase)*.48:0,bob=(walking?.025*Math.abs(Math.sin(phase)):0)+bounded(pose.breath,-.02,.02),root=[pose.x,bob,pose.z];
  const scl=a=>a.map(v=>v*scale);
  let faces=0;
  const cub=(center,size,color,pitch=0,pivot=null)=>{faces+=part(mesh,'box',scl(center),scl(size),color,root,heading,detail,pitch,pivot?scl(pivot):null)};
  const sph=(center,size,color)=>{faces+=part(mesh,'sphere',scl(center),scl(size),color,root,heading,detail)};
  // Torso, pelvis and head; deliberately stylised and visually distinct.
- sph([0,1.115,0],[.43,.53,.27],profile.shirt);
+ sph([0,1.115,0],[wardrobe==='tailored'?.39:.43,.53,.27],profile.shirt);
  cub([0,1.02,0],[.35,.27,.235],profile.shirt);
  cub([0,.91,0],[.35,.052,.247],profile.accent);
  cub([0,.83,0],[.35,.20,.235],profile.pants);
+ if(a){
+  // Separate clothes meshes, shaped hems, lapels and fabric seams.
+  if(wardrobe==='artisan'){
+   cub([0,1.04,-.149],[.30,.42,.045],trim);cub([0,.85,-.16],[.27,.17,.047],profile.accent);cub([.11,1.14,-.178],[.11,.12,.028],lining);
+   for(const sign of [-1,1])cub([sign*.11,1.30,-.143],[.046,.23,.04],profile.accent);
+  }else if(wardrobe==='flight'){
+   cub([0,.98,0],[.43,.11,.29],trim);cub([0,1.15,-.161],[.031,.33,.028],profile.accent);for(const sign of [-1,1]){cub([sign*.14,1.05,-.156],[.13,.14,.032],trim);cub([sign*.14,1.12,-.18],[.15,.034,.022],lining)}
+  }else if(wardrobe==='tailored'){
+   cub([0,1.05,-.147],[.32,.37,.036],trim);for(const sign of [-1,1]){cub([sign*.14,1.20,-.163],[.095,.26,.045],lining);cub([sign*.13,.96,-.164],[.15,.065,.028],profile.accent)}
+   cub([0,.84,0],[.34,.12,.27],profile.shirt);for(let i=0;i<3;i++)cub([0,1.16-i*.085,-.187],[.032,.032,.018],profile.accent);
+  }else if(wardrobe==='longcoat'){
+   for(const sign of [-1,1]){cub([sign*.14,.70,.012],[.18,.53,.32],profile.shirt);cub([sign*.205,.72,-.09],[.033,.48,.12],trim);cub([sign*.116,1.21,-.162],[.075,.23,.041],lining)}
+   cub([0,.97,-.168],[.35,.065,.037],profile.accent);cub([0,1.16,-.163],[.029,.30,.021],trim);
+  }else if(wardrobe==='technical'){
+   cub([0,1.08,-.153],[.35,.39,.076],trim);for(const x of [-.11,.11]){cub([x,1.11,-.205],[.13,.12,.035],lining);cub([x,.98,-.202],[.13,.10,.03],profile.accent)}
+   cub([0,1.24,-.202],[.26,.045,.02],profile.accent);cub([0,.93,0],[.4,.07,.29],trim);
+  }
+ }
  const headPitch=acting?bounded(pose.headPitch,-.22,.22):0,headPivot=scl([0,1.32,0]);
  const headPart=(shape,center,size,color)=>{faces+=part(mesh,shape,scl(center),scl(size),color,root,heading,detail,headPitch,headPivot)};
  const hc=(p,s,c)=>headPart('box',p,s,c),hs=(p,s,c)=>headPart('sphere',p,s,c);
  hs([0,1.49,0],[.29,.34,.29],profile.skin);
  cub([0,1.31,0],[.14,.11,.14],profile.skin);
- if(profile.style==='cap'){hc([0,1.64,0],[.31,.10,.29],profile.hair);hc([0,1.595,-.17],[.24,.045,.18],profile.accent);}
+ if(a){
+  const hair=a.hair;
+  if(hair==='wavy'){for(let i=0;i<7;i++){const angle=i*Math.PI*2/7;hs([.093*Math.cos(angle),1.625+.016*(i%2),.075*Math.sin(angle)+.025],[.17,.145,.16],profile.hair)}hs([0,1.632,.035],[.22,.16,.24],profile.hair)}
+  else if(hair==='crop'){hs([0,1.615,.035],[.30,.125,.27],profile.hair);hc([0,1.59,.094],[.26,.13,.10],profile.hair)}
+  else if(hair==='bob'){hs([0,1.575,.046],[.335,.29,.31],profile.hair);for(const sign of [-1,1])hc([sign*.135,1.45,.027],[.12,.28,.21],profile.hair);hs([0,1.53,-.043],[.25,.25,.22],profile.skin);hc([0,1.613,-.092],[.245,.071,.11],profile.hair)}
+  else if(hair==='bun'){hs([0,1.601,.04],[.31,.19,.28],profile.hair);hs([0,1.66,.13],[.19,.18,.18],profile.hair);hc([0,1.48,.121],[.19,.19,.09],profile.hair)}
+  else{hs([0,1.612,.035],[.30,.145,.28],profile.hair);hc([-.072,1.631,-.033],[.13,.055,.17],profile.hair);hc([.066,1.613,-.058],[.12,.047,.16],profile.hair)}
+ }else if(profile.style==='cap'){hc([0,1.64,0],[.31,.10,.29],profile.hair);hc([0,1.595,-.17],[.24,.045,.18],profile.accent);}
  else if(profile.style==='long'){hs([0,1.54,.06],[.32,.37,.31],profile.hair);hc([0,1.40,.11],[.28,.27,.11],profile.hair);hs([0,1.50,acting?-.045:-.08],[.25,.25,acting?.22:.24],profile.skin);}
  else{hs([0,1.61,.045],[.30,.16,.28],profile.hair);}
  if(!acting){
@@ -77,7 +111,7 @@ export function addCampaignCharacter(mesh,profile,pose,{detail=true}={}){
   hc([0,1.43,-.14],[.054,.012,.018],[.25,.13,.10]);
  }else{
   // Layered eyes, lids, brow and mouth shapes; pose changes geometry, not only colour.
-  const exp=pose.expression,blink=bounded(pose.blink,0,1),talk=bounded(pose.mouth,0,1),faceZ=profile.style==='long'?-.158:-.136;
+  const exp=pose.expression,blink=bounded(pose.blink,0,1),talk=bounded(pose.mouth,0,1),faceZ=(a?.hair==='bob'||!a&&profile.style==='long')?-.158:-.136;
   const eyeOpen=(exp==='wonder'||exp==='question'?1.22:exp==='grief'?.74:1)*(1-blink),browLift=exp==='wonder'?.018:exp==='question'?.012:exp==='grief'?.010:exp==='resolve'?-.010:0;
   const lipCurve=['hope','relief'].includes(exp)?.016:exp==='grief'||exp==='concern'?-.012:0;
   const brow=profile.hair.map(v=>v*.72),lip=[.31,.16,.14],dark=[.058,.048,.052];
@@ -96,6 +130,23 @@ export function addCampaignCharacter(mesh,profile,pose,{detail=true}={}){
   hs([0,1.43,faceZ-.017],[.053,.004+.027*talk,.009],dark);
   if(talk>.42)hc([0,1.438,faceZ-.023],[.035,.006,.007],[.86,.80,.71]);
  }
+ if(a){
+  const z=(a.hair==='bob'?-.158:-.136);
+  if(a.facial==='stubble'||a.facial==='beard'){
+   const beard=profile.hair.map((v,i)=>v*.72+profile.skin[i]*.28),h=a.facial==='beard'?.073:.042;
+   hs([0,1.366,z+.040],[.18,h,.105],beard);for(const sign of [-1,1])hs([sign*.105,1.402,z+.05],[.052,.07,.049],beard);
+  }
+  if(a.accessory==='glasses'){
+   const c=[.095,.12,.14];for(const sign of [-1,1]){const x=sign*.052;hc([x,1.539,z-.030],[.066,.008,.012],c);hc([x,1.490,z-.030],[.066,.008,.012],c);for(const factor of [-1,1])hc([x+factor*.033,1.514,z-.030],[.008,.055,.012],c);hc([sign*.12,1.522,z+.040],[.014,.016,.155],c)}
+   hc([0,1.52,z-.031],[.043,.010,.012],c);
+  }else if(a.accessory==='earrings'){for(const sign of [-1,1])hs([sign*.153,1.439,-.012],[.027,.049,.027],[.84,.67,.28])}
+  else if(a.accessory==='scarf'){sph([0,1.29,0],[.33,.16,.30],profile.accent);cub([-.046,1.14,-.175],[.10,.28,.039],profile.accent)}
+  else if(a.accessory==='satchel'||a.accessory==='bookbag'){
+   const bag=a.accessory==='satchel'?[.34,.24,.14]:profile.accent;
+   cub([.215,.86,-.085],[.25,.245,.21],bag);cub([.215,.93,-.20],[.27,.10,.035],trim);cub([.215,.90,-.23],[.065,.044,.022],[.81,.61,.27]);
+   for(let j=0;j<7;j++)cub([-.15+j*.054,1.30-j*.067,-.183],[.063,.078,.028],bag);
+  }
+ }
  // Accent collar/bag/badge is profile-specific colour only.
  cub([0,1.22,-.139],[.12,.075,.022],profile.accent);
  cub([0,1.32,-.113],[.17,.045,.10],profile.shirt);
@@ -108,6 +159,7 @@ export function addCampaignCharacter(mesh,profile,pose,{detail=true}={}){
   const armPitch=-legPitch*.8+(walking?0:.035*Math.sin(phase))+(sign===1?-gesture:acting?-gesture*.28:0);
   faces+=part(mesh,'sphere',scl([sign*.24,1.27,0]),scl([.19,.21,.23]),profile.shirt,root,heading,detail,armPitch,scl(shoulder));
   faces+=part(mesh,'sphere',scl([sign*.27,1.10,0]),scl([.15,.38,.16]),profile.shirt,root,heading,detail,armPitch,scl(shoulder));
+  if(a)faces+=part(mesh,'box',scl([sign*.27,.957,0]),scl([.153,.064,.163]),profile.accent,root,heading,detail,armPitch,scl(shoulder));
   faces+=part(mesh,'sphere',scl([sign*.27,.88,0]),scl([.13,.16,.13]),profile.skin,root,heading,detail,armPitch,scl(shoulder));
  }
  return {quads:faces,triangles:faces*2};

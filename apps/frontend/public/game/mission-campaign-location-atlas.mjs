@@ -3,6 +3,8 @@
  */
 import { validateCampaign, isWalkable, segmentWalkable } from './mission-campaign-core.mjs';
 
+import {ARCH_MATERIALS,validateLocationDesign,enrichLocationArchitecture} from './mission-campaign-architecture.mjs';
+
 export const LOCATION_SCHEMA='xartists.private-location-atlas.v1';
 export const MAX_MANIFEST_BYTES=256*1024;
 export const LOCATION_ARCHETYPES=Object.freeze([
@@ -23,7 +25,7 @@ export function parseLocationManifest(raw){
  if(m.schema!==LOCATION_SCHEMA||!validId(m.id)||!str(m.title,140)||!Array.isArray(m.locations)||m.locations.length===0||m.locations.length>100)throw Error('Manifeste invalide');
  const ids=new Set();
  const locations=m.locations.map(l=>{
-  checkKeys(l,['id','title','region','archetype','variant','anchor','reference']);
+  checkKeys(l,['id','title','region','archetype','variant','anchor','reference','design']);
   if(!validId(l.id)||ids.has(l.id)||!str(l.title,120)||!str(l.region,100)||!validTypes.has(l.archetype)||!Number.isInteger(l.variant)||l.variant<0||l.variant>6||(l.reference!==undefined&&!str(l.reference,160)))throw Error('Lieu invalide ou dupliqué');
   ids.add(l.id);
   let anchor=null;
@@ -33,7 +35,8 @@ export function parseLocationManifest(raw){
    if(typeof lat!=='number'||typeof lon!=='number'||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw Error('Repère géographique invalide');
    anchor=Object.freeze({lat,lon});
   }
-  return Object.freeze({id:l.id,title:l.title,region:l.region,archetype:l.archetype,variant:l.variant,anchor,reference:l.reference||''});
+  const design=validateLocationDesign(l.design);
+  return Object.freeze({...(design?{design}:{}),id:l.id,title:l.title,region:l.region,archetype:l.archetype,variant:l.variant,anchor,reference:l.reference||''});
  });
  return Object.freeze({schema:LOCATION_SCHEMA,id:m.id,title:m.title,locations:Object.freeze(locations)});
 }
@@ -49,7 +52,7 @@ export function locationGroups(manifest){
 }
 export function projectLocation(lon,lat){return [(lon+180)*3,(90-lat)*3]}
 
-export const LOCATION_MATERIALS=Object.freeze(Object.fromEntries(Object.entries({
+export const LOCATION_MATERIALS=Object.freeze({...ARCH_MATERIALS,...Object.fromEntries(Object.entries({
  stone:[.55,.47,.38], brick:[.52,.29,.21], concrete:[.42,.45,.48], plaster:[.72,.69,.60],
  floor:[.35,.40,.42], marble:[.75,.72,.63], wood:[.36,.24,.14], woodlight:[.58,.42,.25],
  water:[.16,.44,.55], grass:[.23,.42,.26], earth:[.39,.30,.21], leaves:[.17,.43,.23],
@@ -58,7 +61,7 @@ export const LOCATION_MATERIALS=Object.freeze(Object.fromEntries(Object.entries(
  glass:[.23,.53,.64], cloth:[.58,.47,.38], redfabric:[.58,.17,.19], navy:[.16,.25,.38],
  teal:[.14,.43,.46], pink:[.66,.35,.37], paper:[.86,.81,.65], screen:[.13,.53,.68],
  lamp:[.85,.70,.41], coldlamp:[.64,.85,.96], amber:[.90,.49,.18], electric:[.20,.69,.76]
-}).map(([id,color])=>[id,Object.freeze({color:Object.freeze(color)})])));
+}).map(([id,color])=>[id,Object.freeze({color:Object.freeze(color)})]))});
 const outside=new Set(['street','garden','roof','desert','coast','mountain','camp']);
 const groundFor={street:'road',garden:'grass',roof:'concrete',desert:'sand',coast:'sand',cave:'rock',mountain:'rock',camp:'earth',chapel:'stone',civic:'marble',court:'marble',medical:'floor',lab:'floor',market:'marble'};
 const accents=['teal','redfabric','navy','gold','pink','steel','woodlight'];
@@ -150,7 +153,7 @@ export function buildLocationScene(loc){
  const scene={id:loc.id,title:loc.title,region:loc.region,atlasPlacement:loc.anchor?{kind:'regional',...loc.anchor}:null,
   bounds,spawn:[0,12,0],objects,points:[{id:'observation',label:'Repère d’observation',position:[0,-9]}]};
  if(!isWalkable(scene,0,-9)||!segmentWalkable(scene,[0,12],[0,-9],.26))throw Error('Parcours de décor bloqué');
- return scene;
+ return enrichLocationArchitecture(scene,loc);
 }
 export function buildLocationCampaign(manifest){
  const scenes=Object.fromEntries(manifest.locations.map(loc=>[loc.id,buildLocationScene(loc)]));
