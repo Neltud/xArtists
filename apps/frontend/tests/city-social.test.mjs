@@ -1,4 +1,5 @@
 import {assertAtlasCatalogueData,LEGACY_ATLAS_NAMES} from '../scripts/check-game-atlas-catalogue.mjs';
+import {renderDocumentedMission,missionForIndex} from '../public/game/heritage/world-atlas/sacsay-portal.mjs';
 import {renderBucegiPortal,isBucegiIndex} from '../public/game/heritage/world-atlas/bucegi-portal.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -52,7 +53,7 @@ test('close encounters need time, cool down and respect conversations and impact
  assert.deepEqual(run(),events);
 });
 
-test('all original 22 atlas encounter destinations support escalation, resolution and replay; Bucegi is standalone',t=>{
+test('all original 22 atlas encounter destinations support escalation, resolution and replay; Bucegi and reviewed Sacsay remain standalone',t=>{
  const sites=JSON.parse(readFileSync(new URL('../public/game/heritage/world-atlas/catalogue.json',import.meta.url)));
  const element=tag=>({tag,children:[],append(el){this.children.push(el)},setAttribute(){},focus(){}});
  const original=globalThis.document;
@@ -71,9 +72,11 @@ test('all original 22 atlas encounter destinations support escalation, resolutio
  });
  const bucegi=element();bucegi.ownerDocument=globalThis.document;assert(isBucegiIndex(22));assert.equal(renderBucegiPortal(bucegi),'../bucegi/?mode=story');
  assert.deepEqual(bucegi.children.map(el=>el.tag),['p','a']);assert.match(bucegi.children[0].textContent,/Sans vente, transaction ni trajet réel/);assert.equal(bucegi.children[1].href,'../bucegi/?mode=story');
- // Actual atlas dispatch intentionally excludes Bucegi from the legacy encounter renderer.
+ // Actual atlas dispatch intentionally excludes both appended entries from legacy encounters.
  const atlasSource=readFileSync(new URL('../public/game/heritage/world-atlas/atlas.mjs',import.meta.url),'utf8');
- assert.match(atlasSource,/if\(isBucegiIndex\(i\)\)renderBucegiPortal\(d,t\);else renderEncounter\(d,s.Site,i,worldLife,sites,t\)/);
+ assert.match(atlasSource,/if\(isBucegiIndex\(i\)\)renderBucegiPortal\(d,t\);else if\(missionForIndex\(i\)\)renderDocumentedMission\(d,i,t,locale.lang\);else renderEncounter\(d,s.Site,i,worldLife,sites,t\)/);
+ const sacsay=element();sacsay.ownerDocument=globalThis.document;assert.equal(missionForIndex(23).id,'sacsayhuaman');assert.equal(renderDocumentedMission(sacsay,23),'../sacsayhuaman/?mode=story');
+ assert.deepEqual(sacsay.children.map(el=>el.tag),['section']);assert.deepEqual(sacsay.children[0].children.map(el=>el.tag),['p','p','a','a']);assert.match(sacsay.children[0].children[0].textContent,/sans commerce ni déplacement PNJ/);assert.match(sacsay.children[0].children[2].href,/^https:\/\//);assert.equal(sacsay.children[0].children[3].href,'../sacsayhuaman/?mode=story');
  // Both branches receive the same presentation translator. Verify the complete
  // original encounter cycle again in English, with canonical identities intact.
  const english=fr=>atlasText('en',fr);
@@ -96,4 +99,5 @@ test('all original 22 atlas encounter destinations support escalation, resolutio
  assert.match(bucegiEN.children[0].textContent,/No sale, transaction or real journey/);
  assert.equal(bucegiEN.children[1].href,'../bucegi/?mode=story');
  assert.equal(bucegiEN.children[1].textContent,'Explore the Bucegi →');
+ const sacsayEN=element();sacsayEN.ownerDocument=globalThis.document;assert.equal(renderDocumentedMission(sacsayEN,23,english,'en'),'../sacsayhuaman/?mode=story');assert.deepEqual(sacsayEN.children[0].children.map(el=>el.tag),['p','p','a','a']);assert.deepEqual(sacsayEN.children[0].children.filter(el=>el.href?.startsWith('../')).map(el=>el.href),['../sacsayhuaman/?mode=story']);assert.match(sacsayEN.children[0].children[0].textContent,/no commerce|without commerce|no trade/i);
 });

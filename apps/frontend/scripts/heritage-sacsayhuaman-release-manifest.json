@@ -1,0 +1,246 @@
+{
+  "schema": "xartists-heritage-sacsayhuaman-release-candidate/v2",
+  "canonicalRoute": "/game/heritage/sacsayhuaman/",
+  "publicOrigin": "https://xartists.art",
+  "publicProofRequired": true,
+  "sourceFiles": [
+    {
+      "file": "NOTICE.md",
+      "bytes": 7416,
+      "sha256": "01cd68cdee01d00a149ac3261cec514f11b3be977c955dd261908da629bdae79",
+      "emitStatic": true
+    },
+    {
+      "file": "THREE-LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+      "emitStatic": true
+    },
+    {
+      "file": "ambience.mjs",
+      "bytes": 1831,
+      "sha256": "1dd5f053b528a62bcacc7998ade42019aef388a7149f6a1fe2cf7424d3201433",
+      "emitStatic": false
+    },
+    {
+      "file": "cusco-dem.json",
+      "bytes": 158685,
+      "sha256": "0ab29eced1ca2f802dd7ec7210b95f91c2c373f4a31c361d15089af36cb75df8",
+      "emitStatic": true
+    },
+    {
+      "file": "guided-arrival.mjs",
+      "bytes": 1966,
+      "sha256": "dea016c3709400c97fe627acb52f63b29b82c81954067cc1e007f0a7b7bfc7dc",
+      "emitStatic": false
+    },
+    {
+      "file": "index.html",
+      "bytes": 3906,
+      "sha256": "c1f00be1932cb1ea16a1719bfc58eb98f984e10156e000e6a2475f3b5551b7bb",
+      "emitStatic": true
+    },
+    {
+      "file": "joystick.mjs",
+      "bytes": 2249,
+      "sha256": "4ce0eebc884d28ead9c017b15b993e1651fb2869e56ede70cc218e63c5ad44a4",
+      "emitStatic": false
+    },
+    {
+      "file": "level.mjs",
+      "bytes": 11510,
+      "sha256": "07e8a2a9e93d3a1a30641c89c6d5b972981ce2ff2041f5843d20a3e6ab5958f0",
+      "emitStatic": false
+    },
+    {
+      "file": "locale.test.mjs",
+      "bytes": 4191,
+      "sha256": "37deb26d96bf3d36c758ff800d72079dc6d646e4a3408ddfce358fd3e4502afe",
+      "emitStatic": false
+    },
+    {
+      "file": "materials/ground-color.webp",
+      "bytes": 47060,
+      "sha256": "9df4d3390d30ec34a70bade39db33d003b0c2073129ee6e9a52f4c20e1496439",
+      "emitStatic": true
+    },
+    {
+      "file": "materials/ground-normal.webp",
+      "bytes": 278734,
+      "sha256": "46c03f4956814f405241342bf28e5c6f70f1a99ace0e76d85f878e2017fff77f",
+      "emitStatic": true
+    },
+    {
+      "file": "materials/provenance.json",
+      "bytes": 6191,
+      "sha256": "4f1a2fd6ebefbffbdc0db23c3729a05d489c38f5f0d0bdcb80864b964de22f32",
+      "emitStatic": true
+    },
+    {
+      "file": "materials/stone-a-color.webp",
+      "bytes": 48344,
+      "sha256": "892e202880014afe10e5f0acfd9268fa9b8b2293baeedd3f6a102495d26ba570",
+      "emitStatic": true
+    },
+    {
+      "file": "materials/stone-a-normal.webp",
+      "bytes": 310578,
+      "sha256": "9164469f8ce367cb63d9e2e46cc1ef0f3705945acca498db7b81d420b0e501e3",
+      "emitStatic": true
+    },
+    {
+      "file": "materials/stone-b-color.webp",
+      "bytes": 31230,
+      "sha256": "fbcd3e5a31e2b61d835a4c711be5befd60e10882a1e2bccfee919509fbb5d351",
+      "emitStatic": true
+    },
+    {
+      "file": "materials/stone-b-normal.webp",
+      "bytes": 209068,
+      "sha256": "075433ed733428c7f8e0f7af6564b84439ecba31fda407c60c9c6296b882e35e",
+      "emitStatic": true
+    },
+    {
+      "file": "materials/stone-c-color.webp",
+      "bytes": 37114,
+      "sha256": "88ca94df30eabfb5a3f76767fdfdc94f6bf5fd3708d3d94fa6e06f41c84b47f9",
+      "emitStatic": true
+    },
+    {
+      "file": "materials/stone-c-normal.webp",
+      "bytes": 252700,
+      "sha256": "6f9e67460c2ba61bfa217bcdf233b1e22007f125b56b41761185b2726f86ae23",
+      "emitStatic": true
+    },
+    {
+      "file": "materials/stone-d-color.webp",
+      "bytes": 37964,
+      "sha256": "02f0316063a7cd02d60aba99f340896f85512e87e80eeefe1b2220e296512a33",
+      "emitStatic": true
+    },
+    {
+      "file": "materials/stone-d-normal.webp",
+      "bytes": 258642,
+      "sha256": "65bf93d7a9438767ad24555e0569b4fc2ebf51f86575c04473cbf81d81502dea",
+      "emitStatic": true
+    },
+    {
+      "file": "materials/stone-e-color.webp",
+      "bytes": 26630,
+      "sha256": "069e51e82524e9c7880e8cdc131add2a10d424cd4e5164ad02e47103471848d7",
+      "emitStatic": true
+    },
+    {
+      "file": "materials/stone-e-normal.webp",
+      "bytes": 185996,
+      "sha256": "d21e1732e0a41bcd26965b6e1ec999758e7629db223251d65f3278e399f53e39",
+      "emitStatic": true
+    },
+    {
+      "file": "mission-entry.mjs",
+      "bytes": 2071,
+      "sha256": "5c7da7746dcb7a5453e8cb0fb65715228c5e6da05ab62ca1fecd5a272ed6b713",
+      "emitStatic": false
+    },
+    {
+      "file": "mission-state.mjs",
+      "bytes": 2521,
+      "sha256": "d4d92ecb622d427d324fac1822470950994f0adfbb23209ca995ce52ab6d6c38",
+      "emitStatic": false
+    },
+    {
+      "file": "mission.css",
+      "bytes": 5170,
+      "sha256": "65e6ccb1854d2d0bd977a7eb5b5ebd24d37f83f2a0c0e39b7ca89225f01ed0a7",
+      "emitStatic": true
+    },
+    {
+      "file": "mission.mjs",
+      "bytes": 10124,
+      "sha256": "1f51952636ba6437f28a46937708b263f3fb668254d8d7b9a124d73d6728eb89",
+      "emitStatic": false
+    },
+    {
+      "file": "mission.test.mjs",
+      "bytes": 6497,
+      "sha256": "95dd8b95f98752021dcdd90af59983cbdf2e29b8137e23b5b213ee5141bd6803",
+      "emitStatic": false
+    },
+    {
+      "file": "motion-clock.mjs",
+      "bytes": 1714,
+      "sha256": "43e916a8037298f3a0cd207e524466ad8bdded0cd4d4abd89d74d4c264ad3a23",
+      "emitStatic": false
+    },
+    {
+      "file": "polygonal-stones.mjs",
+      "bytes": 3455,
+      "sha256": "81da44cc288e0548805c91043c6a489a55acd27327b376bc2e8cd92c05688580",
+      "emitStatic": false
+    },
+    {
+      "file": "public-entry.test.mjs",
+      "bytes": 2384,
+      "sha256": "781df63e70fee6b9319b5c1cb9646a438ae6822fbd25dda7d063ec1b67b360e0",
+      "emitStatic": false
+    },
+    {
+      "file": "release-gate.mjs",
+      "bytes": 1257,
+      "sha256": "0e4db9061d5cbb7fe9df47ce020c9ff2eb2897e28eb146044f9cfea48de09a05",
+      "emitStatic": false
+    },
+    {
+      "file": "render-quality.mjs",
+      "bytes": 1680,
+      "sha256": "34468be6408124a0bd636fe63447df8305a9eb24e4d18166d3f183fd11a4561b",
+      "emitStatic": false
+    },
+    {
+      "file": "sacsay-locale.mjs",
+      "bytes": 10788,
+      "sha256": "85eac5a7f413b3df7a71bb8c5b51a84b0255a6b1f08cd300ef26cedef48c9dad",
+      "emitStatic": false
+    },
+    {
+      "file": "session.mjs",
+      "bytes": 1470,
+      "sha256": "ad1c4ead21a882c795a3789d6bd45a89a24059a030157e43acff987916079dc7",
+      "emitStatic": false
+    }
+  ],
+  "dependencyFiles": [
+    {
+      "file": "public/game/city-locale.mjs",
+      "bytes": 16210,
+      "sha256": "36b6804c5e52160facca5178c9e87c5943dc05fe644f78caa3fce68f13aed518"
+    },
+    {
+      "file": "package-lock.json",
+      "bytes": 353170,
+      "sha256": "2a07990ebc3351f33205452b3fe616049b41a62169bfc089c85223d6e93d0e6f"
+    },
+    {
+      "file": "tsconfig.json",
+      "bytes": 707,
+      "sha256": "5ec4088629f51879fdbac09faa41e35ad0e7b4319e45f7104cfbe7ea4ec0496a"
+    },
+    {
+      "file": "../../tsconfig.json",
+      "bytes": 467,
+      "sha256": "2dd1127bbbcb00a9f1a15933eb0e0c47a491f56332daa84ba2ed9afc01060808"
+    }
+  ],
+  "bundles": [
+    {
+      "file": "mission.bundle.mjs",
+      "bytes": 550018,
+      "sha256": "569195b5c4dbe6223c1e650b7f55b1c8d3e512d58e9832a0b81e2d1b75f22cfa"
+    },
+    {
+      "file": "mission-entry.bundle.mjs",
+      "bytes": 33546,
+      "sha256": "3d4e9fe3a7d7ddc60bb56c36b62879e40fcd867fa955f754a9c2a3d0303616c1"
+    }
+  ]
+}

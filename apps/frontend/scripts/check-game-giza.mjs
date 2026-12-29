@@ -1,4 +1,4 @@
-import {assertAtlasCatalogueDOM,assertBucegiAtlasLink} from './check-game-atlas-catalogue.mjs';
+import {assertAtlasCatalogueDOM,assertBucegiAtlasLink,assertSacsayAtlasLink} from './check-game-atlas-catalogue.mjs';
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile, stat, realpath } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
@@ -55,6 +55,7 @@ try {
   const cards=p.locator('#sites .site');
   await assertAtlasCatalogueDOM(p,context.request,origin);
   await assertBucegiAtlasLink(p,click,{marker:true});
+  await assertSacsayAtlasLink(p,click);
   await p.locator('#search').fill('Gizeh');assert.equal(await cards.count(),1);
   await click(cards);await click(p.locator('.giza-link'));
   await p.locator('#viewport canvas').waitFor();
