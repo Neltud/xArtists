@@ -1,0 +1,32 @@
+/** Browser contract with an entirely synthetic story, including accessible fallback. */
+import assert from 'node:assert/strict';
+import {STORY_SCHEMA} from '../public/game/mission-campaign-story.mjs';
+import {LOCATION_SCHEMA} from '../public/game/mission-campaign-location-atlas.mjs';
+export async function checkCampaignStory(browser,origin){
+ const fixture={schema:STORY_SCHEMA,id:'browser-story',title:'Browser fixture',atlas:{schema:LOCATION_SCHEMA,id:'browser-atlas',title:'Fixture map',locations:[{id:'one',title:'Test street',region:'Fixture region',archetype:'street',variant:0,anchor:{lat:48,lon:2}},{id:'two',title:'Test garden',region:'Not placed',archetype:'garden',variant:1,anchor:null}]},characters:[{id:'guide',name:'Fixture guide',palette:1,style:'short',height:1.75}],stages:[]};
+ for(let i=0;i<2;i++)fixture.stages.push({id:'step-'+i,chapter:String(i+1),location:i?'two':'one',title:'Test stage '+i,period:'Fixture time',transition:{kind:i?'memory':'cut',label:'Fixture transition '+i},intro:'Fixture introduction',cast:['guide'],dialogue:[{speaker:'guide',text:'First fixture line'},{speaker:'player',text:'Second fixture line'}],mission:i?{kind:'choice',label:'Choose',note:'Choice note',question:'Which?',options:['Wrong','Right'],correct:1,feedback:'Try again.'}:{kind:'collect',label:'Collect',note:'Collected note'}});
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),outbound=[],errors=[];
+ await context.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl'?null:original.call(this,type,...args)}});
+ await context.route('**/*',route=>{if(new URL(route.request().url()).origin===origin)return route.continue();outbound.push(route.request().url());return route.abort()});
+ const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));
+ try{
+  await page.goto(origin+'/game/mission-campaign-story.html');
+  await page.locator('#manifest').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+  await page.waitForFunction(()=>document.querySelector('#progress').textContent.includes('0 / 2'));
+  assert.equal(await page.locator('.stage-row').count(),2);assert.equal(await page.locator('.pin').count(),1);
+  assert(await page.locator('#reader-action').isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.locator('[data-step="1"]').tap();assert.match(await page.locator('#preview-status').innerText(),/Étape à venir/);assert.match(await page.locator('#chapter').innerText(),/Scène 1/);
+  for(let i=0;i<2;i++){
+   await page.locator('#reader-action').tap();assert.equal(await page.locator('#line').innerText(),'First fixture line');
+   await page.locator('#dialogue-next').tap();assert.equal(await page.locator('#line').innerText(),'Second fixture line');await page.locator('#dialogue-next').tap();
+   await page.locator('#reader-action').tap();
+   if(i){await page.getByRole('button',{name:'Wrong',exact:true}).tap();assert.equal(await page.locator('#choice-feedback').innerText(),'Try again.');await page.getByRole('button',{name:'Right',exact:true}).tap()}
+   assert(await page.locator('#stage-done').isVisible());assert.match(await page.locator('#progress').innerText(),new RegExp((i+1)+' / 2'));await page.locator('#next-stage').tap();
+  }
+  assert.equal(await page.locator('#done-title').innerText(),'Campagne terminée');assert.equal(await page.locator('#journal article').count(),2);
+  await page.locator('#restart').tap();assert.match(await page.locator('#progress').innerText(),/0 \/ 2/);
+  await page.locator('#clear').tap();assert.equal(await page.locator('.stage-row').count(),0);
+  assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
+  console.log('PASS private story browser: mobile reader, ordered dialogues, choices, stage transitions, journal, reset');
+ }finally{await context.close()}
+}
