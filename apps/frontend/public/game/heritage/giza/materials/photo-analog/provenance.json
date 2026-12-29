@@ -1,0 +1,77 @@
+{
+  "origin": "Adaptations of existing verified CC0 Poly Haven sandstone cracks and gravelly sand photographic analog maps. Not actual Giza photography or survey.",
+  "entries": [
+    {
+      "file": "limestone-color-512.webp",
+      "sha256": "a55c8568881ecb610b7e169f83168d1c2f71a7864d4d2e8ca888c2fefc1c34cd",
+      "bytes": 84790,
+      "source": "sandstone_cracks_diff.webp",
+      "sourceSha256": "0120b6af27022420103245056035fa8bec405a78c0f2dc6be0e8ea99c4696ba3",
+      "license": "CC0",
+      "modification": "color desaturated/lightened to mineral analog, channel normal resized only"
+    },
+    {
+      "file": "limestone-color-1024.webp",
+      "sha256": "f4b6468b2ed7846ed53adda543db8794c44ccf6e62079e9841d1190efac83718",
+      "bytes": 340930,
+      "source": "sandstone_cracks_diff.webp",
+      "sourceSha256": "0120b6af27022420103245056035fa8bec405a78c0f2dc6be0e8ea99c4696ba3",
+      "license": "CC0",
+      "modification": "color desaturated/lightened to mineral analog, channel normal resized only"
+    },
+    {
+      "file": "limestone-normal-512.webp",
+      "sha256": "7744c85ff017fe21632616e4bfcaef984b3a504513229480e82bfdf99983e958",
+      "bytes": 556814,
+      "source": "sandstone_cracks_nor_gl.webp",
+      "sourceSha256": "4d2b1f2f5799717f77aa4ad59d890e2ebd06b623a532853ba82a0604f1958b78",
+      "license": "CC0",
+      "modification": "normal resized only"
+    },
+    {
+      "file": "limestone-normal-1024.webp",
+      "sha256": "ed582983238757caf8528740ba2bf6fc2c702b347cec06e468ff7673679ffbb8",
+      "bytes": 2103466,
+      "source": "sandstone_cracks_nor_gl.webp",
+      "sourceSha256": "4d2b1f2f5799717f77aa4ad59d890e2ebd06b623a532853ba82a0604f1958b78",
+      "license": "CC0",
+      "modification": "normal resized only"
+    },
+    {
+      "file": "sand-color-512.webp",
+      "sha256": "ec9b84564a07bd77c597d43035b0da66e0425ace33442470126097510aea6263",
+      "bytes": 95922,
+      "source": "gravelly_sand_diff.webp",
+      "sourceSha256": "0937ea07734812d92ddf95af3de5baaa395ff80a17e15def01c2cf79e222901e",
+      "license": "CC0",
+      "modification": "color desaturated/lightened to mineral analog, channel normal resized only"
+    },
+    {
+      "file": "sand-color-1024.webp",
+      "sha256": "956bc90a4ac521408eee44a71aad03d33aa667049d6292a72396792bd65e9348",
+      "bytes": 359142,
+      "source": "gravelly_sand_diff.webp",
+      "sourceSha256": "0937ea07734812d92ddf95af3de5baaa395ff80a17e15def01c2cf79e222901e",
+      "license": "CC0",
+      "modification": "color desaturated/lightened to mineral analog, channel normal resized only"
+    },
+    {
+      "file": "sand-normal-512.webp",
+      "sha256": "0ad9c16bf0708da42db55d38332a376e52e26ede150b48724f23b219c990ce3e",
+      "bytes": 537162,
+      "source": "gravelly_sand_nor_gl.webp",
+      "sourceSha256": "e34c27b10ef5e7586494fbb5dd1f70146a02f55d9d48ee68a581dc1e59d8b61b",
+      "license": "CC0",
+      "modification": "normal resized only"
+    },
+    {
+      "file": "sand-normal-1024.webp",
+      "sha256": "5741f5f16f9b83861a2438416fc6bee44831705c19d20ccd9ce099883a5b42cd",
+      "bytes": 2026828,
+      "source": "gravelly_sand_nor_gl.webp",
+      "sourceSha256": "e34c27b10ef5e7586494fbb5dd1f70146a02f55d9d48ee68a581dc1e59d8b61b",
+      "license": "CC0",
+      "modification": "normal resized only"
+    }
+  ]
+}

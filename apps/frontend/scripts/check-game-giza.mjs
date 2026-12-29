@@ -41,6 +41,7 @@ try {
   await context.route('**/*',r=>{
     const request=r.request();
     if(!['GET','HEAD'].includes(request.method())){result.writes.push({method:request.method(),url:request.url()});return r.abort();}
+    if(request.url().startsWith('blob:'+origin+'/')||request.url().startsWith('data:image/'))return r.continue();
     if(!request.url().startsWith(origin+'/')){result.external.push(request.url());return r.abort();}
     return r.continue();
   });
@@ -66,23 +67,27 @@ try {
   });
   const initial=result.initial=await read();
   assert(initial.webGL2&&initial.gl===0&&initial.triangles>10000&&initial.drawCalls>0);
-  assert(!initial.walking,'default must be aerial overview');
+  assert(initial.walking,'default must be first-person walking');
+  assert(Math.hypot(initial.x+440,initial.z+60)<.02&&Math.abs(initial.eye-1.72)<.01&&!initial.blocked,'actual first-person spawn and ground clearance');
   assert.equal(await p.locator('[data-place=overview].active').count(),1);
-  assert(Math.hypot(initial.x-735,initial.y-355,initial.z-770)<0.2,'default camera changed unexpectedly');
+  await click(p.locator('#walk'));
+  const aerial=result.aerial=await read();assert(!aerial.walking&&aerial.gl===0);
+  assert(Math.hypot(aerial.x-735,aerial.y-355,aerial.z-770)<0.2,'explicit aerial overview changed unexpectedly');
   result.geometry=await p.evaluate(()=>{
     const q=window.__GIZA__;
     const rows=q.data.pyramids.map(py=>{
-      const meshes=q.scene.children.filter(m=>m.isMesh&&Math.abs(m.position.x-py.x)<.001&&Math.abs(m.position.z-py.z)<.001&&Math.abs(m.position.y-py.baseElevation)<.001&&m.geometry?.attributes.position?.count>100);
+      const meshes=q.scene.children.filter(m=>m.isMesh&&Math.abs(m.position.x-py.x)<.001&&Math.abs(m.position.z-py.z)<.001&&Math.abs(m.position.y-py.baseElevation)<.001&&m.geometry?.attributes.position?.count>100&&m.geometry?.attributes.masonryUV);
       if(meshes.length!==1)return {id:py.id,meshes:meshes.length};
+      const detail=q.scene.children.filter(m=>m.isMesh&&Math.abs(m.position.x-py.x)<.001&&Math.abs(m.position.z-py.z)<.001&&Math.abs(m.position.y-py.baseElevation)<.001&&m.geometry?.attributes.position?.count>100&&!m.geometry?.attributes.masonryUV);
       const mesh=meshes[0];mesh.geometry.computeBoundingBox();const b=mesh.geometry.boundingBox;
-      return {id:py.id,meshes:meshes.length,measured:[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z],metadata:[py.width,py.current,py.depth],centerBlocked:q.blocked(py.x,py.z),eastInsideBlocked:q.blocked(py.x+py.width/2-.25,py.z),northInsideBlocked:q.blocked(py.x,py.z-py.depth/2+.25),westInsideBlocked:q.blocked(py.x-py.width/2+.25,py.z),southInsideBlocked:q.blocked(py.x,py.z+py.depth/2-.25),groundCenter:q.ground(py.x,py.z),base:py.baseElevation};
+      return {id:py.id,meshes:meshes.length,measured:[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z],metadata:[py.width,py.current,py.depth],detailValid:detail.every(m=>m.userData.blockCount>0&&m.userData.educationId===py.id),centerBlocked:q.blocked(py.x,py.z),eastInsideBlocked:q.blocked(py.x+py.width/2-.25,py.z),northInsideBlocked:q.blocked(py.x,py.z-py.depth/2+.25),westInsideBlocked:q.blocked(py.x-py.width/2+.25,py.z),southInsideBlocked:q.blocked(py.x,py.z+py.depth/2-.25),groundCenter:q.ground(py.x,py.z),base:py.baseElevation};
     });
     return {rows,walkClear:!q.blocked(151,-120),nativeTerrain:[q.data.terrain.nx,q.data.terrain.nz,q.data.terrain.spacing]};
   });
   assert.deepEqual(result.geometry.nativeTerrain,[181,181,10]);
   assert.equal(result.geometry.rows.length,3);assert(result.geometry.walkClear);
   for(const [i,row] of result.geometry.rows.entries()){
-    assert.equal(row.meshes,1,`${row.id}: expected a single actual mesh`);
+    assert.equal(row.meshes,1,`${row.id}: expected a single actual principal mesh`);assert(row.detailValid,'all detailed meshes have explicit same-monument identity');
     assert(row.centerBlocked&&row.eastInsideBlocked&&row.northInsideBlocked&&row.westInsideBlocked&&row.southInsideBlocked,`${row.id}: footprint must block movement`);
     const expected=[[230.363,139,230.363],[215.26,136.4,215.26],[102.2,61,104.6]][i];
     expected.forEach((v,j)=>{assert(Math.abs(row.metadata[j]-v)<.02);assert(Math.abs(row.measured[j]-v)<.02,`${row.id}: mesh size not the measured dimensions`);});

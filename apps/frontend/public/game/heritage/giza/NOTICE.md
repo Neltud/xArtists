@@ -40,3 +40,62 @@ La nouvelle géométrie est une création originale paramétrique et sculptée, 
 ### Affinement de la tête du Sphinx
 
 La tête, le menton carré, la couronne plus plate et l'évasement angulaire du némès sont une seconde sculpture interprétée, affinée d'après les caractéristiques visibles de photographies à angles multiples et du dessin photogrammétrique historique d'Ulrich Kapp. Les proportions extérieures restent celles de Lehner ci-dessus. Les sillons, traces d'érosion, oreilles et reliefs locaux ne sont pas un relevé exact. La pierre reste calcaire, avec une patine légèrement plus chaude et moins sombre que la première sculpture. Aucun pixel, tracé, mesh ou texture de ces documents n'a été importé. Références observées : Daniel Mayer, [face](https://commons.wikimedia.org/wiki/File:Giza_Plateau_-_Great_Sphinx_-_front_view.JPG) et [profil](https://commons.wikimedia.org/wiki/File:Giza_Plateau_-_Great_Sphinx_-_head_side_closeup.JPG), CC BY-SA 4.0 ; Zezinho68, [profil](https://commons.wikimedia.org/wiki/File:Sphinx_Gizeh.jpg), CC BY-SA 4.0 ; MusikAnimal, [vue oblique](https://commons.wikimedia.org/wiki/File:Head_of_Great_Sphinx_of_Giza_May_2015.JPG), CC BY-SA 3.0 ; [ARCE Scribe, printemps 2018, p19](https://arce.org/wp-content/uploads/2023/08/Issue-1-Spring-2018.pdf#page=21), élévation de Kapp observée sans réutilisation de son dessin.
+
+## Références photographiques (prototype, non géoréférencées)
+- Ciel : [Quarry 01 (Pure Sky), Poly Haven](https://polyhaven.com/a/quarry_01_puresky), CC0 1.0, conversion HDR vers WebP filmique ; ciel analogue, pas une photographie de Gizeh.
+- Sol : [Pyramids of Giza from the desert, Egypt, 2020](https://commons.wikimedia.org/wiki/File:Pyramids_of_Giza_from_the_desert,_Egypt,_2020.jpg), Middle East Minorities, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), recadrage, extraction de grain, recoloration et mélange avec sable CC0. Échelle des grains interprétée.
+- [Provenance et empreintes SHA-256](materials/photo-analog/cinematic-photo-provenance.json).
+
+## Prototype d’acteur et atelier fictifs
+Personnage de jeu fictif : modèle Microsoft Rocketbox © 2020 Microsoft, MIT ; conversion Avatar Studio © 2026 Rohit Biradar, MIT. Les notices complètes sont dans assets/actors/. Animation corporelle Talk/Wave, sans voix ni synchronisation labiale. Stand original contemporain fictif ; aucune vente réelle.
+
+## Maçonnerie, terrain d'affichage et traces virtuelles (candidat local)
+- Photographie CC0 de Warren LeMay, [Great Pyramid (Pyramid of Cheops Khufu)](https://commons.wikimedia.org/wiki/File:Great_Pyramid_(Pyramid_of_Cheops_Khufu),_Giza,_GG,_EGY_(40936215363).jpg). Recadrages et mélange sur matériaux CC0, variations de teinte et d'exposition, pas un relevé de blocs. Voir les [empreintes de provenance](materials/photo-analog/khufu-photo-provenance.json) et [cartes macro](materials/photo-analog/cinematic-photo-provenance.json).
+- Le profil historique de 203 assises est une transcription numérique de Petrie (1883), avec réserves et normalisation explicite dans [la référence](khufu-course-reference.json). Il ne constitue pas un décompte exact contemporain des pierres, des passages ou des secrets.
+- Le détail d'affichage du terrain à 1 m subdivise les triangles du relief interpolé initial sans créer de nouvelles mesures altimétriques. Seule la zone proche de la caméra est détaillée. Les traces de chaussures sont des effets visuels originaux temporaires imprimés uniquement par le déplacement virtuel accepté ; aucune trace patrimoniale réelle, aucune excavation, aucun prélèvement.
+- Le stand et les accessoires sont fictifs, sans transaction, livraison, tarif ou commerce réel. L'acteur est un rig de jeu à distance moyenne, sans prétention au photoréalisme, ni voix ni synchronisation labiale.
+
+## Plans cinéma virtuels (candidat non publié)
+Deux points de vue virtuels explicites et cadrages adaptés à l'orientation de
+l'écran, dont un panoramique des trois pyramides et un plan du Sphinx.
+L'élévation virtuelle au-dessus du terrain est indiquée. Cadrages testés sur le
+relief triangulé et l'enveloppe des géométries interprétées, non sur un relevé
+de visibilité in situ ; il ne s'agit ni d'un itinéraire aérien réel ni d'une
+vidéo cinématographique certifiée. Données de contrôle de l'enveloppe du Sphinx :
+[cinema-view-hull.json](assets/sphinx/cinema-view-hull.json).
+
+## Révision Sphinx : archives photogrammétriques originales (candidat non publié)
+Original independent 3D asset adjusted from limited historical projected contours, not a scan or registered reconstruction. Sources : Ulrich Kapp, [North Elevation, 1:50 photogrammetric survey 1979/81](https://archive.org/details/opencontext-101-drawing-d-gen-006), [front contour drawing d-h-009](https://archive.org/details/opencontext-101-drawing-d-h-009), [triangulated head plan d-h-002, scale 1:50](https://archive.org/details/opencontext-101-drawing-d-h-002), [ARCE Sphinx Project 1979–1983 Archive](https://opencontext.org/projects/141e814a-ba2d-4560-879f-80f1afb019e9), Mark Lehner, Megan Flowers, Rebekah Miracle (éd.), Open Context 2017, DOI [10.6078/M7CZ356B](https://doi.org/10.6078/M7CZ356B), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modification : relevé manuel limité de contours projetés, adaptation de la géométrie indépendante préexistante à des contraintes métriques; relief et maçonnerie interprétés. Aucun pixel de ces dessins embarqué, pas de dénombrement exact des blocs. Les dimensions historiques 72,55 × 20,22 × 19,10 m, tête 9,78 × 10,30 m et dos 12,38 m sont conservées. Pas de nouvelle mesure ni prétention de géoréférencement exact.
+Les trois couleurs de matière avec deux résolutions sont des dérivés distincts de photographies authentiques du Sphinx par Daniel Mayer (Wikimedia Commons), sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) : [vue latérale](https://commons.wikimedia.org/wiki/File:Giza_Plateau_-_Great_Sphinx_-_side_view.JPG), [gros plan latéral](https://commons.wikimedia.org/wiki/File:Giza_Plateau_-_Great_Sphinx_-_head_side_closeup.JPG). Recadrage local de pierre seule, normalisation d'exposition et couleur, miroir/tuile, conversion WebP. Les textures dérivées sont également CC BY-SA4.0, distinctes du code et des autres actifs; voir [licence et attribution](materials/sphinx-photo/LICENSE.md) et [provenance](materials/sphinx-photo/provenance.json). Ni texture calibrée ni projection du visage. Pas d'affiliation.
+
+## Visage / némès / pattes : refinement local d'après archives (candidat non publié)
+Les documents [d-h-009 élévation de face](https://archive.org/details/opencontext-101-drawing-d-h-009), [d-h-010 points numérotés](https://archive.org/details/opencontext-101-drawing-d-h-010) (l'annotation précise que les points sont ici des indications approximatives), [d-h-008 croquis des lignes de triangulation](https://archive.org/details/opencontext-101-drawing-d-h-008) et [d-h-002 plan triangulé au 1:50](https://archive.org/details/opencontext-101-drawing-d-h-002) appartiennent à l'archive ARCE Sphinx Project, Mark Lehner, Megan Flowers, Rebekah Miracle (éd.), Open Context 2017, DOI [10.6078/M7CZ356B](https://doi.org/10.6078/M7CZ356B) [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Contrainte de projection de repères du visage, relief local modeste original interprété; les profondeurs exactes n'ont pas été reconstruites. Partie basse du némès/haut du cou raccordée de façon moins régulière d'après la silhouette usée observable. Coins des pattes adoucis dans la même enveloppe et asymétrie historique des extrémités approximativement conservée (0,254–0,263 m selon LOD); joints interprétés irréguliers suivant les faces verticales et non une grille exacte des blocs. Maillage indépendant et mêmes dimensions externes, aucun nez/barbe rétablis ni scan prétendu.
+Texture supplémentaire de face séparée : Daniel Mayer, [Giza Plateau - Great Sphinx - front view.JPG](https://commons.wikimedia.org/wiki/File:Giza_Plateau_-_Great_Sphinx_-_front_view.JPG), CC BY-SA4.0. Photo réelle, masquage de la silhouette, adaptation plane par repères manuels de la projection historique, normalisation approximative d'exposition et couleur, fondu alpha, WebP. Les deux atlas 512/1024 dérivés portent également [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [attribution et licence](materials/sphinx-photo/FRONTAL-ATLAS-LICENSE.md), [provenance](materials/sphinx-photo/frontal-atlas-provenance.json). Fondu limité aux normales vers l'avant de la vraie géométrie, côtés et arrière conservent les matières précédentes. Pas d'alignement photogrammétrique ni de vraie texture albédo calibrée. Ces atlas séparés ne constituent pas une licence de la scène complète; attribution, licence, source et changements sont conservés.
+
+## Étude locale des variations du sable (candidat indépendant)
+Les couleurs de sommets du terrain reçoivent une modulation originale irrégulière multi-échelle. Le relief et l'UV métrique d'origine sont inchangés, le sous-maillage 1 m reste interpolé sur les triangles SRTM initiaux. La matière photographique de sol préexistante (Middle East Minorities, CC BY 4.0) garde ses empreintes et attribution; aucun pixel nouveau, carte sédimentaire, ortho ou profondeur d'encaissement du Sphinx déduite. La coloration est une interprétation visuelle, pas un relevé de minéraux, vestiges ou chemins réels. Voir `materials/ground-patina-provenance.json`.
+
+## Attestation de cadrage révisée (candidat non publié)
+Les huit boîtes et leurs 64 coins sont recalculés d'après les 52 073 sommets
+des trois maillages de jeu exacts et leurs empreintes SHA-256, par tranches
+uniformes de coordonnée x du modèle, avec marge de 0,18 m et arrondi extérieur.
+Ce certificat de cadrage caméra n'est ni un relevé de terrain, ni un volume
+de collision, ni une preuve de visibilité de chaque point du Sphinx.
+Les positions de caméra et les échantillons de visibilité restent inchangés;
+seul le cadrage optique est ajusté à l'enveloppe récente. Les collisions,
+maillages, textures, données géographiques et parcours sont inchangés.
+
+## Fluidité locale explicite et simulation bornée
+La marche conserve ses vitesses 5,2 / 9,5 m/s, la hauteur œil de 1,72 m,
+les collisions et relief existants. Un retard du rendu est traité par
+sous-pas de 45 ms maximum, budget de 300 ms par image; aucun retard au-delà
+de cette limite n'est conservé. Relâchement, changement de point de vue,
+perte de focus, mise en arrière-plan et dialogue sources réinitialisent
+l'entrée; aucun trajet ou objectif automatique. L'ascension virtuelle
+conserve les 203 assises, les animations individuelles et les contrôles
+avant/arrière; un pas terminé ne déclenche pas automatiquement un suivant
+dans le même budget d'image. Une animation commencée peut se terminer au
+relâchement en jeu actif, sans en démarrer une autre; suspendue hors focus.
+Le bouton Détail / Fluide est explicite et réversible : 65 % de résolution
+interne en Fluide, avec géométrie, textures, ombres, champ de caméra et taille
+CSS inchangés. Le mode Détail reste le réglage initial.

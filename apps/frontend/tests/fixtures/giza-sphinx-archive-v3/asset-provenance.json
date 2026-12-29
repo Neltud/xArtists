@@ -1,0 +1,115 @@
+{
+  "version": 3,
+  "method": "Original previously authored mesh deformed by limited manually sampled north/front photogrammetric outer contours and measured head plan; interpreted visible strata and masonry, not registered scan; no drawing pixels embedded",
+  "sources": {
+    "side": "https://archive.org/details/opencontext-101-drawing-d-gen-006",
+    "front": "https://archive.org/details/opencontext-101-drawing-d-h-009",
+    "plan": "https://archive.org/details/opencontext-101-drawing-d-h-002",
+    "archive": "https://opencontext.org/projects/141e814a-ba2d-4560-879f-80f1afb019e9",
+    "doi": "https://doi.org/10.6078/M7CZ356B",
+    "license": "CC BY 4.0",
+    "credit": "Ulrich Kapp photogrammetric survey 1979/81, ARCE Sphinx Project; Mark Lehner, Megan Flowers, Rebekah Miracle (eds), Open Context, 2017"
+  },
+  "models": [
+    {
+      "id": "mobile",
+      "file": "sphinx-mobile.bin",
+      "sha256": "e449bb0af991c814e3c7d81c2fcf869cae69fa5d0fda81f7883030b09864fe33",
+      "bytes": 464480,
+      "vertices": 11514,
+      "triangles": 16000,
+      "groups": [
+        5526,
+        5174,
+        5300
+      ],
+      "dimensions": [
+        72.55,
+        20.22,
+        19.1
+      ],
+      "headBounds": [
+        9.78,
+        5.876718720684064,
+        10.3
+      ],
+      "headMidX": 11.484443231441048,
+      "backMax": 12.379999999999999,
+      "minTriangleDoubleArea": 0.0056142721233266475,
+      "oldHash": "2f978d8cee68e53f850968300e9a5587ba9321acf0c8c374c02a30588a29ede8"
+    },
+    {
+      "id": "hd",
+      "file": "sphinx-hd.bin",
+      "sha256": "44013a63e4f473edf9a15ebcb7ed277791ca2b1b1dce48c8e267b0acb91b24bc",
+      "bytes": 1485056,
+      "vertices": 36282,
+      "triangles": 54000,
+      "groups": [
+        18606,
+        17050,
+        18344
+      ],
+      "dimensions": [
+        72.55,
+        20.22,
+        19.1
+      ],
+      "headBounds": [
+        9.78,
+        5.8798000425050105,
+        10.3
+      ],
+      "headMidX": 11.484443231441048,
+      "backMax": 12.379999999999999,
+      "minTriangleDoubleArea": 1.5248492252005603e-05,
+      "oldHash": "cf2cfe5600a03450237fa27f3885f9efa0493a826fda2e8745407e78a3814295"
+    },
+    {
+      "id": "far",
+      "file": "sphinx-far.bin",
+      "sha256": "ca9deed05bc8a59a53328093c0f8ec1f88f02c9c4df82a9c4e8772eb83de2eba",
+      "bytes": 169896,
+      "vertices": 4277,
+      "triangles": 5500,
+      "groups": [
+        2001,
+        1601,
+        1898
+      ],
+      "dimensions": [
+        72.55,
+        20.22,
+        19.1
+      ],
+      "headBounds": [
+        9.78,
+        5.873930176888196,
+        10.3
+      ],
+      "headMidX": 11.484443231441048,
+      "backMax": 12.379999999999999,
+      "minTriangleDoubleArea": 0.03234471979554773,
+      "oldHash": "d083d11b0c4c9ce6e26b1ed8081580fe6b7e3dc701a21d68df6de7f89487f43c"
+    }
+  ],
+  "license": "CC BY 4.0 for archive-derived numerical profile adaptations, retaining original author and ARCE attribution",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "sourceDrawings": [
+    {
+      "item": "d-gen-006",
+      "uri": "https://archive.org/details/opencontext-101-drawing-d-gen-006",
+      "md5": "9a3280dabe23908e341de1d9cdf7e0d2"
+    },
+    {
+      "item": "d-h-009",
+      "uri": "https://archive.org/details/opencontext-101-drawing-d-h-009",
+      "md5": "7655945b7a7f9e487bcccb43def379f9"
+    },
+    {
+      "item": "d-h-002",
+      "uri": "https://archive.org/details/opencontext-101-drawing-d-h-002"
+    }
+  ],
+  "limitations": "Historical projected outline readings of north/front and plan with manual uncertainty; no 3D scan, exact block count, current survey or restored missing nose/beard. Existing scene collision unchanged."
+}

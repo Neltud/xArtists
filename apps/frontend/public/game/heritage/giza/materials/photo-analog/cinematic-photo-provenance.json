@@ -1,0 +1,62 @@
+[
+  {
+    "file": "quarry-sky-1024.webp",
+    "sha256": "42cf1fc634407bdd93baef540621178f194280493875648743e5f473e035defa",
+    "sourceSHA256": "ce8c7db843ac16f75e2639a0688241af310fd5af10ce00154915c3cc843096b5",
+    "sourceMD5": "dca1ba0cc540ed15cfdbbaabf78a4bba",
+    "source": "https://polyhaven.com/a/quarry_01_puresky",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "transform": "RGBE to filmic sRGB equirectangular WebP, analogue sunrise sky, not a photo at Giza"
+  },
+  {
+    "file": "quarry-sky-2048.webp",
+    "sha256": "e5c361470650036bba1abe7ad129f435ff359db184b2024839d4c0686024ad7a",
+    "sourceSHA256": "f27979b388c1ca43d3ec277f73a4c6665d889d35490dd96c5aedbf31cfc0ca23",
+    "sourceMD5": "556ac724f55280bd396e768b30f12b7e",
+    "source": "https://polyhaven.com/a/quarry_01_puresky",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "transform": "RGBE to filmic sRGB equirectangular WebP, analogue sunrise sky, not a photo at Giza"
+  },
+  {
+    "file": "giza-ground-photo-512.webp",
+    "sha256": "2e195411a796610c3c44a828c8b79deacf07074f2c0dc07cb7ddcb5b98f2b357",
+    "sourceSHA256": "beee70f945677492e5db1472f673c967c7605eb76f0f725e781802ec10e8b274",
+    "source": "https://commons.wikimedia.org/wiki/File:Pyramids_of_Giza_from_the_desert,_Egypt,_2020.jpg",
+    "author": "Middle East Minorities",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "transform": "crop (1680,2460,2224,3004), remove broad gradient, 36% photo detail, recolour existing CC0 tiled sand texture; interpretive ground, not calibrated true scale"
+  },
+  {
+    "file": "giza-ground-photo-1024.webp",
+    "sha256": "2d134c51d757633491a567f56b62888d9985327c677b28d0b4cd52cbb9c836ba",
+    "sourceSHA256": "beee70f945677492e5db1472f673c967c7605eb76f0f725e781802ec10e8b274",
+    "source": "https://commons.wikimedia.org/wiki/File:Pyramids_of_Giza_from_the_desert,_Egypt,_2020.jpg",
+    "author": "Middle East Minorities",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "transform": "crop (1680,2460,2224,3004), remove broad gradient, 36% photo detail, recolour existing CC0 tiled sand texture; interpretive ground, not calibrated true scale"
+  },
+  {
+    "file": "khufu-macro-photo-512.webp",
+    "sha256": "5f283c0415e136afe3e7763f9d4f818fc47776b1801d3a4c4b40ac4ab16e456b",
+    "sourceSHA256": "b9fea77d85ccfe085e16d50ed4e187d757f7dfd1dc177019e07764eae1f20c71",
+    "author": "Warren LeMay",
+    "source": "https://commons.wikimedia.org/wiki/File:Great_Pyramid_(Pyramid_of_Cheops_Khufu),_Giza,_GG,_EGY_(40936215363).jpg",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "transform": "crop (850, 1675, 2450, 2775); exposure normalization, edge crossfade, WebP; multiblock visual analogue, not a reconstruction or calibrated albedo"
+  },
+  {
+    "file": "khufu-macro-photo-1024.webp",
+    "sha256": "84069c4b893f9213406d478322ead543dacec17516089e95af98a519f1985455",
+    "sourceSHA256": "b9fea77d85ccfe085e16d50ed4e187d757f7dfd1dc177019e07764eae1f20c71",
+    "author": "Warren LeMay",
+    "source": "https://commons.wikimedia.org/wiki/File:Great_Pyramid_(Pyramid_of_Cheops_Khufu),_Giza,_GG,_EGY_(40936215363).jpg",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "transform": "crop (850, 1675, 2450, 2775); exposure normalization, edge crossfade, WebP; multiblock visual analogue, not a reconstruction or calibrated albedo"
+  }
+]
