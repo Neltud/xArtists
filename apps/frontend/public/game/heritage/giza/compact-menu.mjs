@@ -5,6 +5,9 @@ export function attachCompactMenu(doc=document,win=window){
  const ascentStart=doc.getElementById('ascent-start'),ascentExit=doc.getElementById('ascent-exit'),info=doc.getElementById('ascent-info');
  if(!panel||!controls||!toggle||!slot||!ascentStart||!ascentExit||!info||ascentStart.parentNode!==info.parentNode||ascentExit.parentNode!==info.parentNode)return null;
  const home=info.parentNode,media=win.matchMedia('(max-width:700px)');let compact=false,open=false;
+ // A dedicated atlas deep link explicitly requests the guided preparation.
+ // Consume once on the initial mobile walking entry; free walk folds again.
+ let guidedArrival=media.matches&&new URLSearchParams(win.location.search).get('guided')==='1';
  function focus(el){if(el&&!el.hidden){try{el.focus({preventScroll:true})}catch{el.focus()}}}
  function label(){const en=doc.documentElement.lang.toLowerCase().startsWith('en');
   toggle.textContent=open?(en?'Close':'Fermer'):'Menu';toggle.setAttribute('aria-label',open?(en?'Close exploration menu':'Fermer le menu d’exploration'):(en?'Open exploration menu':'Ouvrir le menu d’exploration'));}
@@ -24,7 +27,7 @@ export function attachCompactMenu(doc=document,win=window){
   const next=media.matches&&doc.body.classList.contains('walking')&&!doc.body.classList.contains('cinema-frame');
   if(next===compact){label();return;}
   if(next){
-   compact=true;open=false;controls.hidden=false;moveAscent(slot);visibility();
+   compact=true;open=guidedArrival;guidedArrival=false;controls.hidden=false;moveAscent(slot);visibility();
   }else{
    const focusWasToggle=doc.activeElement===toggle;compact=false;open=false;panel.hidden=false;panel.inert=false;
    moveAscent(home);visibility();if(focusWasToggle&&!doc.body.classList.contains('cinema-frame'))focus(doc.getElementById('walk'));
