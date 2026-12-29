@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-29T06:00:32.891Z",
+  "updatedAt": "2026-12-29T16:57:38.610Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1798563458095",
+      "timestamp": "16:57",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.49 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1798556400000",
+      "timestamp": "15:00",
+      "source": "CoinTelegraph",
+      "title": "Stablecoins are changing Wall Street’s thinking on blockchains: Kraken co-CEO",
+      "link": "https://cointelegraph.com/magazine/stablecoins-wall-streets-thinking-blockchains-kraken-ceo?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798552005000",
+      "timestamp": "13:46",
+      "source": "CoinTelegraph",
+      "title": "Metaplanet invests in Japanese fintech Nudge, plans Bitcoin rewards card",
+      "link": "https://cointelegraph.com/news/metaplanet-invests-fintech-nudge-bitcoin-rewards-card?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798550908000",
+      "timestamp": "13:28",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1798548706000",
+      "timestamp": "12:51",
+      "source": "CoinTelegraph",
+      "title": "South Korea’s FTC backs plan to let crypto exchanges hire market makers",
+      "link": "https://cointelegraph.com/news/south-koreas-ftc-plan-crypto-exchanges-hire-market-makers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1798546314000",
+      "timestamp": "12:11",
+      "source": "CoinTelegraph",
+      "title": "Kazakhstan adds mined Bitcoin to crypto reserve, minister says",
+      "link": "https://cointelegraph.com/news/kazakhstan-mined-bitcoin-state-crypto-reserve?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1798542020000",
+      "timestamp": "11:00",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin capital outflows hit ‘record’ pace as realized cap falls 6.6%",
+      "link": "https://cointelegraph.com/markets/bitcoin-record-capital-outflows-continue-realized-cap-contracts?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1798549132000",
+      "timestamp": "12:58",
+      "source": "CoinDesk",
+      "title": "Kazakhstan starts adding locally mined bitcoin to state crypto reserve",
+      "link": "https://www.coindesk.com/markets/2026/12/29/kazakhstan-starts-adding-locally-mined-bitcoin-to-state-crypto-reserve"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798542928000",
+      "timestamp": "11:15",
+      "source": "CoinDesk",
+      "title": "USDT's share of the crypto market hits a record streak and that's a bad sign for bitcoin",
+      "link": "https://www.coindesk.com/markets/2026/12/29/usdt-s-share-of-the-crypto-market-hits-a-record-streak-and-that-s-a-bad-sign-for-bitcoin"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798527923000",
+      "timestamp": "07:05",
+      "source": "CoinDesk",
+      "title": "Crypto mining campaign that fooled ChatGPT now targets Claude Code and Cursor logins",
+      "link": "https://www.coindesk.com/tech/2026/12/29/crypto-mining-campaign-that-fooled-chatgpt-now-targets-claude-code-and-cursor-logins"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798527328000",
+      "timestamp": "06:55",
+      "source": "CoinDesk",
+      "title": "U.S. 10-year yield could log its first year-end above 5% since 2001",
+      "link": "https://www.coindesk.com/markets/2026/12/29/u-s-10-year-yield-is-on-track-to-end-the-year-above-5-for-the-first-time-since-2001"
+    },
     {
       "id": "egld-1798524032362",
       "timestamp": "06:00",
@@ -23,13 +100,6 @@
       "source": "CoinTelegraph",
       "title": "Aave proposal seeks to accelerate $477M leveraged ETH unwind",
       "link": "https://cointelegraph.com/news/aave-proposal-seeks-to-accelerate-477m-leveraged-eth-unwind?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1798495147000",
-      "timestamp": "21:59",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-3-1798492485000",
@@ -128,76 +198,6 @@
       "source": "CoinTelegraph",
       "title": "GOPAX partially resumes crypto deposits and withdrawals after 52-day halt",
       "link": "https://cointelegraph.com/news/gopax-resumes-crypto-deposits-withdrawals-52-day?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1798446825000",
-      "timestamp": "08:33",
-      "source": "CoinTelegraph",
-      "title": "China warns of crypto mining malware targeting AI developers",
-      "link": "https://cointelegraph.com/news/china-ai-malware-mine-30-cryptocurrencies?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1798433419000",
-      "timestamp": "04:50",
-      "source": "CoinTelegraph",
-      "title": "No ‘Merry Christmas’ for crypto as holiday hacks hit record high",
-      "link": "https://cointelegraph.com/news/no-merry-christmas-for-crypto-as-holiday-hacks-hit-record-high?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798428504000",
-      "timestamp": "03:28",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin slips to $48.5K as Christmas rally loses steam again",
-      "link": "https://cointelegraph.com/markets/bitcoin-slips-to-485k-as-christmas-rally-loses-steam?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1798422083000",
-      "timestamp": "01:41",
-      "source": "CoinTelegraph",
-      "title": "Coinbase’s Christmas exploit, Bitcoin’s Santa rally: Hodler’s Digest",
-      "link": "https://cointelegraph.com/magazine/coinbases-christmas-exploit-bitcoins-santa-rally-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1798435888000",
-      "timestamp": "05:31",
-      "source": "CoinDesk",
-      "title": "It's almost 2027, and XRP bulls still haven't solved the 2017 problem",
-      "link": "https://www.coindesk.com/markets/2026/12/28/it-s-almost-2027-and-xrp-bulls-still-haven-t-solved-the-2017-problem"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798434530000",
-      "timestamp": "05:08",
-      "source": "CoinDesk",
-      "title": "Bitcoin mining difficulty heads for its first annual decline since its 2009 launch",
-      "link": "https://www.coindesk.com/markets/2026/12/28/bitcoin-mining-difficulty-heads-for-its-first-annual-decline-since-its-2009-launch"
-    },
-    {
-      "id": "rss-CoinDesk-2-1798430665000",
-      "timestamp": "04:04",
-      "source": "CoinDesk",
-      "title": "Bitcoin slips under $48,500 as Trump clears way for China chip curbs",
-      "link": "https://www.coindesk.com/markets/2026/12/28/bitcoin-slips-under-usd48-500-as-trump-clears-way-for-china-chip-curbs"
-    },
-    {
-      "id": "rss-CoinDesk-3-1798399800000",
-      "timestamp": "19:30",
-      "source": "CoinDesk",
-      "title": "How to talk to journalists: State of Crypto",
-      "link": "https://www.coindesk.com/policy/2026/12/27/how-to-talk-to-journalists-state-of-crypto"
-    },
-    {
-      "id": "egld-1798418174494",
-      "timestamp": "00:36",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.40 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1798394400000",
-      "timestamp": "18:00",
-      "source": "CoinTelegraph",
-      "title": "The $10B question: Where is crypto safe after 2026?",
-      "link": "https://cointelegraph.com/magazine/the-10b-question-where-crypto-safe-after-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
