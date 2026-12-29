@@ -287,7 +287,11 @@ vec3 interiorBounce(vec3 pos,vec3 n,vec3 v,vec3 base,float rough){
   float sparkle=0.;
   if(detailLevel>.5){
    vec3 hf=normalize(toward+v+vec3(.00001));
-   sparkle=pow(max(0.,dot(n,hf)),mix(86.,12.,rough))*(1.-rough)*lambert*.24;
+   // Wide source lobe for satin surfaces, compact glints on polished edges.
+   float gloss=1.-clamp(rough,0.,1.);
+   float nh=clamp(dot(n,hf),0.,1.);
+   float rim=1.-clamp(dot(n,v),0.,1.);
+   sparkle=pow(nh,12.+74.*gloss*gloss)*gloss*lambert*(.21+.23*rim*rim);
   }
   vec3 tint=source.w<0.?vec3(.77,.89,1.):vec3(1.,.82,.64);
   outLight+=tint*(base*skin+vec3(sparkle))*fade*downward*power;
@@ -553,7 +557,9 @@ void main(){
  }
 
  if(interior>.5){
-  lit+=base*vec3(.10,.105,.115)*(.69+.31*horizontal);
+  // Cool bounce from overhead and warm reflected floor light on undersides.
+  vec3 bounce=mix(vec3(.124,.093,.074),vec3(.091,.109,.138),.5+.5*n.y);
+  lit+=base*bounce*(.69+.31*horizontal)*mix(vec3(1.),mood,.30);
   lit+=interiorBounce(worldPos,n,viewDir,base,roughness)*contact*mix(1.,materialAO,.28);
   if(kind>1.5&&kind<2.5&&horizontal>.7&&detailLevel>.5){
    float grazing=pow(1.-ndv,4.);
@@ -602,6 +608,13 @@ void main(){
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
  lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));
  vec3 mapped=lit/(vec3(.69)+lit*.42);
+ // A continuous shoulder preserves ratios between channels and detail in
+ // bright plaster and metal. Emissive panels and exterior shots keep their grade.
+ if(interior>.5&&detailLevel>.5&&abs(kind-6.)>.5&&abs(kind-11.)>.5){
+  float peak=max(mapped.r,max(mapped.g,mapped.b));
+  float over=max(0.,peak-.80);
+  mapped*=1.-(over*over)/((.20+over)*max(.80,peak));
+ }
  // This sample is rendered from a true mirrored camera above the same
  // authored water plane. Only the canal top receives the static mirror.
  if(canalReflectionReady>.5 && canalReflectionPass<.5 &&
