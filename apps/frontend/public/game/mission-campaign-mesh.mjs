@@ -40,7 +40,7 @@ export function addCampaignSet(mesh,scene,materials,{detail=true}={}){
  }
  return {objects,quads:faces,triangles:faces*2};
 }
-function characterTransform(local,root,heading){return yawRotate(local,heading).map((v,i)=>v+root[i]);}
+function characterTransform(local,root,heading){return yawRotate(local,-heading).map((v,i)=>v+root[i]);}
 function part(mesh,shape,center,size,mat,root,heading,detail,pitch=0,pivot=null){
  return emitShape(mesh,shape,p=>{
   let q=p.map((v,i)=>v*size[i]+center[i]);
@@ -63,6 +63,10 @@ export function addCampaignCharacter(mesh,profile,pose,{detail=true}={}){
  if(profile.style==='cap'){cub([0,1.64,0],[.31,.10,.29],profile.hair);cub([0,1.595,-.17],[.24,.045,.18],profile.accent);}
  else if(profile.style==='long'){sph([0,1.54,.06],[.32,.37,.31],profile.hair);cub([0,1.40,.11],[.28,.27,.11],profile.hair);sph([0,1.50,-.08],[.25,.25,.24],profile.skin);}
  else{sph([0,1.61,.045],[.30,.16,.28],profile.hair);}
+ // Small stylised facial features in the character's forward (-Z) direction.
+ for(const x of [-.055,.055])cub([x,1.51,-.137],[.025,.022,.018],[.07,.075,.08]);
+ cub([0,1.47,-.15],[.035,.04,.034],profile.skin);
+ cub([0,1.43,-.14],[.054,.012,.018],[.25,.13,.10]);
  // Accent collar/bag/badge is profile-specific colour only.
  cub([0,1.19,-.126],[.14,.10,.025],profile.accent);
  for(const sign of [-1,1]){
