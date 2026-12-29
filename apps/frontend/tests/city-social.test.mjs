@@ -1,3 +1,5 @@
+import {assertAtlasCatalogueData,LEGACY_ATLAS_NAMES} from '../scripts/check-game-atlas-catalogue.mjs';
+import {renderBucegiPortal,isBucegiIndex} from '../public/game/heritage/world-atlas/bucegi-portal.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -49,14 +51,14 @@ test('close encounters need time, cool down and respect conversations and impact
  assert.deepEqual(run(),events);
 });
 
-test('all atlas sites support escalation, resolution and replay',t=>{
+test('all original 22 atlas encounter destinations support escalation, resolution and replay; Bucegi is standalone',t=>{
  const sites=JSON.parse(readFileSync(new URL('../public/game/heritage/world-atlas/catalogue.json',import.meta.url)));
- const element=()=>({children:[],append(el){this.children.push(el)},setAttribute(){},focus(){}});
+ const element=tag=>({tag,children:[],append(el){this.children.push(el)},setAttribute(){},focus(){}});
  const original=globalThis.document;
  t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document;});
  globalThis.document={createElement:element};
- assert.equal(sites.length,22);
- sites.forEach(({Site},i)=>{
+ assertAtlasCatalogueData(sites);
+ sites.slice(0,LEGACY_ATLAS_NAMES.length).forEach(({Site},i)=>{
   const root=element();
   renderEncounter(root,Site,i);
   const [title,,log,listen,,press,reset]=root.children[0].children;
@@ -66,4 +68,9 @@ test('all atlas sites support escalation, resolution and replay',t=>{
   assert.match(log.textContent,/Accord trouvé/);
   reset.onclick();assert(reset.hidden&&!listen.hidden);
  });
+ const bucegi=element();bucegi.ownerDocument=globalThis.document;assert(isBucegiIndex(22));assert.equal(renderBucegiPortal(bucegi),'../bucegi/?mode=story');
+ assert.deepEqual(bucegi.children.map(el=>el.tag),['p','a']);assert.match(bucegi.children[0].textContent,/Sans vente, transaction ni trajet réel/);assert.equal(bucegi.children[1].href,'../bucegi/?mode=story');
+ // Actual atlas dispatch intentionally excludes Bucegi from the legacy encounter renderer.
+ const atlasSource=readFileSync(new URL('../public/game/heritage/world-atlas/atlas.mjs',import.meta.url),'utf8');
+ assert.match(atlasSource,/if\(isBucegiIndex\(i\)\)renderBucegiPortal\(d\);else renderEncounter\(d,s.Site,i,worldLife,sites\)/);
 });

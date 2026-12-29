@@ -1,0 +1,125 @@
+{
+  "schema": "xartists-bucegi-materials/v1",
+  "textures": [
+    {
+      "file": "materials/sandstone_cracks_diff.webp",
+      "bytes": 286588,
+      "sha256": "0120b6af27022420103245056035fa8bec405a78c0f2dc6be0e8ea99c4696ba3",
+      "license": "CC0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_cracks/sandstone_cracks_diff_1k.jpg",
+      "meaning": "generic weathered stone analog, not photographed Bucegi rock"
+    },
+    {
+      "file": "materials/sandstone_cracks_nor_gl.webp",
+      "bytes": 448574,
+      "sha256": "4d2b1f2f5799717f77aa4ad59d890e2ebd06b623a532853ba82a0604f1958b78",
+      "license": "CC0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_cracks/sandstone_cracks_nor_gl_1k.jpg",
+      "meaning": "generic weathered stone analog, not photographed Bucegi rock"
+    },
+    {
+      "file": "materials/leafy-grass-neutral-512.webp",
+      "bytes": 92186,
+      "sha256": "546814726e7ee3fdb4909723ed9ef393f96f42e170b1b4e1d7ea8dd3db472a8c",
+      "license": "CC0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+      "meaning": "generic alpine grass analog, not surveyed vegetation",
+      "original_derivative": "materials/leafy_grass-diff-512.webp",
+      "original_derivative_sha256": "6858ba3131e169849ad64abe7f8f8eef92bed946ca265740db083e1504652adf",
+      "operation": "desaturated to 18% chroma for neutral ground detail; biome colors authored, not surveyed species"
+    }
+  ],
+  "sky": [
+    {
+      "file": "materials/generic-sky-1k.webp",
+      "sha256": "8c552c10c31ab38352adf166f68987f2724244a25ad412c11eeb484ba2ac183d",
+      "bytes": 19370,
+      "width": 1024,
+      "height": 512,
+      "conversion": "RGBE float32 Three.js parser; exposure x1.6; luminance Reinhard, sRGB, WebP 84; generic sky not local meteorology",
+      "license": "CC0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_48d_partly_cloudy_puresky_1k.hdr",
+      "author": {
+        "Greg Zaal": "Original",
+        "Jarod Guest": "Sky edits"
+      },
+      "meaning": "generic sky, no claim of Bucegi local meteorology"
+    },
+    {
+      "file": "materials/generic-sky-2k.webp",
+      "sha256": "377fdc2c7fd364ca1810921be5e99027075ada4d2773be17a16e982588d0ae25",
+      "bytes": 48822,
+      "width": 2048,
+      "height": 1024,
+      "conversion": "RGBE float32 Three.js parser; exposure x1.6; luminance Reinhard, sRGB, WebP 84; generic sky not local meteorology",
+      "license": "CC0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_48d_partly_cloudy_puresky_2k.hdr",
+      "author": {
+        "Greg Zaal": "Original",
+        "Jarod Guest": "Sky edits"
+      },
+      "meaning": "generic sky, no claim of Bucegi local meteorology"
+    }
+  ],
+  "documentaryRock": {
+    "file": "materials/sfinx-documentary-face.webp",
+    "bytes": 130212,
+    "sha256": "c0fd641d635e040c18e3ed6ef0d726fd6e7585471fa2995f4dc01b2a92f2b806",
+    "source": "https://commons.wikimedia.org/wiki/File:Sfinx_2006.jpg",
+    "source_original": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Sfinx_2006.jpg",
+    "author": "Al (Dutch Wikipedia)",
+    "license": "public domain dedicated by copyright holder",
+    "sourceSHA256": "1bb74fa633e3dd90fcf033b1358881c51f919c42161ded00412a0cdd7f5adb6c",
+    "cropXYXY": [
+      842,
+      560,
+      1244,
+      861
+    ],
+    "operation": "extract rock surface only; resize 256x256, mirror tile to 512; no people or sky, not a calibrated albedo or photogrammetry",
+    "meaning": "documentary photo-derived rock surface sample, interpreted UV mapping"
+  },
+  "babeleMaterial": {
+    "file": "materials/conglomerate-neutral.webp",
+    "bytes": 345010,
+    "sha256": "2c7e0c7733828f9ac2d44cb18899bcea5302d8fe3edd1bdcefd20798b1a9e666",
+    "license": "CC0",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_cracks/sandstone_cracks_diff_1k.jpg",
+    "meaning": "generic weathered stone analog, not photographed Bucegi rock",
+    "original_derivative": "materials/sandstone_cracks_diff.webp",
+    "original_derivative_sha256": "0120b6af27022420103245056035fa8bec405a78c0f2dc6be0e8ea99c4696ba3",
+    "operation": "desaturated generic CC0 sandstone as approximate conglomerate analogue; no Babele photograph used"
+  },
+  "caveMaterials": [
+    {
+      "file": "materials/limestone-color-512.webp",
+      "bytes": 13938,
+      "sha256": "510f9edfc3a7a110e8eaea7c3515a1cd0fa267ef38932831a8006ecd8119b9c2",
+      "size": 512,
+      "channel": "color",
+      "source": "original xArtists procedural limestone material (previous local project), no third-party input",
+      "license": "original project asset",
+      "meaning": "generic procedural limestone analogue; not photographed or measured Ialomitei cave"
+    },
+    {
+      "file": "materials/limestone-normal-512.webp",
+      "bytes": 403392,
+      "sha256": "860305d8c4323edc985a99a4ea3d420e2f13a75ce1b169ab4c852b56db1d20da",
+      "size": 512,
+      "channel": "normal",
+      "source": "original xArtists procedural limestone material (previous local project), no third-party input",
+      "license": "original project asset",
+      "meaning": "generic procedural limestone analogue; not photographed or measured Ialomitei cave"
+    },
+    {
+      "file": "materials/limestone-roughness-512.webp",
+      "bytes": 81184,
+      "sha256": "1ebc416a63e576f3caa35e833c4fa2ad2b4fcf766611a3d1c6d46943428a4a19",
+      "size": 512,
+      "channel": "roughness",
+      "source": "original xArtists procedural limestone material (previous local project), no third-party input",
+      "license": "original project asset",
+      "meaning": "generic procedural limestone analogue; not photographed or measured Ialomitei cave"
+    }
+  ]
+}

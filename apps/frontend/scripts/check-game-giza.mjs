@@ -1,3 +1,4 @@
+import {assertAtlasCatalogueDOM,assertBucegiAtlasLink} from './check-game-atlas-catalogue.mjs';
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile, stat, realpath } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
@@ -51,7 +52,8 @@ try {
   await p.goto(origin+'/game/heritage/world-atlas/',{waitUntil:'domcontentloaded'});
   await p.locator('#sites .site').first().waitFor();
   const cards=p.locator('#sites .site');
-  assert.equal(await cards.count(),22,'the 22 sites must remain present');
+  await assertAtlasCatalogueDOM(p,context.request,origin);
+  await assertBucegiAtlasLink(p,click,{marker:true});
   await p.locator('#search').fill('Gizeh');assert.equal(await cards.count(),1);
   await click(cards);await click(p.locator('.giza-link'));
   await p.locator('#viewport canvas').waitFor();
@@ -109,7 +111,7 @@ try {
   await shot('giza-walk');await click(p.locator('.atlas-back'));
   await p.locator('#sites .site.selected[data-site="16"]').waitFor();
   assert.match(await p.locator('#details h2').innerText(),/Plateau de Gizeh/);
-  assert.equal(await cards.count(),22);result.selectedReturn=16;
+  await assertAtlasCatalogueDOM(p,context.request,origin);result.selectedReturn=16;
   await shot('giza-return');
   for(const k of ['errors','writes','external','httpErrors'])assert.deepEqual(result[k],[],k);
   result.passed=true;console.log('PASS actual built Giza',width,result.distance);
