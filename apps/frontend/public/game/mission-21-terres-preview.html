@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self';object-src 'none';base-uri 'self'">
+<title>21 Terres — prototype de mission xArtists</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e19;color:#f5f0e5;font:15px system-ui}main{max-width:1180px;margin:auto;padding:12px}
+h1{font-size:clamp(20px,4vw,30px);margin:8px 0}p{color:#c3ccd5;line-height:1.5}
+.stage{position:relative;max-width:960px;margin:auto;border:1px solid #71829b;border-radius:16px;overflow:hidden;background:#111b2b}
+canvas{display:block;width:100%;height:auto;touch-action:none}#hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+#hud span{background:#071425e0;padding:8px 12px;border:1px solid #8a9ba8;border-radius:12px;font-size:13px}
+.controls{display:flex;gap:12px;justify-content:space-between;align-items:center;margin:12px auto;max-width:960px}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);gap:4px}.dpad button:nth-child(1){grid-column:2}.dpad button:nth-child(2){grid-column:1}.dpad button:nth-child(3){grid-column:2}.dpad button:nth-child(4){grid-column:3}
+button{border:1px solid #aeb8bf;background:#223850;color:white;border-radius:12px;min-height:48px;min-width:48px;touch-action:none;cursor:pointer}
+button:focus-visible{outline:3px solid #e6ca82}#action{padding:10px 24px;background:#64512c}
+#status{min-height:28px}@media(max-width:600px){#hud span{font-size:11px;padding:5px 7px}.dpad{grid-template-columns:repeat(3,46px)}}
+</style></head><body><main>
+<h1>21 Terres — prototype jouable</h1>
+<p>Décors procéduraux originaux. Mission technique isolée, non intégrée à la DAppGame publique. Déplace-toi avec les flèches ou ZQSD/WASD ; approche les repères lumineux et utilise E ou « Agir ».</p>
+<section class="stage" aria-label="Prototype de mission en vue isométrique">
+<canvas id="scene" width="960" height="620" aria-label="Rue, atelier et refuge ; exploration au clavier ou aux commandes tactiles"></canvas>
+<div id="hud"><span id="objective">Chargement…</span><span id="progress">0 / 3</span></div></section>
+<div class="controls"><div class="dpad"><button data-dir="up" aria-label="Haut">↑</button><button data-dir="left" aria-label="Gauche">←</button><button data-dir="down" aria-label="Bas">↓</button><button data-dir="right" aria-label="Droite">→</button></div><button id="action">Agir (E)</button><button id="reset">Recommencer</button></div>
+<p id="status" role="status">Trouve les trois points d'intérêt dans l'ordre.</p>
+<p><a href="./index.html" style="color:#ead299">Retour à la ville xArtists</a></p>
+</main><script type="module">
+import {WORLD21,createMission21State,mission21Step,mission21Objective} from './mission-21-terres-world.mjs';
+const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');let state=createMission21State(),last=0;
+const held=new Set(),keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right',z:'up',q:'left'};
+addEventListener('keydown',e=>{const k=keys[e.key]||keys[e.key.toLowerCase()];if(k){held.add(k);e.preventDefault()}if(e.key.toLowerCase()==='e'||e.key===' '){act();e.preventDefault()}});
+addEventListener('keyup',e=>{const k=keys[e.key]||keys[e.key.toLowerCase()];if(k)held.delete(k)});
+addEventListener('blur',()=>held.clear());
+for(const b of document.querySelectorAll('[data-dir]')){const dir=b.dataset.dir;b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);held.add(dir)});for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,()=>held.delete(dir))}
+document.getElementById('action').onclick=act;document.getElementById('reset').onclick=()=>{state=createMission21State();document.getElementById('status').textContent='Mission recommencée.'};
+function act(){const prev=state.done.length;state=mission21Step(state,{interact:true});document.getElementById('status').textContent=state.done.length>prev?(state.active?'Étape validée. Continue.':'Mission terminée — prototype validé.'):'Approche du repère lumineux pour agir.'}
+function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}
+function building(o,i){const colors=['#64798b','#9b7b62','#6b857d'];rect(o.x+9,o.y-17,o.w,o.h,colors[i%3]);rect(o.x,o.y,o.w,o.h,'#182633');ctx.strokeStyle='#c1a77a';ctx.strokeRect(o.x,o.y,o.w,o.h);rect(o.x+8,o.y+9,o.w-16,9,'#8da7b4');ctx.fillStyle='#0a111d';ctx.fillRect(o.x+12,o.y+25,Math.max(12,o.w-24),12)}
+function draw(now){const dt=last?Math.min((now-last)/1000,.05):0;last=now;
+state=mission21Step(state,{dx:Number(held.has('right'))-Number(held.has('left')),dy:Number(held.has('down'))-Number(held.has('up')),dt});
+ctx.clearRect(0,0,960,620);rect(0,0,960,620,'#152131');
+for(const [i,z] of WORLD21.zones.entries()){rect(z.x,0,z.w,620,z.ground);ctx.fillStyle='#b8c5c6';ctx.font='bold 20px system-ui';ctx.fillText(z.label,z.x+18,100);
+ for(let y=112;y<620;y+=52){ctx.strokeStyle='#ffffff12';ctx.beginPath();ctx.moveTo(z.x,y);ctx.lineTo(z.x+z.w,y);ctx.stroke()}
+ if(i===0){rect(25,285,270,24,'#58636b');for(let x=32;x<290;x+=50)rect(x,293,25,7,'#c6c7ad')}
+ if(i===1){rect(336,535,280,16,'#9b7955');rect(365,545,12,60,'#4e3428');rect(565,545,12,60,'#4e3428')}
+ if(i===2){rect(660,500,280,14,'#738078');for(let x=670;x<930;x+=38)rect(x,514,8,90,'#3a4b40')}
+}
+WORLD21.obstacles.forEach(building);
+WORLD21.targets.forEach((t,i)=>{const done=state.done.includes(t.id),active=i===state.done.length;ctx.beginPath();ctx.arc(t.x,t.y,active?19+Math.sin(now/280)*4:14,0,Math.PI*2);ctx.fillStyle=done?'#6ca99a':active?'#e7c56e':'#647481';ctx.fill();ctx.strokeStyle='#f8eed3';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#101a22';ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillText(done?'✓':String(i+1),t.x,t.y+6);ctx.textAlign='left'});
+// Ground contact shadow, torso, head and smooth leg stride based on travel time.
+ctx.fillStyle='#070b13a0';ctx.beginPath();ctx.ellipse(state.x,state.y+10,15,6,0,0,Math.PI*2);ctx.fill();
+const walk=state.velocity?Math.sin(state.elapsed*11)*4:0;
+ctx.strokeStyle='#1b2634';ctx.lineWidth=6;ctx.lineCap='round';for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(state.x+side*4,state.y+2);ctx.lineTo(state.x+side*5+walk*side,state.y+11);ctx.stroke()}
+ctx.fillStyle='#c99e71';ctx.beginPath();ctx.arc(state.x,state.y-14,9,0,Math.PI*2);ctx.fill();rect(state.x-9,state.y-6,18,14,'#9d4552');
+const target=mission21Objective(state);document.getElementById('objective').textContent=target?target.label:'Mission terminée';document.getElementById('progress').textContent=state.done.length+' / 3';
+requestAnimationFrame(draw)}requestAnimationFrame(draw);
+</script></body></html>
