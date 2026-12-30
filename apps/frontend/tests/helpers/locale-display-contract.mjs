@@ -1,16 +1,19 @@
 import assert from 'node:assert/strict'
-import {buildSync} from 'esbuild'
-import {fileURLToPath} from 'node:url'
+import {readFileSync} from 'node:fs'
+import {stripTypeScriptTypes} from 'node:module'
 
-// Evaluate the actual production TS display catalogue (with its real language
-// order import). Tests must check both a rendered-source binding and the
-// evaluated original-language disclosure, never just presence of a key.
+// Evaluate the real production TS display catalogue and its language order
+// without npm dependencies. The snapshot safety workflow runs bare Node 22.
+const moduleUrl=source=>'data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(source)).toString('base64')
+const typesSource=readFileSync(new URL('../../src/i18n/types.ts',import.meta.url),'utf8')
+const typesUrl=moduleUrl(typesSource)
 const cache=new Map()
 async function catalogue(name){
  if(!cache.has(name)){
-  const entry=fileURLToPath(new URL('../../src/experience/'+name+'.ts',import.meta.url))
-  const result=buildSync({entryPoints:[entry],bundle:true,format:'esm',platform:'node',write:false,logLevel:'silent'})
-  cache.set(name,import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64')))
+  const source=readFileSync(new URL('../../src/experience/'+name+'.ts',import.meta.url),'utf8')
+  const typesImport="'../i18n/types'"
+  assert.equal(source.split(typesImport).length,2,`Expected exactly one real language order import: ${name}`)
+  cache.set(name,import(moduleUrl(source.replace(typesImport,JSON.stringify(typesUrl)))))
  }
  return cache.get(name)
 }
