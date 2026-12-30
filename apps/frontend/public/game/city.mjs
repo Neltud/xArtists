@@ -2920,11 +2920,12 @@ if(!pageEmbed&&['#cityRelics','#cityShops','#cityMarket'].includes(location.hash
 }
 
 if(!pageEmbed&&window.top===window&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&locationParams.get('campaign')==='local'){
- const {mountCityStory}=await import('./mission-city-doors.mjs');
+ void import('./mission-city-doors.mjs').then(({mountCityStory})=>{
  resumeCityStory=mountCityStory({
   buildings,
   canOpen:()=>!inside&&!driving&&!recovery&&!isAirborne(jump)&&!flying(flight)&&!electricInFlight(electricFlight)&&!gameplayPaused(),
   pause:active=>{clear();parentPaused=active;syncMusic();if(!active)setDrawer(false)},
   guide:b=>{target=b;refreshRoute(true);updateHud();showDiscovery('Rejoins '+b.name+' puis utilise Entrer pour reprendre le récit.')}
  });
+ }).catch(()=>showDiscovery('Campagne locale indisponible.'));
 }
