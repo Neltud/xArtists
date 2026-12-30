@@ -11,12 +11,32 @@ async function visitPublished(page: Page, path: string) {
   await expect(page.getByRole('heading', { name: /Page unavailable/i })).toHaveCount(0);
 }
 
-// The top-level home enters Culture City. Its static game document deliberately has
-// no React #root. Keep the React-shell contract on the explicit classic entry.
-async function visitPublishedGameHome(page: Page) {
+// A bare public home must present the explicit mode chooser, before any game
+// document or dApp shell. Choose French through the actual visible control for
+// deterministic legacy City assertions; never auto-navigate around the chooser.
+async function visitPublishedModeChooser(page: Page) {
   const response = await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
   expect(response?.status(), 'Public entry must respond with HTTP 200').toBe(200);
-  await expect(page).toHaveURL(url => url.origin === new URL(BASE).origin && url.pathname === '/game/');
+  await expect(page).toHaveURL(url => url.origin === new URL(BASE).origin && url.pathname === '/');
+  const chooser = page.locator('.mode-home');
+  await expect(chooser).toBeVisible();
+  await expect(page.locator('#world')).toHaveCount(0);
+  await expect(page.locator('.xa-first-hero')).toHaveCount(0);
+  const language = chooser.locator('select');
+  await expect(language).toBeVisible();
+  if (await language.inputValue() !== 'fr') await language.selectOption('fr');
+  await expect(language).toHaveValue('fr');
+  await expect(chooser.locator('.mode-home-game')).toHaveAttribute('href', '/game/?lang=fr');
+  await expect(chooser.locator('.mode-home-dapp')).toHaveAttribute('href', '/?view=page&lang=fr');
+  return chooser;
+}
+
+// Its static game document deliberately has no React #root. Preserve the
+// renderer/menu assertions after the real trusted user choice.
+async function visitPublishedGameHome(page: Page) {
+  const chooser = await visitPublishedModeChooser(page);
+  await chooser.locator('.mode-home-game').click();
+  await expect(page).toHaveURL(url => url.origin === new URL(BASE).origin && url.pathname === '/game/' && url.searchParams.get('lang') === 'fr');
   await expect(page.locator('#world')).toBeAttached();
   await expect(page.locator('#renderStatus')).toContainText(/Ville 3D locale|WebGL indisponible/);
 }
@@ -71,7 +91,7 @@ async function exercisePublishedExplorer(page: Page) {
 test.describe('xArtists published Pages — no wallet or transactions', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('home enters Culture City and its pre-visit menu opens Explorer', async ({ page }) => {
+  test('home explicitly enters Culture City and its pre-visit menu opens Explorer', async ({ page }) => {
     await exercisePublishedExplorer(page);
   });
 
@@ -80,6 +100,16 @@ test.describe('xArtists published Pages — no wallet or transactions', () => {
     test('Explorer search and destination work without a wallet', async ({ page }) => {
       await exercisePublishedExplorer(page);
     });
+  });
+
+  test('the published chooser opens dApp and its header returns to the chooser', async ({ page }) => {
+    const chooser = await visitPublishedModeChooser(page);
+    await chooser.locator('.mode-home-dapp').click();
+    await expect(page).toHaveURL(url => url.origin === new URL(BASE).origin && url.pathname === '/' && url.searchParams.get('view') === 'page' && url.searchParams.get('lang') === 'fr');
+    await expect(page.locator('.xa-first-hero')).toBeVisible();
+    await page.locator('.xa-header .xa-logo').click();
+    await expect(page).toHaveURL(url => url.origin === new URL(BASE).origin && url.pathname === '/' && url.searchParams.get('lang') === 'fr' && !url.searchParams.has('view'));
+    await expect(page.locator('.mode-home')).toBeVisible();
   });
 
   test('explicit classic home still renders the application shell', async ({ page }) => {
