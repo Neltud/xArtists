@@ -1,4 +1,5 @@
 import {saveVehicleEvidence} from './check-game-native-frame-proof.mjs'
+import {saveFacadeEvidence} from './check-game-facade-frame-proof.mjs'
 import {shoppingSites} from '../public/game/city-shopping.mjs'
 // Real browser smoke against the exact built artifact; no wallet, no external API, no transactions.
 import assert from 'node:assert/strict'
@@ -159,8 +160,8 @@ try{
     const frame=await canvas.evaluate(c=>({triangles:Number(c.dataset.staticWorldTriangles),glError:c.getContext('webgl')?.getError()??-1}));
     assert(frame.triangles>1000&&frame.glError===0);
     const output='facade-review-'+label+'-'+(enabled?'candidate':'baseline')+'.png';
-    // Capture is a compositor readback, not part of interactive frame timing.
-    // Sample the real running renderer before requesting that expensive readback.
+    // Capture reads a fresh actual default framebuffer after interactive timing.
+    // Sample the real running renderer before requesting that independent readback.
     const timing=await page.evaluate(()=>new Promise(resolve=>{
      let last=null,id=0,done=false;const samples=[];
      const finish=()=>{if(done)return;done=true;cancelAnimationFrame(id);clearTimeout(timer);resolve(samples)};
@@ -171,11 +172,12 @@ try{
      id=requestAnimationFrame(cb);
     }));
     console.log('FACADE FRAME SAMPLES '+JSON.stringify({label,enabled,triangles:frame.triangles,ms:timing}));
-    const facadePng=await page.screenshot({path:output,clip,timeout:90000});
+    const capture=await saveFacadeEvidence(page,clip,output,{label,enabled,triangles:frame.triangles});
+    const facadePng=capture.png;
     assert(facadePng.length>10000&&facadePng.readUInt32BE(16)>=300&&facadePng.readUInt32BE(20)>=300,'real facade PNG required');
     assert(timing.length>=3&&timing.every(t=>Number.isFinite(t)&&t>0));assert.deepEqual(errors,[]);
     const asc=timing.slice().sort((a,b)=>a-b);
-    evidence.push({label,enabled,output,triangles:frame.triangles,ms:timing,p50Ms:(asc[Math.floor((asc.length-1)/2)]+asc[Math.floor(asc.length/2)])/2,p95Ms:asc[Math.ceil(asc.length*.95)-1]});
+    evidence.push({label,enabled,output,triangles:frame.triangles,ms:timing,capture:capture.metadata,p50Ms:(asc[Math.floor((asc.length-1)/2)]+asc[Math.floor(asc.length/2)])/2,p95Ms:asc[Math.ceil(asc.length*.95)-1]});
    }finally{await context.close();await isolated.close()}
   }
   assert(evidence.length===4&&evidence.every(v=>v.triangles===evidence[0].triangles),'geometry changed during review');
