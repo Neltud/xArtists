@@ -2032,11 +2032,34 @@ function openLocalActivity(kind,trigger,parcel=null){
  if(drawer)setDrawer(false);
  return moduleHost.open({...activity,restore:{trigger,place,drawer}});
 }
+import {constellations,siteForPlace,routeId as atlasRouteId} from './heritage/world-atlas/constellations.mjs';
 $('heritageAtlasOpen').onclick=()=>{
  const status=$('heritageAtlasStatus');if($('city-directory').hidden||pageEmbed||electricInFlight(electricFlight)||driving||flying(flight)||recovery||isAirborne(jump)||inside?.stair||screenActive||inspection||moduleHost.active||parentPaused||opened){status.textContent=ht('heritageWait');gameLocale.mark(status);return;}
- const url=new URL('./heritage/world-atlas/index.html',location.href);if(url.origin!==location.origin)return;status.textContent='';setDrawer(false);
+ const url=new URL('./heritage/world-atlas/index.html',location.href);if(url.origin!==location.origin)return;
+ url.searchParams.set('from','city');
+ const index=siteForPlace(inside?.b.id??target?.id);
+ if(index>=0)url.searchParams.set('astrolabe',constellations[index][0]);
+ status.textContent='';setDrawer(false);
  if(!moduleHost.open({id:'heritage-atlas',title:ht('worldMap'),classic:url.href,immersive:url.href,localReader:true,compact:true,restore:{trigger:'heritageAtlasOpen',drawer:true}}))setDrawer(true,'map');
 };
+// The atlas may request directions only. Resolve the place locally, after closing the terminal.
+window.addEventListener('message',event=>{
+ const id=atlasRouteId(event.data),frame=$('serviceFrame'),dialog=$('serviceDialog');
+ if(!id||pageEmbed||!dialog.open||!moduleHost.active||event.origin!==location.origin||event.source!==frame.contentWindow)return;
+ try{
+  const path=new URL('./heritage/world-atlas/index.html',location.href).pathname;
+  if(frame.contentWindow.location.pathname!==path)return;
+ }catch{return}
+ const place=buildings.find(b=>b.id===id);
+ if(!place)return;
+ dialog.addEventListener('close',()=>{
+  if(inside?.b.id===id){
+   setDrawer(false);showDiscovery(placeName(place));return;
+  }
+  routeToPlace(place);
+ },{once:true});
+ dialog.close();
+});
 $('notebookArchitecture').onclick=()=>openLocalActivity('architecture','notebookArchitecture');
 $('notebookOfferPlanner').onclick=()=>openLocalActivity('offerPlanner','notebookOfferPlanner');
 $('notebookPlayCasino').onclick=()=>openLocalActivity('casino','notebookPlayCasino');
@@ -2340,6 +2363,17 @@ function setDrawer(open,view=null){
  if(open&&view&&Object.hasOwn(navigationViews,view))selectNavigationView(view,false);
  const panel=$('city-directory');clear();last=0;
  panel.hidden=!open;$('city-play').inert=open;
+ if(open){
+  const row=constellations[siteForPlace(inside?.b.id??target?.id)];
+  let hint=$('astrolabeSiteHint');
+  if(!hint){
+   hint=document.createElement('small');hint.id='astrolabeSiteHint';
+   $('heritageAtlasOpen').after(hint);
+   $('heritageAtlasOpen').setAttribute('aria-describedby',hint.id);
+  }
+  hint.hidden=!row;
+  hint.textContent=row?'✦ Astrolabe · '+row[0]:'';
+ }
  $('menuToggle').setAttribute('aria-expanded',String(open));
  if(open){$('cityWalletStatus').textContent='';directory();for(const details of document.querySelectorAll('.play-dock > details[open]'))details.open=false;panel.scrollTop=0;$('menuClose').focus({preventScroll:true});minimap();if(gl&&program)render()}
  else $('menuToggle').focus({preventScroll:true});
