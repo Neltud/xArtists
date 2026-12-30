@@ -299,3 +299,68 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
 @media(max-width:850px){
  #city-directory .drawer-head{position:relative;top:auto}
 }
+
+/* Private mobile controls: overlay only on a sufficiently large live 3D canvas.
+   Keep the real controls in their existing dock and hit-test transparent center. */
+#city-play #compactHud{min-height:44px;min-width:44px;padding:5px 8px;white-space:normal;font-size:12px}
+#city-play.compact-hud .hud-context{display:none}
+#city-play.compact-hud .navigation-hud{grid-template-rows:auto}
+#city-play.compact-controls-overlay>.play-dock{position:static}
+#city-play.compact-controls-overlay .play-primary{
+ position:absolute;z-index:4;left:calc(var(--control-left) + max(8px,env(safe-area-inset-left)));right:calc(var(--control-right) + max(8px,env(safe-area-inset-right)));bottom:calc(var(--control-bottom) + 8px);
+ display:flex;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none;
+}
+#city-play.compact-controls-overlay .move-joystick{
+ width:clamp(74px,23vw,94px);height:clamp(74px,23vw,94px);flex:none;
+ background:#18152465;border-color:#ebe6e78c;box-shadow:none;pointer-events:auto;
+}
+#city-play.compact-controls-overlay .joystick-thumb{background:#e8e2edb8;border-color:#fff9;box-shadow:none}
+#city-play.compact-controls-overlay .move-joystick.joystick-active{background:#181524ad;border-color:#fff}
+#city-play.compact-controls-overlay .play-core{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));width:min(60%,228px);max-width:228px;gap:4px;pointer-events:none}
+#city-play.compact-controls-overlay .play-core button{min-width:44px;min-height:44px;padding:4px 3px;white-space:normal;font-size:11px;line-height:1.15;overflow-wrap:anywhere;pointer-events:auto;background:#181524a8!important;border-color:#d6d1de70!important}
+#city-play.compact-controls-overlay .play-core button:disabled{opacity:.42;pointer-events:none}
+#city-play.compact-controls-overlay .play-core #leaveBuilding:not([hidden]){background:#e8cfabd9!important;color:#141116}
+@media (max-width:700px){#city-play.compact-controls-overlay>.controls.play-dock{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row}}
+#city-play .play-primary[inert]{pointer-events:none}
+#city-play:has(>.stage>#fallbackStage:not([hidden])) .play-primary{display:none}
+@media (orientation:landscape) and (max-height:500px){
+ #city-play.compact-controls-overlay .move-joystick{width:74px;height:74px}
+ #city-play.compact-controls-overlay .play-core{grid-template-columns:repeat(4,minmax(44px,1fr));width:min(50%,280px);max-width:280px}
+}
+/* Low landscape, folded HUD: share header and footer rows without removing
+   controls. Expanded HUD/settings and special panels keep normal layout. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:720px){
+ #city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden]))){
+  display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0;
+ }
+ #city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden])))>.hud{grid-area:1/1;padding:3px 6px;gap:3px}
+ #city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden])))>.navigation-hud{grid-area:1/2;padding:3px 6px;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+ #city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden])))>.stage{grid-area:2/1/3/3;height:100%!important}
+ #city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden])))>.bar{grid-area:3/1;padding:3px 6px;min-width:0;gap:4px}
+ #city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden])))>.play-dock{grid-area:3/2;padding:3px 6px;min-width:0;gap:4px;justify-content:flex-end}
+ #city-play.compact-hud.compact-controls-overlay .hud-identity{gap:4px}
+ #city-play.compact-hud.compact-controls-overlay .hud-location{padding-left:4px}
+ #city-play.compact-hud.compact-controls-overlay .city-hud-brand>span{display:none}
+ #city-play.compact-hud.compact-controls-overlay .hud-actions{gap:2px}
+ #city-play.compact-hud.compact-controls-overlay .hud-actions button{padding:0 6px;font-size:12px}
+ #city-play.compact-hud.compact-controls-overlay #navigationCue{font-size:12px}
+ #city-play.compact-hud.compact-controls-overlay .play-core{width:min(52%,340px);max-width:340px}
+ #city-play.compact-hud.compact-controls-overlay #near{font-size:12px;min-width:0}
+}
+
+/* Integrated GPS + compact landscape HUD: in-flow GPS row, never stage overlay. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:720px){
+#city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden]))):has(>#cityGps:not([hidden])){grid-template-rows:auto auto minmax(0,1fr) auto}
+#city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden]))):has(>#cityGps:not([hidden]))>#cityGps{grid-area:2/1/3/3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:0 6px;padding:1px 5px}
+#city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden]))):has(>#cityGps:not([hidden]))>#cityGps>#cityGpsRow{grid-column:1/2}
+#city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden]))):has(>#cityGps:not([hidden]))>#cityGps>#cityGpsFields:not([hidden]){grid-column:2/3;grid-row:1;max-height:50px;padding:0;gap:4px}
+#city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden]))):has(>#cityGps:not([hidden]))>#cityGps>#cityGpsStatus{grid-column:2/3;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden]))):has(>#cityGps:not([hidden]))>#cityGps:has(#cityGpsFields:not([hidden]))>#cityGpsStatus{grid-column:1/2;grid-row:2;font-size:10px;line-height:1.1}
+#city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden]))):has(>#cityGps:not([hidden]))>.stage{grid-area:3/1/4/3}
+#city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden]))):has(>#cityGps:not([hidden]))>.bar{grid-area:4/1}
+#city-play.compact-hud.compact-controls-overlay:not(:has(>#worldCoverage:not([hidden]),>#impactHud:not([hidden]),>#introStrip:not([hidden]),>#screenToolbar:not([hidden]),>#cityAtlasPanel:not([hidden]),>#inspectionPanel:not([hidden]))):has(>#cityGps:not([hidden]))>.play-dock{grid-area:4/2}
+}
+/* The minimap's interactive button and touch actions never overlap on short wide screens. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:720px){
+ #city-play.compact-controls-overlay:has(>.stage #miniMapPanel:not([hidden])) .play-core{margin-inline-end:calc(clamp(98px,15vw,180px) + 10px)}
+}
