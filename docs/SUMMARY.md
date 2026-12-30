@@ -18,6 +18,7 @@
 * [Œuvres, offres et droits](presentation/ouverture-demandes-2026-11-03.md)
   * [Confiance et transparence](presentation/confiance-et-transparence.md)
   * [Statut réel des fonctionnalités](presentation/etat-du-produit.md)
+  * [Jeu, carte mondiale et chantiers en cours](presentation/jeu-carte-et-cinema.md)
   * [Prix, droits et livraison](security/pricing-delivery.md)
   * [Release publique v0.130.0 — 8 novembre](RELEASE_2026-11-08_PUBLIC.md)
   * [Revue design et accessibilité — 8 novembre](presentation/revue-design-2026-11-08.md)
