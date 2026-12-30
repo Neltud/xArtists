@@ -30,6 +30,22 @@ export async function checkCampaignStory(browser,origin){
   assert.equal(await page.locator('#done-title').innerText(),'Campagne terminée');assert.equal(await page.locator('#journal article').count(),2);
   await page.locator('#restart').tap();assert.match(await page.locator('#progress').innerText(),/0 \/ 2/);
   await page.locator('#clear').tap();assert.equal(await page.locator('.stage-row').count(),0);
+  fixture.characters.push({...fixture.characters[0],id:'partner',name:'Partner'});
+  fixture.stages[0].cast.push('partner');
+  fixture.adventure={version:1,beats:[{id:'step-0',prop:'key',favor:{request:'Find it',item:'Parcel',thanks:'Delivered'}},{id:'step-1',prop:'map'}]};
+  await page.locator('#manifest').setInputFiles({name:'favor.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+  for(let n=0;n<3;n++)await page.locator('#help-resident').tap();
+  assert.match(await page.locator('#request').innerText(),/Delivered/);
+  assert.match(await page.locator('#relation').innerText(),/Partner 1/);
+  const downloaded=page.waitForEvent('download');
+  await page.locator('#checkpoint-out').tap();
+  const file=await downloaded;
+  await page.locator('#restart').tap();
+  assert.match(await page.locator('#relation').innerText(),/Partner 0/);
+  await page.locator('#checkpoint-in').setInputFiles(await file.path());
+  await page.locator('#checkpoint-note').filter({hasText:'Partie restaurée'}).waitFor();
+  assert.match(await page.locator('#relation').innerText(),/Partner 1/);
+  assert(await page.locator('#help-resident').isHidden());
   assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
   console.log('PASS private story browser: mobile reader, ordered dialogues, choices, stage transitions, journal, reset');
  }finally{await context.close()}
@@ -99,6 +115,14 @@ export async function checkCampaignCinematics(browser,origin){
   const initial=await page.locator('#world').screenshot();assert(initial.length>1500);
   await page.locator('#skip-film').click();assert(await page.locator('#interact').isEnabled());
   await page.locator('#replay-film').click();await page.locator('#skip-film').waitFor({state:'visible'});await page.locator('#skip-film').click();
+  const timing=await page.evaluate(async()=>{
+   const frames=[];
+   for(let i=0;i<31;i++)frames.push(await new Promise(resolve=>requestAnimationFrame(resolve)));
+   const ms=frames.slice(1).map((t,i)=>t-frames[i]).sort((a,b)=>a-b);
+   return {fps:30000/(frames.at(-1)-frames[0]),p95ms:ms[28]};
+  });
+  assert(Number.isFinite(timing.fps)&&timing.fps>0);
+  console.log('Story WebGL · 30 frame intervals',timing);
   await page.locator('#world').focus();await page.keyboard.down('ArrowUp');
   await page.locator('#interact').filter({hasText:/^Interagir maintenant$/}).waitFor({state:'attached',timeout:35000});
   await page.keyboard.up('ArrowUp');await page.locator('#interact').click();

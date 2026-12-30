@@ -14,6 +14,28 @@
 .in-city .play-panel{order:-1}
 .in-city #world{max-height:62dvh}
 .in-city #controls{position:sticky;bottom:0;background:#102729;z-index:4}
+#relation{color:#ebc986;font-size:14px;padding:.65rem}
+#adventure-tools{margin:8px 0}#checkpoint-in{max-width:170px}
+body.playing{overflow:hidden}
+body.playing #play-panel{position:fixed;inset:0;z-index:1200;padding:0;border:0;background:#060b10;overflow:hidden}
+body.playing #viewport{position:absolute;inset:0;height:100%;border:none;border-radius:0}
+body.playing #world{display:block;width:100%;height:100%;max-height:none;object-fit:contain}
+body.playing #story-head{position:absolute;left:2%;top:3%;z-index:3;pointer-events:none;background:#08121bbd;padding:.55rem;border:none;max-width:52%}
+body.playing #story-head>*:not(#scene-title,#chapter),body.playing #controls #focus-map,body.playing #adventure-tools>*:not(#immersive),body.playing #keyboard-help,body.playing #relation{display:none}
+body.playing #scene-title{font-size:clamp(16px,2.4vw,25px);margin:0}
+body.playing #immersive{position:absolute;right:2%;top:10%;z-index:6}
+body.playing #controls{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:2%;right:2%;z-index:5;display:flex;justify-content:center;flex-wrap:wrap;background:none;gap:4px}
+body.playing #controls button{font-size:13px;padding:8px;background:#10202eef}
+body.playing #controls .primary{background:#e8c986;color:#071115}
+body.playing :is(#dialogue,#choice,#fork,#stage-done,#mission-panel){position:absolute;bottom:19%;left:50%;transform:translateX(-50%);z-index:4;background:#091620e8;width:min(92%,700px);padding:12px;max-height:47%;overflow:auto}
+body.playing #mission-panel{pointer-events:none;bottom:16%;font-size:14px}
+body.playing #mission-panel p,body.playing #mission-panel h3{margin:0}
+body.playing #play-panel:has(#dialogue:not([hidden]),#choice:not([hidden]),#fork:not([hidden])) #mission-panel{display:none}
+body.playing #play-panel:has(#dialogue:not([hidden]),#choice:not([hidden]),#fork:not([hidden]),#stage-done:not([hidden])) #controls{display:none}
+@media(max-width:650px){body.playing #mission-panel{bottom:23%}body.playing #immersive{top:12%}}
+#favor{color:#92efda;pointer-events:auto;font-size:14px;overflow-wrap:anywhere}#help-resident{padding:6px;color:#92efda}
+body.playing #mission-panel{pointer-events:auto;max-height:30%;bottom:max(17%,108px)}
+@media(max-height:520px){body.playing #mission-panel{bottom:68px;max-height:32%;font-size:12px;padding:4px}}
 </style></head>
 <body><main>
 <header><div><div class="brand">xArtists · laboratoire de scénarios</div><h1 id="page-title">Campagne narrative locale</h1><p class="muted" id="subtitle">Importez une campagne privée : dialogues, missions, personnages et transitions. Aucune donnée narrative n'est transmise.</p></div><a id="back-link" href="./mission-campaign-location-atlas.html">Atlas des lieux</a></header>
@@ -30,15 +52,17 @@
 </section>
 <section class="panel play-panel" id="play-panel" aria-label="Campagne interactive">
 <div id="story-head" class="story-head"><div class="eyebrow" id="chapter">Parcours narratif</div><h2 id="scene-title">Décor 3D</h2><p id="scene-meta" class="muted">En attente du manifeste.</p><p id="transition" class="transition"></p><p id="scene-intro" class="story-intro"></p><div class="meter" role="progressbar" id="meter" aria-label="Progression du parcours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="meter-fill"></span></div><p id="progress" class="muted">0 étape terminée</p></div>
+<div id="adventure-tools" hidden><button id="immersive">Vue immersive</button> <button id="voices" aria-pressed="false">Voix locales</button> <button id="checkpoint-out">Exporter ma partie</button> <label>Reprendre <input id="checkpoint-in" type="file" accept=".json"></label><small id="checkpoint-note" role="status"></small></div>
 <div class="viewport" id="viewport"><canvas id="world" class="world" width="960" height="600" tabindex="0" aria-label="Vue 3D du décor et des PNJ"></canvas><div class="bar top" aria-hidden="true"></div><div class="bar bottom" aria-hidden="true"></div><div id="film-fade" class="film-fade" aria-hidden="true"></div><div id="shot-caption" class="shot-caption" hidden><strong id="shot-label"></strong><span id="shot-index"></span></div><div class="film-subtitle" id="film-subtitle" hidden aria-hidden="true"><strong id="subtitle-speaker"></strong><span id="subtitle-text"></span></div></div>
 <div class="cinema-tools"><button id="cinema-toggle" aria-pressed="true" disabled>Cinéma activé</button><button id="replay-film" disabled>Revoir l’ouverture</button><button id="skip-film" class="primary" hidden>Passer l’ouverture</button><span id="film-status" class="small"></span></div><div id="film-progress" class="film-progress" hidden aria-hidden="true"><span id="film-progress-fill"></span></div><p id="direction-note" class="cinema-note"></p><p id="architecture-note" class="architecture-note"></p>
 <div class="controls" id="controls"><button data-key="left" disabled>↶ Tourner</button><button data-key="forward" disabled>↑ Avancer</button><button data-key="back" disabled>↓ Reculer</button><button data-key="right" disabled>Tourner ↷</button><button data-key="strafeL" disabled>← Latéral</button><button data-key="strafeR" disabled>Latéral →</button><button id="interact" class="primary" disabled>Interagir</button><button id="reset-camera" disabled>Retour au départ</button><button id="focus-map" disabled>Carte / carnet</button></div>
 <p class="muted" id="keyboard-help">Clavier : W/Z ou ↑ avancer, S/↓ reculer, A/Q et D latéral, ←/→ tourner, E interagir. Sur mobile, maintenez les boutons ou glissez sur la vue.</p>
-<div class="story-card subtle" id="mission-panel" hidden><div class="story-footer"><div class="eyebrow">Mission active</div><span class="muted" id="task-count"></span></div><p class="mission-title" id="objective"></p><p id="distance" class="muted"></p><p id="scene-status" role="status" class="live-status"></p><button id="reader-action" class="primary" hidden>Lire / interagir</button></div>
+<div class="story-card subtle" id="mission-panel" hidden><div class="story-footer"><div class="eyebrow">Mission active</div><span class="muted" id="task-count"></span></div><p class="mission-title" id="objective"></p><p id="distance" class="muted"></p><p id="scene-status" role="status" class="live-status"></p><div id="favor" hidden><span id="request"></span> <button id="help-resident"></button></div><button id="reader-action" class="primary" hidden>Lire / interagir</button></div>
 <div class="story-card" id="dialogue" hidden><div class="eyebrow" id="speaker"></div><p class="dialogue-line" id="line"></p><button id="dialogue-next" class="primary">Continuer</button></div>
 <div class="story-card" id="choice" hidden><h3 id="question"></h3><div id="options" class="choices"></div><p id="choice-feedback" role="status" class="live-status"></p></div>
+<div id="fork" class="story-card" hidden><strong id="fork-prompt"></strong><div id="fork-actions" class="choices"></div></div>
 <div class="story-card" id="stage-done" hidden><h3 id="done-title">Étape terminée</h3><p id="done-note"></p><p class="transition" id="next-transition"></p><button id="next-stage" class="primary">Scène suivante</button></div>
-<div class="story-actions"><button id="reader-mode" aria-pressed="false" disabled>Mode lecture accessible</button></div><p id="reader-help" class="muted" hidden>Le mode lecture remplace seulement le déplacement. Dialogues, choix et enchaînement restent obligatoires.</p>
+<aside id="relation" aria-live="polite"></aside><div class="story-actions"><button id="reader-mode" aria-pressed="false" disabled>Mode lecture accessible</button></div><p id="reader-help" class="muted" hidden>Le mode lecture remplace seulement le déplacement. Dialogues, choix et enchaînement restent obligatoires.</p>
 <section class="story-card" aria-label="Ambiances sonores"><div class="sound-row"><button id="sound-toggle" aria-pressed="false" disabled>Activer le son</button><label for="sound-volume">Volume</label><input id="sound-volume" type="range" min="0" max="100" value="72" aria-label="Volume des ambiances sonores"><span id="sound-label" class="muted"></span></div><p id="sound-status" role="status" class="muted">Aucune banque sonore importée.</p><details class="sound-panel"><summary>Banque sonore locale</summary><label for="sound-bank" class="muted">Importer les ambiances (JSON)</label><input id="sound-bank" type="file" accept=".json,application/json"></details></section>
 <details id="cast-box" class="story-card" hidden><summary><strong>Personnages présents</strong></summary><div id="cast-list" class="cast-list"></div></details>
 <details id="journal-box" class="story-card"><summary><strong>Journal de missions</strong> <span id="journal-count" class="muted">0 entrée</span></summary><div id="journal" class="journal"><p class="muted">Les notes apparaissent à mesure de la progression.</p></div></details>

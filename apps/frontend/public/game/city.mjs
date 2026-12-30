@@ -2919,13 +2919,30 @@ if(!pageEmbed&&['#cityRelics','#cityShops','#cityMarket'].includes(location.hash
  }
 }
 
-if(!pageEmbed&&window.top===window&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&locationParams.get('campaign')==='local'){
- void import('./mission-city-doors.mjs').then(({mountCityStory})=>{
- resumeCityStory=mountCityStory({
-  buildings,
-  canOpen:()=>!inside&&!driving&&!recovery&&!isAirborne(jump)&&!flying(flight)&&!electricInFlight(electricFlight)&&!gameplayPaused(),
-  pause:active=>{clear();parentPaused=active;syncMusic();if(!active)setDrawer(false)},
-  guide:b=>{target=b;refreshRoute(true);updateHud();showDiscovery('Rejoins '+b.name+' puis utilise Entrer pour reprendre le récit.')}
- });
- }).catch(()=>showDiscovery('Campagne locale indisponible.'));
+// Authoring only. The public game never imports a story or opens its private player.
+if(!pageEmbed&&window.top===window&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+ const launch=document.createElement('button');
+ launch.type='button';launch.className='primary';launch.textContent='Campagne principale · Charger une aventure';
+ const routes=document.querySelector('[data-start-journey="chroniques-xartists"]');
+ routes?.before(launch);
+ const ready=()=>!inside&&!driving&&!recovery&&!isAirborne(jump)&&!flying(flight)&&!electricInFlight(electricFlight)&&!gameplayPaused();
+ launch.onclick=async()=>{
+  if(launch.disabled)return;
+  setDrawer(false);
+  if(!ready()){showDiscovery('Reviens à pied dans la rue pour lancer la campagne.');return}
+  if(resumeCityStory){resumeCityStory(null,true);return}
+  launch.disabled=true;
+  try{
+   const {mountCityStory}=await import('./mission-city-doors.mjs');
+   if(!ready())return;
+   resumeCityStory=mountCityStory({
+    buildings,canOpen:ready,
+    pause:active=>{clear();parentPaused=active;$('city-play').inert=active;syncMusic();if(!active)setDrawer(false)},
+    guide:b=>{target=b;refreshRoute(true);updateHud();showDiscovery('Rejoins '+b.name+' puis utilise Entrer pour reprendre le récit.')}
+   });
+   launch.textContent='Campagne principale · Reprendre';
+  }catch{showDiscovery('Campagne locale indisponible.')}
+  finally{launch.disabled=false}
+ };
+ if(locationParams.get('campaign')==='local')launch.click();
 }

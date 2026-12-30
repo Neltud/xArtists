@@ -38,8 +38,11 @@ export function mountCityStory({buildings,pause,guide,canOpen}) {
   door=buildings.find(b=>b.id===event.detail)??null;
   if(!frame.hidden)back.textContent=door?'Suivre le GPS · '+door.name:'Retour en ville';
  });
+ frame.addEventListener('story-route',()=>{
+  if(door&&!frame.hidden)show(false);
+ });
  back.onclick=()=>{if(!frame.hidden||canOpen())show(frame.hidden)};
  document.body.append(frame,back);
  show(true);
- return nearest=>{if(!door||door.id!==nearest?.id||!frame.hidden||!canOpen())return false;show(true);return true};
+ return (nearest,manual=false)=>{if((!manual&&(!door||door.id!==nearest?.id))||!frame.hidden||!canOpen())return false;show(true);return true};
 }
