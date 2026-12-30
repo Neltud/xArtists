@@ -48,11 +48,24 @@ try{
  await page.locator('#playerNicknameForm button').click();
  await page.locator('#playerNicknameStatus').filter({hasText:'enregistré sur cet appareil'}).waitFor();
  await page.close();
- const reopened=await context.newPage();await reopened.goto(origin+state.start,{waitUntil:'domcontentloaded'});
- await reopened.waitForURL('**/game/',{timeout:60000});
+ const reopened=await context.newPage();
+ // The installed root start URL is the explicit mode chooser now. Keep the
+ // previous worker controlling the app, but do not register another before choice.
+ await reopened.addInitScript(()=>{window.__pwaHomeNewRegistrations=0;const proto=ServiceWorkerContainer.prototype,register=proto.register;proto.register=function(...args){window.__pwaHomeNewRegistrations++;return Reflect.apply(register,this,args)}});
+ await reopened.goto(origin+state.start,{waitUntil:'domcontentloaded'});
+ await reopened.locator('.mode-home').waitFor({state:'visible',timeout:60000});
+ assert.equal(new URL(reopened.url()).pathname,'/');
+ await reopened.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/service-worker.js'),{},{timeout:45000});
+ const beforeChoice=await reopened.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration('/');return{scope:reg.scope,active:reg.active.scriptURL,newRegistrations:window.__pwaHomeNewRegistrations}});
+ assert.deepEqual(beforeChoice,{scope:state.scope,active:state.active,newRegistrations:0});
+ const gameChoice=reopened.locator('.mode-home-game');const href=await gameChoice.getAttribute('href');
+ assert.match(href,/^\/game\/\?lang=(fr|en|es|de|ru|uk|zh|ar)$/);
+ await gameChoice.tap();
+ await reopened.waitForURL(new URL(href,origin).href,{timeout:60000});
  await reopened.locator('#fallbackStage').waitFor({state:'visible',timeout:45000});
+ await reopened.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/service-worker.js'),{},{timeout:45000});
  await profile(reopened);
  assert.equal(await reopened.locator('#playerNickname').inputValue(),'PWA QA');
- console.log('PASS direct guest game registers first-party worker, stable manifest, root reopens game and local profile persists in mobile Chromium emulation. No native installation or signing proof.');
+ console.log('PASS direct guest game registers first-party worker, stable manifest, root chooser preserves worker, explicit Game choice reopens game and local profile persists in mobile Chromium emulation. No native installation or signing proof.');
  await context.close();
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

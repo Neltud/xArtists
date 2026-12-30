@@ -92,7 +92,9 @@ test('Unverified index prices are never presented as confirmed on-chain offers',
 test('Marketplace critical CSS is bundled eagerly instead of requiring lazy CSS preloading', () => {
   const app = read('../src/App.tsx')
   const main = read('../src/main.tsx')
-  assert.match(main, /import App from '\.\/App'/)
+  const dappRoot = read('../src/DappRoot.tsx')
+  assert.match(main, /lazy\(\(\)=>import\('\.\/DappRoot'\)\)/)
+  assert.match(dappRoot, /import App from '\.\/App'/)
   assert.match(app, /import '\.\/pages\/marketplace-page\.css'/)
   assert.doesNotMatch(market, /import '\.\/marketplace-page\.css'/)
   assert.match(css, /\.xa-marketplace-hero\s*\{/)

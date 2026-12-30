@@ -17,9 +17,11 @@ import {matchesModuleSearch} from './moduleSearch'
 import {currentPrimarySection} from './navigation'
 import {COMMUNITY_CONTACTS} from '../config/communityLinks'
 import './beginner-navigation.css'
+import {modeHomeHref} from '../lib/gameHome'
+import {modeHomeCopy} from '../lib/modeHomeCopy'
 import SpatialModule from './SpatialModule'
 
-function Logo(){return <Link to="/" className="xa-logo" aria-label="xArtists"><img className="xa-logo-mark" src="/brands/xartists-dimension.svg" alt="" width="34" height="34"/><span>xArtists</span></Link>}
+function Logo(){const {lang}=useI18n();return <a href={modeHomeHref(lang)} className="xa-logo" aria-label={"xArtists · "+modeHomeCopy(lang).home}><img className="xa-logo-mark" src="/brands/xartists-dimension.svg" alt="" width="34" height="34"/><span>xArtists</span></a>}
 
 /** Fixed, task-first desktop navigation based on the approved visual reference.
  * Uses the existing route catalogue; does not grant permissions or change commerce.
@@ -85,7 +87,7 @@ function Header(){
   {searchOpen&&<Search onClose={closeSearch}/>}
   {mobileOpen&&<Dialog title={c('modules')} onClose={closeMobile} className="xa-mobile-menu">
    <div className="xa-mobile-utilities xa-mobile-utilities-top"><label className="xa-mobile-lang"><Icon name="globe" size={18}/><span>{c('language')}</span>{languages}</label></div>
-   <div className="xa-mobile-menu-group xa-mobile-start"><a href={'/game/'+(lang==='fr'&&!new URLSearchParams(location.search).has('lang')?'':'?lang='+lang)} onClick={closeMobile}><Icon name="cube" size={17}/>{lang==='fr'?'Explorer en 3D':'Explore in 3D'}<Icon name="arrow"/></a><Link to="/" onClick={closeMobile}><Icon name="orb" size={17}/>{c('home')}</Link>{MOBILE_AREAS.map(area=><Link to={area.to} key={area.id} onClick={closeMobile} aria-current={primarySection===area.id?'page':undefined}><Icon name={area.icon} size={17}/>{c(area.label)}<Icon name="arrow"/></Link>)}</div>
+   <div className="xa-mobile-menu-group xa-mobile-start"><a href={'/game/'+(lang==='fr'&&!new URLSearchParams(location.search).has('lang')?'':'?lang='+lang)} onClick={closeMobile}><Icon name="cube" size={17}/>{lang==='fr'?'Explorer en 3D':'Explore in 3D'}<Icon name="arrow"/></a><a href={modeHomeHref(lang)} onClick={closeMobile}><Icon name="orb" size={17}/>{modeHomeCopy(lang).home}</a>{MOBILE_AREAS.map(area=><Link to={area.to} key={area.id} onClick={closeMobile} aria-current={primarySection===area.id?'page':undefined}><Icon name={area.icon} size={17}/>{c(area.label)}<Icon name="arrow"/></Link>)}</div>
    <details className="xa-mobile-advanced"><summary>{c('navContext')}<Icon name="chevron" size={16}/></summary>{MOBILE_AREAS.map(area=><div key={area.id} className="xa-mobile-menu-group"><p className="xa-nav-group-caption">{c(area.label)}</p>{contextualModules(modules,modules.find(m=>areaFor(m.id)===area.id)!.id,true).filter(m=>MODULE_PLACEMENT[m.id].level!=='roadmap').map(m=><Link to={m.path} key={m.id} onClick={closeMobile}>{c(moduleLabel(m))}<Icon name="arrow"/></Link>)}</div>)}</details>
    <div className="xa-mobile-menu-group"><p className="xa-nav-group-caption">{c('navHelpProject')}</p><Link to="/guide" onClick={closeMobile}>{c('help')}</Link><Link to="/workspace/account" onClick={closeMobile}>{c('account')}</Link><Link to="/directory" onClick={closeMobile}>{c('directory')}</Link><Link to="/roadmap" onClick={closeMobile}>{c('roadmapLabel')}</Link><Link to="/app" onClick={closeMobile}>{c('appAccess')}</Link><Link to="/legal" onClick={closeMobile}>{c('legal')}</Link></div>
    <div className="xa-mobile-utilities"><button className="xa-mobile-music" type="button" onClick={()=>{closeMobile();openPlaylistModal()}}><Icon name="play" size={18}/>{c('musicLabel')}</button></div>
