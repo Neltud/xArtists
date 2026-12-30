@@ -308,7 +308,25 @@ try{
  await skyMobilePage.locator('#skyLook').tap()
  await skyMobilePage.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
  const touchBox=await skyMobilePage.locator('#world').boundingBox();assert(touchBox)
- const skyTouch=await skyMobile.newCDPSession(skyMobilePage),sx=Math.round(touchBox.x+touchBox.width*.5),sy=Math.round(touchBox.y+touchBox.height*.85),ey=Math.round(touchBox.y+touchBox.height*.10)
+ // The control overlay reserves the lower corners for real input buttons.
+ // Exercise exactly the same vertical drag distance through a genuine clear
+ // canvas lane instead of starting on a visible action button.
+ const skyTouch=await skyMobile.newCDPSession(skyMobilePage),sy=Math.round(touchBox.y+touchBox.height*.85),ey=Math.round(touchBox.y+touchBox.height*.10)
+ const skyLane=await skyMobilePage.evaluate(({box,sy,ey})=>{
+  const center=Math.round(box.x+box.width*.5),ys=Array.from({length:9},(_,i)=>Math.round(sy+(ey-sy)*i/8))
+  const onCanvas=x=>ys.every(y=>document.elementFromPoint(x,y)===document.getElementById('world'))
+  const ranges=[]
+  for(let x=Math.ceil(box.x+box.width*.20);x<=Math.floor(box.x+box.width*.80);x++){
+   if(!onCanvas(x))continue
+   const last=ranges.at(-1);if(last&&last[1]===x-1)last[1]=x;else ranges.push([x,x])
+  }
+  const eligible=ranges.filter(([a,b])=>b-a+1>=44).sort((a,b)=>Math.abs((a[0]+a[1])/2-center)-Math.abs((b[0]+b[1])/2-center))
+  const x=eligible.length?Math.round((eligible[0][0]+eligible[0][1])/2):null
+  return {x,ranges,allCanvas:x!==null&&onCanvas(x),startAtCenter:document.elementFromPoint(center,sy)?.id||null,ys}
+ },{box:touchBox,sy,ey})
+ assert(skyLane.allCanvas&&Number.isFinite(skyLane.x),'Mobile camera needs a clear 44 px lane for all nine real touch samples: '+JSON.stringify(skyLane))
+ const sx=skyLane.x
+ console.log('Mobile sky touch lane',JSON.stringify(skyLane))
  await skyTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1}]})
  for(let i=1;i<=8;i++)await skyTouch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx,y:Math.round(sy+(ey-sy)*i/8),id:1}]})
  await skyTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
@@ -839,7 +857,21 @@ try{
   assert(await brand.evaluate(img=>img.complete&&img.naturalWidth>0),'X Dimension failed to load at '+width)
   const markRect=await brand.boundingBox(),sceneRect=await m.locator('.stage').boundingBox()
   assert(markRect&&sceneRect&&markRect.y+markRect.height<=sceneRect.y,'X Dimension covers the scene at '+width)
-  assert(stickBox.y>=sceneRect.y+sceneRect.height-1,'joystick covers the scene at '+width)
+  const overlay=await m.locator('#city-play').evaluate(el=>el.classList.contains('compact-controls-overlay'))
+  if(overlay){
+   // The intentional translucent touch overlay must stay in the lower-left,
+   // not intercept the central camera or overlap other controls / minimap.
+   const within=(a,b)=>a.x>=b.x-1&&a.y>=b.y-1&&a.x+a.width<=b.x+b.width+1&&a.y+a.height<=b.y+b.height+1
+   const overlap=(a,b)=>a.x<b.x+b.width-1&&b.x<a.x+a.width-1&&a.y<b.y+b.height-1&&b.y<a.y+a.height-1
+   assert(within(stickBox,sceneRect)&&stickBox.x+stickBox.width<=sceneRect.x+sceneRect.width*.48&&stickBox.y+stickBox.height>=sceneRect.y+sceneRect.height-16,'joystick not safely in lower-left scene corner at '+width)
+   const miniBox=await m.locator('#miniMapPanel').boundingBox()
+   if(miniBox)assert(!overlap(stickBox,miniBox),'joystick covers minimap at '+width)
+   for(const action of await m.locator('.play-primary button:visible').all()){
+    const rect=await action.boundingBox();assert(rect&&within(rect,sceneRect)&&!overlap(stickBox,rect),'action overlaps joystick or leaves scene at '+width)
+    if(miniBox)assert(!overlap(rect,miniBox),'action covers minimap at '+width)
+   }
+   assert(await m.locator('#world').evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.left+r.width*.5,r.top+r.height*.45)===el}),'central camera touch is blocked at '+width)
+  }else assert(stickBox.y>=sceneRect.y+sceneRect.height-1,'docked joystick covers the scene at '+width)
   assert(await m.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+2),'mobile HUD overflow '+width)
  }
  for(const [width,height] of [[320,650],[390,690],[430,844],[760,400]]){

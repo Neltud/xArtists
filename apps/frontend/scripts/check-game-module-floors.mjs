@@ -55,7 +55,7 @@ export async function checkModuleFloors(browser,origin){
     await page.mouse.click(button.x+button.width/2,button.y+button.height/2);await wait('#mode','À pied');
     const exit=await page.evaluate(()=>window.__testAcademyMapTransitions.exit);
     assert.equal(exit.zone,null);assert.equal(exit.localZone,null);assert.equal(exit.worldY,null);
-    assert.equal(exit.presentation,'street');assert.equal(exit.miniHidden,false);assert.equal(exit.label,'Quartier · N ↑');
+    assert.equal(exit.presentation,'street');assert.equal(exit.miniHidden,false);assert.equal(exit.label,'Quartier de la création · N ↑');
     assert.equal(new URL(page.url()).searchParams.get('place'),null);
     console.log('PASS original Archives room, actual manuscript examination and immediate map synchronization on entry/exit');
    }

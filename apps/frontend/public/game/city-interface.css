@@ -311,7 +311,7 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
  display:flex;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none;
 }
 #city-play.compact-controls-overlay .move-joystick{
- width:clamp(74px,23vw,94px);height:clamp(74px,23vw,94px);flex:none;
+ width:100px;height:100px;flex:none;
  background:#18152465;border-color:#ebe6e78c;box-shadow:none;pointer-events:auto;
 }
 #city-play.compact-controls-overlay .joystick-thumb{background:#e8e2edb8;border-color:#fff9;box-shadow:none}
@@ -324,7 +324,7 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
 #city-play .play-primary[inert]{pointer-events:none}
 #city-play:has(>.stage>#fallbackStage:not([hidden])) .play-primary{display:none}
 @media (orientation:landscape) and (max-height:500px){
- #city-play.compact-controls-overlay .move-joystick{width:74px;height:74px}
+ #city-play.compact-controls-overlay .move-joystick{width:88px;height:88px}
  #city-play.compact-controls-overlay .play-core{grid-template-columns:repeat(4,minmax(44px,1fr));width:min(50%,280px);max-width:280px}
 }
 /* Low landscape, folded HUD: share header and footer rows without removing

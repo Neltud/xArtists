@@ -1,3 +1,4 @@
+import {waitForCityRenderer} from './check-game-market-entry.mjs';
 import {waitForRead} from './check-game-poll.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -22,7 +23,7 @@ export async function checkInnerDoors(browser,origin){
    try{await page.locator('#moveJoystick.joystick-active').waitFor({timeout:15000});await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:c.x+dx*r.width*.55,y:c.y+dz*r.height*.55}]});await work();}finally{await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
   }else{const k=dx?(dx<0?'ArrowLeft':'ArrowRight'):(dz<0?'ArrowUp':'ArrowDown');await page.keyboard.down(k);try{await work()}finally{await page.keyboard.up(k)}}
  }
- await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'});await wait('#renderStatus','Ville 3D locale');
+ await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'});await waitForCityRenderer(page,page.viewportSize(),120000);
  await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
  // The local Studio hall and wing have distinct model frames, but actual thresholds.
  await move(-1,0,()=>wait('#near','Atelier des matières'));await wait('#near','Franchir');console.log('automatic Studio door',mobile,await read());
