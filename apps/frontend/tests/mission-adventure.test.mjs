@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compileAdventure,recordDecision,consequences,saveAdventure,restoreAdventure,crossPassage,startRide,stepRide,ending} from '../public/game/mission-adventure.mjs';
+import {helpResident,favorTarget,compileAdventure,recordDecision,consequences,saveAdventure,restoreAdventure,crossPassage,startRide,stepRide,ending} from '../public/game/mission-adventure.mjs';
 import {createCampaign,stepCampaign,skipCinematic,continueDialogue,answerCampaignChoice,isWalkable} from '../public/game/mission-campaign-core.mjs';
 import {STORY_SCHEMA,readStoryAction,nextStoryStage} from '../public/game/mission-campaign-story.mjs';
 import {LOCATION_SCHEMA} from '../public/game/mission-campaign-location-atlas.mjs';
@@ -66,4 +66,25 @@ test('transit needs steering, permits retries and applies an ally time bonus',()
   }
   assert.ok(r.finished);assert.equal(r.misses,0);
  }
+});
+
+test('optional delivery follows the moving resident and survives a checkpoint exactly once',()=>{
+ const raw=sample();
+ raw.adventure.beats[0].favor={request:'Please help',item:'Parcel',thanks:'Thank you'};
+ const game=compileAdventure(JSON.stringify(raw));
+ let state=skipCinematic(createCampaign(game.pack)),history={};
+ assert.deepEqual(helpResident(game,state,history),{});
+ for(let step=0;step<3;step++){
+  state.elapsed=3;
+  const p=favorTarget(game,state,history);
+  assert.equal(p.step,step);
+  state.player={...state.player,x:p.x,z:p.z};
+  history=helpResident(game,state,history);
+  assert.deepEqual(restoreAdventure(game,saveAdventure(game,state,history)).history,history);
+  assert.equal(consequences(game,history,1).trust.b,Number(step===2));
+ }
+ assert.equal(helpResident(game,state,history),history);
+ for(const invalid of [{'favor-0':4},{'favor-1':3}])assert.throws(()=>restoreAdventure(game,saveAdventure(game,state,invalid)));
+ raw.adventure.beats[0].favor.item='';
+ assert.throws(()=>compileAdventure(JSON.stringify(raw)));
 });

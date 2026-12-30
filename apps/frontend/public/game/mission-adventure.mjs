@@ -1,5 +1,5 @@
 import {parseStoryManifest,buildStoryCampaign,MAX_STORY_BYTES} from './mission-campaign-story.mjs';
-import {currentStage,encodeCheckpoint,decodeCheckpoint,isWalkable,segmentWalkable,validateCampaign} from './mission-campaign-core.mjs';
+import {npcPose,currentStage,encodeCheckpoint,decodeCheckpoint,isWalkable,segmentWalkable,validateCampaign} from './mission-campaign-core.mjs';
 
 const requireValue=condition=>{if(!condition)throw Error('Campagne ou sauvegarde incompatible')};
 const validText=s=>typeof s==='string'&&s.trim().length>0&&s.length<=200&&!/[\x00-\x1f]/.test(s);
@@ -15,12 +15,16 @@ export function compileAdventure(raw){
  const stages=pack.missions[0].stages;
  requireValue(new Set(stages.map(s=>s.set)).size===stages.length);
  const rules=options.beats.map((b,i)=>{
-  requireValue(fields(b,['id','prop','fork','passage','ride'])&&b.id===stages[i].id&&props.includes(b.prop));
+  requireValue(fields(b,['id','prop','fork','passage','ride','favor'])&&b.id===stages[i].id&&props.includes(b.prop));
   if(b.fork!==undefined){
    const f=b.fork;
    requireValue(fields(f,['prompt','answers','people','echo','lines'])&&validText(f.prompt)&&Number.isInteger(f.echo)&&f.echo>i&&f.echo<stages.length);
    for(const a of [f.answers,f.people,f.lines])requireValue(Array.isArray(a)&&a.length===2&&a.every(validText)&&a[0]!==a[1]);
    requireValue(f.people.every(p=>Object.hasOwn(pack.characters,p)));
+  }
+  if(b.favor!==undefined){
+   const keys=['request','item','thanks'];
+   requireValue(fields(b.favor,keys)&&keys.every(k=>validText(b.favor[k]))&&stages[i].npcs.length>=2);
   }
   if(b.ride!==undefined)requireValue(['rail','chase'].includes(b.ride));
   if(b.passage!==undefined)requireValue(b.passage===true&&i+1<stages.length&&options.beats[i+1]?.passage===undefined&&
@@ -31,6 +35,7 @@ export function compileAdventure(raw){
  for(const [i,b] of rules.entries()){
   const st=stages[i],scene=pack.scenes[st.set];
   dress(scene,b.prop);
+  if(b.favor)requireValue(segmentWalkable(scene,st.npcs[1].path[0],[0,-4],.26));
   for(const n of st.npcs){
    const [x,z]=n.path[0],end=[x,z-1.15];
    if(segmentWalkable(scene,[x,z],end,.26)&&n!==st.npcs[0]){n.path=[[x,z],end];n.speed=.58}
@@ -76,6 +81,7 @@ export function recordDecision(game,state,history,option){
 export function consequences(game,history,index){
  const trust=Object.fromEntries(game.story.characters.map(c=>[c.id,0])),lines=[];
  for(const [i,b] of game.rules.entries()){
+  if(i<=index&&b.favor&&history['favor-'+i]===3)trust[game.story.stages[i].cast[1]]++;
   if(!b.fork||!Object.hasOwn(history,i)||i>index)continue;
   const n=history[i],f=b.fork;
   trust[f.people[n]]+=2;trust[f.people[1-n]]--;
@@ -89,12 +95,13 @@ export function saveAdventure(game,state,history){
 export function restoreAdventure(game,raw){
  requireValue(typeof raw==='string'&&raw.length<=65536);
  const {v,checkpoint,history}=JSON.parse(raw);
- requireValue(v===1&&typeof checkpoint==='string'&&fields(history,Object.keys(game.rules)));
+ requireValue(v===1&&typeof checkpoint==='string'&&fields(history,game.rules.flatMap((b,i)=>b.favor?[String(i),'favor-'+i]:[String(i)])));
  const state=decodeCheckpoint(game.pack,checkpoint);
  requireValue(state&&state.missionIndex===0);
  const count=state.stageIndex+Number(state.taskIndex===2);
  requireValue(state.cleared.length===count&&state.cleared.every((s,i)=>s===game.story.stages[i].id));
  for(const [i,b] of game.rules.entries()){
+  if(Object.hasOwn(history,'favor-'+i))requireValue(i<=state.stageIndex&&[1,2,3].includes(history['favor-'+i]));
   if(Object.hasOwn(history,i))requireValue(b.fork&&i<count&&[0,1].includes(history[i]));
   else if(b.fork)requireValue(i>=state.stageIndex&&!state.done);
  }
@@ -232,3 +239,16 @@ export function drawRide(m,r){
  if(!rail)vehicle(3*Math.sin(r.distance*.12),-11-Math.sin(r.time)*3,[.59,.18,.23]);
 }
 
+
+export function favorTarget(game,state,history,reduced=false){
+ const i=state.stageIndex,step=history['favor-'+i]??0;
+ if(!game.rules[i]?.favor||step===3||state.mode!=='play')return null;
+ const npc=currentStage(game.pack,state).npcs[1];
+ const {x,z}=step===1?{x:0,z:-4}:npcPose(npc,state.elapsed,reduced);
+ return {x,z,step,distance:Math.hypot(state.player.x-x,state.player.z-z)};
+}
+export function helpResident(game,state,history,{reader=false,reduced=false}={}){
+ const target=favorTarget(game,state,history,reduced);
+ if(!target||(!reader&&target.distance>1.8))return history;
+ return {...history,['favor-'+state.stageIndex]:target.step+1};
+}
