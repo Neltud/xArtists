@@ -1,38 +1,22 @@
-import React from 'react'
+import React,{lazy,Suspense,useEffect} from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import App from './App'
-import { WalletProvider } from './context/WalletContext'
-import {NetworkProvider} from './context/NetworkContext'
-import {SolanaWalletProvider} from './context/SolanaWalletContext'
-import { I18nProvider } from './i18n/I18nContext'
-import './index.css'
-// Critical Factory styles travel with the entry, not a lazy route CSS chunk.
-import './experience/nft-factory-wizard.css'
+import { BrowserRouter,useLocation } from 'react-router-dom'
 import { restorePublicRoute } from './lib/publicRoutes'
-import {gameHomeTarget} from './lib/gameHome'
-import { registerSW } from './pwa/registerSW'
-import { watchInstallPrompt } from './pwa/installPrompt'
+import {gameHomeTarget,isModeHome,modeDestination} from './lib/gameHome'
+import {modeHomeCopy} from './lib/modeHomeCopy'
+import ModeChooser,{currentModeLanguage} from './ModeChooser'
 
+// The landing does not import provider, dApp, PWA, wallet, audio or 3D modules.
+const DappRoot=lazy(()=>import('./DappRoot'))
 restorePublicRoute()
-const gameHome=gameHomeTarget(window.location.pathname,window.location.search,window.location.hash)
-if(gameHome&&window.self===window.top){window.location.replace(gameHome)}else{
-watchInstallPrompt()
-registerSW()
-
+function ModeRouter(){
+ const {pathname,search,hash}=useLocation()
+ const gameHome=gameHomeTarget(pathname,search,hash),lang=currentModeLanguage(search),c=modeHomeCopy(lang)
+ useEffect(()=>{if(gameHome)window.location.replace(gameHome)},[gameHome])
+ if(gameHome)return <main className="mode-home-loading" lang={lang}><a href={gameHome}>{c.gameAction}</a><a href={modeDestination('dapp',lang)}>{c.dappAction}</a></main>
+ if(isModeHome(pathname,search,hash))return <ModeChooser/>
+ return <Suspense fallback={<main className="mode-home-loading" lang={lang} role="status">{c.loading}</main>}><DappRoot/></Suspense>
+}
 const root = document.getElementById('root')
 if (!root) throw new Error('root missing')
-
-ReactDOM.createRoot(root).render(
-  <React.StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <I18nProvider>
-        <NetworkProvider><SolanaWalletProvider><WalletProvider>
-          <App />
-        </WalletProvider></SolanaWalletProvider></NetworkProvider>
-      </I18nProvider>
-    </BrowserRouter>
-  </React.StrictMode>,
-)
-
-}
+ReactDOM.createRoot(root).render(<React.StrictMode><BrowserRouter basename={import.meta.env.BASE_URL}><ModeRouter/></BrowserRouter></React.StrictMode>)
