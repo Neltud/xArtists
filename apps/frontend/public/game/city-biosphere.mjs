@@ -1,3 +1,4 @@
+import {addTideAstrolabe} from './city-tide-astrolabe.mjs';
 // Original growing city: botanical detail constrained to existing planters and skyline.
 import {gardenTreeProfile,gardenTreePoint} from './city-garden-botany.mjs';
 import {gardenSites} from './city-map.mjs';
@@ -63,6 +64,8 @@ export function addBotanicalCanopies(m){
  }
 }
 export function addEcoSkyline(m,bounds){
+ const compact=globalThis.matchMedia?.('(max-width: 850px)')?.matches??false;
+ addTideAstrolabe(m,bounds,materialColor,compact);
  const glass=materialColor([.22,.42,.48],'glass'),silver=materialColor([.64,.70,.70],'metal'),light=materialColor([.45,.90,.82],'light');
  // Beyond the collision boundary: silhouette towers with terraced gardens and luminous crowns.
  for(const side of [-1,1])for(let i=0;i<5;i++){
