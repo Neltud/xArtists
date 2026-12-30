@@ -89,10 +89,10 @@ export function readCheckpoint(raw) {
 
 export function segmentClear(a, b, r = 0.75, vehicle = false) {
   const solid = vehicle ? blockedVehicle : blocked;
-  const n = Math.max(1, Math.ceil(Math.hypot(a.x - b.x, a.z - b.z) / (vehicle ? .25 : .5)));
+  const n = Math.max(1, Math.ceil(Math.hypot(a.x - b.x, a.z - b.z) / .25));
   for (let i = 0; i <= n; i++) {
     const t = i / n;
-    if (solid(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, r)) return false;
+    if (solid(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, vehicle ? r : r + 1e-8)) return false;
   }
   return true;
 }
