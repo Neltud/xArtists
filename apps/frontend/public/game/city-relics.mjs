@@ -58,10 +58,30 @@ export function mountRelics(buildings,visits,route){
  const places=new Map(buildings.map(b=>[b.id,b]))
  const items=relics.filter(r=>places.has(r.id))
  for(const item of items)list.add(new Option(item.name,item.id))
+ const grid=document.createElement('div')
+ grid.id='quickRelics'
+ el('relicGear').after(grid)
+ const cards=items.map(item=>{
+  const card=document.createElement('button')
+  card.type='button'
+  card.textContent=['⚔','◈','✦'][item.slot]+' '+item.name
+  card.title=item.family+' · '+effects[item.slot]
+  card.onclick=()=>{
+   if(!visits().includes(item.id))return
+   list.value=item.id
+   el('relicAction').click()
+  }
+  grid.append(card)
+  return card
+ })
  function render(){
   const visited=visits()
   const owned=items.filter(r=>visited.includes(r.id))
   const equipped=gear.map((id,i)=>owned.find(r=>r.id===id&&r.slot===i))
+  cards.forEach((card,i)=>{
+   card.hidden=!owned.includes(items[i])
+   card.setAttribute('aria-pressed',String(equipped.includes(items[i])))
+  })
   el('relicCount').textContent=owned.length+' / '+items.length
   for(const [i,r] of items.entries())list.options[i].textContent=(equipped.includes(r)?'★ ':owned.includes(r)?'✓ ':'')+r.name
   const item=items.find(r=>r.id===list.value)

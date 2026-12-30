@@ -22,8 +22,10 @@ export function attachJoystick(base, canMove) {
     const angleX = dx / (distance || 1);
     const angleZ = dz / (distance || 1);
 
-    stick.x = angleX * magnitude;
-    stick.z = angleZ * magnitude;
+    // Finer corrections at doorways, unchanged full travel.
+    const response = magnitude * (0.65 + 0.35 * magnitude);
+    stick.x = angleX * response;
+    stick.z = angleZ * response;
     moveThumb(angleX * travel * radius, angleZ * travel * radius);
   }
 

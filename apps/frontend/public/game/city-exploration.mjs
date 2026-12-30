@@ -54,7 +54,7 @@ export function drawStreetMiniMap(ctx,{player,heading,roads,buildings,shoppingSi
  for(const a of areas){const [x0,z0,x1,z1]=a.rect;ctx.fillStyle=a.color;ctx.fillRect(X(x0),Z(z0),(x1-x0)*scale,(z1-z0)*scale)}
  for(const b of [...buildings,...shoppingSites]){if(Math.abs(b.x-player.x)>70||Math.abs(b.z-player.z)>70)continue;ctx.fillStyle='rgb('+b.color.map(v=>Math.round(v*180+32)).join(',')+')';ctx.fillRect(X(b.x-b.w/2),Z(b.z-b.depth/2),b.w*scale,b.depth*scale)}
  for(const g of entrances){const x=X(g.door.x),z=Z(g.door.z);if(x<8||x>w-8||z<15||z>h-8)continue;ctx.fillStyle='#d5ff9b';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(gateDirection(g),x,z-5);ctx.fillRect(x-2,z-2,4,4)}
- if(route.length>1){ctx.strokeStyle='#c9ff80';ctx.lineWidth=2;ctx.beginPath();route.forEach((p,i)=>i?ctx.lineTo(X(p.x),Z(p.z)):ctx.moveTo(X(p.x),Z(p.z)));ctx.stroke()}
+ if(route.length>1){ctx.strokeStyle='#c9ff80';ctx.lineWidth=2;ctx.beginPath();route.forEach((p,i)=>i?ctx.lineTo(X(p.x),Z(p.z)):ctx.moveTo(X(p.x),Z(p.z)));ctx.lineWidth=5;ctx.strokeStyle='#101822';ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle='#c9ff80';ctx.stroke()}
  if(target){const x=X(target.door.x),z=Z(target.door.z),cx=Math.max(9,Math.min(w-9,x)),cz=Math.max(9,Math.min(h-9,z));ctx.strokeStyle='#e1ff9d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cz,5,0,Math.PI*2);ctx.stroke()}
  directionArrow(ctx,w/2,h/2,heading,9);
  ctx.fillStyle='#ddd0eb';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText('N',w/2,13);
