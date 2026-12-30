@@ -299,3 +299,16 @@ h1,h2,h3,.city-hud-brand{font-family:var(--xa-font-display);font-weight:700;lett
 @media(max-width:850px){
  #city-directory .drawer-head{position:relative;top:auto}
 }
+
+#city-play #miniMap[role=button]{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#city-play #miniMap[role=button]:focus-visible{outline:3px solid #ccff91;outline-offset:-4px}
+#city-directory #fieldGuide{padding:9px;margin:6px 0 12px;border:1px solid #645773;border-radius:14px;background:linear-gradient(125deg,#282238,#15141e);color:#fff;order:1}
+#fieldGuide>div:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,35%);align-items:center;gap:7px}
+#fieldGuide>div+div{margin-top:8px;line-height:1.35;overflow-wrap:anywhere}
+#fieldGuide small{display:block;color:#e5d7ee;margin-top:4px}
+#city-directory #fieldGuide :is(select,button),#city-directory #quickRelics button{min-width:0;width:100%;min-height:46px;padding:7px;font-size:13px;border-radius:10px;overflow-wrap:anywhere;white-space:normal;touch-action:manipulation}
+#city-directory #fieldGuide button:enabled{background:#d3f99d;color:#182019;font-weight:700}
+#quickRelics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:6px;max-height:34dvh;overflow:auto;padding:3px}
+#city-directory #quickRelics button[aria-pressed=true]{color:#24172d;background:#ecd5ff;box-shadow:inset 0 0 0 2px #bf8df3}
+#city-directory #quickRelics button[aria-pressed=true]::before{content:'✓ '}
+#city-directory #quickRelics button[hidden],#city-directory #fieldGuide [hidden]{display:none}
