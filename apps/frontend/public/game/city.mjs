@@ -1421,6 +1421,7 @@ function refreshArtxLedger(){
   $('artxBlocks').textContent=last?(entry.full?'Registre au plafond de démo · ':'')+'Bloc local '+last.height+' · '+last.digest.slice(0,12)+' · '+last.points+' XP archivées':'Aucun bloc local.';
  });
 }
+var syncFieldGuide;
 let journeyStepSignature='';
 function updateJournal(){
  const j=allLearningRoutes.find(j=>j.id===activeJourney),s=j&&journeyStatus(j,progress),view=j?.id===NARRATIVE_ID?narrativeJourneyPresentation(progress,gameLocale.lang):null,story=view?.story||null;
@@ -1438,6 +1439,7 @@ function updateJournal(){
  }
 
  $('journeyNext').textContent=view?.nextAction||(s?.done?nt('followNext'):nt('showRoute'));gameLocale.mark($('journeyNext'));
+ syncFieldGuide?.();
  $('stationProgress').textContent=inside?stationPoints(inside.room).filter(s=>progress.inspected.includes(s.id)).length+'/3 points découverts dans cette salle':progress.inspected.length+'/'+(buildings.reduce((count,b)=>count+roomZonesFor(b).length,0)*3)+' points découverts dans la ville';
 }
 function updateImpactHud(){
@@ -2917,3 +2919,13 @@ if(!pageEmbed&&['#cityRelics','#cityShops','#cityMarket'].includes(location.hash
   if(location.hash==='#cityMarket')openArtDialog('cityMarket');
  }
 }
+
+import {mountGuide} from './city-field-guide.mjs';
+if(!pageEmbed)syncFieldGuide=mountGuide({
+ places:buildings,player,inside:()=>inside?.b,
+ enabled:()=>!gameplayPaused()&&!cityAtlas?.open()&&!recovery&&!isAirborne(jump),
+ open:()=>setDrawer(true,'map'),route:routeToPlace,label:placeName,
+ copy:()=>ht(gl&&program?'route':'tour'),
+ mission:()=>({progress:$('journeyProgress').hidden?'':$('journeyProgress').textContent,
+  lesson:$('journeyLesson').textContent,next:!$('journeyNext').disabled})
+});
