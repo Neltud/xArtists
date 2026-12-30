@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-30T13:42:49.366Z",
+  "updatedAt": "2026-12-30T21:04:06.910Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1798664646349",
+      "timestamp": "21:04",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.53 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1798661065000",
+      "timestamp": "20:04",
+      "source": "CoinTelegraph",
+      "title": "Zcash nears $1K, heads for back-to-back annual gains despite crypto downturn",
+      "link": "https://cointelegraph.com/news/zcash-nears-1k-back-to-back-annual-gains-despite-crypto-downturn?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798659507000",
+      "timestamp": "19:38",
+      "source": "CoinTelegraph",
+      "title": "New York overhauls stablecoin rules ahead of GENIUS Act rollout",
+      "link": "https://cointelegraph.com/news/new-york-overhauls-stablecoin-rules-genius-act-rollout?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798657785000",
+      "timestamp": "19:09",
+      "source": "CoinTelegraph",
+      "title": "Ethereum researcher claims AI advance that could weaken crypto wallet security",
+      "link": "https://cointelegraph.com/news/ethereum-foundation-researcher-claims-unverified-advance-in-elliptic-curve-cryptography?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1798655150000",
+      "timestamp": "18:25",
+      "source": "CoinTelegraph",
+      "title": "Bittensor co-founder pledges to repay users after $39M hack",
+      "link": "https://cointelegraph.com/news/bittensor-co-founder-pledges-reimburse-users-following-39m-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1798647692000",
+      "timestamp": "16:21",
+      "source": "CoinTelegraph",
+      "title": "Why Coinbase may need a new clearinghouse for Bitcoin perpetuals",
+      "link": "https://cointelegraph.com/news/why-coinbase-may-need-new-clearinghouse-bitcoin-perpetuals?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1798646341000",
+      "timestamp": "15:59",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin price tests $49K as markets brace for Fed minutes",
+      "link": "https://cointelegraph.com/markets/bitcoin-price-tests-49k-as-markets-brace-for-fed-minutes?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1798649275000",
+      "timestamp": "16:47",
+      "source": "CoinDesk",
+      "title": "New York says new stablecoin regime meets GENIUS Act standards",
+      "link": "https://www.coindesk.com/policy/2026/12/30/new-york-says-new-stablecoin-regime-meets-genius-act-standards"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798643500000",
+      "timestamp": "15:11",
+      "source": "CoinDesk",
+      "title": "Coinbase says Solana deposit bug behind $87.5 million hack of corporate funds",
+      "link": "https://www.coindesk.com/business/2026/12/30/coinbase-says-solana-deposit-bug-behind-usd87-5-million-hack-of-corporate-funds"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798642853000",
+      "timestamp": "15:00",
+      "source": "CoinDesk",
+      "title": "Crypto Long & Short: 10 crypto predictions for 2027 and a report card for 2026",
+      "link": "https://www.coindesk.com/coindesk-indices/2026/12/30/crypto-long-and-short-10-crypto-predictions-for-2027-and-a-report-card-for-2026"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798635661000",
+      "timestamp": "13:01",
+      "source": "CoinDesk",
+      "title": "Bittensor founder pledges to repay users after reported $36 million TAO hack",
+      "link": "https://www.coindesk.com/tech/2026/12/30/bittensor-founder-pledges-to-repay-users-after-reported-usd36-million-tao-hack"
+    },
     {
       "id": "egld-1798638168984",
       "timestamp": "13:42",
@@ -121,83 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Polygon’s $1T stablecoin year follows shift toward payments",
       "link": "https://cointelegraph.com/news/polygons-1-trillion-stablecoin-year-follows-shift-toward-payments?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1798571501000",
-      "timestamp": "19:11",
-      "source": "CoinDesk",
-      "title": "Judge blocks U.S. approval of single-stock bets on Kalshi, Coinbase and Bitnomial",
-      "link": "https://www.coindesk.com/policy/2026/12/29/judge-blocks-u-s-approval-of-single-stock-bets-on-kalshi-coinbase-and-bitnomial"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798558565000",
-      "timestamp": "15:36",
-      "source": "CoinDesk",
-      "title": "Zcash unveils 'Hinoki' upgrade to further protect private payments from quantum computers",
-      "link": "https://www.coindesk.com/tech/2026/12/29/zcash-unveils-hinoki-upgrade-to-further-protect-private-payments-from-quantum-computers"
-    },
-    {
-      "id": "rss-CoinDesk-2-1798549132000",
-      "timestamp": "12:58",
-      "source": "CoinDesk",
-      "title": "Kazakhstan starts adding locally mined bitcoin to state crypto reserve",
-      "link": "https://www.coindesk.com/markets/2026/12/29/kazakhstan-starts-adding-locally-mined-bitcoin-to-state-crypto-reserve"
-    },
-    {
-      "id": "rss-CoinDesk-3-1798542928000",
-      "timestamp": "11:15",
-      "source": "CoinDesk",
-      "title": "USDT's share of the crypto market hits a record streak and that's a bad sign for bitcoin",
-      "link": "https://www.coindesk.com/markets/2026/12/29/usdt-s-share-of-the-crypto-market-hits-a-record-streak-and-that-s-a-bad-sign-for-bitcoin"
-    },
-    {
-      "id": "egld-1798585661074",
-      "timestamp": "23:07",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.45 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1798581585000",
-      "timestamp": "21:59",
-      "source": "CoinTelegraph",
-      "title": "Solana lender Save to shut down after exploit, citing AI security risks",
-      "link": "https://cointelegraph.com/news/solana-lender-save-shut-down-exploit-ai-security-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798579513000",
-      "timestamp": "21:25",
-      "source": "CoinTelegraph",
-      "title": "BitMart liquidators, founder clash over unauthorized crypto transfers",
-      "link": "https://cointelegraph.com/news/bitmart-linked-assets-moved-after-liquidators-flag-unauthorized-transfers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1798576554000",
-      "timestamp": "20:35",
-      "source": "CoinTelegraph",
-      "title": "Ethereum to pause attester slashing amid AI security concerns",
-      "link": "https://cointelegraph.com/news/ethereum-to-pause-attester-slashing-over-ai-security-concerns?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-3-1798527923000",
-      "timestamp": "07:05",
-      "source": "CoinDesk",
-      "title": "Crypto mining campaign that fooled ChatGPT now targets Claude Code and Cursor logins",
-      "link": "https://www.coindesk.com/tech/2026/12/29/crypto-mining-campaign-that-fooled-chatgpt-now-targets-claude-code-and-cursor-logins"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1798556400000",
-      "timestamp": "15:00",
-      "source": "CoinTelegraph",
-      "title": "Stablecoins are changing Wall Street’s thinking on blockchains: Kraken co-CEO",
-      "link": "https://cointelegraph.com/magazine/stablecoins-wall-streets-thinking-blockchains-kraken-ceo?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1798552005000",
-      "timestamp": "13:46",
-      "source": "CoinTelegraph",
-      "title": "Metaplanet invests in Japanese fintech Nudge, plans Bitcoin rewards card",
-      "link": "https://cointelegraph.com/news/metaplanet-invests-fintech-nudge-bitcoin-rewards-card?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
