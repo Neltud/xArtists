@@ -34,7 +34,7 @@ import {physicsPractice,resetPracticeBall,practiceNear,stepPracticeBall,pushPrac
 import {addOutdoorArtWalk} from './city-outdoor-art-geometry.mjs';
 import {civicLandmarks,civicLandmarkNear} from './city-civic-landmarks.mjs';
 import {addCivicLandmarks,addParliamentExterior} from './city-civic-landmark-geometry.mjs';
-import {stadiumGates,gateDirection,gateLabel,gateKey,gateYaw,gateVector,gateVectorLocal} from './city-stadium-gates.mjs';
+import {stadiumGates,gateDirection,gateLabel,stadiumExitLabel,gateKey,gateYaw,gateVector,gateVectorLocal} from './city-stadium-gates.mjs';
 import {addInteriorFloorFinish,usesNewFloorFinish,addInteriorCeiling,ceilingVisible} from './city-interior-finishes.mjs';
 import {retailInterior} from './city-retail-interiors.mjs';
 import {addStreetGatherings,gatheringResidents,streetGatheringDialogue} from './city-street-gatherings.mjs';
@@ -1329,7 +1329,7 @@ function gpsRouteState(){
 }
 function gpsSnapshot(){
  const state=gpsRouteState(),english=gameLocale.lang==='en',floor=inside?.stair?(english?'Passage':'Passage'):inside?.museum?(inside.museum.rooms[inside.room.zone]?.y>0?(english?'Level 1':'Étage 1'):(english?'Ground floor':'RDC')):null;
- const mapLabel=inside?placeName(inside.b)+(floor?' · '+floor:''):onPromenade(player,antibesState)?(english?'Terraces · N ↑':'Terrasses · N ↑'):onAntibes()?'Antibes · N ↑':waterMemoryNear(player)?'Canal · N ↑':districtName(districtAt(player.x,player.z).id)+' · N ↑';
+ const mapLabel=inside?(inside.b.id==='venues'&&!inside.retail&&!floor?stadiumExitLabel(inside.b,inside.access,gameLocale.lang):placeName(inside.b)+(floor?' · '+floor:'')):onPromenade(player,antibesState)?(english?'Terraces · N ↑':'Terrasses · N ↑'):onAntibes()?'Antibes · N ↑':waterMemoryNear(player)?'Canal · N ↑':districtName(districtAt(player.x,player.z).id)+' · N ↑';
  const story=narrativeStatus(progress);
  return {...state,lang:gameLocale.lang,visible:!$('miniMapPanel').hidden,mapLabel,mission:{done:story.done,total:story.total,next:story.next?.id||null},visited:progress.visited.length};
 }

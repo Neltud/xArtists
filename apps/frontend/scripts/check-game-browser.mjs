@@ -407,9 +407,14 @@ try{
    await page.locator('#zoomOut').click();await wait(page,'#cameraStatus','100 %')
    await page.locator('#cameraView').click();await wait(page,'#cameraStatus','Vue large')
    await page.locator('#cameraView').click();await wait(page,'#cameraStatus','3e personne')
+   // Settings intentionally pause scene input; close them for real canvas wheel zoom.
+   await page.locator('.play-more > summary').click()
+   assert.equal(await page.locator('.play-more').getAttribute('open'),null)
    await page.locator('#world').hover({position:{x:12,y:12}})
    await page.mouse.wheel(0,-120);await wait(page,'#cameraStatus','117 %')
    await page.mouse.wheel(0,120);await wait(page,'#cameraStatus','100 %')
+   await page.locator('.play-more > summary').click()
+   assert.notEqual(await page.locator('.play-more').getAttribute('open'),null)
    console.log('PASS default follow camera, explicit overview and wheel/button zoom')
    await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %')
    const size=await page.locator('#world').evaluate(c=>({w:c.width,h:c.height}));assert(size.w<=1920&&size.h<=1200)
@@ -423,6 +428,9 @@ try{
    await traffic.selectOption('dense');
    assert.equal(await traffic.inputValue(),'dense');
    assert.equal(await page.locator('body').evaluate(()=>localStorage.getItem('culture-city-traffic-mode-v1')),'dense');
+   // Resume real movement before approaching the terminal.
+   await page.locator('.play-more > summary').click()
+   assert.equal(await page.locator('.play-more').getAttribute('open'),null)
   }
   if(id==='nft-factory'){
    await page.locator('.play-more > summary').click()
