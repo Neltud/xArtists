@@ -13,15 +13,23 @@ export async function checkStadium(browser,origin,{screenshots=false,mobiles=[fa
    const walk=async(dir,until)=>{if(!mobile){await page.locator('#world').click({position:{x:12,y:12}});await page.keyboard.down(dir<0?'ArrowUp':'ArrowDown');try{await until()}finally{await page.keyboard.up(dir<0?'ArrowUp':'ArrowDown')};return}// Focus is on the footer launcher, but the mobile primary controls may
     // still be inert until the next layout refresh after closing the iframe.
     // Wait for the actual stable, hittable joystick before the real touch.
-    await page.evaluate(()=>{delete window.__stadiumTouchReadyRect});
-    const ready=await page.waitForFunction(()=>{
-     const hit=()=>{const el=document.querySelector('#moveJoystick');if(!el||el.closest('[inert]')||el.hidden||document.querySelector('dialog[open]'))return null;
-      const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,target=document.elementFromPoint(x,y);if(r.width<44||r.height<44||x<0||y<0||x>=innerWidth||y>=innerHeight||!target||!(target===el||el.contains(target)))return null;return{x,y,w:r.width,h:r.height}};
-     const after=hit(),before=window.__stadiumTouchReadyRect;window.__stadiumTouchReadyRect=after;
-     if(!after||!before||!['x','y','w','h'].every(k=>Math.abs(before[k]-after[k])<.5))return false;
-     delete window.__stadiumTouchReadyRect;return after;
-    },null,{timeout:120000,polling:'raf'});
-    const r=await ready.jsonValue();await ready.dispose();const c={x:r.x,y:r.y},touch=await ctx.newCDPSession(page);
+    // Direct evaluate avoids waitForFunction's string-eval polling under
+    // the production script-src 'self' CSP. Bound the total readiness wait.
+    let r=null,before=null;const deadline=Date.now()+120000;
+    while(Date.now()<deadline){
+     let watchdog;const after=await Promise.race([
+      page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(frame=>{
+       const el=document.querySelector('#moveJoystick');if(!el||el.closest('[inert]')||el.hidden||document.querySelector('dialog[open]'))return resolve(null);
+       const b=el.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2,target=document.elementFromPoint(x,y);
+       if(b.width<44||b.height<44||x<0||y<0||x>=innerWidth||y>=innerHeight||!target||!(target===el||el.contains(target)))return resolve(null);
+       resolve({x,y,w:b.width,h:b.height,frame});
+      }))),
+      new Promise((_,reject)=>{watchdog=setTimeout(()=>reject(new Error('Joystick readiness timeout')),Math.max(1,deadline-Date.now()))})
+     ]).finally(()=>clearTimeout(watchdog));
+     if(after&&before&&after.frame>before.frame&&['x','y','w','h'].every(k=>Math.abs(before[k]-after[k])<.5)){r=after;break}
+     before=after;
+    }
+    assert(r,'Joystick never became a stable, hittable control');const c={x:r.x,y:r.y},touch=await ctx.newCDPSession(page);
     await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[c]});try{
      // The actual pointerdown handler must have accepted capture; don't send
      // movement to an inert element or retry a missed touch.
