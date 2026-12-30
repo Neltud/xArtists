@@ -1,3 +1,4 @@
+import {buildings as cityBuildings} from './city-map.mjs';
 // The canonical dApp is the only service implementation. No payment or signing bridge.
 export function moduleTarget(buildings,id){
  const b=buildings.find(item=>item.id===id);
@@ -45,17 +46,34 @@ export function localActivityTarget(kind,visited,parcel=null){
  return {id:activity.id,title:activity.title,classic:path,immersive:path,localReader:true,compact:true};
 }
 export function createModuleHost({dialog,frame,title,status,classic,close,onPause,onResume,eventTarget=globalThis,origin=globalThis.location?.origin,localizeTarget=target=>target}){
- let active=null,ready=false;
+ let active=null,ready=false,displayed=null;
+ const display=target=>{
+  displayed=target.id;
+  title.textContent=target.title;
+  classic.href=target.classic;
+  classic.hidden=!!target.compact;
+  frame.title=target.title+' — interface xArtists';
+ };
  const finish=()=>{const previous=active;frame.removeAttribute('src');active=null;ready=false;status.textContent='';onResume(previous)};
  close.addEventListener('click',()=>dialog.close());
  dialog.addEventListener('close',finish);
  frame.addEventListener('load',()=>{if(active?.localReader){status.textContent='';return}if(active&&!ready)status.textContent='Page reçue. Si le module ne s’affiche pas, utilise la page complète.'});
- eventTarget.addEventListener?.('message',event=>{if(!active||event.origin!==origin||event.source!==frame.contentWindow||event.data?.type!=='xa:immersive-ready'||event.data?.id!==active.id)return;ready=true;status.textContent=active.compact?'':'Module xArtists prêt. Pour une signature ou une navigation externe, utilise la page complète si nécessaire.'});
+ eventTarget.addEventListener?.('message',event=>{if(!active||event.origin!==origin||event.source!==frame.contentWindow||event.data?.type!=='xa:immersive-ready'||active.localReader)return;
+  // Resolve only registered services. Never take a URL from a frame message.
+  // Keep active as the original return point even after several page changes.
+  if(event.data.id!==displayed){
+   const next=moduleTarget(cityBuildings,event.data.id);
+   if(!next||next.id!==event.data.id)return;
+   const target=next.id===active.id?active:localizeTarget(next);
+   if(!target)return;
+   display(target);
+  }
+  ready=true;status.textContent=active.compact?'':'Module xArtists prêt. Pour une signature ou une navigation externe, utilise la page complète si nécessaire.'});
  return {get active(){return active!==null},open(target){
   if(!target||active)return false;
   target=localizeTarget(target);if(!target)return false;
-  active=target;onPause();title.textContent=target.title;classic.href=target.classic;classic.hidden=!!target.compact;
+  active=target;onPause();display(target);
   status.textContent='Chargement du module xArtists…';
-  frame.title=target.title+' — interface xArtists';dialog.showModal();frame.src=target.immersive;close.focus();return true;
+  dialog.showModal();frame.src=target.immersive;close.focus();return true;
  }};
 }

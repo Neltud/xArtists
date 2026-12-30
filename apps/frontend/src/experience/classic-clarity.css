@@ -161,3 +161,42 @@ html[data-theme] .xa-app[data-classic="true"] .xa-editorial-v3 .xa-classic-alter
  html[data-theme] .xa-app[data-classic="true"] .xa-editorial-v3 .xa-home-editorial-copy .xa-home-feature-card{grid-template-columns:1fr;grid-template-areas:'eyebrow' 'title' 'copy' 'cta'}
  html[data-theme] .xa-app[data-classic="true"] .xa-editorial-v3 .xa-home-editorial-copy .xa-home-feature-cta{width:100%;justify-content:space-between}
 }
+
+/* Section links remain visible without covering the service or mobile dock. */
+.xa-app.xa-ref-v2.xa-brand-v3 .xa-module-page .xa-module-layout.xa-section-layout {
+  display:block;
+  min-width:0;
+}
+.xa-app .xa-section-links {
+  width:min(100%, 1320px);
+  margin:0 auto 16px;
+  min-width:0;
+  color:var(--xa-text);
+  background:var(--xa-panel);
+  border-block-end:1px solid var(--xa-border);
+}
+.xa-section-line,.xa-section-strip {display:flex;align-items:stretch;min-width:0}
+.xa-section-strip {overflow-x:auto;flex:1;scrollbar-width:thin;overscroll-behavior-inline:contain}
+.xa-app .xa-section-links :is(a,button) {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:46px;flex:none;padding:8px 13px;
+  background:transparent;border:0;border-bottom:3px solid transparent;
+  color:inherit;font:inherit;font-size:14px;font-weight:600;
+  white-space:nowrap;cursor:pointer;text-decoration:none;
+}
+.xa-app .xa-section-links button {border-inline-start:1px solid var(--xa-border)}
+.xa-section-links button svg {transform:rotate(90deg)}
+.xa-section-links button[aria-expanded=true] svg {transform:rotate(-90deg)}
+.xa-app .xa-section-links a[aria-current=page] {border-bottom-color:var(--xa-accent);font-weight:750}
+.xa-app .xa-section-links :is(a[aria-current],a:hover,button:hover,button[aria-expanded=true]) {
+  background:color-mix(in srgb,var(--xa-accent) 11%,transparent);
+}
+.xa-app .xa-section-links :focus-visible {outline:2px solid var(--xa-accent);outline-offset:-3px}
+.xa-app .xa-section-links #xa-context-navigation:not([hidden]) {
+  display:flex;flex-wrap:wrap;padding:6px;border-top:1px solid var(--xa-border);
+}
+.xa-app .xa-section-links #xa-context-navigation a {white-space:normal;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:700px){
+ .xa-app .xa-section-links :is(a,button){padding-inline:10px;font-size:13px}
+ .xa-section-strip svg {display:none}
+}

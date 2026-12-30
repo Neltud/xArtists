@@ -1,6 +1,7 @@
 import {SpatialQuoteBoundary} from './SpatialQuoteBoundary'
 import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
-import {Link,useLocation} from 'react-router-dom'
+import {PageLink as Link} from './PageLink'
+import {useLocation} from 'react-router-dom'
 import {useWallet} from '../context/WalletContext'
 import {useI18n} from '../i18n/I18nContext'
 import {LANGS,type Lang} from '../i18n/types'

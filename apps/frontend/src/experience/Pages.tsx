@@ -1,5 +1,6 @@
-import {Suspense,useCallback,useEffect,useState} from 'react'
-import {Link,useParams,useSearchParams} from 'react-router-dom'
+import {Suspense,useCallback,useEffect,useRef,useState} from 'react'
+import {PageLink as Link} from './PageLink'
+import {useParams,useSearchParams} from 'react-router-dom'
 import {modules,type Group,type Module} from './modules'
 import {isSoftLaunchVisible,showLabModules} from './softLaunch'
 import { publicStage, PUBLIC_STAGE_ORDER, type PublicStage } from './publicReadiness'
@@ -100,13 +101,42 @@ export function ModulePage({module:m}:{module:Module}){
  const {lang}=useI18n(),fr=lang==='fr',universe=universeFor(m.id,m.group),related=universeLinks(m.id)
  const current=MODULE_PLACEMENT[m.id],activeId=current.mergedInto??m.id
  const siblings=contextualModules(modules,m.id),additional=contextualModules(modules,m.id,true).filter(x=>!siblings.includes(x))
- const navLink=(x:Module)=><Link to={x.path} key={x.id} className={activeId===x.id?'active':''} aria-current={activeId===x.id?'page':undefined} onClick={()=>setNavOpen(false)}><Icon name={x.icon} size={17}/>{c(moduleLabel(x))}</Link>
- if(m.id==='gallery-builder')return <div data-module={m.id}>
+ const strip=useRef<HTMLDivElement>(null)
+ useEffect(()=>{
+  const row=strip.current
+  const selected=row?.querySelector<HTMLElement>('[aria-current="page"]')
+  if(!row||!selected)return
+  const box=row.getBoundingClientRect(),tab=selected.getBoundingClientRect()
+  if(tab.left<box.left||tab.right>box.right)row.scrollLeft+=tab.left-box.left-(box.width-tab.width)/2
+ },[activeId,lang])
+ const visible=siblings.slice()
+ const selected=additional.find(x=>x.id===activeId)
+ if(selected)visible.push(selected)
+ const more=additional.filter(x=>x!==selected)
+ const navLink=(x:Module)=><Link to={x.path} key={x.id} className={activeId===x.id?'active':''} aria-current={activeId===x.id?'page':undefined} onClick={e=>{
+  if(x.id===m.id&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.button===0)e.preventDefault()
+  setNavOpen(false)
+ }}><Icon name={x.icon} size={17}/>{c(moduleLabel(x))}</Link>
+ const navigation=<nav className="xa-section-links" aria-label={c(area.label)} onKeyDown={e=>{
+  if(e.key==='Escape'&&navOpen){setNavOpen(false);e.currentTarget.querySelector('button')?.focus()}
+ }}>
+  <div className="xa-section-line">
+   <div ref={strip} className="xa-section-strip">{visible.map(navLink)}</div>
+   <button type="button" aria-expanded={navOpen} aria-controls="xa-context-navigation" onClick={()=>setNavOpen(v=>!v)}>
+    {c('navMore')}<Icon name="chevron" size={15}/>
+   </button>
+  </div>
+  <div hidden={!navOpen} id="xa-context-navigation">
+   {more.map(navLink)}
+   <Link to={`/directory?area=${area.id}`} onClick={()=>setNavOpen(false)}><Icon name="search" size={17}/>{c('directory')}</Link>
+  </div>
+ </nav>
+ if(m.id==='gallery-builder')return <div data-module={m.id}>{navigation}
   <ContextInformation id={m.id} fr={fr}/>
   <Suspense fallback={<Loader/>}><RouteErrorBoundary key={m.id} label={c(moduleLabel(m))}><Page/></RouteErrorBoundary></Suspense><ModuleJourney id={m.id} fr={fr}/>
  </div>
  return <div className="xa-container xa-module-page" data-module={m.id} data-universe={universe}><div className="xa-breadcrumb"><Link to="/">xArtists</Link><Icon name="chevron" size={12}/><Link to={area.to}>{c(area.label)}</Link><Icon name="chevron" size={12}/><span>{c(moduleLabel(m))}</span>{publicStage(m.id)!=='browse'&&<StageBadge stage={publicStage(m.id)}/>}</div>
-  <div className="xa-module-layout"><aside className={`xa-module-sidebar ${navOpen?'is-open':''}`}><button className="xa-sidebar-toggle" onClick={()=>setNavOpen(!navOpen)} aria-expanded={navOpen} aria-controls="xa-context-navigation"><Icon name={area.icon} size={18}/>{c(area.label)}<span className="xa-context-more-label">{c('navMore')}</span><Icon name="chevron" size={14}/></button><nav id="xa-context-navigation" aria-label={c(area.label)}><p className="xa-context-caption">{c('navContext')}</p>{siblings.map(navLink)}{additional.length>0&&<details key={m.id} className="xa-context-more" open={additional.some(x=>x.id===m.id)||undefined}><summary>{c('navMore')}<Icon name="chevron" size={14}/></summary>{additional.map(navLink)}</details>}<div className="xa-sidebar-bottom"><Link to={`/directory?area=${area.id}`}><Icon name="search" size={17}/>{c('directory')}</Link></div></nav></aside>
+  {navigation}<div className="xa-module-layout xa-section-layout">
    <div className="xa-module-content">{['analytics'].includes(m.id)&&<header className="xa-module-heading"><h1>{c(moduleLabel(m))}</h1></header>}<ContextInformation id={m.id} fr={fr}/><section className="xa-module-body" aria-label={c(moduleLabel(m))}><Suspense fallback={<Loader/>}><RouteErrorBoundary key={m.id} label={c(moduleLabel(m))}>{m.id==='hatom'?<MultiversXProvider><Page/></MultiversXProvider>:<Page/>}</RouteErrorBoundary></Suspense></section><ModuleJourney id={m.id} fr={fr}/>{related.length>0&&<nav className="xa-v3-related" aria-label={fr?'Actions associées':'Related actions'}><p>{fr?'Continuer dans cet univers':'Continue in this world'}</p>{related.map(link=><Link key={link.to} to={link.to}>{fr?link.fr:link.en}<Icon name="arrow" size={16}/></Link>)}</nav>}</div>
   </div>
  </div>
