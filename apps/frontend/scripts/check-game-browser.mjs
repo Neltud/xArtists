@@ -171,6 +171,21 @@ try{
      id=requestAnimationFrame(cb);
     }));
     console.log('FACADE FRAME SAMPLES '+JSON.stringify({label,enabled,triangles:frame.triangles,ms:timing}));
+    // After timing, hold the last real frame in this disposable context.
+    // Continuous SwiftShader draws can starve Chromium's compositor readback.
+    // Stop only the game's next frame, leaving browser and UI callbacks intact.
+    await page.evaluate(()=>new Promise((resolve,reject)=>{
+     const raf=window.requestAnimationFrame.bind(window);
+     const timer=setTimeout(()=>reject(Error('No game frame to capture')),60000);
+     window.requestAnimationFrame=callback=>{
+      if(callback.name!=='frame')return raf(callback);
+      window.requestAnimationFrame=raf;
+      clearTimeout(timer);
+      raf(()=>raf(()=>resolve()));
+      return 0;
+     };
+    }));
+    assert.equal(await canvas.evaluate(c=>c.getContext('webgl')?.isContextLost()),false);
     const facadePng=await page.screenshot({path:output,clip,timeout:90000});
     assert(facadePng.length>10000&&facadePng.readUInt32BE(16)>=300&&facadePng.readUInt32BE(20)>=300,'real facade PNG required');
     assert(timing.length>=3&&timing.every(t=>Number.isFinite(t)&&t>0));assert.deepEqual(errors,[]);

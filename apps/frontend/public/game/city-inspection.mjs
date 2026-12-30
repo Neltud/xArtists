@@ -62,12 +62,24 @@ export function projectMarker(point,view,projection,width,height){
  return {x:(x*.5+.5)*width,y:(.5-y*.5)*height,depth:q[3]}
 }
 // Deterministic screen-space decluttering: active markers take precedence.
-export function layoutMarkers(markers,width,height){
+export function layoutMarkers(markers,width,height,screen=null){
+ const xs=screen?.map(p=>p.x),ys=screen?.map(p=>p.y)
+ const avoid=screen?.length===4?{left:Math.min(...xs)-5,right:Math.max(...xs)+5,top:Math.min(...ys)-5,bottom:Math.max(...ys)+5}:null
  const placed=[]
  for(const m of [...markers].sort((a,b)=>Number(b.active)-Number(a.active)||a.depth-b.depth)){
   const w=Math.min(width-12,Math.max(1,m.width)),h=m.height
   if(w<=0||h<=0||height<h+12)continue
-  const x=clamp(m.x-w/2,6,width-w-6),y=clamp(m.y-h-8,6,height-h-6)
+  const x=clamp(m.x-w/2,6,width-w-6)
+  let y=clamp(m.y-h-8,6,height-h-6)
+  // The DOM terminal sits above the label canvas. Keep horizontal alignment
+  // with the station, placing the label on the closest free vertical edge.
+  if(avoid&&x<avoid.right&&x+w>avoid.left&&y<avoid.bottom&&y+h>avoid.top){
+   const rows=[avoid.top-h,avoid.bottom].filter(v=>v>=6&&v+h<=height-6)
+    .sort((a,b)=>Math.abs(a-y)-Math.abs(b-y))
+   const row=rows.find(v=>!placed.some(p=>x<p.x+p.width+4&&x+w+4>p.x&&v<p.y+p.height+4&&v+h+4>p.y))
+   if(row===undefined)continue
+   y=row
+  }
   if(placed.some(p=>x<p.x+p.width+4&&x+w+4>p.x&&y<p.y+p.height+4&&y+h+4>p.y))continue
   placed.push({...m,x,y,width:w,height:h})
  }
