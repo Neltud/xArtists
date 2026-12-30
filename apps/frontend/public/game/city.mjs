@@ -2726,7 +2726,7 @@ $('accessibleQuiz').onclick=()=>{
 $('accessibleTour').addEventListener('toggle',()=>{if($('accessibleTour').open)clear()});
 for(const [label,routes] of [['story',[narrativeRoute]],['quick',learningRoutes],['fullRoutes',completeLearningRoutes]]){const group=document.createElement('optgroup');group.dataset.localeLabel=label;group.label=narrativeText(gameLocale.lang,label);for(const j of routes){const option=document.createElement('option');option.value=j.id;option.textContent=j.id===NARRATIVE_ID?localizedNarrativeRoute(gameLocale.lang).title:j.title;group.append(option)}$('journeySelect').append(group)}
 function refreshHudDrawer(){const selectors={'#notebookFind':'searchPlace','#cityAtlasNotebook':'atlas','#heritageAtlasOpen':'worldMap','label[for=filter]':'district','#filter option[value=all]':'allDistricts','label[for=search]':'searchPlace','label[for=navigationAvailability]':'visitState','#navigationAvailability option[value=all]':'allLocations','#navigationAvailability option[value=undiscovered]':'undiscovered','#navigationAvailability option[value=discovered]':'visited','#notebookClearFilters':'clear','#favoriteFilter':'favorites','#city-directory .xa-pass p':'noWallet'};for(const [selector,key] of Object.entries(selectors)){const el=document.querySelector(selector);if(el){el.textContent=ht(key);gameLocale.mark(el)}}for(const el of document.querySelectorAll('[data-notebook-theme]')){el.textContent=ht(el.dataset.notebookTheme);gameLocale.mark(el)}for(const el of $('filter').options)if(el.value!=='all'){el.textContent=districtName(el.value);gameLocale.mark(el)}$('search').placeholder=ht('searchHint');$('menuClose').setAttribute('aria-label',ht('closeNotebook'));}
-function refreshLocaleRoutes(){refreshHudDrawer();for(const option of $('accessiblePlace').options){const b=buildings.find(b=>b.id===option.value);if(b){option.textContent=placeName(b);gameLocale.mark(option)}}const select=$('journeySelect');for(const group of select.querySelectorAll('optgroup[data-locale-label]'))group.label=narrativeText(gameLocale.lang,group.dataset.localeLabel);const story=select.querySelector('option[value='+NARRATIVE_ID+']'),free=select.querySelector('option[value=""]');if(story)story.textContent=localizedNarrativeRoute(gameLocale.lang).title;if(free)free.textContent=narrativeText(gameLocale.lang,'free');if(!$('city-directory').hidden)directory();if(opened)updatePortalModuleText(opened,accessibleQuizOpen);if(inside)updateTerminalGuidance()}
+function refreshLocaleRoutes(){refreshHudDrawer();refreshAccessibleSiteLinks();for(const option of $('accessiblePlace').options){const b=buildings.find(b=>b.id===option.value);if(b){option.textContent=placeName(b);gameLocale.mark(option)}}const select=$('journeySelect');for(const group of select.querySelectorAll('optgroup[data-locale-label]'))group.label=narrativeText(gameLocale.lang,group.dataset.localeLabel);const story=select.querySelector('option[value='+NARRATIVE_ID+']'),free=select.querySelector('option[value=""]');if(story)story.textContent=localizedNarrativeRoute(gameLocale.lang).title;if(free)free.textContent=narrativeText(gameLocale.lang,'free');if(!$('city-directory').hidden)directory();if(opened)updatePortalModuleText(opened,accessibleQuizOpen);if(inside)updateTerminalGuidance()}
 refreshLocaleRoutes();
 $('journeySelect').value=activeJourney||'';
 $('journeySelect').addEventListener('change',()=>{
@@ -2781,11 +2781,28 @@ updateJournal();
 $('search').addEventListener('input',directory);$('filter').addEventListener('change',directory);directory();
 function openAccessibleTour(){setDrawer(true);$('accessibleTour').open=true;$('accessiblePlace').focus()}
 $('fallbackOpen').onclick=openAccessibleTour;
+function refreshAccessibleSiteLinks(){
+ const labels={fr:'Ouvrir le site classique',en:'Open classic site',es:'Abrir el sitio clásico',de:'Klassische Website öffnen',ru:'Открыть классический сайт',uk:'Відкрити класичний сайт',zh:'打开经典网站',ar:'فتح الموقع الكلاسيكي'};
+ for(const anchor of ['fallbackOpen','accessibleVisit']){
+  const id=anchor+'ClassicLink';
+  let link=$(id);
+  if(pageEmbed||$('fallbackStage').hidden){link?.remove();continue}
+  if(!link){
+   link=document.createElement('a');
+   link.id=id;
+   link.style.cssText='display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:underline';
+   $(anchor).after(link);
+  }
+  localizedElement(id,labels[gameLocale.lang]||labels.fr);
+  link.href=gameLocale.href('/?view=page');
+ }
+}
 function accessibleScene(show){
  $('exhibitionRoutes').hidden=show;
  $('moonRoute').textContent=show?'Lire la présentation du quartier':'Indiquer le belvédère';for(const b of document.querySelectorAll('[data-lunar-route]'))b.disabled=show;
  $('miniMapPanel').hidden=show;$('fallbackStage').hidden=!show;$('world').hidden=show;$('labels').hidden=show;
  document.querySelector('.play-dock').hidden=show;
+ refreshAccessibleSiteLinks();
 }
 try{init();syncLocalDraft();renderStatus('rendered')}
 catch{gl=null;program=null;renderStatus('accessible');accessibleScene(true);openAccessibleTour()}
