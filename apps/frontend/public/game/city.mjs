@@ -2033,6 +2033,23 @@ function openLocalActivity(kind,trigger,parcel=null){
  return moduleHost.open({...activity,restore:{trigger,place,drawer}});
 }
 import {constellations,siteForPlace,routeId as atlasRouteId} from './heritage/world-atlas/constellations.mjs';
+if(!pageEmbed){
+ const play=document.createElement('button');
+ play.id='astrolabeStory';play.type='button';play.className='primary';
+ play.textContent='✦ La Vingt-Cinquième Lumière · FR';
+ play.setAttribute('aria-haspopup','dialog');
+ const wait=document.createElement('small');wait.setAttribute('role','status');
+ $('notebookContext').after(play,wait);
+ play.onclick=()=>{
+  if($('city-directory').hidden||moduleHost.active||parentPaused||opened||inspection||screenActive||inside?.stair||recovery||driving||flying(flight)||electricInFlight(electricFlight)||isAirborne(jump)){
+   wait.textContent=ht('heritageWait');return;
+  }
+  wait.textContent='';
+  const url=new URL('./astrolabe/index.html',location.href).href;
+  setDrawer(false);
+  if(!moduleHost.open({id:'astrolabe-story',title:'La Vingt-Cinquième Lumière',classic:url,immersive:url,localReader:true,compact:true,restore:{trigger:play.id,drawer:true}}))setDrawer(true);
+ };
+}
 $('heritageAtlasOpen').onclick=()=>{
  const status=$('heritageAtlasStatus');if($('city-directory').hidden||pageEmbed||electricInFlight(electricFlight)||driving||flying(flight)||recovery||isAirborne(jump)||inside?.stair||screenActive||inspection||moduleHost.active||parentPaused||opened){status.textContent=ht('heritageWait');gameLocale.mark(status);return;}
  const url=new URL('./heritage/world-atlas/index.html',location.href);if(url.origin!==location.origin)return;
