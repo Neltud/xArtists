@@ -1,35 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-29T23:07:41.560Z",
+  "updatedAt": "2026-12-30T05:03:49.107Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798585661074",
-      "timestamp": "23:07",
+      "id": "egld-1798607028806",
+      "timestamp": "05:03",
       "source": "EGLD",
-      "title": "Cotation publique · $2.45 (API MultiversX economics)",
+      "title": "Cotation publique · $2.46 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1798582786000",
+      "id": "rss-CoinTelegraph-0-1798603096000",
+      "timestamp": "03:58",
+      "source": "CoinTelegraph",
+      "title": "Coinbase confirms $87.5M loss from Christmas Day exploit",
+      "link": "https://cointelegraph.com/news/coinbase-confirms-875m-loss-from-christmas-day-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798595658000",
+      "timestamp": "01:54",
+      "source": "CoinTelegraph",
+      "title": "Microsoft AI CEO calls for ‘outright ban’ on self-sustaining AI agents",
+      "link": "https://cointelegraph.com/news/microsoft-ai-ceo-calls-for-outright-ban-on-self-sustaining-ai-agents?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798585360000",
+      "timestamp": "23:02",
+      "source": "CoinTelegraph",
+      "title": "21Shares to shutter 9 US crypto ETFs in January",
+      "link": "https://cointelegraph.com/news/21shares-to-shutter-9-us-crypto-etfs-in-january?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1798582786000",
       "timestamp": "22:19",
       "source": "CoinTelegraph",
       "title": "Here’s what happened in crypto today",
       "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1798582363000",
+      "id": "rss-CoinTelegraph-4-1798582363000",
       "timestamp": "22:12",
       "source": "CoinTelegraph",
       "title": "Strategy adds 2,500 BTC, but Bitcoin holdings per share fall 5%",
       "link": "https://cointelegraph.com/news/strategy-bought-2500-bitcoin-but-btc-per-share-fell-5?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1798582194000",
+      "id": "rss-CoinTelegraph-5-1798582194000",
       "timestamp": "22:09",
       "source": "CoinTelegraph",
       "title": "Polygon’s $1T stablecoin year follows shift toward payments",
       "link": "https://cointelegraph.com/news/polygons-1-trillion-stablecoin-year-follows-shift-toward-payments?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1798571501000",
+      "timestamp": "19:11",
+      "source": "CoinDesk",
+      "title": "Judge blocks U.S. approval of single-stock bets on Kalshi, Coinbase and Bitnomial",
+      "link": "https://www.coindesk.com/policy/2026/12/29/judge-blocks-u-s-approval-of-single-stock-bets-on-kalshi-coinbase-and-bitnomial"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798558565000",
+      "timestamp": "15:36",
+      "source": "CoinDesk",
+      "title": "Zcash unveils 'Hinoki' upgrade to further protect private payments from quantum computers",
+      "link": "https://www.coindesk.com/tech/2026/12/29/zcash-unveils-hinoki-upgrade-to-further-protect-private-payments-from-quantum-computers"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798549132000",
+      "timestamp": "12:58",
+      "source": "CoinDesk",
+      "title": "Kazakhstan starts adding locally mined bitcoin to state crypto reserve",
+      "link": "https://www.coindesk.com/markets/2026/12/29/kazakhstan-starts-adding-locally-mined-bitcoin-to-state-crypto-reserve"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798542928000",
+      "timestamp": "11:15",
+      "source": "CoinDesk",
+      "title": "USDT's share of the crypto market hits a record streak and that's a bad sign for bitcoin",
+      "link": "https://www.coindesk.com/markets/2026/12/29/usdt-s-share-of-the-crypto-market-hits-a-record-streak-and-that-s-a-bad-sign-for-bitcoin"
+    },
+    {
+      "id": "egld-1798585661074",
+      "timestamp": "23:07",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.45 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-3-1798581585000",
@@ -51,27 +107,6 @@
       "source": "CoinTelegraph",
       "title": "Ethereum to pause attester slashing amid AI security concerns",
       "link": "https://cointelegraph.com/news/ethereum-to-pause-attester-slashing-over-ai-security-concerns?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1798558565000",
-      "timestamp": "15:36",
-      "source": "CoinDesk",
-      "title": "Zcash unveils 'Hinoki' upgrade to further protect private payments from quantum computers",
-      "link": "https://www.coindesk.com/tech/2026/12/29/zcash-unveils-hinoki-upgrade-to-further-protect-private-payments-from-quantum-computers"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798549132000",
-      "timestamp": "12:58",
-      "source": "CoinDesk",
-      "title": "Kazakhstan starts adding locally mined bitcoin to state crypto reserve",
-      "link": "https://www.coindesk.com/markets/2026/12/29/kazakhstan-starts-adding-locally-mined-bitcoin-to-state-crypto-reserve"
-    },
-    {
-      "id": "rss-CoinDesk-2-1798542928000",
-      "timestamp": "11:15",
-      "source": "CoinDesk",
-      "title": "USDT's share of the crypto market hits a record streak and that's a bad sign for bitcoin",
-      "link": "https://www.coindesk.com/markets/2026/12/29/usdt-s-share-of-the-crypto-market-hits-a-record-streak-and-that-s-a-bad-sign-for-bitcoin"
     },
     {
       "id": "rss-CoinDesk-3-1798527923000",
@@ -163,41 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Ethereum L2 HPP to shut down mainnet, migrate to Base",
       "link": "https://cointelegraph.com/news/ethereum-l2-hpp-shut-down-mainnet-migrate-base?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1798490064000",
-      "timestamp": "20:34",
-      "source": "CoinDesk",
-      "title": "Crypto, tokenized assets could be coming to a brokerage account near you under SEC proposal",
-      "link": "https://www.coindesk.com/tokenization/2026/12/28/crypto-tokenized-assets-could-be-coming-to-a-brokerage-account-near-you-under-sec-proposal"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798453249000",
-      "timestamp": "10:20",
-      "source": "CoinDesk",
-      "title": "Lido moves $400 million in ether after contractor breach cuts staking returns",
-      "link": "https://www.coindesk.com/markets/2026/12/28/lido-moves-usd400-million-in-ether-after-contractor-breach-cuts-staking-returns"
-    },
-    {
-      "id": "rss-CoinDesk-2-1798446930000",
-      "timestamp": "08:35",
-      "source": "CoinDesk",
-      "title": "Defunct exchange Mt. Gox moves $1.6 billion in bitcoin, ending six-months of inactivity",
-      "link": "https://www.coindesk.com/markets/2026/12/28/mt-gox-wallets-move-usd1-6-billion-in-btc-ending-six-months-of-inactivity"
-    },
-    {
-      "id": "rss-CoinDesk-3-1798444470000",
-      "timestamp": "07:54",
-      "source": "CoinDesk",
-      "title": "U.S. launches military strike on Cuba. Bitcoin and gold drop",
-      "link": "https://www.coindesk.com/markets/2026/12/28/u-s-attacks-cuba-bitcoin-and-gold-drop"
-    },
-    {
-      "id": "egld-1798495199566",
-      "timestamp": "21:59",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.43 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
     }
   ]
 }
