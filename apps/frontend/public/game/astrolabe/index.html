@@ -1,0 +1,24 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La Vingt-Cinquième Lumière • xArtists</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f7efdf;background:radial-gradient(ellipse at 12% 0,#30283d,transparent 58%),#0c101b;font:16px/1.5 system-ui;min-height:100vh}
+main{width:min(1100px,94%);margin:auto;padding:20px 0}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+small,header,b{color:#ebc98e;font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+article{border:1px solid #554657;border-radius:22px;overflow:hidden;background:#151725;display:grid;grid-template-columns:46% 54%;margin:16px 0}
+figure{margin:0;background:#131121;position:relative;min-height:430px;overflow:hidden}
+svg,img{position:absolute;width:100%;height:100%;object-fit:cover}figcaption{position:absolute;inset:auto 0 0;padding:60px 20px 20px;background:linear-gradient(transparent,#0b0c1a);font:italic 22px Georgia}
+section{padding:clamp(17px,3vw,38px)}h1{font:normal clamp(30px,4vw,48px)/1.07 Georgia;margin:12px 0 20px;outline:none}p{color:#d7d6df;margin:12px 0}
+button,a{cursor:pointer;font:600 15px system-ui;min-height:46px;padding:12px 16px;border:1px solid #625874;border-radius:12px;color:#faf1e2;background:#262436;text-decoration:none}
+button:hover,a:hover{background:#39344c}button:focus-visible,a:focus-visible{outline:3px solid #8aebe2;outline-offset:2px}
+.primary,.primary:hover{color:#191627;background:#f2d098;border-color:#f2d098}#actions{display:grid;gap:9px;margin-top:16px}
+#dials{display:flex;gap:8px}#dials button{flex:1;min-width:0;padding:8px 2px;color:#a6f2e7}#dials span{display:block;font:32px Georgia}
+#feedback{color:#a6f2e7}#note{font-size:14px;color:#f2d098}#save,footer{font-size:12px;color:#bab6cb}progress{width:100%;accent-color:#e8bc78;height:6px}
+details{padding:13px;border:1px solid #50495d;border-radius:12px}summary{cursor:pointer}#book{white-space:pre-line;font-size:14px}
+@media(max-width:750px){article{display:block}figure{min-height:0;height:clamp(145px,26vh,250px)}figcaption{font-size:18px;padding:25px 14px 10px}main{padding:10px 0}section{padding:16px}h1{font-size:30px;margin:6px 0 12px}p{margin:8px 0}header{font-size:10px}#dials button{font-size:13px}}
+</style></head><body><main>
+<header><b>xArtists · Culture City</b><span id="stage">Les Chroniques de l’Astrolabe</span></header>
+<progress id="progress" max="5" value="0" aria-label="Énigmes résolues"></progress>
+<article><figure id="art"></figure><section><small id="where"></small><h1 tabindex="-1" id="title">La Vingt-Cinquième Lumière</h1>
+<p id="story"></p><p id="note"></p><div id="dials"></div><p role="status" id="feedback"></p><div id="actions"></div></section></article>
+<details id="journal"><summary>Journal de voyage</summary><p id="book"></p><div id="travel" class="row"></div></details>
+<footer><p id="save"></p><span>Fiction originale · Lieux réels, énigmes imaginaires</span></footer>
+<noscript>Active JavaScript pour jouer.</noscript></main><script src="./story.js"></script></body></html>
