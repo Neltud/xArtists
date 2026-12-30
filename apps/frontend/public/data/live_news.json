@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-30T05:03:49.107Z",
+  "updatedAt": "2026-12-30T13:42:49.366Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1798638168984",
+      "timestamp": "13:42",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.49 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1798636830000",
+      "timestamp": "13:20",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798636072000",
+      "timestamp": "13:07",
+      "source": "CoinTelegraph",
+      "title": "US judge freezes approvals for stock perps on Coinbase and Kalshi",
+      "link": "https://cointelegraph.com/news/us-judge-cftc-stock-perpetual-coinbase-bitnomial-kalshi?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798635780000",
+      "timestamp": "13:03",
+      "source": "CoinTelegraph",
+      "title": "Would Bitcoin survive a zombie apocalypse? Big Questions",
+      "link": "https://cointelegraph.com/magazine/would-bitcoin-survive-a-zombie-apocalypse-big-questions?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1798631063000",
+      "timestamp": "11:44",
+      "source": "CoinTelegraph",
+      "title": "Coinbase exec links another $1B in Bitcoin to Satoshi Nakamoto",
+      "link": "https://cointelegraph.com/news/satoshi-nakamoto-extra-20800-bitcoin?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1798628400000",
+      "timestamp": "11:00",
+      "source": "CoinTelegraph",
+      "title": "Three ways crypto could deepen its ties with Wall Street in 2027",
+      "link": "https://cointelegraph.com/magazine/three-ways-crypto-deepen-ties-wall-street-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1798626356000",
+      "timestamp": "10:25",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin buyers on Coinbase, Binance in focus as $50K breakout stays play",
+      "link": "https://cointelegraph.com/markets/bitcoin-buyers-coinbase-binance-focus-50k-breakout-in-play?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1798631726000",
+      "timestamp": "11:55",
+      "source": "CoinDesk",
+      "title": "Crypto exchanges warn European users of trading, withdrawal restrictions as tax deadline looms",
+      "link": "https://www.coindesk.com/policy/2026/12/30/crypto-exchanges-warn-european-users-of-trading-withdrawal-restrictions-as-tax-deadline-looms"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798625747000",
+      "timestamp": "10:15",
+      "source": "CoinDesk",
+      "title": "South Korea blocks Naver’s $11.3 billion takeover of crypto exchange Upbit’s parent",
+      "link": "https://www.coindesk.com/business/2026/12/30/south-korea-blocks-naver-s-usd11-3-billion-takeover-of-crypto-exchange-upbit-s-parent"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798625699000",
+      "timestamp": "10:14",
+      "source": "CoinDesk",
+      "title": "Venice’s AI token, VVV, extends December gains to nearly 60% as AI sales fund buybacks",
+      "link": "https://www.coindesk.com/markets/2026/12/30/venice-s-ai-token-vvv-extends-december-gains-to-nearly-60-as-ai-sales-fund-buybacks"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798622282000",
+      "timestamp": "09:18",
+      "source": "CoinDesk",
+      "title": "GitHub user asks XRP Ledger Foundation to clarify rules for trusted validators",
+      "link": "https://www.coindesk.com/markets/2026/12/30/a-top-xrp-ledger-official-faces-an-ethics-push-over-his-links-to-bot-plagued-trading-apps"
+    },
     {
       "id": "egld-1798607028806",
       "timestamp": "05:03",
@@ -30,13 +107,6 @@
       "source": "CoinTelegraph",
       "title": "21Shares to shutter 9 US crypto ETFs in January",
       "link": "https://cointelegraph.com/news/21shares-to-shutter-9-us-crypto-etfs-in-january?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1798582786000",
-      "timestamp": "22:19",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-4-1798582363000",
@@ -116,13 +186,6 @@
       "link": "https://www.coindesk.com/tech/2026/12/29/crypto-mining-campaign-that-fooled-chatgpt-now-targets-claude-code-and-cursor-logins"
     },
     {
-      "id": "egld-1798563458095",
-      "timestamp": "16:57",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.49 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
       "id": "rss-CoinTelegraph-0-1798556400000",
       "timestamp": "15:00",
       "source": "CoinTelegraph",
@@ -135,69 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Metaplanet invests in Japanese fintech Nudge, plans Bitcoin rewards card",
       "link": "https://cointelegraph.com/news/metaplanet-invests-fintech-nudge-bitcoin-rewards-card?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1798548706000",
-      "timestamp": "12:51",
-      "source": "CoinTelegraph",
-      "title": "South Korea’s FTC backs plan to let crypto exchanges hire market makers",
-      "link": "https://cointelegraph.com/news/south-koreas-ftc-plan-crypto-exchanges-hire-market-makers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798546314000",
-      "timestamp": "12:11",
-      "source": "CoinTelegraph",
-      "title": "Kazakhstan adds mined Bitcoin to crypto reserve, minister says",
-      "link": "https://cointelegraph.com/news/kazakhstan-mined-bitcoin-state-crypto-reserve?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1798542020000",
-      "timestamp": "11:00",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin capital outflows hit ‘record’ pace as realized cap falls 6.6%",
-      "link": "https://cointelegraph.com/markets/bitcoin-record-capital-outflows-continue-realized-cap-contracts?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-3-1798527328000",
-      "timestamp": "06:55",
-      "source": "CoinDesk",
-      "title": "U.S. 10-year yield could log its first year-end above 5% since 2001",
-      "link": "https://www.coindesk.com/markets/2026/12/29/u-s-10-year-yield-is-on-track-to-end-the-year-above-5-for-the-first-time-since-2001"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1798520250000",
-      "timestamp": "04:57",
-      "source": "CoinTelegraph",
-      "title": "Coinbase hacker probed crypto exchanges for 19 months before attack",
-      "link": "https://cointelegraph.com/news/coinbase-hacker-probed-crypto-exchanges-for-19-months-before-attack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1798503645000",
-      "timestamp": "00:20",
-      "source": "CoinTelegraph",
-      "title": "Aave proposal seeks to accelerate $477M leveraged ETH unwind",
-      "link": "https://cointelegraph.com/news/aave-proposal-seeks-to-accelerate-477m-leveraged-eth-unwind?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1798492485000",
-      "timestamp": "21:14",
-      "source": "CoinTelegraph",
-      "title": "Bitget Wallet denies breach after discovery of fake AI agent tools",
-      "link": "https://cointelegraph.com/news/bitget-wallet-denies-breach-discovery-fake-ai-agent-tools?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798491372000",
-      "timestamp": "20:56",
-      "source": "CoinTelegraph",
-      "title": "Aave approves up to $63M to settle Kelp exploit debt on Ethereum",
-      "link": "https://cointelegraph.com/news/aave-approves-up-to-63m-settle-kelp-exploit-debt-ethereum?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1798486806000",
-      "timestamp": "19:40",
-      "source": "CoinTelegraph",
-      "title": "Ethereum L2 HPP to shut down mainnet, migrate to Base",
-      "link": "https://cointelegraph.com/news/ethereum-l2-hpp-shut-down-mainnet-migrate-base?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
