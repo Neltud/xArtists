@@ -89,9 +89,10 @@ export function addTideAstrolabe(m,bounds,material,compact=false){
  for(const [r,w,d,t,c] of [[16,.84,.64,0,brass],[14.7,.2,.3,0,ice],[13.2,.64,.42,.76,verdigris],[12.4,.28,.22,.76,brass],[11,.53,.38,-1.14,brass],[9.8,.18,.22,-1.14,ice]]){
   band(0,49,0,r,w,d,t,0,tau,48,c)
  }
- for(let i=0;i<60;i+=compact?5:1){
-  const a=tau*i/60
-  band(0,49,0,15.2,i%5 ? .7:1.75,.28,0,a-.009,a+.009,1,i%5?brass:sun)
+ // One illuminated index per real site in the world atlas.
+ for(let i=0;i<24;i++){
+  const a=tau*i/24
+  band(0,49,0,15.2,i%6 ? .95:1.75,.28,0,a-.016,a+.016,1,i%6?ice:sun)
  }
  for(let i=0;i<14;i++){
   const radius=k=>4.8*Math.sin(k*Math.PI/14)
