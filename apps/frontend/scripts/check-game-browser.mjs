@@ -410,11 +410,21 @@ try{
    // Settings intentionally pause scene input; close them for real canvas wheel zoom.
    await page.locator('.play-more > summary').click()
    assert.equal(await page.locator('.play-more').getAttribute('open'),null)
+   // The readout is live but deliberately hidden in the closed Settings panel.
+   // Observe actual wheel state without waiting for the hidden node to become visible.
+   const wheelStatus=page.locator('#cameraStatus')
+   assert(await wheelStatus.isHidden())
+   const waitWheelStatus=async expected=>{
+    await wheelStatus.filter({hasText:expected}).waitFor({state:'attached',timeout:20000})
+    assert.equal((await wheelStatus.textContent()).trim(),expected)
+    assert(await wheelStatus.isHidden())
+   }
    await page.locator('#world').hover({position:{x:12,y:12}})
-   await page.mouse.wheel(0,-120);await wait(page,'#cameraStatus','117 %')
-   await page.mouse.wheel(0,120);await wait(page,'#cameraStatus','100 %')
+   await page.mouse.wheel(0,-120);await waitWheelStatus('3e personne · 117 %')
+   await page.mouse.wheel(0,120);await waitWheelStatus('3e personne · 100 %')
    await page.locator('.play-more > summary').click()
    assert.notEqual(await page.locator('.play-more').getAttribute('open'),null)
+   await wait(page,'#cameraStatus','3e personne · 100 %')
    console.log('PASS default follow camera, explicit overview and wheel/button zoom')
    await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %')
    const size=await page.locator('#world').evaluate(c=>({w:c.width,h:c.height}));assert(size.w<=1920&&size.h<=1200)
@@ -437,6 +447,7 @@ try{
    assert.equal(await page.locator('#trafficMode').inputValue(),'dense')
    await page.locator('#trafficMode').selectOption('auto')
    await page.locator('.play-more > summary').click()
+   assert.equal(await page.locator('.play-more').getAttribute('open'),null)
    console.log('PASS traffic mode selector and persistence across scene navigation')
   }
   // Same actual walk and terminal proximity, bounded by the authored hall

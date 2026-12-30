@@ -18,9 +18,14 @@ export async function checkEnclosedCamera(browser,origin){
    const start=await world.getAttribute('data-camera-eye');
    if(place==='museum')await page.keyboard.press('c');
    else{
-    await page.locator('.play-more > summary').click();
-    await page.locator('#eyeView').click();
-    await page.locator('.play-more > summary').click();
+    // Eye mode is a direct quick-navigation control, not a settings control.
+    // Opening Settings intentionally pauses the camera input handler.
+    assert.equal(await page.locator('.play-more').getAttribute('open'),null);
+    assert.equal(await page.locator('.play-help').getAttribute('open'),null);
+    const eyeButton=page.locator('#eyeView');
+    await eyeButton.waitFor({state:'visible',timeout:60000});assert(await eyeButton.isEnabled());
+    await eyeButton.click();
+    await page.locator('#eyeView[aria-pressed="true"]').waitFor({timeout:60000});
     await world.click({position:{x:12,y:12}});
    }
    await page.locator('#world[data-camera-mode="eyes"]').waitFor({timeout:60000});
