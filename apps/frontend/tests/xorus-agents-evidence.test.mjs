@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {buildSync} from 'esbuild'
 import {Window} from 'happy-dom'
+import {assertGenesisCopy} from './helpers/locale-display-contract.mjs'
 
 const window=new Window({url:'https://xartists.art/intelligence/agents/'})
 for(const key of ['window','document','navigator','HTMLElement','Node']){
@@ -133,8 +134,8 @@ test('historical valid report is labelled stale and cannot be presented as live 
 test('page mount keeps Genesis NFT catalogue separate from actual agent analysis',()=>{
   const page=readFileSync(new URL('../src/pages/Agents.tsx',import.meta.url),'utf8')
   assert.match(page,/<XorusAgentEvidence \/>/)
-  assert.match(page,/Catalogue Genesis NFT \(distinct des agents\)/)
-  assert.ok(page.indexOf('<XorusAgentEvidence />')<page.indexOf('Catalogue Genesis NFT'))
+  assertGenesisCopy(page,'genesisCatalog',/Catalogue Genesis NFT \(distinct des agents\)/)
+  assert.ok(page.indexOf('<XorusAgentEvidence />')<page.indexOf("genesisCopy(lang,'genesisCatalog')"))
   assert.doesNotMatch(readFileSync(new URL('../src/components/intelligence/XorusAgentEvidence.tsx',import.meta.url),'utf8'),
     /buyPack\(|dispatchMint|signTransactions|sendTransaction|createCheckout|walletconnect/i)
 })

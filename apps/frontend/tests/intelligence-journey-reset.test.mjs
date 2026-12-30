@@ -1,6 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import ts from 'typescript'
+import {assertGenesisCopy} from './helpers/locale-display-contract.mjs'
+// Evaluate the actual localized product copy, not a removed inline FR/EN literal.
+const xorusCopySource=readFileSync(new URL('../src/experience/xorusPublicCopy.ts',import.meta.url),'utf8')
+const xorusCopyModule={exports:{}}
+new Function('module','exports',ts.transpileModule(xorusCopySource,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(xorusCopyModule,xorusCopyModule.exports)
+const publicCopy=xorusCopyModule.exports.xorusPublicCopy
+function assertXorusCopy(component,key,fr,en){
+  assert.ok(component.includes("x('"+key+"')"),'Missing display copy at guarded use-site: '+key)
+  assert.equal(publicCopy('fr')(key),fr)
+  assert.equal(publicCopy('en')(key),en)
+  for(const lang of ['es','de','ru','uk','zh','ar'])assert.ok(publicCopy(lang)(key).trim(),lang+' '+key)
+}
 
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8')
 const nav=read('../src/components/intelligence/IntelligencePath.tsx')
@@ -27,16 +40,16 @@ test('a single understandable journey connects xOrus, Agents and Lab',()=>{
 })
 
 test('Agents leads with real understandable paper roles; historical NFT packs are optional',()=>{
-  assert.match(agents,/Les agents xOrus, simplement/)
-  assert.match(agents,/Analyser les marchés/)
-  assert.match(agents,/Étudier les scénarios DeFi/)
-  assert.match(agents,/Identifier les risques/)
-  assert.match(agents,/Aucune vente d’analyse n’est actuellement ouverte/)
-  assert.match(agents,/données collectées restent des entrées internes/)
-  assert.match(agents,/Catalogue Genesis NFT \(distinct des agents\)/)
+  assertGenesisCopy(agents,'agentsTitle',/Les agents xOrus, simplement/)
+  assertGenesisCopy(agents,'analyse',/Analyser les marchés/)
+  assertGenesisCopy(agents,'studyDefi',/Étudier les scénarios DeFi/)
+  assertGenesisCopy(agents,'risks',/Identifier les risques/)
+  assertGenesisCopy(agents,'dataInternal',/Aucune vente d’analyse n’est actuellement ouverte/)
+  assertGenesisCopy(agents,'dataInternal',/données collectées restent des entrées internes/)
+  assertGenesisCopy(agents,'genesisCatalog',/Catalogue Genesis NFT \(distinct des agents\)/)
   assert.match(agents,/<details ref=\{genesisRef\}/)
   assert.match(agents,/\{showPacks && <div/)
-  assert.match(agents,/vente fermée/)
+  assertGenesisCopy(agents,'saleClosedShort',/vente fermée/)
   assert.doesNotMatch(agents,/PackCheckout|buyPack\(|sendTransaction\(/)
 })
 
@@ -45,11 +58,11 @@ test('Lab offers one selected workflow with separate sculpture preview and safe 
   assert.match(lab,/params\.get\('view'\) === 'simulation' \? 'simulation' : 'analysis'/)
   assert.match(lab,/aria-pressed=\{view === 'analysis'\}/)
   assert.match(lab,/view === 'analysis' \? <Analysis\/>/)
-  assert.match(lab,/Une source absente n’est jamais remplacée par de faux signaux/)
+  assertXorusCopy(lab,"labAnalysisDesc","Rapport dérivé des observations horodatées, si la collecte serveur est disponible. Une source absente n’est jamais remplacée par de faux signaux.","A derived report from dated observations, if server collection is available. Missing sources are never replaced by fabricated signals.")
   assert.match(lab,/aria-pressed=\{view === 'network'\}/)
   assert.match(lab,/view === '3d' \? <SculptureTurntable\/>/)
   assert.match(lab,/to="\/studio\?mode=sculpture"/)
-  assert.match(lab,/La rotation locale n’est pas un maillage 3D certifié/)
+  assertXorusCopy(lab,"lab3dNote","La rotation locale n’est pas un maillage 3D certifié ni un mint NFT. Étapes réelles : média vérifié → IPFS confirmé → mint signé dans Studio.","Local photo rotation is neither a certified mesh nor an NFT mint. Actual path: verified media → confirmed IPFS → signed mint in Studio.")
   assert.doesNotMatch(lab,/sendTransaction|buyPack\(|mintNFT\(/)
 })
 
@@ -69,8 +82,7 @@ test('xOrus defaults to analysis without mounting retired consoles',()=>{
   assert.match(xorus,/XORUS_LIVE_TRADING/)
   assert.match(xorus,/showAdvanced &&/)
   assert.match(xorus,/aria-expanded=\{showAdvanced\}/)
-  assert.match(xorus,/xOrus observe, compare et s’abstient quand les preuves manquent/)
-  assert.match(xorus,/Aucun ordre n’est envoyé depuis cette page/)
+  assertXorusCopy(xorus,"observe","xOrus observe, compare et s’abstient quand les preuves manquent. Aucun ordre n’est envoyé depuis cette page.","xOrus observes, compares and abstains when evidence is thin. This page sends no order.")
   assert.doesNotMatch(xorus,/LiaHubControlRoomLazy|Pack3DCockpit|showArchive|LIVE user-sign xPortal|sendTransaction\(/)
   assert.match(xorus,/view==='simulation'\?n\('paper'\):n\('readOnly'\)/)
 })

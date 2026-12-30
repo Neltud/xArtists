@@ -1,3 +1,4 @@
+import {assertGenesisCopy} from './helpers/locale-display-contract.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -34,9 +35,9 @@ test('Genesis quotes require EUR policy 2; not on-chain fixed list prices', () =
   assert.match(offers, /base EUR cible définie/)
   assert.match(offers, /GENESIS_PREVIEW\.map/)
   assert.match(offers, /Écart contrat \/ objectif : vente bloquée/)
-  assert.match(pack, /plafonds de devis commerciaux/)
-  assert.match(pack, /Relevé contrat du 08\/11/)
-  assert.match(pack, /Aucun paiement ni NFT livré/)
+  assertGenesisCopy(pack,'packStatus',/plafonds de devis commerciaux/)
+  assertGenesisCopy(pack,'targetPrice',/Relevé contrat du 08\/11/)
+  assertGenesisCopy(pack,'packStatus',/Aucun paiement ni NFT livré/)
 })
 test('public discovery is readable and non-transactional; no password, checkout or dead domain email', () => {
   for (const page of [offers, pack]) {
@@ -57,7 +58,7 @@ test('Genesis shelf and Agents discovery show new EUR targets and have no public
     assert.doesNotMatch(source, /priceEur\.list|startPackPayment|createCheckoutSession/)
   }
   assert.doesNotMatch(agents, /PackCheckout|PackOpenTheater/)
-  assert.match(agents, /politique 2/)
+  assertGenesisCopy(agents,'saleClosed',/politique 2/)
   assert.match(shelf, /Prix cible · non payable/)
   assert.match(shelf, /bg-white dark:bg-zinc-900/)
 })

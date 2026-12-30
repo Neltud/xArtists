@@ -1,3 +1,4 @@
+import {assertArtMarketCopy} from './helpers/locale-display-contract.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -170,7 +171,7 @@ test('page is a Three.js museum gallery creator, no mint, checkout or live-selli
  assert.match(page,/<MuseumHall/)
  assert.match(page,/inspectLocalGalleryImage/)
  assert.match(page,/readGalleryDraftFile/)
- assert.match(page,/Importer un brouillon JSON/)
+ assertArtMarketCopy(page,'importDraft',/Importer un brouillon JSON/)
  assert.match(page,/clearPreviews\(\)/)
  assert.match(page,/restorePreview/)
  assert.match(page,/forgetPreview/)
@@ -179,7 +180,7 @@ test('page is a Three.js museum gallery creator, no mint, checkout or live-selli
  assert.match(page,/sourceSha256/)
  assert.match(page,/allowBuy=\{false\}/)
  assert.match(page,/createObjectURL/)
- assert.match(page,/Rien n’est publié ni mis en vente/)
+ assertArtMarketCopy(page,'draftLocal',/Rien n’est publié ni mis en vente/)
  assert.match(routes,/module\('gallery-builder','\/create\/gallery'/)
  assert.match(museum,/to="\/create\/gallery"/)
  assert.doesNotMatch(page,/sendTransactions|createCheckout|buyPack|rentPayLive|mintJob|signAndSend|broadcastTransaction/)
