@@ -19,7 +19,7 @@ export async function checkCampaignStory(browser,origin){
   await page.locator('#progress').filter({hasText:'0 / 2'}).waitFor({state:'attached'});
   assert.equal(await page.locator('.stage-row').count(),2);assert.equal(await page.locator('.pin').count(),1);
   assert(await page.locator('#reader-action').isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  await page.locator('[data-step="1"]').tap();assert.match(await page.locator('#preview-status').innerText(),/Étape à venir/);assert.match(await page.locator('#chapter').innerText(),/Scène 1/);
+  await page.locator('[data-step="1"]').tap();assert.match(await page.locator('#preview-status').innerText(),/Étape à venir/);assert.equal(await page.locator('#chapter').textContent(),'Scène 1 · Fixture time');
   for(let i=0;i<2;i++){
    await page.locator('#reader-action').tap();assert.equal(await page.locator('#line').innerText(),'First fixture line');
    await page.locator('#dialogue-next').tap();assert.equal(await page.locator('#line').innerText(),'Second fixture line');await page.locator('#dialogue-next').tap();
@@ -37,14 +37,69 @@ export async function checkCampaignStory(browser,origin){
   for(let n=0;n<3;n++)await page.locator('#help-resident').tap();
   assert.match(await page.locator('#request').innerText(),/Delivered/);
   assert.match(await page.locator('#relation').innerText(),/Partner 1/);
+  const downloaded=page.waitForEvent('download');
+  await page.locator('#checkpoint-out').tap();
+  const file=await downloaded;
   await page.locator('#restart').tap();
   assert.match(await page.locator('#relation').innerText(),/Partner 0/);
+  await page.locator('#checkpoint-in').setInputFiles(await file.path());
+  await page.locator('#checkpoint-note').filter({hasText:'Partie restaurée'}).waitFor();
+  assert.match(await page.locator('#relation').innerText(),/Partner 1/);
+  assert(await page.locator('#help-resident').isHidden());
   assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
   console.log('PASS private story browser: mobile reader, ordered dialogues, choices, stage transitions, journal, reset');
  }finally{await context.close()}
 }
 
+async function checkTouchWalk(browser,origin){
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ const errors=[],outbound=[];
+ try{
+  await context.route('**/*',route=>{
+   if(new URL(route.request().url()).origin===origin)return route.continue();
+   outbound.push(route.request().url());return route.abort();
+  });
+  const page=await context.newPage();
+  page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto(origin+'/game/mission-campaign-story.html');
+  await page.locator('#manifest').setInputFiles({name:'walk.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(storyFixture()))});
+  const forward=page.locator('button[data-key="forward"]:enabled');
+  await forward.waitFor({state:'visible'});
+  assert(await page.locator('#world').evaluate(c=>Boolean(c.getContext('webgl'))));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const cdp=await context.newCDPSession(page);
+  async function approach(){
+   const interact=page.locator('#interact');
+   assert.match(await interact.textContent(),/Approcher/);
+   await forward.evaluate(b=>b.scrollIntoView({block:'center',behavior:'instant'}));
+   const box=await forward.boundingBox();
+   assert(box&&box.width>0&&box.height>0);
+   const touchPoints=[{x:box.x+box.width/2,y:box.y+box.height/2,id:1}];
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints});
+   try{
+    await interact.filter({hasText:/^Interagir maintenant$/}).waitFor({state:'visible',timeout:60000});
+   }finally{
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   }
+   assert.equal(await forward.getAttribute('aria-pressed'),'false');
+   await interact.tap();
+  }
+  await approach();
+  assert.equal(await page.locator('#line').textContent(),'First fixture line');
+  await page.locator('#dialogue-next').tap();
+  await page.locator('#dialogue-next').tap();
+  await approach();
+  assert(await page.locator('#stage-done').isVisible());
+  await page.locator('#next-stage').tap();
+  assert.equal(await page.locator('#chapter').textContent(),'Scène 2 · Fixture time');
+  assert.equal(await page.locator('#journal article').count(),1);
+  assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
+  console.log('PASS touch WebGL: sustained press and release, encounter, collection, travel and journal at 390x844');
+ }finally{await context.close()}
+}
+
 export async function checkCampaignCinematics(browser,origin){
+ await checkTouchWalk(browser,origin);
  const fixture=storyFixture();
  fixture.stages[0].direction={lighting:'dawn',framing:'intimate',expression:'hope',pace:'gentle',lineExpressions:['concern','resolve'],note:'Synthetic cinematic direction'};
  const context=await browser.newContext({viewport:{width:1150,height:850},reducedMotion:'no-preference'}),errors=[],outbound=[];
