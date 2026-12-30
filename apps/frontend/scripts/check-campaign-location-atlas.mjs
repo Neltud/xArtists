@@ -19,7 +19,7 @@ export async function checkCampaignLocationAtlas(browser,origin){
   try{
    await page.goto(origin+'/game/mission-campaign-location-atlas.html');
    await page.locator('#manifest').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
-   await page.waitForFunction(()=>document.querySelector('#counts').textContent.includes('3 lieux'));
+   await page.locator('#counts').filter({hasText:'3 lieux'}).waitFor({state:'attached'});
    assert.equal(await page.locator('.pin').count(),1);
    assert.equal(await page.locator('.loc').count(),3);
    assert(await page.locator('#observe').isEnabled(),'WebGL location preview unavailable');
@@ -38,18 +38,18 @@ export async function checkCampaignLocationAtlas(browser,origin){
     const button=page.locator('[data-key="forward"]');await button.scrollIntoViewIfNeeded();
     const rect=await button.boundingBox(),cdp=await context.newCDPSession(page);
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:rect.x+rect.width/2,y:rect.y+rect.height/2}]});
-    await page.waitForFunction(()=>document.querySelector('#observe').textContent==='Observer maintenant',{},{timeout:35000});
+    await page.locator('#observe').filter({hasText:/^Observer maintenant$/}).waitFor({state:'attached',timeout:35000});
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await page.locator('#observe').tap();
    }else{
     await page.locator('#world').focus();await page.keyboard.down('ArrowUp');
-    await page.waitForFunction(()=>document.querySelector('#observe').textContent==='Observer maintenant',{},{timeout:35000});
+    await page.locator('#observe').filter({hasText:/^Observer maintenant$/}).waitFor({state:'attached',timeout:35000});
     await page.keyboard.up('ArrowUp');await page.locator('#observe').click();
    }
    assert.match(await page.locator('#scene-status').innerText(),/Lieu exploré !/);
    assert.match(await page.locator('#counts').innerText(),/1 explorés/);
    await page.locator('#manifest').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
-   await page.waitForFunction(()=>document.querySelector('#load-status').textContent.startsWith('Import refusé'));
+   await page.locator('#load-status').filter({hasText:/^Import refusé/}).waitFor();
    assert.equal(await page.locator('.loc').count(),0);assert.equal(await page.locator('.pin').count(),0);
    assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
    console.log('PASS private campaign atlas: '+(mobile?'mobile touch':'desktop keyboard')+', map grouping, original 3D, local import and reset');
