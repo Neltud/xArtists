@@ -2539,13 +2539,25 @@ function talkToCitizen(){
 }
 $('talk').onclick=talkToCitizen;
 $('talkClose').onclick=()=>$('talkDialog').close();
-// Native dialog dismissal can restore focus after the close callback on touch browsers.
-// Retry only when focus actually fell back to the document, never over a new control/modal.
+// The native close event may run before mobileControls removes the gameplay
+// inert attribute. Restore only after the actual launcher is usable again.
+let dialogueFocusGeneration=0;
 function restoreDialogueFocus(launcher){
- const available=()=>launcher&&!launcher.disabled&&!launcher.hidden&&!launcher.closest('[inert]')&&launcher.getClientRects().length&&!document.querySelector('dialog[open]');
- if(!available())return;
- launcher.focus({preventScroll:true});
- requestAnimationFrame(()=>{if(available()&&(document.activeElement===document.body||document.activeElement===document.documentElement))launcher.focus({preventScroll:true})});
+ const generation=++dialogueFocusGeneration,scene=inside,room=inside?.room,dialog=$('talkDialog');
+ let frames=0;
+ const sameContext=()=>generation===dialogueFocusGeneration&&!document.hidden&&inside===scene&&inside?.room===room&&launcher?.isConnected&&document.getElementById(launcher.id)===launcher&&!document.querySelector('dialog[open]');
+ const fallback=()=>document.activeElement===document.body||document.activeElement===document.documentElement||document.activeElement===launcher||dialog.contains(document.activeElement)||(frames===0&&launcher.id==='accessibleArchivist'&&document.activeElement===$('menuClose'));
+ const available=()=>!launcher.disabled&&!launcher.hidden&&!launcher.closest('[inert]')&&launcher.getClientRects().length&&(launcher.id!=='talk'||!gameplayPaused());
+ const retry=()=>{
+  if(!sameContext()||!fallback())return;
+  if(available()){
+   launcher.focus({preventScroll:true});
+   // Allow one later check for the browser's own delayed focus restoration.
+   if(frames>0)return;
+  }
+  if(++frames<=8)requestAnimationFrame(retry);
+ };
+ retry();
 }
 $('talkDialog').addEventListener('close',()=>{activeResidentPanel?.remove();activeResidentPanel=null;stopConversationScene();const fromAccessible=talkLauncher==='accessibleArchivist',launcher=$(talkLauncher);talkLauncher='talk';suggestedPlace=null;academyDialogue.reset();clear();last=0;updateHud();if(fromAccessible)setDrawer(true);restoreDialogueFocus(launcher)});
 function currentDialogueMission(){return narrativeStatus(progress).next||null;}
