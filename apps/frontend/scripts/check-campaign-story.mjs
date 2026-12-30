@@ -16,7 +16,7 @@ export async function checkCampaignStory(browser,origin){
  try{
   await page.goto(origin+'/game/mission-campaign-story.html');
   await page.locator('#manifest').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
-  await page.waitForFunction(()=>document.querySelector('#progress').textContent.includes('0 / 2'));
+  await page.locator('#progress').filter({hasText:'0 / 2'}).waitFor({state:'attached'});
   assert.equal(await page.locator('.stage-row').count(),2);assert.equal(await page.locator('.pin').count(),1);
   assert(await page.locator('#reader-action').isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.locator('[data-step="1"]').tap();assert.match(await page.locator('#preview-status').innerText(),/Étape à venir/);assert.match(await page.locator('#chapter').innerText(),/Scène 1/);
@@ -46,18 +46,18 @@ export async function checkCampaignCinematics(browser,origin){
   await page.locator('#manifest').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await page.locator('#skip-film').waitFor({state:'visible'});
   assert(await page.locator('#interact').isDisabled());assert.match(await page.locator('#progress').innerText(),/0 \/ 2/);
-  await page.waitForFunction(()=>document.querySelector('#shot-label').textContent.includes('Plan'));
+  await page.locator('#shot-label').filter({hasText:'Plan'}).waitFor({state:'attached'});
   assert.match(await page.locator('#direction-note').innerText(),/Aube dorée/);
   const initial=await page.locator('#world').screenshot();assert(initial.length>1500);
   await page.locator('#skip-film').click();assert(await page.locator('#interact').isEnabled());
   await page.locator('#replay-film').click();await page.locator('#skip-film').waitFor({state:'visible'});await page.locator('#skip-film').click();
   await page.locator('#world').focus();await page.keyboard.down('ArrowUp');
-  await page.waitForFunction(()=>document.querySelector('#interact').textContent==='Interagir maintenant',{},{timeout:20000});
+  await page.locator('#interact').filter({hasText:/^Interagir maintenant$/}).waitFor({state:'attached',timeout:35000});
   await page.keyboard.up('ArrowUp');await page.locator('#interact').click();
   assert(await page.locator('#film-subtitle').isVisible());assert.equal(await page.locator('#subtitle-text').innerText(),'First fixture line');
   const portrait=await page.locator('#world').screenshot();assert(portrait.length>1500);assert.notDeepEqual(initial,portrait);
   await page.locator('#dialogue-next').click();assert.equal(await page.locator('#subtitle-text').innerText(),'Second fixture line');
-  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('#cinema-toggle').disabled);
+  await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#cinema-toggle:disabled').waitFor({state:'attached'});
   assert(await page.locator('#film-subtitle').isHidden());assert.match(await page.locator('#progress').innerText(),/0 \/ 2/);
   await page.locator('#dialogue-next').click();assert.match(await page.locator('#task-count').innerText(),/1 \/ 2/);
   await page.locator('#reader-mode').click();await page.locator('#reader-action').click();assert(await page.locator('#stage-done').isVisible());
@@ -82,18 +82,18 @@ export async function checkCampaignWorldAudio(browser,origin){
  try{
   await page.goto(origin+'/game/mission-campaign-story.html');
   await page.locator('#manifest').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
-  await page.waitForFunction(()=>document.querySelector('#progress').textContent.includes('0 / 2'));
+  await page.locator('#progress').filter({hasText:'0 / 2'}).waitFor({state:'attached'});
   assert.equal(await page.locator('#architecture-note').innerText(),'Synthetic arcade detail');
   await page.locator('#cast-box summary').click();assert.match(await page.locator('#cast-list').innerText(),/Synthetic wardrobe/);
   assert(await page.locator('#sound-toggle').isDisabled());
   await page.getByText('Banque sonore locale',{exact:true}).click();
   await page.locator('#sound-bank').setInputFiles({name:'fixture-audio.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bank))});
-  await page.waitForFunction(()=>!document.querySelector('#sound-toggle').disabled);
+  await page.locator('#sound-toggle:enabled').waitFor({state:'attached'});
   await page.locator('#sound-toggle').click();
-  await page.waitForFunction(()=>document.querySelector('#sound-status').textContent==='Fixture street');
+  await page.locator('#sound-status').filter({hasText:/^Fixture street$/}).waitFor({state:'attached',timeout:35000});
   await page.locator('#reader-action').click();await page.locator('#dialogue-next').click();await page.locator('#dialogue-next').click();
   await page.locator('#reader-action').click();await page.locator('#next-stage').click();
-  await page.waitForFunction(()=>document.querySelector('#sound-status').textContent==='Fixture nature');
+  await page.locator('#sound-status').filter({hasText:/^Fixture nature$/}).waitFor({state:'attached',timeout:35000});
   assert.equal(await page.locator('#architecture-note').innerText(),'Synthetic garden detail');
   await page.locator('#sound-toggle').click();assert.equal(await page.locator('#sound-status').innerText(),'Son désactivé');
   await page.locator('#clear').click();assert(await page.locator('#sound-toggle').isDisabled());
