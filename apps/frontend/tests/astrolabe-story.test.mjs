@@ -1,45 +1,38 @@
-import {test} from 'node:test'
+import test from 'node:test'
 import assert from 'node:assert/strict'
-import {runInNewContext} from 'node:vm'
 import {readFileSync} from 'node:fs'
-const root=new URL('../public/game/',import.meta.url)
-const source=readFileSync(new URL('astrolabe/story.js',root),'utf8')
-const html=readFileSync(new URL('astrolabe/index.html',root),'utf8')
-const sites=JSON.parse(readFileSync(new URL('heritage/world-atlas/catalogue.json',root)))
-import {constellations} from '../public/game/heritage/world-atlas/constellations.mjs'
-function boot(store,script=source){
- const el=()=>({children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]},focus(){},setAttribute(){},set innerHTML(x){this.children=[]}})
- const dom=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],el()]))
- runInNewContext(script,{URL,document:{createElement:el,getElementById:id=>dom[id]},location:new URL('https://xartists.art/game/astrolabe/'),window:{scrollTo(){}},localStorage:store})
- return dom
-}
-test('story, wrong answers, resume, geographic links, both endings and reset',()=>{
+import {buildings} from '../public/game/city-map.mjs'
+const source=readFileSync(new URL('../public/game/astrolabe/story.js',import.meta.url),'utf8')
+const {campaign,stages,ringInput,instruments}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
+for(const ending of ['home','sky'])test('3D journey, resume and '+ending,()=>{
  let raw='invalid'
- const storage={getItem:()=>raw,setItem:(k,v)=>raw=v}
- let dom=boot(storage)
- const click=(i=0)=>dom.actions.children[i].onclick()
- click()
+ const storage={getItem:()=>raw,setItem:(k,v)=>raw=v,removeItem:()=>raw=null}
+ let state=campaign(storage)
+ state.act(3,false)
  for(const [i,code] of ['201','210','012','120','201'].entries()){
-  const [atlas,city]=dom.travel.children
-  const site=new URL(atlas.href).searchParams.get('astrolabe')
-  assert.ok(sites.some(s=>s.Site===site))
-  assert.equal(constellations.find(row=>row[0]===site)[1],new URL(city.href).searchParams.get('place'))
-  click();assert.match(dom.feedback.textContent,/résiste/)
-  click(1);assert.ok(dom.feedback.textContent.length)
-  for(const [j,n] of [...code].entries())for(let k=0;k<Number(n);k++)dom.dials.children[j].onclick()
-  dom=boot(storage)
-  click();assert.equal(dom.progress.value,i+1)
-  assert.ok(dom.book.textContent.includes(site))
-  dom=boot(storage);click()
+  const place=buildings.find(b=>b.id===stages[i][0])
+  assert.ok(place)
+  state.act(3,true);assert.equal(state.i,i)
+  for(const [j,n] of [...code].entries())for(let k=0;k<Number(n);k++)state.act(j,true)
+  state=campaign(storage)
+  let faces=0
+  instruments({quad(...args){faces++;for(const a of args)assert.ok(a.every(Number.isFinite))},box(){},prism(){}},place.door,state,0,c=>c)
+  assert.ok(faces>0)
+  state.act(3,false);assert.equal(state.i,i)
+  state.act(3,true);assert.equal(state.i,i+1)
  }
- click();assert.equal(dom.title.textContent,'Le matin sans étoiles')
- dom=boot(storage);click();click(1)
- assert.equal(dom.title.textContent,'La gardienne des passages')
- click(1);assert.equal(dom.progress.value,0)
+ state.act(ending==='home'?0:1,true)
+ assert.equal(campaign(storage).end,ending)
+ state.reset();assert.equal(campaign(storage).i,-1)
 })
-test('unavailable storage does not prevent play',()=>{
- const dom=boot(null)
- dom.actions.children[0].onclick()
- assert.equal(dom.dials.children.length,3)
- assert.match(dom.save.textContent,/indisponible/)
+test('ring taps ignore camera drag and cancelled gestures',()=>{
+ const s=campaign(null),events={}
+ s.act(3,false)
+ ringInput({addEventListener:(k,f)=>events[k]=f,getBoundingClientRect:()=>({left:10,top:15})},s,()=>[null,{x:20,y:10}])
+ const e={pointerId:1,button:0,clientX:30,clientY:25}
+ events.pointerdown(e);events.pointermove({...e,clientX:90});events.pointerup(e)
+ events.pointerdown(e);events.pointercancel(e);events.pointerup(e)
+ assert.deepEqual(s.digits,[0,0,0])
+ events.pointerdown(e);events.pointerup(e)
+ assert.deepEqual(s.digits,[0,1,0])
 })
