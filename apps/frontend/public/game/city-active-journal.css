@@ -1,0 +1,18 @@
+/* Only inside existing responsive city notebook; never on the 3D stage. */
+#activeJournal{margin:8px 0;border:1px solid #625477;border-radius:10px;padding:0 10px;overflow-wrap:anywhere;box-sizing:border-box}
+#activeJournal>summary{min-height:44px;display:list-item;padding:12px 0;font-weight:650;cursor:pointer}
+#activeJournalBody{padding-bottom:10px}
+#activeJournalBody[hidden]{display:none}
+#activeJournalBody h3,#activeJournalBody p{margin:5px 0}
+#activeJournalCurrent{padding:8px;border:1px solid #756480;border-radius:8px;margin:6px 0}
+#activeJournalFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
+#activeJournalFilters label:first-child{grid-column:1/-1}
+#activeJournalFilters input,#activeJournalFilters select{width:100%;min-width:0;min-height:44px;box-sizing:border-box}
+#activeJournalList{list-style:none;padding:0;margin:6px 0}
+#activeJournalList li{border-top:1px solid #625477;padding:9px 0}
+#activeJournalList strong,#activeJournalCurrent strong{display:block;color:#fff}
+#activeJournalList small,#activeJournalCurrent small{display:block;color:#dfd3ed}
+#activeJournal [data-journal-route]{min-height:44px;width:100%;white-space:normal;margin-top:5px}
+#activeJournalPager{display:flex;gap:8px}
+#activeJournalPager button{min-height:44px;flex:1}
+#activeJournal :focus-visible{outline:2px solid #c9abff;outline-offset:3px}

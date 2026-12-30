@@ -1,0 +1,23 @@
+/* Scoped to the existing modal: no new HUD overlay. */
+#equipmentCards .inventory-quick-label{font-size:.76rem;font-weight:650;color:#d4c2ed;margin:.2rem 0 .45rem}
+#equipmentCards .inventory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+#equipmentCards .inventory-item{position:relative;display:grid;grid-template-columns:1fr;align-content:start;gap:4px;padding:8px;min-width:0;margin:0;text-align:left;border:1px solid #564d70;border-radius:10px;background:#1a1526;overflow-wrap:anywhere}
+#equipmentCards .inventory-item[data-state=equipped]{border-color:#b6ed81;background:#242a22}
+#equipmentCards .inventory-item[data-state=locked]{border-color:#54495e;opacity:.82}
+#equipmentCards .inventory-glyph{display:block;width:40px;height:40px;color:#d1b3ff;padding:6px;border-radius:9px;background:#332744;margin:0 auto}
+#equipmentCards .inventory-readonly .inventory-glyph{color:#f3cb7c;background:#3a3123}
+#equipmentCards .inventory-slot-number{position:absolute;top:7px;left:8px;font-size:.72rem;color:#f0d9ff;border:1px solid #846fa8;border-radius:5px;padding:1px 5px}
+#equipmentCards .inventory-item-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+#equipmentCards .inventory-item h4{font-size:.92rem;margin:0;line-height:1.2;color:#fff4ff}
+#equipmentCards .inventory-item p{margin:0;font-size:.75rem;line-height:1.3;color:#d0c4dd}
+#equipmentCards .inventory-state{display:block;color:#a8e68e;font-size:.72rem;line-height:1.2;font-weight:650}
+#equipmentCards .inventory-item[data-state=locked] .inventory-state{color:#eed9ad}
+#equipmentCards .inventory-item button{width:100%;min-height:44px;white-space:normal;line-height:1.2;font-size:.8rem;margin:3px 0 0;padding:5px;border-radius:9px;overflow-wrap:anywhere}
+#equipmentCards .inventory-item button:focus-visible,#equipmentCards .inventory-collection summary:focus-visible{outline:2px solid #ede1ff;outline-offset:2px}
+#equipmentCards .inventory-collection{margin:.65rem 0 .1rem;border:1px solid #564d70;padding:7px;border-radius:9px}
+#equipmentCards .inventory-collection summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#e3d4ff;line-height:1.3;font-size:.86rem;list-style-position:inside}
+#equipmentCards .inventory-collection summary::before{content:'▸';color:#c6aafb;margin-right:6px}
+#equipmentCards .inventory-collection[open] summary::before{content:'▾'}
+#equipmentCards .inventory-empty{font-size:.82rem;color:#d0c4dd;margin:.2rem 0}
+#equipmentCards .inventory-readonly button{cursor:default}
+@media(min-width:700px){#equipmentCards .inventory-item{grid-template-columns:50px 1fr;align-items:start}#equipmentCards .inventory-item button{grid-column:1/-1}#equipmentCards .inventory-slot-number{left:4px;top:4px}#equipmentCards .inventory-item .inventory-glyph{margin-top:10px}}

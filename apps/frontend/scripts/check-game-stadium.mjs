@@ -10,7 +10,32 @@ export async function checkStadium(browser,origin,{screenshots=false,mobiles=[fa
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl').getError()),0);
    if(screenshots)await page.screenshot({path:'/tmp/qa-city-stadium-exterior-'+width+'.png',timeout:120000});
-   const walk=async(dir,until)=>{if(!mobile){await page.locator('#world').click({position:{x:12,y:12}});await page.keyboard.down(dir<0?'ArrowUp':'ArrowDown');try{await until()}finally{await page.keyboard.up(dir<0?'ArrowUp':'ArrowDown')};return}const stick=page.locator('#moveJoystick'),r=await stick.boundingBox(),c={x:r.x+r.width/2,y:r.y+r.height/2},touch=await ctx.newCDPSession(page);await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[c]});try{await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:c.x,y:c.y+dir*r.height*.55}]});await until()}finally{await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach()}};
+   const walk=async(dir,until)=>{if(!mobile){await page.locator('#world').click({position:{x:12,y:12}});await page.keyboard.down(dir<0?'ArrowUp':'ArrowDown');try{await until()}finally{await page.keyboard.up(dir<0?'ArrowUp':'ArrowDown')};return}// Focus is on the footer launcher, but the mobile primary controls may
+    // still be inert until the next layout refresh after closing the iframe.
+    // Wait for the actual stable, hittable joystick before the real touch.
+    // Direct evaluate avoids waitForFunction's string-eval polling under
+    // the production script-src 'self' CSP. Bound the total readiness wait.
+    let r=null,before=null;const deadline=Date.now()+120000;
+    while(Date.now()<deadline){
+     let watchdog;const after=await Promise.race([
+      page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(frame=>{
+       const el=document.querySelector('#moveJoystick');if(!el||el.closest('[inert]')||el.hidden||document.querySelector('dialog[open]'))return resolve(null);
+       const b=el.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2,target=document.elementFromPoint(x,y);
+       if(b.width<44||b.height<44||x<0||y<0||x>=innerWidth||y>=innerHeight||!target||!(target===el||el.contains(target)))return resolve(null);
+       resolve({x,y,w:b.width,h:b.height,frame});
+      }))),
+      new Promise((_,reject)=>{watchdog=setTimeout(()=>reject(new Error('Joystick readiness timeout')),Math.max(1,deadline-Date.now()))})
+     ]).finally(()=>clearTimeout(watchdog));
+     if(after&&before&&after.frame>before.frame&&['x','y','w','h'].every(k=>Math.abs(before[k]-after[k])<.5)){r=after;break}
+     before=after;
+    }
+    assert(r,'Joystick never became a stable, hittable control');const c={x:r.x,y:r.y},touch=await ctx.newCDPSession(page);
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[c]});try{
+     // The actual pointerdown handler must have accepted capture; don't send
+     // movement to an inert element or retry a missed touch.
+     await page.locator('#moveJoystick.joystick-active').waitFor({state:'attached',timeout:120000});
+     await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:c.x,y:c.y+dir*r.h*.55}]});await until()
+    }finally{await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach()}};
    await walk(-1,()=>wait('#mode','Intérieur'));assert.equal(new URL(page.url()).searchParams.get('place'),'venues');
    const action=page.locator('#stadiumAction');await action.waitFor({state:'visible'});assert.match(await page.locator('#district').textContent(),/Stade des Trois Lunes/);
    if(screenshots)await page.screenshot({path:'/tmp/qa-city-stadium-foyer-'+width+'.png',timeout:120000});

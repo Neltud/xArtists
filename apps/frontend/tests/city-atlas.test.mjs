@@ -78,7 +78,9 @@ test('nonmodal atlas mounts, tracks selected real samples, clears disappearance 
 })
 test('runtime uses actual engine snapshot without invoking extra street crowd and atlas is in flow',()=>{
  const city=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8'),html=readFileSync(new URL('../public/game/index.html',import.meta.url),'utf8'),css=readFileSync(new URL('../public/game/city-atlas.css',import.meta.url),'utf8')
- const snapshot=city.slice(city.indexOf('function detailedAtlasSnapshot'),city.indexOf('function clear(){playerLocomotion'))
+ const start=city.indexOf('function detailedAtlasSnapshot'),end=city.indexOf('function releaseControlInput(){',start)
+ assert(start>=0&&end>start,'atlas snapshot and update block must have exact source boundaries')
+ const snapshot=city.slice(start,end)
  assert.match(snapshot,/crowdTime===elapsed\?crowdPose\.map/);assert.doesNotMatch(snapshot,/streetCitizens\(/)
  assert.match(snapshot,/interiorResidents\(\)/);assert.match(snapshot,/now-cityAtlasAt<250/)
  assert.match(html,/id="cityAtlasPanel" hidden/);assert.match(html,/id="cityAtlasResident"/)

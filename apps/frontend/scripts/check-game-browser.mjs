@@ -1,4 +1,5 @@
 import {saveVehicleEvidence} from './check-game-native-frame-proof.mjs'
+import {saveFacadeEvidence} from './check-game-facade-frame-proof.mjs'
 import {shoppingSites} from '../public/game/city-shopping.mjs'
 // Real browser smoke against the exact built artifact; no wallet, no external API, no transactions.
 import assert from 'node:assert/strict'
@@ -159,8 +160,8 @@ try{
     const frame=await canvas.evaluate(c=>({triangles:Number(c.dataset.staticWorldTriangles),glError:c.getContext('webgl')?.getError()??-1}));
     assert(frame.triangles>1000&&frame.glError===0);
     const output='facade-review-'+label+'-'+(enabled?'candidate':'baseline')+'.png';
-    // Capture is a compositor readback, not part of interactive frame timing.
-    // Sample the real running renderer before requesting that expensive readback.
+    // Capture reads a fresh actual default framebuffer after interactive timing.
+    // Sample the real running renderer before requesting that independent readback.
     const timing=await page.evaluate(()=>new Promise(resolve=>{
      let last=null,id=0,done=false;const samples=[];
      const finish=()=>{if(done)return;done=true;cancelAnimationFrame(id);clearTimeout(timer);resolve(samples)};
@@ -171,11 +172,12 @@ try{
      id=requestAnimationFrame(cb);
     }));
     console.log('FACADE FRAME SAMPLES '+JSON.stringify({label,enabled,triangles:frame.triangles,ms:timing}));
-    const facadePng=await page.screenshot({path:output,clip,timeout:90000});
+    const capture=await saveFacadeEvidence(page,clip,output,{label,enabled,triangles:frame.triangles});
+    const facadePng=capture.png;
     assert(facadePng.length>10000&&facadePng.readUInt32BE(16)>=300&&facadePng.readUInt32BE(20)>=300,'real facade PNG required');
     assert(timing.length>=3&&timing.every(t=>Number.isFinite(t)&&t>0));assert.deepEqual(errors,[]);
     const asc=timing.slice().sort((a,b)=>a-b);
-    evidence.push({label,enabled,output,triangles:frame.triangles,ms:timing,p50Ms:(asc[Math.floor((asc.length-1)/2)]+asc[Math.floor(asc.length/2)])/2,p95Ms:asc[Math.ceil(asc.length*.95)-1]});
+    evidence.push({label,enabled,output,triangles:frame.triangles,ms:timing,capture:capture.metadata,p50Ms:(asc[Math.floor((asc.length-1)/2)]+asc[Math.floor(asc.length/2)])/2,p95Ms:asc[Math.ceil(asc.length*.95)-1]});
    }finally{await context.close();await isolated.close()}
   }
   assert(evidence.length===4&&evidence.every(v=>v.triangles===evidence[0].triangles),'geometry changed during review');
@@ -308,7 +310,25 @@ try{
  await skyMobilePage.locator('#skyLook').tap()
  await skyMobilePage.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
  const touchBox=await skyMobilePage.locator('#world').boundingBox();assert(touchBox)
- const skyTouch=await skyMobile.newCDPSession(skyMobilePage),sx=Math.round(touchBox.x+touchBox.width*.5),sy=Math.round(touchBox.y+touchBox.height*.85),ey=Math.round(touchBox.y+touchBox.height*.10)
+ // The control overlay reserves the lower corners for real input buttons.
+ // Exercise exactly the same vertical drag distance through a genuine clear
+ // canvas lane instead of starting on a visible action button.
+ const skyTouch=await skyMobile.newCDPSession(skyMobilePage),sy=Math.round(touchBox.y+touchBox.height*.85),ey=Math.round(touchBox.y+touchBox.height*.10)
+ const skyLane=await skyMobilePage.evaluate(({box,sy,ey})=>{
+  const center=Math.round(box.x+box.width*.5),ys=Array.from({length:9},(_,i)=>Math.round(sy+(ey-sy)*i/8))
+  const onCanvas=x=>ys.every(y=>document.elementFromPoint(x,y)===document.getElementById('world'))
+  const ranges=[]
+  for(let x=Math.ceil(box.x+box.width*.20);x<=Math.floor(box.x+box.width*.80);x++){
+   if(!onCanvas(x))continue
+   const last=ranges.at(-1);if(last&&last[1]===x-1)last[1]=x;else ranges.push([x,x])
+  }
+  const eligible=ranges.filter(([a,b])=>b-a+1>=44).sort((a,b)=>Math.abs((a[0]+a[1])/2-center)-Math.abs((b[0]+b[1])/2-center))
+  const x=eligible.length?Math.round((eligible[0][0]+eligible[0][1])/2):null
+  return {x,ranges,allCanvas:x!==null&&onCanvas(x),startAtCenter:document.elementFromPoint(center,sy)?.id||null,ys}
+ },{box:touchBox,sy,ey})
+ assert(skyLane.allCanvas&&Number.isFinite(skyLane.x),'Mobile camera needs a clear 44 px lane for all nine real touch samples: '+JSON.stringify(skyLane))
+ const sx=skyLane.x
+ console.log('Mobile sky touch lane',JSON.stringify(skyLane))
  await skyTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1}]})
  for(let i=1;i<=8;i++)await skyTouch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx,y:Math.round(sy+(ey-sy)*i/8),id:1}]})
  await skyTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
@@ -389,9 +409,24 @@ try{
    await page.locator('#zoomOut').click();await wait(page,'#cameraStatus','100 %')
    await page.locator('#cameraView').click();await wait(page,'#cameraStatus','Vue large')
    await page.locator('#cameraView').click();await wait(page,'#cameraStatus','3e personne')
+   // Settings intentionally pause scene input; close them for real canvas wheel zoom.
+   await page.locator('.play-more > summary').click()
+   assert.equal(await page.locator('.play-more').getAttribute('open'),null)
+   // The readout is live but deliberately hidden in the closed Settings panel.
+   // Observe actual wheel state without waiting for the hidden node to become visible.
+   const wheelStatus=page.locator('#cameraStatus')
+   assert(await wheelStatus.isHidden())
+   const waitWheelStatus=async expected=>{
+    await wheelStatus.filter({hasText:expected}).waitFor({state:'attached',timeout:20000})
+    assert.equal((await wheelStatus.textContent()).trim(),expected)
+    assert(await wheelStatus.isHidden())
+   }
    await page.locator('#world').hover({position:{x:12,y:12}})
-   await page.mouse.wheel(0,-120);await wait(page,'#cameraStatus','117 %')
-   await page.mouse.wheel(0,120);await wait(page,'#cameraStatus','100 %')
+   await page.mouse.wheel(0,-120);await waitWheelStatus('3e personne · 117 %')
+   await page.mouse.wheel(0,120);await waitWheelStatus('3e personne · 100 %')
+   await page.locator('.play-more > summary').click()
+   assert.notEqual(await page.locator('.play-more').getAttribute('open'),null)
+   await wait(page,'#cameraStatus','3e personne · 100 %')
    console.log('PASS default follow camera, explicit overview and wheel/button zoom')
    await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %')
    const size=await page.locator('#world').evaluate(c=>({w:c.width,h:c.height}));assert(size.w<=1920&&size.h<=1200)
@@ -405,12 +440,16 @@ try{
    await traffic.selectOption('dense');
    assert.equal(await traffic.inputValue(),'dense');
    assert.equal(await page.locator('body').evaluate(()=>localStorage.getItem('culture-city-traffic-mode-v1')),'dense');
+   // Resume real movement before approaching the terminal.
+   await page.locator('.play-more > summary').click()
+   assert.equal(await page.locator('.play-more').getAttribute('open'),null)
   }
   if(id==='nft-factory'){
    await page.locator('.play-more > summary').click()
    assert.equal(await page.locator('#trafficMode').inputValue(),'dense')
    await page.locator('#trafficMode').selectOption('auto')
    await page.locator('.play-more > summary').click()
+   assert.equal(await page.locator('.play-more').getAttribute('open'),null)
    console.log('PASS traffic mode selector and persistence across scene navigation')
   }
   // Same actual walk and terminal proximity, bounded by the authored hall
@@ -839,7 +878,21 @@ try{
   assert(await brand.evaluate(img=>img.complete&&img.naturalWidth>0),'X Dimension failed to load at '+width)
   const markRect=await brand.boundingBox(),sceneRect=await m.locator('.stage').boundingBox()
   assert(markRect&&sceneRect&&markRect.y+markRect.height<=sceneRect.y,'X Dimension covers the scene at '+width)
-  assert(stickBox.y>=sceneRect.y+sceneRect.height-1,'joystick covers the scene at '+width)
+  const overlay=await m.locator('#city-play').evaluate(el=>el.classList.contains('compact-controls-overlay'))
+  if(overlay){
+   // The intentional translucent touch overlay must stay in the lower-left,
+   // not intercept the central camera or overlap other controls / minimap.
+   const within=(a,b)=>a.x>=b.x-1&&a.y>=b.y-1&&a.x+a.width<=b.x+b.width+1&&a.y+a.height<=b.y+b.height+1
+   const overlap=(a,b)=>a.x<b.x+b.width-1&&b.x<a.x+a.width-1&&a.y<b.y+b.height-1&&b.y<a.y+a.height-1
+   assert(within(stickBox,sceneRect)&&stickBox.x+stickBox.width<=sceneRect.x+sceneRect.width*.48&&stickBox.y+stickBox.height>=sceneRect.y+sceneRect.height-16,'joystick not safely in lower-left scene corner at '+width)
+   const miniBox=await m.locator('#miniMapPanel').boundingBox()
+   if(miniBox)assert(!overlap(stickBox,miniBox),'joystick covers minimap at '+width)
+   for(const action of await m.locator('.play-primary button:visible').all()){
+    const rect=await action.boundingBox();assert(rect&&within(rect,sceneRect)&&!overlap(stickBox,rect),'action overlaps joystick or leaves scene at '+width)
+    if(miniBox)assert(!overlap(rect,miniBox),'action covers minimap at '+width)
+   }
+   assert(await m.locator('#world').evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.left+r.width*.5,r.top+r.height*.45)===el}),'central camera touch is blocked at '+width)
+  }else assert(stickBox.y>=sceneRect.y+sceneRect.height-1,'docked joystick covers the scene at '+width)
   assert(await m.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+2),'mobile HUD overflow '+width)
  }
  for(const [width,height] of [[320,650],[390,690],[430,844],[760,400]]){

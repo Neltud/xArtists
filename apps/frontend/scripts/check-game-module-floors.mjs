@@ -51,11 +51,16 @@ export async function checkModuleFloors(browser,origin){
     // Use real pointer input; a history.replaceState transition can leave
     // Playwright waiting for a navigation during the first slow street draw.
     const leave=page.locator('#leaveBuilding');assert(await leave.isVisible());
-    const button=await leave.boundingBox();assert(button&&button.width>0&&button.height>0);
-    await page.mouse.click(button.x+button.width/2,button.y+button.height/2);await wait('#mode','À pied');
+    // Inspection close clears the parent panel immediately; the mobile input
+    // coordinator can retain its own inert attribute until the next RAF.
+    // Visible is not yet a real pointer target. Wait for the same real control
+    // to become enabled, unobscured and within the viewport, then click it.
+    await leave.scrollIntoViewIfNeeded();
+    const button=await waitForRead(()=>leave.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);return{x,y,width:r.width,height:r.height,ready:r.width>0&&r.height>0&&!el.disabled&&!el.closest('[inert]')&&x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&(hit===el||el.contains(hit))}}),v=>v.ready,{timeout:60000,label:'Academy real exit pointer ready'});
+    await page.mouse.click(button.x,button.y);await wait('#mode','À pied');
     const exit=await page.evaluate(()=>window.__testAcademyMapTransitions.exit);
     assert.equal(exit.zone,null);assert.equal(exit.localZone,null);assert.equal(exit.worldY,null);
-    assert.equal(exit.presentation,'street');assert.equal(exit.miniHidden,false);assert.equal(exit.label,'Quartier · N ↑');
+    assert.equal(exit.presentation,'street');assert.equal(exit.miniHidden,false);assert.equal(exit.label,'Quartier de la création · N ↑');
     assert.equal(new URL(page.url()).searchParams.get('place'),null);
     console.log('PASS original Archives room, actual manuscript examination and immediate map synchronization on entry/exit');
    }

@@ -6,6 +6,7 @@ import {buildings} from '../public/game/city-map.mjs';
 import {cityCommerceTarget,createModuleHost} from '../public/game/module-host.mjs';
 import {artWallFrames} from '../public/game/city-art-wall.mjs';
 import {mountGameLocale} from '../public/game/city-locale.mjs';
+import {toolsOpen} from '../public/game/city-mobile-controls.mjs';
 const now=12345678, row={listingId:42,identifier:'XAR-6047b2-01',checkedAt:now};
 test('in-world commerce navigates only to canonical MultiversX modules, with no transaction payload',()=>{
  for(const [action,path,hash] of [['wallet','/workspace/wallet/',''],['buy','/explore/market/','#xa-market-live-shelf'],['sell','/explore/market/','#xa-market-sell']]){
@@ -27,12 +28,12 @@ test('market actions pause the world and reopen canonical service while preservi
  for(const id of ['cityWallet','cityCommerce','cityBuy','citySell','commerceWallet','commerceClose','commerceDialog'])assert(h.includes('id="'+id+'"'));
  // Exercise the real pause predicate rather than relying on its first modal's text order.
  const source=s.match(/^function gameplayPaused\(\)\{[^\n]*\}$/m)?.[0];assert(source,'actual pause predicate');
- const active=new Set();const ctx={
+ const active=new Set();let toolOpen=false;const ctx={toolsOpen,
   $:id=>({open:active.has(id),hidden:true}),film:null,intro:null,opened:false,moduleHost:{active:false},
-  screenActive:false,inspection:null,parentPaused:false,document:{hidden:false},
+  screenActive:false,inspection:null,parentPaused:false,document:{hidden:false,querySelector(selector){assert.equal(selector,'.play-dock > details[open]:not([hidden])');return toolOpen?{}:null}},
  };
  const paused=()=>Boolean(runInNewContext(source+'\ngameplayPaused()',ctx));
- assert.equal(paused(),false);
+ assert.equal(paused(),false);toolOpen=true;assert.equal(paused(),true,'real tools predicate independently pauses the world');toolOpen=false;assert.equal(paused(),false);
  for(const id of ['commerceDialog','mallUnitDialog','wardrobeDialog']){active.add(id);assert.equal(paused(),true,id+' independently pauses the world');active.delete(id)}
  assert.equal(paused(),false);
  const shelf=readFileSync(new URL('../src/components/market/MarketplaceLiveShelf.tsx',import.meta.url),'utf8');

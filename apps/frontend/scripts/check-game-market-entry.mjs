@@ -3,6 +3,27 @@ import {buildings} from '../public/game/city-map.mjs';
 import {roomFor} from '../public/game/city-rooms.mjs';
 import {approachTerminal} from './check-game-terminal-approach.mjs';
 
+// The compact HUD deliberately removes its detail strip in short landscape.
+// Renderer readiness is not the visibility of that optional diagnostic label.
+export async function waitForCityRenderer(page,viewport,timeout=45000){
+ const deadline=Date.now()+timeout,remaining=()=>Math.max(1,deadline-Date.now());
+ const status=page.locator('#renderStatus[data-status-key="rendered"]').filter({hasText:'Ville 3D locale'});
+ await status.waitFor({state:'attached',timeout:remaining()});
+ const world=page.locator('#world[data-camera-mode][data-genesis-state]');
+ await world.waitFor({state:'visible',timeout:remaining()});
+ assert(await page.locator('#fallbackStage').isHidden(),'accessible fallback must not replace the 3D scene');
+ const stage=await page.locator('.stage').boundingBox(),canvas=await world.boundingBox();
+ assert(stage&&canvas&&stage.height>100&&canvas.width>100&&canvas.height>100,'actual playable 3D canvas');
+ assert(await world.evaluate(el=>{const gl=el.getContext('webgl');return el.width>0&&el.height>0&&!!gl&&!gl.isContextLost()}),'live WebGL context and backing canvas');
+ if(viewport.width>viewport.height&&viewport.height<=500){
+  assert(await page.locator('#city-play').evaluate(el=>el.classList.contains('compact-hud')),'short landscape starts with compact HUD');
+  assert(await status.isHidden(),'compact HUD hides details, not the 3D scene');
+  const toggle=page.locator('#compactHud');
+  assert(await toggle.isVisible(),'compact HUD detail toggle remains accessible');
+  assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+ }else await status.waitFor({state:'visible',timeout:remaining()});
+}
+
 export async function checkGameMarketEntry(browser,origin){
  for(const viewport of [{width:390,height:844},{width:760,height:400}])await checkThumbMarket(browser,origin,viewport);
 }
@@ -38,7 +59,7 @@ async function checkThumbMarket(browser,origin,viewport){
    }
   }
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-  await wait('#renderStatus','Ville 3D locale');
+  await waitForCityRenderer(page,viewport);
   await wait('#near','avance pour entrer');
   assert.equal(new URL(page.url()).search,'','automatic opening must not discover or enter the hall');
   await page.locator('#menuToggle').tap();
