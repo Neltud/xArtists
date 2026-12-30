@@ -193,7 +193,17 @@ try{
  await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const errors=[];const openDesktopPage=async()=>{const p=await desktop.newPage();p.on('pageerror',error=>errors.push(error.message));return p};let page=await openDesktopPage()
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
- await page.waitForURL('**/game/')
+ await page.locator('.mode-home').waitFor({state:'visible'})
+ assert.equal(new URL(page.url()).pathname,'/')
+ // Keep this suite's existing French City assertions without changing the
+ // en-US browser preference for later dApp checks. The localized chooser URL
+ // is a supported direct entry; only a real Game click starts the scene.
+ await page.goto(origin+'/?lang=fr',{waitUntil:'domcontentloaded'})
+ const gameChoice=page.locator('.mode-home-game')
+ await gameChoice.waitFor({state:'visible'})
+ assert.equal(await gameChoice.getAttribute('href'),'/game/?lang=fr')
+ await gameChoice.click()
+ await page.waitForURL(origin+'/game/?lang=fr')
  await wait(page,'#renderStatus','Ville 3D locale')
  assert.equal(await page.locator('#city-directory').isVisible(),false)
  assert.equal(await page.locator('.xa-app').count(),0)
@@ -219,7 +229,7 @@ try{
  await page.close({runBeforeUnload:false});page=await openDesktopPage();
  await page.goto(origin+'/?view=page',{waitUntil:'domcontentloaded',timeout:120000})
  await page.locator('.xa-first-hero').waitFor({state:'visible',timeout:120000})
- console.log('PASS root enters fullscreen game; classic home remains explicit')
+ console.log('PASS root chooser explicit Game enters fullscreen game; classic home remains explicit')
  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded',timeout:120000})
  await wait(page,'#renderStatus','Ville 3D locale')
  await page.locator('#menuToggle').click()

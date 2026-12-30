@@ -53,6 +53,9 @@ test.describe('xArtists public accessibility, local built frontend only', () => 
       })
       await page.setViewportSize({width,height:900})
       await visit(page,'/marketplace/?lang=fr')
+      // The legacy alias resolves asynchronously after the dApp entry loads.
+      // Measure the exact canonical route before testing the same-document CTA.
+      await expect(page).toHaveURL(/\/explore\/market\?lang=fr$/)
       // The public CTA must reveal the seller section on the existing document.
       const currentUrl=page.url()
       await page.evaluate(()=>document.documentElement.dataset.listingProbe='same-document')

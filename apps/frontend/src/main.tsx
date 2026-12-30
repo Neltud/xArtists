@@ -5,6 +5,9 @@ import { restorePublicRoute } from './lib/publicRoutes'
 import {gameHomeTarget,isModeHome,modeDestination} from './lib/gameHome'
 import {modeHomeCopy} from './lib/modeHomeCopy'
 import ModeChooser,{currentModeLanguage} from './ModeChooser'
+// Critical contrast styles must remain in the root HTML entry for Pages.
+import './pages/marketplace-page.css'
+import './experience/nft-factory-wizard.css'
 
 // The landing does not import provider, dApp, PWA, wallet, audio or 3D modules.
 const DappRoot=lazy(()=>import('./DappRoot'))

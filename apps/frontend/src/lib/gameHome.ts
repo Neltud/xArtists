@@ -13,13 +13,15 @@ export function isModeHome(pathname: string, search: string, hash: string): bool
  return entries.length === 0 || (entries.length === 1 && entries[0][0] === 'lang' && isHomeLanguage(entries[0][1]))
 }
 
-// Preserve explicitly requested legacy immersive roots. `page` still wins.
+// Preserve explicitly requested legacy immersive roots and retired world
+// aliases. `page` still wins; callbacks/unknown queries stay with the dApp.
 export function gameHomeTarget(pathname:string,search:string,hash:string):string|null{
- if(pathname!=='/'||hash)return null
+ const legacyWorldAlias=/^\/(?:hub\/?|slot(?:\/.*)?)$/i.test(pathname)
+ if((pathname!=='/'&&!legacyWorldAlias)||hash)return null
  const params=new URLSearchParams(search)
  if([...params.keys()].some(k=>!['lang','world','view'].includes(k)))return null
  if(params.get('world')==='page'||params.get('view')==='page'||(params.has('view')&&params.get('view')!=='immersive')||(params.has('world')&&params.get('world')!=='3d'))return null
- if(params.get('view')!=='immersive'&&params.get('world')!=='3d')return null
+ if(!legacyWorldAlias&&params.get('view')!=='immersive'&&params.get('world')!=='3d')return null
  const lang=params.get('lang')
  return '/game/'+(isHomeLanguage(lang)?'?lang='+lang:'')
 }
