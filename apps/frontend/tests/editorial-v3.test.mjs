@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
+import {buildSync} from 'esbuild'
+const {outputFiles}=buildSync({entryPoints:[new URL('../src/experience/locale.ts',import.meta.url).pathname],bundle:true,format:'esm',write:false,platform:'node'})
+const {copy,order,text}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'))
 const read=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8')
 test('editorial home links to existing working routes without a duplicate wallet CTA',()=>{
  const src=read('experience/Pages.tsx'), home=src.slice(src.indexOf('export function Home'),src.indexOf('const LEGACY_GROUP_AREA'))
@@ -34,7 +37,11 @@ test('xArtists has one free alpha entry before the four worlds',()=>{
  const gameLinks=[...home.matchAll(/href=\{([^{}]*'\/game\/'[^{}]*)\}/g)];assert.equal(gameLinks.length,1);assert.equal((home.match(/href="\/game\/"/g)||[]).length,0,'no duplicate locale-bypassing game link');
  const banner=home.slice(feature,home.indexOf('className="xa-first-journeys"'))
  assert.match(banner,/href=\{[^{}]*'\/game\/'[^{}]*\} className="xa-home-feature-card"/);const expr=gameLinks[0][1];for(const lang of ['fr','en','es','de','ru','uk','zh','ar']){const href=runInNewContext(expr,{lang,gameParams:new URLSearchParams()});assert.equal(href,lang==='fr'?'/game/':'/game/?lang='+lang);assert.equal(runInNewContext(expr,{lang,gameParams:new URLSearchParams('lang=fr')}),'/game/?lang='+lang)}
- for(const marker of ['xArtists · ALPHA','sans wallet ni paiement','no wallet or payment required','Entrer dans la ville','Enter the city'])assert.ok(banner.includes(marker),marker)
+ assert.ok(banner.includes('xArtists · ALPHA'))
+ assert.match(banner,/c\('homeGameDesc'\)/);assert.match(banner,/c\('homeEnterCity'\)/)
+ assert.match(text('fr','homeGameDesc'),/sans wallet ni paiement/);assert.match(text('en','homeGameDesc'),/no wallet or payment required/)
+ assert.equal(text('fr','homeEnterCity'),'Entrer dans la ville');assert.equal(text('en','homeEnterCity'),'Enter the city')
+ for(const key of ['homeGameDesc','homeEnterCity']){assert.equal(copy[key].length,8);for(const l of order){assert.ok(text(l,key).trim());assert.notEqual(text(l,key),key);if(l!=='en')assert.notEqual(text(l,key),text('en',key))}}
  assert.equal((home.match(/data-world="/g)||[]).length,4)
  assert.doesNotMatch(banner,/sendTransaction|signTransaction|connectWallet|checkout/i)
  const css=read('experience/editorial-v3.css')
@@ -58,8 +65,8 @@ test('home uses one grid and the directory exposes search before optional detail
 
 test('one xArtists brand and canonical museum entry',()=>{
  const home=read('experience/Pages.tsx'),museum=read('pages/MuseumPage.tsx');
- assert.match(home,/Explore\. Crée\. Construis\./);
- assert.match(home,/Explore\. Create\. Build\./);
+ assert.match(home,/c\('homeGameTagline'\)/);
+ assert.equal(text('fr','homeGameTagline'),'Explore. Crée. Construis.');assert.equal(text('en','homeGameTagline'),'Explore. Create. Build.');assert.equal(copy.homeGameTagline.length,8);
  assert.match(museum,/href="\/game\/\?place=museum"/);
  assert.doesNotMatch(museum,/href="\/art-hunter\/index\.html"/);
 })

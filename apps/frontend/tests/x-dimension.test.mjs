@@ -3,6 +3,9 @@ import {readFileSync} from 'node:fs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {runInNewContext} from 'node:vm'
+import {buildSync} from 'esbuild'
+const {outputFiles}=buildSync({stdin:{contents:"export {copy,order,text} from './src/experience/locale';export {chromeCopy} from './src/experience/chromeCopy'",resolveDir:new URL('../',import.meta.url).pathname,loader:'ts'},bundle:true,format:'esm',write:false,platform:'node'})
+const {copy,order,text,chromeCopy}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'))
 const source=(p)=>readFileSync(new URL('../'+p,import.meta.url))
 const pub=(p)=>source('public/'+p)
 const digest=b=>createHash('sha256').update(b).digest('hex')
@@ -40,8 +43,8 @@ test('desktop, mobile, game, PWA and sharing use the approved X Dimension mark',
 
 test('single public xArtists identity and the approved bilingual tagline keep all existing entry points',()=>{
  const home=source('src/experience/Pages.tsx').toString(),shell=source('src/experience/Shell.tsx').toString(),game=pub('game/index.html').toString();
- assert.match(home,/Explore\. Crée\. Construis\./);assert.match(home,/Explore\. Create\. Build\./);
- assert.match(home,/xArtists · ALPHA/);const desktop=shell.match(/className="xa-classic-city" href=\{([^{}]+)\} aria-label=\{(lang==='fr'\?'Explorer xArtists en 3D':'Explore xArtists in 3D')\}/);const mobile=shell.match(/className="xa-mobile-menu-group xa-mobile-start"><a href=\{([^{}]+)\} onClick=\{closeMobile\}/);assert(desktop&&mobile,'both desktop and mobile canonical game entry points');for(const lang of ['fr','en','es','de','ru','uk','zh','ar'])for(const search of ['','?lang=fr']){const ctx={lang,location:{search},URLSearchParams};const expected=lang==='fr'&&!search?'/game/':'/game/?lang='+lang;assert.equal(runInNewContext(desktop[1],ctx),expected);assert.equal(runInNewContext(mobile[1],ctx),expected);assert.equal(runInNewContext(desktop[2],ctx),lang==='fr'?'Explorer xArtists en 3D':'Explore xArtists in 3D')}
+ assert.match(home,/c\('homeGameTagline'\)/);assert.equal(text('fr','homeGameTagline'),'Explore. Crée. Construis.');assert.equal(text('en','homeGameTagline'),'Explore. Create. Build.');assert.equal(copy.homeGameTagline.length,8);
+ assert.match(home,/xArtists · ALPHA/);const desktop=shell.match(/className="xa-classic-city" href=\{([^{}]+)\} aria-label=\{(chromeCopy\(lang,'explore3dLabel'\))\}/);const mobile=shell.match(/className="xa-mobile-menu-group xa-mobile-start"><a href=\{([^{}]+)\} onClick=\{closeMobile\}/);assert(desktop&&mobile,'both desktop and mobile canonical game entry points');for(const lang of ['fr','en','es','de','ru','uk','zh','ar'])for(const search of ['','?lang=fr']){const ctx={lang,location:{search},URLSearchParams,chromeCopy};const expected=lang==='fr'&&!search?'/game/':'/game/?lang='+lang;assert.equal(runInNewContext(desktop[1],ctx),expected);assert.equal(runInNewContext(mobile[1],ctx),expected);assert.equal(runInNewContext(desktop[2],ctx),chromeCopy(lang,'explore3dLabel'));assert.ok(chromeCopy(lang,'explore3dLabel').includes('xArtists'));if(lang!=='en')assert.notEqual(chromeCopy(lang,'explore3dLabel'),chromeCopy('en','explore3dLabel'))}assert.equal(chromeCopy('fr','explore3dLabel'),'Explorer xArtists en 3D');assert.equal(chromeCopy('en','explore3dLabel'),'Explore xArtists in 3D');
  for(const html of [source('index.html').toString(),game]){
   assert.match(html,/<title>xArtists — Explore\. Crée\. Construis\.<\/title>/);
   assert.match(html,/og:title" content="xArtists — Explore\. Crée\. Construis\."/);
