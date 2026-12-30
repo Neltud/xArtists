@@ -5,6 +5,7 @@ import {drive,CAR_RADIUS} from '../public/game/city-motion.mjs';
 import {moveVehicle,blockedVehicle} from '../public/game/city-map.mjs';
 import {NPC_RADIUS,carPersonContact,carTrafficContact,firstTrafficContact,trafficFeedbackReady,stopAt,impactLoss,impactSpeedFactor} from '../public/game/city-impacts.mjs';
 import {STEP} from '../public/game/city-performance.mjs';
+import {surfaceLabel} from '../public/game/city-hud-surface-locale.mjs';
 const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');
 const body=source.slice(source.indexOf('function driveStreet('),source.indexOf('function walkPastVehicles('));
 function actual(car,before,now,people=[]){
@@ -32,7 +33,11 @@ test('separating after the yield does not ignore a different actual collider',()
 });
 
 test('obstruction hint is ground-only and cleared during vehicle/flight/reset transitions',()=>{
- assert.match(source,/driving&&!inElectric&&car\.obstruction\?'Passage bloqué/);
+ assert.match(source,/driving&&!inElectric&&car\.obstruction\?surface\('blocked'\)/);
+ assert.match(source,/const surface=\(key,vars\)=>surfaceLabel\(gameLocale\.lang,key,vars\)/);
+ assert.match(surfaceLabel('fr','blocked').text,/^Passage bloqué · relâche le frein, recule et contourne/);
+ assert.match(surfaceLabel('en','blocked').text,/^Blocked passage · release the brake, reverse and go around/);
+ for(const lang of ['fr','en','es','de','ru','uk','zh','ar']){const hint=surfaceLabel(lang,'blocked');assert.equal(hint.lang,lang);assert(hint.text.length>15);}
  assert.match(source,/function resetImpacts\(\)\{\s*delete car\.obstruction;/);
  assert.match(source,/if\(!electricInFlight\(before\)&&electricInFlight\(next\)\)\{delete car\.obstruction;/);
  assert.match(source,/driving=true\}delete car\.obstruction;electricFlight=electricGround/);

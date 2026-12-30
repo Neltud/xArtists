@@ -1,15 +1,9 @@
 import {resolveGameLocale,GAME_LANGUAGE_KEY} from '../../city-locale.mjs';
-const fallback=Object.freeze({
- es:'El atlas aún está disponible en francés e inglés. Se muestra en francés.',
- de:'Der Atlas ist derzeit auf Französisch und Englisch verfügbar. Er wird auf Französisch angezeigt.',
- ru:'Атлас пока доступен на французском и английском языках. Отображается французская версия.',
- uk:'Атлас поки доступний французькою та англійською мовами. Показано французьку версію.',
- zh:'地图集目前仅提供法语和英语版本，现显示法语版本。',
- ar:'الأطلس متاح حاليًا بالفرنسية والإنجليزية. يتم عرض النسخة الفرنسية.'
-});
+import {GAME_LOCALES} from '../../city-locale.mjs';
+import {LOCALES,EXTRA_ROWS,additions} from './atlas-copy-eight.mjs';
 export function atlasLocale(search='',stored=null){
  const requested=resolveGameLocale(search,stored).lang;
- return Object.freeze({requested,lang:requested==='en'?'en':'fr',notice:fallback[requested]||''});
+ return Object.freeze({requested,lang:requested,notice:''});
 }
 const pairs=[
  ['xArtists · Expéditions','xArtists · Expeditions'],['Carte mondiale','World map'],['Prototype de navigation','Navigation prototype'],['Monuments à échelle réelle','Full-scale monuments'],
@@ -36,12 +30,14 @@ const pairs=[
  ['Enquête 01','Investigation 01'],['Repère documentaire · enquête en préparation. Aucun portail, déplacement PNJ, commerce ou crédit actif.','Documentary marker · investigation in preparation. No active portal, NPC travel, commerce or credit.'],['Explorer le parcours virtuel →','Explore the virtual route →'],['Parcours virtuel autonome validé · sans commerce ni déplacement PNJ.','Validated standalone virtual route · no commerce or NPC travel.'],
  ['Cette destination est actuellement en français.','This destination is currently in French.']
 ];
-const dictionary=new Map(pairs);
-export const atlasText=(lang,fr)=>lang==='en'?(dictionary.get(fr)??fr):fr;
+if(EXTRA_ROWS.length!==pairs.length)throw Error('Atlas locale row mismatch');
+const dictionary=new Map([...pairs.map((r,i)=>[r[0],Object.freeze([...r,...EXTRA_ROWS[i]])]),...additions.map(r=>[r[0],r])]);
+export const atlasText=(lang,fr)=>dictionary.get(fr)?.[LOCALES.indexOf(lang)]??fr;
+export const hasAtlasText=fr=>dictionary.has(fr);
 export function browserAtlasLocale(location,storage){let stored=null;try{stored=storage?.getItem(GAME_LANGUAGE_KEY)}catch{}return atlasLocale(location.search,stored)}
 export function applyAtlasLocale(doc,selection){
- doc.documentElement.lang=selection.lang;doc.documentElement.dir='ltr';doc.documentElement.dataset.requestedLocale=selection.requested;
- const t=s=>atlasText(selection.lang,s);if(selection.lang==='en'){
+ doc.documentElement.lang=selection.lang;doc.documentElement.dir=selection.lang==='ar'?'rtl':'ltr';doc.documentElement.dataset.requestedLocale=selection.requested;
+ const t=s=>atlasText(selection.lang,s);if(selection.lang!=='fr'){
   doc.title='xArtists — '+t('Carte mondiale');
   // Only UI nodes of this atlas; never the author's catalogue names or sources.
   const staticIDs=['map','plus','minus','world','bretagne','search'];
@@ -49,5 +45,7 @@ export function applyAtlasLocale(doc,selection){
   const walker=doc.createTreeWalker(doc.body,4);let node;
   while(node=walker.nextNode()){const raw=node.textContent,trim=raw.trim();const value=t(trim);if(value!==trim)node.textContent=raw.replace(trim,value);else if(trim.includes('sites documentés')||trim.includes('destinations documentées')||trim.includes('terrains mesurés')||trim.includes('maquette 3D')){node.textContent=raw.replace('sites documentés',t('sites documentés')).replace('destinations documentées',t('destinations documentées')).replace('terrains mesurés',t('terrains mesurés')).replace('maquette 3D',t('maquette 3D'))}else if(trim.includes('Projection équirectangulaire')){const p=trim.indexOf('Projection');node.textContent=raw.replace(trim.slice(p),t(trim.slice(p)))}}
  }
- if(selection.notice){const p=doc.createElement('p');p.className='locale-notice';p.lang=selection.requested;p.dir=selection.requested==='ar'?'rtl':'ltr';p.textContent=selection.notice;doc.querySelector('header').after(p)}
+ const label=doc.createElement('label'),select=doc.createElement('select');select.id='atlasLanguage';select.setAttribute('aria-label',({fr:'Langue',en:'Language',es:'Idioma',de:'Sprache',ru:'Язык',uk:'Мова',zh:'语言',ar:'اللغة'})[selection.lang]);for(const l of GAME_LOCALES){const o=doc.createElement('option');o.value=l.id;o.textContent=l.native;o.lang=l.id;select.append(o)}select.value=selection.lang;label.append(select);doc.querySelector('header').append(label);
+ select.addEventListener('change',e=>{if(!e.isTrusted||!LOCALES.includes(select.value))return;try{localStorage.setItem(GAME_LANGUAGE_KEY,select.value)}catch{}const u=new URL(location.href);u.searchParams.set('lang',select.value);const active=doc.querySelector('.site.selected')?.dataset.site;if(active&&/^\d+$/.test(active))u.searchParams.set('selected',active);location.assign(u.pathname+u.search+u.hash)});
+
 }

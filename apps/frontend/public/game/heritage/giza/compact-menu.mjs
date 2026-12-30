@@ -1,3 +1,4 @@
+import{gizaCompact}from'./giza-compact-copy.mjs';
 /** Mobile walking-only decluttering. Preserve the actual control nodes and
  * trusted native handlers: no forwarding clicks, no renderer/state access. */
 export function attachCompactMenu(doc=document,win=window){
@@ -9,8 +10,8 @@ export function attachCompactMenu(doc=document,win=window){
  // Consume once on the initial mobile walking entry; free walk folds again.
  let guidedArrival=media.matches&&new URLSearchParams(win.location.search).get('guided')==='1';
  function focus(el){if(el&&!el.hidden){try{el.focus({preventScroll:true})}catch{el.focus()}}}
- function label(){const en=doc.documentElement.lang.toLowerCase().startsWith('en');
-  toggle.textContent=open?(en?'Close':'Fermer'):'Menu';toggle.setAttribute('aria-label',open?(en?'Close exploration menu':'Fermer le menu d’exploration'):(en?'Open exploration menu':'Ouvrir le menu d’exploration'));}
+ function label(){const lang=doc.documentElement.lang.toLowerCase().split('-')[0],labels=gizaCompact[lang]??gizaCompact.fr;
+  toggle.textContent=labels[open?1:0];toggle.setAttribute('aria-label',labels[open?3:2]);}
  function visibility(){
   if(compact&&!open&&panel.contains(doc.activeElement))focus(toggle);
   controls.hidden=!compact;panel.hidden=compact&&!open;panel.inert=compact&&!open;toggle.setAttribute('aria-expanded',String(compact&&open));label();
