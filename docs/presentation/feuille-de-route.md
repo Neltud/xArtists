@@ -7,11 +7,17 @@ icon: route
 
 # Feuille de route
 
-**Référence publique :** [**version 0.139.0**](https://xartists.art/build-info.json) **· SHA `7b280ccf…` · 14 novembre 2026.** Les annonces de fonctionnalités ne remplacent ni les tests en conditions réelles ni les reçus sur la blockchain.
+**Référence historique du 14 novembre :** [**version 0.139.0**](https://xartists.art/build-info.json) **· SHA `7b280ccf…` · 14 novembre 2026.** Les annonces de fonctionnalités ne remplacent ni les tests en conditions réelles ni les reçus sur la blockchain.
 
 xArtists privilégie une dApp simple pour les artistes, les galeries et les visiteurs : **découvrir → exposer → préparer une œuvre → publier de façon consentie → créer un NFT signé → vendre seulement quand l'achat et la livraison sont prouvés**.
 
-## Déjà livré en bêta
+## Actualisation du 30 décembre 2026
+
+Le jeu et la dApp sont désormais proposés comme deux modes accessibles depuis le même accueil. La carte mondiale est un atlas évolutif, et les missions ne deviennent jouables qu'après validation de leur parcours. Le chantier cinéma privilégie les prises de vue réellement rendues dans le moteur, après amélioration des décors, personnages, animations et éclairages. Le scénario privé reste en développement ; ni une adaptation finale ni un film complet ne sont annoncés comme disponibles.
+
+La [revue du jeu et de l’atlas](jeu-carte-et-cinema.md) distingue les livraisons publiques, les étapes de validation et les travaux à venir. Les blocages propres aux paiements, droits, stockage et transactions restent indépendants et ne sont pas levés par les progrès du jeu.
+
+## Déjà livré en bêta au 14 novembre
 
 * **Parcours visiteurs #590** : musée, galerie 3D, Studio, marketplace et navigation mobile ; découverte sans wallet. Les quatre choix débutants ne masquent pas les modules avancés.
 * **Expositions 3D portables** : brouillons locaux jusqu'à 16 œuvres, export et réimport JSON, sans publication automatique ni vendeur fictif.
@@ -40,7 +46,7 @@ xArtists privilégie une dApp simple pour les artistes, les galeries et les visi
 4. L'artiste valide ses métadonnées puis signe **lui-même** le mint MultiversX ; un CID ou un bouton ne vaut pas confirmation blockchain.
 5. La mise en vente et la livraison restent soumises au contrôle spécifique **#428**.
 
-**Aujourd'hui :** l'API annonce `studio_media_upload=off` et le diagnostic PostgreSQL `migration_004_missing`. Aucune migration ne sera lancée sans base identifiée et sauvegardée. Le compte Render n'héberge pas de PostgreSQL ; **l'hôte externe exact n'est pas encore identifié de façon sûre**.
+**Au diagnostic du 14 novembre :** l'API annonçait `studio_media_upload=off` et le diagnostic PostgreSQL `migration_004_missing`. Aucune migration ne sera lancée sans base identifiée et sauvegardée. Le compte Render n'héberge pas de PostgreSQL ; **l'hôte externe exact n'est pas encore identifié de façon sûre**.
 
 ## Méthode de publication
 

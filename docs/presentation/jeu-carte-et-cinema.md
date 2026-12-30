@@ -1,0 +1,62 @@
+---
+description: État public du jeu xArtists, de l’atlas patrimonial et feuille de route des futurs parcours et cinématiques.
+icon: globe
+---
+
+# Jeu, carte mondiale et chantiers en cours
+
+**Point de situation du 30 décembre 2026.** La version publique 0.144.0 a été observée après la mise en ligne des PR [#961](https://github.com/Neltud/xArtists/pull/961) et [#962](https://github.com/Neltud/xArtists/pull/962), puis le [lot de localisation #966](https://github.com/Neltud/xArtists/pull/966), déployé le 30 décembre. Les mises à jour ultérieures sont vérifiables dans le [fichier de version publique](https://xartists.art/build-info.json).
+
+## Accéder aux deux univers
+
+- [Accueil xArtists](https://xartists.art/?lang=fr) : choisir le mode Jeu ou le mode dApp, sans connexion obligatoire au portefeuille pour découvrir les espaces publics.
+- [Culture City](https://xartists.art/game/?lang=fr) : accès direct au jeu, avec retour à l'accueil et possibilité de changer de mode.
+- [Mode dApp](https://xartists.art/?view=page&lang=fr) : accès direct aux services et catalogues publics.
+
+Le [choix d’accueil #962](https://github.com/Neltud/xArtists/pull/962) conserve les liens directs et les parcours existants. La découverte publique ne constitue pas un contrat ou une autorisation de paiement.
+
+## Ce qui est livré dans le jeu
+
+La [mise à jour #961](https://github.com/Neltud/xArtists/pull/961) rassemble quatre modules de Culture City :
+
+- **Guidage et mini-carte** : choisir une destination, afficher son itinéraire et distinguer le guidage manuel des objectifs de la mission.
+- **Carnet de missions** : repérer les lieux, les objectifs et leur progression locale. Consulter une fiche ou ouvrir un portail ne valide pas à lui seul un objectif.
+- **Inventaire visuel et équipement** : consulter les objets virtuels disponibles, les équiper et les retirer selon les règles de jeu. Aucun NFT, droit réel ni achat ne découle d'un équipement virtuel.
+- **Commandes mobiles** : joystick circulaire tactile, boutons et panneaux adaptés à la taille de l'écran. Les contrôles clavier sont conservés.
+
+Ces fonctions ont été intégrées et contrôlées avant publication. Le fichier de version et les routes publiques ont été observés ; le rendu et la fluidité sur chaque appareil réel restent à contrôler. Les huit langues disponibles dans certains parcours ne signifient pas que chaque contenu du site et du jeu est déjà traduit. Le lot #966 est en ligne : les textes communs de l’accueil dApp ont été vérifiés dans les huit langues (français, anglais, espagnol, allemand, russe, ukrainien, chinois et arabe), avec lecture de droite à gauche en arabe. Les autres écrans et missions restent à compléter. Le [correctif #965](https://github.com/Neltud/xArtists/pull/965) préserve la progression en ne restaurant les quiz résolus que pour les lieux réellement visités.
+
+## Carte mondiale et patrimoine
+
+[Ouvrir la carte mondiale](https://xartists.art/game/heritage/world-atlas/?lang=fr). L'atlas répertorie 24 destinations documentées ; une fiche documentaire n'est pas nécessairement une mission jouable. La carte schématique et les modèles interprétés sont des représentations numériques, non des relevés exhaustifs ni des autorisations de visite réelle.
+
+| Destination | Accès et limites |
+| --- | --- |
+| Gavrinis | [Relief 3D](https://xartists.art/game/heritage/survey-experience/?site=gavrinis&lang=fr), données d'altitude et photographie aérienne IGN ; la restitution intégrale pierre par pierre reste à acquérir. |
+| Locmariaquer | [Relief 3D](https://xartists.art/game/heritage/survey-experience/?site=locmariaquer&lang=fr), terrain et photographie IGN, emplacements de référence documentés. Les intérieurs ne sont pas déclarés intégralement reproduits. |
+| Gizeh | [Plateau 3D](https://xartists.art/game/heritage/giza/?lang=fr) ; relief régional et proportions documentées, maquette interprétée et non relevé photogrammétrique intégral. Les séquences d'enquête et passages fictifs sont distincts des éléments archéologiques documentés. |
+| Bucegi | [Fiche et accès depuis l’atlas](https://xartists.art/game/heritage/world-atlas/?site=bucegi&lang=fr). Parcours autonome avec relief régional et formes naturelles interprétées ; les passages scénarisés ne constituent pas une découverte archéologique réelle. |
+| Sacsayhuamán | [Fiche et accès depuis l’atlas](https://xartists.art/game/heritage/world-atlas/?site=sacsayhuaman&lang=fr). Parcours autonome validé dans sa version de recette, à ouvrir depuis la fiche lorsque son lien de lancement est disponible. La reconstruction exhaustive du monument n'est pas annoncée comme achevée. |
+
+Les fiches de Teotihuacán et des sites du Salvador sont des pistes documentaires ou de développement. Une extension de leur jouabilité ne doit pas être annoncée avant validation et publication. Les lieux supplémentaires seront incorporés progressivement.
+
+Le [registre public des sources de l’atlas](https://github.com/Neltud/xArtists/blob/main/apps/frontend/public/game/heritage/world-atlas/SOURCES.md) décrit les fonds Natural Earth, les données IGN, les archives du Sphinx et les limites des modèles. Les crédits et licences sont nécessaires avant toute réutilisation commerciale d'un nouveau média ou modèle.
+
+## Prochaine étape : jeu et cinéma de qualité
+
+L'objectif est de construire un univers d'exploration où le joueur conserve la maîtrise du déplacement et peut découvrir des séquences cinématographiques intégrées. Les travaux scénaristiques et visuels non publiés demeurent privés. Les critères de livraison sont les suivants :
+
+1. **Décors** : échelle et relief documentés, matières détaillées, éclairage, ombres, reflets, géométrie et collisions crédibles. La fidélité scientifique d'une restitution doit être distinguée de sa qualité visuelle.
+2. **Personnages** : modèles animés, gestuelle, expressions et dialogues adaptés ; circulation et interactions crédibles. Les figurants et la vie sociale persistante sont des objectifs de développement, non des fonctionnalités multijoueur certifiées.
+3. **Jouabilité** : objectif lisible, repères discrets, caméra subjective et commandes intuitives ; tests de déplacement, collision, interaction et sauvegarde sur ordinateur et mobile.
+4. **Progression narrative** : départ, actions réellement contrôlées, dialogues, continuité et reprise de partie. Le visionnage, le saut d'une cinématique ou sa relecture ne doivent pas attribuer une validation de mission.
+5. **Cinéma** : prises de vue rendues par le moteur, plans et transitions rattachés au parcours, contrôle du cadrage, de la lumière, du son et des droits de diffusion. Les essais techniques et courts plans de recette ne sont ni un film terminé ni un montage final prêt à diffuser. La revue finale cible un rendu natif d’au moins 1080p, puis un master 4K natif lorsque le rendu réel le permet ; aucune mise à l’échelle ne doit être présentée comme une définition native.
+6. **Validation** : essais natifs du rendu et des commandes, vérification de la reprise, distinction des contenus réels et fictifs, accessibilité et cohérence des langues. La publication ne suivra qu'après les contrôles propres à chaque parcours.
+
+## Commerce et droits : limites inchangées
+
+Les objets d'enquête et récompenses ludiques sont virtuels. Ils ne représentent ni des biens archéologiques originaux ni des titres de propriété. Les projets de boutiques, fournisseurs locaux et mise en valeur du fonds patrimonial ne valent pas activation commerciale. Les œuvres du fonds patrimonial ne sont pas proposées à la vente ; une reproduction, une photographie ou un film exige les droits de diffusion correspondants.
+
+Le commerce réel, la livraison, le paiement, la création ou le transfert de NFT restent soumis à leurs contrôles spécifiques. Il n'y a pas de feu vert commercial général obtenu du seul fait de ces livraisons du jeu. L'indicateur public xOrus confirme également que l'exécution réelle des ordres de marché reste désactivée.
+
+[Statut réel du produit](etat-du-produit.md) · [Feuille de route](feuille-de-route.md) · [Droits et livraison](../security/pricing-delivery.md)
