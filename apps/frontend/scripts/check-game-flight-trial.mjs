@@ -39,17 +39,26 @@ try {
    // not. Never issue another toggle merely because a captured canvas frame
    // still reports ground. That can undo an accepted climb on a slow GPU.
    const flightButton=page.locator('#electricFlightAction'),trialButton=page.locator('#flightTrialAction');
-   for(let i=0;i<20;i++){
+   // Software rendering can leave traffic unchanged across many wall-clock
+   // retries. Wait for a rendered frame before trying the real input again.
+   const takeoffDeadline=Date.now()+120000;
+   let hint='';
+   for(let i=0;Date.now()<takeoffDeadline;i++){
     if(await flightButton.getAttribute('aria-pressed')==='true')break;
     assert.equal(await trialButton.textContent(),'Quitter le défi','challenge must still be armed before each real takeoff request');
     await toggle();
     const pressed=await flightButton.getAttribute('aria-pressed'),st=await read();
-    console.log('takeoff request',mobile?'mobile':'desktop',i,'HUD',pressed,'telemetry',JSON.stringify(st));
+    hint=await page.locator('#near').textContent();
+    console.log('takeoff request',mobile?'mobile':'desktop',i,'HUD',pressed,'telemetry',JSON.stringify(st),'hint',hint);
     if(pressed==='true')break;
     assert.equal(await trialButton.textContent(),'Quitter le défi','refused takeoff must retain the armed challenge');
+    assert.deepEqual(errors,[]);
+    const remaining=takeoffDeadline-Date.now();
+    if(remaining<=0)break;
+    await page.waitForFunction(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve(true))),null,{timeout:remaining});
     await page.waitForTimeout(700);
    }
-   assert.equal(await flightButton.getAttribute('aria-pressed'),'true','actual HUD accepted takeoff');
+   assert.equal(await flightButton.getAttribute('aria-pressed'),'true','actual HUD accepted takeoff / '+hint);
    await wait(s=>s.phase==='cruise'&&s.height===5&&s.trial==='flying');
    const screenshot=async suffix=>{if(!process.env.FLIGHT_TRIAL_SCREENSHOTS)return;await mkdir(process.env.FLIGHT_TRIAL_SCREENSHOTS,{recursive:true});await page.locator('#world').scrollIntoViewIfNeeded();const clip=await page.locator('#world').boundingBox();assert(clip&&clip.width>0&&clip.height>0);await page.screenshot({clip,timeout:90000,path:resolve(process.env.FLIGHT_TRIAL_SCREENSHOTS,(mobile?'mobile':'desktop')+'-'+suffix+'.png')});};
    await screenshot('gate');
