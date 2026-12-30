@@ -77,7 +77,10 @@ test('roadmap totals use canonical size and link an inventory that includes adva
  assert.match(pages,/params\.get\('inventory'\)==='1'/)
  assert.match(pages,/inventory\|\|isSoftLaunchVisible\(m,lab\)/)
  assert.match(pages,/\['group','area','q','stage','inventory'\]/)
- assert.match(pages,/Aucun accès supplémentaire/)
+ assert.match(pages,/inventory&&<p role="status">\{c\('directoryInventoryNote'\)\}/)
+ const row=JSON.parse(locales.match(/  directoryInventoryNote: (\[[^\n]*\]),/)[1])
+ assert.equal(row.length,8);assert.match(row[0],/Aucun accès supplémentaire/);assert.match(row[1],/No additional access/)
+ assert(row.every(v=>typeof v==='string'&&v.trim().length>0))
 })
 
 test('all 45 services plus three community places describe a distinct purpose and operating limit before optional sourced context',()=>{
