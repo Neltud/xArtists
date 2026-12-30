@@ -1,19 +1,27 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {stripTypeScriptTypes} from 'node:module'
+import * as nodeModule from 'node:module'
+import {fileURLToPath} from 'node:url'
 
-// Evaluate the real production TS display catalogue and its language order
-// without npm dependencies. The snapshot safety workflow runs bare Node 22.
-const moduleUrl=source=>'data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(source)).toString('base64')
-const typesSource=readFileSync(new URL('../../src/i18n/types.ts',import.meta.url),'utf8')
-const typesUrl=moduleUrl(typesSource)
+// Evaluate actual production TS display catalogues and language order.
+// Bare Node 22 supports native type stripping; installed Node 20 uses esbuild.
+const nativeStrip=typeof nodeModule.stripTypeScriptTypes==='function'?nodeModule.stripTypeScriptTypes:null
+const encodeModule=source=>'data:text/javascript;base64,'+Buffer.from(source).toString('base64')
+const typesUrl=nativeStrip?encodeModule(nativeStrip(readFileSync(new URL('../../src/i18n/types.ts',import.meta.url),'utf8'))):null
+const buildSync=nativeStrip?null:(await import('esbuild')).buildSync
 const cache=new Map()
 async function catalogue(name){
  if(!cache.has(name)){
-  const source=readFileSync(new URL('../../src/experience/'+name+'.ts',import.meta.url),'utf8')
-  const typesImport="'../i18n/types'"
-  assert.equal(source.split(typesImport).length,2,`Expected exactly one real language order import: ${name}`)
-  cache.set(name,import(moduleUrl(source.replace(typesImport,JSON.stringify(typesUrl)))))
+  const entry=new URL('../../src/experience/'+name+'.ts',import.meta.url)
+  if(nativeStrip){
+   const source=readFileSync(entry,'utf8')
+   const typesImport="'../i18n/types'"
+   assert.equal(source.split(typesImport).length,2,`Expected exactly one real language order import: ${name}`)
+   cache.set(name,import(encodeModule(nativeStrip(source.replace(typesImport,JSON.stringify(typesUrl))))))
+  }else{
+   const result=buildSync({entryPoints:[fileURLToPath(entry)],bundle:true,format:'esm',platform:'node',write:false,logLevel:'silent'})
+   cache.set(name,import(encodeModule(result.outputFiles[0].contents)))
+  }
  }
  return cache.get(name)
 }
