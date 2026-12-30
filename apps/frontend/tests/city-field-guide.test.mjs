@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {pickPlace} from '../public/game/city-field-guide.mjs'
+import {pickPlace,mountGuide} from '../public/game/city-field-guide.mjs'
 import {attachJoystick} from '../public/game/city-joystick.mjs'
 import {buildings,blocked} from '../public/game/city-map.mjs'
 import {findRoute} from '../public/game/city-motion.mjs'
@@ -50,4 +50,37 @@ test('quick gear respects visits and replaces only the matching slot',()=>{
   cards[3].click()
   assert.equal(cards[3]['aria-pressed'],'false')
  }finally{delete globalThis.document;delete globalThis.Option}
+})
+test('scaled tap previews only, GPS and mission use their respective controls',()=>{
+ const nodes={}
+ function element(){
+  return {children:[],appendChild(e){this.children.push(e);return e},after(e){nodes.guide=e},
+   setAttribute(){},addEventListener(k,f){this[k]=f},focus(){},scrollIntoView(){},
+   replaceChildren(...options){this.options=options},click(){this.onclick()}}
+ }
+ const get=id=>nodes[id]??=element()
+ const place=buildings[0]
+ let destination=null,followed=false
+ globalThis.document={createElement:element,getElementById:get}
+ globalThis.Option=class{constructor(text,value){Object.assign(this,{text,value})}}
+ globalThis.MutationObserver=class{observe(){}}
+ try{
+  Object.assign(get('miniMap'),{width:180,height:124,getBoundingClientRect:()=>({left:10,top:15,width:90,height:62})})
+  get('city-directory').hidden=true
+  get('journeyNext').onclick=()=>{followed=true}
+  const sync=mountGuide({places:buildings,player:place,inside:()=>null,enabled:()=>true,
+   open:()=>{get('city-directory').hidden=false},route:b=>{destination=b},label:b=>b.name,copy:()=>'GPS',
+   mission:()=>({progress:'1/48',lesson:'Quiz',next:true})})
+  get('miniMap').click({detail:1,clientX:55,clientY:46})
+  const [line,journal]=nodes.guide.children
+  assert.equal(line.children[0].options.length,49)
+  assert.equal(line.children[0].value,place.id)
+  assert.equal(destination,null)
+  line.children[1].click()
+  assert.equal(destination,place)
+  sync()
+  assert.equal(journal.children[0].children[1].textContent,'Quiz')
+  journal.children[1].click()
+  assert.ok(followed)
+ }finally{delete globalThis.MutationObserver;delete globalThis.Option;delete globalThis.document}
 })
