@@ -10,6 +10,7 @@ import {BUCEGI_SITE,isBucegiIndex,renderBucegiPortal} from './bucegi-portal.mjs'
 import{documentedMissionGroups,missionForIndex,missionForId,renderDocumentedMission}from'./sacsay-portal.mjs';
 const svgNS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
 const [land,sourceSites]=await Promise.all([fetch('./land.json').then(r=>r.json()),fetch('./catalogue.json').then(r=>r.json())]);
+let cityLinks=null
 const sites=sourceSites.map((s,i)=>catalogueDisplay(s,i,locale.lang));
 const groups=[
  {name:'Bretagne',lon:-3.1,lat:47.8,ids:[0,1,2,3,4,5,6,7,8]},
@@ -68,6 +69,10 @@ function select(i,panning=true){selected=i;const s=sites[i],d=$('details');d.rep
  if(i===16){const giza=document.createElement('a');giza.className='giza-link';giza.href='../giza/';giza.textContent=t('Explorer le plateau 3D à l’échelle réelle →');d.append(giza);const guided=document.createElement('a');guided.className='giza-guided-link';guided.href='../giza/?guided=1';guided.textContent=t('Préparer une visite guidée à Gizeh →');d.append(guided)}
  if(isBucegiIndex(i))renderBucegiPortal(d,t);else if(missionForIndex(i))renderDocumentedMission(d,i,t,locale.lang);else renderEncounter(d,s.Site,i,worldLife,sites,t);
  if(locale.lang==='en'&&(i===0||i===1||i===16||isBucegiIndex(i))){const note=document.createElement('p');note.textContent=t('Cette destination est actuellement en français.');d.append(note)}
+ const panel=document.createElement('section')
+ panel.dataset.constellation=''
+ d.append(panel)
+ if(cityLinks)cityLinks(panel,i)
  renderList();if(panning){const g=groups.find(g=>g.ids.includes(i));if([0,1,2,3].includes(i)){const m=measured[i===0?0:1];focus(m.lon,m.lat,1500)}else focus(g.lon,g.lat,3)}else draw();
 }
 function renderList(){const term=n($('search').value),container=$('sites');container.replaceChildren();sites.forEach((s,i)=>{if((filter&&!filter.includes(i))||!n(s.Site+' '+s['Pays / région']+' '+sourceSites[i]['Pays / région']).includes(term))return;const b=document.createElement('button');b.className='site'+(selected===i?' selected':'');b.dataset.site=i;const title=document.createElement('b');title.textContent=s.Site;const sub=document.createElement('small');sub.textContent=s['Pays / région'];b.append(title,sub);if(i===0||i===1){const badge=document.createElement('span');badge.className='badge';badge.textContent=t('Terrain IGN');b.append(badge)}else if(i===16){const badge=document.createElement('span');badge.className='badge';badge.textContent=t('Maquette 3D');b.append(badge)}else if(isBucegiIndex(i)){const badge=document.createElement('span');badge.className='badge';badge.textContent=t('Parcours virtuel');b.append(badge)}else if(missionForIndex(i)){const badge=document.createElement('span');badge.className='badge';badge.textContent=t('Enquête 01');b.append(badge)}b.addEventListener('click',()=>select(i));container.append(b)});if(!container.children.length)container.textContent=t('Aucun résultat');}
@@ -77,4 +82,12 @@ const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.m
 svg.addEventListener('pointerdown',e=>{if(e.target.closest('.marker'))return;const p=pt(e);drag={id:e.pointerId,x:p.x,y:p.y,tx,ty};svg.setPointerCapture(e.pointerId)});
 svg.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;const p=pt(e);tx=drag.tx+p.x-drag.x;ty=drag.ty+p.y-drag.y;draw()});
 svg.addEventListener('pointerup',()=>drag=null);svg.addEventListener('pointercancel',()=>drag=null);svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.32:1/1.32)},{passive:false});
-window.addEventListener('resize',draw);const requestedSite=new URLSearchParams(location.search).get('site');if(requestedSite==='giza')select(16);else if(requestedSite===BUCEGI_SITE.id)select(BUCEGI_SITE.catalogueIndex);else if(missionForId(requestedSite))select(missionForId(requestedSite).catalogueIndex);else{select(0,false);draw()};
+window.addEventListener('resize',draw);const requestedSite=new URLSearchParams(location.search).get('site');const astrolabeIndex=sourceSites.findIndex(s=>s.Site===new URLSearchParams(location.search).get('astrolabe'));if(astrolabeIndex>=0)select(astrolabeIndex);else if(requestedSite==='giza')select(16);else if(requestedSite===BUCEGI_SITE.id)select(BUCEGI_SITE.catalogueIndex);else if(missionForId(requestedSite))select(missionForId(requestedSite).catalogueIndex);else{select(0,false);draw()};
+
+// Keep documented expeditions usable even when the optional city layer is offline.
+Promise.all([import('./constellations.mjs'),import('../../city-map.mjs')]).then(([sky,city])=>{
+ const embedded=window.parent!==window&&new URLSearchParams(location.search).get('from')==='city'
+ cityLinks=(panel,i)=>sky.renderConstellation(panel,i,sourceSites[i].Site,locale.lang,city.buildings,embedded)
+ const panel=$('details').querySelector('[data-constellation]')
+ if(panel)cityLinks(panel,selected)
+}).catch(()=>{})
