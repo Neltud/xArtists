@@ -28,12 +28,18 @@ test('market actions pause the world and reopen canonical service while preservi
  for(const id of ['cityWallet','cityCommerce','cityBuy','citySell','commerceWallet','commerceClose','commerceDialog'])assert(h.includes('id="'+id+'"'));
  // Exercise the real pause predicate rather than relying on its first modal's text order.
  const source=s.match(/^function gameplayPaused\(\)\{[^\n]*\}$/m)?.[0];assert(source,'actual pause predicate');
- const active=new Set();let toolOpen=false;const ctx={toolsOpen,
+ const active=new Set(),openTools=new Set();
+ const legacyTools='.play-dock > details[open]:not([hidden])',immersiveTools='#cityHudTools[open]:not([hidden])';
+ const ctx={toolsOpen,
   $:id=>({open:active.has(id),hidden:true}),film:null,intro:null,opened:false,moduleHost:{active:false},
-  screenActive:false,inspection:null,parentPaused:false,document:{hidden:false,querySelector(selector){assert.equal(selector,'.play-dock > details[open]:not([hidden])');return toolOpen?{}:null}},
+  screenActive:false,inspection:null,parentPaused:false,document:{hidden:false,querySelector(selector){
+   const selectors=selector.split(',').map(s=>s.trim());assert.deepEqual(selectors,[legacyTools,immersiveTools]);
+   return selectors.some(s=>openTools.has(s))?{}:null;
+  }},
  };
  const paused=()=>Boolean(runInNewContext(source+'\ngameplayPaused()',ctx));
- assert.equal(paused(),false);toolOpen=true;assert.equal(paused(),true,'real tools predicate independently pauses the world');toolOpen=false;assert.equal(paused(),false);
+ assert.equal(paused(),false);
+ for(const tool of [legacyTools,immersiveTools]){openTools.add(tool);assert.equal(paused(),true,tool+' independently pauses the world');openTools.delete(tool);assert.equal(paused(),false)}
  for(const id of ['commerceDialog','mallUnitDialog','wardrobeDialog']){active.add(id);assert.equal(paused(),true,id+' independently pauses the world');active.delete(id)}
  assert.equal(paused(),false);
  const shelf=readFileSync(new URL('../src/components/market/MarketplaceLiveShelf.tsx',import.meta.url),'utf8');

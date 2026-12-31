@@ -15,3 +15,133 @@ body{background:var(--xa-deep);color:var(--xa-ivory);font-family:var(--xa-font-b
 #wardrobeDialog,#moonInfoDialog,.citizen-dialogue{border-radius:3px;background:#14121c;border-color:#5f4e76;color:#f6f1e8}#talkDialog.cinematic-dialogue{border-radius:3px;background:#101018ee;border-color:#665381}#talkDialog.cinematic-dialogue .citizen-actions{background:#14121c}#wardrobeDialog button,#moonInfoDialog button,.citizen-dialogue button{border-radius:3px}#equipmentCards .inventory-item,#equipmentCards .inventory-collection{border-radius:3px;background:#16141e;border-color:#524366}#equipmentCards .inventory-glyph{border-radius:3px;background:#272037;color:#d9ccfb}#equipmentCards .inventory-item[data-state=equipped]{border-color:#96bf94;background:#202820}#equipmentCards .inventory-slot-number,#equipmentCards .inventory-item button{border-radius:2px}#equipmentCards .inventory-item h4{font-family:var(--xa-font-display);color:#f6f1e8}#equipmentCards .inventory-item p{color:#c6becf}
 #city-play button:focus-visible,#city-play summary:focus-visible,#city-directory a:focus-visible,#city-directory button:focus-visible,#city-directory summary:focus-visible,#wardrobeDialog button:focus-visible,#talkDialog button:focus-visible{outline:2px solid var(--premium-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#city-play button,#city-play summary,#city-directory button,#city-directory summary,#city-directory a,#wardrobeDialog button,#talkDialog button{transition:none!important;animation:none!important}}
+
+/* V2 small embedded layout only: keep the actual stage and inputs disjoint.
+   The game may scroll vertically rather than shrinking its camera or layering
+   the joystick over source information. Standalone and desktop are unchanged. */
+.page-embed:has(#city-play.embedded-game-layout) main{height:auto;min-height:100dvh;overflow:visible;padding:0 0 max(4px,env(safe-area-inset-bottom));}
+.page-embed:has(#city-play.embedded-game-layout) .layout:not(:has(>#city-directory:not([hidden]))){height:auto;min-height:100dvh;overflow:visible}
+.page-embed #city-play.embedded-game-layout:not(:has(+ #city-directory:not([hidden]))){height:auto;min-height:100dvh;overflow:visible}
+.page-embed #city-play.embedded-game-layout>.stage{flex:0 0 auto;min-height:320px;height:clamp(320px,40dvh,420px)!important;width:100%;aspect-ratio:auto!important}
+.page-embed #city-play.embedded-game-layout>.controls.play-dock{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-block:5px;padding-inline:8px;align-items:stretch}
+.page-embed #city-play.embedded-game-layout .play-primary{position:static;display:grid;grid-column:1/-1;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:6px;pointer-events:auto}
+.page-embed #city-play.embedded-game-layout .move-joystick{width:96px;height:96px;max-width:100%}
+.page-embed #city-play.embedded-game-layout .play-core{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px;max-width:none;width:auto;margin:0}
+.page-embed #city-play.embedded-game-layout .play-core button{min-height:44px;min-width:44px;padding:3px;white-space:normal;overflow-wrap:anywhere;font-size:11px}
+.page-embed #city-play.embedded-game-layout .play-primary[inert]{pointer-events:none}
+.page-embed #city-play.embedded-game-layout>.controls.play-dock:has(>details[open]:not([hidden])){grid-template-columns:1fr}
+.page-embed #city-play.embedded-game-layout>.controls.play-dock:has(>details[open]:not([hidden]))>.play-primary{display:none}
+.page-embed #city-play.embedded-game-layout>.controls.play-dock>details[open]>.play-panel-body{max-height:min(260px,45dvh);overflow:auto}
+.page-embed #city-play.embedded-game-layout:has(>.stage>#fallbackStage:not([hidden])) .play-primary{display:none}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails{display:grid;grid-template-columns:minmax(108px,136px) minmax(0,1fr);gap:8px;padding:8px;border-block-start:1px solid var(--xa-rule);background:#14131b;min-width:0}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails[hidden],.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails:not(:has(>:not([hidden]))){display:none}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #miniMapPanel{position:static;inset:auto;width:auto;z-index:auto;pointer-events:auto;box-shadow:none;min-width:0}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #miniMap{position:static;display:block;width:100%;height:auto;aspect-ratio:180/124}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #miniMapLabel{font-size:10px;overflow-wrap:anywhere}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #cityAtlasOpen{min-height:44px;width:100%;white-space:normal}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #placeInfo{position:static;inset:auto;width:auto;max-width:100%;min-width:0;z-index:auto;box-shadow:none;pointer-events:auto;overflow-wrap:anywhere;padding:8px;font-size:12px}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #placeInfo[hidden],.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #miniMapPanel[hidden]{display:none}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #miniMapPanel[hidden]+#placeInfo{grid-column:1/-1}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #placeInfo a{display:inline-flex;align-items:center;min-height:44px}
+.page-embed:has(#city-play.embedded-game-layout) .layout:has(>#city-directory:not([hidden])){height:100dvh;overflow:hidden}
+.page-embed .layout:has(>#city-directory:not([hidden])) #city-play.embedded-game-layout{overflow:hidden;min-height:0;height:100%}
+.page-embed .layout:has(>#city-directory:not([hidden])) #city-play.embedded-game-layout>.stage{min-height:0;height:auto!important;flex:1 1 0}
+.page-embed .layout:has(>#city-directory:not([hidden])) #city-play.embedded-game-layout #embeddedPlaceDetails{display:none}
+
+/* V3: priority to the playable camera in standalone City and page embed.
+   Existing controls are moved, not copied; only context-enabled actions are
+   presented on the dock. A real scrollable drawer holds optional UI. */
+:root:has(#city-play.game-hud-v3):not(.film-active):not(.intro-active) main{height:auto;min-height:100dvh;overflow:visible;padding:0 0 max(4px,env(safe-area-inset-bottom))}
+:root:has(#city-play.game-hud-v3):not(.film-active):not(.intro-active) .layout:not(:has(>#city-directory:not([hidden]))){height:auto;min-height:100dvh;overflow:visible}
+#city-play.game-hud-v3{height:auto;min-height:100dvh;overflow:visible;gap:0;--v3-surface:#14121c;--v3-line:#4c4259;--v3-text:#f6f1e8}
+#city-play.game-hud-v3>.hud{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px 8px;padding:4px max(8px,env(safe-area-inset-left)) 4px max(8px,env(safe-area-inset-right));align-items:center;background:#100e16;border-block-end:1px solid var(--v3-line);min-height:48px}
+#city-play.game-hud-v3 .hud-identity,#city-play.game-hud-v3 .hud-location{min-width:0;overflow:hidden}
+#city-play.game-hud-v3 .hud #district,#city-play.game-hud-v3 .hud #mode{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+#city-play.game-hud-v3 .hud #district{font-size:clamp(13px,2.4vw,16px)}
+#city-play.game-hud-v3 .hud #mode{font-size:11px}
+#city-play.game-hud-v3 .hud-actions{display:flex;gap:3px;flex-shrink:0}
+#city-play.game-hud-v3 .hud-actions button{min-width:44px;min-height:44px;padding:4px 6px}
+#city-play.game-hud-v3>.navigation-hud{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;padding:3px 8px;gap:4px;min-height:40px;background:#14121c;color:var(--v3-text)}
+#city-play.game-hud-v3 #navigationCue{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:1.2;min-width:0}
+#city-play.game-hud-v3 .camera-quick{grid-column:2;grid-row:1;align-self:start}
+#city-play.game-hud-v3 #eyeView{min-height:44px;min-width:44px}
+#city-play.game-hud-v3 .hud-context{grid-column:1/-1}
+#city-play.game-hud-v3.compact-hud .hud-context{display:none}
+#city-play.game-hud-v3 #cityHudTools{min-width:0;margin:0;padding:0;border:0;background:transparent;overflow:visible}
+#city-play.game-hud-v3 #cityHudToolsSummary{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px 10px;border:1px solid var(--v3-line);border-radius:8px;color:#eee4ff;background:#20192c;font-weight:700;font-size:12px;cursor:pointer;list-style:none;white-space:normal}
+#city-play.game-hud-v3 #cityHudToolsSummary::-webkit-details-marker{display:none}
+#city-play.game-hud-v3 #cityHudToolsSummary::after{content:'＋';font-size:16px;line-height:1}
+#city-play.game-hud-v3 #cityHudTools[open]>#cityHudToolsSummary::after{content:'−'}
+#city-play.game-hud-v3 #cityHudTools[open]{grid-column:1/-1;width:100%}
+#city-play.game-hud-v3 .city-hud-tools-body{display:grid;gap:6px;max-height:clamp(160px,35dvh,360px);overflow:auto;overscroll-behavior:contain;padding:7px;background:#14121c;border:1px solid var(--v3-line);border-radius:6px;touch-action:pan-y;text-align:start}
+#city-play.game-hud-v3 .city-hud-tools-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:4px}
+#city-play.game-hud-v3 .city-hud-tools-actions button{min-height:44px;min-width:44px;width:100%;font-size:12px;padding:5px;overflow-wrap:anywhere;white-space:normal}
+#city-play.game-hud-v3 .city-hud-tools-actions button[hidden]{display:none!important}
+#city-play.game-hud-v3 .city-hud-tools-body>details{display:block;width:100%;min-width:0;max-width:none;position:static;background:#181421;border:1px solid var(--v3-line);border-radius:5px}
+#city-play.game-hud-v3 .city-hud-tools-body>details[hidden]{display:none}
+#city-play.game-hud-v3 .city-hud-tools-body>details>summary{min-height:44px;display:flex;align-items:center;padding:5px 8px;cursor:pointer}
+#city-play.game-hud-v3 .city-hud-tools-body>details[open]>.play-panel-body{display:grid;max-height:220px;overflow:auto;overscroll-behavior:contain;padding:6px;gap:6px}
+#city-play.game-hud-v3 .city-hud-tools-body>details[open]>.play-more-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+#city-play.game-hud-v3 .city-hud-tools-body .camera-controls,#city-play.game-hud-v3 .city-hud-tools-body .camera-row{grid-column:1/-1;min-width:0}
+#city-play.game-hud-v3 .city-hud-tools-body select,#city-play.game-hud-v3 .city-hud-tools-body button,#city-play.game-hud-v3 .city-hud-tools-body a{min-height:44px}
+#city-play.game-hud-v3 .city-hud-tools-body #cityGps{margin:0;width:100%;position:static;flex:none}
+#city-play.game-hud-v3 .city-hud-tools-body #embeddedPlaceDetails{display:grid;grid-template-columns:minmax(108px,136px) minmax(0,1fr);gap:8px;padding:5px;min-width:0;border:0;background:#14121c}
+#city-play.game-hud-v3 #embeddedPlaceDetails:not(:has(>:not([hidden]))){display:none}
+#city-play.game-hud-v3 #embeddedPlaceDetails #miniMapPanel,#city-play.game-hud-v3 #embeddedPlaceDetails #placeInfo{position:static;inset:auto;width:auto;z-index:auto;max-width:100%;min-width:0;box-shadow:none;pointer-events:auto}
+#city-play.game-hud-v3 #embeddedPlaceDetails #miniMap{position:static;display:block;width:100%;height:auto;aspect-ratio:180/124}
+#city-play.game-hud-v3 #embeddedPlaceDetails #miniMapPanel[hidden],#city-play.game-hud-v3 #embeddedPlaceDetails #placeInfo[hidden]{display:none}
+#city-play.game-hud-v3 #embeddedPlaceDetails #miniMapPanel[hidden]+#placeInfo{grid-column:1/-1}
+#city-play.game-hud-v3 #embeddedPlaceDetails #placeInfo{padding:6px;font-size:12px;overflow-wrap:anywhere;align-self:start}
+#city-play.game-hud-v3 #embeddedPlaceDetails #cityAtlasOpen,#city-play.game-hud-v3 #embeddedPlaceDetails #placeInfo a{min-height:44px;white-space:normal}
+:root:not(.film-active):not(.intro-active) #city-play.game-hud-v3>.stage{flex:0 0 auto;min-height:320px;height:max(320px,calc(100dvh - clamp(195px,24dvh,230px)))!important;width:100%;aspect-ratio:auto!important}
+:root.page-embed:not(.film-active):not(.intro-active) #city-play.game-hud-v3>.stage{height:max(336px,calc(100dvh - clamp(140px,24dvh,210px)))!important}
+@media(pointer:coarse),(max-width:700px){:root.page-embed:not(.film-active):not(.intro-active) #city-play.game-hud-v3>.stage{height:max(336px,calc(100dvh - clamp(195px,24dvh,230px)))!important}}
+#city-play.game-hud-v3>.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px;padding:4px 8px;min-height:44px;background:#14121c}
+#city-play.game-hud-v3>.bar #near{flex:1 1 100px;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.2}
+#city-play.game-hud-v3>.bar button{min-width:44px;min-height:44px;padding:4px 8px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+#city-play.game-hud-v3>.bar #enter:disabled{display:none}
+#city-play.game-hud-v3>.controls.play-dock{display:block;position:static;padding:5px max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#0d0b12}
+#city-play.game-hud-v3 .play-primary{position:static;display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;justify-content:space-between;gap:6px;pointer-events:auto}
+#city-play.game-hud-v3 .move-joystick{width:88px;height:88px;max-width:100%;border-radius:50%;background:radial-gradient(circle,#262031c9,#17161fa8 75%)}
+#city-play.game-hud-v3 .joystick-thumb{border-radius:50%;width:36px;height:36px}
+#city-play.game-hud-v3 .play-core{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-content:center;min-width:0;max-width:none;width:auto;margin:0}
+#city-play.game-hud-v3 .play-core button{min-width:44px;min-height:44px;max-width:154px;padding:5px 8px;font-size:11px;line-height:1.16;white-space:normal;overflow-wrap:anywhere;border-radius:20px}
+#city-play.game-hud-v3 .play-core button:disabled,#city-play.game-hud-v3 .play-core button[hidden]{display:none}
+#city-play.game-hud-v3 .play-primary[inert]{pointer-events:none}
+#city-play.game-hud-v3:has(>.stage>#fallbackStage:not([hidden])) .play-primary{display:none}
+#city-play.game-hud-v3:has(#cityHudTools[open])>.controls.play-dock{display:none}
+:root:has(#city-play.game-hud-v3) .layout:has(>#city-directory:not([hidden])){height:100dvh;overflow:hidden}
+.layout:has(>#city-directory:not([hidden])) #city-play.game-hud-v3{min-height:0;height:100%;overflow:hidden}
+:root:not(.film-active):not(.intro-active) .layout:has(>#city-directory:not([hidden])) #city-play.game-hud-v3>.stage{min-height:0;height:auto!important;flex:1 1 0}
+@media(max-width:700px){#city-play.game-hud-v3 .city-hud-brand>span{display:none}#city-play.game-hud-v3 #cityHudToolsSummary{padding-inline:6px;max-width:110px}#city-play.game-hud-v3 .hud #district{font-size:13px}#city-play.game-hud-v3 .play-core button{max-width:110px;padding-inline:6px}#city-play.game-hud-v3 .city-hud-tools-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:500px){#city-play.game-hud-v3 .city-hud-tools-body{max-height:210px}:root:not(.film-active):not(.intro-active) #city-play.game-hud-v3>.stage{min-height:320px;height:320px!important}}
+
+/* Keep the drawer's inherited icon/button styles from inflating its rows. */
+#city-play.game-hud-v3 .city-hud-tools-actions{align-items:start;grid-auto-rows:minmax(44px,auto)}
+#city-play.game-hud-v3 .city-hud-tools-actions button{grid-area:auto;align-self:start;justify-self:stretch;height:auto;max-height:64px;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.15}
+#city-play.game-hud-v3 .city-hud-tools-actions button svg{inline-size:18px;block-size:18px;flex:0 0 18px;max-width:18px;max-height:18px}
+#city-play.game-hud-v3 .city-hud-tools-actions #menuToggle,#city-play.game-hud-v3 .city-hud-tools-actions #skyLook{grid-area:auto;min-width:44px;width:100%;height:auto;max-height:64px;justify-content:center;align-self:start}
+#city-play.game-hud-v3 .city-hud-tools-actions button[hidden]{display:none!important}
+
+/* Minimal play state: no separate bottom web-style bar; existing contextual
+   actions sit beside the real joystick. Extra movement controls remain opt-in
+   from the game menu and active flight/vehicle controls stay reachable. */
+#city-play.game-hud-v3>.bar:not(:has(>:not([hidden]))){display:none}
+#city-play.game-hud-v3 .city-hud-tools-body #near{font-size:12px;line-height:1.35;color:#ddd3e8;padding:6px;border-inline-start:2px solid #8e77af;overflow-wrap:anywhere;white-space:normal}
+#city-play.game-hud-v3 .play-core :is(#enter,#talk,#galleryWorkshop,#cityCommerce,#stadiumAction,#parcelOfferButton,#muralOpen):not([hidden]):not(:disabled){min-height:44px;min-width:44px;border-radius:20px;max-width:180px;padding-inline:12px;color:#f6f1e8;background:#2c223c;border-color:#9381b7}
+#city-play.game-hud-v3 .play-core #enter:not([hidden]):not(:disabled){background:var(--premium-active);color:var(--premium-ink);border-color:var(--premium-active)}
+#city-play.game-hud-v3:not(.expanded-native-actions):not(.game-hud-driving) .play-core :is(#vehicle,#brake,#jumpAction,#flightTrialAction){display:none}
+#city-play.game-hud-v3:not(.expanded-native-actions) .play-core :is(#eagleAction,#electricFlightAction):not([aria-pressed=true]){display:none}
+#city-play.game-hud-v3:has(#eagleAction[aria-pressed=true]) .play-core #jumpAction:not([disabled]):not([hidden]){display:inline-flex!important}
+#city-play.game-hud-v3 .play-core :is(#vehicle,#brake,#jumpAction,#eagleAction,#electricFlightAction,#flightTrialAction):disabled{display:none!important}
+#city-play.game-hud-v3 #cityHudExtraActions[aria-pressed=true]{background:var(--premium-active);color:var(--premium-ink)}
+/* Decorative center sight in the existing eyes camera only. Real input and
+   hit testing remain the original game's canvas/Interact control. */
+:root:not(.film-active):not(.intro-active) #city-play.game-hud-v3>.stage:has(>#world[data-camera-mode=eyes]):not(:has(>#fallbackStage:not([hidden]),>#worldScreen:not([hidden])))::after{content:'';position:absolute;z-index:2;inset:auto;left:50%;top:50%;width:7px;height:7px;border:1px solid #fff9;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 2px #15111a;pointer-events:none}
+
+/* Specialized service/creation buttons stay in their real native paths, but
+   the first screen exposes just Interact/Talk and the movement stick. */
+#city-play.game-hud-v3:not(.expanded-native-actions) .play-core :is(#galleryWorkshop,#cityCommerce,#stadiumAction,#parcelOfferButton,#muralOpen){display:none}
+
+/* Desktop embed: reserve the whole joystick dock within the iframe rather than clipping it below the camera. Mobile remains unchanged. */
+@media (min-width:701px) and (min-height:501px) and (pointer:fine){:root.page-embed:not(.film-active):not(.intro-active) #city-play.game-hud-v3>.stage{height:max(336px,calc(100dvh - 214px))!important}}

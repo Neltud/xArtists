@@ -88,6 +88,13 @@ export function compactRoomMarkers(markers,player,width,scale,measure){
  }).filter(m=>m.text);
 }
 
+// The immersive HUD needs no remote fallback card: actual active actions win,
+// otherwise one genuinely nearby label at most. Keep map/interaction authority.
+export function immersiveRoomMarkers(markers,player,width,scale,measure){
+ const near=markers.filter(m=>m.active||Math.hypot(m.worldX-player.x,m.worldZ-player.z)<=2.8);
+ return compactRoomMarkers(near,player,width,scale,measure).slice(0,1);
+}
+
 /** Fit the actual isolated mesh's bounding sphere, without walls or NPCs. */
 export function isolatedInspectionPose(bounds,zoom=1,aspect=1.6){
  if(!bounds||!Array.isArray(bounds.lo)||!Array.isArray(bounds.hi)||bounds.lo.length!==3||bounds.hi.length!==3||![...bounds.lo,...bounds.hi,aspect].every(Number.isFinite)||aspect<=0||bounds.hi.some((v,i)=>v<bounds.lo[i]))return null;
