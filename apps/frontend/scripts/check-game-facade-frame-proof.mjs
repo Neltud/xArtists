@@ -1,14 +1,31 @@
 // Test-only facade material evidence: actual fresh default WebGL framebuffer.
 // This review is of 3D glass/materials, not the independent HUD/label overlays.
 import assert from 'node:assert/strict';
-import {inflateSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {writeFile} from 'node:fs/promises';
 import {encodeBottomUpRgbaPng,framePixelEvidence} from './check-game-native-frame-proof.mjs';
 const sha256=b=>createHash('sha256').update(b).digest('hex');
+const RAW_ENCODING='rgba8-bottom-up-base64-chunks-v1',RAW_CHUNK_BYTES=12288;
+// One bounded page.evaluate result, individually encoded chunks. Do not
+// tolerate Buffer.from's permissive base64 decoding or legacy compressed inputs.
+function decodeNativeFacadeRgba(capture,expectedBytes){
+ const {pixelEncoding,rawByteLength,rawChunks}=capture;
+ assert(pixelEncoding===RAW_ENCODING&&rawByteLength===expectedBytes&&!Object.hasOwn(capture,'compressed'),'native facade raw format/length required');
+ assert(Number.isInteger(expectedBytes)&&expectedBytes>0&&expectedBytes<=16_000_000&&Array.isArray(rawChunks)&&rawChunks.length===Math.ceil(expectedBytes/RAW_CHUNK_BYTES),'native facade RGBA chunk count invalid');
+ const raw=Buffer.allocUnsafe(expectedBytes);let offset=0;
+ for(const chunk of rawChunks){
+  const n=Math.min(RAW_CHUNK_BYTES,expectedBytes-offset),encodedLength=4*Math.ceil(n/3);
+  assert(typeof chunk==='string'&&chunk.length===encodedLength,'native facade RGBA chunk length invalid');
+  const bytes=Buffer.from(chunk,'base64');
+  assert(bytes.length===n&&bytes.toString('base64')===chunk,'native facade RGBA chunk must be canonical base64');
+  bytes.copy(raw,offset);offset+=n;
+ }
+ assert.equal(offset,expectedBytes,'native facade RGBA incomplete');
+ return raw;
+}
 
 export function nativeFacadeProof(capture,expected){
- const {width,height,clip,triangles,quality,cameraMode,cameraEye,daylight,glBefore,glAfter,framebufferBinding,mutationCount,renderMode,renderPixels,renderDpr,canvasWidth,canvasHeight,compressed}=capture;
+ const {width,height,clip,triangles,quality,cameraMode,cameraEye,daylight,glBefore,glAfter,framebufferBinding,mutationCount,renderMode,renderPixels,renderDpr,canvasWidth,canvasHeight}=capture;
  assert(quality==='quality'&&mutationCount>=1,'fresh quality facade frame required');
  assert(triangles===expected.triangles&&triangles>1000,'facade geometry changed during capture');
  assert(cameraMode==='follow'&&Array.isArray(cameraEye)&&cameraEye.length===3&&cameraEye.every(Number.isFinite),'actual exterior follow camera required');
@@ -20,7 +37,7 @@ export function nativeFacadeProof(capture,expected){
  // this fixed CSS viewport. Preserve the native raster, without downsampling.
  assert(renderMode==='quality'&&renderPixels===`${width}x${height}`&&canvasWidth===width&&canvasHeight===height,'actual HD raster telemetry must match native dimensions');
  assert(width>=clip.width-1&&height>=clip.height-1&&width<=1920&&height<=1200&&Math.abs(renderDpr-width/clip.width)<=.003,'native HD dimensions inconsistent with CSS clip');
- const raw=inflateSync(Buffer.from(compressed,'base64'),{maxOutputLength:width*height*4});
+ const raw=decodeNativeFacadeRgba(capture,width*height*4);
  assert(raw.length===width*height*4,'native facade RGBA incomplete');
  const pixels=framePixelEvidence(raw,width,height),png=encodeBottomUpRgbaPng(raw,width,height);
  assert(png.length>10000&&png.readUInt32BE(16)>=300&&png.readUInt32BE(20)>=300,'real facade PNG required');
@@ -68,11 +85,15 @@ export async function captureFreshFacadeFrame(page,expected){
     if(glAfter!==0)throw new Error('native facade readPixels GL error '+glAfter);
     observer.disconnect(); // one readback, not an interactive timing sample
     const record={width,height,clip,triangles,quality:quality.value,cameraMode,cameraEye,daylight,glBefore,glAfter,framebufferBinding,mutationCount:mutations.length,renderMode:canvas.dataset.renderMode,renderPixels:canvas.dataset.renderPixels,renderDpr:Number(canvas.dataset.renderDpr),canvasWidth:canvas.width,canvasHeight:canvas.height};
-    diagnostic.stage='compressing-native-framebuffer';
-    new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer().then(buffer=>{
-     diagnostic.stage='encoding-native-framebuffer';
-     const bytes=new Uint8Array(buffer);let binary='';for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));finish(null,{...record,compressed:btoa(binary)});
-    },error=>finish(error));
+    // The native readback already succeeded. Browser CompressionStream's
+    // asynchronous completion can starve behind continuous software rendering.
+    // Encode the bounded raw bytes synchronously in this SAME observer callback;
+    // PNG compression remains lossless and happens only in Node after acceptance.
+    diagnostic.stage='encoding-native-framebuffer';
+    const rawChunks=[],chunkBytes=12288; // divisible by 3; no interior padding
+    for(let i=0;i<raw.length;i+=chunkBytes){const bytes=raw.subarray(i,i+chunkBytes);rawChunks.push(typeof bytes.toBase64==='function'?bytes.toBase64():btoa(String.fromCharCode(...bytes)))}
+    diagnostic.stage='transferring-native-framebuffer';
+    finish(null,{...record,pixelEncoding:'rgba8-bottom-up-base64-chunks-v1',rawByteLength:raw.length,rawChunks});
    }catch(error){finish(error)}
   });
   observer.observe(canvas,{attributes:true,attributeFilter:['data-static-world-triangles']});
