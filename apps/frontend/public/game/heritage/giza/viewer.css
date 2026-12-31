@@ -22,3 +22,9 @@
 
 /* RTL presentation only; never mirror the viewport, arrow heading, movement stick, canvas, or camera controls. */
 [dir=rtl] #panel,[dir=rtl] header,[dir=rtl] #sourceDialog,[dir=rtl] #vendorHost,[dir=rtl] #introCaption{text-align:start}[dir=rtl] #heritageJoystick,[dir=rtl] #viewport,[dir=rtl] #map canvas,[dir=rtl] #wayArrow{direction:ltr}[dir=rtl] #mobileControls{direction:ltr}[dir=rtl] #mobileControls button{direction:rtl}[dir=rtl] #flight-hud{direction:ltr}[dir=rtl] #flight-status,[dir=rtl] #flight-hud button{direction:rtl}
+
+/* Native item readout: outside compact menu, beneath scene focus, non-modal. */
+#vendorHost .xa-souvenir-panel [hidden],#vendorReadout[hidden],#vendorReadout [hidden]{display:none!important}
+#vendorReadout{position:fixed;z-index:11;left:50%;transform:translateX(-50%);bottom:76px;width:min(410px,calc(100vw - 28px));max-height:142px;overflow:auto;overscroll-behavior:contain;color:#fff4dc;background:#201b16e8;border:1px solid #d5b67e88;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.35;box-shadow:0 6px 20px #0005;text-align:start}
+#vendorReadout strong{font-family:Georgia,serif;font-size:14px;font-weight:600;display:block}#vendorReadout p{margin:3px 0 6px}#vendorReadout small{display:block;color:#ecd1a3;font-size:10px}#vendorReadout .vendor-readout-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#vendorReadout button{font-size:11px;padding:5px 8px;min-height:32px;text-align:start}
+@media(max-width:700px){#vendorReadout{bottom:165px;width:min(306px,calc(100vw - 30px));font-size:11px;max-height:142px;padding:7px 9px}#vendorReadout strong{font-size:13px}#vendorReadout button{min-height:34px;font-size:10px}}

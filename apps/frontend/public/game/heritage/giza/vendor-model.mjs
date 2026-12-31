@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {productForPart} from './vendor-ray.mjs';
 import {worldFromLocal,vendorActorPosition} from './vendor-registry.mjs';
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const fract=x=>x-Math.floor(x);
@@ -52,7 +53,7 @@ export function attachVendor(scene,ground,v,{mobile=true}={}){
   const root=new THREE.Group();root.name='Atelier fictif · créations virtuelles';root.position.set(v.position.x,plan.baseY,v.position.z);root.rotation.y=v.position.yaw;
   const mats=materialMaps(THREE,{size:mobile?128:256}),batches=new Map(),tmp=new THREE.Object3D();
   const featureNames=new Set();
-  function part(geometry,material,x,y,z,rx=0,ry=0,rz=0,name){tmp.position.set(x,y,z);tmp.rotation.set(rx,ry,rz);tmp.scale.set(1,1,1);tmp.updateMatrix();geometry.applyMatrix4(tmp.matrix);if(!batches.has(material))batches.set(material,{geometries:[],parts:new Set()});const b=batches.get(material);b.geometries.push(geometry.index?geometry.toNonIndexed():geometry);if(geometry.index)geometry.dispose();if(name){b.parts.add(name);featureNames.add(name)}}
+  function part(geometry,material,x,y,z,rx=0,ry=0,rz=0,name){tmp.position.set(x,y,z);tmp.rotation.set(rx,ry,rz);tmp.scale.set(1,1,1);tmp.updateMatrix();geometry.applyMatrix4(tmp.matrix);const productId=productForPart(name),key=material+'|'+(productId||'structure');if(!batches.has(key))batches.set(key,{material,productId,geometries:[],parts:new Set()});const b=batches.get(key);b.geometries.push(geometry.index?geometry.toNonIndexed():geometry);if(geometry.index)geometry.dispose();if(name){b.parts.add(name);featureNames.add(name)}}
   const box=(a,b,c,x,y,z,m,name)=>part(new THREE.BoxGeometry(a,b,c),m,x,y,z,0,0,0,name);
   const round=(a,b,c,x,y,z,m,r=.012,name)=>part(new RoundedBoxGeometry(a,b,c,1,r),m,x,y,z,0,0,0,name);
   const cyl=(r1,r2,h,x,y,z,m,n=12,name)=>part(new THREE.CylinderGeometry(r1,r2,h,n),m,x,y,z,0,0,0,name);
@@ -87,7 +88,7 @@ export function attachVendor(scene,ground,v,{mobile=true}={}){
   // Small unpriced contemporary violet plaque, no logo or fictional ancient lettering.
   box(.65,.23,.05,1.41,2.38,1.65,'violet','plaque');for(let i=0;i<3;i++)box(.35-i*.055,.015,.013,1.41,2.32+i*.05,1.685,'canvas','plaque');
   // One merged draw per material; preserve part IDs for CPU validation.
-  let triangles=0,drawCalls=0;for(const [name,b] of batches){const g=mergeGeometries(b.geometries,false);for(const q of b.geometries)q.dispose();if(!g)throw new Error('incompatible geometry '+name);g.computeBoundingBox();g.computeBoundingSphere();const m=new THREE.Mesh(g,mats[name]);m.castShadow=true;m.receiveShadow=true;m.name='atelier-'+name;m.userData.partNames=[...b.parts];root.add(m);triangles+=(g.index?.count||g.attributes.position.count)/3;drawCalls++}
+  let triangles=0,drawCalls=0;for(const [key,b] of batches){const name=b.material;const g=mergeGeometries(b.geometries,false);for(const q of b.geometries)q.dispose();if(!g)throw new Error('incompatible geometry '+name);g.computeBoundingBox();g.computeBoundingSphere();const m=new THREE.Mesh(g,mats[name]);m.castShadow=true;m.receiveShadow=true;m.name='atelier-'+key;m.userData.partNames=[...b.parts];if(b.productId)m.userData.vendorProductId=b.productId;root.add(m);triangles+=(g.index?.count||g.attributes.position.count)/3;drawCalls++}
   root.updateMatrixWorld(true);scene.add(root);
   const collision=Object.freeze({x:v.position.x,z:v.position.z,w:v.collision.w,d:v.collision.d});
   const actorPosition=Object.freeze(plan.actor);const metrics=Object.freeze({triangles,drawCalls,textureSize:mobile?128:256,textures:Object.values(mats).flatMap(m=>[m.map,m.bumpMap]).filter(Boolean).length,relief:plan.relief,parts:Object.freeze([...featureNames])});
