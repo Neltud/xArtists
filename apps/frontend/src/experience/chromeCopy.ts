@@ -14,6 +14,7 @@ const rows={
  enable3d:['Activer la 3D','Enable 3D','Activar 3D','3D aktivieren','Включить 3D','Увімкнути 3D','启用 3D','تفعيل العرض ثلاثي الأبعاد'],
  reduceScene:['Réduire la scène','Reduce scene','Reducir escena','Szene verkleinern','Уменьшить сцену','Зменшити сцену','缩小场景','تصغير المشهد'],
  expandScene:['Agrandir la scène','Expand scene','Ampliar escena','Szene vergrößern','Увеличить сцену','Збільшити сцену','放大场景','تكبير المشهد'],
+ navigationMenu:['Navigation','Navigation','Navegación','Navigation','Навигация','Навігація','导航','التنقل'],
  worldMap:['Carte du monde','World map','Mapa del mundo','Weltkarte','Карта мира','Карта світу','世界地图','خريطة العالم'],
  fullCity:['Ville plein écran','Full-screen city','Ciudad a pantalla completa','Stadt im Vollbild','Город во весь экран','Місто на весь екран','全屏城市','المدينة بملء الشاشة'],
  controls:['Commandes','Controls','Controles','Steuerung','Управление','Керування','操作方式','عناصر التحكم'],

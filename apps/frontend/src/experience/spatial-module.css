@@ -52,3 +52,24 @@
  .xa-spatial-cinematic .xa-spatial-frame{height:clamp(450px,calc(100svh - 324px - env(safe-area-inset-bottom,0px)),680px)}
  .xa-spatial-cinematic .xa-spatial-expanded .xa-spatial-frame{height:clamp(510px,82svh,900px)}
 }
+
+/* V2 embedded game: leave room for the actual native HUD instead of fitting the
+   iframe into the residual first screen. The page can scroll; the classic dApp
+   and the desktop action group retain their existing placement. */
+.xa-spatial-cinematic .xa-spatial-options{min-width:0;max-width:100%;margin:0}
+.xa-spatial-cinematic .xa-spatial-options summary{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px 10px;border:1px solid #867698;border-radius:5px;background:#1a1721;color:var(--xa-cinema-ink);font-size:12px;font-weight:650;cursor:pointer;list-style:none}
+.xa-spatial-cinematic .xa-spatial-options summary::-webkit-details-marker{display:none}
+.xa-spatial-cinematic .xa-spatial-options summary::after{content:'＋';font-size:15px;line-height:1}
+.xa-spatial-cinematic .xa-spatial-options[open] summary::after{content:'−'}
+@media(max-width:700px){
+ .xa-spatial-cinematic .xa-spatial-top{align-items:center;gap:8px}
+ .xa-spatial-cinematic .xa-spatial-identity{flex:1 1 155px}
+ .xa-spatial-cinematic .xa-spatial-options{flex:0 1 auto}
+ .xa-spatial-cinematic .xa-spatial-options[open]{flex:1 1 100%;width:100%}
+ .xa-spatial-cinematic .xa-spatial-options[open] .xa-spatial-actions{margin-top:5px}
+ .xa-spatial-cinematic .xa-spatial-frame{height:max(780px,calc(100svh - env(safe-area-inset-bottom,0px)))}
+ .xa-spatial-cinematic .xa-spatial-expanded .xa-spatial-frame{height:max(900px,100svh)}
+}
+@media(pointer:coarse) and (orientation:landscape){
+ .xa-spatial-cinematic .xa-spatial-frame,.xa-spatial-cinematic .xa-spatial-expanded .xa-spatial-frame{height:max(720px,100svh)}
+}
