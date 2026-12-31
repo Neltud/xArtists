@@ -13,6 +13,10 @@ xArtists privilégie une dApp simple pour les artistes, les galeries et les visi
 
 ## Actualisation du 31 décembre 2026
 
+### Lieux et commerces virtuels — 31 décembre, 21 h 17
+
+Le [pilote #974](https://github.com/Neltud/xArtists/pull/974) est déployé sur la version publique 0.144.0 (`80be7fe428401cf5ad4a7772cec042eeee4c5f6e`). Les interactions avec les trois objets virtuels de Gizeh ont été testées en conditions natives locales sur mobile et ordinateur. Les prochaines étapes sont la finition des décors, l'accessibilité lorsque WebGL est indisponible et l'extension des interactions à d'autres lieux après validation. Aucun paiement ni contrat fournisseur n'est impliqué. L'atlas comprend 24 entrées documentées dont cinq accès à des expériences 3D dédiées ; Culture City compte 48 lieux fonctionnels, soit 45 services distincts et trois lieux communautaires reliés à ceux-ci. Les lieux narratifs et les modules métiers restent deux usages complémentaires, pas 72 missions 3D achevées.
+
 ### Suite de la localisation et des parcours — 31 décembre, 20 h 34
 
 Le [lot #973](https://github.com/Neltud/xArtists/pull/973) est effectivement publié sur la [version 0.144.0](https://xartists.art/build-info.json) (`c5289174741ce698d6b3294dc1a1665660a72339`). Les corrections ciblées du Marketplace et des commandes du lecteur musical volontaire ont été contrôlées en russe et en arabe sur le site public. Le travail de traduction intégrale des autres interfaces et missions continue. La découverte des boutiques virtuelles liées aux destinations doit être validée en 3D avant chaque nouvelle publication ; toute vente d’un produit physique exige en plus un fournisseur et des conditions commerciales vérifiés. Les prototypes privés, simulations et offres indicatives ne constituent pas une ouverture commerciale.

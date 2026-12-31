@@ -8,6 +8,10 @@
 
 ## Actualisation du 31 décembre 2026
 
+### Mise à jour du 31 décembre, 21 h 17 (CET)
+
+Le [lot #974](https://github.com/Neltud/xArtists/pull/974) est déployé : [version 0.144.0](https://xartists.art/build-info.json), SHA `80be7fe428401cf5ad4a7772cec042eeee4c5f6e`, build à 20:15:41 UTC ([publication Pages](https://github.com/Neltud/xArtists/actions/runs/53031337622)). Les 11 workflows de révision et les 5 workflows de publication ont réussi. L'inspection de trois objets virtuels au stand fictif de Gizeh et son panneau compact ont été testés sur les parcours natifs locaux tactile et clavier. Les six sources publiques modifiées correspondent au commit ; la répétition de l'interaction dans un navigateur public sans WebGL n'a pas été possible. Aucun souvenir réel, achat, paiement, mint ou récompense commerciale n'est activé.
+
 ### Mise à jour du 31 décembre, 20 h 34 (CET)
 
 Le [lot #973](https://github.com/Neltud/xArtists/pull/973) est fusionné et désormais en production. La [version publique 0.144.0](https://xartists.art/build-info.json) sert le commit `c5289174741ce698d6b3294dc1a1665660a72339` (build du 31 décembre à 19:31:39 UTC ; [déploiement Pages](https://github.com/Neltud/xArtists/actions/runs/53024736403)). Les 19 workflows de révision et les 9 workflows de publication ont réussi. Les libellés ciblés du Marketplace (musée, enchères, avertissement de contrôle du wallet et du contrat) et du lecteur musical volontaire ont été observés sur les pages publiques en russe et en arabe. Les autres libellés et les textes de contenu restent soumis à leur propre contrôle. Aucun achat, paiement, mint, trading ou lecture musicale n’a été activé par ce lot.
