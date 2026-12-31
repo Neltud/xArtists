@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict'
 export async function checkGameIntro(browser,origin,{capture=async()=>{}}={}){
  for(const mobile of [false,true]){
@@ -13,7 +14,7 @@ export async function checkGameIntro(browser,origin,{capture=async()=>{}}={}){
    });
    const page=await context.newPage();page.setDefaultTimeout(120000);page.on('pageerror',e=>errors.push(e.message));
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();await enableExtendedControls(page);
    const before=await page.evaluate(()=>({checkpoint:localStorage.getItem('culture-city-checkpoint-v1'),progress:document.querySelector('#progress').textContent}));
    await page.locator('#introOpen').click();
    await page.locator('#world[data-intro-scene="city"]').waitFor();

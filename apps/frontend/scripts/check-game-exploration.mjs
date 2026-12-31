@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import {waitForRead} from './check-game-poll.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -12,7 +13,7 @@ export async function checkExploration(browser,origin){
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});await enableExtendedControls(page,{map:true});
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    await page.locator('#miniMapPanel').waitFor({state:'visible'});
    const panel=await page.locator('#miniMapPanel').boundingBox(),stage=await page.locator('.stage').boundingBox();
@@ -40,7 +41,7 @@ export async function checkMovingJump(browser,origin){
   await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   try{
    const page=await ctx.newPage();await page.goto(origin+'/game/?place=academy',{waitUntil:'domcontentloaded'});
-   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});await enableExtendedControls(page,{map:true});
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    await waitForRead(()=>page.evaluate(()=>document.querySelector('#map').dataset.localZ!==undefined&&!document.querySelector('#jumpAction').disabled),v=>v,{label:'moving jump ready'});
    await page.evaluate(()=>{let a=[];window.jumpTrace=a;const map=document.querySelector('#map'),world=document.querySelector('#world');const tick=()=>{a.push({z:+map.dataset.localZ,h:+world.dataset.jumpHeight});if(a.length<1000)requestAnimationFrame(tick)};requestAnimationFrame(tick)});

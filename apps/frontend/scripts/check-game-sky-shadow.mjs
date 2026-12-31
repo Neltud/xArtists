@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 // Real local-build browser proof: actual public start, controls and walk.
 // No position/clock injection, CSS hiding, fake data attributes or external writes.
 import assert from 'node:assert/strict';
@@ -22,7 +23,7 @@ async function contextFor(mobile=false){
  return {context,page,errors,writes};
 }
 async function graphics(page,mode,weather){
- await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();
+ await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();await enableExtendedControls(page);
  const menu=page.locator('.play-more'),summary=menu.locator('summary');
  if(await menu.getAttribute('open')===null)await summary.click();
  await page.locator('#qualityMode').selectOption(mode);

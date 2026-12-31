@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {buildings} from '../public/game/city-map.mjs';
 export async function checkStadium(browser,origin,{screenshots=false,mobiles=[false,true]}={}){
@@ -6,7 +7,7 @@ export async function checkStadium(browser,origin,{screenshots=false,mobiles=[fa
   try{await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());await ctx.addInitScript(p=>{if(window!==window.top)return;if(sessionStorage.getItem('stadium-fixture'))return;sessionStorage.setItem('stadium-fixture','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:b.door.x,z:b.door.z+8});
    const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(120000);page.setDefaultNavigationTimeout(120000);
    const wait=(sel,txt)=>page.locator(sel).filter({hasText:txt}).waitFor();
-   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait('#renderStatus','Ville 3D locale');
+   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait('#renderStatus','Ville 3D locale');await enableExtendedControls(page);
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl').getError()),0);
    if(screenshots)await page.screenshot({path:'/tmp/qa-city-stadium-exterior-'+width+'.png',timeout:120000});

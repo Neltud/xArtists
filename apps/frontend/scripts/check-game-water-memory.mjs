@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {waterMemoryPoint} from '../public/game/city-water-memory.mjs';
 
@@ -7,7 +8,7 @@ export async function checkWaterMemory(browser,origin,{capture=async()=>{}}={}){
  try{
   await context.route('**/*',r=>{const req=r.request();if(req.method()!=='GET'){writes.push(req.url());return r.abort()}if(!req.url().startsWith(origin+'/'))return r.abort();if(req.url().includes('city-water-memory-pack'))chunks.add(req.url());return r.continue()});
   const page=await context.newPage();page.setDefaultTimeout(120000);page.on('pageerror',e=>errors.push(e.message));
-  async function ready(){await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});}
+  async function ready(){await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();await enableExtendedControls(page);await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});}
   async function read(){return page.locator('#world').evaluate(c=>({u:Number(c.dataset.waterMemoryX),h:Number(c.dataset.waterMemoryGround)}));}
   async function walkUntil(pred){const end=Date.now()+150000;await page.locator('#world').click({position:{x:12,y:12}});await page.keyboard.down('ArrowUp');try{let p=await read();while(!pred(p)&&Date.now()<end){await page.waitForTimeout(100);p=await read();}assert(pred(p),'Water memory movement: '+JSON.stringify(p));return p;}finally{await page.keyboard.up('ArrowUp');}}
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await ready();
@@ -36,7 +37,7 @@ export async function checkWaterMemoryStreet(browser,origin,{capture=async()=>{}
   await context.route('**/*',r=>{if(r.request().method()!=='GET'){writes.push(r.request().url());return r.abort()}return r.request().url().startsWith(origin+'/')?r.continue():r.abort()});
   const page=await context.newPage();page.setDefaultTimeout(120000);page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-254,z:-50},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:Math.PI/2})));
-  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await page.locator('#world[data-water-memory-model="original"]').waitFor();await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();
+  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await page.locator('#world[data-water-memory-model="original"]').waitFor();await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();await enableExtendedControls(page);
   await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('culture-city-checkpoint-v1')).player);const start=await read();assert(start.x<-250&&Math.abs(start.z+50)<.1);await capture(page,'street-before-walk');
   const touch=await context.newCDPSession(page),rect=await page.locator('#moveJoystick').boundingBox();assert(rect);const center={x:rect.x+rect.width/2,y:rect.y+rect.height/2};

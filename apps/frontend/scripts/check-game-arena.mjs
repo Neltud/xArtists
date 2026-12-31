@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {replayMatchProof,hashMatchProof} from '../public/game/arena-proof.mjs';
@@ -32,7 +33,7 @@ export async function checkGameArena(browser,origin){
  try{
   await allowLocal(city,origin);const page=await city.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(origin+'/game/?place=venues',{waitUntil:'domcontentloaded'});
-  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:60000});
+  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:60000});await enableExtendedControls(page);
   await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
   await page.locator('#menuToggle').click();const trigger=page.locator('#notebookPlayArena');await trigger.waitFor({state:'visible',timeout:20000});await trigger.click();
   await page.locator('#serviceDialog[open]').waitFor({timeout:20000});assert.match(await page.locator('#serviceFrame').getAttribute('src'),/arena.html$/);

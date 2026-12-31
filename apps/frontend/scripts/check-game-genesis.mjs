@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import {waitForRead} from './check-game-poll.mjs';
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
@@ -16,7 +17,7 @@ export async function checkGenesis(browser,origin){
   },{door});
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(device,'console',m.text().slice(0,320))});
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
+  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});await enableExtendedControls(page);
   if(device==='mobile')await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
   else await page.locator('#qualityMode').evaluate(e=>{e.value='quality';e.dispatchEvent(new Event('change'))});
   // The earlier state may still be a quality-tier frame from before the mode switch.

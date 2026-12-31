@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat,mkdir} from 'node:fs/promises';
@@ -27,7 +28,7 @@ async function contextFor(mobile=false){
  return {context,page,errors,writes};
 }
 async function graphics(page,mode){
- await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();
+ await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();await enableExtendedControls(page);
  await page.locator('#qualityMode').evaluate((e,mode)=>{e.value=mode;e.dispatchEvent(new Event('change'))},mode);
 }
 async function capture(page,name){

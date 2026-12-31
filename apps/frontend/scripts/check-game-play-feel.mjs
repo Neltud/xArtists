@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat,mkdir} from 'node:fs/promises';
@@ -26,7 +27,7 @@ try{
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await page.goto(origin+(mobile?'/game/?place=academy':'/game/'),{waitUntil:'domcontentloaded'});
-   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:45000});
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:45000});await enableExtendedControls(page);
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    await page.locator('#jumpAction:not([disabled])').waitFor();
    // Observe rendered telemetry only, with no simulation/state injection.
@@ -88,7 +89,7 @@ try{
   await context.addInitScript(seed=>{if(!localStorage.getItem('culture-city-checkpoint-v1'))localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify(seed))},seed);
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:45000});
+  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:45000});await enableExtendedControls(page);
   await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
   const waitBall=async predicate=>{
    const deadline=Date.now()+120000;

@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {buildings} from '../public/game/city-map.mjs';
 import {stadiumGates,gateDirection,gateYaw,gateVector,gateLabel} from '../public/game/city-stadium-gates.mjs';
@@ -13,7 +14,7 @@ export async function checkStadiumGates(browser,origin){
    await ctx.addInitScript(({player,yaw})=>{if(window!==window.top||sessionStorage.getItem('gates-fixture'))return;sessionStorage.setItem('gates-fixture','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player,car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw}));},{player,yaw:gateYaw(g)});
    const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(150000);
    const wait=(sel,txt)=>page.locator(sel).filter({hasText:txt}).waitFor();
-   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait('#renderStatus','Ville 3D locale');
+   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait('#renderStatus','Ville 3D locale');await enableExtendedControls(page);
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    await page.locator('#enter').tap();await wait('#mode','Intérieur');assert.equal(new URL(page.url()).searchParams.get('place'),'venues');
    await page.locator('#stadiumAction').waitFor({state:'visible'});await wait('#miniMapLabel',gateLabel(g));

@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
@@ -10,7 +11,7 @@ export async function checkEnclosedCamera(browser,origin){
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await page.goto(origin+'/game/?place='+place+'&room='+room,{waitUntil:'domcontentloaded',timeout:120000});
-   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:120000});
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:120000});await enableExtendedControls(page);
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    const world=page.locator('#world');
    await world.click({position:{x:12,y:12}});

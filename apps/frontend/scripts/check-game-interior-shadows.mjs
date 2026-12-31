@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 // Full built-dist Studio interior contact proof; actual UI and accepted guest walk.
 // No position/time injection, no CSS hiding, no GL-state writes, no external traffic.
 import assert from 'node:assert/strict';
@@ -47,7 +48,7 @@ async function until(predicate,label,ms=150000){
  throw Error(label+' '+JSON.stringify(last));
 }
 async function settings(mode){
- await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();
+ await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();await enableExtendedControls(page);
  const menu=page.locator('.play-more'),summary=menu.locator('summary');
  if(await menu.getAttribute('open')===null)await summary.click();
  await page.locator('#qualityMode').selectOption(mode);

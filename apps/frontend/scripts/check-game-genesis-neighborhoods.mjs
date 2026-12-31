@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {ambientResidents} from '../public/game/city-ambient-life.mjs';
 import {blocked} from '../public/game/city-map.mjs';
@@ -18,7 +19,7 @@ export async function checkGenesisNeighborhoods(browser,origin,{ids=['social-0',
   const asset='/game/art/genesis-npc/xa-'+String(character.index).padStart(4,'0')+'.mjs';page.on('response',r=>{if(new URL(r.url()).pathname===asset)packResponses.push(r.status())});
   try{
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});await enableExtendedControls(page);
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    const data=await waitForRead(()=>page.locator('#world').evaluate(c=>({ids:(c.dataset.genesisIds||'').split(',').filter(Boolean).map(Number),lods:(c.dataset.genesisLods||'').split(',').filter(Boolean),count:Number(c.dataset.genesisRendered)})),v=>v.ids.includes(character.index)&&v.count===v.ids.length&&v.lods.length===v.count&&v.lods.every(x=>x==='far'),{timeout:75000,label:'Genesis neighborhood '+id});
    assert(data.count>0&&data.count<=12);assert(packResponses.includes(200),'new resident asset did not load from the game origin: '+asset);assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()),0);

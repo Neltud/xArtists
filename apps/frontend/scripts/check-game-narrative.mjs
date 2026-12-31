@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 // Production-artifact browser test: two guest accessible viewports and an
 // independent actual 3D door/terminal walk. No quiz/progress injection, clock
 // tampering, network writes, wallet, live transactions, or mock game routes.
@@ -118,7 +119,7 @@ async function street(){
  const {approachTerminal}=await import('./check-game-terminal-approach.mjs');
  const {context,page,errors}=await contextFor(1440,{checkpointOnly:true});
  try{
-  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale',120000);await assertFresh(page);
+  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale',120000);await enableExtendedControls(page);await assertFresh(page);
   const world=page.locator('#world');assert.equal(await world.evaluate(c=>c.getContext('webgl')?.getError()),0);
   await wait(page,'#navigationCue',/Mission 1\/48.*Office d.accueil/);assert.match(await page.locator('#waypoint').textContent(),/Office d.accueil/);assert.match(await page.locator('#mode').textContent(),/À pied/);
   await shot(page,'street-mission1-guide');
@@ -141,7 +142,7 @@ async function cinematic(){
  const capture=async()=>page.evaluate(()=>{const d=document.querySelector('#world').dataset;return {mode:d.cameraMode,resident:d.conversationResident,mouth:d.conversationMouth,fish:d.genesisFish,triangles:Number(d.genesisFishTriangles),clock:document.querySelector('#clock').textContent,playerSpeed:Number(d.playerSpeed),checkpoint:JSON.parse(localStorage.getItem('culture-city-checkpoint-v1')).player,message:document.querySelector('#talkMessage').textContent,voice:document.querySelector('#talkVoiceStatus').textContent,localFrench:window.speechSynthesis?.getVoices().filter(v=>v.localService&&/^fr(?:[-_]|$)/i.test(v.lang)).length??0,voicePressed:document.querySelector('#talkVoice').getAttribute('aria-pressed'),waypoint:document.querySelector('#waypoint').textContent,mission:document.querySelector('#talkMission').textContent,progress:document.querySelector('#progress').textContent,journey:localStorage.getItem('culture-city-journey-v1'),savedProgress:JSON.parse(localStorage.getItem('culture-city-progress-v1')||'null')}});
  const save=()=>writeFile(resolve(artifact,'cinematic-progress.json'),JSON.stringify(report,null,2));
  try{
-  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale',120000);await assertFresh(page);
+  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale',120000);await enableExtendedControls(page);await assertFresh(page);
   await page.locator('#world[data-genesis-fish="XA-0267"][data-camera-eye]').waitFor({state:'attached',timeout:120000});const world=page.locator('#world');assert.equal(await world.evaluate(c=>c.getContext('webgl')?.getError()),0);
   await page.keyboard.press('g');await page.locator('#talkDialog.cinematic-dialogue[open]').waitFor({timeout:90000});await page.locator('#world[data-conversation-resident="local-233"][data-camera-mode="dialogue"]').waitFor({state:'attached',timeout:90000});
   const start=await capture();report.start=start;await save();assert.equal(start.fish,'XA-0267');assert(start.triangles>=1000&&start.triangles<=1900);assert.match(start.message,/Poisson fantastique.*XA-0267/);assert.match(start.mission,/Mission 1\/48.*Office d.accueil/);assert.match(start.progress,/0 XP/);
@@ -165,7 +166,7 @@ async function birdCinematic(){
  const capture=()=>page.evaluate(()=>{const d=document.querySelector('#world').dataset;return {mode:d.cameraMode,resident:d.conversationResident,mouth:d.conversationMouth,bird:d.genesisBird,triangles:Number(d.genesisBirdTriangles),fish:d.genesisFish,clock:document.querySelector('#clock').textContent,playerSpeed:Number(d.playerSpeed),checkpoint:JSON.parse(localStorage.getItem('culture-city-checkpoint-v1')).player,message:document.querySelector('#talkMessage').textContent,voice:document.querySelector('#talkVoiceStatus').textContent,localFrench:window.speechSynthesis?.getVoices().filter(v=>v.localService&&/^fr(?:[-_]|$)/i.test(v.lang)).length??0,voicePressed:document.querySelector('#talkVoice').getAttribute('aria-pressed'),progress:document.querySelector('#progress').textContent,savedProgress:JSON.parse(localStorage.getItem('culture-city-progress-v1')||'null')}});
  const save=()=>writeFile(resolve(artifact,'bird-cinematic-progress.json'),JSON.stringify(report,null,2));
  try{
-  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale',120000);await assertFresh(page);
+  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale',120000);await enableExtendedControls(page);await assertFresh(page);
   await page.locator('#world[data-genesis-bird="XA-0264"][data-camera-eye]').waitFor({state:'attached',timeout:120000});const world=page.locator('#world');assert.equal(await world.evaluate(c=>c.getContext('webgl')?.getError()),0);
   await page.keyboard.press('g');await page.locator('#talkDialog.cinematic-dialogue[open]').waitFor({timeout:90000});await page.locator('#world[data-conversation-resident="local-230"][data-camera-mode="dialogue"]').waitFor({state:'attached',timeout:90000});
   const start=await capture();report.start=start;await save();assert.equal(start.bird,'XA-0264');assert(start.triangles>=2000&&start.triangles<=2350);assert.match(start.message,/Oiseau fantastique.*XA-0264/);assert.match(start.progress,/0 XP/);
@@ -184,7 +185,7 @@ async function cubeCinematic(){
  const capture=()=>page.evaluate(()=>{const d=document.querySelector('#world').dataset;return {mode:d.cameraMode,resident:d.conversationResident,aperture:d.conversationMouth,cube:d.genesisCube,triangles:Number(d.genesisCubeTriangles),bird:d.genesisBird,fish:d.genesisFish,clock:document.querySelector('#clock').textContent,playerSpeed:Number(d.playerSpeed),checkpoint:JSON.parse(localStorage.getItem('culture-city-checkpoint-v1')).player,message:document.querySelector('#talkMessage').textContent,voice:document.querySelector('#talkVoiceStatus').textContent,localFrench:window.speechSynthesis?.getVoices().filter(v=>v.localService&&/^fr(?:[-_]|$)/i.test(v.lang)).length??0,voicePressed:document.querySelector('#talkVoice').getAttribute('aria-pressed'),progress:document.querySelector('#progress').textContent,savedProgress:JSON.parse(localStorage.getItem('culture-city-progress-v1')||'null')}});
  const save=()=>writeFile(resolve(artifact,'cube-cinematic-progress.json'),JSON.stringify(report,null,2));
  try{
-  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale',120000);await assertFresh(page);
+  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale',120000);await enableExtendedControls(page);await assertFresh(page);
   await page.locator('#world[data-genesis-cube="XA-0268"][data-camera-eye]').waitFor({state:'attached',timeout:120000});const world=page.locator('#world');assert.equal(await world.evaluate(c=>c.getContext('webgl')?.getError()),0);
   const exterior=await capture();report.exterior=exterior;await save();assert(exterior.triangles>=970&&exterior.triangles<=1850);assert.equal(exterior.bird,'XA-0264');assert.equal(exterior.fish,'XA-0267');
   await page.keyboard.press('g');await page.locator('#talkDialog.cinematic-dialogue[open]').waitFor({timeout:90000});await page.locator('#world[data-conversation-resident="local-234"][data-camera-mode="dialogue"]').waitFor({state:'attached',timeout:90000});

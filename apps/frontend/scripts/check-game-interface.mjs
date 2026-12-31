@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -32,11 +33,11 @@ export async function checkGameInterface(browser,origin){
    if(mobile){
     assert.equal(await page.locator('#ambientToggle').getAttribute('aria-pressed'),'true');
     assert.equal(await page.evaluate(()=>window.__mobileAmbientLoops.length),0,'mobile must not play without gesture');
-    await options.tap();
+    await enableExtendedControls(page);await options.tap();
     const limit=performance.now()+15000;let audio;
     do{audio=await page.evaluate(()=>window.__mobileAmbientLoops.map(c=>c.state));if(audio.includes('running'))break;await delay(50)}while(performance.now()<limit);
     assert.deepEqual(audio,['running'],'first real touch starts exactly one native ambience context');
-   }else await options.click();
+   }else{await enableExtendedControls(page);await options.click();}
    await page.locator('#qualityStatus').waitFor({state:'visible'});
    await page.locator('.play-more>summary').click();
    await page.locator('#menuToggle').click();assert(await page.locator('#city-directory').isVisible());
@@ -133,7 +134,7 @@ export async function checkGameFootfall(browser,origin){
   const tools=page.locator('.play-more>summary'),toggle=page.locator('#ambientToggle');
   assert.equal(await toggle.getAttribute('aria-pressed'),'true','ambient preference defaults to on');
   assert.deepEqual(await sound(),{loops:[],steps:[],contexts:[]},'sound must not autoplay before a trusted gesture');
-  await tools.click();
+  await enableExtendedControls(page);await tools.click();
   await until('native AudioContext running on first trusted gesture without toggling',async()=>
    await toggle.getAttribute('aria-pressed')==='true'&&(await sound()).contexts.some(c=>c.state==='running'));
   let actual=await sound();assert.equal(actual.loops.length,1);assert.equal(actual.contexts.length,1);assert.equal(actual.contexts[0].state,'running');
@@ -157,7 +158,7 @@ export async function checkGameFootfall(browser,origin){
   await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
   assert.equal(await toggle.getAttribute('aria-pressed'),'false','mute survives reload');
-  await tools.click();await settled();assert.deepEqual(await sound(),{loops:[],steps:[],contexts:[]},'stored mute blocks audio on first gesture');
+  await enableExtendedControls(page);await tools.click();await settled();assert.deepEqual(await sound(),{loops:[],steps:[],contexts:[]},'stored mute blocks audio on first gesture');
   await toggle.click();await until('native AudioContext running after explicit re-enable',async()=>(await sound()).contexts.some(c=>c.state==='running'));
   assert.equal((await sound()).loops.length,1,'no duplicate ambience loops');
   assert.deepEqual(errors,[]);

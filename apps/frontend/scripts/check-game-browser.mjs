@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import {saveVehicleEvidence} from './check-game-native-frame-proof.mjs'
 import {saveFacadeEvidence} from './check-game-facade-frame-proof.mjs'
 import {shoppingSites} from '../public/game/city-shopping.mjs'
@@ -111,7 +112,7 @@ try{
    const context=await browser.newContext({viewport:{width:1440,height:1000}});
    try{
     await context.route('**/*',route=>{const url=route.request().url();if(!url.startsWith(origin+'/'))return route.abort();if(!enabled&&url===origin+'/game/city-vehicle-hero.mjs')return route.fulfill({contentType:'text/javascript',body:"export const heroVehicleTargets=()=>new Set();export const vehicleHeroMesh=()=>{throw new Error('disabled for benchmark')};"});return route.continue()});
-    const test=await context.newPage();await test.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(test,'#renderStatus','Ville 3D locale');
+    const test=await context.newPage();await test.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(test,'#renderStatus','Ville 3D locale');await enableExtendedControls(test);
     await test.locator('.play-more > summary').click();await test.locator('#qualityMode').selectOption('quality');await wait(test,'#qualityStatus','100 %');
     await test.locator(enabled?'#world[data-hero-vehicles="1"]':'#world[data-hero-vehicles="0"]').waitFor({state:'attached',timeout:30000});
     return summarizeVehicleFrames(await sampleVehicleFrames(test),enabled);
@@ -150,7 +151,7 @@ try{
      return route.continue();
     });
     const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale');
+    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
     await page.locator('.play-more > summary').click();await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %');
     await page.locator('.play-more > summary').click();
     await page.locator('#world[data-static-world-triangles]').waitFor({state:'attached',timeout:30000});
@@ -204,7 +205,7 @@ try{
  assert.equal(await gameChoice.getAttribute('href'),'/game/?lang=fr')
  await gameChoice.click()
  await page.waitForURL(origin+'/game/?lang=fr')
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  assert.equal(await page.locator('#city-directory').isVisible(),false)
  assert.equal(await page.locator('.xa-app').count(),0)
  assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2))
@@ -231,7 +232,7 @@ try{
  await page.locator('.xa-first-hero').waitFor({state:'visible',timeout:120000})
  console.log('PASS root chooser explicit Game enters fullscreen game; classic home remains explicit')
  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded',timeout:120000})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('#menuToggle').click()
  const exhibitions=page.locator('#exhibitionRoutes')
  await exhibitions.locator('summary').click()
@@ -249,7 +250,7 @@ try{
  console.log('PASS four exhibition routes are selectable and clearable without covering the city')
  await page.goto(origin+'/art-hunter/index.html',{waitUntil:'domcontentloaded'})
  await page.locator('.culture-city-link').click()
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('#menuToggle').click()
  // Observe the actual notification at emission, even if a slow software
  // renderer hides it again before the browser driver finishes the click.
@@ -281,7 +282,7 @@ try{
  await page.locator('#journeyNext').click()
  await wait(page,'#navigationCue','Maison xPortal')
  await page.reload({waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await wait(page,'#navigationCue','Maison xPortal')
  assert.equal(await page.locator('#journeySelect').inputValue(),'crypto')
  assert.equal(await page.evaluate(()=>localStorage.getItem('culture-city-journey-v1')),'crypto');
@@ -314,7 +315,7 @@ try{
  const skyMobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  await skyMobile.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const skyMobilePage=await skyMobile.newPage();await skyMobilePage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
- await wait(skyMobilePage,'#renderStatus','Ville 3D locale')
+ await wait(skyMobilePage,'#renderStatus','Ville 3D locale');await enableExtendedControls(skyMobilePage);
  await skyMobilePage.locator('#skyLook').tap()
  await skyMobilePage.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
  await skyMobilePage.locator('#skyLook').tap()
@@ -349,7 +350,7 @@ try{
  await skyMobilePage.locator('#skyMode').selectOption('cloud')
  await skyMobilePage.locator('#world[data-sky-weather="Nuageux"]').waitFor({state:'visible'})
  await skyMobilePage.reload({waitUntil:'domcontentloaded'})
- await wait(skyMobilePage,'#renderStatus','Ville 3D locale')
+ await wait(skyMobilePage,'#renderStatus','Ville 3D locale');await enableExtendedControls(skyMobilePage);
  await skyMobilePage.locator('#world[data-sky-weather="Nuageux"]').waitFor({state:'visible'})
  assert.equal(await skyMobilePage.locator('#skyMode').inputValue(),'cloud')
  console.log('PASS mobile sky choice survives reload')
@@ -360,7 +361,7 @@ try{
  const tip=citizenDialogue(districtAt(resident.x,resident.z).id)
  await page.addInitScript(({x,z})=>{if(location.protocol==='about:'||window.top!==window||sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:resident.x,z:resident.z})
  await page.goto(skyReturn,{waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  // Software WebGL runners can take >12 wall seconds to hit-test this visible,
  // enabled button after the sky scenes. Preserve the real click and dialog/route
  // assertions; allow the same bounded 60s used for renderer startup.
@@ -392,13 +393,13 @@ try{
  mysteryPage.on('pageerror',error=>mysteryErrors.push(error.message))
  await mysteryPage.addInitScript(()=>{if(sessionStorage.getItem('mystery-fixture'))return;sessionStorage.setItem('mystery-fixture','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-4,z:-7.1},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))})
  await mysteryPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
- await wait(mysteryPage,'#renderStatus','Ville 3D locale')
+ await wait(mysteryPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(mysteryPage);
  await mysteryPage.locator('#talk').click({timeout:30000})
  await wait(mysteryPage,'#talkMessage','Archiviste des Brumes')
  await wait(mysteryPage,'#talkMessage','laboratoire')
  await mysteryPage.locator('#talkClose').click()
  await mysteryPage.reload({waitUntil:'domcontentloaded'})
- await wait(mysteryPage,'#renderStatus','Ville 3D locale')
+ await wait(mysteryPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(mysteryPage);
  await mysteryPage.locator('#talk').click({timeout:30000})
  await wait(mysteryPage,'#talkMessage','Nous nous retrouvons')
  assert.equal(await mysteryPage.evaluate(()=>JSON.parse(localStorage.getItem('culture-city-mystery-memory-v1')).encounters),2)
@@ -409,7 +410,7 @@ try{
  const pilots=['studio','nft-factory','market','dao','wallet']
  for(const id of pilots){
   await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
-  await wait(page,'#renderStatus','Ville 3D locale')
+  await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   await wait(page,'#navigationCue','Écran mural')
   if(id==='studio'){
    assert.equal(await page.locator('.play-more').getAttribute('open'),null)
@@ -489,7 +490,7 @@ try{
   assert(room.wallScreen&&guide?.path.length>=2,'missing actual wall route for '+b.id)
   for(let i=1;i<guide.path.length;i++)assert(interiorSegmentClear(guide.path[i-1],guide.path[i],(x,z)=>!insideBlocked(room,x,z)),'blocked route '+b.id)
   await page.goto(origin+'/game/?place='+b.id,{waitUntil:'domcontentloaded'})
-  await wait(page,'#renderStatus','Ville 3D locale')
+  await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   await wait(page,'#district',b.name)
   await wait(page,'#navigationCue','Écran mural')
   await page.locator('#screenName').filter({hasText:b.name}).waitFor({state:'attached',timeout:20000})
@@ -504,7 +505,7 @@ try{
  console.log('PASS all 48 actual hall addresses, physical wall routes, visible cues and closed services before walking')
  // Walk around the actual Studio furniture and use an observation point.
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('#world').click({position:{x:12,y:12}})
  const studio=buildings.find(b=>b.id==='studio')
  const readPosition=()=>page.locator('#map').evaluate(map=>{
@@ -530,7 +531,7 @@ try{
  assert(!await page.locator('.controls').evaluate(el=>el.inert))
  console.log('PASS object proximity, inspection lens and return to existing scene')
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('#world').click({position:{x:12,y:12}})
  await moveAxis('x',-5.4)
  await wait(page,'#near','Atelier des matières')
@@ -552,7 +553,7 @@ try{
  // using the navigation HUD's read-only coordinates, not injected positions.
  const museum=buildings.find(b=>b.id==='museum'),museumPlan=museumWorld(museum),upperLink=museumPlan.links.upper;
  await page.goto(origin+'/game/?place=museum',{waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('.play-more > summary').click()
  await page.locator('#qualityMode').selectOption('performance')
  await page.locator('.play-more > summary').click()
@@ -639,7 +640,7 @@ try{
  // riddle, and verify that reload cannot produce a second local reward.
  async function approachTreasure(zone){
   await page.goto(origin+'/game/?place=studio&room='+zone,{waitUntil:'domcontentloaded'})
-  await wait(page,'#renderStatus','Ville 3D locale')
+  await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   await page.locator('#world').click({position:{x:12,y:12}})
   await moveAxis('x',treasureSpot(roomFor(studio,zone)).x)
   await wait(page,'#near',zone==='wing'?'Énigme':'Coffre')
@@ -668,7 +669,7 @@ try{
  console.log('PASS local key puzzle, locked chest, once-only relic and reload persistence')
  // Save, reload and erase an actual local mural using only in-game controls.
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('#leaveBuilding').click()
  await page.locator('#muralOpen').click()
  await page.locator('#artEditor').waitFor({state:'visible'})
@@ -677,7 +678,7 @@ try{
  await page.locator('#tagSave').click()
  await wait(page,'#tagFeedback','Fresque enregistrée')
  await page.reload({waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('#muralOpen').click()
  assert.equal(await page.locator('#tagText').inputValue(),'ART 2056')
  await page.locator('#tagErase').click()
@@ -710,7 +711,7 @@ try{
  await spatialFrame.waitFor({state:'visible'})
  assert.equal(await spatialFrame.getAttribute('src'),'/game/?place=studio&embed=page&lang=en')
  await city.locator('html[data-game-locale="en"]').waitFor({state:'attached'})
- await wait(city,'#renderStatus',/^Local 3D city · no transaction$/)
+ await wait(city,'#renderStatus',/^Local 3D city · no transaction$/);await enableExtendedControls(city);
  assert.equal(await city.locator('#renderStatus').getAttribute('data-status-key'),'rendered')
  assert.equal(await city.locator('#renderStatus').getAttribute('lang'),'en')
  assert.equal(await city.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
@@ -826,7 +827,7 @@ try{
   localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:door,car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}));
  },museumDoor)
  await m.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
- await wait(m,'#renderStatus','Ville 3D locale')
+ await wait(m,'#renderStatus','Ville 3D locale');await enableExtendedControls(m);
  await m.locator('#menuToggle').tap()
  await wait(m,'#count','0 / 48')
  await separatedFromScene(m,'#city-directory')
@@ -852,7 +853,7 @@ try{
  assert(await museumEntry.evaluate(el=>el===document.activeElement))
  assert.equal(m.url(),museumUrl)
  await m.reload({waitUntil:'domcontentloaded'})
- await wait(m,'#renderStatus','Ville 3D locale')
+ await wait(m,'#renderStatus','Ville 3D locale');await enableExtendedControls(m);
  await m.locator('#menuToggle').tap()
  await wait(m,'#count','1 / 48')
  await m.locator('#journeySelect').selectOption('finance')
@@ -868,7 +869,8 @@ try{
  console.log('PASS external destination keeps the player inside and displays a physical exit route')
  console.log('PASS touch: direct museum entry, separate mural, service returns to the same place and focus, reload persists')
  await m.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
- await wait(m,'#renderStatus','Ville 3D locale')
+ await wait(m,'#renderStatus','Ville 3D locale');
+ assert.equal(await m.locator('#cityHudExtraActions').getAttribute('aria-pressed'),'false','compact HUD is default');
  const mobileErrors=[];m.on('pageerror',e=>mobileErrors.push(e.message))
  const joystick=m.locator('#moveJoystick')
  for(const width of [320,390,430]){
@@ -905,6 +907,7 @@ try{
   }else assert(stickBox.y>=sceneRect.y+sceneRect.height-1,'docked joystick covers the scene at '+width)
   assert(await m.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+2),'mobile HUD overflow '+width)
  }
+ await enableExtendedControls(m);
  for(const [width,height] of [[320,650],[390,690],[430,844],[760,400]]){
   await m.setViewportSize({width,height})
   await m.locator('.play-more > summary').tap()
@@ -956,7 +959,7 @@ try{
  await m.locator('#serviceDialog').waitFor({state:'hidden'})
 
  await m.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
- await wait(m,'#renderStatus','Ville 3D locale')
+ await wait(m,'#renderStatus','Ville 3D locale');await enableExtendedControls(m);
 
  await m.locator('.play-more > summary').tap()
  await m.locator('#reset').tap()
@@ -1007,7 +1010,7 @@ try{
  marketPage.on('pageerror',e=>marketErrors.push(e.message))
  marketPage.on('console',m=>{if(m.type()==='error'&&m.text().includes('Content Security Policy'))marketErrors.push(m.text())})
  await marketPage.goto(origin+'/game/?place=trading',{waitUntil:'domcontentloaded'})
- await wait(marketPage,'#renderStatus','Ville 3D locale')
+ await wait(marketPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(marketPage);
  await wait(marketPage,'#worldCoverageLine','12 événements recensés dans les médias')
  assert.equal(await marketPage.locator('#worldCoverage a').getAttribute('href'),coverageSource.url)
  await marketPage.locator('#worldCoveragePause').click()
@@ -1067,7 +1070,7 @@ try{
  })
  const artPage=await artContext.newPage();artPage.on('pageerror',e=>artErrors.push(e.message))
  await artPage.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
- await wait(artPage,'#renderStatus','Ville 3D locale')
+ await wait(artPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(artPage);
  await artPage.locator('#artWallButton').click()
  await wait(artPage,'#artWallStatus','1 annonce vérifiée')
  await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
@@ -1100,7 +1103,7 @@ try{
  await artPage.locator('#artWallClose').click()
  for(const id of ['museum','maison','gallery-builder','collective-gallery']){
   await artPage.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
-  await wait(artPage,'#renderStatus','Ville 3D locale')
+  await wait(artPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(artPage);
   await artPage.locator('#artWallButton').click()
   await wait(artPage,'#artWallStatus','1 annonce vérifiée')
   await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
@@ -1108,7 +1111,7 @@ try{
   assert.equal(await artPage.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
  }
  await artPage.goto(origin+'/game/#cityMarket',{waitUntil:'domcontentloaded'})
- await wait(artPage,'#renderStatus','Ville 3D locale')
+ await wait(artPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(artPage);
  await artPage.locator('#artWallDialog').waitFor({state:'visible'})
  await wait(artPage,'#artWallStatus','1 annonce vérifiée')
  await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
@@ -1122,7 +1125,7 @@ try{
  // Separate synthetic six-listing fixture tests pagination, not actual mainnet stock.
  multiArtFixture=true
  await artPage.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
- await wait(artPage,'#renderStatus','Ville 3D locale')
+ await wait(artPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(artPage);
  await artPage.locator('#artWallButton').click()
  await wait(artPage,'#artWallStatus','6 annonces vérifiées')
  await wait(artPage,'#artWallPage','Page 1 / 2')
@@ -1154,7 +1157,7 @@ try{
  const gardenPage=await gardenContext.newPage(),gardenErrors=[],site=gardenSites[0];gardenPage.on('pageerror',e=>gardenErrors.push(e.message))
  await gardenPage.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),site.approach)
  await gardenPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
- await wait(gardenPage,'#renderStatus','Ville 3D locale');await wait(gardenPage,'#near',site.name)
+ await wait(gardenPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(gardenPage);await wait(gardenPage,'#near',site.name)
  await gardenPage.locator('#enter').click();await gardenPage.locator('#portal').waitFor({state:'visible'})
  await wait(gardenPage,'#buildingName',site.name)
  assert.equal(await gardenPage.locator('#moduleLink').getAttribute('href'),buildings.find(b=>b.id===site.service).path+'/?view=page')
@@ -1170,7 +1173,7 @@ try{
    const spawn=i===0?{x:shop.x,z:shop.z+shop.depth/2+1.5}:shop.door
    await page.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),spawn)
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
-   await wait(page,'#renderStatus','Ville 3D locale');await wait(page,'#near',shop.name)
+   await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);await wait(page,'#near',shop.name)
    if(i===0){
     await page.locator('#menuToggle').click()
     await page.locator('#cityShops summary').click()
@@ -1219,7 +1222,7 @@ try{
    retailPage.on('pageerror',e=>retailErrors.push(e.message))
    await retailPage.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),shop.approach)
    await retailPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
-   await wait(retailPage,'#renderStatus','Ville 3D locale')
+   await wait(retailPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(retailPage);
    await wait(retailPage,'#near',shop.name)
    await retailPage.locator('#enter').tap()
    await wait(retailPage,'#buildingName',shop.name)

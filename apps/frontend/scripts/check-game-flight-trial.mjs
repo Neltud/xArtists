@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat,mkdir} from 'node:fs/promises';
@@ -27,7 +28,7 @@ try {
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   try {
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:45000});
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:45000});await enableExtendedControls(page);
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    await page.locator('#trafficMode').evaluate(e=>{e.value='calm';e.dispatchEvent(new Event('change'))});
    const read=()=>page.evaluate(()=>{const d=document.querySelector('#world').dataset;return {phase:d.electricFlightMode,height:+d.electricFlightHeight,x:+d.electricFlightX,z:+d.electricFlightZ,speed:+d.electricFlightSpeed,trial:d.flightTrialPhase,count:+d.flightTrialCount}});

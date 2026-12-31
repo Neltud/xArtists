@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict'
 import {approachTerminal} from './check-game-terminal-approach.mjs'
 import {buildings} from '../public/game/city-map.mjs'
@@ -24,7 +25,7 @@ export async function checkGameTerminalQuotes(browser, origin){
    const page=await mobile.newPage(), requests=[]
    page.on('request',req=>{if(quoteRequest.test(req.url())&&!permittedGameSnapshot(req,origin)) requests.push(req.url())})
    await page.goto(origin+'/game/?place='+place,{waitUntil:'domcontentloaded'})
-   await wait(page,'#renderStatus','Ville 3D locale')
+   await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
    const placeLabel=await page.locator('#mode').innerText()
    await approachTerminal(page,page,roomFor(buildings.find(b=>b.id===place),'hall'))
    await page.locator('#enter').tap()

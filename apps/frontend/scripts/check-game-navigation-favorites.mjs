@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat,mkdir} from 'node:fs/promises';
@@ -27,7 +28,7 @@ try{
   const row=page.locator('#directory li[data-place-id="museum"]'),pin='#directory li[data-place-id="museum"] .notebook-pin';
   const map=async()=>{await click('#menuToggle');await click('[data-notebook-view="map"]');};
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-  await waitText('#renderStatus','Ville 3D locale');
+  await waitText('#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   await map();await waitText('#count','0 / 48');
   const stage=await page.locator('.stage').boundingBox(),drawer=await page.locator('#city-directory').boundingBox();
   assert(stage&&drawer&&stage.height>=100);
@@ -47,7 +48,7 @@ try{
   await click('#menuClose');
   await click('.play-more > summary');await page.locator('#qualityMode').selectOption('performance');await waitText('#qualityStatus','65 %');
   await click('.play-more > summary');
-  await page.reload({waitUntil:'domcontentloaded'});await waitText('#renderStatus','Ville 3D locale');
+  await page.reload({waitUntil:'domcontentloaded'});await waitText('#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   assert.equal(await page.locator('#qualityMode').inputValue(),'performance');
   await map();await click('#favoriteFilter');
   assert.equal(await page.locator('#directory li[data-place-id]').count(),1);
