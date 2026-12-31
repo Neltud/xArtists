@@ -1,0 +1,25 @@
+const ids=['es','de','ru','uk','zh','ar'],rows={
+gps:'GPS · Lugares|GPS · Orte|GPS · Места|GPS · Місця|GPS · 地点|GPS · أماكن',
+map:'Minimapa|Minikarte|Мини-карта|Мінікарта|小地图|خريطة مصغرة',
+mapHide:'Plegar mapa|Karte einklappen|Свернуть карту|Згорнути карту|收起地图|طي الخريطة',
+mapShow:'Mostrar mapa|Karte anzeigen|Показать карту|Показати карту|显示地图|إظهار الخريطة',
+choose:'Elige un destino|Ziel wählen|Выбрать пункт назначения|Обрати пункт призначення|选择目的地|اختر وجهة',
+hint:'Elige un lugar real en el mapa o lista. GPS manual: una ruta del cuaderno o brújula sustituye este punto; no hay movimiento automático.|Wähle einen echten Ort auf Karte oder Liste. Manuelles GPS: Journal- oder Kompassroute ersetzt diesen Wegpunkt; keine automatische Bewegung.|Выбери реальное место на карте или в списке. Ручной GPS: маршрут журнала или компаса заменяет точку; без автоматического перемещения.|Обери реальне місце на карті або в списку. Ручний GPS: маршрут щоденника чи компаса замінює точку; без автоматичного руху.|在地图或列表选择真实地点。手动 GPS：手册或指南针路线将替换航点；不自动移动。|اختر مكانًا حقيقيًا على الخريطة أو القائمة. GPS يدوي: مسار الدفتر أو البوصلة يستبدل النقطة؛ لا حركة تلقائية.',
+clear:'Cancelar GPS|GPS löschen|Отменить GPS|Скасувати GPS|清除 GPS|إلغاء GPS',
+status:'GPS inactivo|GPS inaktiv|GPS выключен|GPS неактивний|GPS 未启用|GPS غير نشط',
+outside:'Sigue la salida del edificio para calcular la ruta exterior.|Folge dem Gebäudeausgang für die Straßenroute.|Следуй к выходу здания для расчёта уличного маршрута.|Йди до виходу будівлі для розрахунку вуличного маршруту.|走到建筑出口以计算街道路程。|اتبع مخرج المبنى لحساب مسار الشارع.',
+here:'Estás en el lugar seleccionado · ningún cuestionario completado|Du bist am gewählten Ort · kein Quiz abgeschlossen|Ты в выбранном месте · викторина не пройдена|Ти у вибраному місці · тест не пройдено|你已在所选地点 · 未完成测验|أنت في المكان المحدد · لم يكتمل الاختبار',
+paused:'GPS en pausa|GPS pausiert|GPS на паузе|GPS на паузі|GPS 已暂停|GPS متوقف مؤقتًا',
+flight:'Ruta terrestre no disponible aquí|Bodenroute hier nicht verfügbar|Наземный маршрут здесь недоступен|Наземний маршрут тут недоступний|此处无地面路线|المسار الأرضي غير متاح هنا',
+noRoute:'Sin ruta verificada|Keine geprüfte Route|Проверенного маршрута нет|Немає перевіреного маршруту|无已验证路线|لا يوجد مسار موثّق',
+arrived:'Cerca del punto · ninguna misión completada|Nahe am Wegpunkt · keine Mission abgeschlossen|Рядом с точкой · задание не выполнено|Поруч із точкою · завдання не виконано|接近航点 · 未完成任务|بالقرب من النقطة · لم تكتمل مهمة',
+route:'Ruta terrestre|Bodenroute|Наземный маршрут|Наземний маршрут|地面路线|مسار أرضي',
+mission:'Cuestionarios aprobados|Quiz bestanden|Викторины пройдены|Тести пройдено|已通过测验|الاختبارات الناجحة',
+visited:'Visitados|Besucht|Посещено|Відвідано|已参观|تمت زيارتها',
+next:'Siguiente objetivo|Nächstes Ziel|Следующая цель|Наступна ціль|下一个目标|الهدف التالي',
+mapAria:'Minimapa local. Pulsa un edificio visible para elegirlo o usa la lista GPS.|Lokale Minikarte. Wähle ein sichtbares Gebäude oder die GPS-Liste.|Локальная мини-карта. Нажми видимое здание или используй список GPS.|Локальна мінікарта. Натисни видиму будівлю або скористайся списком GPS.|本地小地图。点击可见建筑或使用 GPS 列表。|خريطة محلية مصغرة. اضغط مبنى ظاهرًا أو استخدم قائمة GPS.',
+unavailable:'Mapa GPS no disponible sin motor 3D|GPS-Karte ohne 3D-Engine nicht verfügbar|Карта GPS недоступна без 3D-движка|Карта GPS недоступна без 3D-рушія|GPS 地图需要 3D 引擎|خريطة GPS غير متاحة دون محرك ثلاثي الأبعاد',
+allDone:'Todos los cuestionarios aprobados|Alle Quiz bestanden|Все викторины пройдены|Усі тести пройдено|所有测验已通过|تم اجتياز جميع الاختبارات',
+district:'Culture City|Culture City|Culture City|Culture City|Culture City|Culture City'
+};
+export const gpsExtra=Object.freeze(Object.fromEntries(ids.map((id,i)=>[id,Object.freeze(Object.fromEntries(Object.entries(rows).map(([k,v])=>[k,v.split('|')[i]])))])));

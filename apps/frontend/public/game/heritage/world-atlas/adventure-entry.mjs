@@ -1,3 +1,5 @@
+import{experienceExtra}from'./atlas-experience-copy-eight.mjs';
+import{atlasText}from'./atlas-locale.mjs';
 // One existing world map; the planner only selects existing catalogue cards.
 // A story selection grants no mission credit, travel, purchase or film access.
 import {bucegiLaunchURL} from './bucegi-portal.mjs';
@@ -31,7 +33,7 @@ export async function mountExperience({doc=document,win=window}={}){
  if(!main||!sites||!search||!details)return;
  // The actual atlas module top-level fetch may still be pending.
  if(!sites.querySelector('.site[data-site="0"]'))await new Promise(resolve=>{const observer=new win.MutationObserver(()=>{if(sites.querySelector('.site[data-site="0"]')){observer.disconnect();resolve()}});observer.observe(sites,{childList:true});if(sites.querySelector('.site[data-site="0"]')){observer.disconnect();resolve()}});
- const lang=doc.documentElement.lang==='en'?'en':'fr',c=copy[lang];
+ const lang=doc.documentElement.lang,c=copy[lang]??experienceExtra[lang];if(!c)throw Error('Untranslated atlas planner locale');
  let sacsay=false;
  // The certified portal module is imported only if its actual catalogue card exists.
  // In addition require the canonical public origin: never advertise a loopback candidate.
@@ -52,7 +54,7 @@ export async function mountExperience({doc=document,win=window}={}){
  free.onclick=()=>update('exploration',true);story.onclick=()=>update('story',true);
  win.addEventListener('popstate',event=>{const mode=readExperience(win.location.search,event.state?.atlasExperience);update(mode);try{win.sessionStorage.setItem(UI_KEY,mode)}catch{}});
  for(const row of destinations){
-  const button=el('button',row[lang],{type:'button','data-experience-site':row.id,'aria-label':c.choose+' '+row[lang]});
+  const button=el('button',(row[lang]??atlasText(lang,row.fr)),{type:'button','data-experience-site':row.id,'aria-label':c.choose+' '+(row[lang]??atlasText(lang,row.fr))});
   button.onclick=()=>{
    // Use actual atlas list selection; reset only its search filter, preserving map and progression.
    search.value='';search.dispatchEvent(new win.Event('input',{bubbles:true}));

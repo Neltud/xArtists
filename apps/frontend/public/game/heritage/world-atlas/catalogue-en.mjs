@@ -1,3 +1,5 @@
+import{CATALOGUE_EIGHT_EXTRA}from'./catalogue-extra-languages.mjs';
+import{siteLabel}from'./catalogue-site-labels.mjs';
 // Display translation only. Original site names, source URLs and numerical
 // facts retained in catalogue.json. These rows correspond to exact source order.
 export const EN=Object.freeze([
@@ -26,4 +28,4 @@ export const EN=Object.freeze([
 ['Romania · Southern Carpathians','Regional alpine terrain; naturally eroded conglomerate formations. Babele marker ~2200 m, Sfinxul ~2225 m according to the park; exact dimensions not surveyed.','Virtual route · regional Copernicus GLO-30 terrain, approximate markers and interpreted rocks; real Peștera Ialomiței, with educational then fictional interior scenes. No collection or transaction.'],
 ['Peru · Cusco','Three zigzag terraces with massive stone walls; the park is distinct from the city of Cusco. Published geographic reference.','Investigation 01 · documentary reference. Interpreted terrain and architecture; the story passage/chamber is fictional. Portal status below.'],
 ].map(Object.freeze));
-export function catalogueDisplay(s,i,lang){if(lang!=='en')return s;const e=EN[i];if(!e)throw new Error('Untranslated atlas row');return {...s,'Pays / région':e[0],'Mesures documentées':e[1],'Priorité et limites':e[2]}}
+export function catalogueDisplay(s,i,lang){if(lang==='fr')return s;const e=(lang==='en'?EN:CATALOGUE_EIGHT_EXTRA[lang])?.[i];if(!e)throw new Error('Untranslated atlas row');return {...s,Site:siteLabel(i,lang,s.Site),'Pays / région':e[0],'Mesures documentées':e[1],'Priorité et limites':e[2]}}

@@ -6,3 +6,7 @@
 .first-target{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#13252ac9;border:1px solid #e8dfb977;padding:6px 12px;border-radius:20px;color:#fff4d8;font-size:12px;white-space:nowrap;pointer-events:none}.first-target[hidden]{display:none}#targetArrow{display:inline-block;font-size:20px;color:#f8d8a1;line-height:1}
 
 @media(max-width:700px){.first-target{top:48px;max-width:90%;font-size:11px}}
+
+/* Locale text only; fixed camera/joystick compass retain physical orientation. */
+.survey-nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end;min-width:0}.survey-nav label{font-size:.8rem;white-space:nowrap}.survey-nav select{max-width:145px}.toolbar label{max-width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.toolbar select{max-width:100%;min-width:0}.toolbar #state{overflow-wrap:anywhere}.stage{direction:ltr}.scale,.first-target{max-width:calc(100% - 25px);white-space:normal;overflow-wrap:anywhere}html[dir=rtl] .scale,html[dir=rtl] #targetDistance{direction:rtl}.scale:empty{display:none}.foot>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){header{gap:10px;flex-wrap:wrap}.survey-nav{justify-content:flex-start;gap:8px}.survey-nav select{padding:5px}.toolbar label{width:100%}.toolbar select{max-width:100%;width:min(100%,290px)}.scale{max-width:165px}.first-target{max-width:90%}}
