@@ -3,6 +3,15 @@
 # The frontend is the backwards-compatible default for every existing service.
 set -eu
 
+# Image-backed releases carry a source file in a read-only image layer.
+# Ignore environment-only claims of image identity on legacy Git builds.
+unset XARTISTS_IMAGE_SOURCE_SHA
+if [ -f /usr/local/share/xartists/image-source-sha ]; then
+  XARTISTS_IMAGE_SOURCE_SHA=$(cat /usr/local/share/xartists/image-source-sha)
+  : "${XARTISTS_IMAGE_SOURCE_SHA:=invalid-image-source}"
+  export XARTISTS_IMAGE_SOURCE_SHA
+fi
+
 case "${XARTISTS_ROLE:-frontend}" in
   api)
     # Never route API traffic to Nginx's SPA fallback.

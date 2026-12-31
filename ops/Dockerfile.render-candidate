@@ -1,0 +1,9 @@
+# Only used after the shared Render image was built once on GitHub Actions.
+# No source rebuild, registry push, secret, or service deployment occurs here.
+FROM xartists-shared-render:ci
+ARG SOURCE_SHA
+RUN test "${#SOURCE_SHA}" = 40 && printf '%s' "$SOURCE_SHA" | grep -Eq '^[0-9a-f]{40}$' && \
+    mkdir -p /usr/local/share/xartists && \
+    printf '%s\n' "$SOURCE_SHA" > /usr/local/share/xartists/image-source-sha && \
+    chmod 0444 /usr/local/share/xartists/image-source-sha
+LABEL org.opencontainers.image.revision="$SOURCE_SHA"
