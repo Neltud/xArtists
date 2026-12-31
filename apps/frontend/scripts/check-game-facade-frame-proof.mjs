@@ -33,29 +33,44 @@ export async function captureFreshFacadeFrame(page,expected){
   const canvas=document.getElementById('world'),quality=document.getElementById('qualityMode');
   if(!canvas||!quality)return reject(new Error('actual facade canvas/quality missing'));
   let done=false,observer;
+  const diagnostic={stage:'waiting-for-mutation',callbacks:0,triangleMutations:0,rejected:{noMutation:0,hidden:0,quality:0,clip:0,triangles:0,camera:0,daylight:0,raster:0},last:null};
+  const rejectFrame=reason=>{diagnostic.rejected[reason]++;diagnostic.stage='rejected:'+reason;};
   const finish=(error,result)=>{if(done)return;done=true;observer?.disconnect();clearTimeout(timer);error?reject(error):resolve(result)};
-  const timer=setTimeout(()=>finish(new Error('no fresh native facade frame within 60s')),60000);
+  const timer=setTimeout(()=>finish(new Error('no fresh native facade frame within 60s; diagnostic='+JSON.stringify({expected,diagnostic}))),60000);
   // drawStaticWorld writes this dataset for EACH actual exterior render; the
   // observer runs after the complete synchronous renderer in the same frame,
   // before the default framebuffer can be discarded by the compositor.
   observer=new MutationObserver(records=>{
    const mutations=records.filter(r=>r.attributeName==='data-static-world-triangles');
-   if(done||!mutations.length||document.hidden||quality.value!=='quality')return;
+   if(done)return;
+   diagnostic.callbacks++;diagnostic.triangleMutations+=mutations.length;
+   diagnostic.last={hidden:document.hidden,quality:quality.value};
+   if(!mutations.length){rejectFrame('noMutation');return;}
+   if(document.hidden){rejectFrame('hidden');return;}
+   if(quality.value!=='quality'){rejectFrame('quality');return;}
    try{
     const rect=canvas.getBoundingClientRect(),clip={x:rect.x,y:rect.y,width:rect.width,height:rect.height};
-    if(Object.keys(clip).some(k=>Math.abs(clip[k]-expected.clip[k])>1))return;
+    diagnostic.last.clip=clip;
+    if(Object.keys(clip).some(k=>Math.abs(clip[k]-expected.clip[k])>1)){rejectFrame('clip');return;}
     const triangles=Number(canvas.dataset.staticWorldTriangles),cameraMode=canvas.dataset.cameraMode,cameraEye=canvas.dataset.cameraEye?.split(',').map(Number)||[],daylight=Number(canvas.dataset.skyDaylight);
-    if(triangles!==expected.triangles||cameraMode!=='follow'||!Number.isFinite(daylight)||Math.abs(daylight-(expected.label==='noon'?1:.25))>.001)return;
+    Object.assign(diagnostic.last,{triangles,cameraMode,cameraEye,daylight});
+    if(triangles!==expected.triangles){rejectFrame('triangles');return;}
+    if(cameraMode!=='follow'){rejectFrame('camera');return;}
+    if(!Number.isFinite(daylight)||Math.abs(daylight-(expected.label==='noon'?1:.25))>.001){rejectFrame('daylight');return;}
     const gl=canvas.getContext('webgl');if(!gl||gl.isContextLost())throw new Error('native WebGL unavailable');
     const width=gl.drawingBufferWidth,height=gl.drawingBufferHeight;
-    if(width<300||height<300||width*height>4000000||canvas.dataset.renderMode!=='quality'||canvas.dataset.renderPixels!==`${width}x${height}`)return;
+    Object.assign(diagnostic.last,{width,height,renderMode:canvas.dataset.renderMode,renderPixels:canvas.dataset.renderPixels,renderDpr:canvas.dataset.renderDpr,canvasWidth:canvas.width,canvasHeight:canvas.height});
+    if(width<300||height<300||width*height>4000000||canvas.dataset.renderMode!=='quality'||canvas.dataset.renderPixels!==`${width}x${height}`){rejectFrame('raster');return;}
     const framebufferBinding=gl.getParameter(gl.FRAMEBUFFER_BINDING)===null?'default':'offscreen',glBefore=gl.getError();
     if(framebufferBinding!=='default'||glBefore!==0)throw new Error('native default framebuffer and GL0 required');
+    diagnostic.stage='reading-native-framebuffer';
     const raw=new Uint8Array(width*height*4);gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,raw);const glAfter=gl.getError();
     if(glAfter!==0)throw new Error('native facade readPixels GL error '+glAfter);
     observer.disconnect(); // one readback, not an interactive timing sample
     const record={width,height,clip,triangles,quality:quality.value,cameraMode,cameraEye,daylight,glBefore,glAfter,framebufferBinding,mutationCount:mutations.length,renderMode:canvas.dataset.renderMode,renderPixels:canvas.dataset.renderPixels,renderDpr:Number(canvas.dataset.renderDpr),canvasWidth:canvas.width,canvasHeight:canvas.height};
+    diagnostic.stage='compressing-native-framebuffer';
     new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer().then(buffer=>{
+     diagnostic.stage='encoding-native-framebuffer';
      const bytes=new Uint8Array(buffer);let binary='';for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));finish(null,{...record,compressed:btoa(binary)});
     },error=>finish(error));
    }catch(error){finish(error)}
