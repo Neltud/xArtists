@@ -28,3 +28,9 @@
 #vendorReadout{position:fixed;z-index:11;left:50%;transform:translateX(-50%);bottom:76px;width:min(410px,calc(100vw - 28px));max-height:142px;overflow:auto;overscroll-behavior:contain;color:#fff4dc;background:#201b16e8;border:1px solid #d5b67e88;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.35;box-shadow:0 6px 20px #0005;text-align:start}
 #vendorReadout strong{font-family:Georgia,serif;font-size:14px;font-weight:600;display:block}#vendorReadout p{margin:3px 0 6px}#vendorReadout small{display:block;color:#ecd1a3;font-size:10px}#vendorReadout .vendor-readout-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#vendorReadout button{font-size:11px;padding:5px 8px;min-height:32px;text-align:start}
 @media(max-width:700px){#vendorReadout{bottom:165px;width:min(306px,calc(100vw - 30px));font-size:11px;max-height:142px;padding:7px 9px}#vendorReadout strong{font-size:13px}#vendorReadout button{min-height:34px;font-size:10px}}
+
+/* Explicit read-only fallback when the native renderer cannot start. */
+body.giza-no-webgl #viewport,body.giza-no-webgl #panel,body.giza-no-webgl #map,body.giza-no-webgl #mobileControls,body.giza-no-webgl #heritageJoystick,body.giza-no-webgl #flight-hud,body.giza-no-webgl #cinema-exit,body.giza-no-webgl #cinema-next,body.giza-no-webgl #cinema-shot-label,body.giza-no-webgl #introCaption,body.giza-no-webgl #wayfinding,body.giza-no-webgl footer{display:none!important}
+body.giza-no-webgl #status{position:fixed;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));max-height:60dvh;overflow:auto;padding:20px;border:1px solid #dcbf7c55;border-radius:12px;background:#26211a;color:#f8ecda;font-size:15px;line-height:1.55;text-align:start}
+body.giza-no-webgl #status p{margin:0 0 14px}
+body.giza-no-webgl #status .atlas-back{display:flex;align-items:center;min-height:44px;color:#edcc91;text-decoration:underline}
