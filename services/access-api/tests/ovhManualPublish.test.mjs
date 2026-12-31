@@ -13,6 +13,7 @@ test('manual OVH deploy cannot trigger from pushes or PRs and is scoped to main 
   assert.match(workflow,/workflow_dispatch:/)
   assert.doesNotMatch(workflow,/\n\s+(?:push|pull_request|schedule):/)
   assert.match(workflow,/github\.ref == 'refs\/heads\/main'/)
+  assert.match(workflow,/if:\s*github\.ref == 'refs\/heads\/main' && false/)
   assert.match(workflow,/environment: ovh-api-staging/)
   assert.match(workflow,/cancel-in-progress: false/)
   assert.match(workflow,/permissions:\s*\n\s*contents: read/)
@@ -41,10 +42,13 @@ test('remote OVH deploy uses exact detached SHA, private env, TLS and no mint/pa
   assert.match(script,/https:\/\/api-staging\.xartists\.art\/v1\/ops\/build-info/)
   assert.match(script,/identity\.execution_authorized!==false/)
   assert.match(script,/health\.mint_live_enabled!==false/)
+  assert.match(script,/health\.mint_dispatch_enabled!==false/)
+  assert.match(script,/health\.mint_oidc_pull_enabled!==false/)
+  assert.match(script,/health\.mint_dry_run!==true/)
   assert.match(script,/health\.studio_media_upload!=="off"/)
   assert.doesNotMatch(script,/sudo |ssh-keyscan|onrender\.com|docker compose down -v|XARTISTS_STUDIO_UPLOAD_APPROVED=1|\bpsql\b|\bmigrate\b|\bALTER TABLE\b/)
   assert.match(overlay,/XARTISTS_SOURCE_SHA:\s*\$\{XARTISTS_SOURCE_SHA:\?/)
-  for(const flag of ['MINT_LIVE_ENABLED','STRIPE_LIVE_CHECKOUT_ENABLED','PAYBOX_CHECKOUT_ENABLED','LIA_LIVE_TRADING']){
+  for(const flag of ['MINT_DISPATCH_ENABLED','MINT_OIDC_PULL_ENABLED','MINT_LIVE_ENABLED','STRIPE_LIVE_CHECKOUT_ENABLED','PAYBOX_CHECKOUT_ENABLED','LIA_LIVE_TRADING']){
     assert.ok(base.includes(flag+': "0"'),flag)
   }
 })

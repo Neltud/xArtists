@@ -8,22 +8,38 @@ from __future__ import annotations
 
 import json
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://api.multiversx.com"
+# Transient gateway/indexer blips (observed: intermittent 404 on live SC).
+# Integrity is not relaxed: final successful response must still match pin.
+FETCH_ATTEMPTS = 4
+FETCH_BACKOFF_SEC = (0.8, 1.6, 3.2)
 
 
 def fetch_codehash(addr: str) -> str | None:
     url = f"{API}/accounts/{addr}"
-    with urllib.request.urlopen(url, timeout=30) as r:
-        data = json.loads(r.read().decode())
-    h = data.get("codeHash")
-    if not h or not isinstance(h, str) or len(h) < 8:
-        return None
-    return h
+    last_err: Exception | None = None
+    for attempt in range(FETCH_ATTEMPTS):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                data = json.loads(r.read().decode())
+            h = data.get("codeHash")
+            if not h or not isinstance(h, str) or len(h) < 8:
+                raise ValueError(f"missing/invalid codeHash for {addr}")
+            return h
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError) as e:
+            last_err = e
+            if attempt + 1 >= FETCH_ATTEMPTS:
+                break
+            time.sleep(FETCH_BACKOFF_SEC[min(attempt, len(FETCH_BACKOFF_SEC) - 1)])
+    assert last_err is not None
+    raise last_err
 
 
 def main() -> int:

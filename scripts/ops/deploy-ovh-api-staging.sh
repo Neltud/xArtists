@@ -73,6 +73,8 @@ for _ in $(seq 1 24); do
     const health=await fetch("http://127.0.0.1:8787/health",{signal:AbortSignal.timeout(4000)}).then(r=>r.json())
     const identity=await fetch("http://127.0.0.1:8787/v1/ops/build-info",{signal:AbortSignal.timeout(4000)}).then(r=>r.json())
     if(health.service!=="access-api"||health.mint_live_enabled!==false||
+      health.mint_dispatch_enabled!==false||health.mint_oidc_pull_enabled!==false||
+      health.mint_dry_run!==true||
       health.paybox_checkout_enabled!==false||health.studio_media_upload!=="off"||
       identity.source_sha!==expected||identity.execution_authorized!==false)
       process.exit(1)
