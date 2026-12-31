@@ -1,8 +1,85 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-31T05:08:07.205Z",
+  "updatedAt": "2026-12-31T13:56:08.729Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1798725367135",
+      "timestamp": "13:56",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.46 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1798720829000",
+      "timestamp": "12:40",
+      "source": "CoinTelegraph",
+      "title": "A serial hacker? Bittensor attacker’s wallets linked to 19 incidents",
+      "link": "https://cointelegraph.com/news/bittensor-exploit-points-serial-hacker-19-incidents?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798720200000",
+      "timestamp": "12:30",
+      "source": "CoinTelegraph",
+      "title": "Latvia draws Polish firms seeking crypto licenses amid MiCA deadlock",
+      "link": "https://cointelegraph.com/news/latvia-crypto-license-hub-poland-mica-deadlock?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798712750000",
+      "timestamp": "10:25",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin active addresses fall 11% in a week to lowest since 2019",
+      "link": "https://cointelegraph.com/markets/bitcoin-active-addresses-fall-2019-levels-return?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1798706309000",
+      "timestamp": "08:38",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin ETFs draw $53M in inflows on penultimate trading day of 2026",
+      "link": "https://cointelegraph.com/news/bitcoin-etfs-53m-inflows-final-trading-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1798696800000",
+      "timestamp": "06:00",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1798693747000",
+      "timestamp": "05:09",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin dev stands by Waystone compromise despite NSA warning",
+      "link": "https://cointelegraph.com/news/bitcoin-dev-stands-by-waystone-compromise-despite-nsa-warning?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1798702155000",
+      "timestamp": "07:29",
+      "source": "CoinDesk",
+      "title": "U.S. agencies, led by NSA, call for urgent post-quantum upgrade as older encryption faces faster phase-out",
+      "link": "https://www.coindesk.com/markets/2026/12/31/u-s-agencies-led-by-nsa-call-for-urgent-post-quantum-upgrade-as-older-encryption-faces-faster-phase-out"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798691991000",
+      "timestamp": "04:39",
+      "source": "CoinDesk",
+      "title": "Bitcoin jumps above $51,000, and ZEC and DASH steal the show",
+      "link": "https://www.coindesk.com/markets/2026/12/31/bitcoin-jumps-above-usd51-000-and-zec-and-dash-steal-the-show"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798666983000",
+      "timestamp": "21:43",
+      "source": "CoinDesk",
+      "title": "'Rough consensus' in sight as Bitcoin developers update initial Waystone quantum upgrade proposal",
+      "link": "https://www.coindesk.com/markets/2026/12/30/rough-consensus-in-sight-as-bitcoin-developers-update-initial-waystone-quantum-upgrade-proposal"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798659124000",
+      "timestamp": "19:32",
+      "source": "CoinDesk",
+      "title": "FOMC minutes show Fed going full hawk; Nasdaq sinks to session low",
+      "link": "https://www.coindesk.com/markets/2026/12/30/fomc-minutes-show-fed-going-full-hawk-nasdaq-sinks-to-session-low"
+    },
     {
       "id": "egld-1798693686727",
       "timestamp": "05:08",
@@ -25,13 +102,6 @@
       "link": "https://cointelegraph.com/news/us-agencies-identify-cryptography-at-risk-from-ai-advances?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1798669194000",
-      "timestamp": "22:19",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
       "id": "rss-CoinTelegraph-3-1798668687000",
       "timestamp": "22:11",
       "source": "CoinTelegraph",
@@ -51,20 +121,6 @@
       "source": "CoinTelegraph",
       "title": "Zcash nears $1K, heads for back-to-back annual gains despite crypto downturn",
       "link": "https://cointelegraph.com/news/zcash-nears-1k-back-to-back-annual-gains-despite-crypto-downturn?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1798666983000",
-      "timestamp": "21:43",
-      "source": "CoinDesk",
-      "title": "'Rough consensus' in sight as Bitcoin developers update initial Waystone quantum upgrade proposal",
-      "link": "https://www.coindesk.com/markets/2026/12/30/rough-consensus-in-sight-as-bitcoin-developers-update-initial-waystone-quantum-upgrade-proposal"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798659124000",
-      "timestamp": "19:32",
-      "source": "CoinDesk",
-      "title": "FOMC minutes show Fed going full hawk; Nasdaq sinks to session low",
-      "link": "https://www.coindesk.com/markets/2026/12/30/fomc-minutes-show-fed-going-full-hawk-nasdaq-sinks-to-session-low"
     },
     {
       "id": "rss-CoinDesk-2-1798649275000",
@@ -142,62 +198,6 @@
       "source": "EGLD",
       "title": "Cotation publique · $2.49 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1798636072000",
-      "timestamp": "13:07",
-      "source": "CoinTelegraph",
-      "title": "US judge freezes approvals for stock perps on Coinbase and Kalshi",
-      "link": "https://cointelegraph.com/news/us-judge-cftc-stock-perpetual-coinbase-bitnomial-kalshi?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1798635780000",
-      "timestamp": "13:03",
-      "source": "CoinTelegraph",
-      "title": "Would Bitcoin survive a zombie apocalypse? Big Questions",
-      "link": "https://cointelegraph.com/magazine/would-bitcoin-survive-a-zombie-apocalypse-big-questions?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1798631063000",
-      "timestamp": "11:44",
-      "source": "CoinTelegraph",
-      "title": "Coinbase exec links another $1B in Bitcoin to Satoshi Nakamoto",
-      "link": "https://cointelegraph.com/news/satoshi-nakamoto-extra-20800-bitcoin?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798628400000",
-      "timestamp": "11:00",
-      "source": "CoinTelegraph",
-      "title": "Three ways crypto could deepen its ties with Wall Street in 2027",
-      "link": "https://cointelegraph.com/magazine/three-ways-crypto-deepen-ties-wall-street-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1798626356000",
-      "timestamp": "10:25",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin buyers on Coinbase, Binance in focus as $50K breakout stays play",
-      "link": "https://cointelegraph.com/markets/bitcoin-buyers-coinbase-binance-focus-50k-breakout-in-play?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1798631726000",
-      "timestamp": "11:55",
-      "source": "CoinDesk",
-      "title": "Crypto exchanges warn European users of trading, withdrawal restrictions as tax deadline looms",
-      "link": "https://www.coindesk.com/policy/2026/12/30/crypto-exchanges-warn-european-users-of-trading-withdrawal-restrictions-as-tax-deadline-looms"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798625747000",
-      "timestamp": "10:15",
-      "source": "CoinDesk",
-      "title": "South Korea blocks Naver’s $11.3 billion takeover of crypto exchange Upbit’s parent",
-      "link": "https://www.coindesk.com/business/2026/12/30/south-korea-blocks-naver-s-usd11-3-billion-takeover-of-crypto-exchange-upbit-s-parent"
-    },
-    {
-      "id": "rss-CoinDesk-2-1798625699000",
-      "timestamp": "10:14",
-      "source": "CoinDesk",
-      "title": "Venice’s AI token, VVV, extends December gains to nearly 60% as AI sales fund buybacks",
-      "link": "https://www.coindesk.com/markets/2026/12/30/venice-s-ai-token-vvv-extends-december-gains-to-nearly-60-as-ai-sales-fund-buybacks"
     }
   ]
 }
