@@ -15,3 +15,35 @@ body{background:var(--xa-deep);color:var(--xa-ivory);font-family:var(--xa-font-b
 #wardrobeDialog,#moonInfoDialog,.citizen-dialogue{border-radius:3px;background:#14121c;border-color:#5f4e76;color:#f6f1e8}#talkDialog.cinematic-dialogue{border-radius:3px;background:#101018ee;border-color:#665381}#talkDialog.cinematic-dialogue .citizen-actions{background:#14121c}#wardrobeDialog button,#moonInfoDialog button,.citizen-dialogue button{border-radius:3px}#equipmentCards .inventory-item,#equipmentCards .inventory-collection{border-radius:3px;background:#16141e;border-color:#524366}#equipmentCards .inventory-glyph{border-radius:3px;background:#272037;color:#d9ccfb}#equipmentCards .inventory-item[data-state=equipped]{border-color:#96bf94;background:#202820}#equipmentCards .inventory-slot-number,#equipmentCards .inventory-item button{border-radius:2px}#equipmentCards .inventory-item h4{font-family:var(--xa-font-display);color:#f6f1e8}#equipmentCards .inventory-item p{color:#c6becf}
 #city-play button:focus-visible,#city-play summary:focus-visible,#city-directory a:focus-visible,#city-directory button:focus-visible,#city-directory summary:focus-visible,#wardrobeDialog button:focus-visible,#talkDialog button:focus-visible{outline:2px solid var(--premium-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#city-play button,#city-play summary,#city-directory button,#city-directory summary,#city-directory a,#wardrobeDialog button,#talkDialog button{transition:none!important;animation:none!important}}
+
+/* V2 small embedded layout only: keep the actual stage and inputs disjoint.
+   The game may scroll vertically rather than shrinking its camera or layering
+   the joystick over source information. Standalone and desktop are unchanged. */
+.page-embed:has(#city-play.embedded-game-layout) main{height:auto;min-height:100dvh;overflow:visible;padding:0 0 max(4px,env(safe-area-inset-bottom));}
+.page-embed:has(#city-play.embedded-game-layout) .layout:not(:has(>#city-directory:not([hidden]))){height:auto;min-height:100dvh;overflow:visible}
+.page-embed #city-play.embedded-game-layout:not(:has(+ #city-directory:not([hidden]))){height:auto;min-height:100dvh;overflow:visible}
+.page-embed #city-play.embedded-game-layout>.stage{flex:0 0 auto;min-height:320px;height:clamp(320px,40dvh,420px)!important;width:100%;aspect-ratio:auto!important}
+.page-embed #city-play.embedded-game-layout>.controls.play-dock{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-block:5px;padding-inline:8px;align-items:stretch}
+.page-embed #city-play.embedded-game-layout .play-primary{position:static;display:grid;grid-column:1/-1;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:6px;pointer-events:auto}
+.page-embed #city-play.embedded-game-layout .move-joystick{width:96px;height:96px;max-width:100%}
+.page-embed #city-play.embedded-game-layout .play-core{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px;max-width:none;width:auto;margin:0}
+.page-embed #city-play.embedded-game-layout .play-core button{min-height:44px;min-width:44px;padding:3px;white-space:normal;overflow-wrap:anywhere;font-size:11px}
+.page-embed #city-play.embedded-game-layout .play-primary[inert]{pointer-events:none}
+.page-embed #city-play.embedded-game-layout>.controls.play-dock:has(>details[open]:not([hidden])){grid-template-columns:1fr}
+.page-embed #city-play.embedded-game-layout>.controls.play-dock:has(>details[open]:not([hidden]))>.play-primary{display:none}
+.page-embed #city-play.embedded-game-layout>.controls.play-dock>details[open]>.play-panel-body{max-height:min(260px,45dvh);overflow:auto}
+.page-embed #city-play.embedded-game-layout:has(>.stage>#fallbackStage:not([hidden])) .play-primary{display:none}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails{display:grid;grid-template-columns:minmax(108px,136px) minmax(0,1fr);gap:8px;padding:8px;border-block-start:1px solid var(--xa-rule);background:#14131b;min-width:0}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails[hidden],.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails:not(:has(>:not([hidden]))){display:none}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #miniMapPanel{position:static;inset:auto;width:auto;z-index:auto;pointer-events:auto;box-shadow:none;min-width:0}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #miniMap{position:static;display:block;width:100%;height:auto;aspect-ratio:180/124}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #miniMapLabel{font-size:10px;overflow-wrap:anywhere}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #cityAtlasOpen{min-height:44px;width:100%;white-space:normal}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #placeInfo{position:static;inset:auto;width:auto;max-width:100%;min-width:0;z-index:auto;box-shadow:none;pointer-events:auto;overflow-wrap:anywhere;padding:8px;font-size:12px}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #placeInfo[hidden],.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #miniMapPanel[hidden]{display:none}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #miniMapPanel[hidden]+#placeInfo{grid-column:1/-1}
+.page-embed #city-play.embedded-game-layout #embeddedPlaceDetails #placeInfo a{display:inline-flex;align-items:center;min-height:44px}
+.page-embed:has(#city-play.embedded-game-layout) .layout:has(>#city-directory:not([hidden])){height:100dvh;overflow:hidden}
+.page-embed .layout:has(>#city-directory:not([hidden])) #city-play.embedded-game-layout{overflow:hidden;min-height:0;height:100%}
+.page-embed .layout:has(>#city-directory:not([hidden])) #city-play.embedded-game-layout>.stage{min-height:0;height:auto!important;flex:1 1 0}
+.page-embed .layout:has(>#city-directory:not([hidden])) #city-play.embedded-game-layout #embeddedPlaceDetails{display:none}
