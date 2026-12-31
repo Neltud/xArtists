@@ -1,3 +1,5 @@
+import {offersLocale} from '../experience/offersLocale'
+import {genesisCopy} from '../experience/genesisCopy'
 /**
  * xArtists /offres — non-transactional commercial discovery only.
  *
@@ -140,7 +142,7 @@ const PUBLIC_SOCIAL_URL = 'https://x.com/tudurioriginal'
 
 export default function CommercialLaunchPage() {
   const { lang } = useI18n()
-  const c = lang === 'fr' ? COPY.fr : COPY.en
+  const c = offersLocale(lang) ?? (lang === 'fr' ? COPY.fr : COPY.en)
   const { catalog, status: catalogStatus } = useCommercialCatalog()
   const statusMessage = catalogStatus === 'verified' ? c.apiVerified : catalogStatus === 'loading' ? c.checking : c.apiUnavailable
 
@@ -151,7 +153,7 @@ export default function CommercialLaunchPage() {
         <h1 className="mt-4 max-w-3xl font-serif text-3xl leading-tight sm:text-5xl">{c.title}</h1>
         <p className="mt-5 max-w-3xl text-base leading-7 text-zinc-700 dark:text-zinc-300">{c.lead}</p>
         <p role="status" className="xa-offers-status mt-6 max-w-3xl rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">{c.signal}</p>
-        {lang !== 'fr' && lang !== 'en' && <p role="status" lang="en">English is shown because this offer page is available in English and French.</p>}
+        
         <p className="mt-3 max-w-3xl text-sm leading-6">{c.marketScope} <Link className="xa-text-link underline underline-offset-2" to="/explore/market?view=page#xa-market-live-shelf">{c.marketShortcut} →</Link></p>
         <div className="xa-offers-actions mt-7 flex flex-wrap gap-3">
           <Link className="inline-flex min-h-[44px] items-center rounded-full border border-zinc-300 px-5 py-3 text-sm font-semibold dark:border-zinc-600" to={'/guide?world=page&lang='+lang}>{c.clientGuide} →</Link>
@@ -200,7 +202,7 @@ export default function CommercialLaunchPage() {
         </div>
         <p className="mt-4 text-xs leading-6 text-zinc-600 dark:text-zinc-400">{c.pricingNote}</p>
         <Link to="/workspace/account" className="mt-5 inline-flex min-h-[44px] items-center rounded-xl border border-zinc-300 px-4 py-3 text-sm font-semibold dark:border-zinc-600">
-          {lang === 'fr' ? 'Mon compte e-mail · disponibilité réelle' : 'My email account · actual availability'}
+          {genesisCopy(lang,'account')}
         </Link>
       </section>
 
@@ -212,9 +214,9 @@ export default function CommercialLaunchPage() {
           {XORUS_ANALYSIS_TRACKS_PREVIEW.map(track => (
             <article key={track.id} data-analysis-track={track.id}
               className="xa-offers-card flex flex-col rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900 sm:p-6">
-              <h3 className="font-serif text-xl">{lang === 'fr' ? track.frName : track.enName}</h3>
+              <h3 className="font-serif text-xl">{genesisCopy(lang,track.id==='pulse'?'pulseTrack':track.id==='yield'?'yieldTrack':'sentinelTrack')}</h3>
               <p className="mt-3 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
-                {lang === 'fr' ? track.frDescription : track.enDescription}
+                {genesisCopy(lang,track.id==='pulse'?'pulseDesc':track.id==='yield'?'yieldDesc':'sentinelDesc')}
               </p>
               <p role="status" className="mt-4 text-xs font-semibold text-amber-900 dark:text-amber-200">{c.trackStatus}</p>
               <Link to="/intelligence/agents" className="mt-auto pt-5 text-sm font-semibold underline underline-offset-4">
@@ -235,7 +237,7 @@ export default function CommercialLaunchPage() {
               <span aria-hidden="true" className="text-3xl">{pack.motif}</span>
               <h3 className="mt-4 font-serif text-2xl capitalize">{pack.id}</h3>
               <p className="mt-2 text-3xl font-semibold tabular-nums sm:text-4xl">{pack.targetEur} €</p>
-              <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{c.genesisTag} · {pack.cap} NFT max</p>
+              <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{c.genesisTag} · {pack.cap} {genesisCopy(lang,'nftMax')}</p>
               <p className="mt-4 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{c.genesisWhat}</p>
               <p className="mt-4 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{c.observed} {pack.observedEgld} EGLD</p>
               <p role="status" className="mt-2 mb-5 text-sm font-semibold leading-6 text-amber-900 dark:text-amber-200">{c.mismatch}</p>

@@ -1,3 +1,5 @@
+import {useI18n} from '../i18n/I18nContext'
+import {artMarketCopy} from '../experience/artMarketCopy'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {Link} from 'react-router-dom'
 import MuseumHall from '../components/museum/MuseumHall'
@@ -21,6 +23,7 @@ const initial:Entry={title:'',artist:'',image:'',description:'',kind:'painting',
 const inputClass='w-full rounded-lg border border-[color:var(--xa-border)] bg-[color:var(--xa-panel)] px-3 py-2 text-sm'
 
 export default function CreatorGalleryPage(){
+  const {lang}=useI18n()
   const [draft,setDraft]=useState<GalleryDraft>(()=>typeof window==='undefined'
     ?newGalleryDraft():loadGalleryDraft(window.localStorage))
   const [form,setForm]=useState<Entry>(initial)
@@ -207,21 +210,21 @@ export default function CreatorGalleryPage(){
   return <section className="mx-auto max-w-4xl px-4 pb-20 pt-5 space-y-4"
     data-testid="creator-gallery" aria-labelledby="gallery-title">
     <header className="space-y-2">
-      <h1 id="gallery-title" className="text-2xl font-semibold">Mon exposition</h1>
+      <h1 id="gallery-title" className="text-2xl font-semibold">{artMarketCopy(lang,'myExhibition')}</h1>
       <p className="text-sm" data-testid="gallery-readiness">
-        Brouillon sur cet appareil. Rien n’est publié ni mis en vente.
+        {artMarketCopy(lang,'draftLocal')}
       </p>
-      {!inGame&&<a href="/game/?place=gallery-builder" className="xa-button secondary">Ouvrir dans xArtists</a>}
+      {!inGame&&<a href="/game/?place=gallery-builder" className="xa-button secondary">{artMarketCopy(lang,'openXa')}</a>}
     </header>
 
     {view==='edit'&&<RentalEligibilityCard placement="gallery_wall"/>}
 
-    <div role="group" aria-label="Vue de l’exposition" className="flex flex-wrap gap-2">
+    <div role="group" aria-label={artMarketCopy(lang,'exhibitionView')} className="flex flex-wrap gap-2">
       <button type="button" className={'xa-button '+(view==='edit'?'primary':'secondary')}
-        aria-pressed={view==='edit'} onClick={()=>setView('edit')}>Atelier</button>
+        aria-pressed={view==='edit'} onClick={()=>setView('edit')}>{artMarketCopy(lang,'studio')}</button>
       <button type="button" className={'xa-button '+(view==='visit'?'primary':'secondary')}
         disabled={!frames.length} aria-pressed={view==='visit'}
-        onClick={()=>setView('visit')}>Visiter en 3D</button>
+        onClick={()=>setView('visit')}>{artMarketCopy(lang,'visitIn3d')}</button>
     </div>
 
     <p role="status" aria-live="polite" className="text-sm">{notice}</p>
@@ -233,36 +236,36 @@ export default function CreatorGalleryPage(){
     </section>:<>
       <form className="rounded-xl border border-[color:var(--xa-border)] p-4 space-y-3"
         onSubmit={event=>{event.preventDefault();add()}}>
-        <h2 className="text-lg font-semibold">Ajouter une œuvre</h2>
-        <label className="block text-sm space-y-1">Image (JPG, PNG, WebP)
+        <h2 className="text-lg font-semibold">{artMarketCopy(lang,'addWork')}</h2>
+        <label className="block text-sm space-y-1">{artMarketCopy(lang,'image')}
           <input ref={fileInputRef} className={inputClass+' min-h-[44px]'} type="file"
             accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
             onChange={e=>{void chooseLocalImage(e.target.files?.[0]||null)}}/>
         </label>
-        <label className="block text-sm space-y-1">Titre de l’œuvre
+        <label className="block text-sm space-y-1">{artMarketCopy(lang,'artworkTitle')}
           <input required className={inputClass} maxLength={100} value={form.title}
             onChange={e=>field('title',e.target.value)}/>
         </label>
         <button type="submit" className="xa-button primary"
           disabled={checkingImage||draft.works.length>=MAX_ART||!form.title.trim()||(!selectedImage&&!form.image.trim())}>
-          {checkingImage?'Vérification…':'Accrocher l’œuvre'}
+          {checkingImage?artMarketCopy(lang,'checking'):artMarketCopy(lang,'hangWork')}
         </button>
         <details className="space-y-2">
-          <summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold">Détails de l’œuvre</summary>
-          <label className="block text-sm space-y-1">Artiste
+          <summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold">{artMarketCopy(lang,'workDetails')}</summary>
+          <label className="block text-sm space-y-1">{artMarketCopy(lang,'artist')}
             <input className={inputClass} maxLength={100} value={form.artist}
               onChange={e=>field('artist',e.target.value)}/>
           </label>
-          <label className="block text-sm space-y-1">Cartel
+          <label className="block text-sm space-y-1">{artMarketCopy(lang,'placard')}
             <textarea className={inputClass} maxLength={500} rows={2}
               value={form.description} onChange={e=>field('description',e.target.value)}/>
           </label>
-          <label className="block text-sm space-y-1">Support
+          <label className="block text-sm space-y-1">{artMarketCopy(lang,'medium')}
             <select className={inputClass} value={form.kind} onChange={e=>field('kind',e.target.value)}>
-              {kinds.map(k=><option key={k.id} value={k.id}>{k.label}</option>)}
+              {kinds.map(k=><option key={k.id} value={k.id}>{artMarketCopy(lang,k.id)}</option>)}
             </select>
           </label>
-          <label className="block text-sm space-y-1">Image HTTPS autorisée
+          <label className="block text-sm space-y-1">{artMarketCopy(lang,'httpsImage')}
             <input className={inputClass} type="url" value={form.image}
               onChange={e=>{
                 ++selectionRevision.current
@@ -272,7 +275,7 @@ export default function CreatorGalleryPage(){
                 field('image',e.target.value)
               }} placeholder="https://…"/>
           </label>
-          <label className="block text-sm space-y-1">Prix indicatif (EGLD, sans vente)
+          <label className="block text-sm space-y-1">{artMarketCopy(lang,'indicative')}
             <input className={inputClass} type="number" min="0" step="0.0001"
               value={form.priceEgld} onChange={e=>field('priceEgld',e.target.value)}/>
           </label>
@@ -318,28 +321,28 @@ export default function CreatorGalleryPage(){
       </details>}
 
       <details className="rounded-xl border border-[color:var(--xa-border)] p-4 space-y-3">
-        <summary className="min-h-[44px] cursor-pointer font-semibold">Options de l’exposition</summary>
-        <label className="block text-sm space-y-1">Nom de l’exposition
+        <summary className="min-h-[44px] cursor-pointer font-semibold">{artMarketCopy(lang,'options')}</summary>
+        <label className="block text-sm space-y-1">{artMarketCopy(lang,'exhibitionName')}
           <input className={inputClass} maxLength={110} value={draft.name}
             onChange={e=>update({...draft,name:e.target.value})}/>
         </label>
-        <label className="block text-sm space-y-1">Texte de présentation
+        <label className="block text-sm space-y-1">{artMarketCopy(lang,'introduction')}
           <textarea className={inputClass} maxLength={800} rows={2} value={draft.description}
             onChange={e=>update({...draft,description:e.target.value})}/>
         </label>
-        <label className="block text-sm space-y-1">Profil
+        <label className="block text-sm space-y-1">{artMarketCopy(lang,'profile')}
           <select className={inputClass} value={draft.role} onChange={e=>update({...draft,role:e.target.value})}>
-            {roles.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
+            {roles.map(r=><option key={r.id} value={r.id}>{artMarketCopy(lang,r.id)}</option>)}
           </select>
         </label>
-        <p className="text-xs">Les images locales sont temporaires. Garde le HTML avant de fermer l’atelier.</p>
+        <p className="text-xs">{artMarketCopy(lang,'temporaryImages')}</p>
         <button type="button" className="xa-button secondary"
           disabled={!connected||account.loading||!account.nfts.length||draft.works.length>=MAX_ART} onClick={importWallet}>
-          {connected?'Importer mes NFT ('+account.nfts.length+')':'Importer mes NFT (portefeuille requis)'}
+          {connected?'Importer mes NFT ('+account.nfts.length+')':artMarketCopy(lang,'nftImportRequired')}
         </button>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="xa-button secondary" onClick={exportDraft}>Exporter le brouillon JSON</button>
-          <label className="text-sm font-semibold">Importer un brouillon JSON
+          <button type="button" className="xa-button secondary" onClick={exportDraft}>{artMarketCopy(lang,'exportDraft')}</button>
+          <label className="text-sm font-semibold">{artMarketCopy(lang,'importDraft')}
             <input className="block min-h-[44px] w-full text-xs" type="file" accept=".json,application/json"
               disabled={importingDraft}
               onChange={e=>{const file=e.target.files?.[0]||null;e.currentTarget.value='';void importDraft(file)}}/>
@@ -353,11 +356,11 @@ export default function CreatorGalleryPage(){
             clearPreviews()
             update(newGalleryDraft())
             setNotice('Brouillon local effacé.')
-          }}>Effacer le brouillon</button>
+          }}>{artMarketCopy(lang,'clearDraft')}</button>
         </div>
         {!inGame&&<div className="flex flex-wrap gap-2">
-          <Link to="/explore/museum" className="xa-button secondary">Musée public</Link>
-          <Link to="/create/world-rights" className="xa-button secondary">Droits des œuvres</Link>
+          <Link to="/explore/museum" className="xa-button secondary">{artMarketCopy(lang,'publicMuseum')}</Link>
+          <Link to="/create/world-rights" className="xa-button secondary">{artMarketCopy(lang,'artworkRights')}</Link>
         </div>}
       </details>
     </>}

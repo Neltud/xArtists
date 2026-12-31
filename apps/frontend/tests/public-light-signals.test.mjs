@@ -1,3 +1,4 @@
+import {assertGenesisCopy} from './helpers/locale-display-contract.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -34,8 +35,8 @@ test('agent monitor has no random synthetic ticks or BUY SELL pseudo-orders', ()
 test('public cockpit does not fabricate TRO quote, model voting or news impact', () => {
   const cockpit = read('../src/components/packs/Pack3DCockpit.tsx')
   assert.doesNotMatch(cockpit, /troApprox|fearGreed|setSignals|sideRaw|GOV_SPLIT/)
-  assert.match(cockpit, /No inferred EGLD price/)
-  assert.match(cockpit, /staked \$TRO/)
+  assertGenesisCopy(cockpit,'noEgldPrice',/No inferred EGLD price/,'en')
+  assertGenesisCopy(cockpit,'governanceNote',/staked \$TRO/,'en')
 })
 
 test('homepage carries explicit public posture and editions are non-moving illustrative previews', () => {

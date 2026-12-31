@@ -1,3 +1,4 @@
+import {assertGenesisCopy} from './helpers/locale-display-contract.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
@@ -8,12 +9,12 @@ test('Genesis product pages reject mixed Whop/EUR checkout and show separate Str
   const s = source('../src/pages/PackLandingPage.tsx')
   assert.doesNotMatch(s, /whop\.com\/checkout\//i)
   assert.doesNotMatch(s, /Whop|PackCheckout|PackOpenTheater|pack\.priceEur\.list/)
-  assert.match(s, /Abonnements mainstream · services seulement/)
-  assert.match(s, /ne contiennent aucun NFT/)
+  assertGenesisCopy(s,'servicesOnly',/Abonnements mainstream · services seulement/)
+  assertGenesisCopy(s,'mainstreamNote',/ne contiennent aucun NFT/)
   assert.match(s, /GENESIS_TARGETS_BY_ID/)
-  assert.match(s, /33 \/ 22 \/ 11 EGLD sont archivés/)
+  assertGenesisCopy(s,'packStatus',/33 \/ 22 \/ 11 EGLD sont archivés/)
   assert.match(s, /target\.targetEur/)
-  assert.match(s, /Relevé contrat du 08\/11/)
+  assertGenesisCopy(s,'targetPrice',/Relevé contrat du 08\/11/)
 })
 
 test('Public footer points to the official GitBook and dashboard avoids a false live label', () => {

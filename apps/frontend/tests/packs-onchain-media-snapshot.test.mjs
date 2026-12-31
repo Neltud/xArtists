@@ -1,3 +1,4 @@
+import {assertGenesisCopy,assertGenesisTemplate} from './helpers/locale-display-contract.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -50,9 +51,10 @@ test('novice packs page displays scope-dated missing media without wallet requir
   assert.match(packs,/isLive: false/)
   assert.match(ui,/AGENT_PACK_MEDIA_SNAPSHOT\.observedDate/)
   assert.match(ui,/role="status"/)
-  assert.match(ui,/Médias NFT mainnet non prêts · achats suspendus/)
-  assert.match(ui,/URI média renseignée/)
-  assert.match(ui,/Pulse #005 non émis/)
+  assertGenesisCopy(ui,'mediaNotReady',/Médias NFT mainnet non prêts · achats suspendus/)
+  assertGenesisTemplate(ui,'snapshot',{date:'2026-11-09',indexed:6,ready:0},/URI média renseignée/)
+  assert.match(ui,/genesisTemplate\(lang,'snapshot',\{date:AGENT_PACK_MEDIA_SNAPSHOT\.observedDate,indexed:AGENT_PACK_MEDIA_SNAPSHOT\.indexedTotal,ready:AGENT_PACK_MEDIA_SNAPSHOT\.mediaReadyTotal\}\)/)
+  assertGenesisTemplate(ui,'snapshot',{date:'2026-11-09',indexed:6,ready:0},/Pulse #005 non émis/)
   assert.match(ui,/AGENT_PACK_MEDIA_SNAPSHOT\.packs\[p\.id\]/)
   assert.match(ui,/https:\/\/api\.multiversx\.com\/collections\/XAIPLS-2cf72b\/nfts\?size=20/)
   assert.match(ui,/rel="noopener noreferrer"/)

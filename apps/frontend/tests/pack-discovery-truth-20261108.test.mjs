@@ -1,3 +1,4 @@
+import {assertGenesisCopy} from './helpers/locale-display-contract.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -19,7 +20,7 @@ test('all public pack discovery surfaces avoid legacy EGLD catalog anchors as tr
     assert.match(source, /AGENT_PACK_SC_SNAPSHOT\.pricesEgld/)
   }
   assert.match(digital, /Découvrir pack/)
-  assert.match(agents, /vente fermée/)
+  assertGenesisCopy(agents,'saleClosedShort',/vente fermée/)
 })
 
 test('pack checkout release remains fail-closed regardless of discovery pricing changes', () => {
