@@ -1,6 +1,7 @@
 import {withWallTerminal} from './city-wall-terminal.mjs';
 import {mallRoom,addMallExterior} from './city-mall.mjs';
 import {retailFixtures} from './city-retail-interiors.mjs';
+import {BOOKSHOP_ID,bookshopRoom,bookshopForecourtBlocked,addBookshopForecourt,addBookshopWindow} from './city-bookshop-pilot.mjs';
 // Four original walk-in cultural stores. Canonical services are not duplicated.
 const rows=[
  ['book-hall','editions','Librairie Horizon','BOOKS',-115,68,14,12,5.2,[.68,.46,.26]],
@@ -13,7 +14,7 @@ export const shoppingSites=Object.freeze(rows.map(([id,service,name,signText,x,z
  door:Object.freeze({x,z:z+depth/2+2.4})
 })));
 export function shoppingBlocked(x,z,r=.65){
- return shoppingSites.some(s=>Math.abs(x-s.x)<s.w/2+r&&Math.abs(z-s.z)<s.depth/2+r);
+ return shoppingSites.some(s=>(Math.abs(x-s.x)<s.w/2+r&&Math.abs(z-s.z)<s.depth/2+r)||(s.id===BOOKSHOP_ID&&bookshopForecourtBlocked(s,x,z,r)));
 }
 export function nearbyShopping(p){
  if(!p||![p.x,p.z].every(Number.isFinite))return null;
@@ -36,9 +37,10 @@ export function shoppingRoom(site,base){
  const objects=base.objects.map((o,i)=>({...o,x:i===0?-side:side,z:i===2?-depth/2+.95:1.0,
   w:Math.min(o.w,2.1),d:Math.min(o.d,1.35),h:Math.min(o.h,2.2),libraryRole:undefined}));
  // Boutique layout is independent; do not inherit the 952m² library scene/station coordinates.
- return withWallTerminal({...base,wallScreen:undefined,libraryScene:false,archiveScene:false,materialScene:false,architecture:undefined,form:undefined,stationLocations:undefined,stationLabels:undefined,width,depth,height,objects,fixtures:retailFixtures(site,width,depth),retail:true,zone:'hall',floor:0,title:site.name,role:'Boutique culturelle',
+ const room={...base,wallScreen:undefined,libraryScene:false,archiveScene:false,materialScene:false,architecture:undefined,form:undefined,stationLocations:undefined,stationLabels:undefined,width,depth,height,objects,fixtures:retailFixtures(site,width,depth),retail:true,zone:'hall',floor:0,title:site.name,role:'Boutique culturelle',
   desk:'Terminal · '+site.name,quest:null,portals:[],entry:{x:0,z:depth/2-2.1},
-  exit:{x:0,z:depth/2-1.0,label:'Rue'},terminal:{x:0,z:-depth/2+3.3}});
+  exit:{x:0,z:depth/2-1.0,label:'Rue'},terminal:{x:0,z:-depth/2+3.3}};
+ return withWallTerminal(site.id===BOOKSHOP_ID?bookshopRoom(room):room);
 }
 export function addShoppingBuilding(m,s,M,signPixels){
  if(addMallExterior(m,s,signPixels,M))return;
@@ -63,7 +65,7 @@ export function addShoppingBuilding(m,s,M,signPixels){
   for(let i=0;i<3;i++){
    const dx=side*(2.1+i*(bay-1.4)/3);
    box(dx,.14,d/2-.8,.62,.65,.65,metal);
-   m.prism(x+dx,.79,front-.8,.23,.55+(i%2)*.22,glow,6+i*2,.09);
+   if(!addBookshopWindow(m,s,dx,.79,front-.8,glow,M))m.prism(x+dx,.79,front-.8,.23,.55+(i%2)*.22,glow,6+i*2,.09);
   }
  }
  box(0,3.25,d/2-.16,w,.62,.32,dark);
@@ -73,10 +75,11 @@ export function addShoppingBuilding(m,s,M,signPixels){
  if(s.id==='design-hall')for(const side of [-1,1])box(side*w*.29,h-.53,0,w*.16,.43,d*.80,glass);
  if(s.id==='travel-hall')for(let i=-2;i<=2;i++)box(i*w*.15,h-.53,0,.10,.48,d*.78,glow);
  if(s.id==='stage-hall')for(let i=-2;i<=2;i++)box(i*w*.14,h-.53,0,.24,.48-Math.abs(i)*.08,d*.76,metal);
- const {width,pixels}=signPixels(s.signText),unit=Math.min(.09,(w-2)/width);
+ const {width,pixels}=signPixels(s.id===BOOKSHOP_ID?'HORIZON':s.signText),unit=Math.min(.09,(w-2)/width);
  for(const [col,row] of pixels){const px=x+(col-(width-1)/2)*unit,py=3.56+(2-row)*unit,pz=front+.005,r=unit*.4;m.quad([px-r,py-r,pz],[px+r,py-r,pz],[px+r,py+r,pz],[px-r,py+r,pz],glow)}
  // The walk-in threshold is flush, outside the collision body.
  m.box(x,.024,front+2.25,w,.012,4.5,shell);
  m.box(x,.04,s.door.z,2.3,.018,2.2,glow);
  for(const side of [-1,1]){m.box(x+side*(w/2-.22),.04,front+2.25,.045,.009,4.35,metal);m.box(x+side*1.35,.04,front+2.25,.04,.009,4.35,glow)}
+ addBookshopForecourt(m,s,M);
 }

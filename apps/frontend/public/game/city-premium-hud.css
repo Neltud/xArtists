@@ -15,3 +15,14 @@ body{background:var(--xa-deep);color:var(--xa-ivory);font-family:var(--xa-font-b
 #wardrobeDialog,#moonInfoDialog,.citizen-dialogue{border-radius:3px;background:#14121c;border-color:#5f4e76;color:#f6f1e8}#talkDialog.cinematic-dialogue{border-radius:3px;background:#101018ee;border-color:#665381}#talkDialog.cinematic-dialogue .citizen-actions{background:#14121c}#wardrobeDialog button,#moonInfoDialog button,.citizen-dialogue button{border-radius:3px}#equipmentCards .inventory-item,#equipmentCards .inventory-collection{border-radius:3px;background:#16141e;border-color:#524366}#equipmentCards .inventory-glyph{border-radius:3px;background:#272037;color:#d9ccfb}#equipmentCards .inventory-item[data-state=equipped]{border-color:#96bf94;background:#202820}#equipmentCards .inventory-slot-number,#equipmentCards .inventory-item button{border-radius:2px}#equipmentCards .inventory-item h4{font-family:var(--xa-font-display);color:#f6f1e8}#equipmentCards .inventory-item p{color:#c6becf}
 #city-play button:focus-visible,#city-play summary:focus-visible,#city-directory a:focus-visible,#city-directory button:focus-visible,#city-directory summary:focus-visible,#wardrobeDialog button:focus-visible,#talkDialog button:focus-visible{outline:2px solid var(--premium-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#city-play button,#city-play summary,#city-directory button,#city-directory summary,#city-directory a,#wardrobeDialog button,#talkDialog button{transition:none!important;animation:none!important}}
+
+/* One compact contextual source chip for the bookshop pilot only, no loss of source/link.
+   The floating duplicate label is omitted by the scoped renderer; other places unchanged. */
+@media(max-width:600px){
+ .stage #placeInfo[data-bookshop-focus]:not([hidden]){
+  display:flex;align-items:center;gap:4px;padding:0 6px;max-width:min(210px,calc(100% - clamp(86px,26vw,118px) - 14px));
+  min-height:44px;background:#0d2028db;border-radius:4px;box-shadow:none;
+ }
+ .stage #placeInfo[data-bookshop-focus]:not([hidden]) strong{flex:1;min-width:0;font-size:10px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .stage #placeInfo[data-bookshop-focus]:not([hidden]) > a{flex:0 0 46%;min-width:0;min-height:44px;padding:2px 0;display:flex;align-items:center;font-size:10px;line-height:1.15;overflow-wrap:anywhere}
+}

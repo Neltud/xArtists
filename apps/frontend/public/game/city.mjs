@@ -37,6 +37,7 @@ import {addCivicLandmarks,addParliamentExterior} from './city-civic-landmark-geo
 import {stadiumGates,gateDirection,gateLabel,stadiumExitLabel,gateKey,gateYaw,gateVector,gateVectorLocal} from './city-stadium-gates.mjs';
 import {addInteriorFloorFinish,usesNewFloorFinish,addInteriorCeiling,ceilingVisible} from './city-interior-finishes.mjs';
 import {retailInterior} from './city-retail-interiors.mjs';
+import {BOOKSHOP_ID,bookshopRole,newBookshopState,bookshopSelection,bookshopFeedback,appendBookshopObject,addBookshopClue} from './city-bookshop-pilot.mjs';
 import {addStreetGatherings,gatheringResidents,streetGatheringDialogue} from './city-street-gatherings.mjs';
 import {addStadiumPlace,addStadiumGatePlaces,stadiumFraming,stadiumFans,stadiumFanDialogue} from './city-stadium-place.mjs';
 import {addRealRoads,addUrbanDistrictGround} from './city-road-detail.mjs';
@@ -605,6 +606,7 @@ function dimensionRelief(m,x,y,z,width){
  face([[80,37],[98,55],[80,73],[62,55]],[.063,.043,.098],.008);
 }
 function appendRoomObject(m,o,i,c,light,room,b,labState,maquetteState,activityOpen=0){
+   if(appendBookshopObject(m,o,room,materialColor,signPixels))return;
    if(o.kind==='lab-eagle-maquette'&&appendEagleMaquette(m,o,maquetteState))return;
    if(room?.lunarScene&&lunarObject(m,o,room))return;
    if(o.kind==='lab-reliefoscope'&&appendLabReliefoscope(m,o,labState))return;
@@ -686,7 +688,7 @@ function interiorGeometry(room,b){
  addInteriorFloorFinish(m,room,b);
  for(const [i,o] of room.objects.entries())appendRoomObject(m,o,i,c,light,room,b);
  addInteriorInformationMount(m,b,room,materialColor);
- if(room.retail&&!room.mallScene)retailInterior(m,room,materialColor);
+ if(room.retail&&!room.mallScene){retailInterior(m,room,materialColor);addBookshopClue(m,room,materialColor,signPixels);}
  if(b.id==='venues'){
   const screen=room.objects.find(o=>o.kind==='screen');
   if(screen)for(let i=-1;i<=1;i++){
@@ -1231,7 +1233,7 @@ function drawStreetEntrance(v,p,w,h,eye){
  const sign=store?{id:store.service,name:store.name,near:true,anchor:[store.x,3.95,store.z+store.depth/2]}:shop?{id:shop.service,name:shop.name,near:true,anchor:[shop.kiosk.x,2.7,shop.kiosk.z]}:entrySign(localDraft?[...cityEntrances,localDraft]:cityEntrances,target,player,eye,blocked);
  // The stadium has four physical illuminated lintels and a direction in
  // the HUD; a second floating card would obscure the sign and mini-map.
- if(sign?.id==='venues'&&sign.near)return;
+ if((sign?.id==='venues'&&sign.near)||store?.id===BOOKSHOP_ID)return; // keep the physical shop sign and DOM source card unobstructed
  const point=sign&&projectMarker(sign.anchor,v,p,w,h);
  if(!point)return;
  const scale=w/Math.max(1,canvas.clientWidth),font=Math.max(9,12*scale);
@@ -1499,6 +1501,7 @@ function updatePlaceInformation(){
   }
  }
  setPlaceInfoCard(plaque,placeCatalog,p?.id,p?placeName(p):'',gameLocale.lang);
+ plaque?.toggleAttribute('data-bookshop-focus',!!(bookshopRole(inside?.room)||(!inside&&!driving&&nearbyShopping(player)?.id===BOOKSHOP_ID)));
  setPlaceInfoCard(portal,placeCatalog,opened?.id,opened?$('buildingName').textContent:'',gameLocale.lang);
 }
 function updateHud(){
@@ -1766,7 +1769,16 @@ function advanceHallExit(dx,dz){
  if(!inside.room.mallScene&&interiorDoorOpening<1){Object.assign(player,{x:to.x,z:Math.min(player.z,inside.room.exit.z-.02)});return true;}
  leaveInterior(!inside.room.mallScene);return true;
 }
-function enter(){if(electricInFlight(electricFlight)||flying(flight)||recovery||isAirborne(jump)||$('commerceDialog').open||$('mallUnitDialog').open)return;if(inside?.b.id==='recovery-clinic'){leaveInterior();return}if(inspection){closeInspection();return}if($('parcelOfferDialog').open||$('moonInfoDialog').open||$('waterMemoryDialog').open||$('secretPathDialog').open||$('outdoorArtDialog').open||screenActive||parentPaused||moduleHost.active||$('artWallDialog').open||$('vendingDialog').open||$('treasureDialog').open||!$('city-directory').hidden)return;if(inside){if(inside.stair)return;if(inside.room.lunarScene){if(nearMuseumExit(inside.room,player)){leaveInterior(false);return}if(changeLunarFloor())return;const station=nearbyStation(inside.room,player);if(station)openInspection(station);return}if(inside.room.mallScene){if(nearMuseumExit(inside.room,player)){leaveInterior();return}const unit=mallNearUnit(inside.room,player);if(unit){openMallUnit(unit);return}if(mallInForum(inside.room,player)){if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station)openInspection(station);}return}if(nearMuseumExit(inside.room,player)){leaveInterior();return}if(openTreasure())return;if(enterAdjacentRoom())return;if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station){const found=inspectStation(progress,inside.room,player);if(found)save();$('discoveryMessage').textContent=station.label+(found?' · +5 XP de découverte locale':' · déjà découvert');updateJournal();openInspection(station)}return}if(gl&&program&&!driving&&player.z>=122.7&&lunarTowerNear(player)){enterLunarTower(lunarTowerNear(player));return}if(gl&&program&&!driving&&practiceNear(player)){const next=resetPracticeBall(blocked,player);if(next){practiceBall=next;practiceChallenge=newPracticeChallenge();showDiscovery('Défi recommencé · vise l’anneau doré')}else showDiscovery('Aucun point libre pour replacer la boule');return}if(!driving&&secretPathCartelNear(player)){openSecretPathDialog();return}const outdoorArt=!driving&&outdoorArtNear(player);if(outdoorArt){openOutdoorArt(outdoorArt);return}if(!pageEmbed&&!driving&&nearDraft(localDraft,player)){openLocalActivity('architecture','enter',localDraft.parcelId);return}const shop=!driving?nearbyShopping(player):null;if(shop&&enterShopping(shop))return;const n=nearest(player);if(n?.building.id==='market'&&gl){if(!driving&&marketEntryAligned(marketEntry,player)){entryAssist={b:marketEntry,until:elapsed+4.5};updateHud()}return}if(n&&gl){if(!driving&&entranceAligned(n.building,player))entryAssist={b:n.building,until:elapsed+4.5};updateHud();return}if(n&&(!driving||Math.abs(car.speed)<=1)){enterInterior(n.building);return}const p=!pageEmbed&&!driving?freeParcelHere():null;if(p){openLocalActivity('architecture','enter',p.id);return}const kiosk=!driving?nearbyGardenKiosk(player):null;if(kiosk){openGardenKiosk(kiosk);return}if(waterMemoryBookNear(player)&&!driving){clear();$('waterMemoryDialog').showModal();return}if(moonNearby()){clear();$('moonInfoDialog').showModal()}}
+// Physical editorial association inside the existing bookshop; never award global progress.
+function inspectBookshopStation(station){
+ if(!bookshopRole(inside?.room))return;
+ const result=bookshopSelection(inside.room,player,station,inside.bookshopState||newBookshopState(),(x,z,r)=>insideBlocked(inside.room,x,z,r));
+ if(!result)return;
+ inside.bookshopState=result.state;const note=bookshopFeedback(result,gameLocale.lang);openInspection(station);
+ if(inspection)$('inspectionText').textContent+=' · '+note;
+ showDiscovery(note,gameLocale.lang);
+}
+function enter(){if(electricInFlight(electricFlight)||flying(flight)||recovery||isAirborne(jump)||$('commerceDialog').open||$('mallUnitDialog').open)return;if(inside?.b.id==='recovery-clinic'){leaveInterior();return}if(inspection){closeInspection();return}if($('parcelOfferDialog').open||$('moonInfoDialog').open||$('waterMemoryDialog').open||$('secretPathDialog').open||$('outdoorArtDialog').open||screenActive||parentPaused||moduleHost.active||$('artWallDialog').open||$('vendingDialog').open||$('treasureDialog').open||!$('city-directory').hidden)return;if(inside){if(inside.stair)return;if(inside.room.lunarScene){if(nearMuseumExit(inside.room,player)){leaveInterior(false);return}if(changeLunarFloor())return;const station=nearbyStation(inside.room,player);if(station)openInspection(station);return}if(inside.room.mallScene){if(nearMuseumExit(inside.room,player)){leaveInterior();return}const unit=mallNearUnit(inside.room,player);if(unit){openMallUnit(unit);return}if(mallInForum(inside.room,player)){if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station)openInspection(station);}return}if(nearMuseumExit(inside.room,player)){leaveInterior();return}if(openTreasure())return;if(enterAdjacentRoom())return;if(nearTerminal(inside.room,player)){open(inside.b);return}const station=nearbyStation(inside.room,player);if(station){if(bookshopRole(inside.room)){inspectBookshopStation(station);return;}const found=inspectStation(progress,inside.room,player);if(found)save();$('discoveryMessage').textContent=station.label+(found?' · +5 XP de découverte locale':' · déjà découvert');updateJournal();openInspection(station)}return}if(gl&&program&&!driving&&player.z>=122.7&&lunarTowerNear(player)){enterLunarTower(lunarTowerNear(player));return}if(gl&&program&&!driving&&practiceNear(player)){const next=resetPracticeBall(blocked,player);if(next){practiceBall=next;practiceChallenge=newPracticeChallenge();showDiscovery('Défi recommencé · vise l’anneau doré')}else showDiscovery('Aucun point libre pour replacer la boule');return}if(!driving&&secretPathCartelNear(player)){openSecretPathDialog();return}const outdoorArt=!driving&&outdoorArtNear(player);if(outdoorArt){openOutdoorArt(outdoorArt);return}if(!pageEmbed&&!driving&&nearDraft(localDraft,player)){openLocalActivity('architecture','enter',localDraft.parcelId);return}const shop=!driving?nearbyShopping(player):null;if(shop&&enterShopping(shop))return;const n=nearest(player);if(n?.building.id==='market'&&gl){if(!driving&&marketEntryAligned(marketEntry,player)){entryAssist={b:marketEntry,until:elapsed+4.5};updateHud()}return}if(n&&gl){if(!driving&&entranceAligned(n.building,player))entryAssist={b:n.building,until:elapsed+4.5};updateHud();return}if(n&&(!driving||Math.abs(car.speed)<=1)){enterInterior(n.building);return}const p=!pageEmbed&&!driving?freeParcelHere():null;if(p){openLocalActivity('architecture','enter',p.id);return}const kiosk=!driving?nearbyGardenKiosk(player):null;if(kiosk){openGardenKiosk(kiosk);return}if(waterMemoryBookNear(player)&&!driving){clear();$('waterMemoryDialog').showModal();return}if(moonNearby()){clear();$('moonInfoDialog').showModal()}}
 function vehicle(){if(electricInFlight(electricFlight)||lunarRegion(player)||onAntibes()||flying(flight)||inside||recovery||isAirborne(jump))return;if(driving){if(Math.abs(car.speed)>1)return;const p=[{x:car.x+3,z:car.z},{x:car.x-3,z:car.z},{x:car.x,z:car.z+3},{x:car.x,z:car.z-3}].find(p=>!blocked(p.x,p.z)&&!parkedCarBlocked(car,p.x,p.z));if(!p)return;Object.assign(player,p);driving=false}else if(Math.hypot(player.x-car.x,player.z-car.z)<5.5&&!blockedVehicle(car.x,car.z,CAR_RADIUS)){Object.assign(player,car);driving=true}delete car.obstruction;electricFlight=electricGround();flightTrial=flightTrialIdle();car.speed=0;refreshRoute(true);saveCheckpoint();updateHud()}
 function disposeIntroBuffer(){if(intro?.buffer){for(const k of ['p','c','n','mat'])gl.deleteBuffer(intro.buffer[k]);intro.buffer=null}}
 function introStep(index){if(!intro)return;disposeIntroBuffer();intro.index=index;intro.start=null;intro.room=null;const scene=introScenes[index];$('introTitle').textContent=scene.title;$('introCopy').textContent=scene.copy;$('introCount').textContent=(index+1)+' / '+introScenes.length;$('introPrev').disabled=index===0;$('introNext').textContent=index===introScenes.length-1?'Terminer':'Suivant';}
@@ -2281,7 +2293,7 @@ function openInspection(station){
   inspectionBuffer=upload(m,m.activityKind?gl.DYNAMIC_DRAW:gl.STATIC_DRAW)}
  refreshActivityInspection();
  $('inspectionTitle').textContent=subject.label;
- $('inspectionText').textContent=inspectionDescription(subject.kind);if(inspection.labState)updateLabInspectionControls();if(inspection.maquetteState)updateEagleMaquetteControls();
+ $('inspectionText').textContent=inspectionDescription(subject.kind,gameLocale.lang);if(inspection.labState)updateLabInspectionControls();if(inspection.maquetteState)updateEagleMaquetteControls();
  $('inspectionZoomStatus').textContent='100 %';$('inspectionZoomIn').disabled=!gl;$('inspectionZoomOut').disabled=!gl;
  $('inspectionPanel').hidden=false;document.querySelector('.controls').inert=true;document.querySelector('.panel').inert=true;
  $('enter').disabled=true;$('worldScreen').hidden=true;$('inspectionClose').focus();
