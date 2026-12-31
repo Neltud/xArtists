@@ -16,6 +16,7 @@
  * PBX_RETOUR ends with sign:K. 3DSv2: PBX_BILLING + PBX_SHOPPINGCART.
  */
 import crypto from 'node:crypto'
+import { PACK_FIAT_CENTS } from './packCatalog.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -194,8 +195,10 @@ export function createPayboxSession(input, cfg = payboxConfig()) {
   if (String(cfg.devise) !== '978') {
     throw Object.assign(new Error('paybox_currency_not_supported'), { statusCode: 503 })
   }
-  const amount = Number(input.pack.price_cents)
-  if (!Number.isInteger(amount) || amount <= 0) {
+  const packId = input.pack?.id
+  const amount = input.pack?.price_cents
+  if (typeof packId !== 'string' || !Object.hasOwn(PACK_FIAT_CENTS, packId) ||
+      !Number.isSafeInteger(amount) || amount !== PACK_FIAT_CENTS[packId]) {
     const err = new Error('invalid_server_amount')
     err.statusCode = 500
     throw err

@@ -10,7 +10,7 @@
       "name": "Pulse",
       "tier": "A",
       "max_supply": 333,
-      "price_eur": 18,
+      "price_eur": 110,
       "attributes": [
         { "trait_type": "Series", "value": "Pulse" },
         { "trait_type": "Signal", "value": "High" },
@@ -24,7 +24,7 @@
       "name": "Yield",
       "tier": "B",
       "max_supply": 500,
-      "price_eur": 12,
+      "price_eur": 75,
       "attributes": [
         { "trait_type": "Series", "value": "Yield" },
         { "trait_type": "Signal", "value": "Medium" },
@@ -38,7 +38,7 @@
       "name": "Sentinel",
       "tier": "C",
       "max_supply": 777,
-      "price_eur": 8,
+      "price_eur": 50,
       "attributes": [
         { "trait_type": "Series", "value": "Sentinel" },
         { "trait_type": "Signal", "value": "Guard" },

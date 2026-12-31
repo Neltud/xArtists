@@ -1,10 +1,11 @@
 /** Stripe sandbox adapter. Deliberately cannot accept live keys or mint NFTs. */
 import crypto from 'node:crypto'
+import { PACK_FIAT_CENTS } from './packCatalog.mjs'
 
 export const STRIPE_PACKS = Object.freeze({
-  pulse: Object.freeze({ name: 'Pulse Pack', cents: 11000 }),
-  yield: Object.freeze({ name: 'Yield Pack', cents: 7500 }),
-  sentinel: Object.freeze({ name: 'Sentinel Pack', cents: 5000 }),
+  pulse: Object.freeze({ name: 'Pulse Pack', cents: PACK_FIAT_CENTS.pulse }),
+  yield: Object.freeze({ name: 'Yield Pack', cents: PACK_FIAT_CENTS.yield }),
+  sentinel: Object.freeze({ name: 'Sentinel Pack', cents: PACK_FIAT_CENTS.sentinel }),
 })
 const fail = (message, statusCode = 400) => { throw Object.assign(new Error(message), { statusCode }) }
 
@@ -40,7 +41,7 @@ export function verifyStripeEvent(raw, signature, secret, now = Date.now()) {
 }
 
 export function buildStripeSession(order, returnBase) {
-  const pack = Object.hasOwn(STRIPE_PACKS, order.pack_id) && STRIPE_PACKS[order.pack_id]
+  const pack = typeof order.pack_id === 'string' && Object.hasOwn(STRIPE_PACKS, order.pack_id) && STRIPE_PACKS[order.pack_id]
   if (!pack || pack.cents !== order.amount_cents) fail('invalid_pack')
   let url
   try { url = new URL(returnBase) } catch { fail('stripe_return_url_required', 503) }
@@ -73,7 +74,7 @@ export function createStripeSandboxService({ store, env = process.env, fetchImpl
   return {
     async checkout({ pack_id, request_id, buyer }) {
       if (!stripeSandboxConfig(env).checkout_enabled) fail('stripe_sandbox_checkout_disabled', 503)
-      if (!Object.hasOwn(STRIPE_PACKS, pack_id) || !/^[a-f0-9-]{36}$/.test(request_id || '')) fail('invalid_checkout_request')
+      if (typeof pack_id !== 'string' || !Object.hasOwn(STRIPE_PACKS, pack_id) || !/^[a-f0-9-]{36}$/.test(request_id || '')) fail('invalid_checkout_request')
       if (!/^erd1[a-z0-9]{58}$/.test(buyer || '')) fail('wallet_auth_required', 401)
       const orderId = 'xs_' + crypto.createHash('sha256').update(buyer + ':' + request_id).digest('hex').slice(0, 40)
       const order = await store.reserve({ order_id: orderId, buyer, pack_id,
