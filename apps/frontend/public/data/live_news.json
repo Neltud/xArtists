@@ -1,21 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-30T21:04:06.910Z",
+  "updatedAt": "2026-12-31T05:08:07.205Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
+    {
+      "id": "egld-1798693686727",
+      "timestamp": "05:08",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.55 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
+    },
+    {
+      "id": "rss-CoinTelegraph-0-1798683245000",
+      "timestamp": "02:14",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin briefly tops $51K as $350M in BTC shorts liquidated",
+      "link": "https://cointelegraph.com/markets/bitcoin-briefly-tops-51k-as-350m-in-btc-shorts-liquidated?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798673218000",
+      "timestamp": "23:26",
+      "source": "CoinTelegraph",
+      "title": "NSA names cryptographic algorithms at risk from AI advances",
+      "link": "https://cointelegraph.com/news/us-agencies-identify-cryptography-at-risk-from-ai-advances?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798669194000",
+      "timestamp": "22:19",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1798668687000",
+      "timestamp": "22:11",
+      "source": "CoinTelegraph",
+      "title": "Trump signs law banning war, death bets on US prediction markets: Report",
+      "link": "https://cointelegraph.com/news/trump-signs-law-banning-war-death-bets-on-us-prediction-markets-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1798667173000",
+      "timestamp": "21:46",
+      "source": "CoinTelegraph",
+      "title": "Fed officials float larger rate hikes as inflation progress stalls",
+      "link": "https://cointelegraph.com/news/fed-officials-float-larger-rate-hikes-asinflation-progress-stalls?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1798661065000",
+      "timestamp": "20:04",
+      "source": "CoinTelegraph",
+      "title": "Zcash nears $1K, heads for back-to-back annual gains despite crypto downturn",
+      "link": "https://cointelegraph.com/news/zcash-nears-1k-back-to-back-annual-gains-despite-crypto-downturn?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1798666983000",
+      "timestamp": "21:43",
+      "source": "CoinDesk",
+      "title": "'Rough consensus' in sight as Bitcoin developers update initial Waystone quantum upgrade proposal",
+      "link": "https://www.coindesk.com/markets/2026/12/30/rough-consensus-in-sight-as-bitcoin-developers-update-initial-waystone-quantum-upgrade-proposal"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798659124000",
+      "timestamp": "19:32",
+      "source": "CoinDesk",
+      "title": "FOMC minutes show Fed going full hawk; Nasdaq sinks to session low",
+      "link": "https://www.coindesk.com/markets/2026/12/30/fomc-minutes-show-fed-going-full-hawk-nasdaq-sinks-to-session-low"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798649275000",
+      "timestamp": "16:47",
+      "source": "CoinDesk",
+      "title": "New York says new stablecoin regime meets GENIUS Act standards",
+      "link": "https://www.coindesk.com/policy/2026/12/30/new-york-says-new-stablecoin-regime-meets-genius-act-standards"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798643500000",
+      "timestamp": "15:11",
+      "source": "CoinDesk",
+      "title": "Coinbase says Solana deposit bug behind $87.5 million hack of corporate funds",
+      "link": "https://www.coindesk.com/business/2026/12/30/coinbase-says-solana-deposit-bug-behind-usd87-5-million-hack-of-corporate-funds"
+    },
     {
       "id": "egld-1798664646349",
       "timestamp": "21:04",
       "source": "EGLD",
       "title": "Cotation publique · $2.53 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1798661065000",
-      "timestamp": "20:04",
-      "source": "CoinTelegraph",
-      "title": "Zcash nears $1K, heads for back-to-back annual gains despite crypto downturn",
-      "link": "https://cointelegraph.com/news/zcash-nears-1k-back-to-back-annual-gains-despite-crypto-downturn?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-1-1798659507000",
@@ -53,20 +123,6 @@
       "link": "https://cointelegraph.com/markets/bitcoin-price-tests-49k-as-markets-brace-for-fed-minutes?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinDesk-0-1798649275000",
-      "timestamp": "16:47",
-      "source": "CoinDesk",
-      "title": "New York says new stablecoin regime meets GENIUS Act standards",
-      "link": "https://www.coindesk.com/policy/2026/12/30/new-york-says-new-stablecoin-regime-meets-genius-act-standards"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798643500000",
-      "timestamp": "15:11",
-      "source": "CoinDesk",
-      "title": "Coinbase says Solana deposit bug behind $87.5 million hack of corporate funds",
-      "link": "https://www.coindesk.com/business/2026/12/30/coinbase-says-solana-deposit-bug-behind-usd87-5-million-hack-of-corporate-funds"
-    },
-    {
       "id": "rss-CoinDesk-2-1798642853000",
       "timestamp": "15:00",
       "source": "CoinDesk",
@@ -86,13 +142,6 @@
       "source": "EGLD",
       "title": "Cotation publique · $2.49 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1798636830000",
-      "timestamp": "13:20",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinTelegraph-1-1798636072000",
@@ -149,55 +198,6 @@
       "source": "CoinDesk",
       "title": "Venice’s AI token, VVV, extends December gains to nearly 60% as AI sales fund buybacks",
       "link": "https://www.coindesk.com/markets/2026/12/30/venice-s-ai-token-vvv-extends-december-gains-to-nearly-60-as-ai-sales-fund-buybacks"
-    },
-    {
-      "id": "rss-CoinDesk-3-1798622282000",
-      "timestamp": "09:18",
-      "source": "CoinDesk",
-      "title": "GitHub user asks XRP Ledger Foundation to clarify rules for trusted validators",
-      "link": "https://www.coindesk.com/markets/2026/12/30/a-top-xrp-ledger-official-faces-an-ethics-push-over-his-links-to-bot-plagued-trading-apps"
-    },
-    {
-      "id": "egld-1798607028806",
-      "timestamp": "05:03",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.46 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1798603096000",
-      "timestamp": "03:58",
-      "source": "CoinTelegraph",
-      "title": "Coinbase confirms $87.5M loss from Christmas Day exploit",
-      "link": "https://cointelegraph.com/news/coinbase-confirms-875m-loss-from-christmas-day-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1798595658000",
-      "timestamp": "01:54",
-      "source": "CoinTelegraph",
-      "title": "Microsoft AI CEO calls for ‘outright ban’ on self-sustaining AI agents",
-      "link": "https://cointelegraph.com/news/microsoft-ai-ceo-calls-for-outright-ban-on-self-sustaining-ai-agents?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1798585360000",
-      "timestamp": "23:02",
-      "source": "CoinTelegraph",
-      "title": "21Shares to shutter 9 US crypto ETFs in January",
-      "link": "https://cointelegraph.com/news/21shares-to-shutter-9-us-crypto-etfs-in-january?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798582363000",
-      "timestamp": "22:12",
-      "source": "CoinTelegraph",
-      "title": "Strategy adds 2,500 BTC, but Bitcoin holdings per share fall 5%",
-      "link": "https://cointelegraph.com/news/strategy-bought-2500-bitcoin-but-btc-per-share-fell-5?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1798582194000",
-      "timestamp": "22:09",
-      "source": "CoinTelegraph",
-      "title": "Polygon’s $1T stablecoin year follows shift toward payments",
-      "link": "https://cointelegraph.com/news/polygons-1-trillion-stablecoin-year-follows-shift-toward-payments?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
