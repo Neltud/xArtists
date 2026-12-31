@@ -29,9 +29,41 @@ import {createVirtualAscent} from './virtual-ascent.mjs';
 import {courseLevels,masonryPatch,nearMasonryFaces} from './masonry-detail.mjs';
 import {GIZA_MATERIALS,gizaMaterialBudget,pyramidSurfaceUV,terrainUV,terrainTint,pyramidTint,applyGizaMacro} from './giza-material-model.mjs';
 let localeStorage;try{localeStorage=localStorage}catch{}const {selection:locale,tr}=mountGizaLocale({document,location,storage:localeStorage});
+// Render unavailable is a read-only exit, not a substitute for a played mission.
+const noWebGLCopy={
+ fr:'La 3D est indisponible sur cet appareil ou navigateur. WebGL 2 est nécessaire pour explorer Gizeh. Aucun progrès de mission n’est enregistré.',
+ en:'3D is unavailable on this device or browser. WebGL 2 is required to explore Giza. No mission progress is recorded.',
+ es:'La vista 3D no está disponible en este dispositivo o navegador. Se necesita WebGL 2 para explorar Guiza. No se registra ningún progreso de misión.',
+ de:'Die 3D-Ansicht ist auf diesem Gerät oder Browser nicht verfügbar. Für die Erkundung von Gizeh ist WebGL 2 erforderlich. Kein Missionsfortschritt wird gespeichert.',
+ ru:'3D недоступно на этом устройстве или в этом браузере. Для исследования Гизы необходим WebGL 2. Прогресс задания не сохраняется.',
+ uk:'3D недоступне на цьому пристрої або в цьому браузері. Для дослідження Гізи потрібен WebGL 2. Прогрес завдання не зберігається.',
+ zh:'此设备或浏览器无法使用 3D。探索吉萨需要 WebGL 2。不会记录任务进度。',
+ ar:'العرض ثلاثي الأبعاد غير متاح على هذا الجهاز أو المتصفح. يلزم WebGL 2 لاستكشاف الجيزة. لن يُسجَّل أي تقدّم في المهمة.'
+};
+function showGizaNoWebGL(){
+ document.body.classList.add('giza-no-webgl');
+ document.documentElement.dataset.gizaRenderState='unavailable';
+ const status=document.querySelector('#status'),back=document.querySelector('.atlas-back');
+ const message=document.createElement('p');message.textContent=noWebGLCopy[locale.lang];
+ status.replaceChildren(message);
+ if(back){const url=new URL(back.getAttribute('href'),location.href);url.searchParams.set('lang',locale.lang);back.setAttribute('href',url.pathname+url.search+url.hash);status.append(back)}
+ for(const control of document.querySelectorAll('button,input,select,textarea'))control.disabled=true;
+ for(const id of ['panel','mobileControls','flight-hud','heritageJoystick','map','viewport'])document.getElementById(id).inert=true;
+}
+// Reuse the same canvas and the same r170 context attributes as the standard
+// renderer. On an unavailable browser, do not construct Three's renderer or
+// start terrain, mission state, input handlers or animation.
+let renderer=null;
+try{
+ const canvas=document.createElement('canvas');
+ const attrs={alpha:true,depth:true,stencil:false,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:false};
+ if(canvas.getContext('webgl2',attrs))renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+}catch{}
+if(!renderer)showGizaNoWebGL();
+else{
 const res=await fetch('./terrain.json'); if(!res.ok){document.querySelector('#status').textContent=tr('Données de terrain indisponibles');throw new Error('Terrain data unavailable');}const data=await res.json();
 const mobileMaterial=matchMedia('(pointer:coarse)').matches||innerWidth<=700,materialBudget=gizaMaterialBudget(mobileMaterial);const scene=new THREE.Scene();const sky=document.createElement('canvas');sky.width=2;sky.height=512;const sk=sky.getContext('2d');const sg=sk.createLinearGradient(0,0,0,512);sg.addColorStop(0,'#42698f');sg.addColorStop(.55,'#a9bace');sg.addColorStop(.87,'#eacda9');sg.addColorStop(1,'#e6c4a0');sk.fillStyle=sg;sk.fillRect(0,0,2,512);const st=new THREE.CanvasTexture(sky);st.colorSpace=THREE.SRGBColorSpace;scene.background=st;scene.fog=new THREE.FogExp2(0xdac6a7,0.00044);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(gizaRenderRatio('detail',window.devicePixelRatio,materialBudget.pixelRatio));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;document.querySelector('#viewport').appendChild(renderer.domElement);
+renderer.setPixelRatio(gizaRenderRatio('detail',window.devicePixelRatio,materialBudget.pixelRatio));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;document.querySelector('#viewport').appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.2,6500);camera.position.set(735,355,770);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(-230,45,345);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=15;controls.maxDistance=1700;controls.maxPolarAngle=Math.PI*.48;
 const hemi=new THREE.HemisphereLight(0xdde8f6,0xc0a37f,1.25);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffdfb3,3.4);sun.position.set(823,260,1114);sun.target.position.set(-230,30,350);sun.castShadow=true;sun.shadow.mapSize.set(materialBudget.shadowSize,materialBudget.shadowSize);Object.assign(sun.shadow.camera,{left:-850,right:850,top:850,bottom:-850,near:1,far:2400});sun.shadow.bias=-.0002;sun.shadow.normalBias=.22;scene.add(sun,sun.target);
@@ -211,3 +243,5 @@ flightHUD=mountFlightHUD({document,tr,onStart:startFlight,onExit:exitFlight,onPu
 window.addEventListener('keydown',e=>{if(e.isTrusted&&e.code==='Escape'&&flight&&!document.querySelector('#sourceDialog').open){e.preventDefault();exitFlight()}});
 setWalking(true);place('overview');
 let prev=performance.now();function frame(now){const elapsed=Math.max(0,(now-prev)/1000);prev=now;const {f,r}=walkInput(),active=walking&&movementFocused&&!document.hidden&&!document.querySelector('#sourceDialog').open&&!introScene&&(ascent?(ascent.snapshot().moving||ascentDirection()!==0):!!(f||r||flight&&flightVertical()));let first=true;movementClock.frame(now,{active,step:dt=>{if(flight)return moveFlight(dt);if(!ascent)return move(dt);const more=moveAscent(dt,first);first=false;return more}});Object.assign(renderer.domElement.dataset,movementTelemetry(movementClock));if(introScene)introFrame(now);else if(!walking&&!document.body.classList.contains('cinema-frame')&&controls.update())dirty=true;if(footprints?.paint(now))dirty=true;renderer.domElement.dataset.footprints=String(footprints?.count||0);updateTerrainLOD();updateSphinxLOD();updateMasonryLOD();updateGravel();vendorFrame(now,Math.min(.10,elapsed));updateWayfinding(now);if(dirty){renderer.render(scene,camera);renderer.domElement.dataset.renderedViewRevision=String(viewRevision);renderer.domElement.dataset.renderedPlace=selected;dirty=false;drawMap();status.textContent=flight?tr('Vol virtuel'):ascent?(tr('Ascension virtuelle')+' · '+ascent.snapshot().course+' / 203'):walking?`Altitude ${Math.round(camera.position.y-1.72)} m · ${tr('à pied')}`:tr('Relief SRTM · modèle interprété');}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+
+}
