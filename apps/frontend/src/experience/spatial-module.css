@@ -17,3 +17,38 @@
 @media(max-width:700px){.xa-spatial-expanded .xa-spatial-frame{height:clamp(560px,88svh,900px)}}
 
 .xa-spatial-guide{margin:4px 0 8px;font-size:12px;color:#e3d4f7}.xa-spatial-guide summary{display:flex;align-items:center;min-height:44px;cursor:pointer;width:max-content;max-width:100%}.xa-spatial-guide summary::before{content:'＋';margin-right:8px}.xa-spatial-guide[open] summary::before{content:'−'}.xa-spatial-guide .xa-spatial-brief{margin:0 0 8px}.xa-spatial-top{margin-bottom:6px}.xa-spatial-service-link{min-height:48px}@media(max-width:700px){.xa-spatial-top small{font-size:10px}.xa-spatial-actions{gap:4px}.xa-spatial-actions>*{font-size:12px;padding:6px 8px}.xa-spatial-service-link{width:100%}}
+
+/* Cinematic shell: strictly opt-in for the active immersive module.
+   No overlay inside the frame; no changes to native services or classic mode. */
+.xa-spatial-cinematic{--xa-cinema-ink:#f7f2e8;--xa-cinema-muted:#c6c1d0;--xa-cinema-metal:#b6a2d2;--xa-cinema-accent:#d9c4fc;color-scheme:dark}
+.xa-spatial-cinematic .xa-spatial-place{width:min(calc(100% - 24px),1320px);padding:clamp(12px,2vw,24px);color:var(--xa-cinema-ink);background:radial-gradient(ellipse at 70% 0%,#3b2b4d80,transparent 58%),linear-gradient(150deg,#17161d,#100e15 70%);border:1px solid #76658b;border-radius:12px;box-shadow:0 18px 48px #0e0a1a55;isolation:isolate;text-align:start}
+.xa-spatial-cinematic .xa-spatial-top{align-items:center;gap:14px;margin:0;padding:0 0 12px;border-block-end:1px solid #7e71865c}
+.xa-spatial-cinematic .xa-spatial-identity{flex:1 1 200px;min-inline-size:0}
+.xa-spatial-cinematic .xa-spatial-top small{font-size:11px;letter-spacing:.14em;color:var(--xa-cinema-muted)}
+.xa-spatial-cinematic .xa-spatial-top h2{color:var(--xa-cinema-ink);font:500 clamp(26px,3.8vw,42px)/1.07 Georgia,'Times New Roman',serif;letter-spacing:-.03em;overflow-wrap:anywhere;margin:7px 0 0}
+.xa-spatial-cinematic[dir=rtl] .xa-spatial-top small,.xa-spatial-cinematic[dir=rtl] .xa-spatial-top h2{letter-spacing:normal}
+.xa-spatial-cinematic .xa-spatial-actions{gap:6px;max-inline-size:100%;justify-content:flex-end}
+.xa-spatial-cinematic .xa-spatial-actions button,.xa-spatial-cinematic .xa-spatial-actions a{border:1px solid #867698;border-radius:5px;background:#1a1721;color:var(--xa-cinema-ink);padding:7px 10px;min-block-size:44px;font-size:12px;white-space:normal;text-align:center;transition:background .16s,border-color .16s}
+.xa-spatial-cinematic .xa-spatial-actions button:hover,.xa-spatial-cinematic .xa-spatial-actions a:hover{background:#3b2d49;border-color:var(--xa-cinema-metal)}
+.xa-spatial-cinematic .xa-spatial-console{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 0;min-inline-size:0}
+.xa-spatial-cinematic .xa-spatial-guide{flex:1 1 auto;min-inline-size:0;margin:0;line-height:1.45;color:var(--xa-cinema-muted)}
+.xa-spatial-cinematic .xa-spatial-guide summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;font-weight:650;cursor:pointer;list-style:none;padding-inline:4px}
+.xa-spatial-cinematic .xa-spatial-guide summary::-webkit-details-marker{display:none}
+.xa-spatial-cinematic .xa-spatial-guide summary::before{display:inline-grid;place-items:center;inline-size:26px;block-size:26px;border:1px solid #867698;border-radius:4px;margin:0;color:var(--xa-cinema-ink)}
+.xa-spatial-cinematic .xa-spatial-brief{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:4px;margin:2px 0 4px}
+.xa-spatial-cinematic .xa-spatial-brief span{border:0;border-inline-start:2px solid #b2a1cb;border-radius:0;background:#26202e;color:var(--xa-cinema-ink);padding:7px 9px;font-size:12px;line-height:1.35}
+.xa-spatial-cinematic .xa-spatial-service-link{display:inline-flex;flex:0 0 auto;max-inline-size:100%;min-block-size:44px;width:auto;margin:0;padding:8px 15px;border:1px solid var(--xa-cinema-accent);border-radius:5px;background:var(--xa-cinema-accent);color:#1a102a;font-size:14px;font-weight:750;box-shadow:0 2px 12px #08060b40}
+.xa-spatial-cinematic .xa-spatial-service-link:hover{background:#f0e2ff}
+.xa-spatial-cinematic .xa-spatial-frame{width:100%;height:clamp(460px,70dvh,850px);border:1px solid #7a698d;border-radius:6px;background:#100e16;display:block}
+.xa-spatial-cinematic .xa-spatial-expanded .xa-spatial-frame{height:clamp(560px,85dvh,1080px)}
+.xa-spatial-cinematic .xa-spatial-expanded{width:min(calc(100% - 16px),1600px)}
+.xa-spatial-cinematic .xa-spatial-place :focus-visible{outline:2px solid #ffe4a3;outline-offset:3px}
+@media(max-width:700px){.xa-spatial-cinematic .xa-spatial-place{margin:8px auto;width:calc(100% - 16px);padding:10px;border-radius:8px}.xa-spatial-cinematic .xa-spatial-top{gap:8px;padding-block-end:8px}.xa-spatial-cinematic .xa-spatial-top h2{font-size:29px}.xa-spatial-cinematic .xa-spatial-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:5px}.xa-spatial-cinematic .xa-spatial-actions>*{min-inline-size:0;overflow-wrap:anywhere}.xa-spatial-cinematic .xa-spatial-console{gap:6px;padding-block:6px}.xa-spatial-cinematic .xa-spatial-service-link{font-size:13px;padding:7px 10px;max-inline-size:60%;white-space:normal}.xa-spatial-cinematic .xa-spatial-frame{height:clamp(450px,70svh,680px)}.xa-spatial-cinematic .xa-spatial-expanded .xa-spatial-frame{height:clamp(510px,82svh,900px)}}
+@media(prefers-reduced-motion:reduce){.xa-spatial-cinematic .xa-spatial-actions button,.xa-spatial-cinematic .xa-spatial-actions a{transition:none}}
+/* At the actual mobile Shell boundary, leave the fixed dApp dock to classic mode:
+   it otherwise overlays the embedded game's bottom controls. */
+@media(max-width:700px){
+ .xa-app:has(>main .xa-spatial-cinematic)>.xa-mobile-dock{display:none}
+ .xa-spatial-cinematic .xa-spatial-frame{height:clamp(450px,calc(100svh - 324px - env(safe-area-inset-bottom,0px)),680px)}
+ .xa-spatial-cinematic .xa-spatial-expanded .xa-spatial-frame{height:clamp(510px,82svh,900px)}
+}
