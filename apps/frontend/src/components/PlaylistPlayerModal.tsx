@@ -4,8 +4,11 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useI18n } from '../i18n/I18nContext'
+import { text } from '../experience/locale'
 import {
   DEFAULT_PLAYLIST,
+  NELSON_PLAYLIST_LABEL,
   PLAYLIST_MODAL_EVENT,
   buildEmbedSrc,
   buildYoutubeOpenUrl,
@@ -18,7 +21,10 @@ export default function PlaylistPlayerModal() {
   const [enabled, setEnabled] = useState(isMusicEnabled)
   const hideButton = useRef<HTMLButtonElement>(null)
   const launcher = useRef<HTMLButtonElement>(null)
+  const { lang } = useI18n()
   const cfg = DEFAULT_PLAYLIST
+  const isNelsonPlaylist = cfg.label === NELSON_PLAYLIST_LABEL
+  const playlistLabel = text(lang, isNelsonPlaylist ? 'musicNelsonPlaylist' : 'musicAmbientPlaylist')
   const providerName = cfg.provider === 'youtube' ? 'YouTube' : 'SoundCloud'
   const externalUrl = cfg.provider === 'youtube' ? buildYoutubeOpenUrl(cfg) : cfg.url
 
@@ -98,15 +104,15 @@ export default function PlaylistPlayerModal() {
             className="music-player-panel glass-hud w-full overflow-y-auto shadow-xl"
             role="dialog"
             aria-modal={visible || undefined}
-            aria-label={cfg.label}
+            aria-label={playlistLabel}
             onClick={event => event.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3 border-b border-white/10 p-3">
               <div className="min-w-0">
                 <p className="text-[10px] uppercase tracking-widest text-[var(--xa-accent)]">
-                  Musique · {providerName}
+                  {text(lang, 'musicProviderLabel').replace('{provider}', providerName)}
                 </p>
-                <p className="text-sm font-semibold text-white">{cfg.label}</p>
+                <p className="text-sm font-semibold text-white">{playlistLabel}</p>
               </div>
               <button
                 ref={hideButton}
@@ -114,12 +120,12 @@ export default function PlaylistPlayerModal() {
                 className="btn-secondary shrink-0 text-xs px-3"
                 onClick={() => setVisible(false)}
               >
-                Cacher le lecteur
+                {text(lang, 'musicHidePlayer')}
               </button>
             </div>
             <div className="music-player-video relative w-full bg-black">
               <iframe
-                title={cfg.label}
+                title={playlistLabel}
                 src={buildEmbedSrc(cfg, true)}
                 className="absolute inset-0 w-full h-full border-0"
                 allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
@@ -129,12 +135,11 @@ export default function PlaylistPlayerModal() {
               />
             </div>
             <p className="px-3 pt-3 text-xs text-[var(--xa-text-muted)]">
-              Cacher le lecteur garde la musique. Pause et volume : commandes {providerName}.
-              Si la lecture ne démarre pas, touche ▶ dans le lecteur.
+              {text(lang, 'musicPlaybackHelp').replace('{provider}', providerName)}
             </p>
             <div className="flex flex-wrap gap-2 p-3">
               <button type="button" className="btn-secondary flex-1 text-xs px-3" onClick={stop}>
-                Arrêter la musique
+                {text(lang, 'musicStop')}
               </button>
               <a
                 href={externalUrl}
@@ -142,7 +147,7 @@ export default function PlaylistPlayerModal() {
                 rel="noopener noreferrer"
                 className="btn-primary flex-1 text-xs px-3"
               >
-                Ouvrir sur {providerName}
+                {text(lang, 'musicOpenProvider').replace('{provider}', providerName)}
               </a>
             </div>
           </section>
@@ -153,8 +158,8 @@ export default function PlaylistPlayerModal() {
         type="button"
         className="music-player-toggle rounded-full border border-white/20 bg-black/85 backdrop-blur-md text-lg text-white shadow-lg"
         onClick={show}
-        aria-label={enabled ? 'Afficher le lecteur — musique active' : 'Activer les instrumentales de Nelson Tuduri'}
-        title={enabled ? 'Afficher le lecteur — musique active' : 'Activer la musique'}
+        aria-label={text(lang, enabled ? 'musicShowActive' : isNelsonPlaylist ? 'musicActivateNelson' : 'musicActivate')}
+        title={text(lang, enabled ? 'musicShowActive' : 'musicActivate')}
       >
         <span aria-hidden>🎵</span>
         {enabled && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[var(--xa-accent)]" aria-hidden />}
