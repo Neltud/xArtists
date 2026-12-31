@@ -1,0 +1,172 @@
+{
+  "schema": "xartists-sacsay-photo-materials/v1",
+  "photos": {
+    "bcasterline": {
+      "title": "Walls at Sacsayhuaman.jpg",
+      "author": "Bcasterline",
+      "license": "Public domain, author release worldwide or unconditional use where dedication not possible",
+      "page": "https://commons.wikimedia.org/wiki/File:Walls_at_Sacsayhuaman.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Walls_at_Sacsayhuaman.jpg",
+      "sha256": "5d9fcbcf006c42789071bd13695089945c83ba6b84ffea0fd031407b822e7bcf",
+      "dimensions": [
+        1874,
+        1146
+      ]
+    },
+    "xiquinho": {
+      "title": "Sacsayhuamán Cusco.jpg",
+      "author": "xiquinhosilva (Xiquinho Silva)",
+      "license": "CC BY 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://commons.wikimedia.org/wiki/File:Sacsayhuam%C3%A1n_Cusco.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Sacsayhuam%C3%A1n_Cusco.jpg",
+      "sha256": "9262874f48bcd5cb2730bbf2c7b9fe05c388ab7ae504fc87bfcb40a32b02026f",
+      "dimensions": [
+        3000,
+        2000
+      ]
+    },
+    "esoltas": {
+      "title": "Sacsayhuamán walls.jpg",
+      "author": "Esoltas",
+      "license": "Public domain, author release worldwide or unconditional use where dedication not possible",
+      "page": "https://commons.wikimedia.org/wiki/File:Sacsayhuam%C3%A1n_walls.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Sacsayhuam%C3%A1n_walls.jpg",
+      "use": "geometry visual reference only; not sampled",
+      "sha256": "b17a5999ce53f200f8e2fe80c2cc097d9b190fbe0221f4e63847129223a8f442",
+      "dimensions": [
+        3054,
+        2036
+      ]
+    }
+  },
+  "materials": [
+    {
+      "id": "stone-a",
+      "source": "bcasterline",
+      "cropXYXY": [
+        625,
+        695,
+        785,
+        855
+      ],
+      "outputSize": [
+        512,
+        512
+      ],
+      "processing": "cropped original photograph; resized; broad-light attenuation only for stone; periodic edge correction without mirroring; color-derived approximate tangent normals (not measured)",
+      "color": "stone-a-color.webp",
+      "normal": "stone-a-normal.webp",
+      "sha256": {
+        "stone-a-color.webp": "892e202880014afe10e5f0acfd9268fa9b8b2293baeedd3f6a102495d26ba570",
+        "stone-a-normal.webp": "9164469f8ce367cb63d9e2e46cc1ef0f3705945acca498db7b81d420b0e501e3"
+      }
+    },
+    {
+      "id": "stone-b",
+      "source": "bcasterline",
+      "cropXYXY": [
+        830,
+        680,
+        970,
+        820
+      ],
+      "outputSize": [
+        512,
+        512
+      ],
+      "processing": "cropped original photograph; resized; broad-light attenuation only for stone; periodic edge correction without mirroring; color-derived approximate tangent normals (not measured)",
+      "color": "stone-b-color.webp",
+      "normal": "stone-b-normal.webp",
+      "sha256": {
+        "stone-b-color.webp": "fbcd3e5a31e2b61d835a4c711be5befd60e10882a1e2bccfee919509fbb5d351",
+        "stone-b-normal.webp": "075433ed733428c7f8e0f7af6564b84439ecba31fda407c60c9c6296b882e35e"
+      }
+    },
+    {
+      "id": "stone-c",
+      "source": "xiquinho",
+      "cropXYXY": [
+        1015,
+        1445,
+        1155,
+        1585
+      ],
+      "outputSize": [
+        512,
+        512
+      ],
+      "processing": "cropped original photograph; resized; broad-light attenuation only for stone; periodic edge correction without mirroring; color-derived approximate tangent normals (not measured)",
+      "color": "stone-c-color.webp",
+      "normal": "stone-c-normal.webp",
+      "sha256": {
+        "stone-c-color.webp": "88ca94df30eabfb5a3f76767fdfdc94f6bf5fd3708d3d94fa6e06f41c84b47f9",
+        "stone-c-normal.webp": "6f9e67460c2ba61bfa217bcdf233b1e22007f125b56b41761185b2726f86ae23"
+      }
+    },
+    {
+      "id": "stone-d",
+      "source": "xiquinho",
+      "cropXYXY": [
+        1855,
+        1330,
+        2005,
+        1480
+      ],
+      "outputSize": [
+        512,
+        512
+      ],
+      "processing": "cropped original photograph; resized; broad-light attenuation only for stone; periodic edge correction without mirroring; color-derived approximate tangent normals (not measured)",
+      "color": "stone-d-color.webp",
+      "normal": "stone-d-normal.webp",
+      "sha256": {
+        "stone-d-color.webp": "02f0316063a7cd02d60aba99f340896f85512e87e80eeefe1b2220e296512a33",
+        "stone-d-normal.webp": "65bf93d7a9438767ad24555e0569b4fc2ebf51f86575c04473cbf81d81502dea"
+      }
+    },
+    {
+      "id": "stone-e",
+      "source": "xiquinho",
+      "cropXYXY": [
+        430,
+        1255,
+        540,
+        1365
+      ],
+      "outputSize": [
+        512,
+        512
+      ],
+      "processing": "cropped original photograph; resized; broad-light attenuation only for stone; periodic edge correction without mirroring; color-derived approximate tangent normals (not measured)",
+      "color": "stone-e-color.webp",
+      "normal": "stone-e-normal.webp",
+      "sha256": {
+        "stone-e-color.webp": "069e51e82524e9c7880e8cdc131add2a10d424cd4e5164ad02e47103471848d7",
+        "stone-e-normal.webp": "d21e1732e0a41bcd26965b6e1ec999758e7629db223251d65f3278e399f53e39"
+      }
+    },
+    {
+      "id": "ground",
+      "source": "xiquinho",
+      "cropXYXY": [
+        1430,
+        1770,
+        1630,
+        1970
+      ],
+      "outputSize": [
+        512,
+        512
+      ],
+      "processing": "cropped original photograph; resized; broad-light attenuation only for stone; periodic edge correction without mirroring; color-derived approximate tangent normals (not measured)",
+      "color": "ground-color.webp",
+      "normal": "ground-normal.webp",
+      "sha256": {
+        "ground-color.webp": "9df4d3390d30ec34a70bade39db33d003b0c2073129ee6e9a52f4c20e1496439",
+        "ground-normal.webp": "46c03f4956814f405241342bf28e5c6f70f1a99ace0e76d85f878e2017fff77f"
+      }
+    }
+  ],
+  "limits": "Photo crops are not measured PBR or scanning. Geometry independent authored polygonal masonry; not exact real stone count. CC BY credit xiquinhosilva, modifications disclosed. Actual reference files in reference/."
+}

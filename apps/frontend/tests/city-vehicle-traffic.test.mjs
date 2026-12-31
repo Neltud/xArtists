@@ -118,15 +118,15 @@ test('driveStreet resolves repeat contacts, with one damage event in 0.2s',()=>{
 
 test('frame routes vehicle collisions to the street only, never to an interior',()=>{
  const body=source.slice(source.indexOf('function frame(now)'),source.indexOf("window.addEventListener('keydown'"));
- let drives=0,streets=0,phases=0;
- const helpers={...flightTrialHelpers,...locomotion,avatarFacing,isAirborne,STEP,groundJump,stepControlledJump,restingFlight,flying,electricGround,electricInFlight,controlledEagleReserve,forceRestFlight,jumpCeiling:()=>0,advanceClock:()=>({dt:STEP,carry:0,steps:1}),gameplayPaused:()=>false,tickMuseumDoors:()=>{},
+ let drives=0,streets=0,phases=0,mobileTicks=0;
+ const helpers={...flightTrialHelpers,...locomotion,avatarFacing,isAirborne,STEP,groundJump,stepControlledJump,restingFlight,flying,electricGround,electricInFlight,controlledEagleReserve,forceRestFlight,jumpCeiling:()=>0,advanceClock:()=>({dt:STEP,carry:0,steps:1}),gameplayPaused:()=>false,mobileControls:{tick:paused=>{assert.equal(paused,false);mobileTicks++}},tickMuseumDoors:()=>{},
   keys:new Set(),brakePointers:new Set(),jumpHoldPointers:new Set(),roadCondition:{person:100},stumbleUntil:0,overview:false,joystick:{x:0,z:0},driveStreet:()=>drives++,advanceStreet:()=>streets++,trafficStep:()=>phases++,
   car:p(0),player:p(0),approachVelocity:()=>0,refreshRoute:()=>{},saveCheckpoint:()=>{},
   document:{hidden:true},syncMusic:()=>{},requestAnimationFrame:()=>{}};
  const engine=new Function(...Object.keys(helpers),
   'let jump=groundJump(),jumpBuffer=0,flight=restingFlight(),electricFlight=electricGround(),flightTrial=flightTrialIdle(),eagleEnergy=100,last=0,carry=0,cameraDt=0,ambience=null,film=null,intro=null,inside=null,recovery=null,elapsed=0,gl=null,driving=true,heading=0,walkX=0,walkZ=0,lastSave=0,yaw=0,wideView=false,entryAssist=null,playerLocomotion=null;const footScope=()=>inside?inside.b.id+\':\'+inside.room.zone:\'world\';\n'+body+'\nreturn room=>{inside=room;frame(16)}')(...Object.values(helpers));
- engine({b:{id:'museum'},room:{zone:'upper'}});assert.equal(drives,0);assert.equal(streets,0);assert.equal(phases,1);
- engine(null);assert.equal(drives,1);assert.equal(streets,0);
+ engine({b:{id:'museum'},room:{zone:'upper'}});assert.equal(drives,0);assert.equal(streets,0);assert.equal(phases,1);assert.equal(mobileTicks,1);
+ engine(null);assert.equal(drives,1);assert.equal(streets,0);assert.equal(mobileTicks,2);
 });
 
 test('car signals and brake lights are driven by simulation, not rendering',()=>{

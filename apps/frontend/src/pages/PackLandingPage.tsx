@@ -1,3 +1,6 @@
+import {useI18n} from '../i18n/I18nContext'
+import {genesisCopy} from '../experience/genesisCopy'
+import {SourceText} from '../experience/GenesisSourceText'
 /**
  * Genesis NFT pack detail — /packs/:packId. Public discovery only.
  * Owner price targets are not a quote, executable checkout, or contract price.
@@ -28,6 +31,7 @@ function limitsFor(id: PackId): string[] {
 }
 
 export default function PackLandingPage() {
+  const {lang}=useI18n()
   const { packId } = useParams<{ packId: string }>()
   const pack = useMemo(() => getPack(packId || ''), [packId])
 
@@ -42,10 +46,11 @@ export default function PackLandingPage() {
   const sample =
     id === 'pulse' ? 47 : id === 'yield' ? 112 : 3
   const target = GENESIS_TARGETS_BY_ID[id]
+  const billing=String(PACK_COMMERCIAL.billing)
 
   return (
     <div className="xa-page xa-pack-detail xa-v3-genesis animate-fade-in mx-auto max-w-3xl space-y-9 px-4 pb-28 pt-5 sm:px-7 sm:pt-8" data-genesis={id}>
-      <nav aria-label="Fil d’Ariane" className="flex flex-wrap items-center gap-2 text-sm leading-6 text-[color:var(--xa-text-secondary)]">
+      <nav aria-label={genesisCopy(lang,'breadcrumb')} className="flex flex-wrap items-center gap-2 text-sm leading-6 text-[color:var(--xa-text-secondary)]">
         <Link to="/" className="hover:underline">
           xArtists
         </Link>
@@ -58,7 +63,8 @@ export default function PackLandingPage() {
       </nav>
 
       <header className="xa-pack-header space-y-4">
-        <p className="section-label">{xaRender('Genesis · NFT · achat unique · vente fermée')}</p>
+        {lang!=='fr'&&<small>{genesisCopy(lang,'sourceText')} · FR</small>}
+        <p className="section-label">{genesisCopy(lang,'packHeading')}</p>
         <h1 className="section-title display flex flex-wrap items-center gap-2">
           <span>{xaRender(pack.icon)}</span>
           <span>{xaRender(pack.name)}</span>
@@ -69,77 +75,73 @@ export default function PackLandingPage() {
             {pack.tierLabel}
           </span>
         </h1>
-        <p className="section-lead text-[color:var(--xa-text-secondary)]">{xaRender(pack.tagline)}</p>
+        <p className="section-lead text-[color:var(--xa-text-secondary)]">{<SourceText value={pack.tagline} lang={lang}/>}</p>
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
           <strong className="text-3xl tabular-nums text-[color:var(--xa-text)]">{target.targetEur} €</strong>
           <span className="max-w-xl text-sm leading-6 text-[color:var(--xa-text-secondary)]">
-            Prix EUR cible, non payable. Relevé contrat du 08/11 : {AGENT_PACK_SC_SNAPSHOT.pricesEgld[id]} EGLD · vente fermée
+             {genesisCopy(lang,'targetPrice')} {AGENT_PACK_SC_SNAPSHOT.pricesEgld[id]} EGLD · {genesisCopy(lang,'saleClosedShort')}
           </span>
         </div>
         <p className="text-sm leading-6 text-[color:var(--xa-text-secondary)]">
-          {xaRender(ed.seriesName)} · max cible{' '}
+          {<SourceText value={ed.seriesName} lang={lang}/>} · {genesisCopy(lang,'maxTarget')}{' '}
           <span className="tabular-nums font-semibold" style={{ color: vis.accent }}>
             {target.cap}
           </span>{' '}
-          · {xaRender(PACK_COMMERCIAL.billing.replace('_', '-'))} · droits durables (pas d’abonnement sur
-          ce pack)
+          · {billing==='one_time'?genesisCopy(lang,'oneTime'):<SourceText value={billing.replace('_','-')} lang={lang}/>} · {genesisCopy(lang,'rights')}
         </p>
       </header>
 
       <div className="mx-auto w-full max-w-sm px-2">
         <GenesisCard3D id={id} sampleEdition={sample} />
         <p className="mt-3 text-center text-sm leading-6 text-[color:var(--xa-text-secondary)]">
-          {xaRender(vis.mediaMotif)} · {xaRender(col?.ticker || '')} · recto peinture · verso HUD
+          {<SourceText value={vis.mediaMotif} lang={lang}/>} · {xaRender(col?.ticker || '')} · {genesisCopy(lang,'artworkSides')}
         </p>
       </div>
 
       <section className="grid gap-4 text-sm leading-6 sm:grid-cols-2">
         <div className="card xa-pack-info-card space-y-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-[color:var(--xa-text-secondary)]">
-            {xaLocalize('Inclus')}
+            {genesisCopy(lang,'included')}
           </p>
           <ul className="space-y-1.5 text-[color:var(--xa-text-secondary)]">
             {pack.entitlements.map(e => (
-              <li key={e}>✓ {xaRender(e)}</li>
+              <li key={e}>✓ {<SourceText value={e} lang={lang}/>}</li>
             ))}
           </ul>
         </div>
         <div className="card xa-pack-info-card space-y-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-[color:var(--xa-text-secondary)]">
-            {xaLocalize('Limites')}
+            {genesisCopy(lang,'limits')}
           </p>
           <ul className="space-y-1.5 text-[color:var(--xa-text-muted)]">
             {limitsFor(id).map(e => (
-              <li key={e}>— {xaRender(e)}</li>
+              <li key={e}>— {<SourceText value={e} lang={lang}/>}</li>
             ))}
           </ul>
         </div>
       </section>
 
       <p role="status" className="xa-pack-status rounded-xl border border-amber-400/60 bg-amber-50 px-4 py-4 text-sm leading-7 text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">
-        {xaRender('Packs Genesis : vente suspendue. Les anciens plafonds de devis commerciaux 33 / 22 / 11 EGLD sont archivés. Les nouveaux prix cibles EUR et plafonds NFT ne constituent ni un prix de contrat ni un devis exécutable. Aucun paiement ni NFT livré.')}
+        {genesisCopy(lang,'packStatus')}
       </p>
 
       <GenesisPaymentPreview pack={id} />
       <Pack3DCockpit packId={id} showIntents={false} />
 
       <section className="card xa-pack-info-card space-y-3">
-        <h2 className="text-base font-semibold text-[color:var(--xa-text)]">Achat Genesis indisponible</h2>
+        <h2 className="text-base font-semibold text-[color:var(--xa-text)]">{genesisCopy(lang,'acquisitionUnavailable')}</h2>
         <p className="text-sm leading-7 text-[color:var(--xa-text-secondary)]">
-          Une future acquisition nécessitera un wallet MultiversX, un devis frais et une signature distincte,
-          ainsi qu’une preuve de livraison on-chain. Aucun paiement, simulation d’achat ou ordre n’est lancé ici.
+          {genesisCopy(lang,'acquisitionNote')}
         </p>
         <Link to="/offres" className="xa-pack-discover inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[color:var(--xa-border-strong)] px-4 py-2 text-sm font-semibold text-[color:var(--xa-text)]">
-          Voir les offres disponibles à la découverte
+          {genesisCopy(lang,'viewOffers')}
         </Link>
       </section>
 
       <section className="card xa-pack-info-card space-y-3">
-        <h2 className="text-sm font-semibold">Abonnements mainstream · services seulement</h2>
+        <h2 className="text-sm font-semibold">{genesisCopy(lang,'servicesOnly')}</h2>
         <p className="text-sm leading-7 text-[color:var(--xa-text-secondary)]">
-          Trois mensualités Stripe prévues : 3,79 €, 5,79 € et 9,79 € TTC.
-          Elles sont accessibles sans wallet après authentification, ne contiennent aucun NFT,
-          ne déclenchent aucun mint et ne donnent aucun pack Genesis. Souscription fermée.
+          {genesisCopy(lang,'mainstreamNote')}
         </p>
         <a
           href="https://xartists.gitbook.io/xartists/"
@@ -147,20 +149,18 @@ export default function PackLandingPage() {
           rel="noopener noreferrer"
           className="inline-flex min-h-[44px] items-center rounded-xl border border-[color:var(--xa-border)] px-4 text-[13px] text-[color:var(--xa-text-secondary)]"
         >
-          Guide officiel · offres &amp; disponibilité
+          {genesisCopy(lang,'officialGuide')}
         </a>
       </section>
 
       <p className="text-sm leading-7 text-[color:var(--xa-text-secondary)]">
-        {xaLocalize(
-          'Abonnements Stripe mainstream = services périodiques sans NFT, distincts des œuvres Genesis. Aucun paiement n’est actif.',
-        )}{' '}
+        {genesisCopy(lang,'stripeSeparate')}{' '}
         <Link to="/intelligence/agents" className="text-[color:var(--xa-accent)] underline">
-          {xaLocalize('Tous les packs')}
+          {genesisCopy(lang,'allPacks')}
         </Link>
         {' · '}
         <Link to="/workspace/agents" className="text-[color:var(--xa-accent)] underline">
-          My Packs
+          {genesisCopy(lang,'myPacks')}
         </Link>
       </p>
 

@@ -1,3 +1,4 @@
+import {xorusPublicCopy, xorusPublicDateLocale} from '../../experience/xorusPublicCopy'
 /**
  * xOrus public analysis desk: server analysis when configured, otherwise the
  * explicitly offline preview. Separate read-only MultiversX network context.
@@ -53,6 +54,7 @@ export default function XorusDecisionDesk({onRefresh}:{onRefresh?:()=>void}={}){
   const {lang}=useI18n()
   const n=useNetworkCopy()
   const fr=lang==='fr'
+  const x=xorusPublicCopy(lang)
   const [board,setBoard]=useState<unknown>(null)
   const [economics,setEconomics]=useState<unknown>(null)
   const [economicsCheckedAt,setEconomicsCheckedAt]=useState<number|null>(null)
@@ -102,73 +104,62 @@ export default function XorusDecisionDesk({onRefresh}:{onRefresh?:()=>void}={}){
   const admission=useMemo(()=>referenceQuoteManifest(checkedAt),[checkedAt])
   const sourceTs=apiBase?report?.sourceTs:status.sourceTs
   const fromSource=sourceTs
-    ? new Date(sourceTs).toLocaleString(fr?'fr-FR':'en-GB',{dateStyle:'medium',timeStyle:'short'})
+    ? new Date(sourceTs).toLocaleString(xorusPublicDateLocale(lang),{dateStyle:'medium',timeStyle:'short'})
     : null
-  const offlineReason=fr
-    ? (status.reason==='stale_snapshot'
-        ? 'Le serveur d’analyse n’est pas configuré. L’instantané est une archive périmée ; les cotations actuelles sont disponibles séparément lorsqu’elles sont reçues.'
-        : status.reason==='thin_tape'
-          ? 'Pas assez de signaux pour statuer : minimum 12 et 3 familles distinctes.'
-          : status.state==='unavailable'
-            ? 'Aucune preuve exploitable : instantané absent ou non conforme.'
-            : 'Aucune attestation indépendante des données : abstention obligatoire.')
-    : (status.reason==='stale_snapshot'
-        ? 'The analysis server is not configured. This is a stale archive; current market quotes are shown separately when received.'
-        : status.reason==='thin_tape'
-          ? 'Insufficient inputs: at least 12 signals and 3 independent families required.'
-          : status.state==='unavailable'
-            ? 'No usable evidence: missing or invalid snapshot.'
-            : 'No independently verified input provenance: abstention is required.')
+  const offlineReason=status.reason==='stale_snapshot'
+    ? x('deskOfflineStale')
+    : status.reason==='thin_tape'
+      ? x('deskOfflineThin')
+      : status.state==='unavailable'
+        ? x('deskOfflineMissing')
+        : x('deskOfflineUnverified')
 
   const reason=apiBase
     ? !report?.collection||report.collection.state!=='observed'
-      ? (fr?'Source serveur indisponible ou inexploitable. Aucune ancienne conclusion réutilisée.':'Server source unavailable or unusable. Previous findings are not reused.')
+      ? (x('deskServerMissing'))
       : report.stale
-        ? (fr?'Observations trop anciennes : actualisez l’analyse.':'Observations are too old: refresh the analysis.')
-        : (fr?`Analyse calculée sur ${report.signalsAnalyzed} indicateurs de bougies horaires clôturées. Source unique, non attestée indépendamment : abstention.`
-          : `Analysis calculated from ${report.signalsAnalyzed} closed-hourly-candle indicators. Single source, not independently attested: abstain.`)
+        ? (x('deskServerStale'))
+        : x('deskServerObserved',{count:report.signalsAnalyzed})
     : offlineReason
-  return <section aria-label={fr?'Analyse décisionnelle xOrus':'xOrus decision analysis'}
+  return <section aria-label={x('deskAria')}
       className="space-y-4" data-testid="xorus-decision-desk">
     <div className="xa-intelligence-hero">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="xa-intelligence-eyebrow">{fr?'Moteur d’analyse et de décision':'Analysis and decision engine'}</p>
-          <h2 className="mt-2 text-xl font-bold sm:text-2xl">{fr?'Décision xOrus':'xOrus decision'}</h2>
+          <p className="xa-intelligence-eyebrow">{x('deskEngine')}</p>
+          <h2 className="mt-2 text-xl font-bold sm:text-2xl">{x('decisionLabel')}</h2>
         </div>
         <button type="button" className="xa-button secondary min-h-[44px]" disabled={busy} onClick={refresh}>
-          {fr?'Actualiser les sources':'Check sources'}
+          {x('deskRefresh')}
         </button>
       </div>
       <div className="xa-intelligence-status" role="status" aria-live="polite">
-        <strong className="block text-lg">{fr?'Analyse prudente':'Cautious analysis'} · {fr?'aucun ordre autorisé':'no order authorized'}</strong>
+        <strong className="block text-lg">{x('deskCautious')} · {x('deskNoOrder')}</strong>
         <p className="mt-1">{busy&&!report
-          ? (fr?'Lecture des sources…':'Reading sources…')
+          ? (x('deskLoading'))
           : reason}</p>
         <p className="mt-2 text-xs">{apiBase
-          ? (fr?'Analyse serveur en mode paper. Pas une recommandation financière.':'Server analysis in paper mode. Not investment advice.')
-          : (fr?'Archive paper, distincte des observations de marché. Pas une recommandation financière.':'Paper archive, separate from market observations. Not investment advice.')}</p>
+          ? (x('deskServerDisclaimer'))
+          : (x('deskArchiveDisclaimer'))}</p>
       </div>
       <p className="xa-intelligence-note mt-3">{fromSource
-        ? (apiBase?(fr?`Source publiée : ${fromSource}`:`Published source: ${fromSource}`):(fr?`Archive paper : ${fromSource}`:`Paper archive: ${fromSource}`))
-        : (fr?'Date de source indisponible':'Source date unavailable')}
+        ? (apiBase?x('deskDatePublished',{date:fromSource}):x('deskDateArchive',{date:fromSource}))
+        : (x('deskDateMissing'))}
         {(apiBase?report?.collection?.sourceAgeMinutes:status.ageMinutes)!=null?` · ${apiBase?report?.collection?.sourceAgeMinutes:status.ageMinutes} min`:''}
-        {(apiBase?report?.stale:status.isStale)?' · '+(fr?'PÉRIMÉ':'STALE'):''}
+        {(apiBase?report?.stale:status.isStale)?' · '+(x('deskStale')):''}
       </p>
-      {!apiBase&&onRefresh&&<a href="#xorus-market-quotes" className="xa-button secondary mt-3">{fr?'Voir les cotations observées':'View observed market quotes'}</a>}
+      {!apiBase&&onRefresh&&<a href="#xorus-market-quotes" className="xa-button secondary mt-3">{x('deskViewQuotes')}</a>}
     </div>
 
-    <details className="xa-task-details xa-intelligence-evidence"><summary>{fr?'Vérifications techniques des cotations':'Technical quote checks'}</summary><article className="xa-intelligence-card" data-testid="xorus-reference-admission">
-      <h3>{fr?'Quotes de référence':'Reference quotes'}</h3>
-      <p className="mt-2">{fr
-        ? 'Schéma d’admission seulement. Aucun prix n’est collecté ici, et aucune requête n’est envoyée au hub.'
-        : 'Admission schema only. No price is collected here, and no request is sent to the hub.'}</p>
+    <details className="xa-task-details xa-intelligence-evidence"><summary>{x('deskTechnical')}</summary><article className="xa-intelligence-card" data-testid="xorus-reference-admission">
+      <h3>{x('deskReference')}</h3>
+      <p className="mt-2">{x('deskAdmission')}</p>
       <p className="xa-intelligence-note">{fr
         ? `Runtime public : route absente (${admission.published_runtime}). ${admission.quotes.length} quote. Une ligne ci-dessous n’est ni un fill, ni une preuve de swap.`
         : `Public runtime: route absent (${admission.published_runtime}). ${admission.quotes.length} quotes. A row below is neither a fill nor proof of a swap.`}</p>
       <ul className="mt-2 space-y-1 text-sm">
         {admission.universe.map(row=>(
-          <li key={`${row.network}:${row.symbol}`}>{row.symbol} · {row.network} · {fr?'swap non prouvé':'swap not proven'}</li>
+          <li key={`${row.network}:${row.symbol}`}>{row.symbol} · {row.network} · {x('deskSwapUnproven')}</li>
         ))}
       </ul>
     </article></details>
@@ -208,7 +199,7 @@ export default function XorusDecisionDesk({onRefresh}:{onRefresh?:()=>void}={}){
               : 'Value read from the public MultiversX API. This is the check time, not a verified price-source timestamp. Excluded from xOrus decisions.'}</p>
           </>
           : <p>{fr?'Prix indisponible : aucune valeur de remplacement inventée.':'Price unavailable: no invented fallback quote.'}</p>}
-        <p className="xa-intelligence-note mt-2" data-testid="xorus-quote-checked-at">{fr?'Consulté':'Checked'} · {economicsCheckedAt===null?(fr?'indisponible':'unavailable'):new Date(economicsCheckedAt).toLocaleString(fr?'fr-FR':'en-GB')}</p>
+        <p className="xa-intelligence-note mt-2" data-testid="xorus-quote-checked-at">{fr?'Consulté':'Checked'} · {economicsCheckedAt===null?(fr?'indisponible':'unavailable'):new Date(economicsCheckedAt).toLocaleString(xorusPublicDateLocale(lang))}</p>
         <a href="https://api.multiversx.com/economics" rel="noopener noreferrer" target="_blank">{fr?'Source : API MultiversX':'Source: MultiversX API'}</a>
       </article>
       <article className="xa-intelligence-card">
@@ -226,10 +217,10 @@ export default function XorusDecisionDesk({onRefresh}:{onRefresh?:()=>void}={}){
     <XorusSignalCatalog />
     </div></details>
 
-    <nav className="flex flex-wrap gap-3" aria-label={fr?'Poursuivre l’analyse':'More analysis'}>
-      <Link to="/explore/analytics" className="xa-button secondary">{fr?'Analyse des marchés':'Market analysis'}</Link>
-      <Link to="/intelligence/agents" className="xa-button secondary">{fr?'Comprendre les agents':'Understand agents'}</Link>
-      <Link to="/intelligence/lab" className="xa-button secondary">{fr?'Étudier les scénarios':'Study scenarios'}</Link>
+    <nav className="flex flex-wrap gap-3" aria-label={x('deskMore')}>
+      <Link to="/explore/analytics" className="xa-button secondary">{x('deskMarkets')}</Link>
+      <Link to="/intelligence/agents" className="xa-button secondary">{x('deskAgents')}</Link>
+      <Link to="/intelligence/lab" className="xa-button secondary">{x('deskScenarios')}</Link>
     </nav>
   </section>
 }

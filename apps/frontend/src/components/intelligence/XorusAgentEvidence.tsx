@@ -1,3 +1,4 @@
+import {xorusPublicCopy} from '../../experience/xorusPublicCopy'
 /**
  * Public xOrus analysis desk for the Agents journey, not the NFT packs.
  * Reads only the verified public analysis PROJECTION from the access API;
@@ -57,6 +58,7 @@ const API_TIMEOUT_MS=11000
 export default function XorusAgentEvidence(){
   const {lang}=useI18n()
   const fr=lang==='fr'
+  const x=xorusPublicCopy(lang)
   const apiBase=((import.meta.env.VITE_ACCESS_API_BASE as string|undefined)||'')
     .trim().replace(/\/+$/,'')
   const [report,setReport]=useState<XorusAnalysisReadout|null>(null)
@@ -104,26 +106,24 @@ export default function XorusAgentEvidence(){
   const reason=report?(STANCE_REASONS[report.reason]||
     {fr:'Prudence : réévaluation humaine nécessaire.',en:'Human reassessment required.'}):null
   return <section className="space-y-4" data-testid="xorus-agent-evidence"
-    aria-label={fr?'Résultats des agents xOrus':'xOrus agent findings'}>
+    aria-label={x('evidenceAria')}>
     <header className="xa-intelligence-card space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="xa-intelligence-eyebrow">{fr?'Résultat du moteur, pas une démonstration':'Engine result, not a demo'}</p>
-          <h2 className="text-xl font-semibold">{fr?'Que disent vraiment les agents ?':'What are agents actually reporting?'}</h2>
+          <p className="xa-intelligence-eyebrow">{x('evidenceKicker')}</p>
+          <h2 className="text-xl font-semibold">{x('evidenceTitle')}</h2>
         </div>
         <button type="button" className="xa-button secondary min-h-[44px]"
           disabled={state==='checking'} onClick={()=>setRequested(v=>v+1)}>
-          {fr?'Vérifier à nouveau':'Check again'}
+          {x('evidenceRefresh')}
         </button>
       </div>
       <p role="status" aria-live="polite" data-testid="xorus-agent-state">
         {state==='checking'
-          ? (fr?'Consultation de l’API xOrus…':'Checking xOrus API…')
+          ? (x('evidenceLoading'))
           : state==='unavailable'
-            ? (fr?'Analyse serveur indisponible ou non conforme. Aucun signal de remplacement n’est affiché.'
-                :'Server analysis unavailable or invalid. No substitute signals are displayed.')
-            : (fr?'Rapport serveur validé dans son format. Observations non vérifiées indépendamment.'
-                :'Server report format validated. Observations are not independently verified.')}
+            ? (x('evidenceUnavailable'))
+            : (x('evidenceValidated'))}
       </p>
       {report&&<div className="space-y-3">
         <p className="text-base font-semibold" data-testid="xorus-agent-verdict">
@@ -152,23 +152,19 @@ export default function XorusAgentEvidence(){
             :'Binance Spot EGLD/USDT, single paper source; its commercial usage rights are not certified.')
           : (fr?'Aucune observation fournisseur actuelle exploitable.':'No usable current provider observation.')}</p>
       </div>}
-      <p className="xa-intelligence-note">{fr
-        ? 'Décision lecture seule : aucune signature, transaction, recommandation d’achat ou vente de données brutes. Les abonnements premium ne sont pas ouverts.'
-        : 'Read-only assessment: no signing, transaction, buy instruction or raw feed resale. Premium subscriptions remain closed.'}</p>
+      <p className="xa-intelligence-note">{x('evidenceReadOnly')}</p>
     </header>
-    <div className="xa-intelligence-cards" aria-label={fr?'Trois domaines d’analyse':'Three analysis areas'}>
+    <div className="xa-intelligence-cards" aria-label={x('evidenceAreas')}>
       {coverage.map(track=><article className="xa-intelligence-card space-y-2" key={track.id}
         data-testid={'xorus-track-'+track.id}>
         <p className="xa-intelligence-eyebrow">{track.name}</p>
-        <h3>{fr?track.fr:track.en}</h3>
+        <h3>{x(track.id==='pulse'?'evidenceMarkets':track.id==='yield'?'evidenceYield':'evidenceRisk')}</h3>
         <p>{state==='validated'&&!report?.stale
           ? track.scored>0
-            ? (fr?String(track.scored)+' indicateur(s) paper calculé(s) — pas de vérification indépendante.'
-              :String(track.scored)+' paper indicator(s) calculated — not independently verified.')
-            : (fr?'Aucun indicateur exploitable dans ce domaine.':'No usable indicator in this area.')
-          : (fr?'Couverture indisponible ou historique ; aucun signal actuel présumé.'
-              :'Coverage unavailable or historical; no current signals assumed.')}</p>
-        <p className="xa-intelligence-note">{fr?'Rapport commercial : non disponible':'Commercial report: unavailable'}</p>
+            ? x('evidenceScored',{count:track.scored})
+            : (x('evidenceNoInput'))
+          : (x('evidenceCoverage'))}</p>
+        <p className="xa-intelligence-note">{x('evidenceCommercial')}</p>
       </article>)}
     </div>
     {report&&<details className="xa-intelligence-advanced">
@@ -194,11 +190,11 @@ export default function XorusAgentEvidence(){
     </details>}
     <div className="flex flex-wrap gap-3">
       <Link className="xa-button secondary" to="/intelligence/xorus">
-        {fr?'Voir la décision complète':'View full decision'}</Link>
+        {x('evidenceFull')}</Link>
       <Link className="xa-button secondary" to="/intelligence/lab">
-        {fr?'Examiner le Lab':'Explore Lab'}</Link>
+        {x('evidenceLab')}</Link>
       <Link className="xa-button secondary" to="/offres">
-        {fr?'Découvrir les offres prévues':'View planned services'}</Link>
+        {x('evidenceServices')}</Link>
     </div>
     {checkedAt!==null&&<p className="xa-intelligence-note text-xs">
       {fr?'API consultée : ':'API checked: '}{new Date(checkedAt).toLocaleString(fr?'fr-FR':'en-GB')}

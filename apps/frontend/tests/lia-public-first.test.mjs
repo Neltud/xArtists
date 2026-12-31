@@ -1,6 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import ts from 'typescript'
+// Evaluate the actual localized product copy, not a removed inline FR/EN literal.
+const xorusCopySource=readFileSync(new URL('../src/experience/xorusPublicCopy.ts',import.meta.url),'utf8')
+const xorusCopyModule={exports:{}}
+new Function('module','exports',ts.transpileModule(xorusCopySource,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(xorusCopyModule,xorusCopyModule.exports)
+const publicCopy=xorusCopyModule.exports.xorusPublicCopy
+function assertXorusCopy(component,key,fr,en){
+  assert.ok(component.includes("x('"+key+"')"),'Missing display copy at guarded use-site: '+key)
+  assert.equal(publicCopy('fr')(key),fr)
+  assert.equal(publicCopy('en')(key),en)
+  for(const lang of ['es','de','ru','uk','zh','ar'])assert.ok(publicCopy(lang)(key).trim(),lang+' '+key)
+}
 
 const source = (path) => readFileSync(new URL('../src/' + path, import.meta.url), 'utf8')
 
@@ -40,7 +52,7 @@ test('xOrus defaults to read-only analysis and keeps simulations separate', () =
   assert.match(page, /useState\(false\)/)
   assert.match(page, /aria-expanded=\{showAdvanced\}/)
   assert.match(page, /showAdvanced &&/)
-  assert.match(page, /Aucun ordre n’est envoyé depuis cette page/)
+  assertXorusCopy(page,"observe","xOrus observe, compare et s’abstient quand les preuves manquent. Aucun ordre n’est envoyé depuis cette page.","xOrus observes, compares and abstains when evidence is thin. This page sends no order.")
   assert.match(page, /<XorusDecisionDesk onRefresh=\{[^\n]+\}\s*\/>/)
   assert.match(page, /<XorusAssistedSwapPanel\s*\/>/)
   assert.doesNotMatch(page, /showArchive|Pack3DCockpit|Consoles LIA archivées/)

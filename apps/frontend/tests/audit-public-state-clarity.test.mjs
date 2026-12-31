@@ -1,11 +1,12 @@
+import {assertArtMarketCopy} from './helpers/locale-display-contract.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const read=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8')
 test('market shelf describes its independent verified source and preserves transaction revalidation',()=>{
  const s=read('components/market/MarketplaceLiveShelf.tsx')
- assert.match(s,/Verified listings/)
- assert.match(s,/general catalogue below uses a separate inventory/)
+ assertArtMarketCopy(s,'verified',/Verified listings/,'en')
+ assertArtMarketCopy(s,'shelfNote',/general catalogue below uses a separate inventory/,'en')
  assert.match(s,/await readVerifiedListing\(quote.listingId\)/)
  assert.match(s,/fresh.priceAtomic!==quote.priceAtomic/)
  assert.doesNotMatch(s,/Available now/)

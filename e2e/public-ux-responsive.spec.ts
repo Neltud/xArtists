@@ -53,6 +53,9 @@ test.describe('xArtists public accessibility, local built frontend only', () => 
       })
       await page.setViewportSize({width,height:900})
       await visit(page,'/marketplace/?lang=fr')
+      // The legacy alias resolves asynchronously after the dApp entry loads.
+      // Measure the exact canonical route before testing the same-document CTA.
+      await expect(page).toHaveURL(/\/explore\/market\?lang=fr$/)
       // The public CTA must reveal the seller section on the existing document.
       const currentUrl=page.url()
       await page.evaluate(()=>document.documentElement.dataset.listingProbe='same-document')
@@ -1703,7 +1706,7 @@ test('merch collection uses the actual local catalog and brand masters at 360px'
  await panel.getByRole('button',{name:'Tout',exact:true}).click()
  await expect(panel.locator('li')).toHaveCount(12)
  await expect(panel).toContainText('Aucun article disponible à la commande')
- await expect(panel.getByRole('link',{name:'Visiter le showroom 3D'})).toHaveAttribute('href',/\/game\/$/)
+ await expect(panel.getByRole('link',{name:'Visiter le showroom 3D'})).toHaveAttribute('href',/\/game\/\?atelier=GH-03#cityShops$/)
  for(const image of await panel.locator('img').all()){
   await image.scrollIntoViewIfNeeded()
   await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true)
@@ -1712,6 +1715,25 @@ test('merch collection uses the actual local catalog and brand masters at 360px'
  await expect(panel.getByRole('button',{name:/acheter|payer|commander/i})).toHaveCount(0)
  expect(supplierCalls).toEqual([])
  await panel.screenshot({path:'artifacts/ux-mobile/merch-collection-360.png'})
+ await panel.getByText('Personnaliser avec ma photo',{exact:true}).click()
+ const imageData=await page.evaluate(()=>{
+  const c=document.createElement('canvas')
+  c.width=8;c.height=6
+  const ctx=c.getContext('2d')!
+  ctx.fillStyle='#ff0000';ctx.fillRect(0,0,8,6)
+  return c.toDataURL().split(',')[1]
+ })
+ const picker=panel.locator('input[type=file]')
+ await picker.setInputFiles({name:'local.png',mimeType:'image/png',buffer:Buffer.from(imageData,'base64')})
+ const preview=panel.locator('canvas')
+ await expect(preview).toBeVisible()
+ await panel.locator('select').selectOption('XART-POSTER')
+ await expect(preview).toHaveAttribute('width','360')
+ expect(await preview.evaluate((c:HTMLCanvasElement)=>c.getContext('2d')!.getImageData(20,20,1,1).data[0])).toBe(255)
+ await panel.getByRole('button',{name:'Effacer ma photo'}).click()
+ await expect(preview).toBeHidden()
+ await expect(preview).toHaveAttribute('width','1')
+ await expect(picker).toHaveValue('')
 })
 
 test('private merch operator dashboard at mobile width does not overflow or invent margin',async({page})=>{

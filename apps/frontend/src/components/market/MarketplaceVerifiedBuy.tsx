@@ -1,3 +1,5 @@
+import {useI18n} from '../../i18n/I18nContext'
+import {artMarketCopy} from '../../experience/artMarketCopy'
 /** Explicit, user-signed purchase of the only mainnet listing verified for this pilot. */
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {useWallet} from '../../context/WalletContext'
@@ -11,6 +13,7 @@ import {
 } from '../../lib/verifiedMarketplaceBuy.mjs'
 
 export default function MarketplaceVerifiedBuy({onQuoteStatus}:{onQuoteStatus?:(value:'pending'|'verified'|'unavailable')=>void}) {
+  const {lang}=useI18n()
   const {address,connected,method,canAttemptSign,isLiaAddress,disconnect}=useWallet()
   const {send}=useSendTransaction()
   const [quote,setQuote]=useState<VerifiedMarketplaceQuote|null>(null)
@@ -104,15 +107,15 @@ export default function MarketplaceVerifiedBuy({onQuoteStatus}:{onQuoteStatus?:(
     verified:'Achat confirmé : transaction réussie et NFT retrouvé dans ton wallet !',
   }
 
-  return <div id="xa-market-buy-2" className="xa-live-buy" aria-label="Achat NFT MultiversX vérifié">
+  return <div id="xa-market-buy-2" className="xa-live-buy" aria-label={artMarketCopy(lang,'verifiedNft')}>
     <p className="xa-live-buy__eyebrow">Marketplace xArtists · MultiversX mainnet</p>
     {quote&&!loading&&<>
       <p className="xa-live-buy__price"><strong>{quote.priceEgld} EGLD</strong><span> · listing #{quote.listingId}</span></p>
-      <p className="xa-live-buy__description">Annonce active, code du contrat et NFT en dépôt vérifiés sur la blockchain. Frais réseau supplémentaires.</p>
+      <p className="xa-live-buy__description">{artMarketCopy(lang,'listingActive')}</p>
     </>}
-    {loading&&<p role="status" className="xa-live-buy__description">Vérification du prix et de la disponibilité…</p>}
-    {unavailable&&!loading&&<p role="status" className="xa-live-buy__description">Achat temporairement indisponible : annonce non vérifiée en direct.</p>}
-    {quote&&!loading&&!connected&&<button type="button" className="xa-live-buy__button" onClick={requestOpenConnect}>Connecter mon wallet pour acheter</button>}
+    {loading&&<p role="status" className="xa-live-buy__description">{artMarketCopy(lang,'priceChecking')}</p>}
+    {unavailable&&!loading&&<p role="status" className="xa-live-buy__description">{artMarketCopy(lang,'saleUnavailable')}</p>}
+    {quote&&!loading&&!connected&&<button type="button" className="xa-live-buy__button" onClick={requestOpenConnect}>{artMarketCopy(lang,'connectBuy')}</button>}
     {quote&&!loading&&connected&&!signerReady&&<p role="status" className="xa-live-buy__description">
       {seller?'Ce wallet est vendeur : impossible de racheter sa propre annonce. Déconnecte-le et utilise un autre wallet personnel comme acheteur.':'Wallet signataire requis : connecte xPortal ou un wallet compatible.'}
     </p>}
@@ -120,9 +123,9 @@ export default function MarketplaceVerifiedBuy({onQuoteStatus}:{onQuoteStatus?:(
       Déconnecter le wallet vendeur
     </button>}
     {quote&&!loading&&signerReady&&<button type="button" className="xa-live-buy__button" onClick={()=>void buy()} disabled={pending}>
-      {pending?'Vérification…':'Acheter '+quote.priceEgld+' EGLD'}
+      {pending?artMarketCopy(lang,'checking'):artMarketCopy(lang,'buy')+quote.priceEgld+' EGLD'}
     </button>}
-    {unavailable&&!loading&&!pending&&<button type="button" className="xa-live-buy__refresh" onClick={()=>void refresh()}>Revérifier le listing</button>}
+    {unavailable&&!loading&&!pending&&<button type="button" className="xa-live-buy__refresh" onClick={()=>void refresh()}>{artMarketCopy(lang,'refreshListing')}</button>}
     {status&&<p role="status" className="xa-live-buy__description">{status}</p>}
     {connected&&!seller&&<div className="xa-live-buy__receipt">
       <label htmlFor="xa-market-receipt-hash">Vérifier la livraison NFT avec le hash de l’achat</label>
@@ -138,6 +141,6 @@ export default function MarketplaceVerifiedBuy({onQuoteStatus}:{onQuoteStatus?:(
         Ouvrir le reçu sur Explorer
       </a>}
     </div>}
-    <p className="xa-live-buy__description">Signature uniquement dans ton wallet. Ne transfère pas d’EGLD manuellement.</p>
+    <p className="xa-live-buy__description">{artMarketCopy(lang,'walletSignOnly')}</p>
   </div>
 }

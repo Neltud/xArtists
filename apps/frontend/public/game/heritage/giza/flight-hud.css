@@ -1,0 +1,15 @@
+#flight-hud[hidden]{display:none!important}
+#flight-hud{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(58px + env(safe-area-inset-bottom));display:grid;justify-items:end;gap:6px;max-width:min(47vw,220px);z-index:8;color:#fff4db;font:12px system-ui}
+#flight-hud button{min-width:44px;min-height:44px;background:#231f18e0;border:1px solid #e8dfb966;border-radius:8px;color:#fff4db;padding:8px 11px;font-size:12px;touch-action:none}
+#flight-hud button:focus-visible{outline:2px solid #fff4db;outline-offset:2px}
+#flight-hud button[aria-pressed=true]{background:#c29756;color:#211912}
+#flight-label,#flight-height{margin:0;text-align:right}
+#flight-label{font-weight:600}
+#flight-status{background:#231f18dd;border:1px solid #e8dfb955;border-radius:8px;padding:6px 8px;max-width:100%}
+body.virtual-flight #panel,body.virtual-flight #mobileControls,body.virtual-flight #wayfinding,body.virtual-flight #vendorHost{display:none!important}
+body.virtual-flight #status{display:none!important}
+body.virtual-flight #map{opacity:.64}
+@media(max-width:700px){body.virtual-flight #flight-hud{max-width:47vw}}
+
+#flight-harness,#flight-drone{min-height:44px}
+#flight-kind{margin:0;text-align:right;font-size:11px;color:#e8dfb9}

@@ -1,0 +1,56 @@
+import {LANGS,type Lang} from '../i18n/types'
+
+// UI chrome only. Public service availability, payments, rights, and routing
+// remain with the original canonical implementation.
+const rows={
+ explore3dLabel:['Explorer xArtists en 3D','Explore xArtists in 3D','Explorar xArtists en 3D','xArtists in 3D erkunden','Исследовать xArtists в 3D','Дослідити xArtists у 3D','探索 xArtists 3D','استكشاف xArtists ثلاثي الأبعاد'],
+ explore:['Explorer','Explore','Explorar','Erkunden','Исследовать','Дослідити','探索','استكشف'],
+ explore3d:['Explorer en 3D','Explore in 3D','Explorar en 3D','In 3D erkunden','Исследовать в 3D','Дослідити у 3D','3D 探索','استكشاف ثلاثي الأبعاد'],
+ lightMode:['Activer le mode clair','Switch to light mode','Activar modo claro','Hellen Modus aktivieren','Включить светлый режим','Увімкнути світлий режим','切换至浅色模式','تفعيل الوضع الفاتح'],
+ darkMode:['Activer le mode sombre','Switch to dark mode','Activar modo oscuro','Dunklen Modus aktivieren','Включить тёмный режим','Увімкнути темний режим','切换至深色模式','تفعيل الوضع الداكن'],
+ offersTitle:['Offres · Packs IA et présentations','Offers · AI packs and introductions','Ofertas · paquetes de IA y presentaciones','Angebote · KI-Pakete und Vorstellungen','Предложения · ИИ-пакеты и презентации','Пропозиції · пакети ШІ та презентації','优惠 · AI 套餐与介绍','العروض · حزم الذكاء الاصطناعي والتقديم'],
+ offersDescription:['Découvrez les packs IA Pulse, Yield et Sentinel. Demandes de présentation ouvertes, paiements et mint NFT encore fermés.','Explore the Pulse, Yield and Sentinel AI packs. Enquiries open, public checkout and NFT minting are not yet live.','Descubre los paquetes de IA Pulse, Yield y Sentinel. Consultas abiertas; el pago público y la acuñación de NFT aún no están disponibles.','Entdecken Sie die KI-Pakete Pulse, Yield und Sentinel. Anfragen sind möglich; öffentliche Zahlungen und NFT-Prägung noch nicht verfügbar.','Изучите ИИ-пакеты Pulse, Yield и Sentinel. Запросы открыты, публичная оплата и выпуск NFT пока недоступны.','Дізнайтеся про пакети ШІ Pulse, Yield і Sentinel. Запити відкриті, публічна оплата та випуск NFT ще недоступні.','了解 Pulse、Yield 和 Sentinel AI 套餐。已开放咨询，公开付款和 NFT 铸造尚未上线。','تعرّف على حزم الذكاء الاصطناعي Pulse وYield وSentinel. الاستفسارات متاحة، أما الدفع العام وسكّ NFT فغير متاحين بعد.'],
+ classic:['Mode classique','Classic view','Vista clásica','Klassische Ansicht','Обычный режим','Звичайний режим','经典视图','العرض التقليدي'],
+ enable3d:['Activer la 3D','Enable 3D','Activar 3D','3D aktivieren','Включить 3D','Увімкнути 3D','启用 3D','تفعيل العرض ثلاثي الأبعاد'],
+ reduceScene:['Réduire la scène','Reduce scene','Reducir escena','Szene verkleinern','Уменьшить сцену','Зменшити сцену','缩小场景','تصغير المشهد'],
+ expandScene:['Agrandir la scène','Expand scene','Ampliar escena','Szene vergrößern','Увеличить сцену','Збільшити сцену','放大场景','تكبير المشهد'],
+ fullCity:['Ville plein écran','Full-screen city','Ciudad a pantalla completa','Stadt im Vollbild','Город во весь экран','Місто на весь екран','全屏城市','المدينة بملء الشاشة'],
+ controls:['Commandes','Controls','Controles','Steuerung','Управление','Керування','操作方式','عناصر التحكم'],
+ roomGuide:['Repères dans la salle','Room guide','Guía de la sala','Raumführer','Ориентиры в зале','Орієнтири в залі','房间指南','دليل الغرفة'],
+ room1:['01 · Explore la salle','01 · Explore the room','01 · Explora la sala','01 · Erkunde den Raum','01 · Исследуйте зал','01 · Дослідіть зал','01 · 探索房间','01 · استكشف الغرفة'],
+ room2:['02 · Cherche les repères violets','02 · Find the violet markers','02 · Busca las marcas violetas','02 · Finde die violetten Markierungen','02 · Найдите фиолетовые метки','02 · Знайдіть фіолетові позначки','02 · 寻找紫色标记','02 · ابحث عن العلامات البنفسجية'],
+ room3:['03 · Utilise le terminal vert','03 · Use the green terminal','03 · Usa el terminal verde','03 · Nutze das grüne Terminal','03 · Используйте зелёный терминал','03 · Скористайтеся зеленим терміналом','03 · 使用绿色终端','03 · استخدم المحطة الخضراء'],
+ viewControls:['Vue 3e personne · molette / pincement / + −','Third-person view · wheel / pinch / + −','Vista en tercera persona · rueda / pellizco / + −','Dritte Person · Rad / Pinch-Geste / + −','Вид от третьего лица · колесо / щипок / + −','Вид від третьої особи · коліщатко / щипок / + −','第三人称视角 · 滚轮 / 双指缩放 / + −','منظور الشخص الثالث · العجلة / القرص / + −'],
+ useService:['Utiliser le service','Use service','Usar el servicio','Dienst nutzen','Использовать сервис','Скористатися сервісом','使用服务','استخدام الخدمة'],
+ returnPlace:['Retour au lieu','Return to place','Volver al lugar','Zum Ort zurück','Вернуться к месту','Повернутися до місця','返回地点','العودة إلى المكان'],
+ browse:['Consultation','Browse','Consulta','Ansehen','Просмотр','Перегляд','浏览','تصفح'],
+ preview:['Aperçu','Preview','Vista previa','Vorschau','Предпросмотр','Попередній перегляд','预览','معاينة'],
+ roadmap:['Feuille de route','Roadmap','Hoja de ruta','Roadmap','Дорожная карта','Дорожня карта','路线图','خارطة الطريق'],
+ journeys:['Parcours dans xArtists','xArtists journeys','Recorridos de xArtists','xArtists-Rundgänge','Маршруты xArtists','Маршрути xArtists','xArtists 路线','مسارات xArtists'],
+ findPlace:['Retrouver ce lieu','Find this place','Encontrar este lugar','Diesen Ort finden','Найти это место','Знайти це місце','查找此地点','العثور على هذا المكان'],
+ enterPlace:['Entrer dans le lieu','Enter the place','Entrar al lugar','Ort betreten','Войти в это место','Увійти до цього місця','进入地点','دخول المكان'],
+ continueJourney:['Poursuivre un parcours','Continue a journey','Continuar un recorrido','Rundgang fortsetzen','Продолжить маршрут','Продовжити маршрут','继续路线','متابعة المسار'],
+ journeyNote:['Parcours de découverte libre. Aucun wallet ni paiement requis pour visiter ces lieux ; les missions se valident uniquement dans le jeu.','Free exploration. No wallet or payment required to visit these places; quests are completed only in the game.','Exploración libre. No se requiere monedero ni pago para visitar estos lugares; las misiones solo se completan en el juego.','Freie Erkundung. Für den Besuch ist weder Wallet noch Zahlung erforderlich; Missionen werden nur im Spiel abgeschlossen.','Свободное исследование. Для посещения этих мест не нужны кошелёк или оплата; задания выполняются только в игре.','Вільне дослідження. Для відвідування цих місць не потрібні гаманець чи оплата; завдання виконуються лише у грі.','自由探索。访问这些地点无需钱包或付款；任务只能在游戏内完成。','استكشاف حر. لا حاجة إلى محفظة أو دفع لزيارة هذه الأماكن؛ تُستكمل المهام داخل اللعبة فقط.'],
+ stop:['Étape','Stop','Etapa','Station','Этап','Етап','站点','محطة'],
+ following:['Suivant : ','Next: ','Siguiente: ','Weiter: ','Далее: ','Далі: ','下一站：','التالي: '],
+ restart:['Reprendre : ','Restart: ','Reiniciar: ','Neu beginnen: ','Начать заново: ','Почати заново: ','重新开始：','إعادة البدء: '],
+ alternate:['Autre lieu, même service','Another place, same service','Otro lugar, mismo servicio','Anderer Ort, gleicher Dienst','Другое место, тот же сервис','Інше місце, той самий сервіс','其他地点，同一服务','مكان آخر، الخدمة نفسها'],
+ contextAria:['Utilité et repère du service','Service purpose and context','Utilidad y contexto del servicio','Zweck und Kontext des Dienstes','Назначение и контекст сервиса','Призначення та контекст сервісу','服务用途与背景','غرض الخدمة وسياقها'],
+ contextLabel:['Repère pédagogique','Educational context','Contexto educativo','Bildungskontext','Образовательный контекст','Освітній контекст','教育背景','سياق تعليمي'],
+ source:['Source : ','Source: ','Fuente: ','Quelle: ','Источник: ','Джерело: ','来源：','المصدر: '],
+ contextNote:['Repère pédagogique · reformulation originale, droits des sources réservés','Educational note · original paraphrase, source rights retained','Nota educativa · paráfrasis original, derechos de las fuentes reservados','Bildungshinweis · eigene Umschreibung, Quellenrechte vorbehalten','Образовательная справка · оригинальный пересказ, права источников сохранены','Освітня довідка · оригінальний переказ, права джерел збережено','教育说明 · 原创转述，保留来源权利','ملاحظة تعليمية · إعادة صياغة أصلية، حقوق المصادر محفوظة'],
+ originalFallback:['Texte source (langue disponible uniquement)','Source text (available language only)','Texto fuente (solo idioma disponible)','Quelltext (nur verfügbare Sprache)','Исходный текст (только на доступном языке)','Вихідний текст (лише доступною мовою)','原文（仅提供可用语言）','النص الأصلي (باللغة المتاحة فقط)'],
+ artiste:['De l’atelier à la galerie','From studio to gallery','Del taller a la galería','Vom Atelier zur Galerie','От мастерской до галереи','Від майстерні до галереї','从工作室到画廊','من الاستوديو إلى المعرض'],
+ collectionneur:['Le parcours du collectionneur','The collector’s journey','El recorrido del coleccionista','Der Weg des Sammlers','Путь коллекционера','Шлях колекціонера','收藏家之旅','رحلة جامع الأعمال الفنية'],
+ recherche:['La cité de la recherche','City of research','Ciudad de la investigación','Stadt der Forschung','Город исследований','Місто досліджень','研究之城','مدينة البحث'],
+ civique:['Citoyen de Culture City','Citizen of Culture City','Ciudadano de Culture City','Bürger von Culture City','Гражданин Culture City','Громадянин Culture City','Culture City 市民','مواطن Culture City'],
+ media:['La fabrique culturelle','Cultural publishing','Edición cultural','Kulturelles Publizieren','Культурное издательство','Культурне видавництво','文化出版','النشر الثقافي'],
+ finance:['Comprendre les services financiers','Understanding financial services','Comprender los servicios financieros','Finanzdienstleistungen verstehen','Понимание финансовых услуг','Розуміння фінансових послуг','了解金融服务','فهم الخدمات المالية'],
+ services:['La Maison et ses services','The House and its services','La Casa y sus servicios','Das Haus und seine Dienste','Дом и его сервисы','Дім та його сервіси','Maison 及其服务','الدار وخدماتها'],
+ tech:['Les ingénieurs de la ville','The city’s engineers','Los ingenieros de la ciudad','Die Ingenieure der Stadt','Инженеры города','Інженери міста','城市工程师','مهندسو المدينة'],
+ community:['Construire ensemble','Building together','Construir juntos','Gemeinsam bauen','Строим вместе','Будуємо разом','共同建设','نبني معًا'],
+} as const satisfies Record<string,readonly [string,string,string,string,string,string,string,string]>
+export type ChromeKey=keyof typeof rows
+export const chromeKeys=Object.keys(rows) as ChromeKey[]
+export function chromeCopy(lang:Lang,key:ChromeKey){return rows[key][Math.max(0,LANGS.findIndex(l=>l.id===lang))]}
+export function journeyTitle(lang:Lang,id:string,fr:string,en:string){if(Object.prototype.hasOwnProperty.call(rows,id)&&['artiste','collectionneur','recherche','civique','media','finance','services','tech','community'].includes(id)){const row=rows[id as ChromeKey];if(row[0]===fr&&row[1]===en)return {text:chromeCopy(lang,id as ChromeKey),locale:lang}}return {text:lang==='fr'?fr:en,locale:lang==='fr'?'fr':'en'}}

@@ -55,7 +55,7 @@ function fixture({stationary=false,tail=0,step=null,frameMs=100,start={x:0,z:6.7
  }
  const page={
   keyboard:{async down(key){assert.equal(held,null);held=key;log.push(['down',key])},async up(key){assert.equal(held,key);previous=key;held=null;log.push(['up',key])}},
-  mouse:{async move(x,y){mx=x;my=y;if(pressed)handlers.get('pointermove')({pointerId:1,clientX:x,clientY:y})},async down(){assert(!held&&!pressed);pressed=true;handlers.get('pointerdown')({button:0,pointerId:1,clientX:mx,clientY:my});log.push(['joystick','down'])},async up(){assert(pressed);pressed=false;handlers.get('pointerup')({pointerId:1});log.push(['joystick','up'])}},
+  mouse:{async move(x,y){mx=x;my=y;if(pressed)handlers.get('pointermove')({pointerId:1,clientX:x,clientY:y})},async down(){assert(!held&&!pressed);pressed=true;let prevented=false;handlers.get('pointerdown')({button:0,pointerId:1,clientX:mx,clientY:my,preventDefault(){prevented=true}});assert(prevented,'accepted real joystick pointer prevents browser scrolling');log.push(['joystick','down'])},async up(){assert(pressed);pressed=false;handlers.get('pointerup')({pointerId:1});log.push(['joystick','up'])}},
   locator(selector){assert(selector==='#moveJoystick'||selector==='#moveJoystick.joystick-active');return {boundingBox:async()=>box,locator:()=>({boundingBox:async()=>({width:42})}),waitFor:async()=>assert(classes.has('joystick-active'))}},
   async waitForTimeout(ms){assert.equal(ms,100);for(let i=0;i<observationFrames;i++)advance(held)},
   async evaluate(_,wallMs){assert.equal(held,null,'brake only after key release');assert(!pressed,'brake only after joystick release');settles++

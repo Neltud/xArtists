@@ -1,3 +1,4 @@
+import {genesisCopy,genesisTemplate} from '../experience/genesisCopy'
 import {localizeChild as xaLocalize, renderChild as xaRender} from '../i18n/phraseRuntime'
 /** Packs Agents — Genesis limited · œuvres série Tuduri. */
 import { useEffect, useRef, useState } from 'react'
@@ -5,6 +6,7 @@ import LiveAssetTape from '../components/LiveAssetTape'
 import XorusAgentEvidence from '../components/intelligence/XorusAgentEvidence'
 import XorusNetworkStatus from '../components/intelligence/XorusNetworkStatus'
 import { useI18n } from '../i18n/I18nContext'
+import {SourceText} from '../experience/GenesisSourceText'
 import { Link, useSearchParams } from 'react-router-dom'
 import Pack3DCockpit from '../components/packs/Pack3DCockpit'
 import { AGENT_PACKS, AGENT_PACK_SC_SNAPSHOT, AGENT_PACK_MEDIA_SNAPSHOT, PACK_EDITION, PACK_VISUAL, type PackId } from '../config/agentPacks'
@@ -23,7 +25,6 @@ function limitsFor(id: PackId): string[] {
 export default function Agents() {
   const [params] = useSearchParams()
   const { lang } = useI18n()
-  const fr = lang === 'fr'
   const genesisRef = useRef<HTMLDetailsElement>(null)
   const [showNetworkEvidence,setShowNetworkEvidence]=useState(false)
   const [showPacks, setShowPacks] = useState(false)
@@ -42,76 +43,67 @@ export default function Agents() {
   return (
     <div className="xa-page xa-agents-discovery animate-fade-in mx-auto max-w-4xl space-y-8 px-4 pb-28 pt-6 sm:px-7">
       <header className="xa-intelligence-hero">
-        <p className="xa-intelligence-eyebrow">{fr ? 'xOrus' : 'xOrus'}</p>
-        <h1>{fr ? 'Les agents xOrus, simplement' : 'xOrus agents, made clear'}</h1>
-        <p>{fr ? 'Trois rôles : analyser les marchés, comparer les scénarios et signaler les risques.'
-          : 'Three roles: analyse markets, compare scenarios and flag risks.'}</p>
-        <p>{fr
-          ? 'Les données collectées restent des entrées internes. Aucune vente d’analyse n’est actuellement ouverte.'
-          : 'Collected data remain internal inputs. Analysis sales are not currently open.'}</p>
-        <p role="status" className="xa-intelligence-status">{fr
-          ? 'Lecture seule · aucun ordre automatique.'
-          : 'Read only · no automated orders.'}</p>
+        <p className="xa-intelligence-eyebrow">xOrus</p>
+        <h1>{genesisCopy(lang,'agentsTitle')}</h1>
+        <p>{genesisCopy(lang,'rolesIntro')}</p>
+        <p>{genesisCopy(lang,'dataInternal')}</p>
+        <p role="status" className="xa-intelligence-status">{genesisCopy(lang,'readonly')}</p>
       </header>
-      <details className="xa-simple-evidence"><summary>{fr?'Cours indicatifs des marchés':'Indicative market prices'}</summary><LiveAssetTape/></details>
-      <section className="space-y-4" aria-label={fr ? 'Les trois rôles' : 'Three agent roles'}>
-        <h2 className="text-xl font-semibold">{fr ? 'Que pouvez-vous découvrir ?' : 'What can you explore?'}</h2>
+      <details className="xa-simple-evidence"><summary>{genesisCopy(lang,'marketPrices')}</summary><LiveAssetTape/></details>
+      <section className="space-y-4" aria-label={genesisCopy(lang,'threeRoles')}>
+        <h2 className="text-xl font-semibold">{genesisCopy(lang,'explore')}</h2>
         <div className="xa-intelligence-cards">
           <article className="xa-intelligence-card">
             <p className="xa-intelligence-eyebrow">Pulse · 01</p>
-            <h3>{fr ? 'Analyser les marchés' : 'Analyse markets'}</h3>
-            <p>{fr ? 'Synthétiser les indicateurs, expliquer leurs contradictions et formuler une lecture datée avec ses limites.' : 'Synthesize indicators, explain disagreements and produce a dated assessment with its limitations.'}</p>
-            <Link to="/xorus">{fr ? 'Lire l’analyse xOrus' : 'Read xOrus analysis'}</Link>
+            <h3>{genesisCopy(lang,'analyse')}</h3>
+            <p>{genesisCopy(lang,'analysisNote')}</p>
+            <Link to="/xorus">{genesisCopy(lang,'readAnalysis')}</Link>
           </article>
           <article className="xa-intelligence-card">
             <p className="xa-intelligence-eyebrow">Yield · 02</p>
-            <h3>{fr ? 'Étudier les scénarios DeFi' : 'Study DeFi scenarios'}</h3>
-            <p>{fr ? 'Comparer la liquidité et les conditions d’un scénario.' : 'Compare liquidity and scenario conditions.'}</p>
-            <Link to="/lab?view=simulation">{fr ? 'Essayer une simulation' : 'Try a simulation'}</Link>
+            <h3>{genesisCopy(lang,'studyDefi')}</h3>
+            <p>{genesisCopy(lang,'compareLiquidity')}</p>
+            <Link to="/lab?view=simulation">{genesisCopy(lang,'trySimulation')}</Link>
           </article>
           <article className="xa-intelligence-card">
             <p className="xa-intelligence-eyebrow">Sentinel · 03</p>
-            <h3>{fr ? 'Identifier les risques' : 'Understand risks'}</h3>
-            <p>{fr ? 'Expliquer les risques et les informations manquantes. Un veto Sentinel impose l’abstention à la synthèse.' : 'Explain risks and missing evidence. A Sentinel veto requires the synthesis to abstain.'}</p>
-            <Link to="/xorus">{fr ? 'Consulter l’état de xOrus' : 'Check xOrus status'}</Link>
+            <h3>{genesisCopy(lang,'risks')}</h3>
+            <p>{genesisCopy(lang,'riskNote')}</p>
+            <Link to="/xorus">{genesisCopy(lang,'checkXorus')}</Link>
           </article>
         </div>
       </section>
       <details className="xa-simple-evidence">
-        <summary><strong>{fr?'Voir les résultats de l’analyse':'See analysis results'}</strong>
-          <span>{fr?'État du serveur, date des observations et limites.':'Server status, observation dates and limits.'}</span>
+        <summary><strong>{genesisCopy(lang,'results')}</strong>
+          <span>{genesisCopy(lang,'serverStatus')}</span>
         </summary>
         <XorusAgentEvidence />
       </details>
       <details className="xa-simple-evidence" onToggle={event=>setShowNetworkEvidence(event.currentTarget.open)}>
-        <summary>{fr?'Observations réseau MultiversX et Solana':'MultiversX and Solana network observations'}</summary>
+        <summary>{genesisCopy(lang,'networkObservations')}</summary>
         {showNetworkEvidence&&<XorusNetworkStatus/>}
       </details>
       <details ref={genesisRef} className="xa-intelligence-advanced" onToggle={event=>setShowPacks(event.currentTarget.open)}>
-        <summary>{fr ? 'Catalogue Genesis NFT (distinct des agents)' : 'Genesis NFT catalogue (separate from the agents)'}</summary>
-        <p className="xa-intelligence-note mt-3 mb-4">{fr
-          ? 'Les éditions Pulse, Yield et Sentinel ci-dessous sont des projets de packs NFT. Elles ne donnent aucune preuve de trading actif. Ventes suspendues ; informations historiques conservées pour vérification.'
-          : 'Pulse, Yield and Sentinel below are NFT pack concepts, not proof of live automated trading. Sales are suspended; dated records remain available for verification.'}</p>
+        <summary>{genesisCopy(lang,'genesisCatalog')}</summary>
+        <p className="xa-intelligence-note mt-3 mb-4">{genesisCopy(lang,'genesisConcept')}</p>
         {showPacks && <div className="space-y-8">
       <header className="space-y-4 border-b border-[color:var(--xa-border)] pb-7">
         <p className="section-label">{xaRender('Genesis · Limited')}</p>
         <h2 className="section-title display">{xaRender('Pulse · Yield · Sentinel')}</h2>
         <p className="section-lead text-[color:var(--xa-text-secondary)]">
-          {xaRender(
-            'Packs Genesis NFT en découverte — pas un fonds, pas d’APY promis. Nouveaux prix cibles EUR et éditions NFT uniques ; anciens prix de contrat non alignés. Les ventes et livraisons restent suspendues.',
-          )}
+          {genesisCopy(lang,'catalogLead')}
         </p>
         <div role="status" className="xa-agent-notice rounded-xl border border-amber-400/60 bg-amber-50 p-4 text-sm leading-7 text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">
           <p className="font-semibold text-[color:var(--xa-text)]">
-            {xaRender('Médias NFT mainnet non prêts · achats suspendus')}
+            {genesisCopy(lang,'mediaNotReady')}
           </p>
           <p className="mt-1">
-            {xaRender(`Relevé public du ${AGENT_PACK_MEDIA_SNAPSHOT.observedDate} (non temps réel) : ${AGENT_PACK_MEDIA_SNAPSHOT.indexedTotal} NFT Pulse/Yield/Sentinel indexés, ${AGENT_PACK_MEDIA_SNAPSHOT.mediaReadyTotal} URI média renseignée. Pulse #005 non émis.`)}
+            {genesisTemplate(lang,'snapshot',{date:AGENT_PACK_MEDIA_SNAPSHOT.observedDate,indexed:AGENT_PACK_MEDIA_SNAPSHOT.indexedTotal,ready:AGENT_PACK_MEDIA_SNAPSHOT.mediaReadyTotal})}
           </p>
           <a href="https://api.multiversx.com/collections/XAIPLS-2cf72b/nfts?size=20"
             target="_blank" rel="noopener noreferrer"
             className="mt-1 inline-block underline underline-offset-2 text-[color:var(--xa-accent)]">
-            {xaRender('Contrôler les NFT Pulse sur MultiversX')}
+            {genesisCopy(lang,'verifyPulse')}
           </a>
         </div>
         <div className="flex flex-wrap gap-2 text-xs text-[color:var(--xa-text-muted)]">
@@ -119,11 +111,12 @@ export default function Agents() {
           <span className="rounded-full border border-[color:var(--xa-border)] px-2 py-0.5">{xaRender('Yield 333')}</span>
           <span className="rounded-full border border-[color:var(--xa-border)] px-2 py-0.5">{xaRender('Sentinel 777')}</span>
           <span className="rounded-full border border-[color:var(--xa-accent)]/30 bg-[color:var(--xa-accent-soft)] px-2 py-0.5 text-[color:var(--xa-accent)]">
-            {xaRender('Découverte · aucun paiement ni NFT livré')}
+            {genesisCopy(lang,'noPaymentDelivery')}
           </span>
         </div>
       </header>
 
+      {lang!=='fr'&&<small>{genesisCopy(lang,'sourceText')} · FR</small>}
       <div className="grid gap-4 sm:grid-cols-3">
         {xaRender(
           PACKS.map(p => {
@@ -152,15 +145,15 @@ export default function Agents() {
                     </span>
                   </div>
                   <p className="mt-2 break-all font-mono text-xs leading-5 text-[color:var(--xa-text-secondary)]">{xaRender(col?.ticker)}</p>
-                  <p className="mt-2 text-sm leading-6 text-[color:var(--xa-text-secondary)]">{xaRender(p.tagline)}</p>
+                  <p className="mt-2 text-sm leading-6 text-[color:var(--xa-text-secondary)]">{<SourceText value={p.tagline} lang={lang}/>}</p>
                   <div className="mt-3 flex items-end justify-between">
                     <div>
                       <p className="text-xl tabular-nums text-[color:var(--xa-text)]">
                         {xaRender(GENESIS_TARGETS_BY_ID[p.id].targetEur)}{' '}
-                        <span className="text-sm text-[color:var(--xa-text-muted)]">{xaRender('EUR · prix cible non payable')}</span>
+                        <span className="text-sm text-[color:var(--xa-text-muted)]">{genesisCopy(lang,'targetNotPayable')}</span>
                       </p>
                       <p className="text-sm mt-1 text-[color:var(--xa-text-secondary)]">
-                        {xaRender(`Relevé SC 08/11 : ${AGENT_PACK_SC_SNAPSHOT.pricesEgld[p.id]} EGLD · vente fermée`)}
+                        {genesisCopy(lang,'contractSnapshot')+' '+AGENT_PACK_SC_SNAPSHOT.pricesEgld[p.id]+' EGLD · '+genesisCopy(lang,'saleClosedShort')}
                       </p>
                     </div>
                     <div className="text-right">
@@ -171,18 +164,18 @@ export default function Agents() {
                     </div>
                   </div>
                   <p className="text-xs mt-2 text-[color:var(--xa-text-muted)]">
-                    {xaRender('Signaux ×')}
-                    {xaRender(String(p.signalIntensity))} · {xaRender(p.features.actionsPerWeek)}
+                    {genesisCopy(lang,'signals')}
+                    {xaRender(String(p.signalIntensity))} · {<SourceText value={p.features.actionsPerWeek} lang={lang}/>}
                   </p>
                 </button>
                 <p className="text-xs text-[color:var(--xa-text-muted)]">
-                  {xaRender(`NFT indexés : ${AGENT_PACK_MEDIA_SNAPSHOT.packs[p.id].indexed} · URI média valides : ${AGENT_PACK_MEDIA_SNAPSHOT.packs[p.id].nonEmptyMediaUris}`)}
+                  {genesisTemplate(lang,'indexed',{indexed:AGENT_PACK_MEDIA_SNAPSHOT.packs[p.id].indexed,ready:AGENT_PACK_MEDIA_SNAPSHOT.packs[p.id].nonEmptyMediaUris})}
                 </p>
                 <Link
                   to={`/packs/${p.id}`}
                   className="block text-center text-xs text-[color:var(--xa-accent)] underline"
                 >
-                  {xaLocalize('Page produit →')}
+                  {genesisCopy(lang,'productPage')}
                 </Link>
               </div>
             )
@@ -203,11 +196,11 @@ export default function Agents() {
                   <span className="text-xs font-normal text-[color:var(--xa-text-muted)]">{xaRender(active.tierLabel)}</span>
                 </h2>
                 <p className="text-xs mono mt-0.5 text-[color:var(--xa-text-muted)]">
-                  {xaRender(PACK_COLLECTIONS[active.id]?.ticker)} · {xaRender(active.seriesName)}
+                  {xaRender(PACK_COLLECTIONS[active.id]?.ticker)} · {<SourceText value={active.seriesName} lang={lang}/>}
                 </p>
-                <p className="text-[13px] mt-1 text-[color:var(--xa-text-secondary)]">{xaRender(active.activity)}</p>
+                <p className="text-[13px] mt-1 text-[color:var(--xa-text-secondary)]">{<SourceText value={active.activity} lang={lang}/>}</p>
                 <p className="text-xs mt-1 text-[color:var(--xa-text-muted)]">
-                  {xaRender('Œuvre :')} {xaRender(PACK_VISUAL[active.id].mediaMotif)}
+                  {genesisCopy(lang,'artwork')} {<SourceText value={PACK_VISUAL[active.id].mediaMotif} lang={lang}/>}
                 </p>
               </div>
               <div
@@ -221,25 +214,25 @@ export default function Agents() {
                   {xaRender(String(active.maxSupply))}
                 </p>
                 <p className="text-xs uppercase tracking-widest text-[color:var(--xa-text-muted)]">
-                  {xaRender('édition max')}
+                  {genesisCopy(lang,'maxEdition')}
                 </p>
               </div>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-3 text-sm">
               <div>
-                <p className="text-xs uppercase text-[color:var(--xa-text-muted)] mb-1">{xaRender('Inclus')}</p>
+                <p className="text-xs uppercase text-[color:var(--xa-text-muted)] mb-1">{genesisCopy(lang,'included')}</p>
                 <ul className="space-y-1 text-[color:var(--xa-text-secondary)]">
                   {xaRender(active.entitlements.map(e => (
-                    <li key={e}>✓ {xaRender(e)}</li>
+                    <li key={e}>✓ {<SourceText value={e} lang={lang}/>}</li>
                   )))}
                 </ul>
               </div>
               <div>
-                <p className="text-xs uppercase text-[color:var(--xa-text-muted)] mb-1">{xaRender('Limites')}</p>
+                <p className="text-xs uppercase text-[color:var(--xa-text-muted)] mb-1">{genesisCopy(lang,'limits')}</p>
                 <ul className="space-y-1 text-[color:var(--xa-text-muted)]">
                   {xaRender(limitsFor(active.id).map(e => (
-                    <li key={e}>— {xaRender(e)}</li>
+                    <li key={e}>— {<SourceText value={e} lang={lang}/>}</li>
                   )))}
                 </ul>
               </div>
@@ -252,20 +245,20 @@ export default function Agents() {
                     key={s}
                     className="rounded-full border border-[color:var(--xa-border)] px-2 py-0.5 text-xs mono text-[color:var(--xa-text-muted)]"
                   >
-                    {xaRender(s)}
+                    {<SourceText value={s} lang={lang}/>}
                   </span>
                 )),
               )}
             </div>
 
             <Pack3DCockpit packId={active.id} showIntents={false} />
-            <p role="status" className="xa-agent-notice rounded-xl border border-amber-400/60 bg-amber-50 p-4 text-sm leading-7 text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">Vente NFT indisponible : prix contractuels non alignés, base EUR cible définie, politique 2 (devis frais à la signature) non mise en service. Aucun wallet, checkout, paiement ou mint déclenché par cette fiche.</p>
+            <p role="status" className="xa-agent-notice rounded-xl border border-amber-400/60 bg-amber-50 p-4 text-sm leading-7 text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">{genesisCopy(lang,'saleClosed')}</p>
             <div className="flex flex-wrap gap-3 text-sm">
               <Link to={`/packs/${active.id}`} className="text-[color:var(--xa-accent)] underline">
-                {xaRender('Page produit →')}
+                {genesisCopy(lang,'productPage')}
               </Link>
               <Link to="/workspace/agents" className="text-[color:var(--xa-accent)] underline">
-                {xaRender('Mes packs →')}
+                {genesisCopy(lang,'myPacks') + ' →'}
               </Link>
             </div>
           </section>
@@ -274,9 +267,9 @@ export default function Agents() {
 
 
       <div className="rounded-xl border border-[color:var(--xa-border)] bg-[color:var(--xa-surface)] px-4 py-4 text-sm leading-7 text-[color:var(--xa-text-secondary)] space-y-2">
-        <p className="font-medium text-[color:var(--xa-text-secondary)]">{xaRender('Rappel flux')}</p>
-        <p>{xaRender('Parcours prévu (non actif) : choisir un pack → signer via wallet → paiement vérifié → NFT livré → accès confirmé.')}</p>
-        <p>{xaRender('Pulse débloque hub CC + TCA + LIA full. Yield / Sentinel = salle dédiée.')}</p>
+        <p className="font-medium text-[color:var(--xa-text-secondary)]">{genesisCopy(lang,'flow')}</p>
+        <p>{genesisCopy(lang,'flowNote')}</p>
+        <p>{genesisCopy(lang,'flowRights')}</p>
       </div>
         </div>}
       </details>

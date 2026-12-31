@@ -1,3 +1,4 @@
+import {genesisCopy} from '../../experience/genesisCopy'
 import {useEffect,useState} from 'react'
 import {useI18n} from '../../i18n/I18nContext'
 import {GENESIS_TARGETS_BY_ID} from '../../config/commercialTargets'
@@ -11,7 +12,7 @@ type Network=keyof typeof networks
 type Preview={status:'indicative_only'|'route_not_certified'|'reference_rate_unavailable';amount_display:string|null;source:string|null;observed_at:string|null;expires_at:string|null}
 const names:Record<Network,string>={multiversx:'MultiversX',solana:'Solana',ethereum:'Ethereum',base:'Base',bitcoin:'Bitcoin',bnb:'BNB Chain'}
 export default function GenesisPaymentPreview({pack}:{pack:PackId}){
- const {lang}=useI18n(),fr=lang==='fr'
+ const {lang}=useI18n()
  const [network,setNetwork]=useState<Network>('multiversx'),[asset,setAsset]=useState<string>('EGLD')
  const [result,setResult]=useState<Preview|null>(null),[status,setStatus]=useState<'loading'|'ready'|'unavailable'>('loading')
  const [refresh,setRefresh]=useState(0)
@@ -41,19 +42,19 @@ export default function GenesisPaymentPreview({pack}:{pack:PackId}){
   const timer=window.setTimeout(()=>{setResult(null);setStatus('unavailable')},Math.max(0,Date.parse(result.expires_at)-Date.now()))
   return()=>window.clearTimeout(timer)
  },[result])
- return <section className="card space-y-4 xa-genesis-payment-preview" aria-label="Universal Checkout preview">
+ return <section className="card space-y-4 xa-genesis-payment-preview" aria-label={genesisCopy(lang,'previewAria')}>
   <p className="xa-eyebrow">xArtists Pay · Genesis</p>
-  <h2 className="text-xl font-semibold">{fr?'Référence MultiversX · autres réseaux fermés':'MultiversX reference · other networks closed'}</h2>
-  <p>{fr?'Prévisualisation uniquement : aucun paiement, aucune réservation. Les tokens proposés sont des candidats, pas des moyens de paiement certifiés.':'Preview only: no payment or reservation. Listed tokens are candidates, not verified payment routes.'}</p>
+  <h2 className="text-xl font-semibold">{genesisCopy(lang,'reference')}</h2>
+  <p>{genesisCopy(lang,'previewNote')}</p>
   <div className="grid gap-3 sm:grid-cols-2">
-   <label className="grid gap-2">{fr?'Réseau':'Network'}<select className="min-h-[44px]" value={network} onChange={e=>{const n=e.target.value as Network;setResult(null);setStatus('loading');if(n!=='multiversx')return;setNetwork(n);setAsset(networks[n][0])}}>{(Object.keys(networks) as Network[]).map(n=><option key={n} value={n} disabled={n!=='multiversx'}>{names[n]}{n==='multiversx'?' mainnet':fr?' · fermé':' · closed'}</option>)}</select></label>
-   <label className="grid gap-2">Token<select className="min-h-[44px]" value={asset} onChange={e=>{setResult(null);setStatus('loading');setAsset(e.target.value)}}>{networks[network].map(a=><option key={a} value={a}>{a}</option>)}</select></label>
+   <label className="grid gap-2">{genesisCopy(lang,'network')}<select className="min-h-[44px]" value={network} onChange={e=>{const n=e.target.value as Network;setResult(null);setStatus('loading');if(n!=='multiversx')return;setNetwork(n);setAsset(networks[n][0])}}>{(Object.keys(networks) as Network[]).map(n=><option key={n} value={n} disabled={n!=='multiversx'}>{names[n]}{n==='multiversx'?' mainnet':genesisCopy(lang,'closed')}</option>)}</select></label>
+   <label className="grid gap-2">{genesisCopy(lang,'token')}<select className="min-h-[44px]" value={asset} onChange={e=>{setResult(null);setStatus('loading');setAsset(e.target.value)}}>{networks[network].map(a=><option key={a} value={a}>{a}</option>)}</select></label>
   </div>
-  <p className="tabular-nums">{fr?'Objectif':'Target'} : {GENESIS_TARGETS_BY_ID[pack].targetEur} EUR</p>
+  <p className="tabular-nums">{genesisCopy(lang,'target')} : {GENESIS_TARGETS_BY_ID[pack].targetEur} EUR</p>
   <div role="status" aria-live="polite">
-   {status==='loading'?(fr?'Vérification du serveur…':'Checking server…'):status==='unavailable'?(fr?'Estimation serveur indisponible ou expirée.':'Server estimate unavailable or expired.'):result?.status==='indicative_only'?<><strong>{result.amount_display} EGLD</strong><p>{fr?'Référence indicative, non payable':'Indicative reference, not payable'} · {result.source} · {result.observed_at}</p><p>{fr?'Expiration':'Expires'} : {result.expires_at}</p></>:result?.status==='route_not_certified'?(fr?'Route non certifiée. Aucun montant à payer.':'Route not certified. No payable amount.'):(fr?'Aucun taux de référence frais admis.':'No fresh admitted reference rate.') }
+   {status==='loading'?(genesisCopy(lang,'serverChecking')):status==='unavailable'?(genesisCopy(lang,'serverUnavailable')):result?.status==='indicative_only'?<><strong>{result.amount_display} EGLD</strong><p>{genesisCopy(lang,'indicative')} · {result.source} · {result.observed_at}</p><p>{genesisCopy(lang,'expires')} : {result.expires_at}</p></>:result?.status==='route_not_certified'?(genesisCopy(lang,'routeUncertified')):(genesisCopy(lang,'noRate')) }
   </div>
-  <button type="button" className="xa-button secondary" onClick={()=>{setResult(null);setStatus('loading');setRefresh(v=>v+1)}}>{fr?'Actualiser la référence':'Refresh reference'}</button>
-  <p className="text-sm">{fr?'MoonPay : financement du wallet uniquement. PayBox / Stripe : prestations distinctes. Vente Genesis fermée.':'MoonPay: wallet funding only. PayBox / Stripe: separate services. Genesis sales closed.'}</p>
+  <button type="button" className="xa-button secondary" onClick={()=>{setResult(null);setStatus('loading');setRefresh(v=>v+1)}}>{genesisCopy(lang,'refreshRef')}</button>
+  <p className="text-sm">{genesisCopy(lang,'paymentNote')}</p>
  </section>
 }

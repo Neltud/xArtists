@@ -1,80 +1,73 @@
 {
-  "version": 2,
-  "origin": "Original xArtists interpreted metric-constrained sculpt from public numeric measurements; not a scan, not exact field reconstruction; no third-party geometry or textures imported. Head refined from qualitative observation of multi-angle open-license photographs and historic Kapp front elevation, no photo pixels/traced outlines imported. Unmeasured features remain approximate.",
-  "axis": "X east, Y elevation, Z south",
-  "baseAnchor": [
-    309.62,
-    25.52,
-    429.71
-  ],
-  "source": "source-constraints.json / Lehner 1991 chapter 5, 1992 pp58\u201359",
-  "models": [
-    {
-      "id": "hd",
-      "file": "sphinx-hd.bin",
-      "sha256": "cf2cfe5600a03450237fa27f3885f9efa0493a826fda2e8745407e78a3814295",
-      "bytes": 1485056,
-      "vertices": 36282,
-      "weldedVertices": 27002,
-      "triangles": 54000,
-      "groups": [
-        24363,
-        17218,
-        12419
+  "version": 4,
+  "method": "Original previously archive-constrained mesh with limited locally adjusted documented projected facial landmarks, damaged face relief, lower nemes/neck transition and rounded paw profile; depth choices interpreted only; no scan",
+  "sources": {
+    "schema": "xartists.sphinx-local-relief/v1",
+    "sourceDrawing": "https://archive.org/details/opencontext-101-drawing-d-h-009",
+    "pointSketch": "https://archive.org/details/opencontext-101-drawing-d-h-010",
+    "headLines": "https://archive.org/details/opencontext-101-drawing-d-h-008",
+    "plan": "https://archive.org/details/opencontext-101-drawing-d-h-002",
+    "sourceArchive": "https://opencontext.org/projects/141e814a-ba2d-4560-879f-80f1afb019e9",
+    "license": "CC BY 4.0",
+    "calibration": {
+      "frontImageWidth": 2600,
+      "frontImageHeight": 1579,
+      "headTopPx": 228,
+      "chinPx": 1100,
+      "widthLeftPx": 1014,
+      "widthRightPx": 2514,
+      "headHeightMeters": 5.88,
+      "headWidthMeters": 10.3,
+      "modelChinY": 14.34
+    },
+    "landmarkReadings": {
+      "browCenter": [
+        1760,
+        515
       ],
-      "bounds": [
-        [
-          -36.275,
-          0.0,
-          -9.55
-        ],
-        [
-          36.275,
-          20.22,
-          9.55
-        ]
+      "leftEye": [
+        1610,
+        620
       ],
-      "dimensions": [
-        72.55,
-        20.22,
-        19.1
+      "rightEye": [
+        1930,
+        620
       ],
-      "headBounds": [
-        9.78,
-        5.879800148112137,
-        10.3
+      "nasalDamage": [
+        1765,
+        820
       ],
-      "backMax": 12.38,
-      "maximumWidthPosition": [
-        -27.519427621829113,
-        2.620729914380244,
-        9.55
+      "mouthCenter": [
+        1760,
+        966
+      ],
+      "chinCenter": [
+        1760,
+        1100
+      ],
+      "templeLeftApprox": [
+        1450,
+        620
+      ],
+      "templeRightApprox": [
+        2080,
+        620
       ]
     },
+    "limits": "Manual projected readings only, historic drawing point sketch explicitly approximate. Geometry depth relief amplitude is an original bounded visual interpretation based on documented asymmetric deterioration and present photos; no exact recovered facial landmarks or photogrammetry. No nose/beard restoration, no invented missing stone."
+  },
+  "models": [
     {
       "id": "mobile",
       "file": "sphinx-mobile.bin",
-      "sha256": "2f978d8cee68e53f850968300e9a5587ba9321acf0c8c374c02a30588a29ede8",
+      "sha256": "3d983231eacbbc7096dc985671165e9426a52bc118d47272f593f6bb220f729d",
       "bytes": 464480,
       "vertices": 11514,
-      "weldedVertices": 8002,
       "triangles": 16000,
       "groups": [
-        7163,
-        5196,
-        3641
-      ],
-      "bounds": [
-        [
-          -36.275,
-          0.0,
-          -9.55
-        ],
-        [
-          36.275,
-          20.22,
-          9.55
-        ]
+        5526,
+        5174,
+        5300
       ],
       "dimensions": [
         72.55,
@@ -82,41 +75,59 @@
         19.1
       ],
       "headBounds": [
-        9.78,
-        5.876719277338925,
+        9.780000000000001,
+        5.876722954562865,
         10.3
       ],
-      "backMax": 12.38,
-      "maximumWidthPosition": [
-        -27.498311223172095,
-        2.6387754285681195,
-        9.55
-      ]
+      "headMidX": 11.484443231441048,
+      "backMax": 12.380000534850005,
+      "pawTipDifference": 0.2538871658341151,
+      "minTriangleDoubleArea": 0.004639576708448789,
+      "triangleOrientationChanges": 0,
+      "localOrientationAttenuationPasses": 1,
+      "oldHash": "e449bb0af991c814e3c7d81c2fcf869cae69fa5d0fda81f7883030b09864fe33"
+    },
+    {
+      "id": "hd",
+      "file": "sphinx-hd.bin",
+      "sha256": "6b73804720513e98b18fb8aa640995bf9b0bc5872fa630538ad9099551e955af",
+      "bytes": 1485056,
+      "vertices": 36282,
+      "triangles": 54000,
+      "groups": [
+        18606,
+        17050,
+        18344
+      ],
+      "dimensions": [
+        72.55,
+        20.22,
+        19.1
+      ],
+      "headBounds": [
+        9.780000000000001,
+        5.879662713398785,
+        10.3
+      ],
+      "headMidX": 11.484443231441048,
+      "backMax": 12.380000534850005,
+      "pawTipDifference": 0.26028822757657366,
+      "minTriangleDoubleArea": 4.131437135542253e-05,
+      "triangleOrientationChanges": 0,
+      "localOrientationAttenuationPasses": 3,
+      "oldHash": "44013a63e4f473edf9a15ebcb7ed277791ca2b1b1dce48c8e267b0acb91b24bc"
     },
     {
       "id": "far",
       "file": "sphinx-far.bin",
-      "sha256": "d083d11b0c4c9ce6e26b1ed8081580fe6b7e3dc701a21d68df6de7f89487f43c",
+      "sha256": "0fa2273a3582e3b50d071ba4be34c9e1ac5883faf4537bc47518452b2cd2ef7b",
       "bytes": 169896,
       "vertices": 4277,
-      "weldedVertices": 2752,
       "triangles": 5500,
       "groups": [
-        2621,
-        1609,
-        1270
-      ],
-      "bounds": [
-        [
-          -36.275,
-          0.0,
-          -9.55
-        ],
-        [
-          36.275,
-          20.22,
-          9.55
-        ]
+        2001,
+        1601,
+        1898
       ],
       "dimensions": [
         72.55,
@@ -124,17 +135,22 @@
         19.1
       ],
       "headBounds": [
-        9.779999999999998,
-        5.87393090387163,
+        9.780000000000001,
+        5.877649887054062,
         10.3
       ],
-      "backMax": 12.38,
-      "maximumWidthPosition": [
-        -27.49427424781414,
-        2.6369797294086506,
-        9.55
-      ]
+      "headMidX": 11.484443231441048,
+      "backMax": 12.380000534850005,
+      "pawTipDifference": 0.26290129509361293,
+      "minTriangleDoubleArea": 0.030455965436063194,
+      "triangleOrientationChanges": 0,
+      "localOrientationAttenuationPasses": 0,
+      "oldHash": "ca9deed05bc8a59a53328093c0f8ec1f88f02c9c4df82a9c4e8772eb83de2eba"
     }
   ],
-  "headReferences": "NOTICE.md#affinement-de-la-t\u00eate-du-sphinx"
+  "license": "CC BY 4.0 for archive-derived numerical profile adaptations, retaining original author and ARCE attribution",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "credit": "Ulrich Kapp photogrammetric survey and Mark Lehner triangulated landmarks, ARCE Sphinx Project 1979\u20131983 Archive, Mark Lehner, Megan Flowers, Rebekah Miracle (eds), Open Context 2017, DOI 10.6078/M7CZ356B",
+  "priorProvenance": "sphinx-archive-realism-next/dist/asset-provenance.json (archive-informed original v3 model)",
+  "limitations": "Manual projected frontal/head landmark readings and interpreted modest depth relief, no calibrated 3D scan, exact block count, current survey or restored missing nose/beard. Same scene collision, external metric maximum and original topology; local orientation check zero reversed triangles against prior model."
 }

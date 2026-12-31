@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 type Family='textile'|'art'|'accessoires'
 type Concept={family:Family;sku:string;name:string;technique:string;targetCents:number|null;designPath:string}
 const allowedDesigns=new Set(['/brands/merch/xartists-cross-print.svg','/brands/merch/xartists-cross-embroidery.svg','/brands/merch/xartists-atelier-edition.svg'])
@@ -14,6 +14,7 @@ function isConcept(value:unknown):value is Concept{
   &&['textile','art','accessoires'].includes(String(p.family))&&p.status==='concept'&&p.checkoutEnabled===false&&p.stock===null&&p.artworkApproved===false
 }
 export default function MerchCollectionPanel(){
+ const atelier=useRef<HTMLDivElement>(null)
  const [items,setItems]=useState<Concept[]>([])
  const [family,setFamily]=useState<Family|'all'>('all')
  const [status,setStatus]=useState<'loading'|'ready'|'unavailable'>('loading')
@@ -29,13 +30,23 @@ export default function MerchCollectionPanel(){
   }).catch(()=>{if(active)setStatus('unavailable')})
   return ()=>{active=false}
  },[])
+ useEffect(()=>{
+  if(status!=='ready')return
+  let active=true,dispose:(()=>void)|undefined
+  const path=asset('/game/city-photo-atelier.mjs')
+  import(/* @vite-ignore */ path).then(module=>{
+   if(active&&atelier.current)dispose=module.mountPhotoAtelier(atelier.current)
+  }).catch(()=>{if(active&&atelier.current)atelier.current.textContent='Aperçu photo indisponible.'})
+  return ()=>{active=false;dispose?.()}
+ },[status])
  return <section id="xa-merch-collection" className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-6 space-y-4" aria-labelledby="xa-merch-title">
   <header className="flex flex-wrap gap-3 justify-between items-start">
    <div><h2 id="xa-merch-title" className="text-xl font-semibold text-white">Collection xArtists · Atelier</h2>
    <p className="text-sm text-zinc-400 mt-1">Designs en préparation. Aucun article disponible à la commande.</p></div>
-   <a className="inline-flex min-h-[44px] items-center rounded-xl border border-violet-400/40 px-4 text-sm text-violet-200" href={asset('/game/')}>Visiter le showroom 3D</a>
+   <a className="inline-flex min-h-[44px] items-center rounded-xl border border-violet-400/40 px-4 text-sm text-violet-200" href={asset('/game/')+'?atelier=GH-03#cityShops'}>Visiter le showroom 3D</a>
   </header>
   <p className="text-xs text-zinc-400">Galerie des Horizons, RDC · Salon des étoffes GH-03. Les visuels sont des masters de marquage, pas des photos de produits certifiés.</p>
+  <div ref={atelier}/>
   {status!=='ready'&&<p role="status" className="text-sm text-zinc-300">{status==='loading'?'Chargement de la collection…':'Catalogue momentanément indisponible.'}</p>}
   {status==='ready'&&<div className="flex flex-wrap gap-2" role="group" aria-label="Collections">
    {(['all','textile','art','accessoires'] as const).map(f=><button type="button" key={f} onClick={()=>setFamily(f)} aria-pressed={family===f}

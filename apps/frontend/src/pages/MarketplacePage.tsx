@@ -1,3 +1,5 @@
+import {useI18n} from '../i18n/I18nContext'
+import {artMarketCopy} from '../experience/artMarketCopy'
 /**
  * xArtists marketplace: separate artist originals, physical art and Agent Packs.
  * The existing API is only a listings discovery source; buying remains gated
@@ -51,7 +53,7 @@ export default function MarketplacePage(){
  return network==='solana'?<NetworkClosed back="/explore/market"/>:<MultiversxMarketplace/>
 }
 function MultiversxMarketplace(){
-  const c=useCopy()
+  const c=useCopy(),{lang}=useI18n()
   const marketDepthRef=useRef<HTMLDetailsElement>(null)
   const live=useMarketplaceReadiness()
   const [params,setParams]=useSearchParams()
@@ -110,7 +112,7 @@ function MultiversxMarketplace(){
   // Preserve deep links into verified listings and personal selling when the
   // editorial gallery is otherwise the simple default experience.
   useEffect(()=>{
-    const reveal=()=>{if(params.has('buy')||params.has('list')||/^#xa-market-(grid|sell)$/.test(window.location.hash))marketDepthRef.current?.setAttribute('open','');if(window.location.hash==='#xa-market-live-shelf'&&selected==='art')document.getElementById('xa-market-live-shelf')?.scrollIntoView({block:'start',behavior:'instant'})}
+    const reveal=()=>{if(params.has('buy')||params.has('list')||/^#xa-market-(grid|sell)$/.test(window.location.hash))marketDepthRef.current?.setAttribute('open','');if(window.location.hash==='#xa-market-live-shelf'&&selected==='art')document.getElementById('xa-market-live-shelf')?.scrollIntoView({block:'start',behavior:'instant'});if(window.location.hash==='#city-purchase'&&selected==='art')document.getElementById('city-purchase')?.scrollIntoView({block:'start',behavior:'instant'})}
     reveal();window.addEventListener('hashchange',reveal)
     return()=>window.removeEventListener('hashchange',reveal)
   },[params,selected])
@@ -146,7 +148,7 @@ function MultiversxMarketplace(){
 
 
 
-    {selected==='art'&&<FeaturedArtGallery><MarketplaceLiveShelf onList={openSeller} onQuotes={setVerifiedQuotes}/><details className="xa-historical-sale" open={params.get('buy')==='2'||undefined}><summary>BlackArtPass · ASFT-a6273a-01 · reçu / receipt</summary><section className="xa-direct-nft-sale" aria-label="MultiversX mainnet NFT"><div className="xa-direct-nft-media"><img src="https://media.multiversx.com/nfts/asset/QmTHS7wWXdTrLWbJUNoZy3u88ENX3K9rLY71G2LaagUg6Q" alt="BlackArtPass" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/><h2>BlackArtPass</h2><a href="https://explorer.multiversx.com/nfts/ASFT-a6273a-01" target="_blank" rel="noopener noreferrer">ASFT-a6273a-01 ↗</a></div><MarketplaceVerifiedBuy onQuoteStatus={setVerifiedSaleStatus}/></section></details></FeaturedArtGallery>}
+    {selected==='art'&&<FeaturedArtGallery><MarketplaceLiveShelf onList={openSeller} onQuotes={setVerifiedQuotes}/><details className="xa-historical-sale" open={params.get('buy')==='2'||undefined}><summary>BlackArtPass · ASFT-a6273a-01 · {artMarketCopy(lang,'receipt')}</summary><section className="xa-direct-nft-sale" aria-label="MultiversX mainnet NFT"><div className="xa-direct-nft-media"><img src="https://media.multiversx.com/nfts/asset/QmTHS7wWXdTrLWbJUNoZy3u88ENX3K9rLY71G2LaagUg6Q" alt="BlackArtPass" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/><h2>BlackArtPass</h2><a href="https://explorer.multiversx.com/nfts/ASFT-a6273a-01" target="_blank" rel="noopener noreferrer">ASFT-a6273a-01 ↗</a></div><MarketplaceVerifiedBuy onQuoteStatus={setVerifiedSaleStatus}/></section></details></FeaturedArtGallery>}
 
     <section className="xa-marketplace-categories" id="xa-market-categories" aria-labelledby="xa-market-categories-title">
       <div className="xa-marketplace-categories__heading">

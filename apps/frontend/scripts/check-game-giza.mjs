@@ -1,3 +1,4 @@
+import {assertAtlasCatalogueDOM,assertBucegiAtlasLink,assertSacsayAtlasLink} from './check-game-atlas-catalogue.mjs';
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile, stat, realpath } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
@@ -40,6 +41,7 @@ try {
   await context.route('**/*',r=>{
     const request=r.request();
     if(!['GET','HEAD'].includes(request.method())){result.writes.push({method:request.method(),url:request.url()});return r.abort();}
+    if(request.url().startsWith('blob:'+origin+'/')||request.url().startsWith('data:image/'))return r.continue();
     if(!request.url().startsWith(origin+'/')){result.external.push(request.url());return r.abort();}
     return r.continue();
   });
@@ -51,7 +53,9 @@ try {
   await p.goto(origin+'/game/heritage/world-atlas/',{waitUntil:'domcontentloaded'});
   await p.locator('#sites .site').first().waitFor();
   const cards=p.locator('#sites .site');
-  assert.equal(await cards.count(),22,'the 22 sites must remain present');
+  await assertAtlasCatalogueDOM(p,context.request,origin);
+  await assertBucegiAtlasLink(p,click,{marker:true});
+  await assertSacsayAtlasLink(p,click);
   await p.locator('#search').fill('Gizeh');assert.equal(await cards.count(),1);
   await click(cards);await click(p.locator('.giza-link'));
   await p.locator('#viewport canvas').waitFor();
@@ -64,23 +68,38 @@ try {
   });
   const initial=result.initial=await read();
   assert(initial.webGL2&&initial.gl===0&&initial.triangles>10000&&initial.drawCalls>0);
-  assert(!initial.walking,'default must be aerial overview');
+  assert(initial.walking,'default must be first-person walking');
+  assert(Math.hypot(initial.x+440,initial.z+60)<.02&&Math.abs(initial.eye-1.72)<.01&&!initial.blocked,'actual first-person spawn and ground clearance');
   assert.equal(await p.locator('[data-place=overview].active').count(),1);
-  assert(Math.hypot(initial.x-735,initial.y-355,initial.z-770)<0.2,'default camera changed unexpectedly');
+  // Mobile walking now begins with a genuinely compact HUD. Test the
+  // explicit menu rather than reaching into the hidden controls.
+  const checkCompact=async()=>{
+    if(!mobile){assert(await p.locator('#panel').isVisible());assert(!(await p.locator('#mobileControls').isVisible()));return}
+    assert(await p.locator('#panel').evaluate(e=>e.hidden&&e.inert),'walking panel must be hidden and inert');
+    assert(await p.locator('#heritageJoystick').isVisible()&&await p.locator('#map').isVisible()&&await p.locator('#ascent-start').isVisible());
+    assert.equal(await p.locator('#compact-menu-toggle').getAttribute('aria-expanded'),'false');
+    const toggle=await p.locator('#compact-menu-toggle').boundingBox();assert(toggle&&toggle.width>=44&&toggle.height>=44);
+  };
+  await checkCompact();
+  if(mobile){await click(p.locator('#compact-menu-toggle'));assert(await p.locator('#panel').isVisible());assert.equal(await p.locator('#compact-menu-toggle').getAttribute('aria-expanded'),'true')}
+  await click(p.locator('#walk'));
+  const aerial=result.aerial=await read();assert(!aerial.walking&&aerial.gl===0);
+  assert(Math.hypot(aerial.x-735,aerial.y-355,aerial.z-770)<0.2,'explicit aerial overview changed unexpectedly');
   result.geometry=await p.evaluate(()=>{
     const q=window.__GIZA__;
     const rows=q.data.pyramids.map(py=>{
-      const meshes=q.scene.children.filter(m=>m.isMesh&&Math.abs(m.position.x-py.x)<.001&&Math.abs(m.position.z-py.z)<.001&&Math.abs(m.position.y-py.baseElevation)<.001&&m.geometry?.attributes.position?.count>100);
+      const meshes=q.scene.children.filter(m=>m.isMesh&&Math.abs(m.position.x-py.x)<.001&&Math.abs(m.position.z-py.z)<.001&&Math.abs(m.position.y-py.baseElevation)<.001&&m.geometry?.attributes.position?.count>100&&m.geometry?.attributes.masonryUV);
       if(meshes.length!==1)return {id:py.id,meshes:meshes.length};
+      const detail=q.scene.children.filter(m=>m.isMesh&&Math.abs(m.position.x-py.x)<.001&&Math.abs(m.position.z-py.z)<.001&&Math.abs(m.position.y-py.baseElevation)<.001&&m.geometry?.attributes.position?.count>100&&!m.geometry?.attributes.masonryUV);
       const mesh=meshes[0];mesh.geometry.computeBoundingBox();const b=mesh.geometry.boundingBox;
-      return {id:py.id,meshes:meshes.length,measured:[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z],metadata:[py.width,py.current,py.depth],centerBlocked:q.blocked(py.x,py.z),eastInsideBlocked:q.blocked(py.x+py.width/2-.25,py.z),northInsideBlocked:q.blocked(py.x,py.z-py.depth/2+.25),westInsideBlocked:q.blocked(py.x-py.width/2+.25,py.z),southInsideBlocked:q.blocked(py.x,py.z+py.depth/2-.25),groundCenter:q.ground(py.x,py.z),base:py.baseElevation};
+      return {id:py.id,meshes:meshes.length,measured:[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z],metadata:[py.width,py.current,py.depth],detailValid:detail.every(m=>m.userData.blockCount>0&&m.userData.educationId===py.id),centerBlocked:q.blocked(py.x,py.z),eastInsideBlocked:q.blocked(py.x+py.width/2-.25,py.z),northInsideBlocked:q.blocked(py.x,py.z-py.depth/2+.25),westInsideBlocked:q.blocked(py.x-py.width/2+.25,py.z),southInsideBlocked:q.blocked(py.x,py.z+py.depth/2-.25),groundCenter:q.ground(py.x,py.z),base:py.baseElevation};
     });
     return {rows,walkClear:!q.blocked(151,-120),nativeTerrain:[q.data.terrain.nx,q.data.terrain.nz,q.data.terrain.spacing]};
   });
   assert.deepEqual(result.geometry.nativeTerrain,[181,181,10]);
   assert.equal(result.geometry.rows.length,3);assert(result.geometry.walkClear);
   for(const [i,row] of result.geometry.rows.entries()){
-    assert.equal(row.meshes,1,`${row.id}: expected a single actual mesh`);
+    assert.equal(row.meshes,1,`${row.id}: expected a single actual principal mesh`);assert(row.detailValid,'all detailed meshes have explicit same-monument identity');
     assert(row.centerBlocked&&row.eastInsideBlocked&&row.northInsideBlocked&&row.westInsideBlocked&&row.southInsideBlocked,`${row.id}: footprint must block movement`);
     const expected=[[230.363,139,230.363],[215.26,136.4,215.26],[102.2,61,104.6]][i];
     expected.forEach((v,j)=>{assert(Math.abs(row.metadata[j]-v)<.02);assert(Math.abs(row.measured[j]-v)<.02,`${row.id}: mesh size not the measured dimensions`);});
@@ -92,6 +111,7 @@ try {
   await click(p.locator('#closeDialog'));
   await click(p.locator('[data-place=khufu]'));await click(p.locator('#walk'));
   const start=result.start=await read();assert(start.walking&&Math.abs(start.eye-1.72)<.01&&!start.blocked&&start.gl===0);
+  await checkCompact();
   let cdp,held=false;
   try {
     if(mobile){
@@ -109,7 +129,7 @@ try {
   await shot('giza-walk');await click(p.locator('.atlas-back'));
   await p.locator('#sites .site.selected[data-site="16"]').waitFor();
   assert.match(await p.locator('#details h2').innerText(),/Plateau de Gizeh/);
-  assert.equal(await cards.count(),22);result.selectedReturn=16;
+  await assertAtlasCatalogueDOM(p,context.request,origin);result.selectedReturn=16;
   await shot('giza-return');
   for(const k of ['errors','writes','external','httpErrors'])assert.deepEqual(result[k],[],k);
   result.passed=true;console.log('PASS actual built Giza',width,result.distance);

@@ -41,6 +41,7 @@ export function attachJoystick(base, canMove) {
 
   base.addEventListener('pointerdown', event => {
     if (event.button !== 0 || pointerId !== null || !canMove()) return;
+    event.preventDefault();
     // Never start movement if the browser did not accept capture.
     try { base.setPointerCapture(event.pointerId); } catch { return; }
     pointerId = event.pointerId;

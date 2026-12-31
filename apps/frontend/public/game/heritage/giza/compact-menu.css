@@ -1,0 +1,18 @@
+/* Compact walking HUD only. Actual viewer, collision and input unchanged. */
+#mobileControls {display:none}
+#mobileControls[hidden],#panel[hidden]{display:none!important}
+@media(max-width:700px){
+ body.walking:not(.cinema-frame) #mobileControls:not([hidden]){
+  position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(58px + env(safe-area-inset-bottom));z-index:5;
+  display:grid;gap:6px;max-width:min(47vw,190px);justify-items:end;
+ }
+ #mobileControls button {min-width:44px;min-height:44px;padding:8px 11px;font-size:12px;line-height:1.2;background:#231f18e0;border-color:#e8dfb966;color:#fff4db;box-shadow:0 2px 9px #0005}
+ #mobileControls button:focus-visible {outline:2px solid #fff4db;outline-offset:2px}
+ #mobileControls button[hidden] {display:none!important}
+ #compact-ascent-slot {display:grid;justify-items:end;gap:6px}
+ #compact-menu-toggle[aria-expanded=true]{background:#c29756;color:#211912}
+ body.walking #panel:not([hidden]){right:max(12px,env(safe-area-inset-right));bottom:calc(174px + env(safe-area-inset-bottom));max-height:34dvh;z-index:5}
+ body.walking #panel:not([hidden]):has(#education[open]),body.walking #panel:not([hidden]):has(#guided[open]){max-height:min(38dvh,calc(100dvh - 315px))}
+ body.walking #panel:not([hidden]) button,body.walking #panel:not([hidden]) summary {min-height:44px}
+}
+body.cinema-frame #mobileControls{display:none!important}

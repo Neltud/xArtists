@@ -1,0 +1,74 @@
+// Test-only facade material evidence: actual fresh default WebGL framebuffer.
+// This review is of 3D glass/materials, not the independent HUD/label overlays.
+import assert from 'node:assert/strict';
+import {inflateSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {writeFile} from 'node:fs/promises';
+import {encodeBottomUpRgbaPng,framePixelEvidence} from './check-game-native-frame-proof.mjs';
+const sha256=b=>createHash('sha256').update(b).digest('hex');
+
+export function nativeFacadeProof(capture,expected){
+ const {width,height,clip,triangles,quality,cameraMode,cameraEye,daylight,glBefore,glAfter,framebufferBinding,mutationCount,renderMode,renderPixels,renderDpr,canvasWidth,canvasHeight,compressed}=capture;
+ assert(quality==='quality'&&mutationCount>=1,'fresh quality facade frame required');
+ assert(triangles===expected.triangles&&triangles>1000,'facade geometry changed during capture');
+ assert(cameraMode==='follow'&&Array.isArray(cameraEye)&&cameraEye.length===3&&cameraEye.every(Number.isFinite),'actual exterior follow camera required');
+ assert(Number.isFinite(daylight)&&Math.abs(daylight-(expected.label==='noon'?1:.25))<=.001,'actual fixed solar light required');
+ assert(glBefore===0&&glAfter===0&&framebufferBinding==='default','default WebGL framebuffer and GL0 required');
+ assert(Number.isInteger(width)&&Number.isInteger(height)&&width>=300&&height>=300&&width*height<=4_000_000,'real facade framebuffer dimensions required');
+ for(const k of ['x','y','width','height'])assert(Number.isFinite(clip[k])&&Math.abs(clip[k]-expected.clip[k])<=1,'native facade clip differs from requested canvas clip');
+ // Explicit HD quality uses an actual larger raster with a bounded DPR in
+ // this fixed CSS viewport. Preserve the native raster, without downsampling.
+ assert(renderMode==='quality'&&renderPixels===`${width}x${height}`&&canvasWidth===width&&canvasHeight===height,'actual HD raster telemetry must match native dimensions');
+ assert(width>=clip.width-1&&height>=clip.height-1&&width<=1920&&height<=1200&&Math.abs(renderDpr-width/clip.width)<=.003,'native HD dimensions inconsistent with CSS clip');
+ const raw=inflateSync(Buffer.from(compressed,'base64'),{maxOutputLength:width*height*4});
+ assert(raw.length===width*height*4,'native facade RGBA incomplete');
+ const pixels=framePixelEvidence(raw,width,height),png=encodeBottomUpRgbaPng(raw,width,height);
+ assert(png.length>10000&&png.readUInt32BE(16)>=300&&png.readUInt32BE(20)>=300,'real facade PNG required');
+ return {png,metadata:{source:'actual fresh default WebGL framebuffer; excludes DOM and independent label overlays',label:expected.label,enabled:expected.enabled,width,height,clip,triangles,quality,cameraMode,cameraEye,daylight,glBefore,glAfter,framebufferBinding,mutationCount,renderMode,renderPixels,renderDpr,pixels,rgbaSha256:sha256(raw),pngSha256:sha256(png)}};
+}
+
+export async function captureFreshFacadeFrame(page,expected){
+ let watchdog;
+ try{return await Promise.race([page.evaluate(expected=>new Promise((resolve,reject)=>{
+  const canvas=document.getElementById('world'),quality=document.getElementById('qualityMode');
+  if(!canvas||!quality)return reject(new Error('actual facade canvas/quality missing'));
+  let done=false,observer;
+  const finish=(error,result)=>{if(done)return;done=true;observer?.disconnect();clearTimeout(timer);error?reject(error):resolve(result)};
+  const timer=setTimeout(()=>finish(new Error('no fresh native facade frame within 60s')),60000);
+  // drawStaticWorld writes this dataset for EACH actual exterior render; the
+  // observer runs after the complete synchronous renderer in the same frame,
+  // before the default framebuffer can be discarded by the compositor.
+  observer=new MutationObserver(records=>{
+   const mutations=records.filter(r=>r.attributeName==='data-static-world-triangles');
+   if(done||!mutations.length||document.hidden||quality.value!=='quality')return;
+   try{
+    const rect=canvas.getBoundingClientRect(),clip={x:rect.x,y:rect.y,width:rect.width,height:rect.height};
+    if(Object.keys(clip).some(k=>Math.abs(clip[k]-expected.clip[k])>1))return;
+    const triangles=Number(canvas.dataset.staticWorldTriangles),cameraMode=canvas.dataset.cameraMode,cameraEye=canvas.dataset.cameraEye?.split(',').map(Number)||[],daylight=Number(canvas.dataset.skyDaylight);
+    if(triangles!==expected.triangles||cameraMode!=='follow'||!Number.isFinite(daylight)||Math.abs(daylight-(expected.label==='noon'?1:.25))>.001)return;
+    const gl=canvas.getContext('webgl');if(!gl||gl.isContextLost())throw new Error('native WebGL unavailable');
+    const width=gl.drawingBufferWidth,height=gl.drawingBufferHeight;
+    if(width<300||height<300||width*height>4000000||canvas.dataset.renderMode!=='quality'||canvas.dataset.renderPixels!==`${width}x${height}`)return;
+    const framebufferBinding=gl.getParameter(gl.FRAMEBUFFER_BINDING)===null?'default':'offscreen',glBefore=gl.getError();
+    if(framebufferBinding!=='default'||glBefore!==0)throw new Error('native default framebuffer and GL0 required');
+    const raw=new Uint8Array(width*height*4);gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,raw);const glAfter=gl.getError();
+    if(glAfter!==0)throw new Error('native facade readPixels GL error '+glAfter);
+    observer.disconnect(); // one readback, not an interactive timing sample
+    const record={width,height,clip,triangles,quality:quality.value,cameraMode,cameraEye,daylight,glBefore,glAfter,framebufferBinding,mutationCount:mutations.length,renderMode:canvas.dataset.renderMode,renderPixels:canvas.dataset.renderPixels,renderDpr:Number(canvas.dataset.renderDpr),canvasWidth:canvas.width,canvasHeight:canvas.height};
+    new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer().then(buffer=>{
+     const bytes=new Uint8Array(buffer);let binary='';for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));finish(null,{...record,compressed:btoa(binary)});
+    },error=>finish(error));
+   }catch(error){finish(error)}
+  });
+  observer.observe(canvas,{attributes:true,attributeFilter:['data-static-world-triangles']});
+ }),expected),new Promise((_,reject)=>{watchdog=setTimeout(()=>reject(new Error('native facade capture command exceeded 80s')),80000)})]);}finally{clearTimeout(watchdog)}
+}
+
+export async function saveFacadeEvidence(page,clip,path,{label,enabled,triangles}){
+ const expected={clip,label,enabled,triangles};
+ // Native first, no compositor request after success (the original source of
+ // the two timeouts). A failed native gate must not silently pass a blank image.
+ const native=nativeFacadeProof(await captureFreshFacadeFrame(page,expected),expected);
+ await writeFile(path,native.png);
+ return native;
+}

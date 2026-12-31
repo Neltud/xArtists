@@ -1,12 +1,18 @@
 # Statut réel des fonctionnalités
 
-**Mis à jour le 14 novembre 2026, vers 20 h CET.** Cette page décrit les fonctions effectivement disponibles, sans promettre de vente, de mint ou de paiement. Le statut de chaque opération peut changer et doit être vérifié au moment de l'action.
+**Historique au 14 novembre 2026, vers 20 h CET.** Cette page décrit les fonctions effectivement disponibles, sans promettre de vente, de mint ou de paiement. Le statut de chaque opération peut changer et doit être vérifié au moment de l'action.
 
-**Version publique vérifiée :** [**xArtists 0.139.0**](https://xartists.art/build-info.json) — commit GitHub Pages `7b280ccf29765ec7660451559d8a1b453fb79d4a`, build du 14 novembre 2026 à 18:48 UTC. [PR #590](https://github.com/Neltud/xArtists/pull/590) et [PR #592](https://github.com/Neltud/xArtists/pull/592) fusionnées et publiées. La version affichée sur une page n'est pas une autorisation financière.
+**Version publique vérifiée à cette date :** [**xArtists 0.139.0**](https://xartists.art/build-info.json) — commit GitHub Pages `7b280ccf29765ec7660451559d8a1b453fb79d4a`, build du 14 novembre 2026 à 18:48 UTC. [PR #590](https://github.com/Neltud/xArtists/pull/590) et [PR #592](https://github.com/Neltud/xArtists/pull/592) fusionnées et publiées. La version affichée sur une page n'est pas une autorisation financière.
 
 [**Découvrir xArtists**](https://xartists.art/) · [**Musée**](https://xartists.art/museum/) · [**Créer une galerie 3D**](https://xartists.art/create/gallery/) · [**Studio NFT**](https://xartists.art/studio/) · [**Marketplace**](https://xartists.art/marketplace/) · [**Code et preuves**](https://github.com/Neltud/xArtists)
 
-## Ce qui fonctionne aujourd'hui
+## Actualisation du 31 décembre 2026
+
+La version publique 0.144.0 a été observée sur [le fichier de version](https://xartists.art/build-info.json) après les [livraisons #961](https://github.com/Neltud/xArtists/pull/961) et [#962](https://github.com/Neltud/xArtists/pull/962). L’accueil propose maintenant deux entrées distinctes, le jeu et la dApp. Le jeu Culture City dispose notamment d’un carnet, d’un guidage et d’un inventaire virtuel révisés ; les destinations archéologiques sont accessibles selon leur état de validation propre. Le [lot #966](https://github.com/Neltud/xArtists/pull/966) est publié : les textes communs de l’accueil dApp ont été vérifiés dans les huit langues. Les [lots #970](https://github.com/Neltud/xArtists/pull/970) et [#971](https://github.com/Neltud/xArtists/pull/971) sont également en production : leur périmètre couvre des modules dApp ainsi que les interfaces de Culture City, de la carte mondiale, de Gizeh et des relevés patrimoniaux. Les deux révisions finales ont chacune passé 25 contrôles GitHub. Le build public 0.144.0 du 31 décembre confirme le SHA `51f41b5a23a5c8ee5ecb6b40c54693477a90c063`, 143 routes déclarées et le trading live désactivé (`lia_live_trading: false`). La présence d'un sélecteur de langue ne garantit pas la traduction de chaque écran : des libellés résiduels et des contenus sources subsistent, et les missions non traduites sont signalées dans l'atlas.
+
+[Consulter l’état du jeu, de la carte mondiale et des chantiers cinéma](jeu-carte-et-cinema.md), avec accès publics et limites. Ces livraisons ne changent pas la décision commerciale générale. Les états du tableau ci-dessous restent une référence historique du 14 novembre, à revérifier pour toute opération sensible.
+
+## État des fonctions au 14 novembre
 
 | Parcours                            | Disponibilité et limites                                                                                                                                                                                                                                                                                                                             |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -27,35 +27,35 @@ export function NetworkStrip(){
  return <section className="xa-network-strip" aria-label={c('liveData')}><div className="xa-network-brand"><span className="xa-network-glyph">✳</span><div><b>MultiversX</b><small>{c('liveData')}</small></div></div><div><span>{c('price')}</span><b>{valid(data?.price)?new Intl.NumberFormat(lang,{style:'currency',currency:'USD',maximumFractionDigits:2}).format(data.price):loading?'···':'—'}</b></div><div><span>{c('supply')}</span><b>{valid(data?.circulatingSupply)?nf.format(data.circulatingSupply):loading?'···':'—'}<small>EGLD</small></b></div><div><span>{c('block')}</span><b>{valid(data?.epoch)?nf.format(data.epoch):loading?'···':'—'}</b></div><button className="xa-icon-button" onClick={load} disabled={loading} aria-label={c('refresh')} title={error?c('unavailable'):c('refresh')}><Icon name="refresh" size={17}/></button>{error&&<small className="xa-data-status" role="status">{c('unavailable')}</small>}</section>
 }
 export function Home(){
- const c=useCopy(), {lang}=useI18n(), fr=lang==='fr',[gameParams]=useSearchParams()
+ const c=useCopy(), {lang}=useI18n(), [gameParams]=useSearchParams()
  return <div className="xa-container xa-first-visit xa-workspace-home xa-editorial-v3">
   <section className="xa-first-hero xa-home-editorial" aria-labelledby="xa-first-title"><div className="xa-home-editorial-copy">
-   <p className="xa-eyebrow">xArtists · {fr?'Explore. Crée. Construis.':'Explore. Create. Build.'}</p>
+   <p className="xa-eyebrow">xArtists · {c('homeGameTagline')}</p>
    <h1 id="xa-first-title">{c('navHomeTitle')}</h1>
    <p className="xa-first-lead">{c('navHomeIntro')}</p>
   <section className="xa-home-feature" aria-labelledby="xa-culture-city-title">
    <a href={'/game/'+(lang==='fr'&&!gameParams.has('lang')?'':'?lang='+lang)} className="xa-home-feature-card" data-feature="culture-city">
     <span className="xa-home-feature-badge"><img src="/brands/xartists-dimension.svg" alt="" width="31" height="22"/>xArtists · ALPHA</span>
-    <h2 id="xa-culture-city-title">{fr?'L’expérience culturelle en 3D':'The cultural 3D experience'}</h2>
-    <p>{fr?'Explorez une ville culturelle, découvrez ses quêtes et ses univers. Alpha gratuite, sans wallet ni paiement.':'Explore a cultural city, discover its quests and worlds. Free alpha, no wallet or payment required.'}</p>
-    <span className="xa-home-feature-cta">{fr?'Entrer dans la ville':'Enter the city'}<Icon name="arrow" size={18}/></span>
+    <h2 id="xa-culture-city-title">{c('homeGameTitle')}</h2>
+    <p>{c('homeGameDesc')}</p>
+    <span className="xa-home-feature-cta">{c('homeEnterCity')}<Icon name="arrow" size={18}/></span>
    </a>
   </section>
-   <div className="xa-first-actions xa-classic-alternatives"><a className="xa-text-link" href="#xa-first-what">{fr?'Autres services':'Other services'}<Icon name="arrow" size={16}/></a><Link className="xa-text-link" to="/marketplace">{fr?'Découvrir les œuvres':'Discover artworks'}<Icon name="diagonal" size={16}/></Link></div>
+   <div className="xa-first-actions xa-classic-alternatives"><a className="xa-text-link" href="#xa-first-what">{c('homeOtherServices')}<Icon name="arrow" size={16}/></a><Link className="xa-text-link" to="/marketplace">{c('homeDiscoverArt')}<Icon name="diagonal" size={16}/></Link></div>
   </div><figure className="xa-home-editorial-art xa-classic-home-art">
-    <Link to="/explore/museum" className="xa-home-artwork" aria-label={fr?'Découvrir les œuvres originales':'Discover the original artworks'}>
+    <Link to="/explore/museum" className="xa-home-artwork" aria-label={c('homeOriginalArt')}>
       <img src="/art/drive/xArtists0291.png" alt="xArtists 0291" decoding="async"/>
-      <span className="xa-home-artwork-caption"><span>xArtists 0291 · {fr?'Collection originale':'Original collection'}</span><Icon name="diagonal" size={15}/></span>
+      <span className="xa-home-artwork-caption"><span>xArtists 0291 · {c('homeOriginalCollection')}</span><Icon name="diagonal" size={15}/></span>
     </Link>
-    <figcaption>{fr?'Deux autres œuvres à découvrir sur MultiversX :':'Two other works to discover on MultiversX:'} <a href="https://explorer.multiversx.com/nfts/ALISTOR-a646bc-03" target="_blank" rel="noopener noreferrer">TRANSMUNDO 03 ↗</a> · <a href="https://explorer.multiversx.com/nfts/BGG-2b627c-05" target="_blank" rel="noopener noreferrer">Line Up #03 ↗</a></figcaption>
+    <figcaption>{c('homeOtherArtwork')} <a href="https://explorer.multiversx.com/nfts/ALISTOR-a646bc-03" target="_blank" rel="noopener noreferrer">TRANSMUNDO 03 ↗</a> · <a href="https://explorer.multiversx.com/nfts/BGG-2b627c-05" target="_blank" rel="noopener noreferrer">Line Up #03 ↗</a></figcaption>
    </figure></section>
-  <section className="xa-first-journeys" aria-labelledby="xa-first-what"><div className="xa-first-heading"><h2 id="xa-first-what" tabIndex={-1}>{c('navHomeChoose')}</h2><Link to="/guide" className="xa-text-link">{c('help')}<Icon name="arrow" size={16}/></Link></div>
+  <section className="xa-first-journeys" aria-labelledby="xa-first-what"><div className="xa-first-heading"><h2 id="xa-first-what" tabIndex={-1}>{c('navHomeChoose')}</h2><Link to={'/guide?world=page&lang='+lang} className="xa-text-link">{c('help')}<Icon name="arrow" size={16}/></Link></div>
    <div className="xa-v3-universes">
     {PRIMARY_AREAS.map(area=>{
      switch(area.id){
-      case 'art':return <Link key={area.id} to="/explore/museum" className="xa-v3-world" data-world="gallery"><span>{c('navArt')}</span><strong>Art World</strong><p>{fr?'Visiter les galeries 3D.':'Visit the 3D galleries.'}</p><Icon name="diagonal" size={24}/></Link>
-      case 'studio':return <Link key={area.id} to="/studio" className="xa-v3-world" data-world="studio"><span>{c('navStudio')}</span><strong>Studio</strong><p>{fr?'Préparer et présenter une œuvre.':'Prepare and present an artwork.'}</p><Icon name="diagonal" size={24}/></Link>
-      case 'intelligence':return <Link key={area.id} to="/intelligence/xorus" className="xa-v3-world" data-world="intelligence"><span>{c('navAgents')}</span><strong>xOrus</strong><p>{fr?'Lire les observations de marché.':'Read the market observations.'}</p><Icon name="diagonal" size={24}/></Link>
+      case 'art':return <Link key={area.id} to="/explore/museum" className="xa-v3-world" data-world="gallery"><span>{c('navArt')}</span><strong>Art World</strong><p>{c('homeGalleryDesc')}</p><Icon name="diagonal" size={24}/></Link>
+      case 'studio':return <Link key={area.id} to="/studio" className="xa-v3-world" data-world="studio"><span>{c('navStudio')}</span><strong>Studio</strong><p>{c('homeStudioDesc')}</p><Icon name="diagonal" size={24}/></Link>
+      case 'intelligence':return <Link key={area.id} to="/intelligence/xorus" className="xa-v3-world" data-world="intelligence"><span>{c('navAgents')}</span><strong>xOrus</strong><p>{c('homeXorusDesc')}</p><Icon name="diagonal" size={24}/></Link>
       case 'ecosystem':return <Link key={area.id} to="/finance" className="xa-v3-world" data-world="ecosystem"><span>{c('navEcosystem')}</span><strong>TRO &amp; DAO</strong><p>{c('navEcosystemDesc')}</p><Icon name="diagonal" size={24}/></Link>
      }
     })}
@@ -83,7 +83,7 @@ export function Directory(){
  const lab=showLabModules(),hasFilters=inventory||area!=='all'||q.trim().length>0||stage!=='all'
  const list=modules.filter(m=>(inventory||isSoftLaunchVisible(m,lab))&&(area==='all'||areaFor(m.id)===area)&&matchesModuleSearch(q,[c(moduleLabel(m)),c(m.label),c(areaDefinition(areaFor(m.id)).label),...m.tags,m.path,...m.aliases],lang)&&(stage==='all'||publicStage(m.id)===stage)).sort((a,b)=>navigationRank(a.id)-navigationRank(b.id))
  return <div className="xa-container xa-directory-page">
-  <div className="xa-page-intro"><div><div className="xa-eyebrow">xArtists</div><h1>{c('directory')}</h1><p>{c('navHomeIntro')}</p>{inventory&&<p role="status">{lang==='fr'?'Inventaire complet : inclut les parcours historiques et les services non actifs. Aucun accès supplémentaire.':'Complete inventory: includes historical routes and inactive services. No additional access.'}</p>}</div><span className="xa-directory-count" role="status" aria-live="polite">{list.length}<small>{c('modules')}</small></span></div>
+  <div className="xa-page-intro"><div><div className="xa-eyebrow">xArtists</div><h1>{c('directory')}</h1><p>{c('navHomeIntro')}</p>{inventory&&<p role="status">{c('directoryInventoryNote')}</p>}</div><span className="xa-directory-count" role="status" aria-live="polite">{list.length}<small>{c('modules')}</small></span></div>
   <div className="xa-directory-controls xa-directory-simple-controls">
    <label className="xa-filter-search"><Icon name="search" size={17}/><input type="search" value={q} onChange={e=>set('q',e.target.value)} placeholder={c('search')} aria-label={c('search')}/></label>
    <label className="xa-directory-area-field"><span>{c('filter')}</span><select value={area} onChange={e=>set('area',e.target.value)}><option value="all">{c('all')}</option>{AREAS.filter(a=>inventory||lab||a.id!=='operations'||area===a.id).map(a=><option key={a.id} value={a.id}>{c(a.label)}</option>)}</select></label>
@@ -107,7 +107,7 @@ export function ModulePage({module:m}:{module:Module}){
  </div>
  return <div className="xa-container xa-module-page" data-module={m.id} data-universe={universe}><div className="xa-breadcrumb"><Link to="/">xArtists</Link><Icon name="chevron" size={12}/><Link to={area.to}>{c(area.label)}</Link><Icon name="chevron" size={12}/><span>{c(moduleLabel(m))}</span>{publicStage(m.id)!=='browse'&&<StageBadge stage={publicStage(m.id)}/>}</div>
   <div className="xa-module-layout"><aside className={`xa-module-sidebar ${navOpen?'is-open':''}`}><button className="xa-sidebar-toggle" onClick={()=>setNavOpen(!navOpen)} aria-expanded={navOpen} aria-controls="xa-context-navigation"><Icon name={area.icon} size={18}/>{c(area.label)}<span className="xa-context-more-label">{c('navMore')}</span><Icon name="chevron" size={14}/></button><nav id="xa-context-navigation" aria-label={c(area.label)}><p className="xa-context-caption">{c('navContext')}</p>{siblings.map(navLink)}{additional.length>0&&<details key={m.id} className="xa-context-more" open={additional.some(x=>x.id===m.id)||undefined}><summary>{c('navMore')}<Icon name="chevron" size={14}/></summary>{additional.map(navLink)}</details>}<div className="xa-sidebar-bottom"><Link to={`/directory?area=${area.id}`}><Icon name="search" size={17}/>{c('directory')}</Link></div></nav></aside>
-   <div className="xa-module-content">{['analytics'].includes(m.id)&&<header className="xa-module-heading"><h1>{c(moduleLabel(m))}</h1></header>}<ContextInformation id={m.id} fr={fr}/><section className="xa-module-body" aria-label={c(moduleLabel(m))}><Suspense fallback={<Loader/>}><RouteErrorBoundary key={m.id} label={c(moduleLabel(m))}>{m.id==='hatom'?<MultiversXProvider><Page/></MultiversXProvider>:<Page/>}</RouteErrorBoundary></Suspense></section><ModuleJourney id={m.id} fr={fr}/>{related.length>0&&<nav className="xa-v3-related" aria-label={fr?'Actions associées':'Related actions'}><p>{fr?'Continuer dans cet univers':'Continue in this world'}</p>{related.map(link=><Link key={link.to} to={link.to}>{fr?link.fr:link.en}<Icon name="arrow" size={16}/></Link>)}</nav>}</div>
+   <div className="xa-module-content">{['analytics'].includes(m.id)&&<header className="xa-module-heading"><h1>{c(moduleLabel(m))}</h1></header>}<ContextInformation id={m.id} fr={fr}/><section className="xa-module-body" aria-label={c(moduleLabel(m))}><Suspense fallback={<Loader/>}><RouteErrorBoundary key={m.id} label={c(moduleLabel(m))}>{m.id==='hatom'?<MultiversXProvider><Page/></MultiversXProvider>:<Page/>}</RouteErrorBoundary></Suspense></section><ModuleJourney id={m.id} fr={fr}/>{related.length>0&&<nav className="xa-v3-related" aria-label={c('relatedActions')}><p>{c('relatedContinue')}</p>{related.map(link=><Link key={link.to} to={link.to}>{c(link.copyKey)}<Icon name="arrow" size={16}/></Link>)}</nav>}</div>
   </div>
  </div>
 }

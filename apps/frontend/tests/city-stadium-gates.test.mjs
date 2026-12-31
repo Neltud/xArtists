@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildings,cityEntrances,blocked,blockedVehicle,nearest,move,parcels} from '../public/game/city-map.mjs';
-import {stadiumGates,gateDirection,gateKey,gateLocal,gateWorld,gateVector,gateVectorLocal} from '../public/game/city-stadium-gates.mjs';
+import {stadiumGates,gateDirection,stadiumExitLabel,gateKey,gateLocal,gateWorld,gateVector,gateVectorLocal} from '../public/game/city-stadium-gates.mjs';
 import {approachEntrance,nearEntrance,entranceAligned,entranceReturn,entranceAssistPoint,entranceStep,entranceOpening,addEntranceFrame,addEntranceLeaves} from '../public/game/city-entrances.mjs';
 import {addStadiumGatePlaces} from '../public/game/city-stadium-place.mjs';
 import {findRoute,segmentClear} from '../public/game/city-motion.mjs';
@@ -51,4 +51,10 @@ test('the real fixed-step assisted approach completes from 1.3m beyond every doo
   }
   assert(entered,gateDirection(b)+' did not enter');
  }
+});
+
+test('GPS retains canonical stadium exit labels FR/EN, unknown or copied access never invents a direction',()=>{
+ const labels={S:['Sud','South'],N:['Nord','North'],E:['Est','East'],O:['Ouest','West']};
+ for(const g of gates){const [fr,en]=labels[gateDirection(g)];assert.equal(stadiumExitLabel(stage,g,'fr'),'Sortie · '+fr);assert.equal(stadiumExitLabel(stage,g,'en'),'Exit · '+en);assert.equal(stadiumExitLabel(stage,{...g},'fr'),'Sortie');assert.equal(stadiumExitLabel(stage,{...g},'en'),'Exit');}
+ for(const access of [null,undefined,buildings.find(b=>b.id==='academy'),{id:'venues',gate:{dir:'X'}}]){assert.equal(stadiumExitLabel(stage,access,'fr'),'Sortie');assert.equal(stadiumExitLabel(stage,access,'en'),'Exit');}
 });

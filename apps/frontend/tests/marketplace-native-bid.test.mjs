@@ -1,3 +1,4 @@
+import {assertArtMarketCopy} from './helpers/locale-display-contract.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -109,7 +110,8 @@ test('verified shelf UI wires only native place/own withdraw and leaves existing
  assert.match(shelf,/MarketplaceNativeBid key=\{row.listingId\} quote=\{row\}/)
  assert.match(shelf,/readVerifiedListing\(quote.listingId\)/)
  assert.match(shelf,/buyNft@/)
- assert.match(shelf,/Mettre un NFT en vente/)
+ assertArtMarketCopy(shelf,'sell',/Mettre un NFT en vente/)
+ assert.match(shelf,/onClick=\{onList\}/)
  assert.match(panel,/readVerifiedMarketplaceBid\(quote.listingId,\{signal:ctl.signal\}\)/)
  assert.match(panel,/gate:canListBuyNft\(\)/)
  assert.match(panel,/if\(!currentAttempt\(\)\)return/)

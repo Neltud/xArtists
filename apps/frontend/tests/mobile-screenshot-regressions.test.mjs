@@ -41,7 +41,8 @@ test('auction has explicit light/dark design contrast and no leaked server flags
  assert.doesNotMatch(auction, /Flag serveur|<code.*AUCTION_ENABLED/)
  assert.match(styles, /html\[data-theme="light"\] \.xa-module-body \.xa-auction-preview/)
  assert.match(styles, /background: #20251e !important/)
- assert.match(tour, /guideSaleNotice/)
+ assert.match(tour, /c\.notice/)
+ assert.match(tour, /xa-client-intents/)
 })
 
 test('NFT layer editor and disabled commercial CTA reflow safely on small screens', () => {

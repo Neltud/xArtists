@@ -73,7 +73,7 @@ test('all 22 destinations share one trip across city and atlas, including timed 
  const store=memory();let t=0;
  const city=community(store,()=>t),atlas=community(store,()=>t);
  const commuters=streetPopulation(0);
- assert(!atlas.depart('local-0',1));assert(!atlas.depart('citizen-0',22));
+ assert(!atlas.depart('local-0',1));assert(!atlas.depart('citizen-0',22));assert(!atlas.depart('citizen-0',23));
  for(let i=0;i<22;i++){
   const id='citizen-'+i%15;
   assert(atlas.depart(id,i));assert(!atlas.depart(id,i));

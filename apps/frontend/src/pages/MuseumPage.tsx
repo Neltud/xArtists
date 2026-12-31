@@ -46,6 +46,7 @@ import { loadDailyMuseumCatalog, dailyWorksToFrames } from '../lib/loadDailyMuse
 import { mergeVenueFrames } from '../lib/venueWallSlots'
 import {enterSpace,inspectArt,normalizeProgress,readProgress,saveProgress} from '../lib/artWorldProgress.mjs'
 import {useI18n} from '../i18n/I18nContext'
+import {artMarketCopy} from '../experience/artMarketCopy'
 
 type Mode = 'explore' | 'mine' | 'map' | 'pulse' | 'venue'
 
@@ -138,7 +139,7 @@ function ArtworkGrid({
 export default function MuseumPage() {
   xaUsePhraseLocale()
 
-  const c=useCopy(), {lang}=useI18n(),fr=lang==='fr'
+  const c=useCopy(), {lang}=useI18n()
   const [progress,setProgress]=useState(()=>{try{const p=readProgress(window.localStorage);return enterSpace(p,p.space)}catch{return enterSpace(normalizeProgress(null),'museum')}})
   const [saved,setSaved]=useState(false)
   useEffect(()=>{try{setSaved(saveProgress(window.localStorage,progress))}catch{setSaved(false)}},[progress])
@@ -315,14 +316,14 @@ export default function MuseumPage() {
     <div className="xa-museum-page xa-v3-immersive space-y-5">
       <header className="xa-art-world-title">
         <div><p>xArtists / Musée</p><h1>{xaRender(museum?.name || 'Musée')}</h1></div>
-        <a href="/game/?place=museum" className="xa-button">{fr ? "Explorer le monde xArtists" : "Explore the xArtists world"}</a>
-        <Link to="/create/gallery" className="xa-button secondary">{fr?'Créer mon exposition':'Create exhibition'}</Link>
+        <a href="/game/?place=museum" className="xa-button">{artMarketCopy(lang,'world')}</a>
+        <Link to="/create/gallery" className="xa-button secondary">{artMarketCopy(lang,'createExhibition')}</Link>
       </header>
-      {mode==='explore'&&<section aria-label={fr?'Visite 3D':'3D visit'} className="xa-art-world-stage">
+      {mode==='explore'&&<section aria-label={artMarketCopy(lang,'visit3d')} className="xa-art-world-stage">
         <MuseumHall
           key={museumId==='xartists'?progress.space:museumId+':'+louvreRoomId}
           blueprint={museumId==='xartists'&&progress.space!=='museum'?artWorldBlueprint(progress.space):blueprint}
-          roomTitle={museumId==='xartists'?(fr?ART_WORLD_SPACES.find(x=>x.id===progress.space)!.fr:ART_WORLD_SPACES.find(x=>x.id===progress.space)!.en):museumId==='louvre'?louvreRoomById(louvreRoomId).label:(museum?.name||'xArtists')}
+          roomTitle={museumId==='xartists'?(artMarketCopy(lang,progress.space)):museumId==='louvre'?louvreRoomById(louvreRoomId).label:(museum?.name||'xArtists')}
           frames={worldFrames}
           room={museumId==='xartists'?ART_WORLD_SPACES.find(x=>x.id===progress.space)!.theme: museum?.room||'stone'}
           allowBuy={false}
@@ -330,11 +331,11 @@ export default function MuseumPage() {
         />
       </section>}
       {mode==='explore'&&museumId==='xartists'&&<section className="xa-art-world-control" aria-label="Art World" data-testid="art-world-progress">
-        <div className="xa-art-world-score"><div><strong>{fr?'Carnet d’exploration':'Exploration journal'}</strong><small>{saved?(fr?'Sauvegardé sur cet appareil':'Saved on this device'):(fr?'Sauvegarde locale indisponible':'Local save unavailable')}</small></div><div><b>{progress.visited.length}/7</b><small>{fr?'Lieux':'Places'}</small></div><div><b>{progress.inspected.length}</b><small>{fr?'Œuvres ouvertes':'Artworks opened'}</small></div></div>
-        <progress value={progress.visited.length} max={7} aria-label={fr?'Lieux visités':'Places visited'}/>
-        <p className="xa-art-world-mission">{progress.visited.length===7&&progress.inspected.length>=7?(fr?'Parcours terminé ! Continue à explorer.':'Tour complete! Keep exploring.'):(fr?'Défi : ouvre les 7 lieux et découvre 7 œuvres.':'Challenge: open all 7 places and discover 7 artworks.')} · {Math.min(progress.inspected.length,7)}/7</p>
-        <div className="xa-art-world-spaces">{ART_WORLD_SPACES.map((space,index)=><button type="button" key={space.id} aria-pressed={progress.space===space.id} onClick={()=>setProgress(p=>enterSpace(p,space.id))}><span>{String(index+1).padStart(2,'0')}</span><strong>{fr?space.fr:space.en}</strong><small>{progress.visited.includes(space.id)?(fr?'Visité':'Visited'):(fr?'Explorer':'Explore')}</small></button>)}</div>
-        <Link to="/marketplace?network=multiversx" className="xa-button primary">{fr?'Voir les NFT disponibles à l’achat':'See NFTs available to buy'} →</Link>
+        <div className="xa-art-world-score"><div><strong>{artMarketCopy(lang,'journal')}</strong><small>{saved?(artMarketCopy(lang,'saved')):(artMarketCopy(lang,'saveUnavailable'))}</small></div><div><b>{progress.visited.length}/7</b><small>{artMarketCopy(lang,'places')}</small></div><div><b>{progress.inspected.length}</b><small>{artMarketCopy(lang,'openedWorks')}</small></div></div>
+        <progress value={progress.visited.length} max={7} aria-label={artMarketCopy(lang,'visitedPlaces')}/>
+        <p className="xa-art-world-mission">{progress.visited.length===7&&progress.inspected.length>=7?(artMarketCopy(lang,'tourComplete')):(artMarketCopy(lang,'challenge'))} · {Math.min(progress.inspected.length,7)}/7</p>
+        <div className="xa-art-world-spaces">{ART_WORLD_SPACES.map((space,index)=><button type="button" key={space.id} aria-pressed={progress.space===space.id} onClick={()=>setProgress(p=>enterSpace(p,space.id))}><span>{String(index+1).padStart(2,'0')}</span><strong>{artMarketCopy(lang,space.id)}</strong><small>{progress.visited.includes(space.id)?(artMarketCopy(lang,'visited')):(artMarketCopy(lang,'explore'))}</small></button>)}</div>
+        <Link to="/marketplace?network=multiversx" className="xa-button primary">{artMarketCopy(lang,'availableNft')} →</Link>
       </section>}
       <div id="museum-visit" tabIndex={-1} role="group" aria-label="Parcours du musée" className="flex flex-wrap gap-2 scroll-mt-28">
         {xaRender((['explore', 'venue', 'map', 'mine', 'pulse'] as Mode[]).map(m => (
@@ -359,7 +360,7 @@ export default function MuseumPage() {
           {museumId === 'louvre' && <LouvreWingNav activeId={louvreRoomId} onSelect={setLouvreRoomId} />}
           <div className="xa-museum-select-row"><label><Icon name="museum" size={20}/><span className="sr-only">{c('museumChoose')}</span><select value={museumId} aria-label={c('museumChoose')} onChange={e=>{const id=e.target.value;setMuseumId(id);setParams(p=>{const next=new URLSearchParams(p);next.set('museum',id);next.delete('city');return next},{replace:true})}}>{museums.map(m=><option key={m.id} value={m.id}>{m.name} · {m.city}</option>)}</select></label><span>{c('museumTouchHelp')}</span></div>
           {travelBanner&&<p>{xaRender(travelBanner)}</p>}
-          {catalogLoading&&<p role="status">{fr?'Catalogue en cours de chargement…':'Loading catalogue…'}</p>}
+          {catalogLoading&&<p role="status">{artMarketCopy(lang,'catalogueLoading')}</p>}
           <ArtworkGrid frames={worldFrames} title={xaLocalize("Œuvres de la salle")} wallCount={museumId==='xartists'&&progress.space!=='museum'?artWorldBlueprint(progress.space).walls.length:wallCount} />
           {museumId === 'xartists' && <DriveNftDistributor />}
         </>

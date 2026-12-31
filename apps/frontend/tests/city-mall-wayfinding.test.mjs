@@ -9,10 +9,10 @@ import {buildings,parcels} from '../public/game/city-map.mjs';
 import {roomFor} from '../public/game/city-rooms.mjs';
 import {shops,mountShopRoutes} from '../public/game/city-shop-routes.mjs';
 const s=shoppingSites.find(q=>q.id==='stage-hall'),r=shoppingRoom(s,roomFor(buildings.find(b=>b.id===s.service),'hall')),cafe=mallUnits.find(u=>u.id==='GH-04');
-test('one street destination, two nested valid walkable stops, no new services or parcels',()=>{
- assert.equal(shops.length,16);assert.equal(buildings.length,48);assert.equal(parcels.length,51);assert.equal(shops.filter(q=>q.id==='stage-hall').length,1);assert.deepEqual(mallStops.map(q=>q.id),['GH-04','forum']);assert(!mallStop('wallet'));
- for(const p of [r.entry,...mallUnits.map(q=>q.desk),r.terminal])for(const id of ['GH-04','forum']){
-  const path=mallPath(r,p,id);assert.deepEqual(path[0],p);assert.deepEqual(path.at(-1),id==='GH-04'?cafe.desk:r.terminal);assert(path.length>=2&&path.length<=10);
+test('one street destination, three nested valid walkable stops, no new services or parcels',()=>{
+ assert.equal(shops.length,16);assert.equal(buildings.length,48);assert.equal(parcels.length,51);assert.equal(shops.filter(q=>q.id==='stage-hall').length,1);assert.deepEqual(mallStops.map(q=>q.id),['GH-04','forum','GH-03']);assert(!mallStop('wallet'));
+ for(const p of [r.entry,...mallUnits.map(q=>q.desk),r.terminal])for(const id of ['GH-04','forum','GH-03']){
+  const path=mallPath(r,p,id);assert.deepEqual(path[0],p);assert.deepEqual(path.at(-1),id==='forum'?r.terminal:mallUnits.find(u=>u.id===id).desk);assert(path.length>=2&&path.length<=10);
   for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],n=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.15));for(let j=0;j<=n;j++)assert(!insideBlocked(r,a.x+(b.x-a.x)*j/n,a.z+(b.z-a.z)*j/n,.65),id+' clearance');}
  }
  assert.equal(mallNearUnit(r,cafe.desk),cafe);assert(nearTerminal(r,r.terminal));assert.deepEqual(mallPath(r,{x:NaN,z:0},'forum'),[]);assert.deepEqual(mallPath(r,r.entry,'x'),[]);

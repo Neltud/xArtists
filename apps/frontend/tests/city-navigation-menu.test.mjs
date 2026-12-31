@@ -12,6 +12,7 @@ import {PROMENADE_ID} from '../public/game/city-antibes-promenade.mjs'
 import {waterMeshGroups} from '../public/game/city-water-memory-pack.mjs'
 import {navigationRows,navigationTheme,navigationThemes,navigationAvailability,navigationDistanceLabel,notebookControlScroll} from '../public/game/city-navigation-menu.mjs'
 import {mountGameLocale} from '../public/game/city-locale.mjs'
+import {releaseManualWaypoint} from '../public/game/city-gps.mjs'
 import {hudText,localizedDistance} from '../public/game/city-hud-locale.mjs'
 import {localizedBuildingName,localizedDistrictName} from '../public/game/city-place-names-locale.mjs'
 const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8')
@@ -57,16 +58,16 @@ test('actual route selector accepts canonical places and validated date-gated al
  const calls=[],accessible={value:''},tour={open:false},visit={focus(){calls.push('focus')}}
  // The extracted production function references the actual territory imports.
  // Provide its genuine dependencies, not a stub that makes every alias false.
- const make=(gl,inside=null,{antibesState=null,driving=false}={})=>new Function('buildings','inside','gl','program','progress','$','storeGuidedJourney','refreshRoute','setDrawer','updateHud','showDiscovery','isAntibesTarget','antibesState','driving','PROMENADE_ID','promenadeTarget','antibesSite','isLunarTower','lunarTowers',
+ const make=(gl,inside=null,{antibesState=null,driving=false}={})=>new Function('buildings','inside','gl','program','progress','$','storeGuidedJourney','refreshRoute','setDrawer','updateHud','showDiscovery','isAntibesTarget','antibesState','driving','PROMENADE_ID','promenadeTarget','antibesSite','isLunarTower','lunarTowers','releaseManualWaypoint','cityGPS','ht','placeName','gameLocale',
   'let target=null;'+code+';return {routeToPlace,routeToDiscovered,get:()=>target}')
-  (buildings,inside,gl,gl,{visited:[]},id=>({accessiblePlace:accessible,accessibleTour:tour,accessibleVisit:visit}[id]),()=>calls.push('journey'),()=>calls.push('route'),()=>calls.push('close'),()=>calls.push('hud'),()=>calls.push('hint'),isAntibesTarget,antibesState,driving,PROMENADE_ID,promenadeTarget,antibesSite,isLunarTower,lunarTowers)
+  (buildings,inside,gl,gl,{visited:[]},id=>({accessiblePlace:accessible,accessibleTour:tour,accessibleVisit:visit}[id]),()=>calls.push('journey'),()=>calls.push('route'),()=>calls.push('close'),()=>calls.push('hud'),()=>calls.push('hint'),isAntibesTarget,antibesState,driving,PROMENADE_ID,promenadeTarget,antibesSite,isLunarTower,lunarTowers,releaseManualWaypoint,{clear:()=>calls.push('gps')},(key,vars)=>hudText('fr',key,vars),b=>localizedBuildingName(b,'fr'),{lang:'fr'})
  const play=make(true);play.routeToDiscovered(museum);assert.equal(play.get(),null)
  play.routeToPlace({...museum});assert.equal(play.get(),null,'noncanonical object rejected')
  play.routeToPlace({id:'fake',door:museum.door});assert.equal(play.get(),null,'unknown alias rejected');assert.deepEqual(calls,[])
- play.routeToPlace(museum);assert.equal(play.get(),museum);assert.deepEqual(calls,['journey','route','close','hud','hint'])
+ play.routeToPlace(museum);assert.equal(play.get(),museum);assert.deepEqual(calls,['gps','journey','route','close','hud','hint'])
  calls.length=0
  const accessibleMode=make(false);accessibleMode.routeToPlace(museum);assert.equal(accessibleMode.get(),null)
- assert.equal(accessible.value,'museum');assert(tour.open);assert.deepEqual(calls,['focus'])
+ assert.equal(accessible.value,'museum');assert(tour.open);assert.deepEqual(calls,['gps','focus'])
  // All three real landmark aliases are replaced by exact registered targets, never arbitrary caller coordinates.
  const lunarForgery={id:lunarTowers[0].id,door:{x:9999,z:-9999}};
  calls.length=0
@@ -77,7 +78,7 @@ test('actual route selector accepts canonical places and validated date-gated al
  for(const tower of lunarTowers){
   const lunar=make(true);lunar.routeToDiscovered(tower);assert.equal(lunar.get(),null)
   lunar.routeToPlace({...tower,door:lunarForgery.door});assert.equal(lunar.get(),tower)
-  assert.deepEqual(calls,['route','close','hud']);calls.length=0
+  assert.deepEqual(calls,['gps','route','close','hud']);calls.length=0
   lunar.routeToPlace({id:'lunar-tower-forged',door:lunarForgery.door});assert.equal(lunar.get(),tower);assert.deepEqual(calls,[])
  }
  // The session fixture is built by the real clearance and UTC gate. Routing
@@ -91,7 +92,7 @@ test('actual route selector accepts canonical places and validated date-gated al
  }
  assert.deepEqual(calls,[])
  const jan2=make(true,null,{antibesState:session('2027-01-02')})
- jan2.routeToPlace(fakeAntibes);assert.equal(jan2.get(),antibesSite);assert.deepEqual(calls,['route','close','hud'])
+ jan2.routeToPlace(fakeAntibes);assert.equal(jan2.get(),antibesSite);assert.deepEqual(calls,['gps','route','close','hud'])
  calls.length=0
  const jan3=session('2027-01-03'),expected=promenadeTarget(jan3)
  assert(expected,'the first genuinely open section must resolve')
@@ -103,7 +104,7 @@ test('actual route selector accepts canonical places and validated date-gated al
  open.routeToPlace({id:'antibes-promenade-fake',door:expected.door});assert.equal(open.get(),null)
  open.routeToDiscovered(fakeBranch);assert.equal(open.get(),null);assert.deepEqual(calls,[])
  open.routeToPlace(fakeBranch);assert.deepEqual(open.get(),expected);assert.notDeepEqual(open.get().door,fakeBranch.door)
- assert.deepEqual(calls,['route','close','hud'])
+ assert.deepEqual(calls,['gps','route','close','hud'])
  const service=source.slice(source.indexOf('function openDiscoveredService('),source.indexOf('function routeToPlace('))
  assert.match(service,/progress\.visited\.includes\(b\.id\)/)
  assert(!/visit\(|enterInterior\(|openDiscoveredService\(/.test(code))
@@ -162,16 +163,16 @@ test('module choice is first primary content and shortcut focuses the real searc
 
 test('actual directory renders locked and visited rows differently, with one canonical route action and no automatic visit',()=>{
  const start=source.indexOf('function directory(){'),end=source.indexOf("\nfor(const button of document.querySelectorAll('[data-notebook-view]'))",start);
- assert(start>=0&&end>start);const helperStart=source.indexOf('const ht=(key,vars)=>'),helperEnd=source.indexOf('function renderStatus(',helperStart);assert(helperStart>=0&&helperEnd>helperStart);const code=source.slice(helperStart,helperEnd)+source.slice(source.indexOf('function refreshFavoriteFilter(){'),source.indexOf("$('favoriteFilter').onclick="))+source.slice(start,end),calls=[],nodes=new Map();
+ assert(start>=0&&end>start);const helperStart=source.indexOf('const ht=(key,vars)=>'),helperEnd=source.indexOf('function renderStatus(',helperStart);assert(helperStart>=0&&helperEnd>helperStart);const code=source.slice(helperStart,helperEnd)+source.slice(source.indexOf('function refreshFavoriteFilter(){'),source.indexOf("$('favoriteFilter').onclick="))+source.slice(start,end),calls=[],nodes=new Map();let journalRefreshes=0;
  function element(tag){return {tag,value:'',hidden:false,disabled:false,dataset:{},attrs:{},children:[],textContent:'',append(...children){this.children.push(...children)},replaceChildren(...children){this.children=children},setAttribute(k,v){this.attrs[k]=v}}}
  function $(id){if(!nodes.has(id))nodes.set(id,element('mock'));return nodes.get(id)}
  $('filter').value='all';$('search').value='academie sfumato';$('navigationAvailability').value='undiscovered';
  const gameLocale=mountGameLocale({document:{querySelectorAll:()=>[],documentElement:{dataset:{}}},location:new URL('https://xartists.art/game/'),storage:()=>null,history:null});
- const ctx={$,gameLocale,hudText,localizedDistance,localizedBuildingName,localizedDistrictName,onlyFavorites:false,favorites:new Set(),toggleFavorite,document:{querySelectorAll:()=>[],createElement:element},refreshRelics:null,refreshShops:null,refreshArtxLedger:()=>{},progress:{visited:['museum']},buildings,navigationRows,navigationThemes,
+ const ctx={$,gameLocale,hudText,localizedDistance,localizedBuildingName,localizedDistrictName,onlyFavorites:false,favorites:new Set(),toggleFavorite,document:{querySelectorAll:()=>[],createElement:element},refreshRelics:null,refreshShops:null,refreshArtxLedger:()=>{},missionJournal:{refresh:()=>journalRefreshes++},progress:{visited:['museum']},buildings,navigationRows,navigationThemes,
   navigationCategory:'all',navigationView:'map',inside:null,player:{x:0,z:0},target:null,onAntibes:()=>false,antibesSite,districtAt,districtDisplay,
   gl:true,program:true,intelligenceResident:()=>null,waveCompleted:false,guidanceFor:()=>null,navigationDistanceLabel,
   routeToPlace:b=>calls.push(['route',b]),routeToDiscovered:b=>calls.push(['visited-route',b]),openDiscoveredService:b=>calls.push(['service',b]),stadiumGates:()=>[]};
- const directory=()=>runInNewContext('(function(){'+code+'\ndirectory()})()',ctx);
+ const directory=()=>{const before=journalRefreshes;runInNewContext('(function(){'+code+'\ndirectory()})()',ctx);assert.equal(journalRefreshes,before+1,'real directory refreshes the active journal once')};
  directory();let rows=$('directory').children;
  assert.equal(rows.length,1);assert.equal(rows[0].dataset.placeId,'academy');assert.equal(rows[0].dataset.discovered,'false');
  assert.equal(rows[0].children[0].className,'notebook-locked');assert.equal(rows[0].children[0].children.find(n=>n.className==='notebook-lock').textContent,'À découvrir · service verrouillé');assert.equal(rows[0].children[1].attrs['aria-label'],'Itinéraire vers Académie Sfumato');

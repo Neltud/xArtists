@@ -1,0 +1,81 @@
+{
+  "schema": "xartists-boutique-originals/v1",
+  "scope": "local display only; no sale or asserted physical ownership",
+  "sourceIndexSHA256": "71e4ac013ff800184b6a2a0a3a484ec3b04001007305d02519e24fd427fc1161",
+  "sourceSecretPathSHA256": "823a086397aef570ce9437131b7c95f33d86a6d677980b988ac59c376e50cf1b",
+  "works": [
+    {
+      "id": "secret-path-2019",
+      "title": "Le Chemin secret",
+      "artist": "Nelson Tuduri",
+      "artistEvidence": "source-author-supplied",
+      "source": "Dessin original fourni par Nelson Tuduri",
+      "sourceDate": "2019-05-03",
+      "archiveStatus": "original photographié / dessin fourni",
+      "file": "assets/originals/secret-path-2019.jpg",
+      "bytes": 256361,
+      "sha256": "bb07e0b77e2c9f095f5d9bc25f9bc461d9465a15880d9554599b5d58f59d5903",
+      "rights": "Dessin original fourni par Nelson Tuduri; reproduction numérique intacte, sans recadrage, classement commercial non attesté."
+    },
+    {
+      "id": "NFTUDURI-2990b6-87",
+      "title": "Sputnik",
+      "artist": "Nelson Tuduri",
+      "artistEvidence": "catalogued-nelson",
+      "source": "Index public auteur xArtists, vignette locale vérifiée",
+      "archiveStatus": "non documenté",
+      "file": "assets/originals/NFTUDURI-2990b6-87.jpg",
+      "bytes": 127892,
+      "sha256": "90ef02cd82ca77a846e989021191df4665c647ec303911cd5da4e071898dda68",
+      "rights": "Reproduction numérique de présentation dans cette maquette locale; aucune disponibilité ni propriété physique/NFT attestée; aucun transfert ni vente."
+    },
+    {
+      "id": "NFTUDURI-2990b6-91",
+      "title": "Antibes",
+      "artist": "Nelson Tuduri",
+      "artistEvidence": "declared-nelson",
+      "source": "Index public auteur xArtists, vignette locale vérifiée",
+      "archiveStatus": "physical-excluded",
+      "file": "assets/originals/NFTUDURI-2990b6-91.jpg",
+      "bytes": 78498,
+      "sha256": "3aa52319b6d1020439b765580541fb4f6c3505bcf29d9f45568f5deef6bdc2b2",
+      "rights": "Reproduction numérique de présentation dans cette maquette locale; aucune disponibilité ni propriété physique/NFT attestée; aucun transfert ni vente."
+    },
+    {
+      "id": "NFTUDURI-2990b6-96",
+      "title": "Serenity",
+      "artist": "Nelson Tuduri",
+      "artistEvidence": "catalogued-nelson",
+      "source": "Index public auteur xArtists, vignette locale vérifiée",
+      "archiveStatus": "non documenté",
+      "file": "assets/originals/NFTUDURI-2990b6-96.jpg",
+      "bytes": 110602,
+      "sha256": "5e44413fadb2177cd6c1fb196e5246cd5a715bdb4031b3edcdcd5365c0a6e578",
+      "rights": "Reproduction numérique de présentation dans cette maquette locale; aucune disponibilité ni propriété physique/NFT attestée; aucun transfert ni vente."
+    },
+    {
+      "id": "NFTUDURI-2990b6-97",
+      "title": "Artpocalypse Now",
+      "artist": "Nelson Tuduri",
+      "artistEvidence": "declared-nelson",
+      "source": "Index public auteur xArtists, vignette locale vérifiée",
+      "archiveStatus": "physical-sold",
+      "file": "assets/originals/NFTUDURI-2990b6-97.jpg",
+      "bytes": 80978,
+      "sha256": "3869ff028133c7a2aedfec60f34e24a53bbfa61ee918252c354178bdcfe86661",
+      "rights": "Reproduction numérique de présentation dans cette maquette locale; aucune disponibilité ni propriété physique/NFT attestée; aucun transfert ni vente."
+    },
+    {
+      "id": "NFTUDURI-2990b6-98",
+      "title": "Meteorite",
+      "artist": "Nelson Tuduri",
+      "artistEvidence": "declared-nelson",
+      "source": "Index public auteur xArtists, vignette locale vérifiée",
+      "archiveStatus": "non documenté",
+      "file": "assets/originals/NFTUDURI-2990b6-98.jpg",
+      "bytes": 97763,
+      "sha256": "0199c9984e4acc32965010d09f83a84ecb168531c2b65b25ac5d1a792fcfb78c",
+      "rights": "Reproduction numérique de présentation dans cette maquette locale; aucune disponibilité ni propriété physique/NFT attestée; aucun transfert ni vente."
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "schema": "xartists-bucegi-source-manifest/v1",
+  "sourceFiles": [
+    {
+      "file": "THREE-LICENSE.txt",
+      "sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+      "generated": false
+    },
+    {
+      "file": "bucegi-dem-25m.json",
+      "sha256": "7bbd57769dd917830cac74326a064d6029c3cff4b6c39a912382dabf421ce4c3",
+      "generated": false
+    },
+    {
+      "file": "bucegi-locale.mjs",
+      "sha256": "1ab274294331f9c8d98ab685cffc872332e667efe935ea1163dd4ddc5f4232bf",
+      "generated": false
+    },
+    {
+      "file": "geosites.json",
+      "sha256": "8f1ab1c37b46db83c80d33c39d69d562fca36a0008414e71df98932d2e4c00e0",
+      "generated": false
+    },
+    {
+      "file": "guided-arrival.mjs",
+      "sha256": "dea016c3709400c97fe627acb52f63b29b82c81954067cc1e007f0a7b7bfc7dc",
+      "generated": false
+    },
+    {
+      "file": "index.html",
+      "sha256": "6f1d0143360a4596c2137136a80ae8b6ce397cd1c6eef71f0009d43de68eb2d7",
+      "generated": false
+    },
+    {
+      "file": "joystick.mjs",
+      "sha256": "4ce0eebc884d28ead9c017b15b993e1651fb2869e56ede70cc218e63c5ad44a4",
+      "generated": false
+    },
+    {
+      "file": "level.mjs",
+      "sha256": "272622385dd5a12fdce59b0b45dd26e46ab0d02be4416a8be076758ba10ebf55",
+      "generated": false
+    },
+    {
+      "file": "locale-entry.mjs",
+      "sha256": "272f2678af55e29d66e83f7b9ca3d96c4f97a5c1e799bd980fd9fb8d3a1f9207",
+      "generated": false
+    },
+    {
+      "file": "materials.json",
+      "sha256": "8ac7380d554e765e91aad04c06a4685fb2f286e012ed0c14f16d7d4bdc078f2b",
+      "generated": false
+    },
+    {
+      "file": "materials/conglomerate-neutral.webp",
+      "sha256": "2c7e0c7733828f9ac2d44cb18899bcea5302d8fe3edd1bdcefd20798b1a9e666",
+      "generated": false
+    },
+    {
+      "file": "materials/generic-sky-1k.webp",
+      "sha256": "8c552c10c31ab38352adf166f68987f2724244a25ad412c11eeb484ba2ac183d",
+      "generated": false
+    },
+    {
+      "file": "materials/generic-sky-2k.webp",
+      "sha256": "377fdc2c7fd364ca1810921be5e99027075ada4d2773be17a16e982588d0ae25",
+      "generated": false
+    },
+    {
+      "file": "materials/leafy-grass-neutral-512.webp",
+      "sha256": "546814726e7ee3fdb4909723ed9ef393f96f42e170b1b4e1d7ea8dd3db472a8c",
+      "generated": false
+    },
+    {
+      "file": "materials/leafy_grass-diff-512.webp",
+      "sha256": "6858ba3131e169849ad64abe7f8f8eef92bed946ca265740db083e1504652adf",
+      "generated": false
+    },
+    {
+      "file": "materials/limestone-color-512.webp",
+      "sha256": "510f9edfc3a7a110e8eaea7c3515a1cd0fa267ef38932831a8006ecd8119b9c2",
+      "generated": false
+    },
+    {
+      "file": "materials/limestone-normal-512.webp",
+      "sha256": "860305d8c4323edc985a99a4ea3d420e2f13a75ce1b169ab4c852b56db1d20da",
+      "generated": false
+    },
+    {
+      "file": "materials/limestone-roughness-512.webp",
+      "sha256": "1ebc416a63e576f3caa35e833c4fa2ad2b4fcf766611a3d1c6d46943428a4a19",
+      "generated": false
+    },
+    {
+      "file": "materials/sandstone_cracks_diff.webp",
+      "sha256": "0120b6af27022420103245056035fa8bec405a78c0f2dc6be0e8ea99c4696ba3",
+      "generated": false
+    },
+    {
+      "file": "materials/sandstone_cracks_nor_gl.webp",
+      "sha256": "4d2b1f2f5799717f77aa4ad59d890e2ebd06b623a532853ba82a0604f1958b78",
+      "generated": false
+    },
+    {
+      "file": "materials/sfinx-documentary-face.webp",
+      "sha256": "c0fd641d635e040c18e3ed6ef0d726fd6e7585471fa2995f4dc01b2a92f2b806",
+      "generated": false
+    },
+    {
+      "file": "mission-state.mjs",
+      "sha256": "56637f64becbd6aa32922f99a5abd2faf7d4528a970343290f5b9ff6bc793a90",
+      "generated": false
+    },
+    {
+      "file": "mission.bundle.mjs",
+      "sha256": "c610a314b34cea8b5fa481826e7a6c40b1ffc68f740ae296c8434bf4fa346193",
+      "generated": true
+    },
+    {
+      "file": "mission.css",
+      "sha256": "9262cb577e6e3a3aff87f582d8a818a5273db4c58fbf34e962c152f7b411440c",
+      "generated": false
+    },
+    {
+      "file": "mission.mjs",
+      "sha256": "455701fc64f188370b482780ce29cd8d4c52cc37b67f1d010502c2d372b4a65b",
+      "generated": false
+    },
+    {
+      "file": "mission.test.mjs",
+      "sha256": "510fd67a30cd704f55af59149a4d1c82593d504ff6eb4b4ba966bbf3e1cded8e",
+      "generated": false
+    },
+    {
+      "file": "motion-clock.mjs",
+      "sha256": "43e916a8037298f3a0cd207e524466ad8bdded0cd4d4abd89d74d4c264ad3a23",
+      "generated": false
+    },
+    {
+      "file": "navigation.mjs",
+      "sha256": "a7fcf51d152ba41ed439371341d16bec8403fb2e036778ad913913be1ec7d293",
+      "generated": false
+    },
+    {
+      "file": "registry.json",
+      "sha256": "c58d474e101da6a878be00bd334364aca178fa5928d1c6565cfa6df6e6eae44b",
+      "generated": false
+    },
+    {
+      "file": "render-quality.mjs",
+      "sha256": "34468be6408124a0bd636fe63447df8305a9eb24e4d18166d3f183fd11a4561b",
+      "generated": false
+    },
+    {
+      "file": "session.mjs",
+      "sha256": "400591e775683f7a979842ed8678d52eba898a769b03869c9827eae02c121bc8",
+      "generated": false
+    },
+    {
+      "file": "terrain.mjs",
+      "sha256": "8e5fd99ea15c559a78cd59324b172ddd1a58b78fe5de998d930d32e8e4a68357",
+      "generated": false
+    }
+  ],
+  "bundleSHA256": "c610a314b34cea8b5fa481826e7a6c40b1ffc68f740ae296c8434bf4fa346193",
+  "dependencyFiles": [
+    {
+      "file": "public/game/city-locale.mjs",
+      "sha256": "36b6804c5e52160facca5178c9e87c5943dc05fe644f78caa3fce68f13aed518"
+    }
+  ]
+}

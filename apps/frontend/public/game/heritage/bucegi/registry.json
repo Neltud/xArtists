@@ -1,0 +1,146 @@
+{
+  "schema": "xartists-bucegi-georef-v1",
+  "frame": {
+    "center": {
+      "lat": 45.40658,
+      "lon": 25.47158
+    },
+    "projection": "+proj=aeqd +lat_0=45.40658 +lon_0=25.47158 +datum=WGS84 +units=m +no_defs +type=crs",
+    "x": "east",
+    "z": "south",
+    "extentM": 8000,
+    "metric": "WGS84 azimuthal equidistant exact radial ground-reference distance; local small off-center distortion; orthometric vertical independent"
+  },
+  "source": {
+    "id": "Copernicus_DSM_COG_10_N45_00_E025_00_DEM",
+    "source": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E025_00_DEM/Copernicus_DSM_COG_10_N45_00_E025_00_DEM.tif",
+    "sourceRegistry": "https://registry.opendata.aws/copernicus-dem/",
+    "sourceVersion": "2021 public GLO-30 release per registry",
+    "license": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+    "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "disclaimer": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30",
+    "verticalDatum": "EGM2008 orthometric meters (EPSG:3855), not ellipsoidal height",
+    "horizontalCRS": "WGS84 (EPSG:4326), reprojected local WGS84 azimuthal equidistant",
+    "targetProj4": "+proj=aeqd +lat_0=45.40658 +lon_0=25.47158 +datum=WGS84 +units=m +no_defs +type=crs",
+    "sourceDescription": "Digital Surface Model (includes surface structures and vegetation), horizontal sampling 1 arcsecond nominal 30m, no cave interior or individual rocks; bilinear resample 25m nominal, low tier exact subset 50m; approximate, no survey access route"
+  },
+  "landmarks": [
+    {
+      "id": "babele",
+      "name": "Babele",
+      "referenceWgs84": {
+        "lat": 45.40658,
+        "lon": 25.47158
+      },
+      "referenceLocalM": {
+        "x": 0.0,
+        "z": -0.0
+      },
+      "referenceSource": "https://mapcarta.com/28094576",
+      "referenceType": "mapped representative location",
+      "parkTable": {
+        "publishedEastingNorthing": [
+          537030.483,
+          434167.598
+        ],
+        "inferredCRS": "EPSG:3844 assumed (not explicit in extracted table); verify before surveyed tie",
+        "convertedWgs84": {
+          "lat": 45.406289263812255,
+          "lon": 25.471575793245567
+        },
+        "convertedLocalM": {
+          "x": -0.329336759698334,
+          "z": 32.31233856200428
+        },
+        "differenceToIndependentM": 32.31401686647572,
+        "reportedAltitudeM": 2200,
+        "source": "https://bucegipark.ro/media/public_docs/management_plan/27_Dec_2025/Plan_de_Management_Integrat_APN_Bucegi_final.pdf#page=58"
+      },
+      "surfaceDsmAltitudeM": 2195.013427734375,
+      "uncertainty": "Not surveyed rock mesh or exact entrance height; use regional datum and approximate anchor. Cave DSM cannot see interior."
+    },
+    {
+      "id": "sfinxul",
+      "name": "Sfinxul din Bucegi",
+      "referenceWgs84": {
+        "lat": 45.40829,
+        "lon": 25.47021
+      },
+      "referenceLocalM": {
+        "x": -107.25024245642756,
+        "z": -190.04986814456717
+      },
+      "referenceSource": "https://mapcarta.com/N2199466687",
+      "referenceType": "mapped representative location",
+      "parkTable": {
+        "publishedEastingNorthing": [
+          536930.057,
+          434383.612
+        ],
+        "inferredCRS": "EPSG:3844 assumed (not explicit in extracted table); verify before surveyed tie",
+        "convertedWgs84": {
+          "lat": 45.40823858931862,
+          "lon": 25.470308968228174
+        },
+        "convertedLocalM": {
+          "x": -99.5026199706149,
+          "z": -184.33597040345103
+        },
+        "differenceToIndependentM": 9.626748234923463,
+        "reportedAltitudeM": 2225,
+        "source": "https://bucegipark.ro/media/public_docs/management_plan/27_Dec_2025/Plan_de_Management_Integrat_APN_Bucegi_final.pdf#page=58"
+      },
+      "surfaceDsmAltitudeM": 2212.1943492187447,
+      "uncertainty": "Not surveyed rock mesh or exact entrance height; use regional datum and approximate anchor. Cave DSM cannot see interior."
+    },
+    {
+      "id": "ialomitei",
+      "name": "Peștera Ialomiței (entrée publique documentée)",
+      "referenceWgs84": {
+        "lat": 45.392972,
+        "lon": 25.436796
+      },
+      "referenceLocalM": {
+        "x": -2723.7960272164414,
+        "z": 1511.7988171069019
+      },
+      "referenceSource": "https://www.persee.fr/doc/valah_1584-1855_2020_num_22_1_1447",
+      "referenceType": "academic published public entrance GPS, datum precision unstated",
+      "parkTable": {
+        "publishedEastingNorthing": [
+          534322.124,
+          432679.926
+        ],
+        "inferredCRS": "EPSG:3844 assumed (not explicit in extracted table); verify before surveyed tie",
+        "convertedWgs84": {
+          "lat": 45.39303925361841,
+          "lon": 25.436870165428616
+        },
+        "convertedLocalM": {
+          "x": -2717.9852052882184,
+          "z": 1504.3267947389181
+        },
+        "differenceToIndependentM": 9.465557022656796,
+        "reportedAltitudeM": 1600,
+        "source": "https://bucegipark.ro/media/public_docs/management_plan/27_Dec_2025/Plan_de_Management_Integrat_APN_Bucegi_final.pdf#page=58"
+      },
+      "surfaceDsmAltitudeM": 1624.6702747259023,
+      "uncertainty": "Not surveyed rock mesh or exact entrance height; use regional datum and approximate anchor. Cave DSM cannot see interior."
+    }
+  ],
+  "factualSources": [
+    {
+      "url": "https://www.bucegipark.ro/ro/",
+      "fact": "Protected natural park and naturally eroded conglomerate rock formations."
+    },
+    {
+      "url": "https://bucegipark.ro/media/public_docs/management_plan/27_Dec_2025/Plan_de_Management_Integrat_APN_Bucegi_final.pdf#page=58",
+      "fact": "Natural landforms via erosion, freeze-thaw and water; cave limestone karst; official representative table coordinates, CRS assumption disclosed; facts only, no plan asset copied."
+    },
+    {
+      "url": "https://www.persee.fr/doc/valah_1584-1855_2020_num_22_1_1447",
+      "fact": "Public cave entrance GPS and historical survey context; no cave geometry imported."
+    }
+  ],
+  "policy": "No public release. Exterior geometry interpreted at representative locations. Fictional cave and any legends explicitly separated from real geological evidence. No real-world visitor access or path instructions; no protected source plan or scan."
+}

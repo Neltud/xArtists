@@ -1,0 +1,25 @@
+/* GPS controls in flow: never a new floating panel over the game. */
+#cityGps{background:#17171e;color:#f6e5c7;border-block:1px solid #62596c;padding:3px 8px;max-width:100%;min-width:0;font:12px/1.35 system-ui,sans-serif;overflow-wrap:anywhere}
+#cityGps[hidden],#cityGps [hidden]{display:none!important}
+#cityGpsRow{display:flex;align-items:center;gap:8px;max-width:100%;min-width:0}
+#cityGpsDetails{min-width:0;flex:1;margin:0;padding:0;border:0}
+#cityGpsSummary{display:block;cursor:pointer;min-height:44px;align-content:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;list-style:none;padding-inline:5px}
+#cityGpsSummary::before{content:'▸ ';color:#d6ff86}#cityGpsDetails[open] #cityGpsSummary::before{content:'▾ '}
+#cityGpsMapToggle,#cityGpsClear{min-height:44px;flex:none;border:1px solid #82739b;padding:6px 9px;border-radius:6px;background:#282432;color:#fff4db;font:600 11px/1.2 system-ui,sans-serif;max-width:45%;overflow-wrap:anywhere}
+#cityGpsFields{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:0 3px 6px;max-width:100%}
+#cityGpsFields small{display:block;flex-basis:100%}#cityGpsSelectLabel{font-weight:650}
+#cityGpsSelect{min-width:0;flex:1 1 140px;max-width:100%;min-height:44px;padding:4px 7px;background:#26202f;color:#fff4db;border:1px solid #82739b;border-radius:5px;font:inherit}
+#cityGpsStatus{display:block;color:#e3ddba;padding-inline:5px}#cityGps :focus-visible{outline:2px solid #d6ff86;outline-offset:1px}
+#miniMapPanel[data-gps-map-hidden=true] #miniMap,#miniMapPanel[data-gps-map-hidden=true] #miniMapLabel{display:none!important}
+#miniMap[data-gps-interactive=true]{pointer-events:auto!important;cursor:crosshair;touch-action:manipulation}
+.intro-active #cityGps{display:none!important}
+@media(max-width:600px){#cityGps{padding:2px 6px}#cityGpsFields{gap:4px}#cityGpsSelectLabel{flex-basis:100%}#cityGpsMapToggle{max-width:46%}}
+
+/* On a short handset keep the live view in place. The control row remains
+   44px while explanatory text scrolls independently; never consume all stage. */
+@media (max-height:640px){
+ #cityGpsFields{max-height:56px;overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;padding-bottom:2px}
+ #cityGpsSelectLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;flex-basis:auto}
+ #cityGpsSelect{flex-basis:120px;min-height:44px}
+ #cityGpsClear{min-height:44px}
+}

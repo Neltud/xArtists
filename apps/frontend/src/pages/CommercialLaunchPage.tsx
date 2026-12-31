@@ -1,3 +1,5 @@
+import {offersLocale} from '../experience/offersLocale'
+import {genesisCopy} from '../experience/genesisCopy'
 /**
  * xArtists /offres — non-transactional commercial discovery only.
  *
@@ -19,6 +21,7 @@ const COPY = {
     signal: 'Catalogue de présentation · aucune commande ni paiement accepté sur cette page',
     marketScope: 'Le marché des œuvres déjà listées est distinct des packs Genesis : consultez les annonces vérifiées et leur prix actuel.',
     marketShortcut: 'Voir les annonces d’œuvres vérifiées',
+    clientGuide: 'Choisir mon parcours · guide client',
     warning: 'Ces montants sont des objectifs, pas des devis exécutables. Aucun abonnement ni achat des packs Genesis n’est ouvert sur cette page. Politique Genesis : devis EUR/EGLD au moment de la signature, TTL prévu 180 secondes, base EUR cible définie, règlement non certifié.',
     servicesTitle: 'Analyses xArtists — sans wallet',
     exhibitionTitle: 'Votre exposition, prête à emporter',
@@ -68,7 +71,7 @@ const COPY = {
     trust: 'Informations importantes',
     trustCopy: 'Un NFT ne prouve pas automatiquement la propriété juridique d’une œuvre physique. Les analyses IA ne sont aucun certificat d’authenticité. xOrus reste en mode paper : aucun rendement financier garanti.',
     oldModel: 'Anciennes offres Whop et plafonds EGLD : références historiques, non proposées ici.',
-    status: 'Contact public provisoire via GitHub tant que la messagerie du domaine n’est pas certifiée. Paiements publics, mint, ventes NFT et enchères : fermés.',
+    status: 'Contact public provisoire via GitHub tant que la messagerie du domaine n’est pas certifiée. Aucun paiement, mint, vente ni enchère sur cette page d’offres. Le marché des œuvres déjà listées est distinct et dépend des annonces vérifiées disponibles.',
     docs: 'Documentation et conditions',
   },
   en: {
@@ -78,6 +81,7 @@ const COPY = {
     signal: 'Discovery catalogue · no orders or payments are accepted on this page',
     marketScope: 'The market for existing artworks is separate from Genesis packs: see verified listings and their current prices.',
     marketShortcut: 'View verified artwork listings',
+    clientGuide: 'Choose my journey · customer guide',
     warning: 'These are price targets, not executable quotes. No subscriptions or Genesis pack purchases are open on this page. Genesis policy: fresh EUR/EGLD quote at signing, planned 180-second TTL; EUR target established; settlement not certified.',
     servicesTitle: 'xArtists analysis — no wallet needed',
     exhibitionTitle: 'Your exhibition, ready to take away',
@@ -127,7 +131,7 @@ const COPY = {
     trust: 'Important information',
     trustCopy: 'An NFT does not automatically prove legal ownership of physical art. AI assessments are not authenticity certificates. xOrus remains in paper mode. No financial return is guaranteed.',
     oldModel: 'Former Whop plans and the old euro-priced NFT catalogue are historical references, not current offers.',
-    status: 'Public contact is temporarily via GitHub until domain email delivery is certified. Public payments, mint, NFT sales and auctions are disabled.',
+    status: 'Public contact is temporarily via GitHub until domain email delivery is certified. No payment, mint, sale or auction takes place on this offers page. The market for already listed artworks is separate and depends on available verified listings.',
     docs: 'Documentation and terms',
   },
 } as const
@@ -138,7 +142,7 @@ const PUBLIC_SOCIAL_URL = 'https://x.com/tudurioriginal'
 
 export default function CommercialLaunchPage() {
   const { lang } = useI18n()
-  const c = lang === 'fr' ? COPY.fr : COPY.en
+  const c = offersLocale(lang) ?? (lang === 'fr' ? COPY.fr : COPY.en)
   const { catalog, status: catalogStatus } = useCommercialCatalog()
   const statusMessage = catalogStatus === 'verified' ? c.apiVerified : catalogStatus === 'loading' ? c.checking : c.apiUnavailable
 
@@ -149,8 +153,10 @@ export default function CommercialLaunchPage() {
         <h1 className="mt-4 max-w-3xl font-serif text-3xl leading-tight sm:text-5xl">{c.title}</h1>
         <p className="mt-5 max-w-3xl text-base leading-7 text-zinc-700 dark:text-zinc-300">{c.lead}</p>
         <p role="status" className="xa-offers-status mt-6 max-w-3xl rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">{c.signal}</p>
+        
         <p className="mt-3 max-w-3xl text-sm leading-6">{c.marketScope} <Link className="xa-text-link underline underline-offset-2" to="/explore/market?view=page#xa-market-live-shelf">{c.marketShortcut} →</Link></p>
         <div className="xa-offers-actions mt-7 flex flex-wrap gap-3">
+          <Link className="inline-flex min-h-[44px] items-center rounded-full border border-zinc-300 px-5 py-3 text-sm font-semibold dark:border-zinc-600" to={'/guide?world=page&lang='+lang}>{c.clientGuide} →</Link>
           <a className="inline-flex min-h-[44px] items-center rounded-full bg-amber-500 px-5 py-3 text-sm font-semibold text-zinc-950" href="#creative-exhibition">{c.exhibitionTitle}</a>
           <a className="inline-flex min-h-[44px] items-center rounded-full bg-zinc-900 px-5 py-3 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-950" href="#commercial-services">{c.servicesTitle}</a>
           <a className="inline-flex min-h-[44px] items-center rounded-full border border-zinc-300 px-5 py-3 text-sm font-semibold dark:border-zinc-600" href="#commercial-genesis">{c.genesisTitle}</a>
@@ -196,7 +202,7 @@ export default function CommercialLaunchPage() {
         </div>
         <p className="mt-4 text-xs leading-6 text-zinc-600 dark:text-zinc-400">{c.pricingNote}</p>
         <Link to="/workspace/account" className="mt-5 inline-flex min-h-[44px] items-center rounded-xl border border-zinc-300 px-4 py-3 text-sm font-semibold dark:border-zinc-600">
-          {lang === 'fr' ? 'Mon compte e-mail · disponibilité réelle' : 'My email account · actual availability'}
+          {genesisCopy(lang,'account')}
         </Link>
       </section>
 
@@ -208,9 +214,9 @@ export default function CommercialLaunchPage() {
           {XORUS_ANALYSIS_TRACKS_PREVIEW.map(track => (
             <article key={track.id} data-analysis-track={track.id}
               className="xa-offers-card flex flex-col rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900 sm:p-6">
-              <h3 className="font-serif text-xl">{lang === 'fr' ? track.frName : track.enName}</h3>
+              <h3 className="font-serif text-xl">{genesisCopy(lang,track.id==='pulse'?'pulseTrack':track.id==='yield'?'yieldTrack':'sentinelTrack')}</h3>
               <p className="mt-3 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
-                {lang === 'fr' ? track.frDescription : track.enDescription}
+                {genesisCopy(lang,track.id==='pulse'?'pulseDesc':track.id==='yield'?'yieldDesc':'sentinelDesc')}
               </p>
               <p role="status" className="mt-4 text-xs font-semibold text-amber-900 dark:text-amber-200">{c.trackStatus}</p>
               <Link to="/intelligence/agents" className="mt-auto pt-5 text-sm font-semibold underline underline-offset-4">
@@ -231,7 +237,7 @@ export default function CommercialLaunchPage() {
               <span aria-hidden="true" className="text-3xl">{pack.motif}</span>
               <h3 className="mt-4 font-serif text-2xl capitalize">{pack.id}</h3>
               <p className="mt-2 text-3xl font-semibold tabular-nums sm:text-4xl">{pack.targetEur} €</p>
-              <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{c.genesisTag} · {pack.cap} NFT max</p>
+              <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{c.genesisTag} · {pack.cap} {genesisCopy(lang,'nftMax')}</p>
               <p className="mt-4 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{c.genesisWhat}</p>
               <p className="mt-4 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{c.observed} {pack.observedEgld} EGLD</p>
               <p role="status" className="mt-2 mb-5 text-sm font-semibold leading-6 text-amber-900 dark:text-amber-200">{c.mismatch}</p>

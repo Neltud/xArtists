@@ -11,14 +11,14 @@ const explicit:Record<string,Universe>={
 export function universeFor(id:string,group:string):Universe {
  return explicit[id]??({explore:'gallery',create:'atelier',intelligence:'terminal',finance:'finance',workspace:'wallet'} as Record<string,Universe>)[group]??'support'
 }
-type Action={to:string;fr:string;en:string}
-const action=(to:string,fr:string,en:string):Action=>({to,fr,en})
-const wallet=action('/wallet','Mon wallet','My wallet'),studio=action('/studio','Creator Studio','Creator Studio'),market=action('/marketplace','Marketplace','Marketplace'),factory=action('/nft-factory','NFT Factory','NFT Factory'),dao=action('/dao','Gouvernance','Governance'),tro=action('/tro','Token TRO','TRO token'),liquidity=action('/lp','Pools de liquidité','Liquidity pools'),packs=action('/my-packs','My Packs','My Packs'),agents=action('/agents','Collections Genesis','Genesis collections')
+type Action={to:string;fr:string;en:string;copyKey:string}
+const action=(to:string,fr:string,en:string,copyKey:string):Action=>({to,fr,en,copyKey})
+const wallet=action('/wallet','Mon wallet','My wallet','wallet'),studio=action('/studio','Creator Studio','Creator Studio','relatedCreatorStudio'),market=action('/marketplace','Marketplace','Marketplace','navArt'),factory=action('/nft-factory','NFT Factory','NFT Factory','relatedFactory'),dao=action('/dao','Gouvernance','Governance','dao'),tro=action('/tro','Token TRO','TRO token','relatedTro'),liquidity=action('/lp','Pools de liquidité','Liquidity pools','liquidity'),packs=action('/my-packs','My Packs','My Packs','relatedPacks'),agents=action('/agents','Collections Genesis','Genesis collections','relatedGenesis')
 const related:Record<string,Action[]>={
- market:[studio,action('/museum','Art World','Art World')],museum:[market,action('/create/gallery','Créer une exposition','Create an exhibition')],
- studio:[factory,market], 'nft-factory':[studio,action('/create/gallery','Expositions','Exhibitions')],
- wallet:[packs,tro,liquidity], packs:[wallet,agents],agents:[packs,action('/offres','Offres et informations','Offers and information')],
+ market:[studio,action('/museum','Art World','Art World','relatedArtWorld')],museum:[market,action('/create/gallery','Créer une exposition','Create an exhibition','relatedCreateExhibit')],
+ studio:[factory,market], 'nft-factory':[studio,action('/create/gallery','Expositions','Exhibitions','relatedExhibitions')],
+ wallet:[packs,tro,liquidity], packs:[wallet,agents],agents:[packs,action('/offres','Offres et informations','Offers and information','relatedOffers')],
  dao:[tro,liquidity,wallet],tro:[dao,liquidity,wallet],liquidity:[tro,dao,wallet],staking:[tro,dao,wallet],
- daily:[action('/museum','Art World','Art World'),market],
+ daily:[action('/museum','Art World','Art World','relatedArtWorld'),market],
 }
 export function universeLinks(id:string):readonly Action[]{return related[id]??[]}

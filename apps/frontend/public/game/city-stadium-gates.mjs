@@ -14,6 +14,14 @@ export function stadiumGates(b){
 }
 export const gateDirection=b=>b?.gate?.dir||'S';
 export const gateLabel=b=>b?.gate?.label||'Sud';
+// GPS labels must retain the actual canonical entry gate; never invent a
+// direction for missing, copied or unrelated access data.
+export function stadiumExitLabel(stadium,access,lang='fr'){
+ const prefix=lang==='en'?'Exit':'Sortie';
+ if(stadium?.id!=='venues'||!stadiumGates(stadium).includes(access))return prefix;
+ const direction=gateDirection(access),label=lang==='en'?({S:'South',N:'North',E:'East',O:'West'})[direction]:gateLabel(access);
+ return label?prefix+' · '+label:prefix;
+}
 export const gateKey=b=>b.gate?b.id+':'+b.gate.dir:b.id;
 export const gateYaw=b=>b.gate?Math.atan2(b.gate.nx,b.gate.nz):0;
 export const gateLocal=(b,p)=>{const a=b.gate;if(!a)return p;const x=p.x-a.x,z=p.z-a.z;return {x:x*a.nz-z*a.nx,z:x*a.nx+z*a.nz}};

@@ -1,3 +1,4 @@
+import {assertGenesisCopy} from './helpers/locale-display-contract.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -65,7 +66,7 @@ test('Agents choice is keyboard-readable and exposes selected state; never a buy
   assert.match(agents, /aria-pressed=\{isSel\}/)
   assert.match(agents, /xa-agent-choice/)
   assert.match(css, /aria-pressed="true"/)
-  assert.match(agents, /Vente NFT indisponible/)
+  assertGenesisCopy(agents,'saleClosed',/Vente NFT indisponible/)
 })
 
 test('Creator Studio uses theme tokens for foreground and input backgrounds', () => {

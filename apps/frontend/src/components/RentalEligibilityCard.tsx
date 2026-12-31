@@ -1,4 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
+import {useI18n} from '../i18n/I18nContext'
+import {rentalCopy} from '../experience/rentalCopy'
 import {useWallet} from '../context/WalletContext'
 import {requestOpenConnect} from '../lib/walletEvents'
 import {getAccessApiBase} from '../lib/stripe'
@@ -7,17 +9,10 @@ import {ensureSimplePaperToken} from '../lib/liaSimple'
 import {rentalEligibilityBase,requestRentalEligibility,type RentalEligibilityResult,type RentalPlacement} from '../lib/rentalEligibility.mjs'
 
 type View = RentalEligibilityResult | {status:'idle'|'checking'}
-const messages:Record<View['status'],string>={
-  idle:'Aucune vérification effectuée. Connectez votre wallet pour vérifier votre pass.',
-  checking:'Vérification du pass en cours…',
-  closed:'Les vérifications de location ne sont pas encore ouvertes.',
-  auth_required:'Session wallet vérifiée requise. Reconnectez xPortal pour vérifier.',
-  not_holder:'Aucun Black Art Pass admissible détecté dans ce wallet.',
-  unavailable:'Vérification indisponible. Aucun droit n’est attribué.',
-  eligible:'Pass vérifié pour une demande de location. Aucun emplacement n’est réservé.',
-}
+
 
 export default function RentalEligibilityCard({placement}:{placement:RentalPlacement}){
+  const {lang}=useI18n()
   const {connected,address,canAttemptSign}=useWallet()
   const key=connected&&address?address.toLowerCase()+':'+placement:''
   const current=useRef(key);current.current=key
@@ -25,7 +20,7 @@ export default function RentalEligibilityCard({placement}:{placement:RentalPlace
   const [record,setRecord]=useState<{key:string,view:View}>({key:'',view:{status:'idle'}})
   const view:View=record.key===key&&(record.view.status!=='eligible'||Date.now()-record.view.checkedAt<60000)?record.view:{status:'idle'}
   const eligible=view.status==='eligible'
-  const title=placement==='gallery_wall'?'Mur de galerie 3D':'Emplacement publicitaire'
+  const title=rentalCopy(lang,placement==='gallery_wall'?'wall':'advertising')
   const inGame=typeof window!=='undefined'&&window.self!==window.top
   const classic=placement==='gallery_wall'?'/create/gallery/?view=page':'/create/visibility/?view=page'
   useEffect(()=>{
@@ -62,21 +57,21 @@ export default function RentalEligibilityCard({placement}:{placement:RentalPlace
   return <section className="rounded-xl border border-[color:var(--xa-border)] bg-[color:var(--xa-panel)] p-4 space-y-3" data-testid={'rental-eligibility-'+placement}>
     <header>
       <p className="text-xs opacity-70 uppercase tracking-wider">Black Art Pass · MultiversX</p>
-      <h2 className="text-base font-semibold">{title} · éligibilité</h2>
-      <p className="text-sm opacity-80">Vérification de la détention du SFT ASFT-a6273a-01. La location et les paiements restent fermés.</p>
+      <h2 className="text-base font-semibold">{title} · {rentalCopy(lang,'eligibility')}</h2>
+      <p className="text-sm opacity-80">{rentalCopy(lang,'ownershipCheck')}</p>
     </header>
-    <p role="status" aria-live="polite" data-rental-status={view.status} className="text-sm">{messages[view.status]}</p>
+    <p role="status" aria-live="polite" data-rental-status={view.status} className="text-sm">{rentalCopy(lang,view.status)}</p>
     <div className="flex flex-wrap gap-2">
       <button type="button" className="xa-button secondary min-h-[44px]" disabled={view.status==='checking'} onClick={()=>void check()}>
-        {!connected?'Connecter mon wallet':view.status==='checking'?'Vérification…':eligible?'Vérifier à nouveau':'Vérifier mon pass'}
+        {rentalCopy(lang,!connected?'connect':view.status==='checking'?'verifyShort':eligible?'reverify':'verify')}
       </button>
-      {view.status==='auth_required'&&connected&&<button type="button" className="xa-button secondary min-h-[44px]" onClick={requestOpenConnect}>Reconnecter xPortal</button>}
-      {inGame&&<a href={classic} target="_blank" rel="noopener" className="xa-button secondary min-h-[44px]">Page complète</a>}
+      {view.status==='auth_required'&&connected&&<button type="button" className="xa-button secondary min-h-[44px]" onClick={requestOpenConnect}>{rentalCopy(lang,'reconnect')}</button>}
+      {inGame&&<a href={classic} target="_blank" rel="noopener" className="xa-button secondary min-h-[44px]">{rentalCopy(lang,'fullPage')}</a>}
     </div>
     {eligible&&<div className="rounded-lg border border-emerald-500/30 p-3 text-sm" data-testid="rental-request-draft">
-      <strong>Brouillon de demande uniquement</strong>
-      <p>{title} · non réservé · aucun paiement</p>
-      <p className="opacity-80">La disponibilité, les conditions et le pass devront être contrôlés avant toute location.</p>
+      <strong>{rentalCopy(lang,'requestDraft')}</strong>
+      <p>{title} · {rentalCopy(lang,'notReserved')}</p>
+      <p className="opacity-80">{rentalCopy(lang,'checksBefore')}</p>
     </div>}
   </section>
 }

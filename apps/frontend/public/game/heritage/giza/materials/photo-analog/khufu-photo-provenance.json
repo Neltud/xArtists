@@ -1,0 +1,24 @@
+{
+  "source": "Warren LeMay, actual Khufu photo, CC0 verified Wikimedia/Flickr",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Great_Pyramid_(Pyramid_of_Cheops_Khufu),_Giza,_GG,_EGY_(40936215363).jpg",
+  "sourceSHA256": "b9fea77d85ccfe085e16d50ed4e187d757f7dfd1dc177019e07764eae1f20c71",
+  "cropNormalized1100px": [
+    691,
+    651,
+    735,
+    681
+  ],
+  "changes": "Crop unoccupied stone face, mirror tile, remove low-frequency exposure and blend fine photographic variation 35% into already CC0 sandstone analog. Not a calibrated scan, no exact block mapping.",
+  "files": [
+    {
+      "file": "khufu-photo-detail-512.webp",
+      "sha256": "20b9b088593be889e17e4bf258eb78abac27f9fd98ebdb6aae05ff0b684a6689",
+      "bytes": 98312
+    },
+    {
+      "file": "khufu-photo-detail-1024.webp",
+      "sha256": "7549b4607674a409dec6baf47bdbca1b50c0cec689717d851cc1834a499c2225",
+      "bytes": 226156
+    }
+  ]
+}
