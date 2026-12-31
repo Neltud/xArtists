@@ -13,6 +13,12 @@ xArtists privilégie une dApp simple pour les artistes, les galeries et les visi
 
 ## Actualisation du 31 décembre 2026
 
+### Accessibilité, interface immersive et librairie — 31 décembre
+
+Le [lot #981](https://github.com/Neltud/xArtists/pull/981) est en ligne sur [0.144.0](https://xartists.art/build-info.json) (`e4a04c2132d173281aad8913f9cb9a88bdc5d196`) : mode de lecture seule de Gizeh lorsque WebGL 2 est indisponible, huit langues, retour à l’atlas et commandes désactivées. Les 11 workflows de révision et 5 de publication sont réussis ; les essais natifs locaux à 390 et 960 pixels demeurent distincts des vérifications publiques. Le [lot #979](https://github.com/Neltud/xArtists/pull/979) fusionné concerne les preuves de capture dans la chaîne CI, pas une nouvelle scène jouable.
+
+Prochains jalons : poursuivre la refonte visuelle de la librairie après une revue artistique non concluante ; valider sur ordinateur et en conditions de rendu représentatives le HUD immersif dont l’essai mobile local a confirmé caméra subjective, joystick, pause, reprise et sortie ; améliorer matières, personnages et décors avant toute promotion cinématographique. Ces travaux ne sont pas annoncés comme disponibles. La consultation, la navigation et la projection virtuelle n’autorisent ni transaction ni progression fictive de mission.
+
 ### Lieux et commerces virtuels — 31 décembre, 21 h 17
 
 Le [pilote #974](https://github.com/Neltud/xArtists/pull/974) est déployé sur la version publique 0.144.0 (`80be7fe428401cf5ad4a7772cec042eeee4c5f6e`). Les interactions avec les trois objets virtuels de Gizeh ont été testées en conditions natives locales sur mobile et ordinateur. Les prochaines étapes sont la finition des décors, l'accessibilité lorsque WebGL est indisponible et l'extension des interactions à d'autres lieux après validation. Aucun paiement ni contrat fournisseur n'est impliqué. L'atlas comprend 24 entrées documentées dont cinq accès à des expériences 3D dédiées ; Culture City compte 48 lieux fonctionnels, soit 45 services distincts et trois lieux communautaires reliés à ceux-ci. Les lieux narratifs et les modules métiers restent deux usages complémentaires, pas 72 missions 3D achevées.

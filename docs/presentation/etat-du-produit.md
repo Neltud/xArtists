@@ -8,6 +8,10 @@
 
 ## Actualisation du 31 décembre 2026
 
+### Accessibilité de Gizeh — 31 décembre
+
+Le [lot #981](https://github.com/Neltud/xArtists/pull/981) est effectivement publié : [version 0.144.0](https://xartists.art/build-info.json), SHA `e4a04c2132d173281aad8913f9cb9a88bdc5d196`, 143 routes déclarées, `lia_live_trading: false`. Les 11 workflows de révision et 5 de publication ont réussi ; les sources publiques correspondantes ont été vérifiées. Sans WebGL 2, la page présente huit variantes linguistiques du mode de lecture seule, sans commandes de jeu, avec retour à l’atlas. Les essais natifs locaux à 390 et 960 pixels ont validé le parcours 3D et les inspections virtuelles. Le [correctif CI #979](https://github.com/Neltud/xArtists/pull/979), fusionné, n’est pas une livraison graphique. Le HUD immersif mobile testé et la refonte de librairie demeurent non publiés ; une revue artistique et des preuves de fluidité restent nécessaires. Les limites commerciales sont inchangées.
+
 ### Mise à jour du 31 décembre, 21 h 17 (CET)
 
 Le [lot #974](https://github.com/Neltud/xArtists/pull/974) est déployé : [version 0.144.0](https://xartists.art/build-info.json), SHA `80be7fe428401cf5ad4a7772cec042eeee4c5f6e`, build à 20:15:41 UTC ([publication Pages](https://github.com/Neltud/xArtists/actions/runs/53031337622)). Les 11 workflows de révision et les 5 workflows de publication ont réussi. L'inspection de trois objets virtuels au stand fictif de Gizeh et son panneau compact ont été testés sur les parcours natifs locaux tactile et clavier. Les six sources publiques modifiées correspondent au commit ; la répétition de l'interaction dans un navigateur public sans WebGL n'a pas été possible. Aucun souvenir réel, achat, paiement, mint ou récompense commerciale n'est activé.
