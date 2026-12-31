@@ -99,3 +99,19 @@ test('MoonPay return notice is processed without automatic buying or wallet conn
   assert.equal(h.requests.length,3)
  }finally{await h.close()}
 })
+
+test('ARTX remains a project card, never a wallet asset, for anonymous and connected views',async()=>{
+ for(const connected of [false,true]){
+  const h=await ui({connected})
+  try{
+   const card=h.host.querySelector('[data-artx-status="draft"]');assert.ok(card);
+   assert.equal(card.querySelector('[data-artx-balance]').textContent,'—');
+   assert.match(card.textContent,/Non émis/);
+   assert.equal(card.querySelector('img').getAttribute('src'),'/brands/artx-dimension.svg');
+   assert.equal(card.querySelectorAll('button').length,0);
+   assert.equal(h.requests.length,connected?3:0);
+   if(connected){assert.equal(h.host.querySelectorAll('.xa-cockpit-metrics strong')[1].textContent,'1');await h.click(h.button('Tokens'));assert.equal(h.requests.length,3);}
+   assert.equal(h.connects.length,0);
+  }finally{await h.close()}
+ }
+});

@@ -8,6 +8,7 @@ import {clearXPortalSession} from '../lib/xportalWc'
 import {useToast} from '../components/ui/Toast'
 import MoonPayBuyButton from '../components/MoonPayBuyButton'
 import WalletAssets,{formatWalletBalance} from '../components/WalletAssets'
+import ArtxWalletPreview from '../components/ArtxWalletPreview'
 import {useCopy} from '../experience/state'
 import Icon from '../experience/Icon'
 import NetworkSelector from '../components/NetworkSelector'
@@ -80,6 +81,7 @@ function MultiversxWalletWorkspace(){
     </div>:<WalletAssets key={address||''} account={account} section={selection==='tokens'?'tokens':selection==='nft'?'nfts':'all'} />}
    </>}
   </div>
+  <ArtxWalletPreview/>
   <nav className="xa-wallet-quick-links" aria-label={c('navMyAccess')}><Link className="xa-button secondary" to="/explore/market?network=multiversx#xa-market-sell">{c('simpleMarketSellTitle')} →</Link><Link className="xa-button secondary" to="/workspace/agents">{c('navMyAccess')} →</Link></nav>
  </div>
 }

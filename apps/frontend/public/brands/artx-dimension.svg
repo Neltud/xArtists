@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110" role="img" aria-label="ARTX — X Dimension">
+  <defs>
+    <linearGradient id="violetGold" gradientUnits="userSpaceOnUse" x1="24" y1="23" x2="136" y2="87">
+      <stop offset="0" stop-color="#4c0db5"/>
+      <stop offset=".29" stop-color="#8b35ee"/>
+      <stop offset=".43" stop-color="#a44bf4"/>
+      <stop offset=".50" stop-color="#ffbf35"/>
+      <stop offset=".57" stop-color="#a44bf4"/>
+      <stop offset=".72" stop-color="#7c20d7"/>
+      <stop offset="1" stop-color="#cf8cff"/>
+    </linearGradient>
+    <linearGradient id="goldViolet" gradientUnits="userSpaceOnUse" x1="136" y1="23" x2="24" y2="87">
+      <stop offset="0" stop-color="#ffe17b"/>
+      <stop offset=".29" stop-color="#f8b82b"/>
+      <stop offset=".43" stop-color="#ffb629"/>
+      <stop offset=".50" stop-color="#8735ed"/>
+      <stop offset=".57" stop-color="#ffc13d"/>
+      <stop offset=".73" stop-color="#f5a21a"/>
+      <stop offset="1" stop-color="#dc750e"/>
+    </linearGradient>
+  </defs>
+  <path d="M24 23H67L136 87H93Z" fill="url(#violetGold)"/>
+  <path d="M136 23H93L24 87H67Z" fill="url(#goldViolet)" fill-opacity=".85"/>
+  <path d="M80 37L98 55L80 73L62 55Z" fill="#100b19"/>
+</svg>
