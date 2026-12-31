@@ -10,13 +10,13 @@ jobs:
   browser-shards:
     runs-on: ubuntu-24.04
     # Desktop's complete spatial suite has more scenes than the other shards.
-    # Expansion also includes prolonged physical routes and fallback checks.
+    # Expansion is partitioned into two fresh browser jobs with the same watchdog.
     # Keep every assertion and per-step watchdog on software WebGL.
-    timeout-minutes: ${{ matrix.scenario == 'core-desktop' && 45 || matrix.scenario == 'expansion' && 30 || 20 }}
+    timeout-minutes: ${{ matrix.scenario == 'core-desktop' && 45 || (matrix.scenario == 'expansion-navigation' || matrix.scenario == 'expansion-world') && 30 || 20 }}
     strategy:
       fail-fast: false
       matrix:
-        scenario: [core-desktop, core-mobile, core-services, expansion]
+        scenario: [core-desktop, core-mobile, core-services, expansion-navigation, expansion-world]
     env:
       VITE_LIA_LIVE_TRADING: '0'
       VITE_PAYBOX_ENABLED: 'false'
