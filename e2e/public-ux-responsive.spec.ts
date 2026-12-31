@@ -1768,3 +1768,50 @@ for(const theme of ['light','dark'] as const){
   for(const sample of colors)expect(contrastRatio(sample.ink,sample.paper),sample.label||theme).toBeGreaterThanOrEqual(4.5)
  })
 }
+
+test('GH-03 opens from the catalog route and clears the local preview on exit',async({page})=>{
+ await page.setViewportSize({width:360,height:800})
+ await page.addInitScript(()=>{
+  const original=HTMLCanvasElement.prototype.getContext
+  Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{configurable:true,value:function(this:HTMLCanvasElement,type:string,...args:unknown[]){
+   return type.includes('webgl')?null:Reflect.apply(original,this,[type,...args])
+  }})
+ })
+ await page.goto('/game/?atelier=GH-03#cityShops',{waitUntil:'domcontentloaded'})
+ await expect(page.locator('#shopChoice')).toHaveValue('stage-hall')
+ await expect(page.locator('#mallStopChoice')).toHaveValue('GH-03')
+ await page.locator('#shopGuide').click()
+ const shop=page.locator('#mallUnitDialog')
+ await expect(shop).toBeVisible()
+ await expect(shop.locator('#mallUnitTitle')).toContainText('GH-03')
+ await shop.locator('details summary').click()
+ const png=await page.evaluate(()=>{
+  const source=document.createElement('canvas')
+  source.width=120;source.height=40
+  const ctx=source.getContext('2d')!
+  ctx.fillStyle='#135724';ctx.fillRect(0,0,120,40)
+  return source.toDataURL().split(',')[1]
+ })
+ const picker=shop.locator('input[type=file]')
+ await picker.setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')})
+ const preview=shop.locator('canvas')
+ await expect(preview).toBeVisible()
+ const pixel=()=>preview.evaluate((c:HTMLCanvasElement)=>Array.from(c.getContext('2d')!.getImageData(15,15,1,1).data))
+ expect(await pixel()).toEqual([19,87,36,255])
+ await shop.locator('[data-fit]').click()
+ expect(await pixel()).toEqual([255,255,255,255])
+ await shop.locator('[data-reset]').click()
+ expect(await pixel()).toEqual([19,87,36,255])
+ await preview.scrollIntoViewIfNeeded()
+ const box=await preview.boundingBox()
+ if(!box)throw Error('Missing canvas')
+ const x=box.x+box.width/2,y=box.y+box.height/2
+ await page.mouse.move(x,y);await page.mouse.down()
+ await page.mouse.move(x+25,y,{steps:5});await page.mouse.up()
+ expect(Number(await shop.locator('input[type=range]').nth(2).inputValue())).toBeLessThan(0)
+ await shop.locator('#mallUnitClose').click()
+ await expect(preview).toHaveCount(0)
+ await page.locator('#shopGuide').click()
+ await expect(picker).toHaveValue('')
+ await expect(shop.locator('details')).not.toHaveAttribute('open','')
+})
