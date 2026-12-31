@@ -83,3 +83,13 @@ test('Keep names, routes, safety notices and voluntary audio interaction',()=>{
  assert.match(audio,/aria-label=\{playlistLabel\}/)
  assert.match(audio,/title=\{playlistLabel\}/)
 })
+
+test('The app passes the active provider locale to the persistent player',()=>{
+ const app=read('src/App.tsx')
+ const root=read('src/DappRoot.tsx')
+ assert.match(app,/const \{lang\}=useI18n\(\)/)
+ assert.match(app,/<PlaylistPlayerModal lang=\{lang\}\/>/)
+ assert.match(root,/<I18nProvider>.*<App\/>.*<\/I18nProvider>/)
+ assert.match(audio,/PlaylistPlayerModal\(\{ lang = 'fr' \}: \{ lang\?: Lang \}\)/)
+ assert.doesNotMatch(audio,/I18nContext|phraseRuntime/)
+})

@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useI18n } from '../i18n/I18nContext'
+import type { Lang } from '../i18n/types'
 import { text } from '../experience/locale'
 import {
   DEFAULT_PLAYLIST,
@@ -16,12 +16,11 @@ import {
   setMusicEnabled,
 } from '../config/playlist'
 
-export default function PlaylistPlayerModal() {
+export default function PlaylistPlayerModal({ lang = 'fr' }: { lang?: Lang }) {
   const [visible, setVisible] = useState(false)
   const [enabled, setEnabled] = useState(isMusicEnabled)
   const hideButton = useRef<HTMLButtonElement>(null)
   const launcher = useRef<HTMLButtonElement>(null)
-  const { lang } = useI18n()
   const cfg = DEFAULT_PLAYLIST
   const isNelsonPlaylist = cfg.label === NELSON_PLAYLIST_LABEL
   const playlistLabel = text(lang, isNelsonPlaylist ? 'musicNelsonPlaylist' : 'musicAmbientPlaylist')
