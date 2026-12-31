@@ -5,7 +5,7 @@ icon: globe
 
 # Jeu, carte mondiale et chantiers en cours
 
-**Point de situation du 30 décembre 2026.** La version publique 0.144.0 a été observée après la mise en ligne des PR [#961](https://github.com/Neltud/xArtists/pull/961) et [#962](https://github.com/Neltud/xArtists/pull/962), puis le [lot de localisation #966](https://github.com/Neltud/xArtists/pull/966), déployé le 30 décembre. Les mises à jour ultérieures sont vérifiables dans le [fichier de version publique](https://xartists.art/build-info.json).
+**Point de situation du 31 décembre 2026.** La version publique 0.144.0 a été observée après la mise en ligne des PR [#961](https://github.com/Neltud/xArtists/pull/961) et [#962](https://github.com/Neltud/xArtists/pull/962), puis le [lot de localisation #966](https://github.com/Neltud/xArtists/pull/966), déployé le 30 décembre. Les lots [#970](https://github.com/Neltud/xArtists/pull/970) (modules dApp) et [#971](https://github.com/Neltud/xArtists/pull/971) (jeu, carte et patrimoine) ont chacun passé 25 contrôles GitHub sur leur révision finale et sont fusionnés. Le déploiement du second lot inclut le premier. Le [fichier de version publique](https://xartists.art/build-info.json) confirme 0.144.0, SHA `51f41b5a23a5c8ee5ecb6b40c54693477a90c063`, 143 routes déclarées et `lia_live_trading: false` (build du 31 décembre à 05:36:33 UTC, [déploiement réussi](https://github.com/Neltud/xArtists/actions/runs/52909449015)).
 
 ## Accéder aux deux univers
 
@@ -24,7 +24,14 @@ La [mise à jour #961](https://github.com/Neltud/xArtists/pull/961) rassemble qu
 - **Inventaire visuel et équipement** : consulter les objets virtuels disponibles, les équiper et les retirer selon les règles de jeu. Aucun NFT, droit réel ni achat ne découle d'un équipement virtuel.
 - **Commandes mobiles** : joystick circulaire tactile, boutons et panneaux adaptés à la taille de l'écran. Les contrôles clavier sont conservés.
 
-Ces fonctions ont été intégrées et contrôlées avant publication. Le fichier de version et les routes publiques ont été observés ; le rendu et la fluidité sur chaque appareil réel restent à contrôler. Les huit langues disponibles dans certains parcours ne signifient pas que chaque contenu du site et du jeu est déjà traduit. Le lot #966 est en ligne : les textes communs de l’accueil dApp ont été vérifiés dans les huit langues (français, anglais, espagnol, allemand, russe, ukrainien, chinois et arabe), avec lecture de droite à gauche en arabe. Les autres écrans et missions restent à compléter. Le [correctif #965](https://github.com/Neltud/xArtists/pull/965) préserve la progression en ne restaurant les quiz résolus que pour les lieux réellement visités.
+Ces fonctions ont été intégrées et contrôlées avant publication. Le fichier de version et les routes publiques ont été observés ; le rendu et la fluidité sur chaque appareil réel restent à contrôler. Les huit langues disponibles dans certains parcours ne signifient pas que chaque contenu du site et du jeu est déjà traduit. Le lot #966 est en ligne : les textes communs de l’accueil dApp ont été vérifiés dans les huit langues (français, anglais, espagnol, allemand, russe, ukrainien, chinois et arabe), avec lecture de droite à gauche en arabe. Les lots suivants étendent ce périmètre :
+
+- **#970 :** libellés de présentation des modules dApp couverts, dont le catalogue d'art, le choix du réseau, la location, xOrus et les offres Genesis. [Le Marketplace en russe](https://xartists.art/marketplace?view=page&lang=ru) a été contrôlé en ligne : catalogue, catégories et avertissements traduits ; noms d'œuvres et de produits conservés. Certains liens et libellés restent dans une autre langue, notamment en français ou en anglais.
+- **#971 :** interfaces de Culture City, de l'atlas, de Gizeh et des relevés patrimoniaux couvertes par le lot. [L'atlas en russe](https://xartists.art/game/heritage/world-atlas/?experience=story&lang=ru) et [en arabe](https://xartists.art/game/heritage/world-atlas/?experience=story&lang=ar) a été observé en ligne avec ses 24 destinations ; l'arabe s'affiche de droite à gauche. Lorsqu'une mission n'est pas traduite, l'atlas indique explicitement le retour au français.
+
+La livraison ne signifie pas que tous les écrans, dialogues et missions sont traduits ou que toutes les interactions natives ont été validées sur chaque appareil. Les textes sources, œuvres et noms propres doivent rester distincts des éléments d'interface à localiser.
+
+Le [correctif #965](https://github.com/Neltud/xArtists/pull/965) préserve la progression en ne restaurant les quiz résolus que pour les lieux réellement visités.
 
 ## Carte mondiale et patrimoine
 

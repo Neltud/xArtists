@@ -11,9 +11,11 @@ icon: route
 
 xArtists privilégie une dApp simple pour les artistes, les galeries et les visiteurs : **découvrir → exposer → préparer une œuvre → publier de façon consentie → créer un NFT signé → vendre seulement quand l'achat et la livraison sont prouvés**.
 
-## Actualisation du 30 décembre 2026
+## Actualisation du 31 décembre 2026
 
 Le jeu et la dApp sont désormais proposés comme deux modes accessibles depuis le même accueil. La carte mondiale est un atlas évolutif, et les missions ne deviennent jouables qu'après validation de leur parcours. Le chantier cinéma privilégie les prises de vue réellement rendues dans le moteur, après amélioration des décors, personnages, animations et éclairages. Le scénario privé reste en développement ; ni une adaptation finale ni un film complet ne sont annoncés comme disponibles.
+
+Les [lots #970](https://github.com/Neltud/xArtists/pull/970) et [#971](https://github.com/Neltud/xArtists/pull/971) de localisation des interfaces sont en production : le lot jeu couvre notamment Culture City, l'atlas, Gizeh et les relevés patrimoniaux ; le lot dApp couvre les modules de présentation ciblés. La prochaine étape de localisation consiste à traiter les textes d'interface résiduels, les dialogues, les missions et les contrôles de rendu sur appareils réels, sans annoncer une traduction universelle ni une progression validée par la seule ouverture d'un écran.
 
 La [revue du jeu et de l’atlas](jeu-carte-et-cinema.md) distingue les livraisons publiques, les étapes de validation et les travaux à venir. Les blocages propres aux paiements, droits, stockage et transactions restent indépendants et ne sont pas levés par les progrès du jeu.
 
