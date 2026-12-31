@@ -7,6 +7,12 @@ icon: globe
 
 **Point de situation du 31 décembre 2026.** La version publique 0.144.0 a été observée après la mise en ligne des PR [#961](https://github.com/Neltud/xArtists/pull/961) et [#962](https://github.com/Neltud/xArtists/pull/962), puis le [lot de localisation #966](https://github.com/Neltud/xArtists/pull/966), déployé le 30 décembre. Les lots [#970](https://github.com/Neltud/xArtists/pull/970) (modules dApp) et [#971](https://github.com/Neltud/xArtists/pull/971) (jeu, carte et patrimoine) ont chacun passé 25 contrôles GitHub sur leur révision finale et sont fusionnés. Le déploiement du second lot inclut le premier. Le [fichier de version publique](https://xartists.art/build-info.json) confirme 0.144.0, SHA `51f41b5a23a5c8ee5ecb6b40c54693477a90c063`, 143 routes déclarées et `lia_live_trading: false` (build du 31 décembre à 05:36:33 UTC, [déploiement réussi](https://github.com/Neltud/xArtists/actions/runs/52909449015)).
 
+### Mise à jour du 31 décembre, 21 h 17 (CET)
+
+Le [lot #974](https://github.com/Neltud/xArtists/pull/974), passé par 11 workflows de révision et 5 de publication, est disponible dans le build public 0.144.0, SHA `80be7fe428401cf5ad4a7772cec042eeee4c5f6e` ([publication](https://github.com/Neltud/xArtists/actions/runs/53031337622)). Le stand fictif de Gizeh propose l'inspection directe de trois objets dans le décor et un panneau compact, validés par des entrées natives locales à 390 et 960 pixels. Aucun crédit de mission, vente, commande ou transfert n'en découle. Le chargement de la page publique et les sources ont été vérifiés ; le navigateur de contrôle public sans WebGL n'a pas permis de rejouer le parcours 3D.
+
+**Deux réseaux complémentaires :** l'atlas propose 24 fiches dont cinq accès dédiés (deux reliefs IGN, le plateau de Gizeh et deux missions autonomes, Bucegi et Sacsayhuamán). Ces cinq liens répondent en ligne ; les 19 autres fiches ne constituent pas encore des expéditions 3D dédiées. Culture City comporte 48 lieux fonctionnels : 45 services distincts et trois lieux communautaires qui réutilisent des services canoniques. La liaison progressive du scénario aux lieux et l'intégration native des services sont des chantiers séparés et complémentaires. Les missions, décors et films non publiés ne sont pas annoncés comme disponibles.
+
 ## Accéder aux deux univers
 
 - [Accueil xArtists](https://xartists.art/?lang=fr) : choisir le mode Jeu ou le mode dApp, sans connexion obligatoire au portefeuille pour découvrir les espaces publics.
