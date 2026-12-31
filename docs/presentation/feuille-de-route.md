@@ -13,6 +13,10 @@ xArtists privilégie une dApp simple pour les artistes, les galeries et les visi
 
 ## Actualisation du 31 décembre 2026
 
+### Suite de la localisation et des parcours — 31 décembre, 20 h 34
+
+Le [lot #973](https://github.com/Neltud/xArtists/pull/973) est effectivement publié sur la [version 0.144.0](https://xartists.art/build-info.json) (`c5289174741ce698d6b3294dc1a1665660a72339`). Les corrections ciblées du Marketplace et des commandes du lecteur musical volontaire ont été contrôlées en russe et en arabe sur le site public. Le travail de traduction intégrale des autres interfaces et missions continue. La découverte des boutiques virtuelles liées aux destinations doit être validée en 3D avant chaque nouvelle publication ; toute vente d’un produit physique exige en plus un fournisseur et des conditions commerciales vérifiés. Les prototypes privés, simulations et offres indicatives ne constituent pas une ouverture commerciale.
+
 Le jeu et la dApp sont désormais proposés comme deux modes accessibles depuis le même accueil. La carte mondiale est un atlas évolutif, et les missions ne deviennent jouables qu'après validation de leur parcours. Le chantier cinéma privilégie les prises de vue réellement rendues dans le moteur, après amélioration des décors, personnages, animations et éclairages. Le scénario privé reste en développement ; ni une adaptation finale ni un film complet ne sont annoncés comme disponibles.
 
 Les [lots #970](https://github.com/Neltud/xArtists/pull/970) et [#971](https://github.com/Neltud/xArtists/pull/971) de localisation des interfaces sont en production : le lot jeu couvre notamment Culture City, l'atlas, Gizeh et les relevés patrimoniaux ; le lot dApp couvre les modules de présentation ciblés. La prochaine étape de localisation consiste à traiter les textes d'interface résiduels, les dialogues, les missions et les contrôles de rendu sur appareils réels, sans annoncer une traduction universelle ni une progression validée par la seule ouverture d'un écran.
