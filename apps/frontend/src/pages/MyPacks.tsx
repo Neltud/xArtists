@@ -15,6 +15,7 @@ import { ROOM_META } from '../lib/holderAccess'
 import PackRoomHolo from '../components/PackRoomHolo'
 import GenesisCard3D from '../components/packs/GenesisCard3D'
 import { fetchPayboxOrderStatus, type PayboxOrderResult } from '../lib/paybox'
+import { pollPayboxOrder } from '../lib/payboxPolling.mjs'
 import { getAccessToken } from '../lib/accessSession'
 
 const API = (import.meta.env.VITE_ACCESS_API_BASE as string | undefined) || ''
@@ -31,6 +32,7 @@ export default function MyPacks() {
   const account = useUserAccount(connected ? address : null)
   const [params, setParams] = useSearchParams()
   const [mintStatus, setMintStatus] = useState<string | null>(null)
+  const [returnNotice, setReturnNotice] = useState<string | null>(null)
   const [paperPacks] = useState<PackId[]>(() => loadOwnedPacks())
   const [activeRoom, setActiveRoom] = useState<PackId | null>(null)
   const paid = params.get('paid')
@@ -41,7 +43,7 @@ export default function MyPacks() {
 
   useEffect(() => {
     if (!paid) return
-    setMintStatus(
+    setReturnNotice(
       'Retour navigateur reçu — confirmation serveur en cours (IPN). Le flag ?paid= ne debloque pas les salles.',
     )
     const next = new URLSearchParams(params)
@@ -50,17 +52,17 @@ export default function MyPacks() {
   }, [paid]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    setOrderStatus(null)
+    setMintStatus(null)
     if (!orderId || !API || !connected) return
     let stop = false
     ;(async () => {
-      for (let i = 0; i < 12; i++) {
-        if (stop) return
-        try {
-          const st = await fetchPayboxOrderStatus(orderId, {
-            buyerAddress: address || undefined,
-            accessToken: address ? getAccessToken(address) || undefined : undefined,
-          })
-          if (stop) return
+      const outcome = await pollPayboxOrder({
+        fetchStatus: () => fetchPayboxOrderStatus(orderId, {
+          buyerAddress: address || undefined,
+          accessToken: address ? getAccessToken(address) || undefined : undefined,
+        }),
+        onStatus: st => {
           setOrderStatus(st)
           if (st.server_confirmed) {
             setMintStatus(
@@ -68,18 +70,16 @@ export default function MyPacks() {
                 ? 'Livraison NFT enregistree par le serveur — verifier aussi la possession on-chain dans le wallet.'
                 : 'Paiement confirme par le serveur — NFT non encore livre. Aucun droit on-chain accorde par ce paiement seul.',
             )
-            return
-          }
-          if (st.status === 'refused' || st.status === 'cancelled') {
+          } else if (st.status === 'refused' || st.status === 'cancelled') {
             setMintStatus(`Commande ${st.status}.`)
-            return
           }
-        } catch {
-          /* retry */
-        }
-        await new Promise(r => setTimeout(r, timingDefaults().mintStatusPollMs || 2500))
+        },
+        wait: () => new Promise(resolve => setTimeout(resolve, timingDefaults().mintStatusPollMs || 2500)),
+        isCancelled: () => stop,
+      })
+      if (!stop && outcome === 'exhausted') {
+        setMintStatus(m => m || 'En attente de confirmation serveur (IPN).')
       }
-      setMintStatus(m => m || 'En attente de confirmation serveur (IPN).')
     })()
     return () => {
       stop = true
@@ -148,7 +148,7 @@ export default function MyPacks() {
       {xaRender(
         cancelled && (
           <p className="text-[13px] text-amber-200/90 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2">
-            {xaRender('Paiement annule — aucun pack ajoute. ')}
+            {xaRender('Retour annulation — statut de la commande a confirmer par le serveur.')}
           </p>
         ),
       )}
@@ -186,9 +186,9 @@ export default function MyPacks() {
       )}
 
       {xaRender(
-        mintStatus && (
+        (mintStatus || returnNotice) && (
           <p className="text-[13px] text-zinc-300 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2">
-            {xaRender(mintStatus)}
+            {xaRender(mintStatus || returnNotice)}
           </p>
         ),
       )}
