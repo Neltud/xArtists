@@ -199,17 +199,17 @@ function MultiversxMarketplace(){
 
     {(selected==='art'||selected==='rwa')&&<details className="xa-market-tech" onToggle={e=>setShowMarketData(e.currentTarget.open)}><summary>{c('analytics')}</summary><Link className="xa-text-link" to="/explore/analytics">{c('analytics')} →</Link>{showMarketData&&<ArtpriceOfficialPanel/>}</details>}
 
-    {selected==='rwa'&&<section className="space-y-4" aria-label="Œuvres physiques">
+    {selected==='rwa'&&<section className="space-y-4" aria-label={c('marketPhysicalLink')}>
       <div>
-        <h2 className="text-lg font-semibold text-white">Art physique · provenance & livraison</h2>
-        <p className="mt-1 text-xs text-zinc-400">La certification, la vente et la réception sont trois étapes distinctes.</p>
+        <h2 className="text-lg font-semibold text-white">{artMarketCopy(lang,'marketPhysicalHeading')}</h2>
+        <p className="mt-1 text-xs text-zinc-400">{artMarketCopy(lang,'marketPhysicalSteps')}</p>
       </div>
       <RwaPhysicalPanel />
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          ['01','Certifier','Photo originale, technique, dimensions, empreinte et certificat.'],
-          ['02','Documenter','Dossier de provenance et prix de vente distincts de l’analyse du marché. Aucune vente directe active.'],
-          ['03','Attester','Transport et réception nécessitent des preuves indépendantes ; service logistique indisponible.'],
+          ['01',artMarketCopy(lang,'marketCertify'),artMarketCopy(lang,'marketCertifyDetails')],
+          ['02',artMarketCopy(lang,'marketDocument'),artMarketCopy(lang,'marketDocumentDetails')],
+          ['03',artMarketCopy(lang,'marketAttest'),artMarketCopy(lang,'marketAttestDetails')],
         ].map(step=><div key={step[0]} className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
           <p className="text-xs font-mono text-amber-300">{step[0]}</p>
           <p className="mt-2 font-semibold text-white text-sm">{step[1]}</p>
@@ -217,12 +217,10 @@ function MultiversxMarketplace(){
         </div>)}
       </div>
       <p className="rounded-xl border border-amber-500/20 p-3 text-xs text-amber-100">
-        Aucun marchand tiers ni paiement externe n’est connecté à ce catalogue.
-        Les archives de ventes et les prix du marché nécessitent une source et une licence vérifiées.
-        Les NFT et la propriété matérielle restent juridiquement distincts.
+        {artMarketCopy(lang,'marketPhysicalNotice')}
       </p>
       <Link to="/rwa" className="btn-primary inline-flex min-h-[44px] items-center px-4 text-sm">
-        Enregistrer ou suivre mon œuvre
+        {artMarketCopy(lang,'marketRegisterWork')}
       </Link>
     </section>}
 
@@ -232,11 +230,11 @@ function MultiversxMarketplace(){
     <footer className="flex flex-wrap gap-3 border-t border-white/10 pt-5 text-xs text-zinc-400">
       <Link to="/studio" className="hover:text-cyan-200">Creator Studio</Link>
       <Link to="/marketplace?tab=opensea" className="hover:text-cyan-200">OpenSea · Solana</Link>
-      <Link to="/rwa" className="hover:text-cyan-200">Provenance RWA</Link>
-      <Link to="/museum" className="hover:text-cyan-200">Musée</Link>
-      <Link to="/auction" className="hover:text-cyan-200">Enchères</Link>
+      <Link to="/rwa" className="hover:text-cyan-200">{artMarketCopy(lang,'marketRwaProvenance')}</Link>
+      <Link to="/museum" className="hover:text-cyan-200">{artMarketCopy(lang,'museum')}</Link>
+      <Link to="/auction" className="hover:text-cyan-200">{c('auction')}</Link>
       <Link to="/agents" className="hover:text-cyan-200" title={c('marketShelfPacksSummary')}>{c('marketShelfPacksName')}</Link>
-      <span className="text-zinc-600">xArtists · Aucun achat sans contrôle wallet/contrat</span>
+      <span className="text-zinc-600">{artMarketCopy(lang,'marketWalletContractNotice')}</span>
     </footer>
   </div>
 }
