@@ -1,42 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2027-01-01T14:33:11.501Z",
+  "updatedAt": "2027-01-01T21:35:39.053Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798813991127",
-      "timestamp": "14:33",
+      "id": "egld-1798839338533",
+      "timestamp": "21:35",
       "source": "EGLD",
-      "title": "Cotation publique · $2.46 (API MultiversX economics)",
+      "title": "Cotation publique · $2.40 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1798810383000",
+      "id": "rss-CoinTelegraph-0-1798823619000",
+      "timestamp": "17:13",
+      "source": "CoinTelegraph",
+      "title": "Where crypto’s biggest predictions went wrong in 2026",
+      "link": "https://cointelegraph.com/magazine/where-cryptos-biggest-predictions-went-wrong-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798820053000",
+      "timestamp": "16:14",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin mining difficulty posts first annual decline as AI reshapes the industry",
+      "link": "https://cointelegraph.com/magazine/bitcoin-mining-difficulty-posts-first-annual-decline-ai-reshapes-industry?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798810383000",
       "timestamp": "13:33",
       "source": "CoinTelegraph",
       "title": "US Bitcoin ETFs post first annual net outflows as investors pull $7.3B",
       "link": "https://cointelegraph.com/news/bitcoin-etfs-2026-first-year-net-sales?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1798810263000",
+      "id": "rss-CoinTelegraph-3-1798810263000",
       "timestamp": "13:31",
       "source": "CoinTelegraph",
       "title": "Here’s what happened in crypto today",
       "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1798806041000",
+      "id": "rss-CoinTelegraph-4-1798806041000",
       "timestamp": "12:20",
       "source": "CoinTelegraph",
       "title": "Bitcoin starts 2027 below $50K as economist warns of familiar risks",
       "link": "https://cointelegraph.com/markets/bitcoin-starts-2027-50k-analyst-warns-old-macro-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-3-1798803793000",
+      "id": "rss-CoinTelegraph-5-1798803793000",
       "timestamp": "11:43",
       "source": "CoinTelegraph",
       "title": "Relay halts services as 2027 kicks off with suspected $11M exploit",
       "link": "https://cointelegraph.com/news/relay-protocol-halts-services-zachxbt-11m-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1798819996000",
+      "timestamp": "16:13",
+      "source": "CoinDesk",
+      "title": "If Senate Banking Committee returns to crypto gatekeeping, here's who the industry faces",
+      "link": "https://www.coindesk.com/policy/2027/01/01/if-senate-banking-committee-returns-to-crypto-gatekeeping-here-s-who-the-industry-faces"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798818413000",
+      "timestamp": "15:46",
+      "source": "CoinDesk",
+      "title": "10 outrageous forecasts for 2027",
+      "link": "https://www.coindesk.com/opinion/2027/01/01/10-outrageous-forecasts-for-2027"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798732966000",
+      "timestamp": "16:02",
+      "source": "CoinDesk",
+      "title": "'NYE day massacre': Bond market melts down, hitting bitcoin, as Trump approves copper tariffs, mulls Iran strikes",
+      "link": "https://www.coindesk.com/markets/2026/12/31/nye-day-massacre-bond-market-melts-down-hitting-bitcoin-as-trump-approves-copper-tariffs-mulls-iran-strikes"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798732931000",
+      "timestamp": "16:02",
+      "source": "CoinDesk",
+      "title": "Crypto for Advisors: Crypto is about to get boring, and that's a good thing",
+      "link": "https://www.coindesk.com/coindesk-indices/2026/12/31/crypto-for-advisors-crypto-is-about-to-get-boring-and-that-s-a-good-thing"
+    },
+    {
+      "id": "egld-1798813991127",
+      "timestamp": "14:33",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.46 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-4-1798740000000",
@@ -51,20 +100,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin battles for $50K as US stocks fall in last 2026 trading session",
       "link": "https://cointelegraph.com/markets/bitcoin-battles-50k-us-stocks-fall-last-2026-trading-session?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1798732966000",
-      "timestamp": "16:02",
-      "source": "CoinDesk",
-      "title": "'NYE day massacre': Bond market melts down, hitting bitcoin, as Trump approves copper tariffs, mulls Iran strikes",
-      "link": "https://www.coindesk.com/markets/2026/12/31/nye-day-massacre-bond-market-melts-down-hitting-bitcoin-as-trump-approves-copper-tariffs-mulls-iran-strikes"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798732931000",
-      "timestamp": "16:02",
-      "source": "CoinDesk",
-      "title": "Crypto for Advisors: Crypto is about to get boring, and that's a good thing",
-      "link": "https://www.coindesk.com/coindesk-indices/2026/12/31/crypto-for-advisors-crypto-is-about-to-get-boring-and-that-s-a-good-thing"
     },
     {
       "id": "rss-CoinDesk-2-1798729200000",
@@ -163,41 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin briefly tops $51K as $350M in BTC shorts liquidated",
       "link": "https://cointelegraph.com/markets/bitcoin-briefly-tops-51k-as-350m-in-btc-shorts-liquidated?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1798673218000",
-      "timestamp": "23:26",
-      "source": "CoinTelegraph",
-      "title": "NSA names cryptographic algorithms at risk from AI advances",
-      "link": "https://cointelegraph.com/news/us-agencies-identify-cryptography-at-risk-from-ai-advances?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1798668687000",
-      "timestamp": "22:11",
-      "source": "CoinTelegraph",
-      "title": "Trump signs law banning war, death bets on US prediction markets: Report",
-      "link": "https://cointelegraph.com/news/trump-signs-law-banning-war-death-bets-on-us-prediction-markets-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798667173000",
-      "timestamp": "21:46",
-      "source": "CoinTelegraph",
-      "title": "Fed officials float larger rate hikes as inflation progress stalls",
-      "link": "https://cointelegraph.com/news/fed-officials-float-larger-rate-hikes-asinflation-progress-stalls?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1798661065000",
-      "timestamp": "20:04",
-      "source": "CoinTelegraph",
-      "title": "Zcash nears $1K, heads for back-to-back annual gains despite crypto downturn",
-      "link": "https://cointelegraph.com/news/zcash-nears-1k-back-to-back-annual-gains-despite-crypto-downturn?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-2-1798649275000",
-      "timestamp": "16:47",
-      "source": "CoinDesk",
-      "title": "New York says new stablecoin regime meets GENIUS Act standards",
-      "link": "https://www.coindesk.com/policy/2026/12/30/new-york-says-new-stablecoin-regime-meets-genius-act-standards"
     }
   ]
 }
