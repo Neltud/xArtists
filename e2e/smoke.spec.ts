@@ -42,8 +42,8 @@ async function visitPublishedGameHome(page: Page) {
 }
 
 
-// The new journal starts on Découverts, not the map. Exercise the visible
-// Explorer action and prove that planning a route does not unlock a service.
+// Native Plan opens Explorer directly; Découverts remains a separate visible
+// tab. Exercise both real route controls without unlocking any service.
 // On hosts without WebGL the explicit accessible visit selector is the
 // supported alternative; renderer readiness is still checked above.
 async function exercisePublishedExplorer(page: Page) {
@@ -51,7 +51,37 @@ async function exercisePublishedExplorer(page: Page) {
   const menu = page.locator('#city-directory');
   if (!(await menu.isVisible())) await page.locator('#menuToggle').click();
   await expect(menu).toBeVisible();
+  const before = page.url();
+  const progress = await page.locator('#progress').textContent();
+  const status = await page.locator('#renderStatus').textContent();
+  const quickBookshop = page.locator('#cityQuickBookshop');
+  if (status?.includes('Ville 3D locale')) {
+    await expect(menu).toHaveAttribute('data-navigation-view', 'map');
+    await expect(page.locator('#mapTitle')).toBeVisible();
+    await expect(page.locator('#search')).toBeVisible();
+    await expect(quickBookshop).toBeVisible();
+    await expect(quickBookshop).toHaveText('Itinéraire · Librairie Horizon');
+    await quickBookshop.click();
+    await expect(menu).toBeHidden();
+    await expect(page.locator('#navigationCue')).toBeVisible();
+    await expect(page.locator('#navigationCue')).toContainText('Librairie Horizon');
+    expect(page.url()).toBe(before);
+    await expect(page.locator('#progress')).toHaveText(progress ?? '');
+    await expect(page.locator('#serviceDialog')).toBeHidden();
+    await page.locator('#menuToggle').click();
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveAttribute('data-navigation-view', 'map');
+  } else {
+    expect(status).toContain('WebGL indisponible');
+    await expect(quickBookshop).toBeHidden();
+  }
+  // Revisit Découverts by its visible tab before exercising the existing Find
+  // action and the locked-service search and route/accessible visit branches.
+  const notebook = page.locator('#notebookViews [data-notebook-view="notebook"]');
+  await expect(notebook).toBeVisible();
+  await notebook.click();
   await expect(menu).toHaveAttribute('data-navigation-view', 'notebook');
+  await expect(notebook).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#mapTitle')).toBeHidden();
   const find = page.locator('#notebookFind');
   await expect(find).toBeVisible();
@@ -67,9 +97,6 @@ async function exercisePublishedExplorer(page: Page) {
   await expect(row).toHaveAttribute('data-discovered', 'false');
   await expect(row.locator('.notebook-place')).toHaveCount(0);
   await expect(row).toContainText('service verrouillé');
-  const before = page.url();
-  const progress = await page.locator('#progress').textContent();
-  const status = await page.locator('#renderStatus').textContent();
   if (status?.includes('Ville 3D locale')) {
     await row.getByRole('button', { name: 'Itinéraire vers Académie Sfumato', exact: true }).click();
     await expect(menu).toBeHidden();
