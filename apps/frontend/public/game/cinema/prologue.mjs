@@ -21,7 +21,7 @@ export function playPrologue(id, enter) {
   if (active) return
   if (!['city','teotihuacan','gavrinis','locmariaquer','giza','bucegi','sacsayhuaman'].includes(id)
       || matchMedia('(prefers-reduced-motion: reduce)').matches
-      || navigator.connection?.saveData || !window.HTMLDialogElement) return enter()
+      || globalThis.navigator?.connection?.saveData || !window.HTMLDialogElement) return enter()
   active = true
   const screen = document.createElement('dialog')
   screen.setAttribute('aria-label','Prologue de fiction')

@@ -16,6 +16,7 @@ const ROUTES = ['/workspace/wallet','/explore/daily','/explore/tours','/', '/auc
 function copyGame(f){
   const game=new URL('../public/game/',import.meta.url)
   const modules=readdirSync(game).filter(name=>name.endsWith('.mjs'))
+  modules.push('cinema/encounters.mjs','cinema/prologue.mjs','cinema/atlas-entry.mjs')
   const portraits=readdirSync(new URL('art/genesis-npc/',game)).filter(n=>/^(?:xa-\d{4}|roster-\d+)\.mjs$/.test(n)).map(n=>'art/genesis-npc/'+n)
   for(const name of [...modules,'art/blason-tuduri.svg',...portraits,NELTUD_CATALOG,'index.html','arcade.html','arena.html','arena.css','race.html','race.css','studio.html','city-polish.css','city-interface.css','place-information.json']){
     f.write('game/'+name,readFileSync(new URL(name,game),'utf8'))
@@ -242,3 +243,12 @@ test('standalone game verifies Neltud preview SHA, exact NFT path and data-only 
  row[local]=original[0];row[sha]=original[1];write();assert(f.verify({requireGame:true}).game_assets_checked>0);
  f.write('game/'+NELTUD_CATALOG,source+'throw new Error("must not execute");');assert.throws(()=>f.verify({requireGame:true}),/Invalid Neltud catalogue data-only export/);
 });
+
+test('standalone game requires the encounter director and prologue player',t=>{
+  const f=fixture(t)
+  for(const name of ['encounters','prologue']){
+    copyGame(f)
+    rmSync(join(f.root,'game/cinema/'+name+'.mjs'))
+    assert.throws(()=>f.verify({requireGame:true}),new RegExp(name+'\\.mjs'))
+  }
+})
