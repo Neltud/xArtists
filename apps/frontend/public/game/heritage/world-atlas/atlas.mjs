@@ -80,3 +80,6 @@ svg.addEventListener('pointerdown',e=>{if(e.target.closest('.marker'))return;con
 svg.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;const p=pt(e);tx=drag.tx+p.x-drag.x;ty=drag.ty+p.y-drag.y;draw()});
 svg.addEventListener('pointerup',()=>drag=null);svg.addEventListener('pointercancel',()=>drag=null);svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.32:1/1.32)},{passive:false});
 window.addEventListener('resize',draw);const requestedSite=new URLSearchParams(location.search).get('site');if(requestedSite==='giza')select(16);else if(requestedSite===BUCEGI_SITE.id)select(BUCEGI_SITE.catalogueIndex);else if(missionForId(requestedSite))select(missionForId(requestedSite).catalogueIndex);else{const chosen=new URLSearchParams(location.search).get('selected');if(chosen!==null&&/^\d+$/.test(chosen)&&Number(chosen)<sites.length)select(Number(chosen),false);else select(0,false);draw()};
+
+import {installAtlas} from '../../cinema/prologue.mjs';
+installAtlas(locale.lang);
