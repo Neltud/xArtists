@@ -1,0 +1,82 @@
+{
+  "schema": "xartists-cnr-measured-surface/v1",
+  "source": {
+    "filename": "demAll.tif",
+    "bytes": 121526331,
+    "sha256": "cd84bbc092b678b335f2442a70b6f3992f0616316fc881f6a4da9d078960cfb1",
+    "DOI": "10.5281/zenodo.23139323",
+    "record": "https://zenodo.org/records/23139323",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+    "creator": "Nicodemo Abate, CNR ISPC",
+    "date": "2026-10-04",
+    "survey": "June 2024",
+    "CRS": "EPSG:32719",
+    "class": "DEM raster file in processedOrthophoto; no verified DSM/DTM subtype. Visible buildings, vegetation and wall relief indicate surface features. Not bare-earth assumption."
+  },
+  "inputDerivative": {
+    "sha256": "7ce2b271d88c2ec672f04df81350ab10efa6b0436420039a06b61dfc2ac1859a",
+    "size": [
+      400,
+      300
+    ],
+    "geotransform": [
+      177046.960719115,
+      0.9998158999999982,
+      0.0,
+      8504793.07189625,
+      0.0,
+      -0.9998158999994566
+    ],
+    "nodata": -32767.0,
+    "valid_count": 120000,
+    "valid_fraction": 1.0,
+    "min_m": 3553.486328125,
+    "max_m": 3647.758544921875,
+    "resampling": "GDAL average resampling, approx 1 m pixels"
+  },
+  "sourceArchive": "CNR data preparation archive separately retained",
+  "shape": [
+    400,
+    300
+  ],
+  "geoTransform": [
+    177046.960719115,
+    0.9998158999999982,
+    0.0,
+    8504793.07189625,
+    0.0,
+    -0.9998158999994566
+  ],
+  "pixelConvention": "pixel centers, top-left row, local +X East +Z South +Y measured elevation relative to 3600m numerical origin; no datum vertical adjustment",
+  "crs": "EPSG:32719",
+  "localOriginENH": [
+    177246.923899115,
+    8504643.099511249,
+    3600.0
+  ],
+  "nodata": -32767.0,
+  "validCount": 120000,
+  "minM": 3553.486328125,
+  "maxM": 3647.758544921875,
+  "elevations": {
+    "file": "elevation-f32le.bin",
+    "bytes": 480000,
+    "sha256": "d952c683c31507e8cf62bfca9095305c8955d6355d591a4ec43a37d36a1e78f4"
+  },
+  "validMask": {
+    "file": "valid-u8.bin",
+    "bytes": 120000,
+    "sha256": "853534f237ce9adbd671689713b77b1ccdf0cb490c04494e12dc4912f1e37191"
+  },
+  "limitations": {
+    "east": 177247,
+    "north": 8504643,
+    "reportedAltitude": 3591.297,
+    "datumCaution": "Peru ministry document gives UTM 19L but exact datum not verified. Sample at approximately this coordinate on downloaded raster gives 3634.4033m, +43.1063m versus reported altitude; do not assume vertical datum or coordinate precision correspondence. The three zigzag features are visibly present in hillshade.",
+    "source": "https://transparencia.cultura.gob.pe/sites/default/files/transparencia/2024/10/resoluciones-ministeriales/rmndeg380-2024-mcanexopan2024-2030parte1.pdf",
+    "page": 109,
+    "section": "3.1.1.7 Muros Ciclópeos (SA)"
+  },
+  "surfaceType": "DEM raster file, DSM/DTM subtype unverified. Visible features may include masonry, buildings and vegetation. Not true facades or exact individual stones. No overlay procedural masonry, no vertical datum alignment to interpreted mission."
+}
