@@ -413,6 +413,10 @@ try{
   await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   await wait(page,'#navigationCue','Écran mural')
   if(id==='studio'){
+   // Default eyes is now intentional. Select actual follow before the original
+   // third-person zoom/wheel/overview checks; keep every original predicate.
+   await page.locator('#world[data-camera-mode="eyes"]').waitFor({timeout:60000});
+   const initialEye=page.locator('#eyeView');await initialEye.waitFor({state:'visible',timeout:60000});assert(await initialEye.isEnabled());assert.equal(await initialEye.getAttribute('aria-pressed'),'true');await initialEye.click();await page.locator('#world[data-camera-mode="follow"]').waitFor({timeout:60000});assert.equal(await initialEye.getAttribute('aria-pressed'),'false');
    assert.equal(await page.locator('.play-more').getAttribute('open'),null)
    await page.locator('.play-more > summary').click()
    await wait(page,'#cameraStatus','3e personne · 100 %')
@@ -438,7 +442,7 @@ try{
    await page.locator('.play-more > summary').click()
    assert.notEqual(await page.locator('.play-more').getAttribute('open'),null)
    await wait(page,'#cameraStatus','3e personne · 100 %')
-   console.log('PASS default follow camera, explicit overview and wheel/button zoom')
+   console.log('PASS default eyes, explicit follow camera, overview and wheel/button zoom')
    await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %')
    const size=await page.locator('#world').evaluate(c=>({w:c.width,h:c.height}));assert(size.w<=1920&&size.h<=1200)
    await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %')
@@ -1016,8 +1020,16 @@ try{
  assert.equal(await marketPage.locator('#worldCoverage a').getAttribute('href'),coverageSource.url)
  await marketPage.locator('#worldCoveragePause').click()
  assert.equal(await marketPage.locator('#worldCoveragePause').getAttribute('aria-pressed'),'true')
+ // The genuine nine-second ticker may advance during slow software frames
+ // before Pause is accepted. Read its actual paused category and use the real
+ // Next control, checking every cyclic successor, to return to the first item.
+ const coverageCycle=['12 événements recensés dans les médias','2 déclarations recensées','3 événements de coopération recensés','4 événements de conflit recensés'];
+ const currentCoverage=()=>marketPage.locator('#worldCoverageLine').innerText();
+ let coverageText=await currentCoverage(),coverageIndex=coverageCycle.findIndex(text=>coverageText.startsWith(text));assert(coverageIndex>=0,'actual paused ticker category '+coverageText);
+ for(let hops=0;coverageIndex!==0&&hops<3;hops++){const expected=(coverageIndex+1)%coverageCycle.length;await marketPage.locator('#worldCoverageNext').click();await wait(marketPage,'#worldCoverageLine',coverageCycle[expected]);coverageText=await currentCoverage();assert(coverageText.startsWith(coverageCycle[expected]));assert.equal(await marketPage.locator('#worldCoveragePause').getAttribute('aria-pressed'),'true');coverageIndex=expected;}
+ assert.equal(coverageIndex,0,'paused real ticker returned to first category within three steps');
  await marketPage.locator('#worldCoverageNext').click()
- await wait(marketPage,'#worldCoverageLine','2 déclarations recensées')
+ await wait(marketPage,'#worldCoverageLine','2 déclarations recensées');assert((await currentCoverage()).startsWith(coverageCycle[1]));
  assert.equal(worldCoverageCalls,1)
  await marketPage.locator('#market-info summary').click()
  await wait(marketPage,'#market-readout','MEX : indisponible')

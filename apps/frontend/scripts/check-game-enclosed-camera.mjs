@@ -14,6 +14,11 @@ export async function checkEnclosedCamera(browser,origin){
    await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:120000});await enableExtendedControls(page);
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    const world=page.locator('#world');
+   // First-person is the intended new default; the same real quick control
+   // selects the legacy follow-camera framing before exercising both modes.
+   await page.locator('#world[data-camera-mode="eyes"]').waitFor({timeout:60000});
+   const initialEye=page.locator('#eyeView');await initialEye.waitFor({state:'visible',timeout:60000});assert(await initialEye.isEnabled());assert.equal(await initialEye.getAttribute('aria-pressed'),'true');
+   await initialEye.click();await page.locator('#world[data-camera-mode="follow"]').waitFor({timeout:60000});assert.equal(await initialEye.getAttribute('aria-pressed'),'false');
    await world.click({position:{x:12,y:12}});
    await page.locator('#world[data-camera-mode="follow"]').waitFor({timeout:60000});
    const start=await world.getAttribute('data-camera-eye');
