@@ -1295,7 +1295,7 @@ function drawRoomMarkers(v,p,w,h){
  if(inside.room.exit&&(Math.cos(yaw)<-.35||nearMuseumExit(inside.room,player))){const e=inside.room.exit;raw.push({x:e.x,z:e.z,y:2.4,text:inside.b.id==='venues'&&!inside.retail?'Sortie · Porte '+gateLabel(inside.access):nearMuseumExit(inside.room,player)?'E · Sortir vers la rue':'Entrée · Rue',active:nearMuseumExit(inside.room,player)})}
  const loot=inside.room.mallScene||inside.room.lunarScene?null:treasureSpot(inside.room);if(loot)raw.push({...loot,y:1.55,text:(nearbyTreasure(inside.room,player)?'E · ':'')+(loot.kind==='key'?'Énigme':'Coffre'),active:!!nearbyTreasure(inside.room,player)});
  const markers=[];
- for(const a of raw){const pt=projectMarker([a.x,a.y,a.z],v,p,w,h);if(!pt)continue;markers.push({...a,...pt,worldX:a.x,worldZ:a.z,height})}
+ for(const a of raw){const pt=projectMarker([a.x,a.y,a.z],v,p,w,h,a.active);if(!pt)continue;markers.push({...a,...pt,text:pt.arrow?pt.arrow+' '+a.text:a.text,worldX:a.x,worldZ:a.z,height})}
  for(const a of layoutMarkers(immersiveRoomMarkers(markers,player,w,scale,text=>lc.measureText(text).width),w,h)){lc.save();lc.direction=gameLocale.lang==='ar'?'rtl':'ltr';lc.shadowColor='rgba(0,0,0,.8)';lc.shadowBlur=Math.max(2,3*scale);lc.strokeStyle='rgba(10,9,16,.85)';lc.lineWidth=Math.max(1,2*scale);lc.strokeText(a.text,a.x+a.width/2,a.y+a.height/2,Math.max(1,a.width-8*scale));lc.fillStyle=a.active||a.terminal?'#e1ff9d':a.done?'#8be2ac':'#fff';lc.fillText(a.text,a.x+a.width/2,a.y+a.height/2,Math.max(1,a.width-8*scale));lc.restore()}
  lc.textBaseline='alphabetic';
 }

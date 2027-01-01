@@ -52,13 +52,21 @@ export function inspectionPose(player,subject,zoom=1,aspect=1.6){
  const fov=clamp(fit/Math.min(1,Math.max(.55,aspect))/factor,Math.PI/7,Math.PI*.53)
  return {eye,center,fov}
 }
-export function projectMarker(point,view,projection,width,height){
+export function projectMarker(point,view,projection,width,height,active=false){
  if(!Array.isArray(point)||point.length!==3||!point.every(Number.isFinite)||!(width>0&&height>0))return null
  const mul=(m,v)=>[0,1,2,3].map(i=>m[i]*v[0]+m[i+4]*v[1]+m[i+8]*v[2]+m[i+12]*v[3])
  const q=mul(projection,mul(view,[...point,1]))
  if(!q.every(Number.isFinite)||q[3]<=.01)return null
  const [x,y,z]=q.map(v=>v/q[3])
- if(Math.abs(x)>1||Math.abs(y)>1||Math.abs(z)>1)return null
+ if(Math.abs(z)>1)return null
+ // At arm's length the interaction anchor can rise above the first-person
+ // view. Pin only the active prompt, preserving the bearing to the anchor.
+ const extent=Math.max(Math.abs(x),Math.abs(y))
+ if(extent>1){
+  if(!active)return null
+  const arrow=Math.abs(x)>Math.abs(y)?(x>0?'→':'←'):(y>0?'↑':'↓')
+  return {x:(x/extent*.5+.5)*width,y:(.5-y/extent*.5)*height,depth:q[3],arrow}
+ }
  return {x:(x*.5+.5)*width,y:(.5-y*.5)*height,depth:q[3]}
 }
 // Deterministic screen-space decluttering: active markers take precedence.
