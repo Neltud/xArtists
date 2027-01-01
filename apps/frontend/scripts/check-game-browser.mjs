@@ -959,7 +959,9 @@ try{
  await m.locator('#qualityMode').selectOption('quality');await wait(m,'#qualityStatus','100 %');
  await m.locator('#world[data-hero-vehicles="1"]').waitFor({state:'attached',timeout:30000});
  assert.equal(await m.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0);
- await m.locator('#world').screenshot({path:'vehicle-review-mobile.png'});
+ // SwiftShader may need several slow frames to stabilize the canvas after
+ // switching from performance to full resolution. Keep the element capture.
+ await m.locator('#world').screenshot({path:'vehicle-review-mobile.png',timeout:120000});
  await m.locator('#qualityMode').selectOption('auto');await m.locator('.play-more > summary').tap();
  console.log('PASS actual touch driving hero LOD on mobile, quality explicit and performance unchanged');
  assert.deepEqual(mobileErrors,[])
