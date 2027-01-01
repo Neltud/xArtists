@@ -59,7 +59,18 @@ export async function assertSacsayAtlasLink(root,click){
  await click(site);assert.equal(await root.locator('#details h2').innerText(),SACSAY_ATLAS_NAME);
  const link=root.locator('#details .archaeology-live-link');assert.equal(await link.count(),1);assert.equal(await link.getAttribute('href'),'../sacsayhuaman/?mode=story');
  const status=await root.locator('#details .archaeology-status').innerText();assert.match(status,/sans commerce ni déplacement PNJ|no commerce or NPC travel|without commerce/i);
- const localLinks=await root.locator('#details a').evaluateAll(as=>as.filter(a=>a.origin===location.origin).map(a=>a.getAttribute('href')));assert.deepEqual(localLinks,['../sacsayhuaman/?mode=story']);
+ // The CNR viewer is a separate documentary reference, not a second certified
+ // mission portal. Verify the complete allowlist, not just the presence of links.
+ const documentary=root.locator('#details [data-cnr-documentary="true"] > a[data-cnr-survey-link="true"]');
+ await documentary.first().waitFor({state:'visible'});
+ assert.equal(await documentary.count(),1,'one independent CNR documentary link');
+ assert.equal(await documentary.getAttribute('href'),'../sacsay-survey/?lang=fr&atlasLang=fr');
+ assert.equal(await documentary.getAttribute('hreflang'),'fr');
+ assert.equal(await documentary.innerText(),'Relief 3D mesuré · mode documentaire distinct (FR/EN)');
+ assert.equal(await documentary.evaluate(a=>!a.closest('.archaeology-reference')&&!a.classList.contains('archaeology-live-link')),true,'documentary link must remain outside certified mission reference');
+ const localLinks=await root.locator('#details a').evaluateAll(as=>as.filter(a=>a.origin===location.origin).map(a=>a.getAttribute('href')));
+ assert.deepEqual(localLinks,['../sacsayhuaman/?mode=story','../sacsay-survey/?lang=fr&atlasLang=fr'],'exact original mission portal and distinct documentary route only; no extra commerce or travel link');
  assert.equal(await root.locator('#details .archaeology-reference').count(),1);
  await root.locator('#search').fill('');
+ assert.equal(await root.locator('#sites .site').count(),24,'documentary reference creates no extra destination');
 }
