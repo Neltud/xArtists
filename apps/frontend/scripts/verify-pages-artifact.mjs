@@ -3,6 +3,15 @@ import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync, statSync, existsSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { PREMIUM_BOOKSHOP_ASSET_MANIFEST } from '../public/game/premium-bookshop/scene.mjs'
+// Read the trusted checked-out static contract, not uploaded JS and not the
+// Three-dependent runtime. Keep production artifact verification dependency-free.
+const actorRuntimeSource=readFileSync(new URL('../public/game/heritage/giza/actor-runtime.mjs',import.meta.url),'utf8')
+function checkedActorContract(mode){
+ const m=new RegExp(mode+":makeContract\\('([a-z0-9-]+\\.glb)',([0-9]+),'([a-f0-9]{64})'").exec(actorRuntimeSource)
+ assert(m&&m[1]===(mode==='mobile'?'carlos-mobile-1k.glb':'carlos-original-2k.glb'),'Invalid checked-out actor contract: '+mode)
+ return {filename:m[1],bytes:Number(m[2]),sha256:m[3]}
+}
 
 const BASE = '/'
 const REQUIRED_ROUTES = ['/', '/marketplace', '/auction', '/tro/sale', '/finance/tro/sale', '/offres', '/offers', '/create/studio', '/create/nft-factory']
@@ -152,6 +161,30 @@ export function verifyPagesArtifact({ directory, expectedSha, releaseVersion, re
         checkedGameFiles.add(folder+match[1])
       }
     }
+    // A real generated lazy renderer plus all exact verified authored/CC0
+    // materials. Read artifact bytes as data; do not evaluate upload code.
+    const bookshop='premium-bookshop/';
+    for(const name of ['premium.bundle.mjs','renderer.mjs','scene.mjs','visit-contract.mjs','hud.mjs','premium.css','premium-bookshop-assets/asset-provenance.json']){
+      file('game/'+bookshop+name);checkedGameFiles.add(bookshop+name);
+    }
+    assert.equal(Object.keys(PREMIUM_BOOKSHOP_ASSET_MANIFEST).length,46,'Premium bookshop exact material and model inventory changed');
+    for(const [name,[sha,size]] of Object.entries(PREMIUM_BOOKSHOP_ASSET_MANIFEST)){
+      assert(/^[a-z0-9_-]+\.jpg$/i.test(name)||/^(modern_arm_chair_01|potted_plant_02)\.(gltf|bin)$/.test(name)||/^potted_plant_02-dirt-mobile\.(json|bin)$/.test(name),'Invalid premium bookshop manifest path');
+      const rel=bookshop+'premium-bookshop-assets/'+name,bytes=readFileSync(file('game/'+rel));
+      assert.equal(bytes.length,size,'Premium bookshop asset byte count mismatch: '+name);
+      assert.equal(createHash('sha256').update(bytes).digest('hex'),sha,'Premium bookshop asset SHA-256 mismatch: '+name);
+      checkedGameFiles.add(rel);
+    }
+    // Shared Giza actor original and mobile exact self-contained GLBs. These
+    // are not new third-party downloads, and both MIT notices remain local.
+    const rigs='heritage/giza/assets/actors/';
+    for(const mode of ['mobile','desktop']){
+      const c=checkedActorContract(mode),name=rigs+c.filename,bytes=readFileSync(file('game/'+name));
+      assert.equal(bytes.length,c.bytes,'Premium actor byte count mismatch: '+mode);
+      assert.equal(createHash('sha256').update(bytes).digest('hex'),c.sha256,'Premium actor SHA-256 mismatch: '+mode);
+      checkedGameFiles.add(name);
+    }
+    for(const name of ['LICENSE','upstream-LICENSE.md','THIRD_PARTY_NOTICES.md']){file('game/'+rigs+name);checkedGameFiles.add(rigs+name);}
     verifyNeltudPreviews(file,checkedGameFiles);
     const engine=readFileSync(file('game/city.mjs'),'utf8');
     for(const dependency of ['city-map.mjs','city-life.mjs','city-motion.mjs','city-visuals.mjs','spatial-screen.mjs','city-art.mjs','city-performance.mjs','city-joystick.mjs','module-host.mjs','city-place-info.mjs'])assert(engine.includes('./'+dependency),'Missing game engine import: '+dependency);

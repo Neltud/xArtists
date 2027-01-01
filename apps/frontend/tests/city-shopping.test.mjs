@@ -58,8 +58,16 @@ test('shops leave exhibitions, their entrances and access roads clear',()=>{
 test('book-hall adapts the canonical library service into its own small room, with no inherited geometry or station coordinates',()=>{
  const s=shoppingSites.find(q=>q.id==='book-hall'),b=buildings.find(b=>b.id===s.service),base=roomFor(b),r=shoppingRoom(s,base);
  assert(base.libraryScene);assert.equal(base.width*base.depth,952);
- assert.equal(r.libraryScene,false);assert.equal(r.architecture,undefined);assert.equal(r.form,undefined);assert.equal(r.stationLocations,undefined);
- assert(r.objects.every(o=>o.libraryRole===undefined));assert.equal(r.id,s.service);assert.equal(r.fixtures.length,4);
+ assert.equal(r.libraryScene,false);assert.equal(r.architecture,undefined);assert.equal(r.form,undefined);
+ // The pilot intentionally authors three independent positions; no inherited canonical library data.
+ assert.equal(r.stationLocations.length,3);assert.notDeepEqual(r.stationLocations,base.stationLocations);
+ assert.deepEqual(stationPoints(r).map(q=>q.id),['book-hall:0','book-hall:1','book-hall:2']);
+ for(const [i,o] of r.objects.entries())assert.deepEqual(r.stationLocations[i],{x:o.x-Math.sign(o.x)*1.45,z:o.z});
+ assert(r.objects.every(o=>o.libraryRole===undefined));assert.equal(r.id,s.service);assert.equal(r.fixtures.length,8);
+ assert.deepEqual(r.fixtures.filter(f=>['premium-lounge-chair','premium-potted-plant'].includes(f.kind)).map(f=>[f.kind,f.x,f.z,f.w,f.d,f.h]),[['premium-lounge-chair',-2.35,2.65,1,1,1.05],['premium-potted-plant',-1.75,-1.7,.85,.85,1.75]]);
+ assert.deepEqual(r.fixtures.filter(f=>f.kind==='premium-rear-library').map(f=>[f.x,f.z,f.w,f.d,f.h]),[[-3.6,-5.15,3.2,.9,3.4],[.1,-5.15,3.2,.9,3.4]]);
+ assert.deepEqual(r.terminal,{x:5.325,z:0});assert.deepEqual([r.wallScreen.width,r.wallScreen.height],[2.2,1.1]);
+ assert.deepEqual([r.objects[0].x,r.objects[0].z],[-2.7,.1]);
  for(const p of [r.entry,r.exit,r.terminal,...stationPoints(r)])assert(!insideBlocked(r,p.x,p.z),'retail station '+JSON.stringify(p));
  assert.deepEqual([r.width,r.depth],[s.w-.36,s.depth-.36]);assert(moduleTarget(buildings,s.service));
 });

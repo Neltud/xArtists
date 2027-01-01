@@ -17,7 +17,7 @@ test('four retail programs display different real fixture geometry with collisio
    for(const p of [r.entry,r.exit,r.terminal,...stationPoints(r),...mallUnits.map(q=>q.desk)])assert(!insideBlocked(r,p.x,p.z));
    const json=JSON.stringify(geometry);assert(!seen.has(json));seen.add(json);continue;
   }
-  assert.equal(r.fixtures.length,4);
+  assert.equal(r.fixtures.length,s.id==='book-hall'?8:4);
   retailInterior({box:(...a)=>geometry.push(a.slice(0,6)),prism:(...a)=>geometry.push(a.slice(0,5))},r,c=>c);
   assert(geometry.length>40&&geometry.length<420);const json=JSON.stringify(geometry);assert(!seen.has(json));seen.add(json);
   for(const f of r.fixtures){assert(insideBlocked(r,f.x,f.z));assert(Math.abs(f.x)+f.w/2<r.width/2);assert(Math.abs(f.z)+f.d/2<r.depth/2)}

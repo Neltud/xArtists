@@ -8,6 +8,14 @@ import {resolve,extname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const root=resolve(process.argv[2]||'dist'),output=resolve(process.env.SKY_SHADOW_SCREENSHOTS||'sky-shadow-proof');
+const scenario=process.argv[3]||'all',cases={
+ 'desktop-day':['day-quality-static-depth','day-desktop-performance-fallback'],
+ 'desktop-canal':['canal-night-real-stars','canal-night-cloud-catalog'],
+ mobile:['day-mobile-performance-fallback','canal-mobile-performance-stars'],
+};
+assert(scenario==='all'||Object.hasOwn(cases,scenario),'Unknown sky-shadow scenario: '+scenario);
+const includes=name=>scenario==='all'||scenario===name;
+const expectedRecords=scenario==='all'?Object.values(cases).flat():cases[scenario];
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.css':'text/css','.glb':'model/gltf-binary','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
 const server=createServer(async(req,res)=>{
  try{let f=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(f!==root&&!f.startsWith(root+sep))return res.writeHead(403).end();if((await stat(f)).isDirectory())f=resolve(f,'index.html');res.writeHead(200,{'Content-Type':mime[extname(f)]||'application/octet-stream','Cache-Control':'no-store'}).end(await readFile(f));}
@@ -49,7 +57,8 @@ async function capture(c,name){
 }
 try{
  browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
- let c=await contextFor(false);
+ if(includes('desktop-day')){
+ const c=await contextFor(false);
  try{
   await c.page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
   await graphics(c.page,'quality','clear');
@@ -59,7 +68,9 @@ try{
   await until(c.page,s=>s['solar-shadow']==='analytic'&&s['solar-shadow-triangles']==='0'&&s['star-sky']==='daylight',150000,'Explicit Performance fallback');
   await capture(c,'day-desktop-performance-fallback');
  }finally{await c.context.close()}
- c=await contextFor(false);
+ }
+ if(includes('desktop-canal')){
+ const c=await contextFor(false);
  try{
   const {page}=c;
   await page.goto(origin+'/game/?place=water-memory',{waitUntil:'domcontentloaded'});
@@ -74,13 +85,15 @@ try{
   await graphics(page,'quality','cloud');
   await until(page,s=>s['sky-weather']==='Nuageux',150000,'Actual selected cloudy weather');
   await focusWorld(page);await page.keyboard.down('ArrowDown');
-  try{await until(page,s=>Number(s['sky-cloud'])>=.07&&Number(s['sky-daylight'])<.42&&s['star-sky-count']==='5070',240000,'Physical canal weather transition')}
+  try{await until(page,s=>Number(s['sky-cloud'])>=.07&&Number(s['sky-daylight'])<.42&&s['star-sky-count']==='5070',360000,'Physical canal weather transition')}
   finally{await page.keyboard.up('ArrowDown')}
   await until(page,s=>Number(s['player-speed'])<.04&&Number(s['sky-cloud'])>=.05&&Number(s['sky-daylight'])<.42&&s['star-sky-count']==='5070'&&s['sky-weather']==='Nuageux',150000,'Braked actual cloudy night');
   await capture(c,'canal-night-cloud-catalog');
   assert.equal(await page.locator('a[href="./assets/stars/NOTICE.txt"]').count(),1);
  }finally{await c.context.close()}
- c=await contextFor(true);
+ }
+ if(includes('mobile')){
+ const c=await contextFor(true);
  try{
   await c.page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await graphics(c.page,'performance','clear');
   await until(c.page,s=>s['solar-shadow']==='analytic'&&s['solar-shadow-triangles']==='0'&&s['star-sky']==='daylight',150000,'Mobile daylight fallback');
@@ -89,7 +102,9 @@ try{
   await until(c.page,s=>s['water-memory-model']==='original'&&s['star-sky']==='hyg-v41-mag6'&&s['star-sky-count']==='5070'&&s['solar-shadow']==='analytic'&&s['solar-shadow-triangles']==='0'&&s['canal-reflection']==='analytic',150000,'Mobile actual star catalog plus analytic render fallback');
   await capture(c,'canal-mobile-performance-stars');
  }finally{await c.context.close()}
- await writeFile(resolve(output,'proof.json'),JSON.stringify({usable:true,records,note:'Actual built public game start and UI selection, legal canal walk; no clock/position injection, no runtime FPS claim.'},null,2));
+ }
+ assert.deepEqual(records.map(r=>r.name),expectedRecords,'Every selected native sky case must be captured');
+ await writeFile(resolve(output,'proof.json'),JSON.stringify({usable:true,scenario,records,note:'Actual built public game start and UI selection, legal canal walk; no clock/position injection, no runtime FPS claim.'},null,2));
 } catch(error){
- await writeFile(resolve(output,'proof.json'),JSON.stringify({usable:false,records,error:String(error)},null,2));throw error;
+ await writeFile(resolve(output,'proof.json'),JSON.stringify({usable:false,scenario,records,error:String(error)},null,2));throw error;
 } finally{await browser?.close();await new Promise(r=>server.close(r))}

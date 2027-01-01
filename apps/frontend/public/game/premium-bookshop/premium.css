@@ -1,0 +1,43 @@
+/* Scoped to a successfully entered native premium view. No initial page changes. */
+body[data-premium-bookshop] #city-play{position:fixed;inset:0;z-index:70;margin:0;padding:0;background:#171410;overflow:hidden}
+body[data-premium-bookshop] #city-play>.stage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+body[data-premium-bookshop] #city-play>.hud,body[data-premium-bookshop] #city-play>.navigation-hud,body[data-premium-bookshop] #city-play>.bar,body[data-premium-bookshop] #city-play>.world-coverage,body[data-premium-bookshop] #impactHud,body[data-premium-bookshop] #city-play>.inspection-panel,body[data-premium-bookshop] #labels,body[data-premium-bookshop] #placeInfo,body[data-premium-bookshop] #worldScreen,body[data-premium-bookshop] #filmVeil,body[data-premium-bookshop] #filmArt,body[data-premium-bookshop] #secretPathFade,body[data-premium-bookshop] #fallbackStage,body[data-premium-bookshop] #screenToolbar,body[data-premium-bookshop] #introStrip{display:none!important}
+body[data-premium-bookshop] #world{opacity:0!important;pointer-events:auto!important;z-index:1!important;touch-action:none}
+body[data-premium-bookshop] #premiumBookshopCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+body[data-premium-bookshop] #city-play>.controls.play-dock{position:absolute!important;inset:0!important;z-index:5;pointer-events:none!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+body[data-premium-bookshop] #city-play>.controls.play-dock>*:not(.play-primary),body[data-premium-bookshop] .play-primary>.play-core{display:none!important}
+body[data-premium-bookshop] .play-primary{pointer-events:none!important;background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+body[data-premium-bookshop] #moveJoystick{position:fixed!important;left:max(18px,env(safe-area-inset-left));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 6px);height:92px!important;width:92px!important;min-width:0!important;border:1px solid #fff6!important;background:#302b2060!important;box-shadow:none!important;border-radius:50%!important;pointer-events:auto!important;touch-action:none!important;opacity:.82}
+body[data-premium-bookshop] #moveJoystick .joystick-thumb{border-radius:50%!important;background:#eadecb8f!important}
+@media (pointer:fine) and (min-width:800px){body[data-premium-bookshop] #moveJoystick{display:none!important}}
+#premiumBookshopHud{position:absolute;inset:0;pointer-events:none;z-index:4;font:14px var(--xa-font-body,system-ui,sans-serif);color:#fff7e9;text-shadow:0 1px 5px #000}
+#premiumBookshopHud button{pointer-events:auto;min-width:44px;min-height:44px;border:1px solid #fff4;border-radius:100px;background:#1a1713a0;color:#fffbef;padding:7px 12px;box-shadow:none;font-size:12px}
+#premiumBookshopHud button:focus-visible{outline:2px solid #f4df9c;outline-offset:3px}
+#premiumTitle{position:absolute;top:max(18px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));font-family:var(--xa-font-display,Georgia,serif);font-size:clamp(12px,2.4vw,16px);font-weight:500;letter-spacing:.13em}
+#premiumCount{position:absolute;top:calc(max(18px,env(safe-area-inset-top)) + 23px);left:max(18px,env(safe-area-inset-left));letter-spacing:.1em;font-size:12px}
+#premiumReticle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;background:#fff8;box-shadow:0 0 2px #000}
+#premiumReticle[data-focus]{width:8px;height:8px;background:#f8df9c}
+#premiumMapToggle,#premiumEmergencyExit{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+#premiumMapToggle{right:calc(max(12px,env(safe-area-inset-right)) + 75px)}
+#premiumFocusHint{position:absolute;left:50%;bottom:calc(max(25px,env(safe-area-inset-bottom)) + 112px);transform:translateX(-50%);font-size:12px;max-width:62%;text-align:center;line-height:1.3}
+#premiumFocusAction{position:absolute;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 10px);right:max(18px,env(safe-area-inset-right));max-width:44%}
+#premiumFeedback{position:absolute;bottom:calc(max(25px,env(safe-area-inset-bottom)) + 143px);left:50%;transform:translateX(-50%);text-align:center;font-size:12px;line-height:1.3;width:min(64%,360px);padding:4px 8px;color:#ffedc8}
+#premiumFeedback:empty{display:none}
+body[data-premium-bookshop]:not([data-premium-map]) #miniMapPanel{display:none!important}
+body[data-premium-bookshop][data-premium-map] #miniMapPanel:not([hidden]){position:absolute!important;z-index:6!important;top:70px!important;right:12px!important;width:min(170px,42vw)!important;background:#1d1812d9!important}
+body[data-premium-bookshop] #city-directory:not([hidden]){z-index:75!important}
+@media(max-width:600px){#premiumTitle{max-width:45%;letter-spacing:.1em}#premiumFocusHint{bottom:calc(max(25px,env(safe-area-inset-bottom)) + 112px)}}
+
+body[data-premium-bookshop]{overflow:hidden}
+
+/* The room Plan toggle is an explicit local choice. Keep the global GPS preference
+   untouched when showing the same real local map inside the accepted bookshop. */
+body[data-premium-bookshop][data-premium-map] #miniMapPanel[data-gps-map-hidden=true]:not([hidden]) #miniMap,body[data-premium-bookshop][data-premium-map] #miniMapPanel[data-gps-map-hidden=true]:not([hidden]) #miniMapLabel{display:block!important}
+
+/* Accepted Book-only viewport owns its original full-stage composition.
+   Match the newer HUD specificity without changing its ordinary layout or preference. */
+:root:not(.film-active):not(.intro-active) body[data-premium-bookshop] #city-play.game-hud-v3>.stage,
+:root.page-embed:not(.film-active):not(.intro-active) body[data-premium-bookshop] #city-play.game-hud-v3>.stage,
+:root:not(.page-embed):not(.film-active):not(.intro-active) body[data-premium-bookshop] .layout:not(:has(>#city-directory:not([hidden]))) #city-play.game-hud-v3.expanded-native-actions>.stage{position:absolute!important;inset:0!important;flex:none!important;min-height:0!important;max-height:none!important;min-width:0!important;width:100%!important;height:100dvh!important;aspect-ratio:auto!important}
+body[data-premium-bookshop] #city-play.game-hud-v3>.stage::after{content:none!important;display:none!important}
+body[data-premium-bookshop] #city-play.game-hud-v3>.controls.play-dock{height:100%!important;max-height:none!important;overflow:visible!important}

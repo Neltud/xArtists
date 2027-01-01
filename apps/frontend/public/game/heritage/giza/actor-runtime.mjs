@@ -1,4 +1,4 @@
-import { AnimationClip, AnimationMixer, Group, LoopOnce, LoopRepeat } from 'three';
+import { AnimationClip, AnimationMixer, Group, LoopOnce, LoopRepeat, LoadingManager } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // Isolated candidate only: the scene, collision authority and NPC identity are
@@ -49,7 +49,7 @@ export function actorAssetURL(mode,baseURL=DEFAULT_BASE){
 function inspectGlbEnvelope(bytes,contract){
   const v=new DataView(bytes);if(v.getUint32(0,true)!==0x46546c67||v.getUint32(4,true)!==2||v.getUint32(8,true)!==bytes.byteLength||v.getUint32(16,true)!==0x4e4f534a)throw new Error('Invalid GLB envelope');
   const n=v.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,n)));
-  if(j.asset?.version!=='2.0'||j.buffers?.length!==1||j.buffers.some(b=>b.uri!==undefined)||j.images?.some(b=>b.uri!==undefined))throw new Error('Actor asset must be self-contained glTF 2.0');
+  if(j.asset?.version!=='2.0'||j.buffers?.length!==1||j.buffers.some(b=>b.uri!==undefined)||j.images?.length!==7||j.textures?.length!==7||j.images.some(b=>b.uri!==undefined||!Number.isInteger(b.bufferView)||b.mimeType!=='image/webp'))throw new Error('Actor asset must contain seven self-contained WebP textures in glTF 2.0');
   if(!sameSet(j.animations?.map(c=>c.name)??[],contract.clipNames))throw new Error('Exact clip contract violated');
   if(!sameSet(j.nodes?.filter(n=>n.mesh!==undefined).map(n=>n.name)??[],contract.meshNames))throw new Error('Exact outfit contract violated');
   if(j.skins?.length!==1||j.skins[0].joints?.length!==contract.joints)throw new Error('Skin contract violated');
@@ -100,7 +100,23 @@ function inPlaceClip(clip,hips){
   for(let i=0;i<hipPosition.values.length;i+=3){hipPosition.values[i]=hips.position.x;hipPosition.values[i+2]=hips.position.z;}
   return new AnimationClip(clip.name,clip.duration,tracks,clip.blendMode);
 }
-function checkScene(gltf,contract){
+// The exact verified rig uses seven embedded texture sources. GLTFLoader can
+// otherwise silently resolve an untextured mesh after a CSP fetch failure.
+export function embeddedActorURL(raw,origin){const url=new URL(raw);if(url.protocol!=='blob:'||url.origin!==origin)throw new Error('External actor dependency refused');return url.href;}
+export function assertActorTextureBindings(scene,dependencies,contract){
+ const size=contract?.textureSize,valid=t=>t?.isTexture===true&&t.source?.data?.width===size&&t.source?.data?.height===size;
+ if(!Number.isInteger(size)||dependencies?.length!==7||dependencies.some(t=>!valid(t)))throw new Error('Exact embedded actor texture decode refused');
+ const dependenciesImages=new Set(dependencies.map(t=>t.source.data));if(dependenciesImages.size!==7)throw new Error('Exact embedded actor source texture count mismatch');
+ const links={Body:['map','normalMap','roughnessMap','metalnessMap'],Hair:['map'],Outfit_original:['map','normalMap','roughnessMap','metalnessMap'],Skin_original:['map','normalMap','roughnessMap','metalnessMap']},seen=new Set(),bound=new Set(),baseColors=new Map();
+ scene.traverse(o=>{if(!o.isSkinnedMesh)return;const props=links[o.name],m=o.material;if(!props||seen.has(o.name)||!m||Array.isArray(m))throw new Error('Exact actor material binding mismatch');seen.add(o.name);
+  for(const key of props){const t=m[key];if(!valid(t)||!dependenciesImages.has(t.source.data))throw new Error('Missing or unbound actor texture: '+o.name+'.'+key);bound.add(t.source.data);}
+  if(props.length>1&&m.roughnessMap.source.data!==m.metalnessMap.source.data)throw new Error('Actor packed roughness/metalness source mismatch');baseColors.set(o.name,m.map.source.data);
+ });
+ if(seen.size!==4||bound.size!==7||new Set(baseColors.values()).size!==3||baseColors.get('Outfit_original')!==baseColors.get('Skin_original'))throw new Error('Exact actor source/mesh texture binding mismatch');
+ return Object.freeze({textureSources:bound.size,skinnedMeshes:seen.size,textureSize:size,baseColorSources:new Set(baseColors.values()).size});
+}
+function checkScene(gltf,contract,dependencies){
+ const textureBindings=assertActorTextureBindings(gltf.scene,dependencies,contract);
   if(!gltf?.scene||!sameSet(gltf.animations?.map(a=>a.name)??[],contract.clipNames))throw new Error('Parsed actor clip contract violated');
   const hips=gltf.scene.getObjectByName('mixamorigHips');
   if(!hips?.isBone||hips.parent?.name!=='Rig'||Math.abs(hips.parent.quaternion.w-1)>1e-6||hips.parent.position.length()>1e-6)throw new Error('Actor rig alignment contract violated');
@@ -116,16 +132,19 @@ function checkScene(gltf,contract){
   // asset every selected mesh has one primitive, explicit names are expected.
   if(!sameSet(skinNames,contract.meshNames))throw new Error('Actor mesh contract violated');
   for(const t of textures){const im=t.source?.data;if(!im||im.width!==contract.textureSize||im.height!==contract.textureSize)throw new Error('Actor texture dimensions mismatch');}
-  return hips;
+  return {hips,textureBindings};
 }
 export async function createActorRuntimeFromBytes(input,mode,{signal,cryptoImpl=globalThis.crypto}={}){
   throwIfAborted(signal);const verified=await verifyActorBytes(input,mode,{cryptoImpl});throwIfAborted(signal);
   // No external URI is permitted by verified envelope; parseAsync decodes the
   // embedded WebP textures in the caller's browser. No renderer is created here.
-  const gltf=await new GLTFLoader().parseAsync(verified.bytes,'');
+  const origin=globalThis.location?.origin;if(!origin||origin==='null')throw new Error('Actor embedded browser origin required');
+  const manager=new LoadingManager();manager.setURLModifier(u=>embeddedActorURL(u,origin));
+  const gltf=await new GLTFLoader(manager).parseAsync(verified.bytes,'');
   try{
     throwIfAborted(signal);
-    const hips=checkScene(gltf,verified.contract),simScene=gltf.scene;
+    const dependencies=await gltf.parser.getDependencies('texture');throwIfAborted(signal);
+    const {hips,textureBindings}=checkScene(gltf,verified.contract,dependencies),simScene=gltf.scene;
     const anchor=new Group();anchor.name='xartists-fictional-visitor-anchor';anchor.add(simScene);
     const mixer=new AnimationMixer(simScene),clips=new Map(),actions=new Map();
     for(const name of activeClips){
@@ -172,7 +191,7 @@ export async function createActorRuntimeFromBytes(input,mode,{signal,cryptoImpl=
       disposeParsedScene(simScene);anchor.removeFromParent();anchor.clear();state=null;current=null;return true;
     }
     select('Idle',{fadeSeconds:0});mixer.update(0);
-    return Object.freeze({anchor,mode,contract:verified.contract,credits:ACTOR_CREDITS,limits:ACTOR_VISUAL_LIMITS,get state(){return state;},get disposed(){return disposed;},select,locomotion,interact,endInteraction,update,dispose});
+    return Object.freeze({anchor,mode,contract:verified.contract,textureBindings,credits:ACTOR_CREDITS,limits:ACTOR_VISUAL_LIMITS,get state(){return state;},get disposed(){return disposed;},select,locomotion,interact,endInteraction,update,dispose});
   }catch(e){disposeParsedScene(gltf.scene);throw e;}
 }
 export async function loadActorRuntime({mode='mobile',assetBaseURL=DEFAULT_BASE,signal,fetchImpl=globalThis.fetch,cryptoImpl=globalThis.crypto}={}){

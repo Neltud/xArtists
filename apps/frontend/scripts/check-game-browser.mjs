@@ -1179,10 +1179,35 @@ try{
     const threshold=shop.z+shop.depth/2+.92
     const frameBudget=await sampleSoftwareFrameBudget(page)
     await walkShopThreshold(page,spawn.z-threshold,frameBudget)
-    await wait(page,'#mode','Intérieur')
    }
    else await page.locator('#enter').click()
-   if(shop.id==='stage-hall'){
+   if(shop.id==='book-hall'){
+    // Native Book intentionally replaces the generic HUD. The physical walking
+    // threshold above must mount the actual rendered room, not a legacy fallback.
+    await wait(page,'#premiumTitle','LIBRAIRIE HORIZON')
+    await page.locator('#premiumBookshopCanvas[data-three-revision="170"]').waitFor({state:'visible',timeout:20000})
+    const native=await page.locator('#premiumBookshopCanvas').evaluate(c=>{const gl=c.getContext('webgl2');return {renderer:!!gl,lost:gl?.isContextLost(),error:gl?.getError(),triangles:Number(c.dataset.triangles),actor:c.dataset.actorState}})
+    assert(native.renderer&&!native.lost&&native.error===0&&native.triangles>0&&native.actor==='verified-textured-rig','Native Book render: '+JSON.stringify(native))
+    assert.equal(await page.locator('#world').getAttribute('data-premium-room'),'book-hall')
+    assert.equal(await page.locator('#world').getAttribute('data-camera-mode'),'eyes')
+    assert(await page.locator('#mode').isHidden())
+    assert(await page.locator('#district').isHidden())
+    assert(await page.locator('#leaveBuilding').isHidden())
+    await wait(page,'#premiumCount','0/3')
+    // Plan reveals the same canonical map without invoking hidden generic HUD.
+    await page.locator('#premiumMapToggle').click()
+    assert.equal(await page.locator('#premiumMapToggle').getAttribute('aria-expanded'),'true')
+    await page.locator('#miniMapPanel').waitFor({state:'visible'})
+    await page.locator('#miniMap').waitFor({state:'visible'})
+    assert.equal(await page.locator('#miniMapPanel').evaluate(e=>e.parentElement.className),'stage')
+    assert.equal(await page.locator('#miniMapPanel').count(),1)
+    await page.locator('#map[data-local-zone="hall"]').waitFor({state:'attached',timeout:20000})
+    const arrival=await page.locator('#map').evaluate(m=>({zone:m.dataset.localZone,x:Number(m.dataset.localX),z:Number(m.dataset.localZ),presentation:m.dataset.presentation}))
+    assert.equal(arrival.presentation,'editions:room');assert(Math.abs(arrival.x)<.1&&Math.abs(arrival.z-3.72)<.5,'Book entrance must arrive in its physical hall: '+JSON.stringify(arrival))
+    await page.locator('#premiumMapToggle').click()
+    assert.equal(await page.locator('#premiumMapToggle').getAttribute('aria-expanded'),'false')
+    assert(await page.locator('#miniMapPanel').isHidden())
+   }else if(shop.id==='stage-hall'){
     // The existing Forum now occupies the rear wing of the Galerie des Horizons.
     // Its entrance opens onto the atrium, not the old generic boutique HUD.
     await wait(page,'#district','Galerie des Horizons');await wait(page,'#mode','RDC · Atrium marchand')
@@ -1193,10 +1218,22 @@ try{
     const arrival=await page.locator('#map').evaluate(m=>({zone:m.dataset.localZone,x:Number(m.dataset.localX),z:Number(m.dataset.localZ)}))
     assert.equal(arrival.zone,'hall');assert(Math.abs(arrival.x)<.1&&Math.abs(arrival.z-15.8)<.1,'Mall entrance must arrive in its physical atrium: '+JSON.stringify(arrival))
    }else{await wait(page,'#district',shop.name);await wait(page,'#mode','Intérieur')}
-   assert(await page.locator('#leaveBuilding').isVisible())
+   const exitControl=shop.id==='book-hall'?'#premiumEmergencyExit':'#leaveBuilding'
+   assert(await page.locator(exitControl).isVisible())
    assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
-   await page.locator('#leaveBuilding').click()
+   await page.locator(exitControl).click()
    await wait(page,'#near',shop.name);
+   if(shop.id==='book-hall'){
+    await page.locator('#premiumBookshopCanvas').waitFor({state:'detached'})
+    await page.locator('#premiumBookshopHud').waitFor({state:'detached'})
+    assert.equal(await page.locator('body').getAttribute('data-premium-bookshop'),null)
+    assert.equal(await page.locator('#map').getAttribute('data-local-zone'),null)
+    assert.equal(await page.locator('#map').getAttribute('data-presentation'),'street')
+    assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
+    const position=await page.evaluate(()=>JSON.parse(localStorage.getItem('culture-city-checkpoint-v1')).player)
+    assert(Math.abs(position.x-shop.door.x)<.1&&Math.abs(position.z-shop.door.z)<.1,'Book exit must restore the physical shop doorway: '+JSON.stringify(position))
+    console.log('PASS native Book walk-in, real WebGL2 renderer, local Plan, visible exit and physical street restoration')
+   }
    if(shop.id==='stage-hall'){
     assert.equal(await page.locator('#map').getAttribute('data-local-zone'),null,'Leaving the atrium must clear its local coordinates');
     assert.equal(await page.locator('#map').getAttribute('data-presentation'),'street');

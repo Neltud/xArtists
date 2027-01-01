@@ -1,0 +1,45 @@
+{
+  "schema": "xartists-dirt-mobile-v1",
+  "sourcePrimitive": {
+    "node": 2,
+    "mesh": 2,
+    "primitive": 0
+  },
+  "sourceBinarySHA256": "9c9812482c78a59789ed32fa842b4cbd9365e09c900c31ebb998e5efe627fe97",
+  "sourceGLTFSHA256": "c533dcce0d1aa4379eb7db04601a04983f8df2422b28578de922655a416e64a9",
+  "sourceTriangles": 53930,
+  "sourceVertices": 34606,
+  "triangles": 15166,
+  "vertices": 4861,
+  "views": [
+    {
+      "offset": 0,
+      "bytes": 58332
+    },
+    {
+      "offset": 58332,
+      "bytes": 58332
+    },
+    {
+      "offset": 116664,
+      "bytes": 38888
+    },
+    {
+      "offset": 155552,
+      "bytes": 90996
+    }
+  ],
+  "stepM": 0.012,
+  "maxRepresentativeDisplacementM": 0.017661813646554947,
+  "positionMinM": [
+    -0.07898939400911331,
+    -0.020643368363380432,
+    -0.0743584930896759
+  ],
+  "positionMaxM": [
+    0.3351912200450897,
+    0.02323356457054615,
+    0.33649539947509766
+  ],
+  "derivation": "Original representative vertices in 12mm spatial bins combined with UV and normal bucket; exact extrema kept; remapped triangles; degenerate and duplicate faces removed. Source positions/normals/UVs copied, material unchanged. Desktop uses exact original dirt; rest mobile exact original."
+}
