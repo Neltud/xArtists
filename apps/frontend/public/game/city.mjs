@@ -3,6 +3,7 @@ import {conversationShot,createLocalDialogueVoice,dialogueRouteChoice} from './c
 import {dialogueText,dialogueTemplate,dialogueFallbackNotice,localizedResidentStory,localizedScriptedDialogue} from './city-dialogue-locale.mjs';
 import {exteriorShadowCasters} from './city-ground-shadow.mjs';
 import {playPrologue} from './cinema/prologue.mjs';
+import {mountEpisodes} from './cinema/episodes.mjs';
 import {createEncounters,lens} from './cinema/encounters.mjs';
 import {NARRATIVE_ID,narrativeRoute,narrativeStatus,narrativeInitialChoice} from './city-narrative.mjs';
 import {addWallTerminal,terminalCameraPose} from './city-wall-terminal.mjs';
@@ -231,7 +232,9 @@ const entranceStates=new Map();let entranceBuffer=null,entranceDirty=true,entryA
 let placeCatalog=null;
 const ids=buildings.map(b=>b.id),storageKey='culture-city-progress-v1';let raw=null;
 try{raw=localStorage.getItem(storageKey)}catch{}
-const progress=readProgress(raw,ids);let missionJournal=null;
+const progress=readProgress(raw,ids);
+const episodes=mountEpisodes(document,progress);
+let missionJournal=null;
 const mysteryMemoryKey='culture-city-mystery-memory-v1';
 let mysteryMemory=readMysteryMemory(null);try{mysteryMemory=readMysteryMemory(localStorage.getItem(mysteryMemoryKey))}catch{}
 let neighborhoodMemory=readNeighborhoodMemory(null);try{neighborhoodMemory=readNeighborhoodMemory(localStorage.getItem(neighborhoodMemoryKey))}catch{}
@@ -1200,6 +1203,7 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
  // Keep player control, simulation, collisions and all quest state in the game.
  arrival=encounters.update({room:inside&&!inside.stair?inside.room:null,id:inside?.b.id,player,
    enabled:arrivalsEnabled,
+   allowIntro:guidedJourney!==NARRATIVE_ID||!inside||episodes.allowsArrival(inside.b.id),
    side:arrivalsEnabled?nearbySideScene():null,
    now:performance.now()});
  if(arrival&&!arrival.side){
@@ -1444,7 +1448,7 @@ function requestJump(){
  if(gameplayPaused()||overview||roadCondition.person<=0||(!inside&&elapsed<stumbleUntil))return;
  ({jump,buffer:jumpBuffer}=pressControlledJump(jump,jumpCeiling()));
 }
-function gameplayPaused(){return toolsOpen(document)||$('mallUnitDialog').open||$('commerceDialog').open||!!film||!!intro||$('talkDialog').open||$('parcelOfferDialog').open||$('moonInfoDialog').open||$('waterMemoryDialog').open||$('secretPathDialog').open||$('outdoorArtDialog').open||$('wardrobeDialog').open||$('artWallDialog').open||$('vendingDialog').open||!$('city-directory').hidden||$('treasureDialog').open||opened||moduleHost.active||screenActive||inspection||parentPaused||document.hidden}
+function gameplayPaused(){return episodes.playing||toolsOpen(document)||$('mallUnitDialog').open||$('commerceDialog').open||!!film||!!intro||$('talkDialog').open||$('parcelOfferDialog').open||$('moonInfoDialog').open||$('waterMemoryDialog').open||$('secretPathDialog').open||$('outdoorArtDialog').open||$('wardrobeDialog').open||$('artWallDialog').open||$('vendingDialog').open||!$('city-directory').hidden||$('treasureDialog').open||opened||moduleHost.active||screenActive||inspection||parentPaused||document.hidden}
 function updateTerminalGuidance(){
  const guide=guidanceFor(inside?.b),desk=$('screenDesk'),limit=$('screenPurposeLimit');if(!inside)return;
  const text=guide?moduleLabels[guide.locale][0]+guide.action:inside.room.desk;if(desk.textContent!==text)desk.textContent=text;markModule(desk,guide?.locale);
@@ -1492,6 +1496,7 @@ function updateJournal(){
  missionJournal?.refresh();
  const j=allLearningRoutes.find(j=>j.id===activeJourney),s=j&&journeyStatus(j,progress),view=j?.id===NARRATIVE_ID?narrativeJourneyPresentation(progress,gameLocale.lang):null,story=view?.story||null;
  const nt=(k,v)=>narrativeText(gameLocale.lang,k,v);
+ episodes.refresh(!!story&&gameLocale.lang==='fr'&&!pageEmbed);
  $('journeyLesson').textContent=view?.lesson||j?.lesson||nt('choose');
  $('journeyProgress').textContent=view?.progress||(s?(s.done+'/'+s.total+' missions'+(s.next?' · prochain lieu : '+buildings.find(b=>b.id===s.next).name:' · parcours terminé')):'');
  if(view){gameLocale.mark($('journeyLesson'));gameLocale.mark($('journeyProgress'))}else for(const id of ['journeyLesson','journeyProgress']){$(id).lang='fr';$(id).dir='ltr'}
@@ -1621,6 +1626,7 @@ let questPresentation={id:null,result:null,mission:null};
 function renderQuest(b,quizOnly,reset=false){
  const canonical=inside?.room.quest||null,shown=canonical?localizeQuizFromSource(b.id,canonical,gameLocale.lang):null,q=shown?.quiz||canonical,lang=shown?.language||'fr',nt=(k,v)=>narrativeText(gameLocale.lang,k,v);
  if(reset||questPresentation.id!==b.id)questPresentation={id:b.id,result:null,mission:guidedJourney===NARRATIVE_ID?narrativeStatus(progress).next?.id===b.id?narrativeStatus(progress).next:null:null};
+ episodes.showReward(b.id,false);
  activeQuest=q?b.id:null;$('quest').hidden=!q;$('questAnswers').replaceChildren();$('questFeedback').textContent='';
  const mark=(el,l=lang)=>{el.lang=l;el.dir=l==='ar'?'rtl':'ltr';};
  const clue=$('questClue'),source=$('questSource'),mission=questPresentation.mission?localizeNarrativeMission(questPresentation.mission,gameLocale.lang):null;
@@ -1633,7 +1639,7 @@ function renderQuest(b,quizOnly,reset=false){
  if(gameLocale.lang!=='fr'&&lang==='fr')clue.textContent+=(clue.textContent?' · ':'')+nt('quizNotice');
  function feedback(){
   if(questPresentation.result==='wrong'){$('questFeedback').textContent=gameLocale.t('quizWrong');mark($('questFeedback'),gameLocale.lang);return;}
-  if(progress.solved.includes(b.id)){const next=guidedJourney===NARRATIVE_ID?localizedNarrativeStatus(progress,gameLocale.lang).next:null;
+  if(progress.solved.includes(b.id)){episodes.showReward(b.id,gameLocale.lang==='fr'&&!pageEmbed);const next=guidedJourney===NARRATIVE_ID?localizedNarrativeStatus(progress,gameLocale.lang).next:null;
    $('questFeedback').textContent=(questPresentation.result==='correct'?'+100 XP · ':gameLocale.t('quizDone')+' ')+q.explanation+(questPresentation.result==='correct'&&guidedJourney===NARRATIVE_ID?(next?' · '+nt('next',{n:next.index})+' — '+next.title:' · '+nt('completed')):'');revealSource();}
  }
  feedback();
@@ -2039,7 +2045,7 @@ function frame(now){
   tickActivityInspection(now);render();if(conversationScene){conversationDirty=false;conversationRenderAt=now;}if(now-hudAt>=100){hudAt=now;minimap();updateHud()}
  }requestAnimationFrame(frame)
 }
-window.addEventListener('keydown',e=>{if(film){if(e.key==='Escape'){e.preventDefault();finishFilm('cancelled')}else if(!e.repeat&&e.key.toLowerCase()==='m'){e.preventDefault();toggleFilmSound()}else if(film.at!==null&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();film.at=Math.max(0,Math.min(HEIST_CINEMATIC_DURATION,film.at+(e.key==='ArrowRight'?10:-10)))}return;}if(intro){if(e.key==='Escape'){e.preventDefault();finishIntro()}else if(e.key==='ArrowRight'){e.preventDefault();$('introNext').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('introPrev').click()}return;}if($('mallUnitDialog').open||$('artWallDialog').open||$('vendingDialog').open||$('waterMemoryDialog').open||$('secretPathDialog').open||$('outdoorArtDialog').open)return;if(inspection){if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&['Escape','e','E'].includes(e.key)){e.preventDefault();closeInspection()}return}if(!$('city-directory').hidden){
+window.addEventListener('keydown',e=>{if(episodes.playing)return;if(film){if(e.key==='Escape'){e.preventDefault();finishFilm('cancelled')}else if(!e.repeat&&e.key.toLowerCase()==='m'){e.preventDefault();toggleFilmSound()}else if(film.at!==null&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();film.at=Math.max(0,Math.min(HEIST_CINEMATIC_DURATION,film.at+(e.key==='ArrowRight'?10:-10)))}return;}if(intro){if(e.key==='Escape'){e.preventDefault();finishIntro()}else if(e.key==='ArrowRight'){e.preventDefault();$('introNext').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('introPrev').click()}return;}if($('mallUnitDialog').open||$('artWallDialog').open||$('vendingDialog').open||$('waterMemoryDialog').open||$('secretPathDialog').open||$('outdoorArtDialog').open)return;if(inspection){if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&['Escape','e','E'].includes(e.key)){e.preventDefault();closeInspection()}return}if(!$('city-directory').hidden){
  if(e.key==='Escape'||(e.key.toLowerCase()==='m'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))){e.preventDefault();setDrawer(false)}
  else if(e.key==='Tab')trapNotebookFocus(e);
  return

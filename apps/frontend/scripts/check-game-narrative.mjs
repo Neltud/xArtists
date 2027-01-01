@@ -47,7 +47,7 @@ assert((await stat(resolve(root,'game/index.html'))).isFile());
 const assetManifest=JSON.parse(await readFile(resolve(root,'game/assets/signature/manifest.json'),'utf8'));
 assert.equal(assetManifest.assets.length,48);
 const artifact=resolve(process.env.NARRATIVE_ARTIFACT_DIR||'narrative-browser-proof');await mkdir(artifact,{recursive:true});
-const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.ttf':'font/ttf','.woff2':'font/woff2','.glb':'model/gltf-binary','.mp3':'audio/mpeg','.wav':'audio/wav'};
+const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.ttf':'font/ttf','.woff2':'font/woff2','.glb':'model/gltf-binary','.mp4':'video/mp4','.mp3':'audio/mpeg','.wav':'audio/wav'};
 const rejectedWrites=[];
 const server=createServer(async(req,res)=>{
  if(!['GET','HEAD'].includes(req.method)){rejectedWrites.push(req.method+' '+req.url);res.writeHead(405).end();return}
@@ -91,9 +91,21 @@ const assertFresh=async page=>{assert.equal(await page.locator('#journeySelect')
 async function assertFirstQuiz(page){
  await page.locator('#portal[open]').waitFor();assert.match(await page.locator('#questTitle').textContent(),/Mission 1\/48/);
  assert.match(await page.locator('#questClue').textContent(),/quartiers/);const current=await progressState(page);assert.deepEqual(current.visited,['guide']);assert.deepEqual(current.solved,[]);
+ const clips=[];page.on('request',req=>{if(req.url().includes('/cinema/episodes/'))clips.push(new URL(req.url()).pathname)});
  const buttons=page.locator('#questAnswers button');await buttons.nth((quests.guide.correct+1)%quests.guide.answers.length).click();
  assert.match(await page.locator('#questFeedback').textContent(),/Essaie/);assert.match(await page.locator('#progress').textContent(),/10 XP/);assert.deepEqual((await progressState(page)).solved,[]);
+ assert(await page.locator('#episodeReward').isHidden());assert.deepEqual(clips,[]);
  await buttons.nth(quests.guide.correct).click();await wait(page,'#questFeedback',/mission 2/i);assert.match(await page.locator('#progress').textContent(),/110 XP/);assert.deepEqual((await progressState(page)).solved,['guide']);assert.equal(await page.evaluate(()=>localStorage.getItem('culture-city-journey-v1')),NARRATIVE_ID);
+ assert.deepEqual(clips,[]);assert.equal(await page.locator('#episodeChoice option').count(),1);
+ await page.locator('#episodeReward').click();
+ await page.locator('#episodeVideo').waitFor({state:'visible'});
+ assert(await page.locator('#episodeVideo').evaluate(el=>el.src.endsWith('/cinema/episodes/01.mp4')));
+ await page.waitForFunction(()=>document.querySelector('#episodeVideo')?.currentTime>0,null,{timeout:60000});
+ assert(clips.length&&clips.every(path=>path.endsWith('/episodes/01.mp4')));
+ assert(await page.locator('#episodeNext').isHidden());
+ await page.locator('#episodeClose').click();
+ assert.equal(await page.locator('#episodeVideo').count(),0);
+ assert.deepEqual((await progressState(page)).solved,['guide']);
 }
 async function accessible(width){
  const {context,page,errors}=await contextFor(width);

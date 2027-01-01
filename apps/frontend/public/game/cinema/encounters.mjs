@@ -660,11 +660,11 @@ export function createEncounters(doc,canvas) {
   doc.defaultView.addEventListener('blur',stop)
   return {
     stop,
-    update({room,id,player,enabled,now,side=null}){
+    update({room,id,player,enabled,now,side=null,allowIntro=true}){
       const changed=lastRoom!==room
       if(changed || (current?.side && current.side!==side?.key)) stop()
       lastRoom=room
-      const intro=changed && room
+      const intro=changed && room && allowIntro
       if(!current && enabled && (intro || (side && !seen.has(side.key)))){
         const script=intro?scriptFor(id,room):side
         const key=intro?null:side.key
