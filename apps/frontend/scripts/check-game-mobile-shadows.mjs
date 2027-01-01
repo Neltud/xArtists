@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 // Actual full built-dist mobile browser review, no synthetic gameplay or GL data.
 // Uses the same pinned Playwright mechanism as the existing sky/depth review.
 import assert from 'node:assert/strict';
@@ -62,7 +63,7 @@ async function until(page,predicate,label,ms=150000){
  throw Error(label+' '+JSON.stringify(last));
 }
 async function settings(page,mode){
- await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();
+ await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();await enableExtendedControls(page);
  const menu=page.locator('.play-more'),summary=menu.locator('summary');
  if(await menu.getAttribute('open')===null)await summary.click();
  await page.locator('#qualityMode').selectOption(mode);

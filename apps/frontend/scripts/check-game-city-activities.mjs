@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict'
 import {waitForRead} from './check-game-poll.mjs'
 import {freeParcels,buildings} from '../public/game/city-map.mjs'
@@ -13,7 +14,7 @@ export async function checkCityActivities(browser,origin){
   page.on('pageerror',error=>errors.push(error.message))
   const activity=page.frameLocator('#serviceFrame')
   await page.goto(origin+'/game/?place=venues',{waitUntil:'domcontentloaded'})
-  await wait(page,'#renderStatus','Ville 3D locale')
+  await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   await page.locator('#menuToggle').tap()
   await wait(page,'#count','1 / 48')
   assert.equal(await page.locator('#notebookArchitecture').isVisible(),false)
@@ -61,7 +62,7 @@ export async function checkCityActivities(browser,origin){
   console.log('PASS first-person casino, walk to physical cabinet, four finite reel examples, city XP ledger and return focus')
 
   await page.goto(origin+'/game/?place=makers-house',{waitUntil:'domcontentloaded'})
-  await wait(page,'#renderStatus','Ville 3D locale')
+  await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   await page.locator('#menuToggle').tap()
   await wait(page,'#count','2 / 48')
   await page.locator('#notebookArchitecture').tap()
@@ -121,7 +122,7 @@ export async function checkCityActivities(browser,origin){
   await guest.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
   const page=await guest.newPage()
   await page.goto(origin+'/game/?place=museum',{waitUntil:'domcontentloaded'})
-  await wait(page,'#renderStatus','Ville 3D locale')
+  await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   await wait(page,'#talk','Archiviste')
   await page.locator('#talk').tap()
   await wait(page,'#talkMessage','galerie 01')
@@ -129,7 +130,7 @@ export async function checkCityActivities(browser,origin){
   await page.locator('#talkClose').tap()
   await waitForRead(()=>focusIs(page,'#talk'),Boolean,{label:'return to museum dialogue control'})
   await page.reload({waitUntil:'domcontentloaded'})
-  await wait(page,'#renderStatus','Ville 3D locale')
+  await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   await page.locator('#talk').tap()
   await wait(page,'#talkMessage','Te revoilà')
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('culture-city-mystery-memory-v1')).encounters),2)

@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {waitForRead} from './check-game-poll.mjs';
 export async function checkGameImpacts(browser,origin,{preview=false}={}){
@@ -30,7 +31,7 @@ export async function checkGameImpacts(browser,origin,{preview=false}={}){
    await page.goto(origin+(useShortcut?'/':'/game/'),{waitUntil:'domcontentloaded'});
    if(useShortcut)await page.locator(item.name==='driver'?'#collisionStart':'#collisionOnFoot').tap();
    const wait=(selector,text)=>page.locator(selector).filter({hasText:text}).waitFor({timeout:45000});
-   await wait('#renderStatus','Ville 3D locale');
+   await wait('#renderStatus','Ville 3D locale');await enableExtendedControls(page);
    if(item.name==='parked'){
     await page.keyboard.down('ArrowRight');
     try{await waitForRead(

@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {buildings} from '../public/game/city-map.mjs';import {roomFor} from '../public/game/city-rooms.mjs';
 import {insideBlocked,stationPoints,nearbyStation,inspectStation} from '../public/game/city-life.mjs';
+import {localizedStudioStation} from '../public/game/city-hud-locale.mjs';
 import {inspectionSubject,inspectionDescription,isolatedInspectionPose} from '../public/game/city-inspection.mjs';
 import {scaleMaterial} from '../public/game/city-luxury.mjs';
 import {LAB_RELIEFOSCOPE,LAB_RELIEFOSCOPE_STATION} from '../public/game/city-lab-reliefoscope.mjs';
@@ -40,13 +41,15 @@ test('all 16 actual assembly and rotation poses use bounded closed volume geomet
 test('actual runtime inspection rebuilds and disposes 3D buffers; accessible mode reads six labels without pretending to render',()=>{
  const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8'),section=(a,z)=>source.slice(source.indexOf(a),source.indexOf(z,source.indexOf(a)));
  const code=section('function mesh(){','// X Dimension:')+section('function appendRoomObject(','function interiorGeometry('),actions=section('function updateLabInspectionControls(){','function adjustInspectionZoom(');
- const bindings={mul:scaleMaterial,EAGLE_MAQUETTE,EAGLE_MAQUETTE_STATION,appendEagleMaquette,eagleMaquetteState,eagleMaquetteReading,moveEagleMaquette,inspectionSubject,inspectionDescription,roomFinish:()=>({light:[1,1,1]})};
+ const bindings={mul:scaleMaterial,EAGLE_MAQUETTE,EAGLE_MAQUETTE_STATION,appendEagleMaquette,eagleMaquetteState,eagleMaquetteReading,moveEagleMaquette,inspectionSubject,inspectionDescription,localizedStudioStation,roomFinish:()=>({light:[1,1,1]})};
  const run=new Function(...Object.keys(bindings),code+`
  return (b,room,station,webgl=true)=>{
   const inside={b,room},before=JSON.stringify(inside),guidedJourney=null;let inspection=null,inspectionZoom=0,inspectionBounds=null,inspectionBuffer=null,last=0;
   const screenActive=false,opened=false,parentPaused=false,moduleHost={active:false},program=webgl?{}:null,deleted=[],gl=webgl?{STATIC_DRAW:1,deleteBuffer:v=>deleted.push(v)}:null,uploaded=[];
   const elements=new Map(),$=id=>{if(!elements.has(id))elements.set(id,{parentElement:{},focus(){},setAttribute(k,v){this[k]=v}});return elements.get(id)},document={querySelector:s=>$(s)};
   const clear=()=>{},isWaveStation=()=>false,updateHud=()=>{},upload=m=>{uploaded.push(m);return m};
+  const gameLocale={lang:'fr'};
+  ${source.match(/^function localizedElement\(id,text,lang=gameLocale.lang\)\{[^\n]*\}$/m)?.[0]||(()=>{throw Error('real localizedElement missing')})()}
   ${actions}
   openInspection(station);const initial=inspectionBuffer?.p.slice(),shown=!$('eagleMaquetteControls').hidden,disabled=$('eagleMaquetteTurn').disabled;
   manipulateEagleMaquette('turn');const turned=inspectionBuffer?.p.slice();

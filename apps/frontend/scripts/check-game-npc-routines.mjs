@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 // Real Chromium guest atlas proof. No state injection; the UI and the
 // existing read-only accepted crowd snapshot are the only observations.
 import assert from 'node:assert/strict';
@@ -149,7 +150,7 @@ try{
    page=await context.newPage();page.setDefaultTimeout(90000);page.on('pageerror',e=>errors.push(e.message));
    const click=async target=>mobile?target.tap():target.click();
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();await enableExtendedControls(page,{map:true});
    await page.locator('#world[data-population-permanent="288"]').waitFor({state:'attached'});
    // Normal guest start, no storage/clock/actor seed. Change graphics
    // through the actual public settings menu, solely for software runner.

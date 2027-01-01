@@ -17,14 +17,21 @@ on:
       - 'apps/frontend/public/game/city-polish.css'
       - 'apps/frontend/scripts/check-game-facade-frame-proof.mjs'
       - 'apps/frontend/scripts/check-game-native-frame-proof.mjs'
+      - 'apps/frontend/scripts/verify-facade-review.mjs'
+      - 'apps/frontend/tests/check-game-facade-frame-proof.test.mjs'
+      - 'apps/frontend/tests/verify-facade-review.test.mjs'
       - 'apps/frontend/tests/city-facade-glass.test.mjs'
       - '.github/workflows/art-hunter-facade-review.yml'
 permissions:
   contents: read
 jobs:
-  facade-review:
+  facade-cases:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [noon-baseline, noon-candidate, night-baseline, night-candidate]
     env:
       VITE_LIA_LIVE_TRADING: '0'
       VITE_PAYBOX_ENABLED: 'false'
@@ -44,18 +51,52 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/xa-browser" --no-save --ignore-scripts playwright@1.51.1
           node "$RUNNER_TEMP/xa-browser/node_modules/playwright/cli.js" install --with-deps chromium
-      - name: Compare original and new window material at fixed noon and night (software WebGL)
+      - name: Measure and capture one fixed solar/material case (software WebGL)
         working-directory: apps/frontend
         run: |
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
-          node scripts/check-game-browser.mjs dist facade-review
-      - name: Preserve actual screenshots and timings
+          node scripts/check-game-browser.mjs dist facade-review "${{ matrix.case }}"
+      - name: Preserve actual case screenshot and timings
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: facade-case-${{ matrix.case }}
+          path: |
+            apps/frontend/facade-review-${{ matrix.case }}.png
+            apps/frontend/facade-review-proof.json
+          if-no-files-found: error
+          retention-days: 7
+
+  # Keep the existing required check name and the canonical artifact format.
+  # Partial, stale, foreign or geometrically inconsistent receipts cannot pass.
+  facade-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    if: always()
+    needs: [facade-cases]
+    steps:
+      - name: Require all four facade cases
+        env:
+          FACADE_RESULT: ${{ needs.facade-cases.result }}
+        run: test "$FACADE_RESULT" = success
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download exact same-run facade receipts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: facade-case-*
+          path: facade-evidence
+          merge-multiple: false
+      - name: Validate all four native PNGs, receipts, hashes and identical geometry
+        run: node apps/frontend/scripts/verify-facade-review.mjs facade-evidence facade-material-review "$GITHUB_SHA" "$GITHUB_RUN_ID"
+      - name: Preserve canonical facade proof
         uses: actions/upload-artifact@v4
         with:
           name: facade-material-review
           path: |
-            apps/frontend/facade-review-*.png
-            apps/frontend/facade-review-proof.json
-          if-no-files-found: warn
+            facade-material-review/facade-review-*.png
+            facade-material-review/facade-review-proof.json
+          if-no-files-found: error
           retention-days: 7

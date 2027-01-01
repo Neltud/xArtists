@@ -1,3 +1,5 @@
+import {Window} from 'happy-dom';
+import {mountMobileControls} from '../public/game/city-mobile-controls.mjs';
 import {addActivityFurniture,activityFurnitureControl,activityFurnitureMotion} from '../public/game/city-activity-furniture.mjs';
 import {completeLearningRoutes,routeFromPage} from '../public/game/city-orientation.mjs';
 import {mountGameLocale,localizeGameHref} from '../public/game/city-locale.mjs';
@@ -164,8 +166,17 @@ test('all interiors have accessible entry and terminal, furniture collision and 
 test('day/night and simulated pedestrians remain bounded',()=>{
  for(let sec=0;sec<=240;sec+=15){const c=life.cityLight(sec);assert(c.day>=.25&&c.day<=1&&c.hour>=0&&c.hour<24);assert.equal(life.pedestrians(sec).length,15);assert(life.pedestrians(sec).every(p=>!blocked(p.x,p.z,.3)));}
 });
-test('every city HUD binding exists in published HTML',()=>{
- const html=read('../public/game/index.html'),engine=read('../public/game/city.mjs');for(const m of engine.matchAll(/\$\('([^']+)'\)/g))assert(html.includes('id="'+m[1]+'"'),m[1]);
+test('every city HUD binding exists in published HTML or the real mounted HUD',async()=>{
+ const html=read('../public/game/index.html'),engine=read('../public/game/city.mjs'),ids=[...engine.matchAll(/\$\('([^']+)'\)/g)].map(m=>m[1]);
+ const dynamic=[...new Set(ids.filter(id=>!html.includes('id="'+id+'"')))];assert.deepEqual(dynamic,['cityHudToolsSummary']);
+ assert.match(engine,/const mobileControls=mountMobileControls\(\{document,window,/);
+ const w=new Window({url:'http://localhost/game/',settings:{disableJavaScriptEvaluation:true,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,disableIframePageLoading:true}}),d=w.document;
+ try{const parsed=new w.DOMParser().parseFromString(html,'text/html');d.body.append(d.importNode(parsed.querySelector('#city-play'),true),d.importNode(parsed.querySelector('#city-directory'),true));
+  const controls=mountMobileControls({document:d,window:w,available:()=>true,paused:()=>false,cancel(){},locale:()=>'fr'});
+  try{const summary=d.getElementById('cityHudToolsSummary');assert(summary);assert.equal(summary.tagName,'SUMMARY');assert.equal(summary.parentElement.id,'cityHudTools');assert.equal(d.querySelectorAll('#cityHudToolsSummary').length,1);summary.focus();assert.equal(d.activeElement,summary);
+   for(const id of ids)assert(html.includes('id="'+id+'"')||d.getElementById(id)===summary,id);
+  }finally{controls.dispose()}assert.equal(d.getElementById('cityHudToolsSummary'),null);
+ }finally{await w.happyDOM.close()}
 });
 
 test('all 45 registered modules and 3 community venues have unique authored 3D programs and a clear central aisle',()=>{

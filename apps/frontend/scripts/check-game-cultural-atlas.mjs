@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 
@@ -9,7 +10,7 @@ export async function checkCulturalAtlas(browser,origin){
   const page=await context.newPage()
   const open=async()=>{
    await page.goto(origin+'/game/?place=tours',{waitUntil:'domcontentloaded'})
-   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000})
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});await enableExtendedControls(page);
    await page.locator('#menuToggle').tap()
    await page.locator('#notebook-tours').tap()
    const atlas=page.frameLocator('#serviceFrame').getByTestId('cultural-atlas')
@@ -56,7 +57,7 @@ export async function checkDailyArtLab(browser,origin){
    return route.continue();
   })
   await page.goto(origin+'/game/?place=daily',{waitUntil:'domcontentloaded'})
-  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000})
+  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});await enableExtendedControls(page);
   await page.locator('#menuToggle').tap()
   await page.locator('#notebook-daily').tap()
   const frame=page.frameLocator('#serviceFrame'),lab=frame.locator('section[aria-labelledby="daily-art-lab-title"]')

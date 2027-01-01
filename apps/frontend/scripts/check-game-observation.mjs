@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {enableExtendedControls,focusWorld} from './check-game-hud-controls.mjs';
 import {waitForRead} from './check-game-poll.mjs';
 import {buildings} from '../public/game/city-map.mjs';
 import {museumWorld,fromMuseum} from '../public/game/city-museum-world.mjs';
@@ -25,6 +26,8 @@ export async function checkGameObservation(browser,origin){
    }else{
     // Choose the software-rendering quality in the harness, not through the feature under test.
     await page.locator('#qualityMode').evaluate(el=>{el.value='performance';el.dispatchEvent(new Event('change'))});
+    await enableExtendedControls(page);
+    await focusWorld(page);
     assert.equal(new URL(page.url()).searchParams.get('room'),'wing');
     const frame=museumWorld(buildings.find(b=>b.id==='museum')).rooms.wing;
     const goal=stationPoints(frame.room).find(s=>s.id===waveMission.station);

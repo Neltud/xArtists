@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {buildings,blocked} from '../public/game/city-map.mjs'
@@ -46,7 +47,7 @@ export async function checkStreetInformation(browser,origin,{capture=async()=>{}
    const page=await context.newPage();page.setDefaultTimeout(120000);page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0})),player);
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();await enableExtendedControls(page);
    await page.locator('#world[data-street-panel-count]:not([data-street-panel-count="0"])').waitFor();
    const details=page.locator('#street-info');await details.locator('summary').click();
    await page.locator('#street-readout').filter({hasText:expected}).waitFor();
