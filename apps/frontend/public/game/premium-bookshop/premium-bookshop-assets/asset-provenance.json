@@ -1,0 +1,1102 @@
+[
+  {
+    "file": "wood_table_001-Diffuse.jpg",
+    "width": 2048,
+    "height": 2048,
+    "sha256": "63ae5cd186197b40f18bc020fe2b652bb08df4d9fc6240c6cbf8a7e3bc32c096",
+    "bytes": 924532,
+    "material": "wood_table_001",
+    "channel": "Diffuse",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_001/wood_table_001_diff_2k.jpg",
+      "md5": "a36483628b915dabf82961ab2a62a85c",
+      "sha256": "63ae5cd186197b40f18bc020fe2b652bb08df4d9fc6240c6cbf8a7e3bc32c096",
+      "bytes": 924532,
+      "path": "reference-download/wood_table_001/wood_table_001_diff_2k.jpg"
+    },
+    "sourcePage": "https://polyhaven.com/a/wood_table_001",
+    "author": "Dimitrios Savva / Rico Cilliers",
+    "license": "CC0",
+    "physicalWidthM": 1.0,
+    "scaleNote": "visual authored UV scale; source width not asserted",
+    "derivedFile": "wood_table_001-Diffuse.jpg",
+    "derivedSHA256": "dbb4fd89e406b3152ae23a7dab6a38dec33ec7477f5a70b13f23ae315cd5b896",
+    "derivedBytes": 402503,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "Lanczos 2k to 1k JPG quality 91, no generated or repainted material"
+  },
+  {
+    "file": "wood_table_001-nor_gl.jpg",
+    "width": 2048,
+    "height": 2048,
+    "sha256": "d56f02c911391267ddc6adc92e8a5bc29b9803196e8d57ad5b9702e6c842dc28",
+    "bytes": 385020,
+    "material": "wood_table_001",
+    "channel": "nor_gl",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_001/wood_table_001_nor_gl_2k.jpg",
+      "md5": "50dbc9fe086df00f6bce819eae6091d1",
+      "sha256": "d56f02c911391267ddc6adc92e8a5bc29b9803196e8d57ad5b9702e6c842dc28",
+      "bytes": 385020,
+      "path": "reference-download/wood_table_001/wood_table_001_nor_gl_2k.jpg"
+    },
+    "sourcePage": "https://polyhaven.com/a/wood_table_001",
+    "author": "Dimitrios Savva / Rico Cilliers",
+    "license": "CC0",
+    "physicalWidthM": 1.0,
+    "scaleNote": "visual authored UV scale; source width not asserted",
+    "derivedFile": "wood_table_001-nor_gl.jpg",
+    "derivedSHA256": "c3fdfaffd4cba4eff7ccb7db88faf793a29d2375b2a81b9ebbfc1692935a532b",
+    "derivedBytes": 115717,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "Lanczos 2k to 1k JPG quality 91, no generated or repainted material"
+  },
+  {
+    "file": "wood_table_001-Rough.jpg",
+    "width": 2048,
+    "height": 2048,
+    "sha256": "c788876d80e4d96598590631f8de92447fb1b0ba1265a812514ee717d270ac3e",
+    "bytes": 963377,
+    "material": "wood_table_001",
+    "channel": "Rough",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_001/wood_table_001_rough_2k.jpg",
+      "md5": "a291ec6bc35b9827175cdd1592c62e03",
+      "sha256": "c788876d80e4d96598590631f8de92447fb1b0ba1265a812514ee717d270ac3e",
+      "bytes": 963377,
+      "path": "reference-download/wood_table_001/wood_table_001_rough_2k.jpg"
+    },
+    "sourcePage": "https://polyhaven.com/a/wood_table_001",
+    "author": "Dimitrios Savva / Rico Cilliers",
+    "license": "CC0",
+    "physicalWidthM": 1.0,
+    "scaleNote": "visual authored UV scale; source width not asserted",
+    "derivedFile": "wood_table_001-Rough.jpg",
+    "derivedSHA256": "155349a9cded7ecf7e4370eac9e256a576fdd78e4d9eb72b60d1a101c837de17",
+    "derivedBytes": 313919,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "Lanczos 2k to 1k JPG quality 91, no generated or repainted material"
+  },
+  {
+    "file": "wood_table_001-AO.jpg",
+    "width": 2048,
+    "height": 2048,
+    "sha256": "2f3b03a12717af4566b41c67d6f87c430464a2dc295e3267fd82e4104575f77f",
+    "bytes": 878608,
+    "material": "wood_table_001",
+    "channel": "AO",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_001/wood_table_001_ao_2k.jpg",
+      "md5": "81d5ec907b151953918094816e1833fa",
+      "sha256": "2f3b03a12717af4566b41c67d6f87c430464a2dc295e3267fd82e4104575f77f",
+      "bytes": 878608,
+      "path": "reference-download/wood_table_001/wood_table_001_ao_2k.jpg"
+    },
+    "sourcePage": "https://polyhaven.com/a/wood_table_001",
+    "author": "Dimitrios Savva / Rico Cilliers",
+    "license": "CC0",
+    "physicalWidthM": 1.0,
+    "scaleNote": "visual authored UV scale; source width not asserted",
+    "derivedFile": "wood_table_001-AO.jpg",
+    "derivedSHA256": "d278ed972b2960efa9146cef5fd636ada2e8740a31959892a5d727a0d4d156df",
+    "derivedBytes": 248805,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "Lanczos 2k to 1k JPG quality 91, no generated or repainted material"
+  },
+  {
+    "file": "concrete_wall_001-Diffuse.jpg",
+    "width": 2048,
+    "height": 2048,
+    "sha256": "6a96c2babde7b65aa11a72e06ea3cc37a76cecc274dfef1125ba33e41d13dd9f",
+    "bytes": 381518,
+    "material": "concrete_wall_001",
+    "channel": "Diffuse",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_001/concrete_wall_001_diff_2k.jpg",
+      "md5": "d707f4f0e15b8c7ef0b62558d1e48c0f",
+      "sha256": "6a96c2babde7b65aa11a72e06ea3cc37a76cecc274dfef1125ba33e41d13dd9f",
+      "bytes": 381518,
+      "path": "reference-download/concrete_wall_001/concrete_wall_001_diff_2k.jpg"
+    },
+    "sourcePage": "https://polyhaven.com/a/concrete_wall_001",
+    "author": "Dimitrios Savva (photography), Rico Cilliers (processing)",
+    "license": "CC0",
+    "physicalWidthM": 1.5,
+    "scaleNote": "page source 1.5m wide; box world UV same source scale, balusters UV mapped by estimated circumference/height",
+    "sourceWidthM": 1.5,
+    "derivedFile": "concrete_wall_001-Diffuse.jpg",
+    "derivedSHA256": "0d1d147ac32684aaf24f2bcfc90009147d12eddfe08a9b8c254f8a247870e009",
+    "derivedBytes": 143335,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "Lanczos 2k to 1k JPG quality 91, no generated or repainted material"
+  },
+  {
+    "file": "concrete_wall_001-nor_gl.jpg",
+    "width": 2048,
+    "height": 2048,
+    "sha256": "75346f4a19c1cd08f2d4ba02843d325b4c6e6dfa9acc9c022273cba72b7ba124",
+    "bytes": 835989,
+    "material": "concrete_wall_001",
+    "channel": "nor_gl",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_001/concrete_wall_001_nor_gl_2k.jpg",
+      "md5": "ad481f22e10c580fd34125ce8eedabf7",
+      "sha256": "75346f4a19c1cd08f2d4ba02843d325b4c6e6dfa9acc9c022273cba72b7ba124",
+      "bytes": 835989,
+      "path": "reference-download/concrete_wall_001/concrete_wall_001_nor_gl_2k.jpg"
+    },
+    "sourcePage": "https://polyhaven.com/a/concrete_wall_001",
+    "author": "Dimitrios Savva (photography), Rico Cilliers (processing)",
+    "license": "CC0",
+    "physicalWidthM": 1.5,
+    "scaleNote": "page source 1.5m wide; box world UV same source scale, balusters UV mapped by estimated circumference/height",
+    "sourceWidthM": 1.5,
+    "derivedFile": "concrete_wall_001-nor_gl.jpg",
+    "derivedSHA256": "1b70e17ab6ca7d863211595ec5d698cf6676ce032def70b99f19425671f072b3",
+    "derivedBytes": 361535,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "Lanczos 2k to 1k JPG quality 91, no generated or repainted material"
+  },
+  {
+    "file": "concrete_wall_001-Rough.jpg",
+    "width": 2048,
+    "height": 2048,
+    "sha256": "00a1c63d928e7d80413f497ffc51efdffd82f7fed73bd66e7d87351107b12922",
+    "bytes": 666082,
+    "material": "concrete_wall_001",
+    "channel": "Rough",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_001/concrete_wall_001_rough_2k.jpg",
+      "md5": "90e6ae403e40b77fe5ff373c39b6916c",
+      "sha256": "00a1c63d928e7d80413f497ffc51efdffd82f7fed73bd66e7d87351107b12922",
+      "bytes": 666082,
+      "path": "reference-download/concrete_wall_001/concrete_wall_001_rough_2k.jpg"
+    },
+    "sourcePage": "https://polyhaven.com/a/concrete_wall_001",
+    "author": "Dimitrios Savva (photography), Rico Cilliers (processing)",
+    "license": "CC0",
+    "physicalWidthM": 1.5,
+    "scaleNote": "page source 1.5m wide; box world UV same source scale, balusters UV mapped by estimated circumference/height",
+    "sourceWidthM": 1.5,
+    "derivedFile": "concrete_wall_001-Rough.jpg",
+    "derivedSHA256": "975f6489e2cea4cc4c0f22d95fb7b1abde3c7f4e23d5495a22f4e50799ca6272",
+    "derivedBytes": 236524,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "Lanczos 2k to 1k JPG quality 91, no generated or repainted material"
+  },
+  {
+    "file": "concrete_wall_001-AO.jpg",
+    "width": 2048,
+    "height": 2048,
+    "sha256": "1e9949de9667b6d40ef4d466b070f00db7986ecb5656682df728676d7d016298",
+    "bytes": 495943,
+    "material": "concrete_wall_001",
+    "channel": "AO",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_001/concrete_wall_001_ao_2k.jpg",
+      "md5": "b2605710ca65252f558d32cb2cfab748",
+      "sha256": "1e9949de9667b6d40ef4d466b070f00db7986ecb5656682df728676d7d016298",
+      "bytes": 495943,
+      "path": "reference-download/concrete_wall_001/concrete_wall_001_ao_2k.jpg"
+    },
+    "sourcePage": "https://polyhaven.com/a/concrete_wall_001",
+    "author": "Dimitrios Savva (photography), Rico Cilliers (processing)",
+    "license": "CC0",
+    "physicalWidthM": 1.5,
+    "scaleNote": "page source 1.5m wide; box world UV same source scale, balusters UV mapped by estimated circumference/height",
+    "sourceWidthM": 1.5,
+    "derivedFile": "concrete_wall_001-AO.jpg",
+    "derivedSHA256": "9cc7b06731998400c85a52032752a4ae8d268414bc2700c7f157700f4931f7f2",
+    "derivedBytes": 186907,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "Lanczos 2k to 1k JPG quality 91, no generated or repainted material"
+  },
+  {
+    "file": "rectangular_paving-Diffuse.jpg",
+    "width": 2048,
+    "height": 2048,
+    "sha256": "8b53fa4454f561e6578e6322f69b426f6beaa832aa4eec341785534c6af24c90",
+    "bytes": 2899518,
+    "material": "rectangular_paving",
+    "channel": "Diffuse",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rectangular_paving/rectangular_paving_diff_2k.jpg",
+      "md5": "7409956ecdd142ba125916b9c59c6f5e",
+      "sha256": "8b53fa4454f561e6578e6322f69b426f6beaa832aa4eec341785534c6af24c90",
+      "bytes": 2899518,
+      "path": "reference-download/rectangular_paving/rectangular_paving_diff_2k.jpg"
+    },
+    "sourcePage": "https://polyhaven.com/a/rectangular_paving",
+    "author": "Dimitrios Savva",
+    "license": "CC0",
+    "physicalWidthM": 2.0,
+    "scaleNote": "page source 2m wide; placement UV at same source scale",
+    "sourceWidthM": 2.0,
+    "derivedFile": "rectangular_paving-Diffuse.jpg",
+    "derivedSHA256": "972caad5483ccc77f9dcf39d32e5474a5f220331250aabcfdfaa65dfb12383e4",
+    "derivedBytes": 254288,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "Lanczos 2k to 1k JPG quality 91, no generated or repainted material"
+  },
+  {
+    "file": "rectangular_paving-nor_gl.jpg",
+    "width": 2048,
+    "height": 2048,
+    "sha256": "f5248ba369183c22c75ad5ded7af22a3541ad799acc026ce11185fdf81432470",
+    "bytes": 3059539,
+    "material": "rectangular_paving",
+    "channel": "nor_gl",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rectangular_paving/rectangular_paving_nor_gl_2k.jpg",
+      "md5": "1e9df449df11d00eaac8400bdcfd6be5",
+      "sha256": "f5248ba369183c22c75ad5ded7af22a3541ad799acc026ce11185fdf81432470",
+      "bytes": 3059539,
+      "path": "reference-download/rectangular_paving/rectangular_paving_nor_gl_2k.jpg"
+    },
+    "sourcePage": "https://polyhaven.com/a/rectangular_paving",
+    "author": "Dimitrios Savva",
+    "license": "CC0",
+    "physicalWidthM": 2.0,
+    "scaleNote": "page source 2m wide; placement UV at same source scale",
+    "sourceWidthM": 2.0,
+    "derivedFile": "rectangular_paving-nor_gl.jpg",
+    "derivedSHA256": "608976cca455e448067b5c7114bf50524e0cbcc40f9b0fc7c07de878e03a0eea",
+    "derivedBytes": 234492,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "Lanczos 2k to 1k JPG quality 91, no generated or repainted material"
+  },
+  {
+    "file": "rectangular_paving-Rough.jpg",
+    "width": 2048,
+    "height": 2048,
+    "sha256": "fa45652282a49496eec3608e102887626182f1dfa5d2ccc4ff90752c7fca364d",
+    "bytes": 1903464,
+    "material": "rectangular_paving",
+    "channel": "Rough",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rectangular_paving/rectangular_paving_rough_2k.jpg",
+      "md5": "7eef141d16f63fed74abe31b69b008a6",
+      "sha256": "fa45652282a49496eec3608e102887626182f1dfa5d2ccc4ff90752c7fca364d",
+      "bytes": 1903464,
+      "path": "reference-download/rectangular_paving/rectangular_paving_rough_2k.jpg"
+    },
+    "sourcePage": "https://polyhaven.com/a/rectangular_paving",
+    "author": "Dimitrios Savva",
+    "license": "CC0",
+    "physicalWidthM": 2.0,
+    "scaleNote": "page source 2m wide; placement UV at same source scale",
+    "sourceWidthM": 2.0,
+    "derivedFile": "rectangular_paving-Rough.jpg",
+    "derivedSHA256": "539e6ca1b4885d65d902a600f5011e04a632c20b148ac8496fb48520ad169d9c",
+    "derivedBytes": 147426,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "Lanczos 2k to 1k JPG quality 91, no generated or repainted material"
+  },
+  {
+    "file": "rectangular_paving-AO.jpg",
+    "width": 2048,
+    "height": 2048,
+    "sha256": "47e0e8b07b6c9f547c72825d10114edd204478ccd5a078cd94f910df3adfdaa2",
+    "bytes": 3046896,
+    "material": "rectangular_paving",
+    "channel": "AO",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rectangular_paving/rectangular_paving_ao_2k.jpg",
+      "md5": "422f559cdd9d1ee8645d965191b24b7c",
+      "sha256": "47e0e8b07b6c9f547c72825d10114edd204478ccd5a078cd94f910df3adfdaa2",
+      "bytes": 3046896,
+      "path": "reference-download/rectangular_paving/rectangular_paving_ao_2k.jpg"
+    },
+    "sourcePage": "https://polyhaven.com/a/rectangular_paving",
+    "author": "Dimitrios Savva",
+    "license": "CC0",
+    "physicalWidthM": 2.0,
+    "scaleNote": "page source 2m wide; placement UV at same source scale",
+    "sourceWidthM": 2.0,
+    "derivedFile": "rectangular_paving-AO.jpg",
+    "derivedSHA256": "19c86e08698b06349910310f2121f214143f646293f0010e374d54d096d8cf74",
+    "derivedBytes": 323909,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "Lanczos 2k to 1k JPG quality 91, no generated or repainted material"
+  },
+  {
+    "derivedFile": "atlas-cover.jpg",
+    "derivedSHA256": "94e81d86ac27348467c3ee5175dafbac2c6d6530b5ae191a697f01345ec47e70",
+    "derivedBytes": 275814,
+    "license": "Original project design",
+    "source": "prepare-assets.py, deterministic authored geometry and title",
+    "derivedWidth": 768,
+    "derivedHeight": 1024,
+    "notes": "fictional editorial display, no real map, supplier, brand claim or artwork reproduction"
+  },
+  {
+    "derivedFile": "memo-cover.jpg",
+    "derivedSHA256": "feda06b361fe8d5b38fc2d787cd6e340f4f9ec944ae0a265fd03e4c3c5b7a3a2",
+    "derivedBytes": 128670,
+    "license": "Original project design",
+    "source": "prepare-assets.py, deterministic authored geometry and title",
+    "derivedWidth": 768,
+    "derivedHeight": 1024,
+    "notes": "fictional editorial display, no real map, supplier, brand claim or artwork reproduction"
+  },
+  {
+    "derivedFile": "forma-cover.jpg",
+    "derivedSHA256": "dcf734a1d042295484e2e77abfd3bde3aaed8e4b6dad601d131476b18460a1a9",
+    "derivedBytes": 93430,
+    "license": "Original project design",
+    "source": "prepare-assets.py, deterministic authored geometry and title",
+    "derivedWidth": 768,
+    "derivedHeight": 1024,
+    "notes": "fictional editorial display, no real map, supplier, brand claim or artwork reproduction"
+  },
+  {
+    "material": "rough_wood",
+    "channel": "Diffuse",
+    "sourcePage": "https://polyhaven.com/a/rough_wood",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_wood/rough_wood_diff_1k.jpg",
+      "sha256": "abc46d8e3163d911220f4ec3a4043b68d2b0c6d750513f80871211acfefb2a98",
+      "bytes": 567074,
+      "md5": "92d4b3dd46bab95248f5a7680b7882e7"
+    },
+    "author": "Rob Tuytel",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "sourceWidthM": 0.5,
+    "physicalWidthM": 0.5,
+    "derivedFile": "rough_wood-Diffuse.jpg",
+    "derivedSHA256": "abc46d8e3163d911220f4ec3a4043b68d2b0c6d750513f80871211acfefb2a98",
+    "derivedBytes": 567074,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "none; exact original source reused from verified local Sacsay stand pack"
+  },
+  {
+    "material": "rough_wood",
+    "channel": "nor_gl",
+    "sourcePage": "https://polyhaven.com/a/rough_wood",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_wood/rough_wood_nor_gl_1k.jpg",
+      "sha256": "3d1c6f098b66d93e52071b41834dd14a424d8cd2f7c4130c62dc062acfa65011",
+      "bytes": 790334,
+      "md5": "1c9829c9023f74c74eaeba28e56e5144"
+    },
+    "author": "Rob Tuytel",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "sourceWidthM": 0.5,
+    "physicalWidthM": 0.5,
+    "derivedFile": "rough_wood-nor_gl.jpg",
+    "derivedSHA256": "3d1c6f098b66d93e52071b41834dd14a424d8cd2f7c4130c62dc062acfa65011",
+    "derivedBytes": 790334,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "none; exact original source reused from verified local Sacsay stand pack"
+  },
+  {
+    "material": "rough_wood",
+    "channel": "Rough",
+    "sourcePage": "https://polyhaven.com/a/rough_wood",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_wood/rough_wood_rough_1k.jpg",
+      "sha256": "4e9ea9962a7e8b69057937e6723c4b0134b949c1ee5cdb5f3687a54113027b09",
+      "bytes": 195056,
+      "md5": "ef62954e4ea0e9cd78757ce79e6eeb58"
+    },
+    "author": "Rob Tuytel",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "sourceWidthM": 0.5,
+    "physicalWidthM": 0.5,
+    "derivedFile": "rough_wood-Rough.jpg",
+    "derivedSHA256": "4e9ea9962a7e8b69057937e6723c4b0134b949c1ee5cdb5f3687a54113027b09",
+    "derivedBytes": 195056,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "none; exact original source reused from verified local Sacsay stand pack"
+  },
+  {
+    "material": "modern_arm_chair_01",
+    "channel": ".gltf",
+    "sourcePage": "https://polyhaven.com/a/modern_arm_chair_01",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modern_arm_chair_01/modern_arm_chair_01_1k.gltf",
+      "sha256": "d31be520add2603447b43acedbdacf9516866f7c89e9ea9230c9edbac9cc6e6a",
+      "bytes": 5121,
+      "md5": "a5ce303bc2962fe98b733fcdfa5a842b"
+    },
+    "author": "Vibrant Nordic",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      820.3444182872772,
+      986.5616858005524,
+      1022.8520567470696
+    ],
+    "sourceWidthM": 0.8203444182872772,
+    "derivedFile": "modern_arm_chair_01.gltf",
+    "derivedSHA256": "d31be520add2603447b43acedbdacf9516866f7c89e9ea9230c9edbac9cc6e6a",
+    "derivedBytes": 5121,
+    "derivedWidth": null,
+    "derivedHeight": null,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "modern_arm_chair_01",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/modern_arm_chair_01",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_nor_gl_1k.jpg",
+      "sha256": "2717b9d22e1d3533e3c7436a0230b00b1d25bf396246679825c8db08edaba0a8",
+      "bytes": 302377,
+      "md5": "6804f34108fcc755f0c84dd3c638270c"
+    },
+    "author": "Vibrant Nordic",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      820.3444182872772,
+      986.5616858005524,
+      1022.8520567470696
+    ],
+    "sourceWidthM": 0.8203444182872772,
+    "derivedFile": "modern_arm_chair_01_pillow_nor_gl_1k.jpg",
+    "derivedSHA256": "2717b9d22e1d3533e3c7436a0230b00b1d25bf396246679825c8db08edaba0a8",
+    "derivedBytes": 302377,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "modern_arm_chair_01",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/modern_arm_chair_01",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_nor_gl_1k.jpg",
+      "sha256": "af328e8530884907cf0d38a675338bb4e2b03c56ed2d21eb5abf505bb67c11de",
+      "bytes": 560864,
+      "md5": "7cece7eccf75588af5b5df9b095d2c97"
+    },
+    "author": "Vibrant Nordic",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      820.3444182872772,
+      986.5616858005524,
+      1022.8520567470696
+    ],
+    "sourceWidthM": 0.8203444182872772,
+    "derivedFile": "modern_arm_chair_01_legs_nor_gl_1k.jpg",
+    "derivedSHA256": "af328e8530884907cf0d38a675338bb4e2b03c56ed2d21eb5abf505bb67c11de",
+    "derivedBytes": 560864,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "modern_arm_chair_01",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/modern_arm_chair_01",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_arm_1k.jpg",
+      "sha256": "fec333290ddfd70e78428251874d30d5410d6d0a956dd84922b0d3f3596e4b7a",
+      "bytes": 321223,
+      "md5": "772495ddbf26ca3de4b31298f10113b9"
+    },
+    "author": "Vibrant Nordic",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      820.3444182872772,
+      986.5616858005524,
+      1022.8520567470696
+    ],
+    "sourceWidthM": 0.8203444182872772,
+    "derivedFile": "modern_arm_chair_01_pillow_arm_1k.jpg",
+    "derivedSHA256": "fec333290ddfd70e78428251874d30d5410d6d0a956dd84922b0d3f3596e4b7a",
+    "derivedBytes": 321223,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "modern_arm_chair_01",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/modern_arm_chair_01",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_diff_1k.jpg",
+      "sha256": "6291421a8db6cd9bbbc8c141aa087465d698427249f813d24c6e5ccdbf0bf536",
+      "bytes": 460937,
+      "md5": "778f1897e07ff81b2bc338f3d463ad1f"
+    },
+    "author": "Vibrant Nordic",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      820.3444182872772,
+      986.5616858005524,
+      1022.8520567470696
+    ],
+    "sourceWidthM": 0.8203444182872772,
+    "derivedFile": "modern_arm_chair_01_legs_diff_1k.jpg",
+    "derivedSHA256": "6291421a8db6cd9bbbc8c141aa087465d698427249f813d24c6e5ccdbf0bf536",
+    "derivedBytes": 460937,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "modern_arm_chair_01",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/modern_arm_chair_01",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_arm_1k.jpg",
+      "sha256": "c76b65200a52cf649a865baf7f879dc34277b923edaac7ec8164eaf7c51c935d",
+      "bytes": 577931,
+      "md5": "9c69cb001df175bddf6d1c2436567fb7"
+    },
+    "author": "Vibrant Nordic",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      820.3444182872772,
+      986.5616858005524,
+      1022.8520567470696
+    ],
+    "sourceWidthM": 0.8203444182872772,
+    "derivedFile": "modern_arm_chair_01_legs_arm_1k.jpg",
+    "derivedSHA256": "c76b65200a52cf649a865baf7f879dc34277b923edaac7ec8164eaf7c51c935d",
+    "derivedBytes": 577931,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "modern_arm_chair_01",
+    "channel": ".bin",
+    "sourcePage": "https://polyhaven.com/a/modern_arm_chair_01",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modern_arm_chair_01/modern_arm_chair_01.bin",
+      "sha256": "8755f2f498c0bb165660379d1b045465751c16bbeaf553c8dd76bb14c16d1ff6",
+      "bytes": 240728,
+      "md5": "5a8f2ea1c79ea484140e484b2a621670"
+    },
+    "author": "Vibrant Nordic",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      820.3444182872772,
+      986.5616858005524,
+      1022.8520567470696
+    ],
+    "sourceWidthM": 0.8203444182872772,
+    "derivedFile": "modern_arm_chair_01.bin",
+    "derivedSHA256": "8755f2f498c0bb165660379d1b045465751c16bbeaf553c8dd76bb14c16d1ff6",
+    "derivedBytes": 240728,
+    "derivedWidth": null,
+    "derivedHeight": null,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "modern_arm_chair_01",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/modern_arm_chair_01",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_diff_1k.jpg",
+      "sha256": "f1935436b460ad5c03ac7ff9d1e1b4aaedcdc9a503d79c257beb8cdac2e9e1f7",
+      "bytes": 228851,
+      "md5": "2e4f64c633c3cb1656ad3eabdb3f0607"
+    },
+    "author": "Vibrant Nordic",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      820.3444182872772,
+      986.5616858005524,
+      1022.8520567470696
+    ],
+    "sourceWidthM": 0.8203444182872772,
+    "derivedFile": "modern_arm_chair_01_pillow_diff_1k.jpg",
+    "derivedSHA256": "f1935436b460ad5c03ac7ff9d1e1b4aaedcdc9a503d79c257beb8cdac2e9e1f7",
+    "derivedBytes": 228851,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "potted_plant_02",
+    "channel": ".gltf",
+    "sourcePage": "https://polyhaven.com/a/potted_plant_02",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_02/potted_plant_02_1k.gltf",
+      "sha256": "c533dcce0d1aa4379eb7db04601a04983f8df2422b28578de922655a416e64a9",
+      "bytes": 6653,
+      "md5": "9999d7e6c51018a85551840e1bdae656"
+    },
+    "author": "Rico Cilliers",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      701.1570334434509,
+      657.3865860700607,
+      841.1787391305552
+    ],
+    "sourceWidthM": 0.7011570334434509,
+    "derivedFile": "potted_plant_02.gltf",
+    "derivedSHA256": "c533dcce0d1aa4379eb7db04601a04983f8df2422b28578de922655a416e64a9",
+    "derivedBytes": 6653,
+    "derivedWidth": null,
+    "derivedHeight": null,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "potted_plant_02",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/potted_plant_02",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_diff_1k.jpg",
+      "sha256": "3643dce6e6c0a9f40129bd837ec1a11802e8f43ea43cb29e58219d82e0ac632b",
+      "bytes": 167700,
+      "md5": "e8a026bd7bfa6497729d855c59da03ce"
+    },
+    "author": "Rico Cilliers",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      701.1570334434509,
+      657.3865860700607,
+      841.1787391305552
+    ],
+    "sourceWidthM": 0.7011570334434509,
+    "derivedFile": "potted_plant_02_leaves_diff_1k.jpg",
+    "derivedSHA256": "3643dce6e6c0a9f40129bd837ec1a11802e8f43ea43cb29e58219d82e0ac632b",
+    "derivedBytes": 167700,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "potted_plant_02",
+    "channel": ".bin",
+    "sourcePage": "https://polyhaven.com/a/potted_plant_02",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_02/potted_plant_02.bin",
+      "sha256": "9c9812482c78a59789ed32fa842b4cbd9365e09c900c31ebb998e5efe627fe97",
+      "bytes": 1852244,
+      "md5": "cdbd4619b2596c9c469ad34676085fa8"
+    },
+    "author": "Rico Cilliers",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      701.1570334434509,
+      657.3865860700607,
+      841.1787391305552
+    ],
+    "sourceWidthM": 0.7011570334434509,
+    "derivedFile": "potted_plant_02.bin",
+    "derivedSHA256": "9c9812482c78a59789ed32fa842b4cbd9365e09c900c31ebb998e5efe627fe97",
+    "derivedBytes": 1852244,
+    "derivedWidth": null,
+    "derivedHeight": null,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "potted_plant_02",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/potted_plant_02",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_rough_1k.jpg",
+      "sha256": "4e92ad8ee0f098050785d9a025e2c5a7d55bc7a7f7e1916cc7627fc7824a938f",
+      "bytes": 114886,
+      "md5": "68ed80fa32791fb0e81df61a75de40b4"
+    },
+    "author": "Rico Cilliers",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      701.1570334434509,
+      657.3865860700607,
+      841.1787391305552
+    ],
+    "sourceWidthM": 0.7011570334434509,
+    "derivedFile": "potted_plant_02_pot_rough_1k.jpg",
+    "derivedSHA256": "4e92ad8ee0f098050785d9a025e2c5a7d55bc7a7f7e1916cc7627fc7824a938f",
+    "derivedBytes": 114886,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "potted_plant_02",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/potted_plant_02",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_rough_1k.jpg",
+      "sha256": "ac8959f70c0e91e77f3cd6fd3f73578b8aed64ac6c33fc34ac027a4e88276960",
+      "bytes": 102396,
+      "md5": "ba934a78cc6496d934c014eb8a33af37"
+    },
+    "author": "Rico Cilliers",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      701.1570334434509,
+      657.3865860700607,
+      841.1787391305552
+    ],
+    "sourceWidthM": 0.7011570334434509,
+    "derivedFile": "potted_plant_02_leaves_rough_1k.jpg",
+    "derivedSHA256": "ac8959f70c0e91e77f3cd6fd3f73578b8aed64ac6c33fc34ac027a4e88276960",
+    "derivedBytes": 102396,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "potted_plant_02",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/potted_plant_02",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_diff_1k.jpg",
+      "sha256": "684949bf24821d7e951d46915366b5a388d2e4ccaaa9d5284e718c83604705e9",
+      "bytes": 155244,
+      "md5": "97e149c93eb0d962e491d4c82d3ce477"
+    },
+    "author": "Rico Cilliers",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      701.1570334434509,
+      657.3865860700607,
+      841.1787391305552
+    ],
+    "sourceWidthM": 0.7011570334434509,
+    "derivedFile": "potted_plant_02_pot_diff_1k.jpg",
+    "derivedSHA256": "684949bf24821d7e951d46915366b5a388d2e4ccaaa9d5284e718c83604705e9",
+    "derivedBytes": 155244,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "potted_plant_02",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/potted_plant_02",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_nor_gl_1k.jpg",
+      "sha256": "e0fe090ff7a511729c9bbe59df7288b400430fdab178529443dec75e0f06007d",
+      "bytes": 127232,
+      "md5": "2420d5c0ab87426f5318a5e91d1ea3bb"
+    },
+    "author": "Rico Cilliers",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      701.1570334434509,
+      657.3865860700607,
+      841.1787391305552
+    ],
+    "sourceWidthM": 0.7011570334434509,
+    "derivedFile": "potted_plant_02_leaves_nor_gl_1k.jpg",
+    "derivedSHA256": "e0fe090ff7a511729c9bbe59df7288b400430fdab178529443dec75e0f06007d",
+    "derivedBytes": 127232,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "potted_plant_02",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/potted_plant_02",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_nor_gl_1k.jpg",
+      "sha256": "981a68721c8b7b9ac26b96d0210334599d5e8f529362f505082c071a0a58e86c",
+      "bytes": 108343,
+      "md5": "fbb44ccc1c6564b2837b79a11ed45d58"
+    },
+    "author": "Rico Cilliers",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      701.1570334434509,
+      657.3865860700607,
+      841.1787391305552
+    ],
+    "sourceWidthM": 0.7011570334434509,
+    "derivedFile": "potted_plant_02_pot_nor_gl_1k.jpg",
+    "derivedSHA256": "981a68721c8b7b9ac26b96d0210334599d5e8f529362f505082c071a0a58e86c",
+    "derivedBytes": 108343,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "wood_floor",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/wood_floor",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_diff_1k.jpg",
+      "sha256": "2a1c07687b6dbb214c4b9213739c6d92d425f1f0fc8ab3ac157f105d78240789",
+      "bytes": 734493,
+      "md5": "b7e927d2bf2f8f103820ff3890c8407c"
+    },
+    "author": "Dimitrios Savva",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      1699.9996900558472,
+      1699.9996900558472
+    ],
+    "sourceWidthM": 1.6999996900558472,
+    "derivedFile": "wood_floor-Diffuse.jpg",
+    "derivedSHA256": "2a1c07687b6dbb214c4b9213739c6d92d425f1f0fc8ab3ac157f105d78240789",
+    "derivedBytes": 734493,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "wood_floor",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/wood_floor",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_nor_gl_1k.jpg",
+      "sha256": "452247f0d0d1b7fc7f8324ff3b6ed60bcc6de1405f4284eeb8d9bce90d4939c2",
+      "bytes": 423303,
+      "md5": "620f174d2c09b579c5d02d37b2106668"
+    },
+    "author": "Dimitrios Savva",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      1699.9996900558472,
+      1699.9996900558472
+    ],
+    "sourceWidthM": 1.6999996900558472,
+    "derivedFile": "wood_floor-nor_gl.jpg",
+    "derivedSHA256": "452247f0d0d1b7fc7f8324ff3b6ed60bcc6de1405f4284eeb8d9bce90d4939c2",
+    "derivedBytes": 423303,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "wood_floor",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/wood_floor",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_rough_1k.jpg",
+      "sha256": "061f1e1293251b2d28c76e3fac1ea9452b0e8648bb8f9b3728e09db386166e5c",
+      "bytes": 527754,
+      "md5": "36146634f1dbd1bc30cd071857584c10"
+    },
+    "author": "Dimitrios Savva",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      1699.9996900558472,
+      1699.9996900558472
+    ],
+    "sourceWidthM": 1.6999996900558472,
+    "derivedFile": "wood_floor-Rough.jpg",
+    "derivedSHA256": "061f1e1293251b2d28c76e3fac1ea9452b0e8648bb8f9b3728e09db386166e5c",
+    "derivedBytes": 527754,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "wood_floor",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/wood_floor",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_ao_1k.jpg",
+      "sha256": "ef1dedddb9c23c6cc16168d3e2728216755921df1d6457e6a10718cf67931252",
+      "bytes": 693227,
+      "md5": "14cb478dcc8d3b7ea8a64c8a71d5eced"
+    },
+    "author": "Dimitrios Savva",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      1699.9996900558472,
+      1699.9996900558472
+    ],
+    "sourceWidthM": 1.6999996900558472,
+    "derivedFile": "wood_floor-AO.jpg",
+    "derivedSHA256": "ef1dedddb9c23c6cc16168d3e2728216755921df1d6457e6a10718cf67931252",
+    "derivedBytes": 693227,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "oak_wood_planks",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/oak_wood_planks",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_wood_planks/oak_wood_planks_diff_1k.jpg",
+      "sha256": "f715ed3e4346e94f971ef8dd61221ff6cc774886c20f65381e01e1dc0bb0a634",
+      "bytes": 696814,
+      "md5": "e9e25ac7abcc482f73214fda23e2de25"
+    },
+    "author": "Dimitrios Savva",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      1200.0000476837158,
+      1200.0000476837158
+    ],
+    "sourceWidthM": 1.2000000476837158,
+    "derivedFile": "oak_wood_planks-Diffuse.jpg",
+    "derivedSHA256": "f715ed3e4346e94f971ef8dd61221ff6cc774886c20f65381e01e1dc0bb0a634",
+    "derivedBytes": 696814,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "oak_wood_planks",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/oak_wood_planks",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_wood_planks/oak_wood_planks_nor_gl_1k.jpg",
+      "sha256": "b4272cb2818f8f33f2620a2dc093c962f34920e9d485a4e132eb6d69de1ba950",
+      "bytes": 392213,
+      "md5": "6a71c23551887b77b29623bb871aefbf"
+    },
+    "author": "Dimitrios Savva",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      1200.0000476837158,
+      1200.0000476837158
+    ],
+    "sourceWidthM": 1.2000000476837158,
+    "derivedFile": "oak_wood_planks-nor_gl.jpg",
+    "derivedSHA256": "b4272cb2818f8f33f2620a2dc093c962f34920e9d485a4e132eb6d69de1ba950",
+    "derivedBytes": 392213,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "oak_wood_planks",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/oak_wood_planks",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_wood_planks/oak_wood_planks_rough_1k.jpg",
+      "sha256": "10ced559145df3c537bf1ccef6dc767ef6c47e134c21a9650bab261fa95ecacf",
+      "bytes": 845590,
+      "md5": "3609ef0a3155ae90b69395431bf8cec1"
+    },
+    "author": "Dimitrios Savva",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      1200.0000476837158,
+      1200.0000476837158
+    ],
+    "sourceWidthM": 1.2000000476837158,
+    "derivedFile": "oak_wood_planks-Rough.jpg",
+    "derivedSHA256": "10ced559145df3c537bf1ccef6dc767ef6c47e134c21a9650bab261fa95ecacf",
+    "derivedBytes": 845590,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "oak_wood_planks",
+    "channel": ".jpg",
+    "sourcePage": "https://polyhaven.com/a/oak_wood_planks",
+    "source": {
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_wood_planks/oak_wood_planks_ao_1k.jpg",
+      "sha256": "caa0a5fe3213863b2fd350a868d953c22da3de91f7252b6d0b2fb65b524b5e0c",
+      "bytes": 633431,
+      "md5": "fcda28889d8921d956a62e8164776dd6"
+    },
+    "author": "Dimitrios Savva",
+    "license": "CC0",
+    "licenseURL": "https://polyhaven.com/license",
+    "dimensionsMM": [
+      1200.0000476837158,
+      1200.0000476837158
+    ],
+    "sourceWidthM": 1.2000000476837158,
+    "derivedFile": "oak_wood_planks-AO.jpg",
+    "derivedSHA256": "caa0a5fe3213863b2fd350a868d953c22da3de91f7252b6d0b2fb65b524b5e0c",
+    "derivedBytes": 633431,
+    "derivedWidth": 1024,
+    "derivedHeight": 1024,
+    "transformation": "None; exact official original 1k bytes, flat basename in pack, references resolved locally"
+  },
+  {
+    "material": "potted_plant_02 mobile dirt only",
+    "derivedFile": "potted_plant_02-dirt-mobile.bin",
+    "derivedSHA256": "dcf63c26e76ce4ee33a8fe4a4cd01ddb1690293cb47c77d3273fa4d596cb617f",
+    "derivedBytes": 246548,
+    "license": "CC0 derived material",
+    "author": "Rico Cilliers (source), xArtists local simplification",
+    "sourcePage": "https://polyhaven.com/a/potted_plant_02",
+    "source": {
+      "sourceURL": "https://api.polyhaven.com/files/potted_plant_02",
+      "sha256": "9c9812482c78a59789ed32fa842b4cbd9365e09c900c31ebb998e5efe627fe97"
+    },
+    "transformation": "Original representative vertices in 12mm spatial bins combined with UV and normal bucket; exact extrema kept; remapped triangles; degenerate and duplicate faces removed. Source positions/normals/UVs copied, material unchanged. Desktop uses exact original dirt; rest mobile exact original.",
+    "sourceTriangles": 53930,
+    "derivedTriangles": 15166,
+    "maxRepresentativeDisplacementM": 0.017661813646554947
+  },
+  {
+    "material": "potted_plant_02 mobile dirt only",
+    "derivedFile": "potted_plant_02-dirt-mobile.json",
+    "derivedSHA256": "6f44116e79380b4cc61f1784246dc3f248d13aa789945e5ae388ec84f836908d",
+    "derivedBytes": 1224,
+    "license": "CC0 derived material",
+    "author": "Rico Cilliers (source), xArtists local simplification",
+    "sourcePage": "https://polyhaven.com/a/potted_plant_02",
+    "source": {
+      "sourceURL": "https://api.polyhaven.com/files/potted_plant_02",
+      "sha256": "9c9812482c78a59789ed32fa842b4cbd9365e09c900c31ebb998e5efe627fe97"
+    },
+    "transformation": "Original representative vertices in 12mm spatial bins combined with UV and normal bucket; exact extrema kept; remapped triangles; degenerate and duplicate faces removed. Source positions/normals/UVs copied, material unchanged. Desktop uses exact original dirt; rest mobile exact original.",
+    "sourceTriangles": 53930,
+    "derivedTriangles": 15166,
+    "maxRepresentativeDisplacementM": 0.017661813646554947
+  },
+  {
+    "derivedFile": "atlas-page-left.jpg",
+    "derivedSHA256": "a2b7e52215ab73e247e18e7876b6d36f81c6a20a2cd5ea9bd42edbe058782d41",
+    "derivedBytes": 352268,
+    "license": "Original project design",
+    "source": "prepare-v6-pages.py derivative of V5 original abstract geometry and typography",
+    "priorOriginalSHA256": "8fdf51184a4fd576a19a2257632cdafe937b3e57ea76367e1f5a29af5bee7dd0",
+    "derivedWidth": 768,
+    "derivedHeight": 1024,
+    "notes": "fictional atlas; darker ink and thicker line weights for mipmap readability, no actual geography or protected work"
+  },
+  {
+    "derivedFile": "atlas-page-right.jpg",
+    "derivedSHA256": "994b7920924a799a40610d38de8f3aed82d1db685d298420abfdb7a8702ab04b",
+    "derivedBytes": 277833,
+    "license": "Original project design",
+    "source": "prepare-v6-pages.py derivative of V5 original abstract geometry and typography",
+    "priorOriginalSHA256": "5e09c046a63918023b1c02606506667cd6fdb61eed1ab428a8d48bbf53c54454",
+    "derivedWidth": 768,
+    "derivedHeight": 1024,
+    "notes": "fictional atlas; darker ink and thicker line weights for mipmap readability, no actual geography or protected work"
+  }
+]
