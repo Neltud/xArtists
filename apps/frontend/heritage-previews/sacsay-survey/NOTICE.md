@@ -1,0 +1,8 @@
+# Sacsayhuamán · relief documentaire / documentary relief
+
+- Source : **Nicodemo Abate, CNR ISPC**, publication 2026, relevé de juin 2024 ; [DOI 10.5281/zenodo.23139323](https://doi.org/10.5281/zenodo.23139323), [record Zenodo](https://zenodo.org/records/23139323), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Source demAll.tif, 121 526 331 octets, SHA256 cd84bbc092b678b335f2442a70b6f3992f0616316fc881f6a4da9d078960cfb1.
+- Modifications / changes : recadrage 400 × 300 m, moyenne GDAL ~1 m, dérivé SHA256 7ce2b271d88c2ec672f04df81350ab10efa6b0436420039a06b61dfc2ac1859a. Conversion Float32 LE, masque de validité et triangulation, coloration illustrative par altitude. / Crop, GDAL average resampling, conversion to Float32 LE, validity mask, triangulation, illustrative altitude shading. See [exact data metadata and hashes](data/metadata.json).
+- EPSG:32719, 120 000 valid samples, elevation range 3553.4863–3647.7585 m. No verified DSM/DTM classification or vertical datum. A nearby ministry reference differs by ~43.1 m; no vertical adjustment applied. Not exact wall faces, individual stones, passage maps, or a georeferenced orthophoto. This is not a reconstruction of historical architecture.
+- Ce mode documentaire est indépendant de l'enquête ludique et ne donne aucun crédit de mission, accès réel, achat ou certification ; aucun partenariat institutionnel suggéré. / Independent documentary mode, no mission credit, real-world access, sales or certification; no institutional endorsement claimed.
+- Renderer: Three.js r170, MIT; bundled copyright/permission terms and [license](THREE-LICENSE.txt).

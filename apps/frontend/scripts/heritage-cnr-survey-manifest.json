@@ -1,0 +1,77 @@
+{
+  "schema": "xartists-cnr-survey-documentary/v1",
+  "route": "/game/heritage/sacsay-survey/",
+  "missionCredit": false,
+  "commerce": false,
+  "files": [
+    {
+      "file": "NOTICE.md",
+      "bytes": 1643,
+      "sha256": "15e8ab8d61289096f64db7fb151d1c91a33861d93e6e129781f2c4a3ac55f62c"
+    },
+    {
+      "file": "THREE-LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
+    },
+    {
+      "file": "data/elevation-f32le.bin",
+      "bytes": 480000,
+      "sha256": "d952c683c31507e8cf62bfca9095305c8955d6355d591a4ec43a37d36a1e78f4"
+    },
+    {
+      "file": "data/metadata.json",
+      "bytes": 3047,
+      "sha256": "3c27fd2af27d2d8c40c3b1dd860e8dbe92e2149c9a857ae510d51d8a6afc1505"
+    },
+    {
+      "file": "data/valid-u8.bin",
+      "bytes": 120000,
+      "sha256": "853534f237ce9adbd671689713b77b1ccdf0cb490c04494e12dc4912f1e37191"
+    },
+    {
+      "file": "documentary-route.mjs",
+      "bytes": 987,
+      "sha256": "2c90424ee9327457aa87666321a764055cd8e5145574f96c909599a593bc6128"
+    },
+    {
+      "file": "index.html",
+      "bytes": 1938,
+      "sha256": "3920e2c3a13e7045e6e4064513f4d792cc122021263939260723a3f903ee3914"
+    },
+    {
+      "file": "survey-model.mjs",
+      "bytes": 7724,
+      "sha256": "833addb32a32174115683cdb1334b583b21f03069878e6ce082b8d3875e01f5a"
+    },
+    {
+      "file": "survey-touch.mjs",
+      "bytes": 4032,
+      "sha256": "c12df7ffd09bed73ae323d888ee4af2cf6783de578de6a4a8cba880a8db0221c"
+    },
+    {
+      "file": "survey-touch.test.mjs",
+      "bytes": 2398,
+      "sha256": "1d5b5e9cde2a14aaf830a907866b8f39fac9b29337ed21be8d0e5cb592e47621"
+    },
+    {
+      "file": "survey.css",
+      "bytes": 2344,
+      "sha256": "2216a8a5cbd6590c7590bb76eedbbaa254acc4bc5f9e05a11fd3619c65245b7b"
+    },
+    {
+      "file": "survey.mjs",
+      "bytes": 11982,
+      "sha256": "780498ee841d5d4c2ac4f0ddef10c47d291bbc77255c16d6ba9df4c99be394ec"
+    },
+    {
+      "file": "survey.test.mjs",
+      "bytes": 5248,
+      "sha256": "8ebca7d754c365856a39411488ef874b6a1c35f33c75723768203eb4374304cd"
+    }
+  ],
+  "bundle": {
+    "bytes": 498166,
+    "sha256": "63796dc45dbe0d3e10d288aec5d21105d212f1b605bdeae619c80635046203b4"
+  }
+}
