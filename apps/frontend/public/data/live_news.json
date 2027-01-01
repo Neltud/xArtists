@@ -1,56 +1,56 @@
 {
   "version": 2,
-  "updatedAt": "2027-01-01T05:31:25.694Z",
+  "updatedAt": "2027-01-01T14:33:11.501Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798781485178",
-      "timestamp": "05:31",
+      "id": "egld-1798813991127",
+      "timestamp": "14:33",
       "source": "EGLD",
       "title": "Cotation publique · $2.46 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1798740000000",
+      "id": "rss-CoinTelegraph-0-1798810383000",
+      "timestamp": "13:33",
+      "source": "CoinTelegraph",
+      "title": "US Bitcoin ETFs post first annual net outflows as investors pull $7.3B",
+      "link": "https://cointelegraph.com/news/bitcoin-etfs-2026-first-year-net-sales?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798810263000",
+      "timestamp": "13:31",
+      "source": "CoinTelegraph",
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798806041000",
+      "timestamp": "12:20",
+      "source": "CoinTelegraph",
+      "title": "Bitcoin starts 2027 below $50K as economist warns of familiar risks",
+      "link": "https://cointelegraph.com/markets/bitcoin-starts-2027-50k-analyst-warns-old-macro-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-3-1798803793000",
+      "timestamp": "11:43",
+      "source": "CoinTelegraph",
+      "title": "Relay halts services as 2027 kicks off with suspected $11M exploit",
+      "link": "https://cointelegraph.com/news/relay-protocol-halts-services-zachxbt-11m-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1798740000000",
       "timestamp": "18:00",
       "source": "CoinTelegraph",
       "title": "Crypto’s New Year’s resolutions: What industry leaders want to see in 2027",
       "link": "https://cointelegraph.com/magazine/cryptos-new-years-resolutions-what-industry-leaders-want-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1798738321000",
+      "id": "rss-CoinTelegraph-5-1798738321000",
       "timestamp": "17:32",
       "source": "CoinTelegraph",
       "title": "Bitcoin battles for $50K as US stocks fall in last 2026 trading session",
       "link": "https://cointelegraph.com/markets/bitcoin-battles-50k-us-stocks-fall-last-2026-trading-session?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-2-1798736369000",
-      "timestamp": "16:59",
-      "source": "CoinTelegraph",
-      "title": "Ethereum researcher urges privacy protocol withdrawals, warns $500M at risk",
-      "link": "https://cointelegraph.com/news/ethereum-researcher-urges-privacy-protocol-withdrawals-warns-500m-at-risk?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-3-1798726218000",
-      "timestamp": "14:10",
-      "source": "CoinTelegraph",
-      "title": "Here’s what happened in crypto today",
-      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-4-1798720829000",
-      "timestamp": "12:40",
-      "source": "CoinTelegraph",
-      "title": "A serial hacker? Bittensor attacker’s wallets linked to 19 incidents",
-      "link": "https://cointelegraph.com/news/bittensor-exploit-points-serial-hacker-19-incidents?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinTelegraph-5-1798720200000",
-      "timestamp": "12:30",
-      "source": "CoinTelegraph",
-      "title": "Latvia draws Polish firms seeking crypto licenses amid MiCA deadlock",
-      "link": "https://cointelegraph.com/news/latvia-crypto-license-hub-poland-mica-deadlock?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "rss-CoinDesk-0-1798732966000",
@@ -79,6 +79,27 @@
       "source": "CoinDesk",
       "title": "U.S. agencies, led by NSA, call for urgent post-quantum upgrade as older encryption faces faster phase-out",
       "link": "https://www.coindesk.com/markets/2026/12/31/u-s-agencies-led-by-nsa-call-for-urgent-post-quantum-upgrade-as-older-encryption-faces-faster-phase-out"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798736369000",
+      "timestamp": "16:59",
+      "source": "CoinTelegraph",
+      "title": "Ethereum researcher urges privacy protocol withdrawals, warns $500M at risk",
+      "link": "https://cointelegraph.com/news/ethereum-researcher-urges-privacy-protocol-withdrawals-warns-500m-at-risk?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-4-1798720829000",
+      "timestamp": "12:40",
+      "source": "CoinTelegraph",
+      "title": "A serial hacker? Bittensor attacker’s wallets linked to 19 incidents",
+      "link": "https://cointelegraph.com/news/bittensor-exploit-points-serial-hacker-19-incidents?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-5-1798720200000",
+      "timestamp": "12:30",
+      "source": "CoinTelegraph",
+      "title": "Latvia draws Polish firms seeking crypto licenses amid MiCA deadlock",
+      "link": "https://cointelegraph.com/news/latvia-crypto-license-hub-poland-mica-deadlock?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
       "id": "egld-1798751844390",
@@ -177,27 +198,6 @@
       "source": "CoinDesk",
       "title": "New York says new stablecoin regime meets GENIUS Act standards",
       "link": "https://www.coindesk.com/policy/2026/12/30/new-york-says-new-stablecoin-regime-meets-genius-act-standards"
-    },
-    {
-      "id": "rss-CoinDesk-3-1798643500000",
-      "timestamp": "15:11",
-      "source": "CoinDesk",
-      "title": "Coinbase says Solana deposit bug behind $87.5 million hack of corporate funds",
-      "link": "https://www.coindesk.com/business/2026/12/30/coinbase-says-solana-deposit-bug-behind-usd87-5-million-hack-of-corporate-funds"
-    },
-    {
-      "id": "egld-1798664646349",
-      "timestamp": "21:04",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.53 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-1-1798659507000",
-      "timestamp": "19:38",
-      "source": "CoinTelegraph",
-      "title": "New York overhauls stablecoin rules ahead of GENIUS Act rollout",
-      "link": "https://cointelegraph.com/news/new-york-overhauls-stablecoin-rules-genius-act-rollout?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }

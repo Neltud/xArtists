@@ -16,9 +16,15 @@ on:
 permissions:
   contents: read
 jobs:
-  sky-shadow:
+  sky-cases:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Keep the physical cloudy quay in its own runner; soft WebGL can need
+    # more wall time without changing any rendering or movement assertion.
+    timeout-minutes: ${{ matrix.scenario == 'desktop-canal' && 45 || 30 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [desktop-day, desktop-canal, mobile]
     env:
       VITE_LIA_LIVE_TRADING: '0'
       VITE_PAYBOX_ENABLED: 'false'
@@ -44,10 +50,22 @@ jobs:
         run: |
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
           export SKY_SHADOW_SCREENSHOTS="$RUNNER_TEMP/sky-shadow-proof"
-          node scripts/check-game-sky-shadow.mjs dist
+          node scripts/check-game-sky-shadow.mjs dist "${{ matrix.scenario }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sky-shadow-proof
+          name: sky-shadow-proof-${{ matrix.scenario }}
           path: ${{ runner.temp }}/sky-shadow-proof/
           if-no-files-found: warn
+
+  # Retain the required check name and fail unless every native shard succeeds.
+  sky-shadow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    if: always()
+    needs: [sky-cases]
+    steps:
+      - name: Require all sky cases
+        env:
+          SKY_RESULT: ${{ needs.sky-cases.result }}
+        run: test "$SKY_RESULT" = success

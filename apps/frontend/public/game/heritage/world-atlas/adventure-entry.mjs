@@ -1,5 +1,31 @@
 import{experienceExtra}from'./atlas-experience-copy-eight.mjs';
 import{atlasText}from'./atlas-locale.mjs';
+import {documentaryLinkURL} from './cnr-survey-link.mjs';
+import {inegiDocumentaryLinkURL} from './inegi-survey-link.mjs';
+
+// Documentary viewers are independent of the story planner and its release gates.
+const reliefLabels = {
+ fr: ['Reliefs 3D documentaires', 'Teotihuacán', 'Sacsayhuamán'],
+ en: ['Documentary 3D terrain', 'Teotihuacán', 'Sacsayhuamán'],
+ es: ['Relieves 3D documentales', 'Teotihuacán', 'Sacsayhuamán'],
+ de: ['Dokumentarische 3D-Reliefs', 'Teotihuacán', 'Sacsayhuamán'],
+ ru: ['Документальные 3D-модели рельефа', 'Теотиуакан', 'Саксайуаман'],
+ uk: ['Документальні 3D-моделі рельєфу', 'Теотіуакан', 'Саксайуаман'],
+ zh: ['实测三维地形', '特奥蒂瓦坎', '萨克塞瓦曼'],
+ ar: ['تضاريس ثلاثية الأبعاد موثّقة', 'تيوتيهواكان', 'ساكسايهوامان']
+};
+export function documentaryVisits(lang) {
+ const locale = Object.hasOwn(reliefLabels, lang) ? lang : 'fr';
+ const [heading, teo, sacsay] = reliefLabels[locale];
+ return {
+  heading, viewer: locale === 'fr' ? 'fr' : 'en',
+  links: [
+   {name: teo, href: inegiDocumentaryLinkURL(locale)},
+   {name: sacsay, href: documentaryLinkURL(locale)}
+  ]
+ };
+}
+
 // One existing world map; the planner only selects existing catalogue cards.
 // A story selection grants no mission credit, travel, purchase or film access.
 import {bucegiLaunchURL} from './bucegi-portal.mjs';
@@ -44,10 +70,25 @@ export async function mountExperience({doc=document,win=window}={}){
  const el=(tag,text,attrs={})=>{const e=doc.createElement(tag);if(text)e.textContent=text;for(const [k,v]of Object.entries(attrs))e.setAttribute(k,v);return e};
  const panel=el('section','',{id:'atlasExperience','aria-labelledby':'atlasExperienceTitle'}),title=el('h2',c.heading,{id:'atlasExperienceTitle'}),nav=el('div','',{role:'group','aria-label':c.heading}),hint=el('p','',{id:'atlasExperienceHint'}),plan=el('details','',{id:'atlasExperiencePlanner'}),summary=el('summary',c.plan),list=el('div','',{class:'experience-sites'}),status=el('p','',{role:'status',id:'atlasExperienceStatus'}),back=el('a',c.back,{href:'../../?lang='+lang,class:'experience-back'});
  const free=el('button',c.free,{type:'button','data-experience-mode':'exploration'}),story=el('button',c.story,{type:'button','data-experience-mode':'story'});
- nav.append(free,story);plan.append(summary,list,status);panel.append(title,nav,hint,plan,back);main.before(panel);
+ const {heading, viewer, links} = documentaryVisits(lang);
+ const playLabel = {fr:'Parcours 3D · décors artistiques',en:'3D trails · artistic settings',es:'Rutas 3D · recreaciones artísticas',de:'3D-Pfade · künstlerische Kulissen',ru:'3D-маршруты · художественные сцены',uk:'3D-маршрути · художні сцени',zh:'三维探索 · 艺术场景',ar:'مسارات ثلاثية الأبعاد · مشاهد فنية'};
+ const play = el('nav','',{id:'atlasTrails','aria-labelledby':'atlasTrailsTitle'});
+ play.append(el('strong',playLabel[lang],{id:'atlasTrailsTitle'}));
+ for (const [i,site] of ['teotihuacan','sacsayhuaman'].entries()) {
+  play.append(el('a',links[i].name,{href:'../trails/?site='+site+'&lang='+lang}));
+ }
+ const reliefs = el('nav', '', {id:'atlasReliefs', 'aria-labelledby':'atlasReliefsTitle'});
+ const label = el('strong', heading, {id:'atlasReliefsTitle'});
+ label.append(el('bdi', viewer.toUpperCase()));
+ reliefs.append(label);
+ for (const {name, href} of links) {
+  reliefs.append(el('a', name, {href, hreflang:viewer}));
+ }
+ nav.append(free,story);plan.append(summary,list,status);panel.append(title,nav,hint,play,reliefs,plan,back);main.before(panel);
  let stored=null;try{stored=win.sessionStorage.getItem(UI_KEY)}catch{}
  const update=(mode,write=false)=>{
   panel.dataset.experience=mode;free.setAttribute('aria-pressed',String(mode==='exploration'));story.setAttribute('aria-pressed',String(mode==='story'));hint.textContent=mode==='story'?c.storyHint:c.freeHint;
+  play.hidden=reliefs.hidden=mode!=='exploration';
   plan.open=mode==='story';status.textContent='';
   if(write){const url=new URL(win.location.href);url.searchParams.set('experience',mode);if(url.href!==win.location.href)win.history.pushState({...win.history.state,atlasExperience:mode},'',url);try{win.sessionStorage.setItem(UI_KEY,mode)}catch{}}
  };
