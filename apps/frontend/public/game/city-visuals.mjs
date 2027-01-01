@@ -379,6 +379,28 @@ void main(){
  if(facadeGlass>.5){metallic=.08;if(detailLevel<.5){roughness=.12;metallic=.12;}}
  if(foliage>.5){roughness=.87;metallic=0.;}
  float streetWear=0.,materialAO=1.;
+ // Arrival district visual floor: actual world selection, exterior only.
+ // Keep a low-cost stable macro material on reduced render scale, where the
+ // full normal-map path is disabled. No extra texture, ray or dynamic loop.
+ bool arrivalDistrict=interior<.5&&abs(worldPos.x)<=24.&&worldPos.z>=-52.&&worldPos.z<=52.;
+ if(arrivalDistrict&&detailLevel<.5){
+  float nearArrival=1.-smoothstep(15.,44.,length((eyePos-worldPos).xz));
+  if(kind>21.5&&kind<22.5&&horizontal<.45){
+   vec2 masonry=surfacePlane(worldPos,n)*vec2(1.38,2.4);
+   masonry.x+=mod(floor(masonry.y),2.)*.5;
+   vec2 seam=min(fract(masonry),1.-fract(masonry));
+   float joint=smoothstep(.021,.065,min(seam.x,seam.y));
+   finish=mix(1.,mix(.82,.96+.055*coarse,joint),nearArrival);
+  }else if(kind>14.5&&kind<15.5&&horizontal>.6){
+   vec2 tile=worldPos.xz*vec2(1.25,1.66);tile.x+=mod(floor(tile.y),2.)*.5;
+   vec2 seam=min(fract(tile),1.-fract(tile));
+   finish=mix(1.,mix(.82,.96+.035*coarse,smoothstep(.028,.075,min(seam.x,seam.y))),nearArrival);
+  }else if(kind>13.5&&kind<14.5){
+   // Avoid subpixel grain/noise at reduced raster, retain broad asphalt variation.
+   finish=.95+.035*coarse+.025*sin(worldPos.x*.72+worldPos.z*.54);
+  }
+ }
+
  if(detailLevel>.5){
   float fineFade=1.-smoothstep(16.,58.,length((eyePos-worldPos).xz));
   if(kind>13.5&&kind<14.5){
@@ -588,6 +610,15 @@ void main(){
   vec3 glow=mix(vec3(.92,.56,.24),vec3(.69,.79,.87),step(.90,surface.z));
   vec3 behindGlass=base*.42+vec3(.025,.034,.04)+glow*warm*night*(.29+.18*surface.z);
   lit=mix(behindGlass,reflectedSky,fresnelPane)+spec*sunTint*.20*ndl*daylight;
+ }else if(arrivalDistrict&&facadeGlass>.5&&detailLevel<.5){
+  // The actual pane has a stable seed; reduced mode previously ignored it.
+  // Analytical sky/ground reflection only, not a transparent or occupied window.
+  vec3 reflected=reflect(-viewDir,n);
+  float horizon=smoothstep(-.20,.48,reflected.y);
+  vec3 reflectedSky=mix(vec3(.24,.23,.20),sky*.92+vec3(.16,.18,.20),horizon);
+  float paneFresnel=.24+.50*pow(1.-ndv,3.);
+  vec3 behindGlass=base*(.52+.18*surface.z)+vec3(.033,.039,.037);
+  lit=mix(behindGlass,reflectedSky,paneFresnel)+spec*sunTint*.14*ndl*daylight;
  }else if((kind>3.5&&kind<4.5)||facadeGlass>.5){
   vec3 reflected=reflect(-viewDir,n);float horizon=smoothstep(-.28,.55,reflected.y);
   vec3 glassEnvironment=detailLevel>.5?skyEnvironment(reflected,roughness):mix(vec3(.12,.13,.16),sky+.12,horizon);
@@ -601,6 +632,12 @@ void main(){
  lit+=F0*(.06+.04*daylight);
  float vivid=max(color.r,max(color.g,color.b))-min(color.r,min(color.g,color.b));
  lit+=color*max(0.,vivid-.48)*(.10+.22*(1.-daylight));
+ // Neutral indirect street bounce for the actual arrival materials, only in
+ // daylight. Not an emissive facade or global relighting of heritage scenes.
+ if(arrivalDistrict&&kind>.5&&((kind<5.5&&kind>1.5)||kind<1.5||(kind>13.5&&kind<18.5)||(kind>21.5&&kind<22.5))){
+  float lift=.10+.055*max(n.y,0.);
+  lit+=base*vec3(1.,.96,.89)*lift*daylight;
+ }
  vec3 mapped=lit/(vec3(.69)+lit*.42);
  // This sample is rendered from a true mirrored camera above the same
  // authored water plane. Only the canal top receives the static mirror.

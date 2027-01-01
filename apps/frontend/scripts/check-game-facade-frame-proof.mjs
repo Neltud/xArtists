@@ -149,9 +149,16 @@ export async function reviewFacadeCase({chromium,origin,label,seconds,enabled,ou
    });
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
+    // The material benchmark uses real rear view in BOTH isolated processes.
+    // Confirm default eyes, then select behind using the visible user control.
+    const eye=page.locator('#eyeView');await eye.waitFor({state:'visible',timeout:60000});
+    await page.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-street-framing="walk"]').waitFor({state:'attached',timeout:60000});assert.equal(await eye.getAttribute('aria-pressed'),'true');
+    await eye.click();
+    await page.locator('#world[data-camera-requested="follow"][data-camera-mode="follow"][data-camera-fallback="false"][data-camera-street-framing="walk"]').waitFor({state:'attached',timeout:60000});assert.equal(await eye.getAttribute('aria-pressed'),'false');
    await page.locator('.play-more > summary').click();await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %');await page.locator('.play-more > summary').click();
    await page.locator('#world[data-static-world-triangles]').waitFor({state:'attached',timeout:30000});assert(changedClock&&changedMaterial,'expected review module interception did not run');
    const canvas=page.locator('#world'),clip=await canvas.boundingBox();assert(clip&&clip.width>=300&&clip.height>=300);
+    assert.equal(await canvas.getAttribute('data-camera-requested'),'follow');assert.equal(await canvas.getAttribute('data-camera-mode'),'follow');
    const frame=await canvas.evaluate(c=>({triangles:Number(c.dataset.staticWorldTriangles),glError:c.getContext('webgl')?.getError()??-1}));assert(frame.triangles>1000&&frame.glError===0);
    const result=await action({page,canvas,clip,frame});assert.deepEqual(errors,[]);return result;
   }finally{try{await context?.close()}finally{await isolated.close();console.log('FACADE PROCESS CLOSED '+JSON.stringify({label,enabled,phase:kind}))}}

@@ -59,7 +59,7 @@ export function mountMobileControls({document,window,available,paused,cancel,loc
   moveExisting(document.getElementById('renderStatus'),nav,nav?.querySelector('.camera-quick')||null);
   for(const id of ['menuToggle','artWallButton'])restoreOne(document.getElementById(id));
   for(const id of ['wardrobeOpen','introOpen','filmOpen','skyLook','compactHud','leaveBuilding']){
-   const el=document.getElementById(id);if(advanced)restoreOne(el);else moveExisting(el,drawerActions);
+   const el=document.getElementById(id);if(advanced||id==='leaveBuilding'&&!bookshop&&!el?.hidden&&available())restoreOne(el);else moveExisting(el,drawerActions);
   }
   for(const id of ['enter','galleryWorkshop','cityCommerce','stadiumAction','parcelOfferButton','muralOpen'])moveExisting(document.getElementById(id),actionCore);
   // Extended controls are an explicit player option. Restore all genuine native

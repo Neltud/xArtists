@@ -157,3 +157,39 @@ export function enclosedConnectorCamera({player,yaw,zoom=1,aspect=1.6,walkable,h
  if(Number.isFinite(elevation))center=aimElevation(center,eye,elevation);
  return {eye,center,eyeView,automatic:eyeView&&!firstPerson,distance:d,fov:eyeView?subjectiveFov(aspect,zoom):aspect<1?Math.PI/2.5:Math.PI/2.75};
 }
+
+// Ordinary street walking only. The position is the actual locomotion anchor;
+// the close rear camera uses the same horizontal collision sweep as legacy Follow.
+// Ground is the authored walking surface measured under the player; a rear
+// camera above another slope also respects the measured ground below its eye.
+export function streetWalkCamera({player,yaw,zoom=1,aspect=1.6,ground=0,jump=0,firstPerson=true,isBlocked,groundAt,previousDistance=null,dt=0,elevation=null}){
+ const base=Number.isFinite(ground)?ground:0,up=clamp(Number.isFinite(jump)?jump:0,0,2);
+ const desired=3.4*zoomDistance(zoom,0);
+ const d=firstPerson?0:recoverFollowDistance(previousDistance,clearCameraDistance(player.x,player.z,yaw,desired,isBlocked),dt);
+ const eyeView=firstPerson||d<MIN_FOLLOW_DISTANCE;
+ const dir=[Math.sin(yaw),Math.cos(yaw)],x=player.x+(eyeView?0:dir[0]*d),z=player.z+(eyeView?0:dir[1]*d);
+ const localGround=typeof groundAt==='function'?groundAt(x,z):base;
+ const y=eyeView?base+1.72+up:Math.max(base+1.95+up*.35,(Number.isFinite(localGround)?localGround:base)+1.65);
+ const eye=[x,y,z];
+ let center=eyeView?[x-dir[0]*2,y,z-dir[1]*2]:[player.x-dir[0]*.55,base+1.45+up*.45,player.z-dir[1]*.55];
+ if(Number.isFinite(elevation))center=aimElevation(center,eye,elevation);
+ return {eye,center,eyeView,automatic:eyeView&&!firstPerson,distance:d,desired,fov:eyeView?subjectiveFov(aspect,zoom):aspect<1?Math.PI/2.5:Math.PI/3};
+}
+export function streetWalkCameraEligible({inside=false,driving=false,flying=false,electric=false,overview=false,wide=false,inspection=false,screen=false,intro=false,film=false,conversation=false,recovery=false,special=false}={}){
+ return !inside&&!driving&&!flying&&!electric&&!overview&&!wide&&!inspection&&!screen&&!intro&&!film&&!conversation&&!recovery&&!special;
+}
+
+// Short exterior action label only: the existing interior labels stay unchanged.
+const streetBehindCopy={
+ fr:['Derrière','Vue rapprochée derrière le personnage (C)'],
+ en:['Behind','Close view behind the character (C)'],
+ es:['Detrás','Vista cercana detrás del personaje (C)'],
+ de:['Dahinter','Nahe Ansicht hinter der Figur (C)'],
+ ru:['Сзади','Близкий вид за персонажем (C)'],
+ uk:['Позаду','Близький вигляд позаду персонажа (C)'],
+ zh:['身后','角色身后近景视角（C）'],
+ ar:['خلف','منظور قريب خلف الشخصية (C)']
+};
+export function streetBehindLabels(lang){
+ const l=Object.hasOwn(streetBehindCopy,lang)?lang:'fr',r=streetBehindCopy[l];return {lang:l,short:r[0],key:r[0]+' · C',aria:r[1]};
+}

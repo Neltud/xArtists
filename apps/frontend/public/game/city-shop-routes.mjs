@@ -1,3 +1,4 @@
+import {quickGuideLabels} from './city-quick-guide.mjs';
 import {mallStops,mallStop} from './city-mall-wayfinding.mjs';
 import {buildings,gardenShops,nearbyGardenKiosk} from './city-map.mjs'
 import {shoppingSites,nearbyShopping} from './city-shopping.mjs'
@@ -14,7 +15,7 @@ export function atShop(shop,point){
  return shop.indoor?nearbyShopping(point)?.id===shop.id:nearbyGardenKiosk(point)?.shopId===shop.id
 }
 
-export function mountShopRoutes({position,mode,guide}){
+export function mountShopRoutes({position,mode,guide,locale=()=>document.documentElement?.lang||'fr'}){
  const panel=document.getElementById('cityShops')
  if(!panel)return
  const list=document.getElementById('shopChoice')
@@ -29,10 +30,15 @@ export function mountShopRoutes({position,mode,guide}){
   list.append(group)
  }
  const selected=()=>shops.find(s=>s.id===list.value)
+ const quick=document.getElementById('cityQuickBookshop'),book=shops.find(s=>s.id==='book-hall'&&s.indoor);
+ // Reuse the canonical Book destination and the same route callback as the dropdown.
+ if(quick)quick.onclick=()=>{const kind=mode();if(book&&kind!=='accessible'&&kind!=='car')guide(book,null)};
  function refresh(){
+  const kind=mode();
+  if(quick){const lang=locale();quick.hidden=!book||kind==='accessible';quick.disabled=kind==='car';quick.lang=lang;quick.dir=lang==='ar'?'rtl':'ltr';const label=quickGuideLabels(lang).bookAction;if(quick.textContent!==label)quick.textContent=label;}
   const shop=selected()
   if(!shop)return
-  const p=position(),kind=mode(),isMall=shop.id==='stage-hall'
+  const p=position(),isMall=shop.id==='stage-hall'
   stops.hidden=!isMall
   const distance=Math.round(Math.hypot(shop.door.x-p.x,shop.door.z-p.z))
   const detail=kind==='accessible'?'Visite du lieu associé':kind==='car'?'Descends du véhicule pour suivre le trajet à pied.':

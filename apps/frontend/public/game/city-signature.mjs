@@ -353,6 +353,19 @@ export function pitchedRoofSupport(b){
  // Insets keep all four roof corners on that top, allowing shallow eaves.
  return {kind,x:wing?-side*b.w*.18:0,z:wing?0:-b.depth*.09,halfW:b.w*(wing?.24:.325),halfD:b.depth*(wing?.36:.315)};
 }
+// Original exterior material schedule for the seven canonical arrival-district services.
+ // The existing building footprints, aperture plan and triangle budget are untouched.
+ // Solid spires use ashlar rather than an uninterrupted painted glass block.
+ const arrivalFacades=Object.freeze({
+  lia:{stone:[.72,.69,.60],belt:[.60,.56,.47],trim:[.43,.39,.31],glass:[.19,.31,.34],solidCore:false},
+  agents:{stone:[.69,.55,.42],belt:[.81,.70,.54],trim:[.32,.29,.26],glass:[.21,.34,.36],solidCore:false},
+  command:{stone:[.74,.71,.64],belt:[.67,.61,.49],trim:[.42,.34,.25],glass:[.15,.28,.31],solidCore:true},
+  lightning:{stone:[.77,.67,.53],belt:[.55,.47,.36],trim:[.34,.32,.28],glass:[.19,.29,.28],solidCore:true},
+  lab:{stone:[.74,.75,.67],belt:[.54,.59,.51],trim:[.36,.40,.34],glass:[.22,.36,.33],solidCore:false},
+  simulation:{stone:[.66,.47,.35],belt:[.81,.68,.49],trim:[.42,.31,.24],glass:[.20,.31,.33],solidCore:false},
+  entities:{stone:[.60,.66,.57],belt:[.74,.74,.62],trim:[.36,.40,.33],glass:[.18,.32,.32],solidCore:true}
+ });
+ export function arrivalFacadeMaterials(id){return Object.hasOwn(arrivalFacades,id)?arrivalFacades[id]:null;}
 export function signatureBuilding(b){
  if(!b||typeof b.id!=='string'||![b.w,b.depth,b.height].every(v=>Number.isFinite(v)&&v>=6)||b.height>35||(b.id==='venues'?b.w>150||b.depth>120:b.id==='editions'?b.w>32||b.depth>40:b.w>35||b.depth>35))throw Error('Invalid building');
  const p=luxuryProfile(b.group),identity=facadeIdentity(b),heritage=heritageProfile(b.id),blend=(a,c,k)=>a.map((v,i)=>v*(1-k)+c[i]*k),colors=[blend(identity.stone,heritage.stone,.30),p.floor,blend(identity.trim,heritage.accent,.35),identity.glass,identity.wood,(!BESPOKE_EXTERIORS.includes(b.id)&&artDirection(b.id)?.lamp)||[.95,.80,.52]],materials=palette.map(([name,kind,roughness,metallic],i)=>({name,kind,color:colors[i],roughness,metallic}));
@@ -372,6 +385,13 @@ export function signatureBuilding(b){
   materials[0]={...materials[0],name:'Pierre claire de Sfumato',color:[.80,.76,.66]};
   materials[1]={...materials[1],color:[.84,.79,.68]};materials[2]={...materials[2],color:[.55,.43,.27]};
   materials[3]={...materials[3],color:[.21,.38,.35]};materials[4]={...materials[4],name:'Ardoise de Sfumato',kind:'stone',color:[.20,.26,.27]};
+ }
+ const arrival=arrivalFacadeMaterials(b.id);
+ if(arrival){
+  materials[0]={...materials[0],name:'Pierre de taille · ashlar original',kind:'ashlar',color:arrival.stone,roughness:.83,metallic:0};
+  materials[1]={...materials[1],name:'Bandeau minéral · finition mate',kind:'stone',color:arrival.belt,roughness:.77,metallic:0};
+  materials[2]={...materials[2],name:'Menuiserie métallique patinée',color:arrival.trim};
+  materials[3]={...materials[3],color:arrival.glass};
  }
  const g=geometryBuilder(materials),{box,frustum,arch,chamfer}=g,w=b.w,d=b.depth,h=b.height,front=d/2-.17,seed=[...b.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),round=['arena','globe','observatory','fountain','parliament'].includes(b.shape),tower=['spire','tower','network','exchange','command'].includes(b.shape),top=h*(tower?.78:.72),family=b.group;
  if(b.id==='editions'){
@@ -397,7 +417,7 @@ export function signatureBuilding(b){
   const side=seed%2?1:-1;
   box(0,0,.34,0,w*.92,Math.min(top-.34,3.05),d*.92);
   if(tower){
-   chamfer(3,-side*w*.11,3.39,-d*.04,w*.58,top-3.39,d*.80,w*.072);
+   chamfer(arrival?.solidCore?0:3,-side*w*.11,3.39,-d*.04,w*.58,top-3.39,d*.80,w*.072);
    box(0,side*w*.27,3.39,-d*.16,w*.33,(top-3.39)*.55,d*.60);
    box(2,-side*w*.38,3.39,0,w*.055,top-3.39,d*.76);
   }else if(['villa','atelier','factory','press','billboard'].includes(b.shape)){

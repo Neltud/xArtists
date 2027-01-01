@@ -42,7 +42,7 @@ import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
-const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-desktop-exterior','core-desktop-halls','core-desktop-interiors','core-desktop-persistence','core-mobile','core-services','expansion','expansion-navigation','expansion-world','expansion-venues','vehicle-timing','facade-review'].includes(scenario),'Unknown ART HUNTER test scenario')
+const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-desktop-exterior','core-desktop-halls','core-desktop-interiors','core-desktop-persistence','core-mobile','core-services','core-services-discovery','core-services-book','core-services-rest','expansion','expansion-navigation','expansion-world','expansion-venues','vehicle-timing','facade-review'].includes(scenario),'Unknown ART HUNTER test scenario')
 const facadeCase=process.argv[4]||'all';assert(process.argv.length<=5&&(scenario==='facade-review'?['all','noon-baseline','noon-candidate','night-baseline','night-candidate'].includes(facadeCase):facadeCase==='all'),'Unknown or misplaced ART HUNTER facade case');
 const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf'}
 const server=createServer(async(req,res)=>{
@@ -176,6 +176,11 @@ try{
  assert.equal(await page.locator('#city-directory').isVisible(),false)
  assert.equal(await page.locator('.xa-app').count(),0)
  assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2))
+ // Actual exterior vehicle proof requires the genuine follow camera, selected
+ // through the new default-eyes player control (no camera mutation).
+ const vehicleEye=page.locator('#eyeView');await vehicleEye.waitFor({state:'visible',timeout:60000});
+ await page.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-street-framing="walk"]').waitFor({state:'attached',timeout:60000});assert.equal(await vehicleEye.getAttribute('aria-pressed'),'true');
+ await vehicleEye.click();await page.locator('#world[data-camera-requested="follow"][data-camera-mode="follow"][data-camera-fallback="false"][data-camera-street-framing="walk"]').waitFor({state:'attached',timeout:60000});assert.equal(await vehicleEye.getAttribute('aria-pressed'),'false');
  // Actual exterior frame: explicit quality selects at most one near-camera meshes.
  await page.locator('.play-more > summary').click();await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %');
  await page.locator('#world[data-hero-vehicles="0"]').waitFor({state:'attached',timeout:30000});
@@ -258,14 +263,15 @@ try{
  console.log('PASS theme explains the crypto route and gives a named direction without opening a service')
  const stage=await page.locator('.stage').boundingBox();assert(stage&&stage.height>450&&stage.width>=1430);assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2));
  console.log('PASS legacy link opens the guided city route and fullscreen viewport')
+ await page.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-street-framing="walk"][data-camera-elevation="0"]').waitFor({state:'visible'});
  await page.locator('#skyLook').click()
  await page.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
  await page.locator('#skyLook').click()
- await page.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ await page.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-elevation="0"]').waitFor({state:'visible'})
  const skyBox=await page.locator('#world').boundingBox();assert(skyBox)
  await page.mouse.move(skyBox.x+skyBox.width*.5,skyBox.y+skyBox.height*.75);await page.mouse.down();await page.mouse.move(skyBox.x+skyBox.width*.5,skyBox.y+skyBox.height*.12,{steps:10});await page.mouse.up()
  await page.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
- await page.keyboard.press('Home');await page.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ await page.keyboard.press('Home');await page.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-elevation="0"]').waitFor({state:'visible'})
  console.log('PASS direct sky button and actual vertical mouse drag')
  await page.locator('.play-more > summary').click()
  await page.locator('#skyMode').selectOption('mist')
@@ -283,10 +289,11 @@ try{
  await skyMobile.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const skyMobilePage=await skyMobile.newPage();await skyMobilePage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(skyMobilePage,'#renderStatus','Ville 3D locale');await enableExtendedControls(skyMobilePage);
+ await skyMobilePage.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-street-framing="walk"][data-camera-elevation="0"]').waitFor({state:'visible'});
  await skyMobilePage.locator('#skyLook').tap()
  await skyMobilePage.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
  await skyMobilePage.locator('#skyLook').tap()
- await skyMobilePage.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ await skyMobilePage.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-elevation="0"]').waitFor({state:'visible'})
  const touchBox=await skyMobilePage.locator('#world').boundingBox();assert(touchBox)
  // The control overlay reserves the lower corners for real input buttons.
  // Exercise exactly the same vertical drag distance through a genuine clear
@@ -311,7 +318,7 @@ try{
  for(let i=1;i<=8;i++)await skyTouch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx,y:Math.round(sy+(ey-sy)*i/8),id:1}]})
  await skyTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
  await skyMobilePage.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
- await skyMobilePage.locator('#skyLook').tap();await skyMobilePage.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ await skyMobilePage.locator('#skyLook').tap();await skyMobilePage.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-elevation="0"]').waitFor({state:'visible'})
  await skyTouch.detach();console.log('PASS mobile sky button and actual vertical touch drag')
  await skyMobilePage.locator('.play-more > summary').tap()
  await skyMobilePage.locator('#skyMode').selectOption('cloud')
@@ -858,7 +865,7 @@ try{
   await m.setViewportSize({width,height:844})
   assert.equal(await m.locator('.play-more').getAttribute('open'),null)
   assert.equal(await m.locator('.play-help').getAttribute('open'),null)
-  assert.deepEqual(await m.locator('.play-core button').evaluateAll(nodes=>nodes.map(node=>node.id)),['vehicle','electricFlightAction','flightTrialAction','brake','jumpAction','eagleAction','talk','enter','galleryWorkshop','cityCommerce','stadiumAction','parcelOfferButton','muralOpen']);assert.equal(await m.locator('#cityHudTools #leaveBuilding').count(),1,'actual exit in compact menu');assert.equal(await m.locator('#leaveBuilding').count(),1)
+  assert.deepEqual(await m.locator('.play-core button').evaluateAll(nodes=>nodes.map(node=>node.id)),['vehicle','electricFlightAction','flightTrialAction','brake','jumpAction','eagleAction','leaveBuilding','talk','enter','galleryWorkshop','cityCommerce','stadiumAction','parcelOfferButton','muralOpen']);assert.equal(await m.locator('#cityHudTools #leaveBuilding').count(),0,'actual compact exit is direct, not hidden in tools');assert.equal(await m.locator('.play-core #leaveBuilding').count(),1);assert.equal(await m.locator('#leaveBuilding').count(),1);assert(await m.locator('#leaveBuilding').isVisible(),'actual direct compact exit must be visible')
   assert(await m.locator('#electricFlightAction').isHidden(),'flight control cannot occupy the touch row indoors')
   assert(await m.locator('#flightTrialAction').isHidden(),'flight trial cannot occupy the touch row indoors')
   assert.equal(await m.locator('.play-primary .pad').count(),0)
@@ -967,7 +974,10 @@ try{
  await mobile.close()
  await checkStadiumGates(browser,origin)
  }
- if(['all','core','core-services'].includes(scenario)){
+ // Keep the all/core/core-services command exhaustive. CI launches independent
+ // discovery, native Book, and remaining service shards in fresh Chromium processes.
+ const fullServices=['all','core','core-services'].includes(scenario)
+ if(fullServices||scenario==='core-services-discovery'){
  await checkWaterMemoryStreet(browser,origin)
  // The public build shows unavailable panels without contacting a price provider.
  const markets=await browser.newContext({viewport:{width:1280,height:900}})
@@ -1157,10 +1167,15 @@ try{
  await gardenPage.locator('#closePortal').click()
  assert.deepEqual(gardenErrors,[]);await gardenContext.close()
  console.log('PASS accessible garden kiosk links to the existing service without a transaction')
+ }
+ if(fullServices||scenario==='core-services-book'||scenario==='core-services-rest'){
  const shopContext=await browser.newContext({viewport:{width:1440,height:1000}})
  try{
   await shopContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
   for(const [i,shop] of shoppingSites.entries()){
+   // Filter by authoritative site identity, retaining the original index/threshold
+   // and every assertion (including the genuine native exit click).
+   if(scenario==='core-services-book'&&shop.id!=='book-hall'||scenario==='core-services-rest'&&shop.id==='book-hall')continue;
    const page=await shopContext.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message))
    const spawn=i===0?{x:shop.x,z:shop.z+shop.depth/2+1.5}:shop.door
    await page.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),spawn)
@@ -1242,7 +1257,9 @@ try{
    assert.deepEqual(errors,[]);await page.close()
   }
  }finally{await shopContext.close()}
- console.log('PASS four walk-in shops, walking threshold, return to street and WebGL')
+ console.log(fullServices?'PASS four walk-in shops, walking threshold, return to street and WebGL':scenario==='core-services-book'?'PASS native Book walk-in shop, walking threshold, return to street and WebGL':'PASS three other walk-in shops, return to street and WebGL')
+ }
+ if(fullServices||scenario==='core-services-rest'){
  const retailContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  try{
   await retailContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
