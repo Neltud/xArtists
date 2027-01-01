@@ -1,0 +1,119 @@
+{
+  "schema": "xartists-inegi-survey-documentary/v1",
+  "route": "/game/heritage/teo-survey/",
+  "missionCredit": false,
+  "commerce": false,
+  "newAtlasSite": false,
+  "sourceDataset": "INEGI E14B21B1 DSM UPC794551134504 2025",
+  "bundle": {
+    "bytes": 499284,
+    "sha256": "19d15ec36d19344ec76cf7d64b20366d7cce1f3e7076de0fa67a583243186663"
+  },
+  "files": [
+    {
+      "file": "NOTICE.md",
+      "bytes": 2734,
+      "sha256": "2f0d92c32b7cbbe99ce10977bbec468477d0451312e5e790f63ae2d99830aaa6"
+    },
+    {
+      "file": "THREE-LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
+    },
+    {
+      "file": "data/elevation-f32le.bin",
+      "bytes": 4642092,
+      "sha256": "63a8de019c27373287b25f416030c934fb86e93d9f184eec84cd91e48ec6a25e"
+    },
+    {
+      "file": "data/metadata.json",
+      "bytes": 4155,
+      "sha256": "bd32c6f7b0cf3d668a655db11f469d92fc42b0a5f0fce1d9f266c738d54696d1"
+    },
+    {
+      "file": "data/source/e14b21b1_ms.bil.aux.xml",
+      "bytes": 2393,
+      "sha256": "6d91e98cf3e253c581a40837bce092b513ca646cf646083e8d641e627f8d54a2"
+    },
+    {
+      "file": "data/source/e14b21b1_ms.bil.xml",
+      "bytes": 6660,
+      "sha256": "3e1b0dfa91d844c0d5a5493439854e463ce7fd7cc65c35fb3f1aedac4907121a"
+    },
+    {
+      "file": "data/source/e14b21b1_ms.hdr",
+      "bytes": 293,
+      "sha256": "5e5b520ae6e21761f500df89e20cca431aca5f36364b483f6e149321ffe5b590"
+    },
+    {
+      "file": "data/source/e14b21b1_ms.prj",
+      "bytes": 413,
+      "sha256": "20d8247fb50ef22c973dba46cf0c4762263e43404c970d6801643ef7db7f19d8"
+    },
+    {
+      "file": "data/source/e14b21b1_ms.stx",
+      "bytes": 64,
+      "sha256": "006afee79a2c21c8731d84cc7cceb2f95bdeb5731f584a55e1819fbce10d38bd"
+    },
+    {
+      "file": "data/source/e14b21b1_ms.txt",
+      "bytes": 27982,
+      "sha256": "aefb853a66d006812788186b4c5a1c5b9a9298de17f31f9b28a953df63a42e9a"
+    },
+    {
+      "file": "data/source/e14b21b1_ms.xml",
+      "bytes": 26198,
+      "sha256": "5e4e7f462b3059451f6bb126d9f51ff8d6d50fe9746f40d217a7b7a2ebd4b0a8"
+    },
+    {
+      "file": "data/source/metadatos_mds_1.5m.txt",
+      "bytes": 4247,
+      "sha256": "01b81988bb516525c3ec221d797375fc5fa1f39358c2a2009436e7af102e9d36"
+    },
+    {
+      "file": "data/valid-u8.bin",
+      "bytes": 1160523,
+      "sha256": "13f5915469a4ffda250958c1a5d9696ad4675d56929ce7cf5ea8f1878143e02e"
+    },
+    {
+      "file": "documentary-route.mjs",
+      "bytes": 970,
+      "sha256": "830a40a64f0408b0b0238813958e4ab10060b39cd814c4e3f75ea88915154b32"
+    },
+    {
+      "file": "index.html",
+      "bytes": 1947,
+      "sha256": "c11e44a391f916d5d53450483d9a6ba57124abd859bf983862dff9467d83f454"
+    },
+    {
+      "file": "survey-model.mjs",
+      "bytes": 8103,
+      "sha256": "09480705f73bbd9dcbc9f4474c24d9c5e986dcf4bc6f9befb94eadfeafa05047"
+    },
+    {
+      "file": "survey-touch.mjs",
+      "bytes": 4032,
+      "sha256": "c12df7ffd09bed73ae323d888ee4af2cf6783de578de6a4a8cba880a8db0221c"
+    },
+    {
+      "file": "survey-touch.test.mjs",
+      "bytes": 2398,
+      "sha256": "1d5b5e9cde2a14aaf830a907866b8f39fac9b29337ed21be8d0e5cb592e47621"
+    },
+    {
+      "file": "survey.css",
+      "bytes": 2344,
+      "sha256": "2216a8a5cbd6590c7590bb76eedbbaa254acc4bc5f9e05a11fd3619c65245b7b"
+    },
+    {
+      "file": "survey.mjs",
+      "bytes": 12314,
+      "sha256": "09e425978b18318c98a3e675dc7468a3b16f6fceaea0d47315b89d3714ec9da7"
+    },
+    {
+      "file": "survey.test.mjs",
+      "bytes": 7402,
+      "sha256": "c2023e78491f6ed55d37b20e80672086612dc4e3e38bff2cf3fd62879a0b1aa8"
+    }
+  ]
+}
