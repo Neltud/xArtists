@@ -7,7 +7,7 @@
 #atlasExperience .experience-back{grid-column:1/-1;color:var(--accent);justify-content:flex-start;padding:0;width:fit-content}
 #atlasExperienceStatus{margin:4px 0 0}#atlasExperienceStatus:empty{display:none}
 @media(max-width:850px){#atlasExperience{margin:8px 12px 0;grid-template-columns:1fr;padding:10px 12px;gap:5px}#atlasExperience h2{font-size:18px}}
-#atlasReliefs:not([hidden]) {
+:is(#atlasReliefs,#atlasTrails):not([hidden]) {
  grid-column:1/-1;
  display:flex;
  flex-wrap:wrap;
@@ -15,9 +15,9 @@
  gap:6px 10px;
  font-size:14px;
 }
-#atlasReliefs strong {font-weight:500;color:var(--ink)}
-#atlasReliefs bdi {margin-inline-start:8px;font-size:11px;color:var(--muted)}
-#atlasReliefs a {
+:is(#atlasReliefs,#atlasTrails) strong {font-weight:500;color:var(--ink)}
+:is(#atlasReliefs,#atlasTrails) bdi {margin-inline-start:8px;font-size:11px;color:var(--muted)}
+:is(#atlasReliefs,#atlasTrails) a {
  display:inline-flex;
  align-items:center;
  justify-content:center;
@@ -29,8 +29,10 @@
  background:var(--bg);
  text-decoration:none;
 }
-#atlasReliefs a:hover, #atlasReliefs a:focus-visible {border-color:currentColor;text-decoration:underline}
+:is(#atlasReliefs,#atlasTrails) a:hover, :is(#atlasReliefs,#atlasTrails) a:focus-visible {border-color:currentColor;text-decoration:underline}
 @media(max-width:600px){
- #atlasReliefs strong {width:100%}
- #atlasReliefs a {flex:1}
+ :is(#atlasReliefs,#atlasTrails) strong {width:100%}
+ :is(#atlasReliefs,#atlasTrails) a {flex:1}
 }
+
+#atlasTrails a{background:var(--accent);color:var(--bg);font-weight:650}
