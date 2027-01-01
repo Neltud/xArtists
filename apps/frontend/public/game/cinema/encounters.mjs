@@ -1,3 +1,4 @@
+import {levels} from './levels.mjs'
 import {narrativeMissions} from '../city-narrative.mjs'
 import {createLocalDialogueVoice} from '../city-npc-conversation.mjs'
 
@@ -593,21 +594,60 @@ export function createEncounters(doc,canvas) {
   bar.append(label,line,audio,skip)
   const seen=new Set()
   let current=null,lastRoom=null,spoken=false
+  let playerAudio=null
+  function stopRecording(){
+    const clip=playerAudio
+    playerAudio=null
+    if(!clip)return
+    clip.onerror=null
+    clip.pause()
+    clip.removeAttribute('src')
+    clip.load()
+    delete canvas.dataset.dub
+  }
+  function playRecording(){
+    if(!spoken||!current?.recording)return
+    const clip=doc.createElement('audio')
+    playerAudio=clip
+    const failure=()=>{
+      if(playerAudio!==clip||!current)return
+      stopRecording()
+      current.recording=null
+      audio.hidden=!voice.available('fr-FR')
+      if(current.beat>=0)speak()
+    }
+    clip.onerror=failure
+    clip.src=new URL('./voix/'+current.recording+'.mp3',import.meta.url).href
+    canvas.dataset.dub='loading'
+    try{clip.play().then(()=>{
+      if(playerAudio===clip)canvas.dataset.dub='playing'
+    }).catch(failure)}catch{failure()}
+  }
   function stop(){
     if(!current)return
     current=null
+    stopRecording()
     voice.stop()
     bar.remove()
     delete canvas.dataset.encounter
   }
   function speak(){
     voice.stop()
-    if(spoken && current)voice.start(current.lines[current.beat],'fr-FR')
+    if(spoken && current && !playerAudio)voice.start(current.lines[current.beat],'fr-FR')
   }
   audio.onclick=()=>{
+    if(!current)return
     spoken=!spoken
     audio.textContent=spoken?'Couper la voix':'Activer la voix'
-    speak()
+    if(spoken&&current.recording){
+      current.start=performance.now()
+      current.beat=-1
+      playRecording()
+    }else{
+      if(playerAudio)current.start=performance.now()-playerAudio.currentTime*1000
+      stopRecording()
+      speak()
+    }
   }
   skip.onclick=stop
   doc.addEventListener('keydown',e=>{
@@ -630,14 +670,18 @@ export function createEncounters(doc,canvas) {
         const key=intro?null:side.key
         if(key)seen.add(key)
         current={...script,side:key,start:now,x:player.x,z:player.z,beat:-1}
-        audio.hidden=!voice.available('fr-FR')
+        current.recording=intro&&script.lines===exchanges.get(id)&&Object.hasOwn(levels,id)?id:null
+        audio.hidden=!current.recording&&!voice.available('fr-FR')
+        audio.textContent=spoken?'Couper la voix':'Activer la voix'
         canvas.parentElement.append(bar)
         canvas.dataset.encounter=key||id
+        playRecording()
       }
       if(!current)return
-      const seconds=(now-current.start)/1000
-      if(!enabled||seconds>=8||(!current.side&&Math.hypot(player.x-current.x,player.z-current.z)>.22)){stop();return}
-      const beat=seconds<3.4?0:1
+      const elapsed=Math.max(0,(now-current.start)/1000)
+      const seconds=playerAudio?playerAudio.currentTime:elapsed
+      if(!enabled||playerAudio?.ended||elapsed>12||seconds>=8||(!current.side&&Math.hypot(player.x-current.x,player.z-current.z)>.22)){stop();return}
+      const beat=seconds<(playerAudio?3.75:3.4)?0:1
       if(beat!==current.beat){
         current.beat=beat
         label.textContent=current.title+' · '+(beat?'Guide':'Vous')
@@ -645,7 +689,10 @@ export function createEncounters(doc,canvas) {
         speak()
       }
       bar.style.opacity=String(Math.min(1,(8-seconds)*2))
-      return {seconds,beat,side:current.side,mouth:voice.mouth()}
+      const mouth=playerAudio
+        ? (playerAudio.paused?0:parseInt(levels[current.recording][Math.floor(seconds*30)]||'0',16)/15)
+        : voice.mouth()
+      return {seconds,beat,side:current.side,mouth}
     }
   }
 }

@@ -16,7 +16,7 @@ const ROUTES = ['/workspace/wallet','/explore/daily','/explore/tours','/', '/auc
 function copyGame(f){
   const game=new URL('../public/game/',import.meta.url)
   const modules=readdirSync(game).filter(name=>name.endsWith('.mjs'))
-  modules.push('cinema/encounters.mjs','cinema/prologue.mjs','cinema/atlas-entry.mjs')
+  modules.push('cinema/levels.mjs','cinema/encounters.mjs','cinema/prologue.mjs','cinema/atlas-entry.mjs')
   const portraits=readdirSync(new URL('art/genesis-npc/',game)).filter(n=>/^(?:xa-\d{4}|roster-\d+)\.mjs$/.test(n)).map(n=>'art/genesis-npc/'+n)
   for(const name of [...modules,'art/blason-tuduri.svg',...portraits,NELTUD_CATALOG,'index.html','arcade.html','arena.html','arena.css','race.html','race.css','studio.html','city-polish.css','city-interface.css','place-information.json']){
     f.write('game/'+name,readFileSync(new URL(name,game),'utf8'))

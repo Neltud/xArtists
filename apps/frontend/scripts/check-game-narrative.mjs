@@ -135,6 +135,36 @@ async function street(){
   await shot(page,'street-mission2-museum-gps');assert.deepEqual(errors,[]);console.log('PASS actual 3D automatic doorway, physical Guide terminal, existing quiz and Musée GPS');
  }finally{await context.close()}
 }
+
+async function verifyFrenchDub(width){
+ const {context,page,errors}=await contextFor(width)
+ const mobile=width<500
+ try{
+  const path='/game/?lang=fr&place=editions'
+  const requested=[]
+  page.on('request',req=>{if(req.url().includes('/cinema/voix/'))requested.push(req.url())})
+  await page.goto(origin+path,{waitUntil:'domcontentloaded'})
+  const canvas=page.locator('#world')
+  const play=page.getByRole('button',{name:'Activer la voix',exact:true})
+  const skip=page.getByRole('button',{name:'Passer ›',exact:true})
+  await play.waitFor({timeout:120000})
+  assert.deepEqual(requested,[],'no dialogue audio before opt-in')
+  const before=await progressState(page)
+  const playing=page.locator('#world[data-dub="playing"]')
+  const heard=playing.waitFor({state:'attached',timeout:45000})
+  await Promise.all([heard,mobile?play.tap():play.click()])
+  assert(requested.some(url=>url.endsWith('/cinema/voix/editions.mp3')))
+  assert.equal(await canvas.getAttribute('data-encounter'),'editions')
+  if(mobile)await skip.tap()
+  else await page.keyboard.press('Escape')
+  await page.locator('#world:not([data-encounter]):not([data-dub])').waitFor({state:'attached'})
+  assert.deepEqual(await progressState(page),before,'skip must not modify progression')
+  assert.equal(await canvas.evaluate(c=>c.getContext('webgl')?.getError()),0)
+  assert.deepEqual(errors,[])
+  result.proof.push('French dialogue, opt-in and skip '+width)
+ }finally{await context.close()}
+}
+
 async function cinematic(){
  const {context,page,errors}=await contextFor(960,{checkpointOnly:true,initialCheckpoint:fishCheckpoint});
  const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -211,6 +241,7 @@ try{
  }
  if(scenario==='all'||scenario==='cinematic'){
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});await cinematic();
+  for(const width of [1440,390])await verifyFrenchDub(width);
  }
  if(scenario==='bird'){
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});await birdCinematic();

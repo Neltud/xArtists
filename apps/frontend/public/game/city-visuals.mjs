@@ -39,7 +39,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying mediump vec4 solarShadowClip;uniform sampler2D solarShadowMap;uniform float solarShadowReady;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform sampler2D hdrEnvironment;uniform float hdrEnvironmentReady;uniform sampler2D surfacePack;uniform float surfacePackReady;uniform sampler2D canalReflectionMap;uniform float canalReflectionPass;uniform float canalReflectionReady;uniform vec2 canalReflectionViewport;uniform sampler2D starSkyMap;uniform float starSkyReady;uniform mat3 starSkyBasis;uniform float waterMemoryNight;uniform vec4 skyWeather;uniform vec4 shadowCasters[8];uniform float shadowGroundY;uniform float interiorContactReady;uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
+export const fragmentSource=`precision mediump float;varying mediump vec4 solarShadowClip;uniform sampler2D solarShadowMap;uniform float solarShadowReady;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D interiorAtlas;uniform float atlasReady;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform sampler2D hdrEnvironment;uniform float hdrEnvironmentReady;uniform sampler2D surfacePack;uniform float surfacePackReady;uniform sampler2D canalReflectionMap;uniform float canalReflectionPass;uniform float canalReflectionReady;uniform vec2 canalReflectionViewport;uniform sampler2D starSkyMap;uniform float starSkyReady;uniform mat3 starSkyBasis;uniform float waterMemoryNight;uniform vec4 skyWeather;uniform vec4 shadowCasters[8];uniform float shadowGroundY;uniform float interiorContactReady;uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 // Continuous, world-aligned material patterns, with low-order noise only.
 // No new textures, downloads, derivatives, time-dependent flicker or geometry.
@@ -530,6 +530,25 @@ void main(){
  float ndl=max(0.,dot(n,key)),ndv=max(.001,dot(n,viewDir)),ndh=max(.001,dot(n,halfDir));
  float fill=max(0.,dot(n,normalize(vec3(-.72,.35,-.3))));
  vec3 base=max(vec3(.001),color*finish);
+ // Original generated diffuse scans in a 2x2 atlas. Fold coordinates at
+ // each edge and inset the sample area to isolate neighbouring mip tiles.
+ if(interior>.5 && detailLevel>.5 && atlasReady>.5){
+  bool wood=abs(kind-5.)<.48,marble=abs(kind-2.)<.48;
+  bool stone=abs(kind-16.)<.48,plaster=abs(kind-18.)<.48;
+  if(wood||marble||stone||plaster){
+   vec2 quadrant=vec2(marble||plaster?1.:0.,stone||plaster?1.:0.);
+   vec2 scale=wood?vec2(1.05,.43):vec2(marble?.31:.57);
+   vec2 local=surfacePlane(worldPos,n)*scale;
+   vec2 tile=1.-abs(fract(local*.5)*2.-1.);
+   vec3 scan=texture2D(interiorAtlas,(quadrant+.035+tile*.93)*.5).rgb;
+   vec3 mean=wood?vec3(.54,.34,.21):(stone?vec3(.76,.68,.59):
+      (marble?vec3(.95,.93,.91):vec3(.93,.87,.79)));
+   vec3 variation=clamp(scan/mean,vec3(.46),vec3(1.55));
+   float nearWeight=1.-smoothstep(5.,16.,length(eyePos-worldPos));
+   base*=mix(vec3(1.),variation,(wood?.60:.92)*nearWeight);
+   roughness=clamp(roughness+.18*(1.-dot(variation,vec3(.25,.65,.10)))*nearWeight,.12,.98);
+  }
+ }
  // Cook-Torrance microfacet BRDF: GGX distribution, Smith-Schlick visibility,
  // Schlick Fresnel and energy-conserving diffuse, with optional procedural HDR probe.
  float alpha=max(.045,roughness*roughness),a2=alpha*alpha;
