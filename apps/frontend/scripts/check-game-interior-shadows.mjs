@@ -137,6 +137,8 @@ try{
  page.setDefaultTimeout(150000);
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'});
  await settings('auto');
+ // Keep the intended legacy follow-camera shader composition, selected by the real player control.
+ await page.locator('#eyeView').click();await page.locator('#world[data-camera-mode="follow"]').waitFor({state:'attached'});
  const entry=await capture('studio-entry-auto','auto');
  await settings('performance');
  await capture('studio-entry-performance','performance',entry);

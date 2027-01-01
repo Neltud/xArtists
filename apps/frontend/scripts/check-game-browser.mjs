@@ -877,12 +877,12 @@ try{
   await m.setViewportSize({width,height:844})
   assert.equal(await m.locator('.play-more').getAttribute('open'),null)
   assert.equal(await m.locator('.play-help').getAttribute('open'),null)
-  assert.deepEqual(await m.locator('.play-core button').evaluateAll(nodes=>nodes.map(node=>node.id)),['vehicle','electricFlightAction','flightTrialAction','brake','jumpAction','eagleAction','leaveBuilding','talk'])
+  assert.deepEqual(await m.locator('.play-core button').evaluateAll(nodes=>nodes.map(node=>node.id)),['vehicle','electricFlightAction','flightTrialAction','brake','jumpAction','eagleAction','talk','enter','galleryWorkshop','cityCommerce','stadiumAction','parcelOfferButton','muralOpen']);assert.equal(await m.locator('#cityHudTools #leaveBuilding').count(),1,'actual exit in compact menu');assert.equal(await m.locator('#leaveBuilding').count(),1)
   assert(await m.locator('#electricFlightAction').isHidden(),'flight control cannot occupy the touch row indoors')
   assert(await m.locator('#flightTrialAction').isHidden(),'flight trial cannot occupy the touch row indoors')
   assert.equal(await m.locator('.play-primary .pad').count(),0)
   const stickBox=await joystick.boundingBox()
-  assert(stickBox&&stickBox.width>=100&&Math.abs(stickBox.width-stickBox.height)<=1,'joystick must be a comfortable circular touch target')
+  assert(stickBox&&stickBox.width>=88&&Math.abs(stickBox.width-stickBox.height)<=1,'compact joystick must be a comfortable circular 88px touch target')
   for(const control of await m.locator('.play-primary button:visible').all()){
    const rect=await control.boundingBox();assert(rect&&rect.height>=44&&rect.width>=44,'touch target below 44px')
   }
@@ -908,6 +908,7 @@ try{
   assert(await m.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+2),'mobile HUD overflow '+width)
  }
  await enableExtendedControls(m);
+ assert(await m.locator('#leaveBuilding').isVisible(),'actual exit restored in extended mode');const expandedStick=await joystick.boundingBox();assert(expandedStick&&expandedStick.width>=100&&Math.abs(expandedStick.width-expandedStick.height)<=1,'extended joystick remains a 100px circle');
  for(const [width,height] of [[320,650],[390,690],[430,844],[760,400]]){
   await m.setViewportSize({width,height})
   await m.locator('.play-more > summary').tap()

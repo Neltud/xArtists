@@ -1,4 +1,4 @@
-import {enableExtendedControls} from './check-game-hud-controls.mjs';
+import {enableExtendedControls,focusWorld,touchRect} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat,mkdir} from 'node:fs/promises';
@@ -37,7 +37,7 @@ try{
    const wait=async fn=>{const start=Date.now();while(Date.now()-start<120000){const s=await frames();if(fn(s))return s;await new Promise(r=>setTimeout(r,150));}throw Error('play-feel telemetry timeout '+JSON.stringify((await frames()).slice(-8)))};
    const landed=s=>s.some(q=>q.height>.15)&&s.at(-1)?.height===0;
    if(!mobile){
-    await reset();await page.keyboard.press('Space');
+    await focusWorld(page);await reset();await page.keyboard.press('Space');
     const short=await wait(landed),tapPeak=Math.max(...short.map(q=>q.height));
     assert(tapPeak>.15&&tapPeak<.6,'short jump: '+tapPeak);
     await reset();await page.keyboard.down('Space');
@@ -50,9 +50,8 @@ try{
     await wait(s=>s.at(-1)?.speed<.1&&s.some(q=>q.speed>4.6));
     console.log('PASS desktop short/full jump; short peak',tapPeak,'; responsive sprint and stop');
    }else{
-    await page.locator('#moveJoystick').scrollIntoViewIfNeeded();
-    await page.locator('#jumpAction').scrollIntoViewIfNeeded();
-    const j=await page.locator('#moveJoystick').boundingBox(),b=await page.locator('#jumpAction').boundingBox();assert(j&&b&&b.height>=44);
+    await touchRect(page,'#moveJoystick');
+    const b=await touchRect(page,'#jumpAction'),j=await page.locator('#moveJoystick').boundingBox();assert(j&&b&&b.height>=44);
     const cdp=await context.newCDPSession(page);
     const stick={x:j.x+j.width/2,y:j.y+j.height*.16,id:1},hop={x:b.x+b.width/2,y:b.y+b.height/2,id:2};
     await reset();
@@ -101,7 +100,7 @@ try{
    }
    throw Error('practice challenge telemetry timeout '+JSON.stringify(b));
   };
-  const still=await waitBall(b=>b.bounces>0&&Math.abs(b.vy)<.01&&b.challenge===0);
+  await focusWorld(page);const still=await waitBall(b=>b.bounces>0&&Math.abs(b.vy)<.01&&b.challenge===0);
   assert.equal(still.contacts,0);
   await page.keyboard.down('ArrowRight');
   try{await waitBall(b=>b.contacts>0);}finally{await page.keyboard.up('ArrowRight');}

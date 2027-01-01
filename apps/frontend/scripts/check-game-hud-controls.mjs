@@ -17,3 +17,17 @@ export async function enableExtendedControls(page,{map=false}={}){
  if(map){const button=page.locator('#cityGpsMapToggle');await button.waitFor({state:'visible'});if(await button.getAttribute('aria-pressed')!=='true')await button.click();assert.equal(await button.getAttribute('aria-pressed'),'true');}
  return true;
 }
+
+// Physical browser pointer helpers for the new non-overlapping native dock.
+// A real mouse click, not DOM .click(), with visible canvas hit-test.
+export async function focusWorld(page){
+ const canvas=page.locator('#world');await canvas.scrollIntoViewIfNeeded();
+ const rect=await canvas.boundingBox(),v=page.viewportSize();assert(rect&&v&&rect.width>0&&rect.height>0);
+ const points=[[.5,.4],[.4,.4],[.6,.4],[.3,.5]].map(([x,y])=>({x:rect.x+rect.width*x,y:rect.y+rect.height*y}));
+ const hit=await page.evaluate(points=>points.find(({x,y})=>document.elementFromPoint(x,y)===document.getElementById('world'))||null,points);
+ assert(hit,'real camera must receive pointer focus');await page.mouse.click(hit.x,hit.y);
+ assert(await page.evaluate(()=>!['BUTTON','A','SUMMARY','INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)),'movement focus not on a UI action');
+}
+export async function touchRect(page,selector){
+ const control=page.locator(selector);await control.scrollIntoViewIfNeeded();const box=await control.boundingBox(),v=page.viewportSize();assert(box&&v&&box.width>=44&&box.height>=44&&box.x>=-1&&box.y>=-1&&box.x+box.width<=v.width+1&&box.y+box.height<=v.height+1,'real touch control fits viewport '+selector);return box;
+}

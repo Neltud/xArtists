@@ -1,4 +1,4 @@
-import {enableExtendedControls} from './check-game-hud-controls.mjs';
+import {enableExtendedControls,focusWorld} from './check-game-hud-controls.mjs';
 // Real local-build browser proof: actual public start, controls and walk.
 // No position/clock injection, CSS hiding, fake data attributes or external writes.
 import assert from 'node:assert/strict';
@@ -65,7 +65,7 @@ try{
   await page.goto(origin+'/game/?place=water-memory',{waitUntil:'domcontentloaded'});
   await graphics(page,'quality','clear');
   await until(page,s=>s['water-memory-model']==='original'&&s['star-sky']==='hyg-v41-mag6'&&s['star-sky-count']==='5070'&&Number(s['sky-daylight'])<.42&&s['canal-reflection']==='planar-static',150000,'Actual authored canal night and real star catalog');
-  await world(page).click();await page.keyboard.press('PageUp');
+  await focusWorld(page);await page.keyboard.press('PageUp');
   await until(page,s=>Number(s['camera-elevation'])>12&&s['star-sky-count']==='5070',150000,'Actual upward camera');
   await capture(c,'canal-night-real-stars');
   // The authored canal freezes weather at its arrival point. To test actual
@@ -73,7 +73,7 @@ try{
   // shader cloud uniform becomes positive, without leaving the night band.
   await graphics(page,'quality','cloud');
   await until(page,s=>s['sky-weather']==='Nuageux',150000,'Actual selected cloudy weather');
-  await world(page).click();await page.keyboard.down('ArrowDown');
+  await focusWorld(page);await page.keyboard.down('ArrowDown');
   try{await until(page,s=>Number(s['sky-cloud'])>=.07&&Number(s['sky-daylight'])<.42&&s['star-sky-count']==='5070',240000,'Physical canal weather transition')}
   finally{await page.keyboard.up('ArrowDown')}
   await until(page,s=>Number(s['player-speed'])<.04&&Number(s['sky-cloud'])>=.05&&Number(s['sky-daylight'])<.42&&s['star-sky-count']==='5070'&&s['sky-weather']==='Nuageux',150000,'Braked actual cloudy night');

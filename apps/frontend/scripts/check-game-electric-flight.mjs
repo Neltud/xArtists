@@ -1,4 +1,4 @@
-import {enableExtendedControls} from './check-game-hud-controls.mjs';
+import {enableExtendedControls,touchRect} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat,mkdir} from 'node:fs/promises';
@@ -44,7 +44,7 @@ try{
    current=await wait(s=>s.phase==='cruise'&&s.height===5);
    const from=current;
    let cdp;
-   if(mobile){const box=await page.locator('#moveJoystick').boundingBox();assert(box);cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height*.16}]});}
+   if(mobile){const box=await touchRect(page,'#moveJoystick');assert(await page.evaluate(({x,y,width,height})=>document.elementFromPoint(x+width/2,y+height*.16)?.closest('#moveJoystick')?.id==='moveJoystick',box));cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height*.16}]});}
    else await page.keyboard.down('ArrowUp');
    try{current=await wait(s=>Math.hypot(s.x-from.x,s.z-from.z)>1.3);assert.equal(current.height,5);assert(corridor(current));}
    finally{if(cdp){await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}else await page.keyboard.up('ArrowUp');}

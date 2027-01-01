@@ -171,3 +171,33 @@ body{background:var(--xa-deep);color:var(--xa-ivory);font-family:var(--xa-font-b
 #city-play.game-hud-v3>.navigation-hud>#discoveryToast{grid-column:1;grid-row:3;align-self:start;min-width:0;margin:0;padding:0;font-size:10px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #city-play.game-hud-v3>.navigation-hud>#discoveryToast[hidden]{display:none!important}
 #city-play.game-hud-v3>.navigation-hud>.hud-context{grid-row:4}
+
+/* Occupied-car egress lock remains visible without accepting any air exit.
+   The original disabled button and vehicle() guard stay authoritative. */
+#city-play.game-hud-v3.expanded-native-actions.game-hud-driving .play-core #vehicle:disabled:not([hidden]){display:inline-flex!important;opacity:.5}
+#city-play.game-hud-v3.expanded-native-actions .play-primary{grid-template-columns:100px minmax(0,1fr)}
+#city-play.game-hud-v3.expanded-native-actions .move-joystick{width:100px;height:100px}
+/* Desktop-only: one viewport, actual camera and local scrollable dock. Keep
+   all advanced actions available without a second full-page scrollbar. */
+@media (min-width:701px) and (min-height:750px) and (pointer:fine){
+ :root:not(.page-embed):not(.film-active):not(.intro-active):has(#city-play.game-hud-v3.expanded-native-actions) main{height:100dvh;min-height:0;overflow:hidden;padding:0}
+ :root:not(.page-embed):not(.film-active):not(.intro-active):has(#city-play.game-hud-v3.expanded-native-actions) .layout:not(:has(>#city-directory:not([hidden]))){height:100%;min-height:0;overflow:hidden}
+ :root:not(.page-embed):not(.film-active):not(.intro-active) .layout:not(:has(>#city-directory:not([hidden]))) #city-play.game-hud-v3.expanded-native-actions{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+ :root:not(.page-embed):not(.film-active):not(.intro-active) .layout:not(:has(>#city-directory:not([hidden]))) #city-play.game-hud-v3.expanded-native-actions>.stage{flex:1 1 0;min-height:450px;height:auto!important}
+ :root:not(.page-embed):not(.film-active):not(.intro-active) #city-play.game-hud-v3.expanded-native-actions>.controls.play-dock{flex:0 1 auto;min-height:44px;max-height:min(28dvh,230px);overflow-y:auto;overscroll-behavior:contain}
+ :root:not(.page-embed):not(.film-active):not(.intro-active) #city-play.game-hud-v3.expanded-native-actions>.controls.play-dock:not(:has(>details[open])){display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(78px,120px));align-items:center;gap:4px}
+ :root:not(.page-embed):not(.film-active):not(.intro-active) #city-play.game-hud-v3.expanded-native-actions>.controls.play-dock:not(:has(>details[open]))>.play-primary{grid-column:1;grid-row:1/span 2}
+ :root:not(.page-embed):not(.film-active):not(.intro-active) #city-play.game-hud-v3.expanded-native-actions>.controls.play-dock:not(:has(>details[open]))>:is(details,#compactHud){margin:0;min-width:0}
+}
+
+/* Desktop expanded GPS is the original live widget, not a second toolbar.
+   Share the camera/status row and reserve a full 100px joystick + dock padding
+   at the shortest supported desktop viewport, even with live GPS populated. */
+@media (min-width:701px) and (min-height:750px) and (pointer:fine){
+ :root:not(.page-embed):not(.film-active):not(.intro-active) #city-play.game-hud-v3.expanded-native-actions>.navigation-hud:has(>#cityGps:not([hidden])){grid-template-columns:minmax(0,1fr) auto minmax(220px,min(31vw,310px));align-items:center;column-gap:4px}
+ :root:not(.page-embed):not(.film-active):not(.intro-active) #city-play.game-hud-v3.expanded-native-actions>.navigation-hud:has(>#cityGps:not([hidden]))>.hud-context{grid-column:1/3}
+ :root:not(.page-embed):not(.film-active):not(.intro-active) #city-play.game-hud-v3.expanded-native-actions>.navigation-hud>#cityGps{grid-column:3;grid-row:1/5;min-width:0;width:100%;margin:0;padding:0;max-height:67px;overflow:auto;overscroll-behavior:contain;border-block:0;align-self:center}
+ :root:not(.page-embed):not(.film-active):not(.intro-active) #city-play.game-hud-v3.expanded-native-actions>.navigation-hud>#cityGps #cityGpsSummary{white-space:normal;overflow-wrap:anywhere;line-height:1.13}
+ :root:not(.page-embed):not(.film-active):not(.intro-active) #city-play.game-hud-v3.expanded-native-actions>.navigation-hud>#cityGps #cityGpsMapToggle{min-width:44px;min-height:44px}
+ :root:not(.page-embed):not(.film-active):not(.intro-active) #city-play.game-hud-v3.expanded-native-actions>.controls.play-dock:not(:has(>details[open])){min-height:110px}
+}

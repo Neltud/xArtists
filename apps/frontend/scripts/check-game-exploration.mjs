@@ -1,4 +1,4 @@
-import {enableExtendedControls} from './check-game-hud-controls.mjs';
+import {enableExtendedControls,focusWorld,touchRect} from './check-game-hud-controls.mjs';
 import {waitForRead} from './check-game-poll.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -52,9 +52,10 @@ export async function checkMovingJump(browser,origin){
     await waitForRead(()=>page.evaluate(()=>window.jumpTrace.filter(x=>x.h>.1).length),v=>v>=4,{timeout:30000,label:'four observed airborne frames'});
     await waitForRead(()=>page.evaluate(()=>{const t=window.jumpTrace;return t.some(x=>x.h>.1)&&+document.querySelector('#world').dataset.jumpHeight===0&&!document.querySelector('#jumpAction').disabled}),v=>v,{timeout:30000,label:'moving jump landed while input still held'});
    };
-   if(!mobile){await page.locator('#world').click({position:{x:12,y:12}});await page.keyboard.down('ArrowUp');try{await page.keyboard.press('Space');await airborne()}finally{await page.keyboard.up('ArrowUp')}}
-   else{const joystick=await page.locator('#moveJoystick').boundingBox(),jump=await page.locator('#jumpAction').boundingBox(),cdp=await ctx.newCDPSession(page);
+   if(!mobile){await focusWorld(page);await page.keyboard.down('ArrowUp');try{await page.keyboard.down('Space');try{await waitForRead(()=>page.evaluate(()=>window.jumpTrace.filter(x=>x.h>.1).length),v=>v>=4,{timeout:30000,label:'four observed held-jump airborne frames'})}finally{await page.keyboard.up('Space')}await airborne()}finally{await page.keyboard.up('ArrowUp')}}
+   else{await touchRect(page,'#moveJoystick');const jump=await touchRect(page,'#jumpAction'),joystick=await page.locator('#moveJoystick').boundingBox(),cdp=await ctx.newCDPSession(page);
     const stick={x:joystick.x+joystick.width/2,y:joystick.y+joystick.height*.18,id:1},button={x:jump.x+jump.width/2,y:jump.y+jump.height/2,id:2};
+    assert.deepEqual(await page.evaluate(([stick,button])=>[document.elementFromPoint(stick.x,stick.y)?.closest('#moveJoystick')?.id,document.elementFromPoint(button.x,button.y)?.closest('#jumpAction')?.id],[stick,button]),['moveJoystick','jumpAction']);
     const initial=Number(await page.locator('#map').getAttribute('data-local-z'));
     try{
      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick]});

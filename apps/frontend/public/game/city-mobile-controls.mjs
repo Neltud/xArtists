@@ -42,7 +42,7 @@ export function mountMobileControls({document,window,available,paused,cancel,loc
   if(!el||el.parentNode===destination)return;if(!moved.has(el)){const anchor=document.createComment('city-hud-v3:'+el.id);el.before(anchor);moved.set(el,anchor)}
   const active=document.activeElement,restoreFocus=active&&el.contains(active);
   if(before)destination.insertBefore(el,before);else destination.append(el);
-  if(restoreFocus&&active.isConnected&&!active.closest('[hidden],[inert]')){drawer.open=true;active.focus({preventScroll:true});}
+  if(restoreFocus&&active.isConnected&&!active.closest('[hidden],[inert]')){if(drawer.contains(destination))drawer.open=true;active.focus({preventScroll:true});}
  }
  function restoreOne(el){
   const anchor=moved.get(el);if(!anchor)return;
@@ -65,7 +65,13 @@ export function mountMobileControls({document,window,available,paused,cancel,loc
   // Extended controls are an explicit player option. Restore all genuine native
   // controls, settings, and map to their original locations, never clone them.
   const near=document.getElementById('near');if(advanced)restoreOne(near);else moveExisting(near,drawerBody,details);
-  if(advanced){for(const el of [...drawerBody.querySelectorAll(':scope > details')])restoreOne(el);for(const id of ['cityGps','miniMapPanel','placeInfo'])restoreOne(document.getElementById(id));}
+  if(advanced){for(const el of [...drawerBody.querySelectorAll(':scope > details')])restoreOne(el);for(const id of ['miniMapPanel','placeInfo'])restoreOne(document.getElementById(id));
+   // Desktop's full GPS row consumed the dock's vertical budget. Reuse the
+   // actual original GPS node beside the existing camera/status row, only in
+   // standalone advanced desktop. GPS details scroll locally when opened.
+   const gps=document.getElementById('cityGps'),inlineGps=!document.documentElement.classList.contains('page-embed')&&window.matchMedia('(pointer:fine) and (min-width:701px) and (min-height:750px)').matches;
+   if(inlineGps)moveExisting(gps,nav);else restoreOne(gps);
+  }
   else{for(const el of [...dock.querySelectorAll(':scope > details')])moveExisting(el,drawerBody,details);moveExisting(document.getElementById('cityGps'),drawerBody,details);for(const id of ['miniMapPanel','placeInfo'])moveExisting(document.getElementById(id),details);}
   const caption=placePanelLabels[lang]||placePanelLabels.en,toolCaption=toolDrawerLabels[lang]||toolDrawerLabels.en;
   if(details.getAttribute('aria-label')!==caption){details.setAttribute('aria-label',caption);details.lang=placePanelLabels[lang]?lang:'en';details.dir=lang==='ar'?'rtl':'ltr';}
