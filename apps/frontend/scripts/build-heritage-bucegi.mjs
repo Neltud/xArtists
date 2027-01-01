@@ -7,7 +7,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const base=resolve(root,'public/game/heritage/bucegi');
-const expected='c610a314b34cea8b5fa481826e7a6c40b1ffc68f740ae296c8434bf4fa346193';
+const expected='7447021384ea4c8e00baf9d295e91c6d0c9aa2d0768eadb5d4eb498f069f8976';
 const manifest=JSON.parse(await readFile(resolve(root,'scripts/heritage-bucegi-source-manifest.json'),'utf8'));
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 if(manifest.bundleSHA256!==expected||manifest.sourceFiles?.length!==32||new Set(manifest.sourceFiles.map(v=>v.file)).size!==32)throw Error('Bucegi exact manifest invalid');

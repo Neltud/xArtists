@@ -13,7 +13,7 @@
     },
     {
       "file": "bucegi-locale.mjs",
-      "sha256": "1ab274294331f9c8d98ab685cffc872332e667efe935ea1163dd4ddc5f4232bf",
+      "sha256": "0d04de2ffa0f0e7ca1338258b1a2db262bc56f784f79a27d14716a9eae45739a",
       "generated": false
     },
     {
@@ -28,7 +28,7 @@
     },
     {
       "file": "index.html",
-      "sha256": "6f1d0143360a4596c2137136a80ae8b6ce397cd1c6eef71f0009d43de68eb2d7",
+      "sha256": "62df5f282fe52bbe0b9ee34bb98093967c25c390e02d0fd95b3e525b1add5093",
       "generated": false
     },
     {
@@ -38,7 +38,7 @@
     },
     {
       "file": "level.mjs",
-      "sha256": "272622385dd5a12fdce59b0b45dd26e46ab0d02be4416a8be076758ba10ebf55",
+      "sha256": "094de5391a75c2a084d35da6d8c26a80aafb7317d5870c64787e5aca64278637",
       "generated": false
     },
     {
@@ -113,22 +113,22 @@
     },
     {
       "file": "mission.bundle.mjs",
-      "sha256": "c610a314b34cea8b5fa481826e7a6c40b1ffc68f740ae296c8434bf4fa346193",
+      "sha256": "7447021384ea4c8e00baf9d295e91c6d0c9aa2d0768eadb5d4eb498f069f8976",
       "generated": true
     },
     {
       "file": "mission.css",
-      "sha256": "9262cb577e6e3a3aff87f582d8a818a5273db4c58fbf34e962c152f7b411440c",
+      "sha256": "1af2ae5e31089f914e531f29b97ed6db9b83e2f310ff821b0725bf0ef86fea97",
       "generated": false
     },
     {
       "file": "mission.mjs",
-      "sha256": "455701fc64f188370b482780ce29cd8d4c52cc37b67f1d010502c2d372b4a65b",
+      "sha256": "a0054d9d3d0944c2af1f1655178e9f14983a8bf33195a7661b0f5df7c80e41d3",
       "generated": false
     },
     {
       "file": "mission.test.mjs",
-      "sha256": "510fd67a30cd704f55af59149a4d1c82593d504ff6eb4b4ba966bbf3e1cded8e",
+      "sha256": "89fd5dec53765f78e1c279f6490abb053190eccdfd63c7b98e931e7012f9ae23",
       "generated": false
     },
     {
@@ -162,7 +162,7 @@
       "generated": false
     }
   ],
-  "bundleSHA256": "c610a314b34cea8b5fa481826e7a6c40b1ffc68f740ae296c8434bf4fa346193",
+  "bundleSHA256": "7447021384ea4c8e00baf9d295e91c6d0c9aa2d0768eadb5d4eb498f069f8976",
   "dependencyFiles": [
     {
       "file": "public/game/city-locale.mjs",

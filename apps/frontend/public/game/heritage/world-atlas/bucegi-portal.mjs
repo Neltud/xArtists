@@ -2,15 +2,17 @@ import {BUCEGI_RELEASE_RECEIPT,BUCEGI_PUBLIC_ALLOWLIST} from './bucegi-release-p
 export const BUCEGI_SITE=Object.freeze({id:'bucegi',catalogueIndex:22,label:'Bucegi · Babele et Sfinxul',lat:45.40658,lon:25.47158,plannedPath:'../bucegi/?mode=story'});
 // Source-controlled release allowlist: exact verified artifact only, no
 // browser parameters, local state, external service, or arbitrary route.
-const BUNDLE='c610a314b34cea8b5fa481826e7a6c40b1ffc68f740ae296c8434bf4fa346193';
-const MOBILE_FRESH='281c6a420efb44b0c2d1e3b62f826e41bc00ad3128462b21b71a11bcdf1e88ca';
-const MOBILE_RESUME='f6b015f2981f0d41143b9c1a383c7383da3e361eaddcc91cfd67f6551f260d4b';
-const DESKTOP='3ffd8fcec56743a7d3693ea62c35b7a9d42056d7af73603992f7178ce5f166fd';
-const INTEGRATION='b4b460a8bb620487a2ff7f1685028f41f03831e47c4374b3e128e71f9109e45d';
-const SOURCE_MANIFEST='6228b17fa908736e58fcc9f2f42381ecbad247b7e5e38d893d298b20fce9471f';
+const BUNDLE='7447021384ea4c8e00baf9d295e91c6d0c9aa2d0768eadb5d4eb498f069f8976';
+const SOURCE_MANIFEST='d9950cfd13bfa52edaa184173ac4e667005d3c0bd8e98bf8ca1209d90801dbaf';
+const INTEGRATION='7b8d4219e5375006d6a3a75d924344b3461d22e73bd0d1951c6c0704a832a88c';
+const MOBILE=Object.freeze({"width":390,"height":844,"language":"fr","localeSource":"query","receiptSHA256":"43b4384fb8f2d87cb814506d6e0d1180da985c7e7eedfc0ca39bdd244f6d89a5","assertions":122,"count":14,"continuity":"14 fresh continuous"});
+const DESKTOP=Object.freeze({"width":1280,"height":720,"language":"fr","localeSource":"query","receiptSHA256":"3885f563c9bdad61ef8a222311ed3fc5a7462b990e7117f6894e51a0050d0a2b","assertions":122,"count":14,"continuity":"14 fresh continuous"});
+const INTEGRATED_MOBILE=Object.freeze({"width":390,"height":844,"language":"fr","localeSource":"atlas-referrer","receiptSHA256":"673bc11c25c0392bb4e3ad278ff12e015e0ff5e5ef0f5cbd61a2fa7149bad416","assertions":22,"firstObjective":1,"returnedAtlas":true,"atlasDestinations":24});
+const INTEGRATED_DESKTOP=Object.freeze({"width":960,"height":720,"language":"en","localeSource":"atlas-referrer","receiptSHA256":"fdbb107c81c532d251c5ff0de1cabfcb929440097c9893c5dce474d232b12272","assertions":22,"firstObjective":1,"returnedAtlas":true,"atlasDestinations":24});
+const exactReceipt=(actual,expected)=>actual&&Object.keys(actual).length===Object.keys(expected).length&&Object.entries(expected).every(([key,value])=>actual[key]===value);
 export function bucegiLaunchURL(){
  const p=BUCEGI_RELEASE_RECEIPT;
- if(p?.schema!=='xartists-bucegi-release-receipt/v1'||p?.integrationManifestSHA256!==INTEGRATION||p?.sourceManifestSHA256!==SOURCE_MANIFEST||BUCEGI_PUBLIC_ALLOWLIST.length!==1||BUCEGI_PUBLIC_ALLOWLIST[0]!==BUCEGI_SITE.id||p?.site!==BUCEGI_SITE.id||p.bundleSHA256!==BUNDLE||p.publicRoute!==BUCEGI_SITE.plannedPath||p.mobile?.width!==390||p.mobile?.language!=='fr'||p.mobile?.localeSource!=='default'||p.mobile?.count!==14||p.mobile?.continuity!=='7 fresh + 7 ordinary saved resume, not continuous'||p.mobile?.freshSHA256!==MOBILE_FRESH||p.mobile?.resumeSHA256!==MOBILE_RESUME||p.desktop?.width!==960||p.desktop?.language!=='en'||p.desktop?.localeSource!=='atlas-referrer'||p.desktop?.count!==14||p.desktop?.continuity!=='14 fresh continuous'||p.desktop?.receiptSHA256!==DESKTOP||p.integrated?.length!==2||!p.integrated.every((r,i)=>r.width===[390,960][i]&&r.language===['fr','en'][i]&&r.firstObjective===1&&r.returnedAtlas===true&&r.receiptSHA256===[MOBILE_RESUME,DESKTOP][i])||p.integrated[0].freshSHA256!==MOBILE_FRESH)return null;
+ if(p?.schema!=='xartists-bucegi-release-receipt/v2'||p.site!==BUCEGI_SITE.id||p.bundleSHA256!==BUNDLE||p.sourceManifestSHA256!==SOURCE_MANIFEST||p.integrationManifestSHA256!==INTEGRATION||BUCEGI_PUBLIC_ALLOWLIST.length!==1||BUCEGI_PUBLIC_ALLOWLIST[0]!==BUCEGI_SITE.id||p.publicRoute!==BUCEGI_SITE.plannedPath||!exactReceipt(p.mobile,MOBILE)||!exactReceipt(p.desktop,DESKTOP)||p.integrated?.length!==2||!exactReceipt(p.integrated[0],INTEGRATED_MOBILE)||!exactReceipt(p.integrated[1],INTEGRATED_DESKTOP))return null;
  return BUCEGI_SITE.plannedPath;
 }
 export function isBucegiIndex(i){return i===BUCEGI_SITE.catalogueIndex;}
