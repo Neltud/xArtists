@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import {Window} from 'happy-dom';
 import {mountMobileControls,toolsOpen} from '../public/game/city-mobile-controls.mjs';
 import {mountCityGps} from '../public/game/city-gps.mjs';
+import {createModuleHost} from '../public/game/module-host.mjs';
+import {runInNewContext} from 'node:vm';
 const html=readFileSync(new URL('../public/game/index.html',import.meta.url),'utf8');
 test('genuine status, notebook and conditional artwork nodes remain outside the closed compact drawer; real opt-in restores native controls',async()=>{
  const w=new Window({url:'http://localhost/game/',settings:{disableJavaScriptEvaluation:true,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,disableIframePageLoading:true}}),d=w.document;
@@ -40,5 +42,36 @@ test('expanded desktop shares the actual GPS node with the camera row without lo
    summary.click();extra.click();await sync();summary.click();await sync();assert(drawer.contains(gps));assert.equal(q('cityGpsMapToggle'),button);summary.click();await sync();assert(toolsOpen(d));assert(d.querySelector('.play-primary').inert);button.click();assert.equal(clicks,3);assert.equal(button.getAttribute('aria-pressed'),'true');summary.click();await sync();assert(!toolsOpen(d));assert(!d.querySelector('.play-primary').inert);
   }finally{controls.dispose()}
   assert.equal(gps.parentElement,play);assert.equal(gps.previousElementSibling,nav);assert.equal(d.querySelectorAll('#cityGps').length,1);
+ }finally{await w.happyDOM.close()}
+});
+
+
+test('real module host close synchronizes authoritative gameplay inert before focusing the original street launcher',async()=>{
+ const w=new Window({url:'http://localhost/game/',settings:{disableJavaScriptEvaluation:true,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,disableIframePageLoading:true}}),d=w.document;
+ try{const parsed=new w.DOMParser().parseFromString(html,'text/html');for(const id of ['city-play','city-directory','serviceDialog'])if(!d.getElementById(id))d.body.append(d.importNode(parsed.querySelector('#'+id),true));
+  const q=id=>d.getElementById(id),primary=d.querySelector('.play-primary'),enter=q('enter');enter.disabled=false;let host=null,otherPaused=false,ready=true,cancels=0;const controls=mountMobileControls({document:d,window:w,available:()=>ready,paused:()=>!!host?.active||otherPaused||toolsOpen(d),cancel(){cancels++},locale:()=>'fr'});
+  const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8'),start=source.indexOf('const moduleHost=createModuleHost({'),end=source.indexOf('function openCityCommerce(',start);assert(start>=0&&end>start);
+  const ctx={$:q,gameLocale:{target:t=>t},createModuleHost,clear(){},saveCheckpoint(){},last:1,syncLocalDraft(){},open(){},setDrawer(value){q('city-directory').hidden=!value},mobileControls:controls};host=runInNewContext(source.slice(start,end)+'\nmoduleHost',ctx);const traces=[],nativeFocus=enter.focus.bind(enter);enter.focus=(...args)=>{traces.push({active:host.active,inert:primary.inert,otherPaused});return nativeFocus(...args)};
+  try{const target={id:'city-architecture',title:'Atelier local',classic:'about:blank',immersive:'about:blank',restore:{trigger:'enter',drawer:false}};assert(host.open(target));controls.syncInputState();assert(host.active&&primary.inert);assert.equal(d.activeElement,q('serviceClose'));q('serviceClose').click();await Promise.resolve();assert.equal(host.active,false);assert.equal(q('serviceFrame').getAttribute('src'),null);assert.deepEqual(traces.at(-1),{active:false,inert:false,otherPaused:false});assert.equal(d.activeElement,enter);assert.equal(primary.inert,false);
+   // A concurrent independent pause is still authoritative. The native inert
+   // flag may not be cleared solely because this particular module closed.
+   assert(host.open(target));controls.syncInputState();otherPaused=true;q('serviceClose').click();await Promise.resolve();assert.equal(host.active,false);assert.deepEqual(traces.at(-1),{active:false,inert:true,otherPaused:true});assert.equal(primary.inert,true);
+   otherPaused=false;controls.syncInputState();assert.equal(primary.inert,false);ready=false;controls.syncInputState();assert.equal(primary.inert,true);assert(cancels>=2);
+  }finally{controls.dispose()}
+ }finally{await w.happyDOM.close()}
+});
+
+
+test('real projected terminal close restores original launcher synchronously while respecting an independent pause',async()=>{
+ const w=new Window({url:'http://localhost/game/',settings:{disableJavaScriptEvaluation:true,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,disableIframePageLoading:true}}),d=w.document;
+ try{const parsed=new w.DOMParser().parseFromString(html,'text/html');for(const id of ['city-play','city-directory'])d.body.append(d.importNode(parsed.querySelector('#'+id),true));
+  const q=id=>d.getElementById(id),primary=d.querySelector('.play-primary'),enter=q('enter');enter.disabled=false;let ctx={screenActive:false},otherPaused=false,ready=true,cancels=0,clears=0,updates=0;const controls=mountMobileControls({document:d,window:w,available:()=>ready,paused:()=>ctx.screenActive||otherPaused||toolsOpen(d),cancel(){cancels++},locale:()=>'fr'});
+  const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8'),start=source.indexOf('function closeWorldScreen(){'),end=source.indexOf('function launchWorldScreen(){',start);assert(start>=0&&end>start);
+  Object.assign(ctx,{$:q,document:d,screenActive:false,screenExpanded:false,last:1,clear(){clears++},updateHud(){updates++},mobileControls:controls});const close=runInNewContext(source.slice(start,end)+'\ncloseWorldScreen',ctx),traces=[],nativeFocus=enter.focus.bind(enter);enter.focus=(...args)=>{traces.push({active:ctx.screenActive,inert:primary.inert,otherPaused,src:q('screenLive').getAttribute('src'),last:ctx.last,updates});return nativeFocus(...args)};q('screenClose').onclick=close;
+  const openProjected=()=>{ctx.screenActive=true;ctx.screenExpanded=true;ctx.last=1;d.querySelector('.controls').inert=true;d.querySelector('.panel').inert=true;q('worldScreen').hidden=false;q('worldScreen').classList.add('expanded');q('screenWelcome').hidden=true;q('screenLive').hidden=false;q('screenLive').setAttribute('src','about:blank');q('screenToolbar').hidden=false;controls.syncInputState();assert(primary.inert);q('screenClose').focus();};
+  try{openProjected();assert.equal(d.activeElement,q('screenClose'));q('screenClose').click();assert.equal(ctx.screenActive,false);assert.equal(ctx.screenExpanded,false);assert.equal(q('worldScreen').classList.contains('expanded'),false);assert.equal(q('screenLive').hidden,true);assert.equal(q('screenWelcome').hidden,false);assert.equal(q('screenToolbar').hidden,true);assert.equal(q('screenLive').getAttribute('src'),null);assert.deepEqual(traces.at(-1),{active:false,inert:false,otherPaused:false,src:null,last:0,updates:1});assert.equal(d.activeElement,enter);assert.equal(primary.inert,false);assert.equal(clears,1);
+   openProjected();otherPaused=true;q('screenClose').click();assert.equal(ctx.screenActive,false);assert.deepEqual(traces.at(-1),{active:false,inert:true,otherPaused:true,src:null,last:0,updates:2});assert(primary.inert);assert.equal(clears,2);
+   otherPaused=false;controls.syncInputState();assert(!primary.inert);ready=false;controls.syncInputState();assert(primary.inert);assert(cancels>=2);
+  }finally{controls.dispose()}
  }finally{await w.happyDOM.close()}
 });

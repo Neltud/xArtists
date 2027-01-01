@@ -1415,9 +1415,9 @@ function updateTerminalGuidance(){
  const text=guide?moduleLabels[guide.locale][0]+guide.action:inside.room.desk;if(desk.textContent!==text)desk.textContent=text;markModule(desk,guide?.locale);
  if(limit){limit.hidden=!guide;const note=guide?.limit||'';if(limit.textContent!==note)limit.textContent=note;markModule(limit,guide?.locale);}
 }
-function updateWorldScreen(v,p){const el=$('worldScreen'),hide=()=>{const focused=!screenActive&&el.contains(document.activeElement);el.hidden=true;if(focused)$('cityHudToolsSummary')?.focus({preventScroll:true})};if(!inside||inside.stair||inside.room.lunarScene||inspection){hide();return}const ready=canUseScreen(inside.room,player);if(!ready&&!screenActive){hide();return}localizedElement('screenName',placeName(inside.b));updateTerminalGuidance();if(screenActive&&screenExpanded){el.hidden=false;return}const rect=canvas.getBoundingClientRect(),points=projectScreen(screenCorners(inside.room),v,p,rect.width,rect.height),transform=screenTransform(points,960,480);if(!transform){hide();return}el.style.transform=transform;el.hidden=false;el.classList.toggle('screen-distant',!ready&&!screenActive);$('screenActivate').disabled=!ready;localizedElement('screenActivate',ht('useWallTerminal'));}
+function updateWorldScreen(v,p){const el=$('worldScreen'),hide=()=>{const focused=!screenActive&&el.contains(document.activeElement);el.hidden=true;if(focused)$('cityHudToolsSummary')?.focus({preventScroll:true})};if(!inside||inside.stair||inside.room.lunarScene||inspection){hide();return}const screenName=$('screenName'),name=placeName(inside.b),lang=gameLocale.lang;if(screenName.textContent!==name||screenName.lang!==lang||screenName.dir!==(lang==='ar'?'rtl':'ltr'))localizedElement('screenName',name,lang);const ready=canUseScreen(inside.room,player);if(!ready&&!screenActive){hide();return}updateTerminalGuidance();if(screenActive&&screenExpanded){el.hidden=false;return}const rect=canvas.getBoundingClientRect(),points=projectScreen(screenCorners(inside.room),v,p,rect.width,rect.height),transform=screenTransform(points,960,480);if(!transform){hide();return}el.style.transform=transform;el.hidden=false;el.classList.toggle('screen-distant',!ready&&!screenActive);$('screenActivate').disabled=!ready;localizedElement('screenActivate',ht('useWallTerminal'));}
 
-function closeWorldScreen(){if(!screenActive)return;screenActive=false;screenExpanded=false;document.querySelector('.controls').inert=false;document.querySelector('.panel').inert=false;$('worldScreen').classList.remove('expanded');$('screenExpand').textContent='Agrandir le service';$('screenLive').removeAttribute('src');$('screenLive').hidden=true;$('screenWelcome').hidden=false;$('screenToolbar').hidden=true;clear();last=0;updateHud();$('enter').focus()}
+function closeWorldScreen(){if(!screenActive)return;screenActive=false;screenExpanded=false;document.querySelector('.controls').inert=false;document.querySelector('.panel').inert=false;$('worldScreen').classList.remove('expanded');$('screenExpand').textContent='Agrandir le service';$('screenLive').removeAttribute('src');$('screenLive').hidden=true;$('screenWelcome').hidden=false;$('screenToolbar').hidden=true;clear();last=0;updateHud();mobileControls.syncInputState();$('enter').focus()}
 function launchWorldScreen(){if(!inside||inside.stair||inspection||!canUseScreen(inside.room,player)||screenActive||moduleHost.active)return false;const t=moduleTarget(buildings,inside.b.id);if(!t)return false;if($('portal').open)$('portal').close();if(openNativeService(inside.b))return true;if(!gl||!canProjectTerminal(canvas.clientWidth,canvas.clientHeight,window.innerHeight))return moduleHost.open(t);const q=terminalCameraPose(inside.room,canvas.clientWidth/canvas.clientHeight);if(q.safe===false||!projectScreen(screenCorners(inside.room),camera(q.eye,q.center),perspective(canvas.clientWidth/canvas.clientHeight),canvas.clientWidth,canvas.clientHeight))return moduleHost.open(t);screenActive=true;document.querySelector('.controls').inert=true;document.querySelector('.panel').inert=true;clear();saveCheckpoint();$('screenWelcome').hidden=true;$('screenLive').hidden=false;$('screenLive').src=gameLocale.href(t.immersive);$('screenClassic').href=gameLocale.href(t.classic);$('screenToolbar').hidden=false;$('screenClose').focus();return true}
 function storeGuidedJourney(id){
  guidedJourney=allLearningRoutes.some(j=>j.id===id)?id:null;
@@ -2018,9 +2018,12 @@ const moduleHost=createModuleHost({
   if(target?.restore){
    if(target.restore.place)open(target.restore.place);
    else if(target.restore.drawer!==false)setDrawer(true);
-   $(target.restore.trigger)?.focus();return;
+   // The module host has already cleared its active state. Reflect the full
+   // authoritative pause state synchronously before restoring native focus;
+   // a different open modal/drawer still keeps the gameplay surface inert.
+   mobileControls.syncInputState();$(target.restore.trigger)?.focus();return;
   }
-  (target?.compact&&!$('galleryWorkshop').hidden?$('galleryWorkshop'):$('enter')).focus();
+  mobileControls.syncInputState();(target?.compact&&!$('galleryWorkshop').hidden?$('galleryWorkshop'):$('enter')).focus();
  }
 });
 function openCityCommerce(action,trigger,row=null){

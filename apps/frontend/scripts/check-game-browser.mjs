@@ -1124,7 +1124,9 @@ try{
   assert.equal(await artPage.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
  }
  await artPage.goto(origin+'/game/#cityMarket',{waitUntil:'domcontentloaded'})
- await wait(artPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(artPage);
+ await wait(artPage,'#renderStatus','Ville 3D locale');
+ // This direct link opens the real modal immediately. Keep its original
+ // Escape/focus proof without clicking a background HUD control first.
  await artPage.locator('#artWallDialog').waitFor({state:'visible'})
  await wait(artPage,'#artWallStatus','1 annonce vérifiée')
  await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')

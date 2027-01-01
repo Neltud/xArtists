@@ -27,7 +27,7 @@ export function syncTravelButtons(document,lang,{eagle='idle',electric='idle',tr
 }
 export function mountMobileControls({document,window,available,paused,cancel,locale}){
  const play=document.getElementById('city-play'),stage=play?.querySelector('.stage'),dock=play?.querySelector('.play-dock'),primary=dock?.querySelector('.play-primary');
- if(!play||!stage||!dock||!primary)return {sync(){},tick(){},dispose(){}};
+ if(!play||!stage||!dock||!primary)return {sync(){},syncInputState(){},tick(){},dispose(){}};
  const button=document.createElement('button');button.type='button';button.id='compactHud';button.setAttribute('aria-controls','cityHudDetails');
  const context=play.querySelector('.hud-context');context.id='cityHudDetails';dock.prepend(button);
  // One drawer reuses the actual game elements; never clone or proxy an input.
@@ -111,5 +111,5 @@ export function mountMobileControls({document,window,available,paused,cancel,loc
  const obs=new window.ResizeObserver(sync);obs.observe(stage);obs.observe(play);
  const mo=new window.MutationObserver(records=>{if(records.some(r=>r.type==='attributes'&&r.attributeName==='open'&&r.target.tagName==='DETAILS'))syncPauseState();if(records.some(r=>r.type==='attributes'||[...r.addedNodes].some(n=>n.nodeType===1&&n.id==='cityGps')))sync()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-game-locale','class']});mo.observe(play,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden','inert']});mo.observe(document.getElementById('city-directory'),{attributes:true,attributeFilter:['hidden']});
  const reset=()=>{cancel();sync()};window.addEventListener('blur',reset);window.addEventListener('pagehide',reset);window.addEventListener('orientationchange',reset);document.addEventListener('visibilitychange',reset);const onDockToggle=()=>{syncPauseState();sync()};dock.addEventListener('toggle',onDockToggle,true);refresh();
- return {sync,tick(paused){if(paused!==wasPaused)sync()},dispose(){disposed=true;window.cancelAnimationFrame(raf);obs.disconnect();mo.disconnect();window.removeEventListener('blur',reset);window.removeEventListener('pagehide',reset);window.removeEventListener('orientationchange',reset);document.removeEventListener('visibilitychange',reset);dock.removeEventListener('toggle',onDockToggle,true);restoreMoved();button.remove();primary.removeAttribute('inert');play.classList.remove('compact-controls-overlay','compact-hud','embedded-game-layout','game-hud-v3','expanded-native-actions');}};
+ return {sync,syncInputState:syncPauseState,tick(paused){if(paused!==wasPaused)sync()},dispose(){disposed=true;window.cancelAnimationFrame(raf);obs.disconnect();mo.disconnect();window.removeEventListener('blur',reset);window.removeEventListener('pagehide',reset);window.removeEventListener('orientationchange',reset);document.removeEventListener('visibilitychange',reset);dock.removeEventListener('toggle',onDockToggle,true);restoreMoved();button.remove();primary.removeAttribute('inert');play.classList.remove('compact-controls-overlay','compact-hud','embedded-game-layout','game-hud-v3','expanded-native-actions');}};
 }
