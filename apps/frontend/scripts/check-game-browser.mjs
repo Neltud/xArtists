@@ -43,6 +43,7 @@ import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/c
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
 const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-desktop-exterior','core-desktop-halls','core-desktop-interiors','core-desktop-persistence','core-mobile','core-services','expansion','vehicle-timing','facade-review'].includes(scenario),'Unknown ART HUNTER test scenario')
+const facadeCase=process.argv[4]||'all';assert(process.argv.length<=5&&(scenario==='facade-review'?['all','noon-baseline','noon-candidate','night-baseline','night-candidate'].includes(facadeCase):facadeCase==='all'),'Unknown or misplaced ART HUNTER facade case');
 const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf'}
 const server=createServer(async(req,res)=>{
  try{
@@ -128,11 +129,13 @@ try{
  async function reviewFacadeGlass(){
   const evidence=[];
   for(const [label,seconds] of [['noon',60],['night',180]])for(const enabled of [false,true]){
-   const output='facade-review-'+label+'-'+(enabled?'candidate':'baseline')+'.png';
+   const key=label+'-'+(enabled?'candidate':'baseline');if(facadeCase!=='all'&&facadeCase!==key)continue;
+   const output='facade-review-'+key+'.png';
    evidence.push(await reviewFacadeCase({chromium,origin,label,seconds,enabled,output,executablePath:process.env.CHROMIUM_EXECUTABLE}));
   }
-  assert(evidence.length===4&&evidence.every(v=>v.triangles===evidence[0].triangles),'geometry changed during review');
+  assert(evidence.length===(facadeCase==='all'?4:1)&&evidence.every(v=>v.triangles===evidence[0].triangles),'geometry changed or facade evidence incomplete during review');
   const proof={renderer:'Chromium SwiftShader software only; not hardware FPS',mode:'quality 100%',testOnlyFixedSolarTime:true,evidence};
+  if(facadeCase!=='all'){assert(/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA||''),'exact CI source SHA required for a sharded facade receipt');assert(/^\d+$/.test(process.env.GITHUB_RUN_ID||''),'exact CI run ID required for a sharded facade receipt');proof.case=facadeCase;proof.sourceSha=process.env.GITHUB_SHA;proof.sourceRunId=process.env.GITHUB_RUN_ID;}
   await writeFile('facade-review-proof.json',JSON.stringify(proof,null,2));console.log('FACADE REVIEW '+JSON.stringify(proof));
  }
  if(scenario==='facade-review'){await browser.close();browser=null;await reviewFacadeGlass();}
