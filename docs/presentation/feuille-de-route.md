@@ -13,6 +13,10 @@ xArtists privilégie une dApp simple pour les artistes, les galeries et les visi
 
 ## Actualisation du 31 décembre 2026
 
+### Patrimoine mesuré : Sacsayhuamán — 1er janvier 2027
+
+Le [lot #984](https://github.com/Neltud/xArtists/pull/984), publié après 11 workflows de révision et 5 de publication réussis, met à disposition une [consultation documentaire indépendante](https://xartists.art/game/heritage/sacsay-survey/?lang=fr&atlasLang=fr). La [version publique 0.144.0](https://xartists.art/build-info.json), SHA `b4d8bc9860624e4e94a495d4cbf242cbff03c485`, confirme 143 routes déclarées ; les requêtes de contrôle public et les fichiers du relief et de la mission existante ont été vérifiés. Le relief de 400 × 300 m (environ 1 m, 120 000 échantillons valides) dérive du relevé de Nicodemo Abate, CNR ISPC, juin 2024 ([DOI 10.5281/zenodo.23139323](https://doi.org/10.5281/zenodo.23139323), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Prochains jalons : vérifier le référentiel vertical et la classification DSM/DTM avant toute fusion géométrique, puis acquérir les données architecturales et photographiques dont les droits sont vérifiés. Les essais natifs locaux restent distincts des vérifications publiques. Ce lot ne certifie pas les pierres individuelles ni un rendu photoréaliste ; l’atlas conserve ses 24 fiches et la mission demeure inchangée. Aucun certificat, crédit de mission, récompense ou vente n’en découle.
+
 ### Accessibilité, interface immersive et librairie — 31 décembre
 
 Le [lot #981](https://github.com/Neltud/xArtists/pull/981) est en ligne sur [0.144.0](https://xartists.art/build-info.json) (`e4a04c2132d173281aad8913f9cb9a88bdc5d196`) : mode de lecture seule de Gizeh lorsque WebGL 2 est indisponible, huit langues, retour à l’atlas et commandes désactivées. Les 11 workflows de révision et 5 de publication sont réussis ; les essais natifs locaux à 390 et 960 pixels demeurent distincts des vérifications publiques. Le [lot #979](https://github.com/Neltud/xArtists/pull/979) fusionné concerne les preuves de capture dans la chaîne CI, pas une nouvelle scène jouable.
