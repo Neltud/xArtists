@@ -53,7 +53,7 @@ export function mountMobileControls({document,window,available,paused,cancel,loc
  function relocatePanels(enable,lang){
   if(panelDocked!==enable){panelDocked=enable;play.classList.toggle('embedded-game-layout',enable)}
   play.classList.add('game-hud-v3');
-  const advanced=play.classList.contains('expanded-native-actions'),nav=play.querySelector('.navigation-hud');
+  const advanced=play.classList.contains('expanded-native-actions'),nav=play.querySelector('.navigation-hud'),bookshop=document.body.hasAttribute('data-premium-bookshop');
   // The actual render state and genuine notebook/art actions must stay visible
   // in the compact HUD. No cloned status, hidden automation-only affordance.
   moveExisting(document.getElementById('renderStatus'),nav,nav?.querySelector('.camera-quick')||null);
@@ -72,7 +72,7 @@ export function mountMobileControls({document,window,available,paused,cancel,loc
    const gps=document.getElementById('cityGps'),inlineGps=!document.documentElement.classList.contains('page-embed')&&window.matchMedia('(pointer:fine) and (min-width:701px) and (min-height:750px)').matches;
    if(inlineGps)moveExisting(gps,nav);else restoreOne(gps);
   }
-  else{for(const el of [...dock.querySelectorAll(':scope > details')])moveExisting(el,drawerBody,details);moveExisting(document.getElementById('cityGps'),drawerBody,details);for(const id of ['miniMapPanel','placeInfo'])moveExisting(document.getElementById(id),details);}
+  else{for(const el of [...dock.querySelectorAll(':scope > details')])moveExisting(el,drawerBody,details);moveExisting(document.getElementById('cityGps'),drawerBody,details);for(const id of ['miniMapPanel','placeInfo']){const el=document.getElementById(id);if(bookshop&&id==='miniMapPanel')restoreOne(el);else moveExisting(el,details);}}
   const caption=placePanelLabels[lang]||placePanelLabels.en,toolCaption=toolDrawerLabels[lang]||toolDrawerLabels.en;
   if(details.getAttribute('aria-label')!==caption){details.setAttribute('aria-label',caption);details.lang=placePanelLabels[lang]?lang:'en';details.dir=lang==='ar'?'rtl':'ltr';}
   if(summary.textContent!==toolCaption)summary.textContent=toolCaption;const actionLabel=actionPanelLabels[lang]||actionPanelLabels.en;if(extra.textContent!==actionLabel[0])extra.textContent=actionLabel[0];extra.setAttribute('aria-label',actionLabel[1]);extra.lang=actionPanelLabels[lang]?lang:'en';extra.dir=lang==='ar'?'rtl':'ltr';drawer.lang=toolDrawerLabels[lang]?lang:'en';drawer.dir=lang==='ar'?'rtl':'ltr';
@@ -109,7 +109,7 @@ export function mountMobileControls({document,window,available,paused,cancel,loc
  function sync(){if(!disposed&&!raf)raf=window.requestAnimationFrame(refresh)}
  button.addEventListener('click',()=>{cancel();folded=!folded;refresh()});
  const obs=new window.ResizeObserver(sync);obs.observe(stage);obs.observe(play);
- const mo=new window.MutationObserver(records=>{if(records.some(r=>r.type==='attributes'&&r.attributeName==='open'&&r.target.tagName==='DETAILS'))syncPauseState();if(records.some(r=>r.type==='attributes'||[...r.addedNodes].some(n=>n.nodeType===1&&n.id==='cityGps')))sync()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-game-locale','class']});mo.observe(play,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden','inert']});mo.observe(document.getElementById('city-directory'),{attributes:true,attributeFilter:['hidden']});
+ const mo=new window.MutationObserver(records=>{if(records.some(r=>r.type==='attributes'&&r.attributeName==='open'&&r.target.tagName==='DETAILS'))syncPauseState();if(records.some(r=>r.type==='attributes'||[...r.addedNodes].some(n=>n.nodeType===1&&n.id==='cityGps')))sync()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-game-locale','class']});mo.observe(document.body,{attributes:true,attributeFilter:['data-premium-bookshop']});mo.observe(play,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden','inert']});mo.observe(document.getElementById('city-directory'),{attributes:true,attributeFilter:['hidden']});
  const reset=()=>{cancel();sync()};window.addEventListener('blur',reset);window.addEventListener('pagehide',reset);window.addEventListener('orientationchange',reset);document.addEventListener('visibilitychange',reset);const onDockToggle=()=>{syncPauseState();sync()};dock.addEventListener('toggle',onDockToggle,true);refresh();
  return {sync,syncInputState:syncPauseState,tick(paused){if(paused!==wasPaused)sync()},dispose(){disposed=true;window.cancelAnimationFrame(raf);obs.disconnect();mo.disconnect();window.removeEventListener('blur',reset);window.removeEventListener('pagehide',reset);window.removeEventListener('orientationchange',reset);document.removeEventListener('visibilitychange',reset);dock.removeEventListener('toggle',onDockToggle,true);restoreMoved();button.remove();primary.removeAttribute('inert');play.classList.remove('compact-controls-overlay','compact-hud','embedded-game-layout','game-hud-v3','expanded-native-actions');}};
 }

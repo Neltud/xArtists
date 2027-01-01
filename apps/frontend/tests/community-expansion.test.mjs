@@ -40,11 +40,18 @@ function capOverlap(p,h,rect){
  const x=Math.max(rect[0],Math.min(rect[2],p[0])),z=Math.max(rect[1],Math.min(rect[3],p[1]));
  return Math.hypot(x-p[0],z-p[1])<h;
 }
+// Independent authored Librairie Horizon forecourt bench geometry, not derived
+// from shoppingBlocked/bookshopForecourt. Preserve all original oracle terms.
+const bookBenchReference=(x,z,r)=>[[-119.45,76.95],[-110.55,76.95]].some(([cx,cz])=>Math.abs(x-cx)<1.85/2+r&&Math.abs(z-cz)<.66/2+r);
+test('bookshop exterior benches are solid while the physical entrance corridor remains clear',()=>{
+ for(const [x,z] of [[-119.45,76.95],[-110.55,76.95]])assert(blocked(x,z,.65));
+ for(let z=74.75;z<=78.15;z+=.1)assert(!blocked(-115,z,.65),'clear entrance '+z);
+});
 test('Community expansion collision grid agrees with direct bounds and footprints',()=>{
  let count=0;
  for(let x=-144;x<=144;x+=2.5)for(let z=-54;z<=80;z+=2.5)for(const r of [0,.65,2.2,9,17]){
   const expected=x<bounds.minX+r||x>bounds.maxX-r||z<bounds.minZ+r||z>bounds.maxZ-r||gardenReference(x,z,r)||streetGatherings.some(p=>Math.hypot(x-p.x,z-p.z)<1.04+r)||exhibitionSites.some(p=>(x-p.x)**2+(z-p.z)**2<(1.5+r)**2)||[...buildings,...shoppingSites,...civicLandmarks].some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.depth/2+r)||buildings.some(b=>entranceObstacles(b).some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r));
-  assert.equal(blocked(x,z,r),expected||artReference(x,z,r)||crestReference(x,z,r),`collision oracle x=${x} z=${z} r=${r}`);count++;
+  assert.equal(blocked(x,z,r),expected||artReference(x,z,r)||crestReference(x,z,r)||bookBenchReference(x,z,r),`collision oracle x=${x} z=${z} r=${r}`);count++;
  }
  assert.equal(count,31320);
  assert(blocked(NaN,0));assert(blocked(0,NaN));assert(blocked(0,0,-1));assert(blocked(0,0,Infinity));assert.equal(districtAt(0,60).id,'community');

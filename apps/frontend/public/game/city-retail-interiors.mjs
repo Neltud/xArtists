@@ -19,6 +19,31 @@ export function retailInterior(m,room,M){
  for(const f of room.fixtures||[]){
   const x=f.x,z=f.z,s=f.side;
   const B=(dx,y,dz,w,h,d,c)=>m.box(x+s*dx,y,z+dz,w,h,d,c);
+  // Independent rear-shelf envelopes: the premium renderer supplies the rich
+  // models. Legacy CPU geometry remains bounded for old generic inspection
+  // tests, with no objects outside the native collision footprint.
+  if(f.kind==='premium-rear-library'){
+   const S=(dx,y,dz,w,h,depth,c)=>m.box(x+dx,y,z+dz,w,h,depth,c);
+   S(0,0,0,f.w,.12,f.d,p.stone);S(0,.12,-f.d/2+.055,f.w,3.2,.10,p.wood);
+   for(const a of [-1,1])S(a*(f.w/2-.055),.12,0,.10,3.2,f.d,p.wood);
+   S(0,3.25,0,f.w,.12,f.d,p.bronze);
+   for(let level=0;level<4;level++){const y=.2+level*.73;S(0,y,0,f.w-.18,.065,f.d-.1,p.wood);
+    for(let i=0;i<4;i++){const c=M([[.47,.20,.16],[.27,.39,.32],[.56,.42,.23],[.30,.26,.45]][(i+level)%4],'plaster');S((i-1.5)*.64,y+.07,-.04,.55,.44,.58,c);}
+   }
+   continue;
+  }
+  // Premium authored models are rendered only by the verified Three room.
+  // The legacy CPU scene retains bounded geometric proxies for collision/review, not an alternate admission.
+  if(f.kind==='premium-lounge-chair'){
+   const S=(dx,y,dz,w,h,d,c)=>m.box(x+dx,y,z+dz,w,h,d,c);
+   S(0,.35,0,f.w-.12,.15,f.d-.12,p.stone);S(0,.50,-.36,f.w-.12,.48,.12,p.wood);
+   for(const a of [-1,1])for(const b of [-1,1])S(a*.32,0,b*.30,.08,.35,.08,p.wood);
+   continue;
+  }
+  if(f.kind==='premium-potted-plant'){
+   m.box(x,0,z,.42,.55,.42,p.stone);m.prism(x,.55,z,.27,.25,p.wood,12,.31);
+   m.prism(x,.8,z,.32,.55,M([.20,.36,.19],'plaster'),12,.17);continue;
+  }
   // Side wall case; products remain within verified footprint.
   B(.44,0,0,.12,2.7,1.8,p.wood);B(0,.01,0,1.04,.12,1.8,p.stone);
   for(const z0 of [-.84,.84])B(0,.13,z0,1.04,2.47,.10,p.wood);

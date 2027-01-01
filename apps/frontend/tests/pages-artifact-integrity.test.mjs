@@ -34,6 +34,21 @@ function copyGame(f){
   f.write('game/verified-module-purpose.mjs',purpose.replace(declaration,'export const MODULE_PURPOSE ='))
   // Secondary esbuild entry emitted after Vite; dependency-free fixture.
   f.write('game/realism/archives-renderer.mjs','export const fixture=true;')
+  // The real post-Vite builder emits the secondary bundle. Like the Archives
+  // fixture above, use a small sentinel for path-integrity tests only; all
+  // source modules, stylesheet, provenance and photo bytes are actual files.
+  // The full build separately proves the genuine bundled Three renderer.
+  const premium=new URL('premium-bookshop/',game)
+  for(const name of ['renderer.mjs','scene.mjs','visit-contract.mjs','hud.mjs','premium.css'])
+    f.write('game/premium-bookshop/'+name,readFileSync(new URL(name,premium)))
+  for(const name of readdirSync(new URL('premium-bookshop-assets/',premium)))
+    f.write('game/premium-bookshop/premium-bookshop-assets/'+name,readFileSync(new URL('premium-bookshop-assets/'+name,premium)))
+  f.write('game/premium-bookshop/premium.bundle.mjs','export const fixture=true;')
+  const rigs='heritage/giza/assets/actors/'
+  for(const name of ['carlos-mobile-1k.glb','carlos-original-2k.glb','LICENSE','upstream-LICENSE.md','THIRD_PARTY_NOTICES.md'])
+    f.write('game/'+rigs+name,readFileSync(new URL(rigs+name,game)))
+
+
   f.write('data/art_tour_locations.json',[])
 }
 
@@ -241,4 +256,37 @@ test('standalone game verifies Neltud preview SHA, exact NFT path and data-only 
  row[local]='';row[sha]='';write();assert.throws(()=>f.verify({requireGame:true}),/Missing authorized Neltud preview reference: NFTUDURI-2990b6-87/);
  row[local]=original[0];row[sha]=original[1];write();assert(f.verify({requireGame:true}).game_assets_checked>0);
  f.write('game/'+NELTUD_CATALOG,source+'throw new Error("must not execute");');assert.throws(()=>f.verify({requireGame:true}),/Invalid Neltud catalogue data-only export/);
+});
+
+test('premium bookshop renderer, source stylesheet, provenance and exact textures are required',t=>{
+ const f=fixture(t);copyGame(f);assert(f.verify({requireGame:true}).game_assets_checked>0);
+ for(const name of ['premium.bundle.mjs','premium.css','premium-bookshop-assets/asset-provenance.json']){
+  rmSync(join(f.root,'game/premium-bookshop',name));assert.throws(()=>f.verify({requireGame:true}),new RegExp(name.split('/').at(-1).replace('.', '\\.'),'i'));copyGame(f);
+ }
+ const path='game/premium-bookshop/premium-bookshop-assets/wood_table_001-Diffuse.jpg',bytes=readFileSync(join(f.root,path));
+ bytes[50]^=1;f.write(path,bytes);assert.throws(()=>f.verify({requireGame:true}),/Premium bookshop asset SHA-256 mismatch/);
+ copyGame(f);f.write(path,Buffer.alloc(10));assert.throws(()=>f.verify({requireGame:true}),/Premium bookshop asset byte count mismatch/);
+});
+
+test('verified premium actor GLBs and both rights notices remain required by artifact gate',t=>{
+ const f=fixture(t);copyGame(f);assert(f.verify({requireGame:true}).game_assets_checked>0);
+ const actor='game/heritage/giza/assets/actors/carlos-mobile-1k.glb',bytes=readFileSync(join(f.root,actor));bytes[100]^=1;f.write(actor,bytes);
+ assert.throws(()=>f.verify({requireGame:true}),/Premium actor SHA-256 mismatch: mobile/);copyGame(f);
+ rmSync(join(f.root,'game/heritage/giza/assets/actors/upstream-LICENSE.md'));assert.throws(()=>f.verify({requireGame:true}),/upstream-LICENSE/);
+});
+
+test('refined book pages and new rough wood scan are required exact assets',t=>{
+ const f=fixture(t);copyGame(f);assert(f.verify({requireGame:true}).game_assets_checked>0);
+ const rel='game/premium-bookshop/premium-bookshop-assets/atlas-page-left.jpg';rmSync(join(f.root,rel));assert.throws(()=>f.verify({requireGame:true}),/atlas-page-left/);copyGame(f);
+ const wood='game/premium-bookshop/premium-bookshop-assets/rough_wood-Rough.jpg',bytes=readFileSync(join(f.root,wood));bytes[99]^=1;f.write(wood,bytes);assert.throws(()=>f.verify({requireGame:true}),/Premium bookshop asset SHA-256 mismatch/);
+});
+
+test('licensed foreground models, source metadata, textures and deterministic dirt LOD are exact required bytes',t=>{
+ const f=fixture(t);copyGame(f);assert(f.verify({requireGame:true}).game_assets_checked>0);
+ const prefix='game/premium-bookshop/premium-bookshop-assets/';
+ for(const name of ['modern_arm_chair_01.gltf','potted_plant_02-dirt-mobile.json','wood_floor-Diffuse.jpg','oak_wood_planks-Rough.jpg']){
+  const rel=prefix+name,bytes=readFileSync(join(f.root,rel));rmSync(join(f.root,rel));assert.throws(()=>f.verify({requireGame:true}),new RegExp(name.replace('.', '\\.')));f.write(rel,bytes);
+ }
+ const rel=prefix+'potted_plant_02-dirt-mobile.bin',bytes=readFileSync(join(f.root,rel)),damaged=Buffer.from(bytes);damaged[damaged.length-5]^=1;f.write(rel,damaged);assert.throws(()=>f.verify({requireGame:true}),/Premium bookshop asset SHA-256 mismatch/);f.write(rel,bytes);
+ const chair=prefix+'modern_arm_chair_01.bin';f.write(chair,Buffer.alloc(10));assert.throws(()=>f.verify({requireGame:true}),/Premium bookshop asset byte count mismatch/);
 });
