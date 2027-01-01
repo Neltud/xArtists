@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-31T21:17:24.891Z",
+  "updatedAt": "2027-01-01T05:31:25.694Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798751844390",
-      "timestamp": "21:17",
+      "id": "egld-1798781485178",
+      "timestamp": "05:31",
       "source": "EGLD",
-      "title": "Cotation publique · $2.43 (API MultiversX economics)",
+      "title": "Cotation publique · $2.46 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
@@ -81,10 +81,10 @@
       "link": "https://www.coindesk.com/markets/2026/12/31/u-s-agencies-led-by-nsa-call-for-urgent-post-quantum-upgrade-as-older-encryption-faces-faster-phase-out"
     },
     {
-      "id": "egld-1798725367135",
-      "timestamp": "13:56",
+      "id": "egld-1798751844390",
+      "timestamp": "21:17",
       "source": "EGLD",
-      "title": "Cotation publique · $2.46 (API MultiversX economics)",
+      "title": "Cotation publique · $2.43 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
