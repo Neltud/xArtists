@@ -176,7 +176,7 @@ jobs:
             { echo "-----BEGIN PRIVATE KEY for deployer-----"; echo "$HEX" | fold -w 64; echo "-----END PRIVATE KEY for deployer-----"; } > "${RUNNER_TEMP}/deployer.pem"
           fi
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: ${{ github.event.inputs.live_mint == 'true' }}
         with:
           python-version: "3.11"
