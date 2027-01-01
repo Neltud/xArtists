@@ -2297,7 +2297,7 @@ function closeInspection(focus=true){
  document.querySelector('.controls').inert=false;document.querySelector('.panel').inert=false;
  $('observationExhibit').hidden=true;$('labObjectControls').hidden=true;$('eagleMaquetteControls').hidden=true;$('inspectionObjectNote').hidden=false;$('inspectionZoomStatus').parentElement.hidden=false;
  clear();last=0;updateHud();
- if(focus){if(fromTour){setDrawer(true);$('accessibleObservation').focus()}else $('enter').focus()}
+ if(focus){if(fromTour){setDrawer(true);$('accessibleObservation').focus()}else{mobileControls.syncInputState();$('enter').focus()}}
 }
 function adjustInspectionZoom(step){
  if(!inspection||inspection.wave||!gl)return;inspectionZoom=Math.max(.7,Math.min(1.6,Math.round((inspectionZoom+step)*100)/100));

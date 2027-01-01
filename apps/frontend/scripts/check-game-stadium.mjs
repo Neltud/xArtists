@@ -42,7 +42,7 @@ export async function checkStadium(browser,origin,{screenshots=false,mobiles=[fa
    if(screenshots)await page.screenshot({path:'/tmp/qa-city-stadium-foyer-'+width+'.png',timeout:120000});
    await action.click();await page.locator('#serviceDialog[open]').waitFor();const frame=page.frameLocator('#serviceFrame');await frame.locator('#arena[data-render="webgl"]').waitFor();
    await frame.locator('#start').click();await frame.locator('#arena[data-tick]:not([data-tick="0"])').waitFor({state:'attached'});await frame.locator('#start').click();
-   await page.locator('#serviceClose').click();await page.locator('#serviceDialog').waitFor({state:'hidden'});assert(await action.evaluate(e=>document.activeElement===e));
+   await page.locator('#serviceClose').click();await page.locator('#serviceDialog').waitFor({state:'hidden'});await page.locator('#stadiumAction:focus').waitFor({state:'attached'});assert.equal(await page.locator('#serviceFrame').getAttribute('src'),null);assert(await action.evaluate(e=>document.activeElement===e));
    await walk(1,()=>wait('#mode','À pied'));assert.equal(new URL(page.url()).searchParams.get('place'),null);assert(await action.isHidden());assert.deepEqual(errors,[]);
    console.log('PASS stadium landmark, automatic exterior entry, foyer → live local game → return → physical exit',width);
   }finally{await ctx.close()}

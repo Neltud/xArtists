@@ -75,3 +75,18 @@ test('real projected terminal close restores original launcher synchronously whi
   }finally{controls.dispose()}
  }finally{await w.happyDOM.close()}
 });
+
+test('native inspection closure updates authoritative nested movement pause before restoring launcher focus',async()=>{
+ const w=new Window({url:'http://localhost/game/',settings:{disableJavaScriptEvaluation:true,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,disableIframePageLoading:true}}),d=w.document;
+ try{const parsed=new w.DOMParser().parseFromString(html,'text/html');for(const id of ['city-play','city-directory'])d.body.append(d.importNode(parsed.querySelector('#'+id),true));
+  const q=id=>d.getElementById(id),primary=d.querySelector('.play-primary'),enter=q('enter');let ctx={inspection:null},otherPaused=false,ready=true,clears=0,updates=0;const controls=mountMobileControls({document:d,window:w,available:()=>ready,paused:()=>!!ctx.inspection||otherPaused||!q('city-directory').hidden||toolsOpen(d),cancel(){},locale:()=>'fr'});
+  const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8'),start=source.indexOf('function closeInspection(focus=true){'),end=source.indexOf('function adjustInspectionZoom(',start);assert(start>=0&&end>start);
+  Object.assign(ctx,{$:q,document:d,gl:null,inspectionBuffer:null,inspectionBounds:null,inspectionZoom:1,last:1,refreshActivityInspection(){},clear(){clears++},updateHud(){updates++;enter.disabled=false},setDrawer(value){q('city-directory').hidden=!value},mobileControls:controls});const close=runInNewContext(source.slice(start,end)+'\ncloseInspection',ctx),traces=[],nativeFocus=enter.focus.bind(enter);enter.focus=(...args)=>{traces.push({inspection:ctx.inspection,inert:primary.inert,parentInert:d.querySelector('.controls').inert,disabled:enter.disabled,otherPaused,updates});return nativeFocus(...args)};q('inspectionClose').onclick=()=>close();
+  const openNative=()=>{ctx.inspection={wave:true,fromTour:false};ctx.last=1;q('inspectionPanel').hidden=false;d.querySelector('.controls').inert=true;d.querySelector('.panel').inert=true;enter.disabled=true;controls.syncInputState();assert(primary.inert);q('inspectionClose').focus();};
+  try{openNative();assert.equal(d.activeElement,q('inspectionClose'));q('inspectionClose').click();assert.equal(ctx.inspection,null);assert.equal(q('inspectionPanel').hidden,true);assert.equal(ctx.last,0);assert.equal(clears,1);assert.deepEqual(traces.at(-1),{inspection:null,inert:false,parentInert:false,disabled:false,otherPaused:false,updates:1});assert.equal(d.activeElement,enter);assert.equal(primary.inert,false);
+   openNative();otherPaused=true;q('inspectionClose').click();assert.equal(ctx.inspection,null);assert.deepEqual(traces.at(-1),{inspection:null,inert:true,parentInert:false,disabled:false,otherPaused:true,updates:2});assert(primary.inert);assert.equal(clears,2);
+   otherPaused=false;controls.syncInputState();assert(!primary.inert);openNative();const focuses=traces.length;close(false);assert.equal(traces.length,focuses,'non-focus closure must not move focus');assert.equal(ctx.inspection,null);controls.syncInputState();assert(!primary.inert);
+   ready=false;controls.syncInputState();assert(primary.inert);
+  }finally{controls.dispose()}
+ }finally{await w.happyDOM.close()}
+});
