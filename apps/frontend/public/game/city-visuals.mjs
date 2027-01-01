@@ -423,11 +423,16 @@ void main(){
    courses.x+=.5*mod(floor(courses.y),2.);
    vec2 joints=min(fract(courses),1.-fract(courses));
    float edge=min(joints.x,joints.y);
+   // Cut blocks absorb water differently. Anchor the tide line to the floor.
+   float block=materialHash(floor(courses));
+   float foot=interior>.5?0.:1.-smoothstep(.08,.72+.26*block,worldPos.y);
+   float weather=foot*(1.-horizontal)*(.38+.62*coarse);
    float grout=mix(.81,1.,smoothstep(.009,.030,edge));
+   finish*=mix(1.,.945+.11*block-.16*weather,fineFade);
    float bevel=.035*(smoothstep(.016,.038,edge)-smoothstep(.040,.058,edge));
    finish*=mix(1.,(.62+stone*.52)*grout+bevel,.50+.50*fineFade);
    if(fineFade>.01)n=reliefNormal(n,jointRelief(courses)*.36+fineRelief(surfaceUv,vec2(2.1,3.2))*.035,fineFade);
-   roughness=mix(roughness,clamp(.65+(1.-stone)*.21+(1.-grout)*.19,.58,.94),fineFade);
+   roughness=mix(roughness,clamp(.65+(1.-stone)*.21+(1.-grout)*.19-.11*weather,.48,.94),fineFade);
    materialAO=mix(1.,jointOcclusion(courses),fineFade);
   }else if(kind>17.5&&kind<18.5&&fineFade>.01){
    vec2 p=surfacePlane(worldPos,n);
@@ -435,6 +440,9 @@ void main(){
    finish*=mix(1.,.96+.12*(lime-.5)+.07*(trowel-.5)+.025*(grain-.5),fineFade);
    if(fineFade>.01)n=reliefNormal(n,fineRelief(p,vec2(1.7,3.6)),.055*fineFade);
    roughness=clamp(roughness+.11*(trowel-.5)*fineFade,.78,.96);
+   float runoff=materialNoise(p*vec2(4.7,.39));
+   float moisture=(1.-horizontal)*(1.-smoothstep(.07,.55+.28*lime,worldPos.y));
+   finish*=1.-fineFade*moisture*(.056+.12*runoff);
    materialAO=mix(1.,.94+.06*lime,fineFade);
   }else if(kind>18.5&&kind<19.5){
    float pores=hash(floor(worldPos*190.));
@@ -490,13 +498,19 @@ void main(){
    }
   }else if(kind>1.5&&kind<2.5&&fineFade>.01){
    vec2 p=surfacePlane(worldPos,n);finish*=mix(1.,marbleDetail(p,grain),fineFade);
-   roughness=clamp(roughness+.075*(coarse-.5),.18,.43);
+   // Honed stone has softer reflections on the mineral seams.
+   float polish=materialNoise(p*.72+vec2(.31,2.1));
+   roughness=clamp(roughness+fineFade*(.075*(coarse-.5)+.095*(polish-.5)),.18,.43);
    if(fineFade>.01)n=reliefNormal(n,fineRelief(p,vec2(.65,1.3)),.018*fineFade);
   }
   else if(kind>2.5&&kind<3.5){finish*=1.+fineFade*.032*sin(worldPos.y*61.+coarse*2.);}
   else if(kind>4.5&&kind<5.5&&fineFade>.01){
    vec2 p=surfacePlane(worldPos,n);finish*=mix(1.,walnutDetail(p,grain),fineFade);
-   roughness=clamp(roughness+.06*(coarse-.5),.48,.76);
+   float board=floor(p.x*4.);
+   float pore=materialNoise(vec2(p.x*18.,p.y*.61));
+   float patina=materialHash(vec2(board,3.));
+   finish*=1.+fineFade*(.08*(patina-.5)+.06*(pore-.5));
+   roughness=clamp(roughness+fineFade*(.06*(coarse-.5)+.09*(pore-.5)),.48,.76);
    if(fineFade>.01)n=reliefNormal(n,fineRelief(p,vec2(4.,.7)),.045*fineFade);
    materialAO=mix(1.,.95+.045*coarse,fineFade);
   }

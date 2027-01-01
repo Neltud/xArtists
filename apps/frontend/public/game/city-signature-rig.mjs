@@ -1,6 +1,6 @@
 // Original 17-joint humanoid rig. CPU skinning for the player, glTF clips for
 // standard viewers. Uses our existing original stylized geometry, not a scan.
-import {characterMesh} from './city-character.mjs';
+import {characterMesh,facePose,poseFeatures} from './city-character.mjs';
 import {faceNormals} from './city-visuals.mjs';
 import {glbWriter} from './city-signature.mjs';
 export const signatureJoints=Object.freeze([
@@ -118,12 +118,12 @@ const cache=new Map();
 export function signatureAvatarGeometry(color=[.82,.64,.98],skin=[.70,.47,.34],style='explorer',detail=true){
  const key=[style,detail,...color,...skin].join(',');
  if(cache.has(key))return cache.get(key);
- const m={p:[],c:[],tri(a,b,c,col){this.p.push(...a,...b,...c);this.c.push(...col,...col,...col)},quad(a,b,c,d,col){this.tri(a,b,c,col);this.tri(a,c,d,col)},box(x,y,z,w,h,d,col){const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2],T=p=>[p[0],p[1]+h,p[2]],A=T(a),B=T(b),C=T(c),E=T(e);for(const q of [[b,a,A,B],[c,b,B,C],[e,c,C,E],[a,e,E,A],[E,C,B,A],[a,b,c,e]])this.quad(...q,col)}};
+ const m={p:[],c:[],faceChannels:[],tri(a,b,c,col){this.p.push(...a,...b,...c);this.c.push(...col,...col,...col)},quad(a,b,c,d,col){this.tri(a,b,c,col);this.tri(a,c,d,col)},box(x,y,z,w,h,d,col){const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2],T=p=>[p[0],p[1]+h,p[2]],A=T(a),B=T(b),C=T(c),E=T(e);for(const q of [[b,a,A,B],[c,b,B,C],[e,c,C,E],[a,e,E,A],[E,C,B,A],[a,b,c,e]])this.quad(...q,col)}};
  characterMesh(m,{x:0,z:0,color,skin,style,seconds:0,speed:0,facing:0,detail,ground:0});
  const p=new Float32Array(m.p),c=new Float32Array(m.c),n=faceNormals(p),j=new Uint16Array(p.length/3*4),w=new Float32Array(j.length);
  for(const override of m.normalOverrides||[])n.set(override.normals,override.start);
  for(let i=0;i<p.length/3;i++){const a=weightsAt(p[i*3],p[i*3+1],p[i*3+2]);j.set(a.j,i*4);w.set(a.w,i*4)}
- const result={p,c,n,j,w};if(cache.size>=8)cache.delete(cache.keys().next().value);cache.set(key,result);return result;
+ const result={p,c,n,j,w,faceChannels:m.faceChannels};if(cache.size>=8)cache.delete(cache.keys().next().value);cache.set(key,result);return result;
 }
 export function skinSignatureAvatar(geometry,pose){
  const jointRot=[],jointPos=[];
@@ -157,8 +157,14 @@ export function skinSignatureAvatar(geometry,pose){
  }
  return {p,n,low};
 }
-export function appendSignatureAvatar(mesh,{x,z,color,skin,seconds=0,speed=0,phase=0,facing=0,ground=0,style='explorer',detail=true,locomotion=null,flightPose=null}){
- const g=signatureAvatarGeometry(color,skin,style,detail),pose=skinSignatureAvatar(g,flightPose?eagleRigPose(flightPose):locomotion?locomotionRigPose(locomotion,style):rigPose(seconds,speed,phase)),start=mesh.p.length,co=Math.cos(facing),si=Math.sin(facing),normals=new Float32Array(g.p.length);
+export function appendSignatureAvatar(mesh,{x,z,color,skin,seconds=0,speed=0,phase=0,facing=0,ground=0,style='explorer',detail=true,locomotion=null,flightPose=null,expressive=false,gesture,speechMouth}){
+ const bind=signatureAvatarGeometry(color,skin,style,detail);
+ let g=bind;
+ if(expressive&&detail){
+  g={...bind,p:bind.p.slice()};
+  poseFeatures(g.p,g.faceChannels,facePose(seconds,phase,gesture,speechMouth));
+ }
+ const pose=skinSignatureAvatar(g,flightPose?eagleRigPose(flightPose):locomotion?locomotionRigPose(locomotion,style):rigPose(seconds,speed,phase)),start=mesh.p.length,co=Math.cos(facing),si=Math.sin(facing),normals=new Float32Array(g.p.length);
  const offset=ground-Math.min(0,pose.low);
  for(let i=0;i<g.p.length;i+=9){
   const vertices=[];for(let j=i;j<i+9;j+=3){const a=pose.p[j],b=pose.p[j+2],nx=pose.n[j],nz=pose.n[j+2];vertices.push([x+a*co+b*si,pose.p[j+1]+offset,z+b*co-a*si]);normals.set([nx*co+nz*si,pose.n[j+1],nz*co-nx*si],j)}

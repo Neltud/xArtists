@@ -591,6 +591,7 @@ export function createEncounters(doc,canvas) {
     button.style.cssText='pointer-events:auto;background:transparent;color:white;font:14px system-ui;border:none;min-height:44px;padding:0 12px;cursor:pointer'
   }
   bar.append(label,line,audio,skip)
+  const seen=new Set()
   let current=null,lastRoom=null,spoken=false
   function stop(){
     if(!current)return
@@ -619,20 +620,23 @@ export function createEncounters(doc,canvas) {
   doc.defaultView.addEventListener('blur',stop)
   return {
     stop,
-    update({room,id,player,enabled,now}){
-      if(lastRoom!==room){
-        stop()
-        lastRoom=room
-        if(room&&enabled){
-          current={...scriptFor(id,room),start:now,x:player.x,z:player.z,beat:-1}
-          audio.hidden=!voice.available('fr-FR')
-          canvas.parentElement.append(bar)
-          canvas.dataset.encounter=id
-        }
+    update({room,id,player,enabled,now,side=null}){
+      const changed=lastRoom!==room
+      if(changed || (current?.side && current.side!==side?.key)) stop()
+      lastRoom=room
+      const intro=changed && room
+      if(!current && enabled && (intro || (side && !seen.has(side.key)))){
+        const script=intro?scriptFor(id,room):side
+        const key=intro?null:side.key
+        if(key)seen.add(key)
+        current={...script,side:key,start:now,x:player.x,z:player.z,beat:-1}
+        audio.hidden=!voice.available('fr-FR')
+        canvas.parentElement.append(bar)
+        canvas.dataset.encounter=key||id
       }
       if(!current)return
       const seconds=(now-current.start)/1000
-      if(!enabled||seconds>=8||Math.hypot(player.x-current.x,player.z-current.z)>.22){stop();return}
+      if(!enabled||seconds>=8||(!current.side&&Math.hypot(player.x-current.x,player.z-current.z)>.22)){stop();return}
       const beat=seconds<3.4?0:1
       if(beat!==current.beat){
         current.beat=beat
@@ -641,7 +645,7 @@ export function createEncounters(doc,canvas) {
         speak()
       }
       bar.style.opacity=String(Math.min(1,(8-seconds)*2))
-      return {seconds,beat,mouth:voice.mouth()}
+      return {seconds,beat,side:current.side,mouth:voice.mouth()}
     }
   }
 }
