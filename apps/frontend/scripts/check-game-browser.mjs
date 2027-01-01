@@ -42,7 +42,7 @@ import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
-const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-desktop-exterior','core-desktop-halls','core-desktop-interiors','core-desktop-persistence','core-mobile','core-services','expansion','vehicle-timing','facade-review'].includes(scenario),'Unknown ART HUNTER test scenario')
+const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-desktop-exterior','core-desktop-halls','core-desktop-interiors','core-desktop-persistence','core-mobile','core-services','expansion','expansion-navigation','expansion-world','expansion-venues','vehicle-timing','facade-review'].includes(scenario),'Unknown ART HUNTER test scenario')
 const facadeCase=process.argv[4]||'all';assert(process.argv.length<=5&&(scenario==='facade-review'?['all','noon-baseline','noon-candidate','night-baseline','night-candidate'].includes(facadeCase):facadeCase==='all'),'Unknown or misplaced ART HUNTER facade case');
 const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf'}
 const server=createServer(async(req,res)=>{
@@ -67,16 +67,20 @@ try{
  for(const a of signature.assets){const res=await fetch(origin+'/game/assets/signature/'+a.file);assert(res.ok);const data=Buffer.from(await res.arrayBuffer());assert.equal(data.length,a.bytes);assert.equal(data.readUInt32LE(0),0x46546c67);assert.equal(data.readUInt32LE(8),a.bytes);assert(a.triangles<=2500)}
  const avatarResponse=await fetch(origin+'/game/assets/signature/avatar.glb');assert(avatarResponse.ok);const avatarBytes=Buffer.from(await avatarResponse.arrayBuffer());assert.equal(avatarBytes.length,signature.avatar.bytes);const avatarJson=JSON.parse(avatarBytes.subarray(20,20+avatarBytes.readUInt32LE(12)).toString());assert.equal(avatarJson.skins[0].joints.length,17);assert.deepEqual(avatarJson.animations.map(a=>a.name),['Idle','Walk','Run']);
  console.log('PASS all 48 original Signature architecture GLB models and skinned avatar in build')
- if(['all','expansion'].includes(scenario)){
+ if(['all','expansion','expansion-navigation'].includes(scenario)){
  await checkExploration(browser,origin)
  await checkMovingJump(browser,origin)
  await checkModuleFloors(browser,origin)
  await checkEnclosedCamera(browser,origin)
+ }
+ if(['all','expansion','expansion-world'].includes(scenario)){
  await checkLocalDraft(browser,origin)
  await checkEagleFlight(browser,origin)
  await checkGameInterface(browser,origin)
  await checkGenesis(browser,origin)
  await checkGenesisNeighborhoods(browser,origin)
+ }
+ if(['all','expansion','expansion-venues'].includes(scenario)){
  await checkCityActivities(browser,origin)
  await checkCulturalAtlas(browser,origin)
  await checkDailyArtLab(browser,origin)
