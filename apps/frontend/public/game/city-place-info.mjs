@@ -1,3 +1,4 @@
+import {merchRouteFor} from './city-merch-module-routes.mjs';
 import {coverageForPlace,currentWorldCoverage,hasPlaceCoverage} from './city-world-coverage.mjs';
 import {localizedPlaceInfo,moduleLocaleLabels} from './city-module-locales.mjs';
 import {addAdvertisingMounts} from './city-exterior-signage.mjs';
@@ -67,7 +68,7 @@ export function setPlaceInfoCard(card,catalog,id,name='',locale='fr'){
  title.textContent=(name?name+' · ':'')+info.title;body.textContent=info.text;
  for(const el of [title,body]){el.lang=info.locale;el.dir=info.locale==='ar'?'rtl':'ltr';}
  const a=card.querySelector('[data-info-source]');a.textContent=labels.source+info.source.name;a.href=info.source.url;a.lang=locale;a.dir=locale==='ar'?'rtl':'ltr';
- const note=card.querySelector('[data-info-note]');note.textContent=labels.note+' · '+info.reviewedOn;note.lang=locale;note.dir=locale==='ar'?'rtl':'ltr';
+ const note=card.querySelector('[data-info-note]');note.textContent=labels.note+' · '+info.reviewedOn;const merch=merchRouteFor(id);if(merch&&merch.supplierFamilies.length&&['fr','en'].includes(locale))note.textContent+=locale==='fr'?' · Collection xArtists : fournisseurs à qualifier, aucune vente active.':' · xArtists collection: suppliers pending qualification, no active sale.';note.lang=locale;note.dir=locale==='ar'?'rtl':'ltr';
  card.setAttribute('aria-label',labels.context);
 }
 // Concise wayfinding names are attached to a canonical address, not invented services.
@@ -87,3 +88,4 @@ export function addPlacePlaque(m,b,materialColor,signPixels){
  write(placePlaqueLabel(b),y+.52,.075,glow);write('INFO',y+.14,.042,info);
  addAdvertisingMounts(m,b,materialColor,signPixels);
 }
+

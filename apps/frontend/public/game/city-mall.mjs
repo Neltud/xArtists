@@ -1,4 +1,5 @@
 import {personality} from './city-social.mjs';
+import {MERCH_UNIT_ID,addMerchShelf,addMerchMannequins,MERCH_VENDOR_ROLE} from './city-merch-catalog.mjs';
 // Grand Galerie des Horizons: one actual pedestrian floor in an existing
 // cultural retail site. Units are physical design references only: NOT
 // cadastral parcels, available offers, leases, ownership or financial claims.
@@ -55,7 +56,7 @@ export function mallInForum(room,p){return !!room?.mallScene&&p.z<-11.6;}
 const visitors=Array.from({length:6},(_,i)=>personality('visitor-'+i));
 export function mallResidents(room,elapsed,observer){
  if(!room?.mallScene||!observer||!Number.isFinite(elapsed))return [];
- const people=mallUnits.map((u,i)=>({id:u.id,x:u.guide.x,z:u.guide.z,facing:u.side>0?-Math.PI/2:Math.PI/2,role:'Guide du local',color:u.color,phase:i,walking:false}));
+ const people=mallUnits.map((u,i)=>({id:u.id,x:u.guide.x,z:u.guide.z,facing:u.side>0?-Math.PI/2:Math.PI/2,role:u.id===MERCH_UNIT_ID?MERCH_VENDOR_ROLE:'Guide du local',color:u.color,phase:i,walking:false}));
  for(let i=0;i<6;i++){
   const t=elapsed*(.22+.05*visitors[i].energy)+i*1.07,x=(i%2?8.2:-8.2)+.32*Math.sin(t*.8),z=11.2*Math.sin(t);
   people.push({id:'visitor-'+i,x,z,facing:Math.cos(t)>0?Math.PI:0,role:'Visiteur',color:placements[i][2],phase:i+5,walking:true});
@@ -116,7 +117,9 @@ function furniture(m,o,M,P){
      const c=M(placements[(i+2+o.index)%8][2],'plaster');
      m.prism(px,y+.08,zz,.16,.13,c,10,.21);m.prism(px,y+.21,zz,.21,.23,c,10,.12);m.prism(px,y+.44,zz,.12,.08,bronze,10,.15);
     }
-   }else if(o.index===2||o.index===7){ // Cloth displays, hanging sculptural textiles.
+   }else if(o.unit===MERCH_UNIT_ID){ // xArtists collection preview in existing textile showroom.
+    addMerchShelf(m,o,y,i,M,P);
+   }else if(o.index===7){ // Cloth displays, hanging sculptural textiles.
     for(let j=0;j<4;j++){const zz=z+(j-1.5)*.92,c=M(placements[(i+j+3)%8][2],'fabric');
      m.box(px,y+.08,zz,.37,.11,.44,walnut);
      m.box(px,y+.19,zz,.31,.39,.33,c);m.box(px,y+.53,zz,.31,.075,.49,c);m.box(px,y+.61,zz,.27,.11,.29,bronze);
@@ -132,6 +135,7 @@ function furniture(m,o,M,P){
  }else if(o.kind==='mall-counter'||o.kind==='mall-plinth'){
   m.box(x,0,z,o.w*.87,o.h-.11,o.d*.86,accent);m.box(x,o.h-.11,z,o.w,.11,o.d,stone);
   if(o.kind==='mall-counter')m.box(x,o.h,z,.58,.08,.42,bronze);
+  else if(o.unit===MERCH_UNIT_ID)addMerchMannequins(m,o,M,P);
   else m.prism(x,o.h,z,.23,.42,accent,10,.13);
  }else if(o.kind==='mall-seat'){
   m.box(x,0,z,o.w,.22,o.d,dark);m.box(x,.22,z,o.w*.92,.29,o.d*.85,walnut);m.box(x,.51,z+.43,o.w*.92,.47,.17,walnut);
@@ -229,3 +233,5 @@ export function addMallExterior(m,s,signPixels,M){
  B(0,.024,Z+2.25,w,.012,4.5,stone);B(0,.04,Z+2.4,2.3,.017,2.20,bronze);
  return true;
 }
+
+

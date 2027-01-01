@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="400mm" viewBox="0 0 300 400" role="img" aria-label="xArtists — édition Atelier, composition géométrique originale">
+  <rect width="300" height="400" fill="#14101d"/>
+  <path d="M30 30H270V370H30Z" fill="none" stroke="#c7a86c" stroke-width="1.5"/>
+  <path d="M43 83L150 25L257 83L150 141Z" fill="#262036"/>
+  <path d="M43 317L150 259L257 317L150 375Z" fill="#262036"/>
+  <path d="M45 145L75 117L254 280L224 308Z" fill="#7047c5"/>
+  <path d="M255 145L225 117L46 280L76 308Z" fill="#e1d8f6"/>
+  <path d="M150 161L205 213L150 265L95 213Z" fill="#14101d" stroke="#c7a86c" stroke-width="3"/>
+  <path d="M150 181L184 213L150 245L116 213Z" fill="#c7a86c"/>
+  <path d="M150 62V115M150 311V338M62 213H82M218 213H238" stroke="#c7a86c" stroke-width="2"/>
+</svg>

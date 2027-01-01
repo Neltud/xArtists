@@ -1689,3 +1689,129 @@ test('Studio exports a private physical artwork distribution ZIP on mobile witho
  expect(writes).toEqual([])
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(12)
 })
+
+
+test('merch collection uses the actual local catalog and brand masters at 360px',async({page})=>{
+ await page.setViewportSize({width:360,height:844})
+ await page.emulateMedia({reducedMotion:'reduce'})
+ const supplierCalls:string[]=[]
+ page.on('request',req=>{if(req.url().includes('api.printful.com'))supplierCalls.push(req.url())})
+ await visit(page,'/marketplace/?lang=fr')
+ const panel=page.locator('#xa-merch-collection')
+ await panel.scrollIntoViewIfNeeded()
+ await expect(panel.getByRole('heading',{name:'Collection xArtists · Atelier'})).toBeVisible()
+ await expect(panel.locator('li')).toHaveCount(12)
+ await panel.getByRole('button',{name:'Textile',exact:true}).click()
+ await expect(panel.locator('li')).toHaveCount(4)
+ await panel.getByRole('button',{name:'Tout',exact:true}).click()
+ await expect(panel.locator('li')).toHaveCount(12)
+ await expect(panel).toContainText('Aucun article disponible à la commande')
+ await expect(panel.getByRole('link',{name:'Visiter le showroom 3D'})).toHaveAttribute('href',/\/game\/\?atelier=GH-03#cityShops$/)
+ for(const image of await panel.locator('img').all()){
+  await image.scrollIntoViewIfNeeded()
+  await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true)
+ }
+ expect(await panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2)
+ await expect(panel.getByRole('button',{name:/acheter|payer|commander/i})).toHaveCount(0)
+ expect(supplierCalls).toEqual([])
+ await panel.screenshot({path:'artifacts/ux-mobile/merch-collection-360.png'})
+ await panel.getByText('Personnaliser avec ma photo',{exact:true}).click()
+ const imageData=await page.evaluate(()=>{
+  const c=document.createElement('canvas')
+  c.width=8;c.height=6
+  const ctx=c.getContext('2d')!
+  ctx.fillStyle='#ff0000';ctx.fillRect(0,0,8,6)
+  return c.toDataURL().split(',')[1]
+ })
+ const picker=panel.locator('input[type=file]')
+ await picker.setInputFiles({name:'local.png',mimeType:'image/png',buffer:Buffer.from(imageData,'base64')})
+ const preview=panel.locator('canvas')
+ await expect(preview).toBeVisible()
+ await panel.locator('select').selectOption('XART-POSTER')
+ await expect(preview).toHaveAttribute('width','360')
+ expect(await preview.evaluate((c:HTMLCanvasElement)=>c.getContext('2d')!.getImageData(20,20,1,1).data[0])).toBe(255)
+ await panel.getByRole('button',{name:'Effacer ma photo'}).click()
+ await expect(preview).toBeHidden()
+ await expect(preview).toHaveAttribute('width','1')
+ await expect(picker).toHaveValue('')
+})
+
+test('private merch operator dashboard at mobile width does not overflow or invent margin',async({page})=>{
+ await page.setViewportSize({width:360,height:844})
+ // Local fixture, neither provider data nor actual user records.
+ const {buildMerchOperatorDashboard,renderMerchDashboardHtml}=await import('../services/access-api/src/merchOperatorDashboard.mjs')
+ const html=renderMerchDashboardHtml(buildMerchOperatorDashboard({now:Date.now()}))
+ await page.setContent(html)
+ await expect(page.getByRole('heading',{name:'Gestion commerciale xArtists'})).toBeVisible()
+ await expect(page.getByText('Aucun registre importé.')).toBeVisible()
+ await expect(page.getByText('Aucune commande importée.')).toBeVisible()
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2)
+ await page.screenshot({fullPage:true,path:'artifacts/ux-mobile/merch-private-dashboard-360.png'})
+})
+
+
+for(const theme of ['light','dark'] as const){
+ test('merch titles, techniques and prices stay readable at 360px in '+theme,async({page})=>{
+  await page.addInitScript(t=>localStorage.setItem('xa-theme',t),theme)
+  await page.setViewportSize({width:360,height:844})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await visit(page,'/marketplace/?lang=fr')
+  await expect(page.locator('html')).toHaveAttribute('data-theme',theme)
+  const cards=page.locator('#xa-merch-collection .xa-merch-item')
+  await expect(cards).toHaveCount(12)
+  const colors=await cards.evaluateAll(items=>items.flatMap(item=>
+   Array.from(item.querySelectorAll('h3,p'),el=>({
+    label:el.textContent,ink:getComputedStyle(el).color,paper:getComputedStyle(item).backgroundColor
+   }))
+  ))
+  expect(colors).toHaveLength(36)
+  for(const sample of colors)expect(contrastRatio(sample.ink,sample.paper),sample.label||theme).toBeGreaterThanOrEqual(4.5)
+ })
+}
+
+test('GH-03 opens from the catalog route and clears the local preview on exit',async({page})=>{
+ await page.setViewportSize({width:360,height:800})
+ await page.addInitScript(()=>{
+  const original=HTMLCanvasElement.prototype.getContext
+  Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{configurable:true,value:function(this:HTMLCanvasElement,type:string,...args:unknown[]){
+   return type.includes('webgl')?null:Reflect.apply(original,this,[type,...args])
+  }})
+ })
+ await page.goto('/game/?atelier=GH-03#cityShops',{waitUntil:'domcontentloaded'})
+ await expect(page.locator('#shopChoice')).toHaveValue('stage-hall')
+ await expect(page.locator('#mallStopChoice')).toHaveValue('GH-03')
+ await page.locator('#shopGuide').click()
+ const shop=page.locator('#mallUnitDialog')
+ await expect(shop).toBeVisible()
+ await expect(shop.locator('#mallUnitTitle')).toContainText('GH-03')
+ await shop.locator('details summary').click()
+ const png=await page.evaluate(()=>{
+  const source=document.createElement('canvas')
+  source.width=120;source.height=40
+  const ctx=source.getContext('2d')!
+  ctx.fillStyle='#135724';ctx.fillRect(0,0,120,40)
+  return source.toDataURL().split(',')[1]
+ })
+ const picker=shop.locator('input[type=file]')
+ await picker.setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')})
+ const preview=shop.locator('canvas')
+ await expect(preview).toBeVisible()
+ const pixel=()=>preview.evaluate((c:HTMLCanvasElement)=>Array.from(c.getContext('2d')!.getImageData(15,15,1,1).data))
+ expect(await pixel()).toEqual([19,87,36,255])
+ await shop.locator('[data-fit]').click()
+ expect(await pixel()).toEqual([255,255,255,255])
+ await shop.locator('[data-reset]').click()
+ expect(await pixel()).toEqual([19,87,36,255])
+ await preview.scrollIntoViewIfNeeded()
+ const box=await preview.boundingBox()
+ if(!box)throw Error('Missing canvas')
+ const x=box.x+box.width/2,y=box.y+box.height/2
+ await page.mouse.move(x,y);await page.mouse.down()
+ await page.mouse.move(x+25,y,{steps:5});await page.mouse.up()
+ expect(Number(await shop.locator('input[type=range]').nth(2).inputValue())).toBeLessThan(0)
+ await shop.locator('#mallUnitClose').click()
+ await expect(preview).toHaveCount(0)
+ await page.locator('#shopGuide').click()
+ await expect(picker).toHaveValue('')
+ await expect(shop.locator('details')).not.toHaveAttribute('open','')
+})
