@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import{createHash}from'node:crypto';
 import{deflateSync}from'node:zlib';
-import{captureFreshFacadeFrame,nativeFacadeProof}from'../scripts/check-game-facade-frame-proof.mjs';
+import{assertFacadeSceneState,captureFreshFacadeFrame,nativeFacadeProof}from'../scripts/check-game-facade-frame-proof.mjs';
 import{encodeBottomUpRgbaPng,framePixelEvidence}from'../scripts/check-game-native-frame-proof.mjs';
 const FORMAT='rgba8-bottom-up-base64-chunks-v1',CHUNK=12288;
-const width=320,height=320,clip={x:0,y:164,width,height},expected={label:'noon',enabled:false,triangles:212180,clip};
+const width=320,height=320,clip={x:0,y:164,width,height},sceneState={view:[1,0,0,0,0,1,0,0,0,0,1,0,4,0,0,1],projection:[1,0,0,0,0,1,0,0,0,0,-1,-1,0,0,-.2,0],sunDir:[.3,.8,.2],sunTint:[1,.8,.6],cameraEye:[4.236,3.23,5.573]},expected={label:'noon',enabled:false,triangles:212180,clip,sceneState};
 const sha=b=>createHash('sha256').update(b).digest('hex');
 // CPU UNIT FIXTURE ONLY. Not a browser screenshot, WebGL session, native proof
 // or artifact. This patterned payload exercises exact transfer + rejection.
@@ -16,7 +16,7 @@ function fixture(){
  return raw;
 }
 function encode(raw){const a=[];for(let i=0;i<raw.length;i+=CHUNK)a.push(raw.subarray(i,i+CHUNK).toString('base64'));return a;}
-function record(raw){return{width,height,clip,triangles:expected.triangles,quality:'quality',cameraMode:'follow',cameraEye:[4.236,3.23,5.573],daylight:1,glBefore:0,glAfter:0,framebufferBinding:'default',mutationCount:1,renderMode:'quality',renderPixels:`${width}x${height}`,renderDpr:1,canvasWidth:width,canvasHeight:height,pixelEncoding:FORMAT,rawByteLength:raw.length,rawChunks:encode(raw)}}
+function record(raw){return{width,height,clip,triangles:expected.triangles,quality:'quality',cameraMode:'follow',cameraEye:[4.236,3.23,5.573],sceneState:{view:sceneState.view,projection:sceneState.projection,sunDir:sceneState.sunDir,sunTint:sceneState.sunTint},daylight:1,glBefore:0,glAfter:0,framebufferBinding:'default',mutationCount:1,renderMode:'quality',renderPixels:`${width}x${height}`,renderDpr:1,canvasWidth:width,canvasHeight:height,pixelEncoding:FORMAT,rawByteLength:raw.length,rawChunks:encode(raw)}}
 test('raw chunk receipt makes exact old lossless bottom-up native PNG and metadata, not resized or altered',()=>{
  const raw=fixture(),capture=record(raw),{png,metadata}=nativeFacadeProof(capture,expected);
  assert.deepEqual(png,encodeBottomUpRgbaPng(raw,width,height));
@@ -46,11 +46,23 @@ function mockPage(raw,nativeEncoder){
  let handler,readbacks=0,disconnects=0,nativeCalls=0,fallbackCalls=0,compressionCalls=0,callbackReturned=false;
  class FixtureBytes extends Uint8Array {toBase64(){nativeCalls++;return Buffer.from(this).toString('base64')}}
  if(!nativeEncoder)Object.defineProperty(FixtureBytes.prototype,'toBase64',{value:undefined});
- const gl={drawingBufferWidth:width,drawingBufferHeight:height,FRAMEBUFFER_BINDING:1,RGBA:2,UNSIGNED_BYTE:3,isContextLost:()=>false,getParameter:()=>null,getError:()=>0,readPixels(x,y,w,h,format,type,dst){readbacks++;assert.deepEqual([x,y,w,h,format,type],[0,0,width,height,2,3]);dst.set(raw)}};
+ const gl={drawingBufferWidth:width,drawingBufferHeight:height,FRAMEBUFFER_BINDING:1,RGBA:2,UNSIGNED_BYTE:3,CURRENT_PROGRAM:4,isContextLost:()=>false,getParameter:key=>key===4?{}:null,getUniformLocation:(program,key)=>key,getUniform:(program,key)=>({v:sceneState.view,proj:sceneState.projection,sunDir:sceneState.sunDir,sunTint:sceneState.sunTint})[key],getError:()=>0,readPixels(x,y,w,h,format,type,dst){readbacks++;assert.deepEqual([x,y,w,h,format,type],[0,0,width,height,2,3]);dst.set(raw)}};
  const canvas={width,height,dataset:{staticWorldTriangles:String(expected.triangles),cameraMode:'follow',cameraEye:'4.236,3.23,5.573',skyDaylight:'1',renderMode:'quality',renderPixels:`${width}x${height}`,renderDpr:'1'},getBoundingClientRect:()=>clip,getContext:id=>{assert.equal(id,'webgl');return gl}};
  return {page:{evaluate(fn,arg){const context={document:{hidden:false,getElementById:id=>id==='world'?canvas:{value:'quality'}},MutationObserver:class{constructor(f){handler=f}observe(){}disconnect(){disconnects++}},setTimeout(fn,ms){assert.equal(ms,60000);return 1},clearTimeout(){},Error,Uint8Array:FixtureBytes,btoa(s){fallbackCalls++;return Buffer.from(s,'binary').toString('base64')},CompressionStream:class{constructor(){compressionCalls++;throw Error('must never browser-compress')}}};const cb=vm.runInNewContext('('+fn.toString()+')',context),p=cb(arg);handler([{attributeName:'data-static-world-triangles'}]);callbackReturned=true;return p}},stats:()=>({readbacks,disconnects,nativeCalls,fallbackCalls,compressionCalls,callbackReturned})}
 }
 for(const nativeEncoder of [false,true])test('synthetic callback transfers exact bytes with '+(nativeEncoder?'native toBase64':'bounded synchronous btoa fallback')+', single readback, no async compression',async()=>{
  const raw=fixture(),f=mockPage(raw,nativeEncoder),capture=await captureFreshFacadeFrame(f.page,expected);assert.equal(capture.pixelEncoding,FORMAT);assert.equal(capture.rawByteLength,raw.length);assert.deepEqual(Array.from(capture.rawChunks),encode(raw));assert.equal(nativeFacadeProof(capture,expected).metadata.rgbaSha256,sha(raw));
  const a=f.stats();assert.equal(a.readbacks,1);assert(a.disconnects>=1&&a.callbackReturned);assert.equal(a.compressionCalls,0);assert.equal(a.nativeCalls,nativeEncoder?encode(raw).length:0);assert.equal(a.fallbackCalls,nativeEncoder?0:encode(raw).length);
+});
+
+
+test('isolated timing/capture must match actual finite camera, matrices and solar uniforms exactly',()=>{
+ assert.doesNotThrow(()=>assertFacadeSceneState(sceneState,sceneState));
+ for(const key of ['view','projection','sunDir','sunTint','cameraEye']){
+  const changed=sceneState[key].slice();changed[0]+=.001;
+  assert.throws(()=>assertFacadeSceneState({...sceneState,[key]:changed},sceneState),/differs between timed and captured processes/,key);
+  assert.throws(()=>assertFacadeSceneState({...sceneState,[key]:[]},sceneState),/scene state missing/,key);
+  const invalid=sceneState[key].slice();invalid[0]=NaN;assert.throws(()=>assertFacadeSceneState({...sceneState,[key]:invalid},sceneState),/scene state missing/,key);
+ }
+ const raw=fixture(),capture=record(raw);assert.throws(()=>nativeFacadeProof({...capture,cameraEye:[4.235,3.23,5.573]},expected),/differs between timed and captured processes/);assert.throws(()=>nativeFacadeProof({...capture,sceneState:{...capture.sceneState,sunDir:[.3,.7,.2]}},expected),/differs between timed and captured processes/);
 });

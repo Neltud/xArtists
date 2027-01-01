@@ -1,6 +1,6 @@
 import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import {saveVehicleEvidence} from './check-game-native-frame-proof.mjs'
-import {saveFacadeEvidence} from './check-game-facade-frame-proof.mjs'
+import {reviewFacadeCase} from './check-game-facade-frame-proof.mjs'
 import {shoppingSites} from '../public/game/city-shopping.mjs'
 // Real browser smoke against the exact built artifact; no wallet, no external API, no transactions.
 import assert from 'node:assert/strict'
@@ -42,7 +42,7 @@ import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
-const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-mobile','core-services','expansion','vehicle-timing','facade-review'].includes(scenario),'Unknown ART HUNTER test scenario')
+const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-desktop-exterior','core-desktop-halls','core-desktop-interiors','core-desktop-persistence','core-mobile','core-services','expansion','vehicle-timing','facade-review'].includes(scenario),'Unknown ART HUNTER test scenario')
 const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf'}
 const server=createServer(async(req,res)=>{
  try{
@@ -128,58 +128,8 @@ try{
  async function reviewFacadeGlass(){
   const evidence=[];
   for(const [label,seconds] of [['noon',60],['night',180]])for(const enabled of [false,true]){
-   // Isolate each fixed-time/material case in its own GPU process. Closing a
-   // context alone leaves software-renderer caches and pending GPU work in
-   // the browser used for the preceding case. Keep the same viewport and gates.
-   const isolated=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
-   const context=await isolated.newContext({viewport:{width:1440,height:1000}});
-   let changedClock=false,changedMaterial=enabled;
-   try{
-    await context.route('**/*',async route=>{
-     const url=route.request().url();
-     if(!url.startsWith(origin+'/'))return route.abort();
-     if(url===origin+'/game/city-life.mjs'){
-      const source=await (await route.fetch()).text(),needle='export function cityLight(seconds){const phase=';
-      assert(source.includes(needle));changedClock=true;
-      return route.fulfill({contentType:'text/javascript',body:source.replace(needle,'export function cityLight(seconds){seconds='+seconds+';const phase=')});
-     }
-     if(!enabled&&url===origin+'/game/city-signature.mjs'){
-      const source=await (await route.fetch()).text(),needle='mesh.tri(v[0],v[1],v[2],paneColors?.get(part.i[k])||color);';
-      assert(source.includes(needle));changedMaterial=true;
-      return route.fulfill({contentType:'text/javascript',body:source.replace(needle,'mesh.tri(v[0],v[1],v[2],color);')});
-     }
-     return route.continue();
-    });
-    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
-    await page.locator('.play-more > summary').click();await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %');
-    await page.locator('.play-more > summary').click();
-    await page.locator('#world[data-static-world-triangles]').waitFor({state:'attached',timeout:30000});
-    assert(changedClock&&changedMaterial,'expected review module interception did not run');
-    const canvas=page.locator('#world'),clip=await canvas.boundingBox();
-    assert(clip&&clip.width>=300&&clip.height>=300);
-    const frame=await canvas.evaluate(c=>({triangles:Number(c.dataset.staticWorldTriangles),glError:c.getContext('webgl')?.getError()??-1}));
-    assert(frame.triangles>1000&&frame.glError===0);
-    const output='facade-review-'+label+'-'+(enabled?'candidate':'baseline')+'.png';
-    // Capture reads a fresh actual default framebuffer after interactive timing.
-    // Sample the real running renderer before requesting that independent readback.
-    const timing=await page.evaluate(()=>new Promise(resolve=>{
-     let last=null,id=0,done=false;const samples=[];
-     const finish=()=>{if(done)return;done=true;cancelAnimationFrame(id);clearTimeout(timer);resolve(samples)};
-     // SwiftShader CI is a software renderer; retain the exact interval gate
-     // while allowing enough wall time for actual slow frames. Do not infer FPS.
-     const timer=setTimeout(finish,60000);
-     const cb=now=>{if(last!==null)samples.push(now-last);last=now;if(samples.length>=12)finish();else id=requestAnimationFrame(cb)};
-     id=requestAnimationFrame(cb);
-    }));
-    console.log('FACADE FRAME SAMPLES '+JSON.stringify({label,enabled,triangles:frame.triangles,ms:timing}));
-    const capture=await saveFacadeEvidence(page,clip,output,{label,enabled,triangles:frame.triangles});
-    const facadePng=capture.png;
-    assert(facadePng.length>10000&&facadePng.readUInt32BE(16)>=300&&facadePng.readUInt32BE(20)>=300,'real facade PNG required');
-    assert(timing.length>=3&&timing.every(t=>Number.isFinite(t)&&t>0));assert.deepEqual(errors,[]);
-    const asc=timing.slice().sort((a,b)=>a-b);
-    evidence.push({label,enabled,output,triangles:frame.triangles,ms:timing,capture:capture.metadata,p50Ms:(asc[Math.floor((asc.length-1)/2)]+asc[Math.floor(asc.length/2)])/2,p95Ms:asc[Math.ceil(asc.length*.95)-1]});
-   }finally{await context.close();await isolated.close()}
+   const output='facade-review-'+label+'-'+(enabled?'candidate':'baseline')+'.png';
+   evidence.push(await reviewFacadeCase({chromium,origin,label,seconds,enabled,output,executablePath:process.env.CHROMIUM_EXECUTABLE}));
   }
   assert(evidence.length===4&&evidence.every(v=>v.triangles===evidence[0].triangles),'geometry changed during review');
   const proof={renderer:'Chromium SwiftShader software only; not hardware FPS',mode:'quality 100%',testOnlyFixedSolarTime:true,evidence};
@@ -188,11 +138,21 @@ try{
  if(scenario==='facade-review'){await browser.close();browser=null;await reviewFacadeGlass();}
  // Run vehicle timing in its own browser process, not before the spatial smoke.
  if(scenario==='vehicle-timing')await compareVehicleFrames(browser);
- if(['all','core','core-desktop'].includes(scenario)){
+ const fullDesktop=['all','core','core-desktop'].includes(scenario)
+ if(fullDesktop||['core-desktop-exterior','core-desktop-halls','core-desktop-interiors','core-desktop-persistence'].includes(scenario)){
  // React uses the browser locale; the stand-alone game defaults to French.
  const desktop=await browser.newContext({viewport:{width:1440,height:1000},locale:'en-US'})
  await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const errors=[];const openDesktopPage=async()=>{const p=await desktop.newPage();p.on('pageerror',error=>errors.push(error.message));return p};let page=await openDesktopPage()
+ const studio=buildings.find(b=>b.id==='studio')
+ const readPosition=()=>page.locator('#map').evaluate(map=>{
+  const {localX,localZ,localZone}=map.dataset;
+  if(!localZone||localX===undefined||localZ===undefined)return null;
+  const x=Number(localX),z=Number(localZ);return Number.isFinite(x)&&Number.isFinite(z)?{x,z}:null;
+ })
+ const moveAxis=(axis,goal,read=readPosition)=>walkRoomAxis(page,read,axis,goal)
+ try{
+ if(fullDesktop||scenario==='core-desktop-exterior'){
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
  await page.locator('.mode-home').waitFor({state:'visible'})
  assert.equal(new URL(page.url()).pathname,'/')
@@ -486,6 +446,8 @@ try{
   await wait(page,'#district',b.name)
   console.log('PASS projected terminal:',id)
  }
+ }
+ if(fullDesktop||scenario==='core-desktop-halls'){
  // All 48 physical addresses must load the correct room, wall screen and
  // a visible collision-checked cue. A side-facing screen can legitimately
  // be outside the camera at the doorway; it must not open before the walk.
@@ -507,17 +469,12 @@ try{
   assert.equal(await page.locator('#serviceDialog').getAttribute('open'),null)
  }
  console.log('PASS all 48 actual hall addresses, physical wall routes, visible cues and closed services before walking')
+ }
+ if(fullDesktop||scenario==='core-desktop-interiors'){
  // Walk around the actual Studio furniture and use an observation point.
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
  await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('#world').click({position:{x:12,y:12}})
- const studio=buildings.find(b=>b.id==='studio')
- const readPosition=()=>page.locator('#map').evaluate(map=>{
-  const {localX,localZ,localZone}=map.dataset;
-  if(!localZone||localX===undefined||localZ===undefined)return null;
-  const x=Number(localX),z=Number(localZ);return Number.isFinite(x)&&Number.isFinite(z)?{x,z}:null;
- })
- const moveAxis=(axis,goal,read=readPosition)=>walkRoomAxis(page,read,axis,goal)
  // Bypass the terminal and easel via the left perimeter; approach the station
  // from its unobstructed inward side. Use feedback, not fixed key timings.
  await moveAxis('x',-6.1)
@@ -640,6 +597,18 @@ try{
  await page.locator('#map[data-exit-guide="street"]').waitFor({state:'attached'})
  await wait(page,'#navigationCue','Sortie vers la rue')
  console.log('PASS continuous museum staircase ascends and descends via actual keyboard movement, with floor-aware exit guidance')
+ }
+ if(fullDesktop||scenario==='core-desktop-persistence'){
+  // The preceding museum stage selects the persistent performance preset.
+  // Reproduce that preference through the actual UI for this isolated stage.
+  // No checkpoint, reward, visit or storage is pre-seeded.
+  if(!fullDesktop){
+   await page.goto(origin+'/game/?place=museum',{waitUntil:'domcontentloaded'})
+   await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
+   await page.locator('.play-more > summary').click()
+   await page.locator('#qualityMode').selectOption('performance')
+   await page.locator('.play-more > summary').click()
+  }
  // A chest requires its key; walk to both locations, answer the authored
  // riddle, and verify that reload cannot produce a second local reward.
  async function approachTreasure(zone){
@@ -735,9 +704,10 @@ try{
  await page.goto(origin+'/create/studio/?view=page',{waitUntil:'domcontentloaded'})
  await page.locator('.xa-spatial-place').waitFor()
  assert.equal(await page.locator('.xa-spatial-frame').count(),0)
+ }
  assert.deepEqual(errors,[])
- await desktop.close()
- console.log('PASS native parent service and classic fallback')
+ }finally{await desktop.close()}
+ if(fullDesktop||scenario==='core-desktop-persistence')console.log('PASS native parent service and classic fallback')
  }
  if(['all','core','core-mobile'].includes(scenario)){
  // The same notebook works without WebGL; a menu selection is a visit, not permission to transact.

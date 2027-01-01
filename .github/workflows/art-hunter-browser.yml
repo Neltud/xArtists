@@ -9,14 +9,15 @@ permissions:
 jobs:
   browser-shards:
     runs-on: ubuntu-24.04
-    # Desktop's complete spatial suite has more scenes than the other shards.
+    # Desktop spatial checks and vehicle timing retain the same per-shard cap.
+    # Independent desktop groups avoid exhausting a shared overall job clock.
     # Expansion also includes prolonged physical routes and fallback checks.
     # Keep every assertion and per-step watchdog on software WebGL.
-    timeout-minutes: ${{ matrix.scenario == 'core-desktop' && 45 || matrix.scenario == 'expansion' && 30 || 20 }}
+    timeout-minutes: ${{ (startsWith(matrix.scenario, 'core-desktop-') || matrix.scenario == 'vehicle-timing') && 45 || matrix.scenario == 'expansion' && 30 || 20 }}
     strategy:
       fail-fast: false
       matrix:
-        scenario: [core-desktop, core-mobile, core-services, expansion]
+        scenario: [core-desktop-exterior, core-desktop-halls, core-desktop-interiors, core-desktop-persistence, vehicle-timing, core-mobile, core-services, expansion]
     env:
       VITE_LIA_LIVE_TRADING: '0'
       VITE_PAYBOX_ENABLED: 'false'
@@ -41,17 +42,11 @@ jobs:
         run: |
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
           node scripts/check-game-browser.mjs dist "${{ matrix.scenario }}"
-      - name: Compare vehicle frame intervals in a separate fresh Chromium process
-        if: matrix.scenario == 'core-desktop'
-        working-directory: apps/frontend
-        run: |
-          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/xa-browser/node_modules/playwright/index.mjs"
-          node scripts/check-game-browser.mjs dist vehicle-timing
       - name: Preserve actual vehicle rendering proof
-        if: always() && (matrix.scenario == 'core-desktop' || matrix.scenario == 'core-mobile')
+        if: always() && (matrix.scenario == 'core-desktop-exterior' || matrix.scenario == 'core-mobile' || matrix.scenario == 'vehicle-timing')
         uses: actions/upload-artifact@v4
         with:
-          name: vehicle-render-${{ matrix.scenario }}
+          name: vehicle-render-${{ matrix.scenario == 'core-desktop-exterior' && 'core-desktop' || matrix.scenario }}
           path: |
             apps/frontend/vehicle-review-*.png
             apps/frontend/vehicle-review-desktop-proof.json
