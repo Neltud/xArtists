@@ -36,7 +36,9 @@ async function select(page,mode){const toggle=page.locator('details.play-more > 
 // actual nontransparent pixel requirement for every graphics preset.
 async function approachStudioMarker(page){
  await focusWorld(page);const pos=()=>page.locator('#map').evaluate(e=>({x:+e.dataset.localX,z:+e.dataset.localZ,zone:e.dataset.localZone}));
- for(const [axis,target] of [['x',-2.65],['z',-.6]]){
+ // The easel is at (-2.65, -1.70), radius 1.35. Keep it ahead of the
+ // player with the entire stopping tolerance inside the interaction disc.
+ for(const [axis,target] of [['x',-2.65],['z',-1.3]]){
   const start=await pos(),sign=Math.sign(target-start[axis]),key=axis==='x'?(sign<0?'ArrowLeft':'ArrowRight'):(sign<0?'ArrowUp':'ArrowDown');let p=start;
   if(Math.abs(target-start[axis])>.29){await page.keyboard.down(key);try{const until=Date.now()+150000;while(Date.now()<until){p=await pos();assert.equal(p.zone,'hall');if(sign*(target-p[axis])<=.29)break;await delay(200)}}finally{await page.keyboard.up(key)}}
   assert(Math.abs(target-p[axis])<.85,'actual Studio marker walk '+JSON.stringify(p));

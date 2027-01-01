@@ -47,7 +47,7 @@ assert((await stat(resolve(root,'game/index.html'))).isFile());
 const assetManifest=JSON.parse(await readFile(resolve(root,'game/assets/signature/manifest.json'),'utf8'));
 assert.equal(assetManifest.assets.length,48);
 const artifact=resolve(process.env.NARRATIVE_ARTIFACT_DIR||'narrative-browser-proof');await mkdir(artifact,{recursive:true});
-const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.ttf':'font/ttf','.woff2':'font/woff2','.glb':'model/gltf-binary','.mp3':'audio/mpeg','.wav':'audio/wav'};
+const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.ttf':'font/ttf','.woff2':'font/woff2','.glb':'model/gltf-binary','.mp4':'video/mp4','.mp3':'audio/mpeg','.wav':'audio/wav'};
 const rejectedWrites=[];
 const server=createServer(async(req,res)=>{
  if(!['GET','HEAD'].includes(req.method)){rejectedWrites.push(req.method+' '+req.url);res.writeHead(405).end();return}
@@ -91,9 +91,21 @@ const assertFresh=async page=>{assert.equal(await page.locator('#journeySelect')
 async function assertFirstQuiz(page){
  await page.locator('#portal[open]').waitFor();assert.match(await page.locator('#questTitle').textContent(),/Mission 1\/48/);
  assert.match(await page.locator('#questClue').textContent(),/quartiers/);const current=await progressState(page);assert.deepEqual(current.visited,['guide']);assert.deepEqual(current.solved,[]);
+ const clips=[];page.on('request',req=>{if(req.url().includes('/cinema/episodes/'))clips.push(new URL(req.url()).pathname)});
  const buttons=page.locator('#questAnswers button');await buttons.nth((quests.guide.correct+1)%quests.guide.answers.length).click();
  assert.match(await page.locator('#questFeedback').textContent(),/Essaie/);assert.match(await page.locator('#progress').textContent(),/10 XP/);assert.deepEqual((await progressState(page)).solved,[]);
+ assert(await page.locator('#episodeReward').isHidden());assert.deepEqual(clips,[]);
  await buttons.nth(quests.guide.correct).click();await wait(page,'#questFeedback',/mission 2/i);assert.match(await page.locator('#progress').textContent(),/110 XP/);assert.deepEqual((await progressState(page)).solved,['guide']);assert.equal(await page.evaluate(()=>localStorage.getItem('culture-city-journey-v1')),NARRATIVE_ID);
+ assert.deepEqual(clips,[]);assert.equal(await page.locator('#episodeChoice option').count(),1);
+ await page.locator('#episodeReward').click();
+ await page.locator('#episodeVideo').waitFor({state:'visible'});
+ assert(await page.locator('#episodeVideo').evaluate(el=>el.src.endsWith('/cinema/episodes/01.mp4')));
+ await page.waitForFunction(()=>document.querySelector('#episodeVideo')?.currentTime>0,null,{timeout:60000});
+ assert(clips.length&&clips.every(path=>path.endsWith('/episodes/01.mp4')));
+ assert(await page.locator('#episodeNext').isHidden());
+ await page.locator('#episodeClose').click();
+ assert.equal(await page.locator('#episodeVideo').count(),0);
+ assert.deepEqual((await progressState(page)).solved,['guide']);
 }
 async function accessible(width){
  const {context,page,errors}=await contextFor(width);
@@ -135,6 +147,36 @@ async function street(){
   await shot(page,'street-mission2-museum-gps');assert.deepEqual(errors,[]);console.log('PASS actual 3D automatic doorway, physical Guide terminal, existing quiz and Musée GPS');
  }finally{await context.close()}
 }
+
+async function verifyFrenchDub(width){
+ const {context,page,errors}=await contextFor(width)
+ const mobile=width<500
+ try{
+  const path='/game/?lang=fr&place=editions'
+  const requested=[]
+  page.on('request',req=>{if(req.url().includes('/cinema/voix/'))requested.push(req.url())})
+  await page.goto(origin+path,{waitUntil:'domcontentloaded'})
+  const canvas=page.locator('#world')
+  const play=page.getByRole('button',{name:'Activer la voix',exact:true})
+  const skip=page.getByRole('button',{name:'Passer ›',exact:true})
+  await play.waitFor({timeout:120000})
+  assert.deepEqual(requested,[],'no dialogue audio before opt-in')
+  const before=await progressState(page)
+  const playing=page.locator('#world[data-dub="playing"]')
+  const heard=playing.waitFor({state:'attached',timeout:45000})
+  await Promise.all([heard,mobile?play.tap():play.click()])
+  assert(requested.some(url=>url.endsWith('/cinema/voix/editions.mp3')))
+  assert.equal(await canvas.getAttribute('data-encounter'),'editions')
+  if(mobile)await skip.tap()
+  else await page.keyboard.press('Escape')
+  await page.locator('#world:not([data-encounter]):not([data-dub])').waitFor({state:'attached'})
+  assert.deepEqual(await progressState(page),before,'skip must not modify progression')
+  assert.equal(await canvas.evaluate(c=>c.getContext('webgl')?.getError()),0)
+  assert.deepEqual(errors,[])
+  result.proof.push('French dialogue, opt-in and skip '+width)
+ }finally{await context.close()}
+}
+
 async function cinematic(){
  const {context,page,errors}=await contextFor(960,{checkpointOnly:true,initialCheckpoint:fishCheckpoint});
  const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -211,6 +253,7 @@ try{
  }
  if(scenario==='all'||scenario==='cinematic'){
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});await cinematic();
+  for(const width of [1440,390])await verifyFrenchDub(width);
  }
  if(scenario==='bird'){
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});await birdCinematic();

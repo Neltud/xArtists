@@ -71,7 +71,47 @@ const profiles=Object.freeze({
  mystery:{hair:[.45,.49,.51],hairLevel:1.75,shoulder:.265,hem:.235,hemY:.72,depth:.158,base:[.105,.145,.19],trim:[.50,.75,.70]},
  architect:{hair:[.14,.11,.14],hairLevel:1.708,shoulder:.258,hem:.194,hemY:.84,depth:.15,base:[.35,.27,.39],trim:[.85,.79,.69]}
 });
-export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,detail=true,skin=[.70,.47,.34],ground=0,style='explorer',gesture='none',portraitAccent=false,bodyScale=null,form=null,speechMouth=0}){
+// Distances in local metres. The voice envelope only drives the aperture.
+export function facePose(seconds,phase,gesture,mouth,reduced=false){
+ const t=Number.isFinite(seconds)?seconds:0,seed=Number.isFinite(phase)?phase:0;
+ const talk=Number.isFinite(mouth)?Math.min(1,Math.max(0,mouth)):0;
+ if(reduced)return {blink:1,gaze:0,rise:0,brow:0,tilt:0,smile:0,jaw:0};
+ const clock=t+seed*.7,cycle=((clock%4.8)+4.8)%4.8;
+ const attentive=gesture==='listen',curious=gesture==='observe';
+ const glance=Math.tanh(5*Math.sin(clock*1.52));
+ return {
+  blink:1-.95*Math.exp(-(((cycle-4.64)/.073)**2)),
+  gaze:.0031*glance+.0006*Math.sin(13*clock),
+  rise:.0012*Math.sin(2.4*clock),
+  brow:(curious?.0036:attentive?.002:0)+talk*.0024+.0008*Math.sin(2.6*clock),
+  tilt:curious?.0023:attentive?-.0016:.0005,
+  smile:(attentive?.0036:curious?.0014:0)+talk*.0013,
+  jaw:talk*.009
+ };
+}
+
+// Only the tagged eye, eyebrow and lip vertices move. The skull, skin weights,
+// foot placement and triangle count stay unchanged.
+export function poseFeatures(points,ranges,pose){
+ for(const {start,end,part,x,y} of ranges){
+  for(let i=start;i<end;i+=3){
+   const dx=points[i]-x;
+   if(part==='eye'||part==='iris'){
+    points[i+1]=y+(points[i+1]-y)*pose.blink;
+    if(part==='iris'){
+     points[i]+=pose.gaze;
+     points[i+1]+=pose.rise*pose.blink;
+     points[i+2]-=.011*Math.max(0,1-pose.blink*2);
+    }
+   }else if(part==='brow'){
+    points[i+1]+=pose.brow+pose.tilt*Math.sign(x)*dx/.023;
+   }else if(part==='lip'){
+    points[i+1]+=pose.smile*Math.min(1,(dx/.027)**2)-pose.jaw*Math.max(0,1-(points[i+1]-y)/.005)*.48;
+   }else if(part==='chin')points[i+1]-=pose.jaw;
+  }
+ }
+}
+export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,detail=true,skin=[.70,.47,.34],ground=0,style='explorer',gesture='none',portraitAccent=false,bodyScale=null,form=null,speechMouth=0,expressive=false}){
  const mystery=style==='mystery';
  // Only the ordinary street fallback supplies a fictional resident form.
  form=mystery?null:residentForm(form?.index);
@@ -94,7 +134,9 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
  const torso=(sections,c,count=n)=>loft(m,sections.map(([y,rx,rz,z=0])=>[0,y+bob,z,rx,rz]),c,count);
  // Microfeatures use four-triangle curved patches instead of full invisible
  // back surfaces, preserving the original mobile/rig triangle budgets.
- const facePatch=(x,y,z,rx,ry,c)=>{
+ const channels=m.faceChannels || (expressive&&detail?[]:null);
+ const facePatch=(x,y,z,rx,ry,c,part=null)=>{
+  if(channels&&part)channels.push({start:m.p.length,end:m.p.length+(mystery?90:36),part,x,y:part==='iris'?1.618+bob:y+bob});
   const center=[x,y+bob,z+.001],top=[x,y+bob+ry,z],right=[x+rx,y+bob,z-.002],bottom=[x,y+bob-ry,z],left=[x-rx,y+bob,z-.002];
   if(mystery){
    const rim=Array.from({length:10},(_,i)=>{const a=i*TAU/10, u=Math.cos(a),v=Math.sin(a);return [x+u*rx,y+bob+v*ry,z-.002-.003*Math.abs(u)]});
@@ -159,7 +201,7 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
  // Collar and front seam are fitted to the jacket rather than hovering plates.
  torso([[1.357,.106,.091],[1.412,.095,.082],[1.44,.092,.076]],shirt);
  if(detail){
-  const blinking=((seconds+phase*.70)%4.8+4.8)%4.8,open=face?face.blink:blinking>4.57?.13+Math.abs(blinking-4.68)*6:1;
+  const blinking=((seconds+phase*.70)%4.8+4.8)%4.8,open=expressive&&!face?1:face?face.blink:blinking>4.57?.13+Math.abs(blinking-4.68)*6:1;
   for(const sign of [-1,1]){
    if(!astral&&!eagle){
     volume([sign*.126*faceWidth,1.59+bob,-.015],[.018,.039,.022],skin,6,3);
@@ -170,14 +212,14 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
    const ex=sign*.050*faceWidth;
    // Recessed orbital shapes, eyelids, iris, pupil and a small corneal catchlight.
    facePatch(ex,1.619,.127,mystery?.024:.030,mystery?.011:.015,shade(skin,.84));
-   facePatch(ex,1.618,.130,mystery?.019:.024,(mystery?.0085:.0105)*open,mystery?[.81,.78,.73]:[.89,.86,.81]);
+   facePatch(ex,1.618,.130,mystery?.019:.024,(mystery?.0085:.0105)*open,mystery?[.81,.78,.73]:[.89,.86,.81],'eye');
    if(open>.45){
     const aim=ex+(face?.gaze||0);
-    facePatch(aim,1.618,.134,.0084,.0084*open,mystery?[.20,.31,.32]:eyeColor);
-    facePatch(aim,1.618,.137,.0042,.0042,[.025,.027,.029]);
-    facePatch(aim-.002,1.621,.140,.0019,.0019,[.99,.98,.92]);
+    facePatch(aim,1.618,.134,.0084,.0084*open,mystery?[.20,.31,.32]:eyeColor,'iris');
+    facePatch(aim,1.618,.137,.0042,.0042,[.025,.027,.029],'iris');
+    facePatch(aim-.002,1.621,.140,.0019,.0019,[.99,.98,.92],'iris');
    }
-   facePatch(ex,1.638+(face?.brow||0),.125,.023,.0046,shade(hair,mystery?.68:1.09));
+   facePatch(ex,1.638+(face?.brow||0),.125,.023,.0046,shade(hair,mystery?.68:1.09),'brow');
   }
   volume([0,1.592+bob,.126],[.016,.031,.023],skin,6,3);
   volume([0,1.565+bob,.145],[.021,.014,.019],shade(skin,1.045),6,3);
@@ -190,7 +232,7 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
    facePatch(0,1.526-open*.22,.118,.026,open,shade(skin,.30));
    facePatch(0,1.526+open*.72,.120,.029,.0038,lip);
    facePatch(0,1.526-open*.94,.120,.026,.0044,shade(skin,.86));
-  }else facePatch(0,1.526,.116,.028,face?.mouth||.0046,lip);
+  }else facePatch(0,1.526,.116,.028,face?.mouth||.0046,lip,'lip');
   if(mystery){
    facePatch(0,1.519,.113,.023,.006,[.43,.34,.30]);
    for(const side of [-1,1]){
@@ -199,7 +241,7 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
     facePatch(side*.091,1.556,.096,.008,.013,[.47,.38,.32]);
    }
   }
-  if(talking<=.01)facePatch(0,1.519,.116,.022,.0045,shade(skin,.91));
+  if(talking<=.01)facePatch(0,1.519,.116,.022,.0045,shade(skin,.91),'chin');
   if(!astral&&!eagle&&!mystery&&!form)for(let i=0;i<9;i++){
    const a=(i-4)*.24,px=Math.sin(a)*.091;
    m.tri([px,profile.hairLevel+.065+bob,.027],[px+.008,profile.hairLevel+.043+bob,.074],[px+.014,profile.hairLevel+.005+bob,.086],shade(hair,.87+(i%3)*.10));
@@ -344,6 +386,7 @@ export function characterMesh(m,{x,z,color,seconds=0,speed=0,phase=0,facing=0,de
   m.box(0,1.095+bob,.245,.31,.025,.18,[.30,.34,.39]);
   m.box(0,1.122+bob,.245,.265,.009,.145,[.68,.87,.82]);
  }
+ if(channels&&expressive)poseFeatures(m.p,channels,facePose(seconds,phase,gesture,speechMouth));
  const co=Math.cos(facing),si=Math.sin(facing)
  const requestedScale=form?.scale||bodyScale;
  const scaled=Array.isArray(requestedScale)&&requestedScale.length===3&&requestedScale.every(v=>Number.isFinite(v)&&v>=.86&&v<=1.12);

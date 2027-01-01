@@ -2,6 +2,9 @@ import {interiorContactEligible,packInteriorContacts} from './city-interior-cont
 import {conversationShot,createLocalDialogueVoice,dialogueRouteChoice} from './city-npc-conversation.mjs';
 import {dialogueText,dialogueTemplate,dialogueFallbackNotice,localizedResidentStory,localizedScriptedDialogue} from './city-dialogue-locale.mjs';
 import {exteriorShadowCasters} from './city-ground-shadow.mjs';
+import {playPrologue} from './cinema/prologue.mjs';
+import {mountEpisodes} from './cinema/episodes.mjs';
+import {createEncounters,lens} from './cinema/encounters.mjs';
 import {NARRATIVE_ID,narrativeRoute,narrativeStatus,narrativeInitialChoice} from './city-narrative.mjs';
 import {addWallTerminal,terminalCameraPose} from './city-wall-terminal.mjs';
 import {roomExitGuide,connectorExitGuide,indoorExitCue,roomTerminalGuide,indoorTerminalCue} from './city-exit-guidance.mjs';
@@ -53,7 +56,8 @@ import {plotCatalogue,plotById,parcelSaleInfo} from './city-parcels.mjs';
 import {exteriorSignagePanels} from './city-exterior-signage.mjs';
 import {loadPlaceCatalog,placeInformation,setPlaceInfoCard,addPlacePlaque} from './city-place-info.mjs';
 import {localizedPurpose,localizedHallTitle,localizedPlaceInfo,moduleLocaleLabels} from './city-module-locales.mjs';
-import {mountRelics} from './city-relics.mjs';
+import {sideScene} from './city-side-scenes.mjs';
+import {mountRelics,relics} from './city-relics.mjs';
 import {archivistMuseumResponse,archivistName,museumArchivist} from './city-archivist.mjs';
 import {appendIntelligenceAvatar,intelligenceResident,intelligenceDialogue} from './city-intelligence-avatars.mjs';
 import {emptyArchitecturalLights,packArchitecturalLights} from './city-architectural-light.mjs';
@@ -75,7 +79,7 @@ import {neighborhoodResidents,neighborhoodDialogue,neighborhoodDetailSet,neighbo
 import {readNeighborhoodMemory,neighborhoodMemoryKey} from './city-resident-lore.mjs';
 import {readAcademyMemory,academyMemoryKey,academyResident} from './city-academy-npcs.mjs';
 import {createAcademyNpcDialogue} from './city-academy-npc-ui.mjs';
-import {openLimestoneTexture,openStreetAshlarTexture} from './city-material-texture.mjs';
+import {openInteriorAtlas,openLimestoneTexture,openStreetAshlarTexture} from './city-material-texture.mjs';
 import {vehicleMesh} from './city-vehicles.mjs';
 import {heroVehicleTargets,vehicleHeroMesh} from './city-vehicle-hero.mjs';
 import {createFilmTraffic} from './city-film-traffic.mjs';
@@ -156,7 +160,7 @@ import {createMarketScreens,facadeScreen,interiorScreen} from './city-market-scr
 import {streetInformationKind,streetInformationPanels,streetInformationContent,streetInformationText,createStreetInformation,addStreetInformationMounts} from './city-street-information.mjs';
 import {interiorInformationPanel,interiorInformationContent,addInteriorInformationMount} from './city-interior-information.mjs';
 import {moduleGuidance} from './city-module-guidance.mjs';
-let museumStone=null,streetAshlar=null,hdrEnvironment=null,surfacePack=null,starSky=null;
+let interiorAtlas=null,museumStone=null,streetAshlar=null,hdrEnvironment=null,surfacePack=null,starSky=null;
 let antibesState=null,antibesNearBuffer=null,antibesFarBuffer=null,antibesConnectorBuffer=null,antibesLoading=false,antibesFailed=false,antibesSaved=null;
 try{antibesSaved=JSON.parse(localStorage.getItem(ANTIBES_CHECKPOINT_KEY)||'null')}catch{}
 function worldGround(p){return lunarGround(p)??antibesWorldGround(p,antibesState)?.cameraOffset??waterMemoryGround(p);}
@@ -205,6 +209,7 @@ function renderStatus(key){$('renderStatus').dataset.statusKey=key;refreshRender
 function refreshRenderStatus(){const key=$('renderStatus').dataset.statusKey;if(key)localizedElement('renderStatus',ht(key))}
 function updatePortalIdentity(b){localizedElement('buildingName',placeName(b));const role=inside?localizedResidentRole(inside.room.role,gameLocale.lang):{text:districtName(b.group),language:gameLocale.lang};localizedElement('buildingArea',role.text,role.language)}
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
+let arrival=null;
 const archivesPbr=createArchivesPbrBridge({world:canvas,overlay,enabled:new URLSearchParams(location.search).get('render')==='archives-pbr'});
 const museumPbr=createMuseumSession({canvas,enabled:new URLSearchParams(location.search).get('render')==='museum-pbr'});
 // A legible morning on arrival; the same simulated day and night cycle continues.
@@ -227,7 +232,9 @@ const entranceStates=new Map();let entranceBuffer=null,entranceDirty=true,entryA
 let placeCatalog=null;
 const ids=buildings.map(b=>b.id),storageKey='culture-city-progress-v1';let raw=null;
 try{raw=localStorage.getItem(storageKey)}catch{}
-const progress=readProgress(raw,ids);let missionJournal=null;
+const progress=readProgress(raw,ids);
+const episodes=mountEpisodes(document,progress);
+let missionJournal=null;
 const mysteryMemoryKey='culture-city-mystery-memory-v1';
 let mysteryMemory=readMysteryMemory(null);try{mysteryMemory=readMysteryMemory(localStorage.getItem(mysteryMemoryKey))}catch{}
 let neighborhoodMemory=readNeighborhoodMemory(null);try{neighborhoodMemory=readNeighborhoodMemory(localStorage.getItem(neighborhoodMemoryKey))}catch{}
@@ -919,7 +926,7 @@ function drawExteriorEntrances(){if(!entranceBuffer)return;const cell=Math.floor
  if(entranceDirty||cell!==entranceLodCell){update(entranceBuffer,exteriorEntranceMesh(),gl.DYNAMIC_DRAW);entranceDirty=false;entranceLodCell=cell;}drawMesh(entranceBuffer)}
 function upload(m,usage){const b={p:gl.createBuffer(),c:gl.createBuffer(),n:gl.createBuffer(),mat:gl.createBuffer(),count:0,capacity:0,arrays:null};return update(b,m,usage)}
 function update(b,m,usage){const n=m.p.length;b.count=n/3;if(!n)return b;const grow=n>b.capacity;if(grow){b.capacity=usage===gl.STATIC_DRAW?n:2**Math.ceil(Math.log2(n));b.arrays={p:new Float32Array(b.capacity),c:new Float32Array(b.capacity),n:new Float32Array(b.capacity),mat:new Float32Array(b.capacity)}}b.arrays.p.set(m.p);b.arrays.c.set(m.c);b.arrays.mat.fill(0,0,n);b.arrays.mat.set(m.mat);faceNormals(m.p,b.arrays.n);for(const {start,normals} of m.normalOverrides??[])b.arrays.n.set(normals,start);for(const k of ['p','c','n','mat']){gl.bindBuffer(gl.ARRAY_BUFFER,b[k]);if(grow)gl.bufferData(gl.ARRAY_BUFFER,b.capacity*4,usage);gl.bufferSubData(gl.ARRAY_BUFFER,0,b.arrays[k].subarray(0,n))}return b}
-function init(){gl=canvas.getContext('webgl',{antialias:true});if(!gl)throw Error('WebGL indisponible');program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Programme WebGL invalide');gl.useProgram(program);locations={attributes:Object.fromEntries(['p','c','n','mat'].map(k=>[k,gl.getAttribLocation(program,k)])),uniforms:Object.fromEntries(['daylight','sky','eyePos','mood','interior','sunDir','sunTint','detailLevel','limestoneMap','limestoneReady','streetAshlarMap','streetAshlarReady','hdrEnvironment','hdrEnvironmentReady','surfacePack','surfacePackReady','canalReflectionPass','canalReflectionReady','canalReflectionMap','canalReflectionViewport','solarShadowMap','solarShadowReady','solarShadowMatrix','starSkyMap','starSkyReady','starSkyBasis','waterMemoryNight','skyWeather','vegetationWind','shadowCasters[0]','shadowGroundY','interiorContactReady','architecturalLights[0]','reflectorBounds[0]','reflectorFacades[0]','trafficLights[0]','v','proj'].map(k=>[k,gl.getUniformLocation(program,k)]))};gl.enable(gl.DEPTH_TEST);museumStone=openLimestoneTexture(gl);streetAshlar=openStreetAshlarTexture(gl);hdrEnvironment=openHdrEnvironment(gl);surfacePack=openSurfacePack(gl);canalReflection=createCanalReflection(gl);starSky=openStarSkyTexture(gl);solarShadow=null;solarShadowAttempted=false;const sceneryMesh=scenery();world=upload(sceneryMesh,gl.STATIC_DRAW);world.museumSpan=sceneryMesh.museumSpan;world.cullPlan=buildStaticCullRanges(world.arrays?.p,world.arrays?.mat);entranceBuffer=upload(exteriorEntranceMesh(),gl.DYNAMIC_DRAW);entranceDirty=false;entranceLodCell=Math.floor(player.x/10)+','+Math.floor(player.z/10);actor=upload(mesh(),gl.DYNAMIC_DRAW);if(inside)interiorBuffer=upload(interiorScene(inside.room,inside.b),gl.STATIC_DRAW);try{marketScreens=createMarketScreens(gl)}catch{marketScreens=null}try{genesisRenderer=createGenesisRenderer(gl)}catch(error){genesisRenderer=null;console.warn('Genesis renderer unavailable:',error?.message)}initAntibes()}
+function init(){gl=canvas.getContext('webgl',{antialias:true});if(!gl)throw Error('WebGL indisponible');program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Programme WebGL invalide');gl.useProgram(program);locations={attributes:Object.fromEntries(['p','c','n','mat'].map(k=>[k,gl.getAttribLocation(program,k)])),uniforms:Object.fromEntries(['daylight','sky','eyePos','mood','interior','sunDir','sunTint','detailLevel','interiorAtlas','atlasReady','limestoneMap','limestoneReady','streetAshlarMap','streetAshlarReady','hdrEnvironment','hdrEnvironmentReady','surfacePack','surfacePackReady','canalReflectionPass','canalReflectionReady','canalReflectionMap','canalReflectionViewport','solarShadowMap','solarShadowReady','solarShadowMatrix','starSkyMap','starSkyReady','starSkyBasis','waterMemoryNight','skyWeather','vegetationWind','shadowCasters[0]','shadowGroundY','interiorContactReady','architecturalLights[0]','reflectorBounds[0]','reflectorFacades[0]','trafficLights[0]','v','proj'].map(k=>[k,gl.getUniformLocation(program,k)]))};gl.enable(gl.DEPTH_TEST);interiorAtlas=openInteriorAtlas(gl);museumStone=openLimestoneTexture(gl);streetAshlar=openStreetAshlarTexture(gl);hdrEnvironment=openHdrEnvironment(gl);surfacePack=openSurfacePack(gl);canalReflection=createCanalReflection(gl);starSky=openStarSkyTexture(gl);solarShadow=null;solarShadowAttempted=false;const sceneryMesh=scenery();world=upload(sceneryMesh,gl.STATIC_DRAW);world.museumSpan=sceneryMesh.museumSpan;world.cullPlan=buildStaticCullRanges(world.arrays?.p,world.arrays?.mat);entranceBuffer=upload(exteriorEntranceMesh(),gl.DYNAMIC_DRAW);entranceDirty=false;entranceLodCell=Math.floor(player.x/10)+','+Math.floor(player.z/10);actor=upload(mesh(),gl.DYNAMIC_DRAW);if(inside)interiorBuffer=upload(interiorScene(inside.room,inside.b),gl.STATIC_DRAW);try{marketScreens=createMarketScreens(gl)}catch{marketScreens=null}try{genesisRenderer=createGenesisRenderer(gl)}catch(error){genesisRenderer=null;console.warn('Genesis renderer unavailable:',error?.message)}initAntibes()}
 function drawMesh(b,ranges=null){for(const [key,name] of [['p','p'],['c','c'],['n','n'],['mat','mat']]){gl.bindBuffer(gl.ARRAY_BUFFER,b[key]);const loc=locations.attributes[name];gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0)}if(ranges===null)gl.drawArrays(gl.TRIANGLES,0,b.count);else for(const r of ranges)gl.drawArrays(gl.TRIANGLES,r.first,r.count)}
 // Explicit off switch is for rollback/identical-camera raster comparison only.
 const staticCullEnabled=typeof location==='undefined'||new URLSearchParams(location.search).get('staticCull')!=='off';
@@ -941,7 +948,7 @@ function person(m,x,z,c,moving=false,phase=0,facing=0,detail=false,speed=moving?
  const isPlayer=x===player.x&&z===player.z&&style===selectedOutfit;
  const locomotion=isPlayer&&!inside?.stair&&!recovery&&!flying(flight)&&!isAirborne(jump)&&playerLocomotion?humanLocomotionPose(playerLocomotion):null;
  const flightPose=isPlayer&&!inside&&!recovery&&flying(flight)?eagleFlightPose(flight,seconds,reducedFX):null;
- const actorOptions={x,z,color:c,seconds,speed,phase,facing,detail,skin,ground:ground+lift,style,gesture,portraitAccent,bodyScale,form,locomotion,flightPose,speechMouth};
+ const actorOptions={x,z,color:c,seconds,speed,phase,facing,detail,skin,ground:ground+lift,style,gesture,portraitAccent,bodyScale,form,locomotion,flightPose,speechMouth,expressive:!reducedFX&&detail&&!!(arrival||conversationScene||speechMouth)};
  // The same foot-plant solver drives both authored player mesh LODs.
  // Other residents, recovery, stairs and jump retain their existing paths.
  if(isPlayer&&(locomotion||flightPose||detail&&renderScale>=.85))appendSignatureAvatar(m,{...actorOptions,detail:detail&&renderScale>=.85});
@@ -973,10 +980,10 @@ function interiorResidents(){
  return people;
 }
 let streetRouteGuide;
-function actorMesh(hideLocalAvatar=false){if(inside||inspection||introCamera||film){wheelSurfaceFX?.suspend();delete canvas.dataset.wheelTrackCount;delete canvas.dataset.wheelParticleCount;delete canvas.dataset.wheelFxTriangles;delete canvas.dataset.wheelSpawnTracks;delete canvas.dataset.wheelSpawnParticles;delete canvas.dataset.playerWheelSpawnTracks;delete canvas.dataset.playerWheelSpawnParticles;}genesisQueue=[];delete canvas.dataset.genesisFish;delete canvas.dataset.genesisFishTriangles;delete canvas.dataset.genesisBird;delete canvas.dataset.genesisBirdTriangles;delete canvas.dataset.genesisCube;delete canvas.dataset.genesisCubeTriangles;delete canvas.dataset.intelligenceGuide;delete canvas.dataset.intelligenceTriangles;if(inside){canvas.dataset.populationRendered='0';canvas.dataset.populationLocal='0'}const m=mesh();if(!inside&&marketEntry)addMarketEntry(m,marketEntry,marketEntryOpen);if(inside?.stair){if(!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/3.2),undefined,selectedOutfit,'none',elapsed,jump.height);return m}if(inside){if(!inspection&&inside.room.zone==='hall'&&!inside.retail&&!inside.room.lunarScene&&!interiorDoorCutaway){if(inside.b.id==='market')addMarketEntry(m,{...inside.b,door:{x:0,z:inside.room.depth/2+.70}},interiorDoorOpening);else addEntranceLeaves(m,inside.b,interiorDoorOpening,{interior:true,room:inside.room});}if(!inspection&&!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],!conversationScene&&Math.hypot(walkX,walkZ)>.3,0,conversationScene?.shot.playerFacing??avatarFacing(heading),qualityMode!=='performance',conversationScene?0:Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit,'none',elapsed,jump.height);const roomPeople=interiorResidents();if(inside.room.mallScene){for(const q of roomPeople)person(m,q.x,q.z,q.color,q.walking,q.phase,q.facing,qualityMode!=='performance'&&renderScale>=.75,q.walking?.65:0,undefined,'curator','none',elapsed);}else {const guide=roomPeople[0];if(guide?.id==='guide-xorus'||guide?.id==='guide-lia'){if(!inspection){const tris=appendIntelligenceAvatar(m,conversationScene?.id===guide.id?{...guide,facing:conversationScene.shot.residentFacing}:guide,conversationScene?.id===guide.id||qualityMode!=='performance'&&renderScale>=.75);canvas.dataset.intelligenceGuide=guide.name;canvas.dataset.intelligenceTriangles=String(tris);}}else if(guide)person(m,guide.x,guide.z,guide.color??[.55,.86,.92],!!guide.walking,guide.phase??1.2,guide.facing??.35,qualityMode!=='performance'&&renderScale>=.75&&Math.hypot(guide.x-player.x,guide.z-player.z)<12,guide.speed??0,[.48,.29,.20],'curator',guide.gesture??'none',guide.seconds??elapsed);}
+function actorMesh(hideLocalAvatar=false){if(inside||inspection||introCamera||film){wheelSurfaceFX?.suspend();delete canvas.dataset.wheelTrackCount;delete canvas.dataset.wheelParticleCount;delete canvas.dataset.wheelFxTriangles;delete canvas.dataset.wheelSpawnTracks;delete canvas.dataset.wheelSpawnParticles;delete canvas.dataset.playerWheelSpawnTracks;delete canvas.dataset.playerWheelSpawnParticles;}genesisQueue=[];delete canvas.dataset.genesisFish;delete canvas.dataset.genesisFishTriangles;delete canvas.dataset.genesisBird;delete canvas.dataset.genesisBirdTriangles;delete canvas.dataset.genesisCube;delete canvas.dataset.genesisCubeTriangles;delete canvas.dataset.intelligenceGuide;delete canvas.dataset.intelligenceTriangles;if(inside){canvas.dataset.populationRendered='0';canvas.dataset.populationLocal='0'}const m=mesh();if(!inside&&marketEntry)addMarketEntry(m,marketEntry,marketEntryOpen);if(inside?.stair){if(!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/3.2),undefined,selectedOutfit,'none',elapsed,jump.height);return m}if(inside){if(!inspection&&inside.room.zone==='hall'&&!inside.retail&&!inside.room.lunarScene&&!interiorDoorCutaway){if(inside.b.id==='market')addMarketEntry(m,{...inside.b,door:{x:0,z:inside.room.depth/2+.70}},interiorDoorOpening);else addEntranceLeaves(m,inside.b,interiorDoorOpening,{interior:true,room:inside.room});}if(!inspection&&!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],!conversationScene&&Math.hypot(walkX,walkZ)>.3,0,conversationScene?.shot.playerFacing??avatarFacing(heading),qualityMode!=='performance',conversationScene?0:Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit,arrival?.beat===0?'observe':'none',elapsed,jump.height,false,null,null,arrival?.beat===0?arrival.mouth:0);const roomPeople=interiorResidents();if(inside.room.mallScene){for(const q of roomPeople)person(m,q.x,q.z,q.color,q.walking,q.phase,q.facing,qualityMode!=='performance'&&renderScale>=.75,q.walking?.65:0,undefined,'curator','none',elapsed);}else {const guide=roomPeople[0];if(guide?.id==='guide-xorus'||guide?.id==='guide-lia'){if(!inspection){const tris=appendIntelligenceAvatar(m,conversationScene?.id===guide.id?{...guide,facing:conversationScene.shot.residentFacing}:guide,conversationScene?.id===guide.id||qualityMode!=='performance'&&renderScale>=.75);canvas.dataset.intelligenceGuide=guide.name;canvas.dataset.intelligenceTriangles=String(tris);}}else if(guide)person(m,guide.x,guide.z,guide.color??[.55,.86,.92],!!guide.walking,guide.phase??1.2,arrival&&!guide.walking?Math.atan2(player.x-guide.x,player.z-guide.z):guide.facing??.35,qualityMode!=='performance'&&renderScale>=.75&&Math.hypot(guide.x-player.x,guide.z-player.z)<12,guide.speed??0,[.48,.29,.20],'curator',arrival&&!guide.walking?(arrival.beat?'observe':'listen'):guide.gesture??'none',guide.seconds??elapsed,0,false,null,null,arrival?.beat&&!roomPeople[1]?arrival.mouth:0);}
  if(inside.b.id==='museum'&&!inspection){
   const archivist=roomPeople[1];
-  if(archivist)person(m,archivist.x,archivist.z,[.23,.28,.32],false,29.1,conversationScene?.id==='museum-archivist'?conversationScene.shot.residentFacing:archivist.facing,conversationScene?.id==='museum-archivist'||qualityMode!=='performance'&&renderScale>=.75,0,[.72,.52,.39],'mystery','listen',archivist.seconds,0,false,null,null,conversationMouth('museum-archivist'));
+  if(archivist)person(m,archivist.x,archivist.z,[.23,.28,.32],false,29.1,conversationScene?.id==='museum-archivist'?conversationScene.shot.residentFacing:archivist.facing,conversationScene?.id==='museum-archivist'||qualityMode!=='performance'&&renderScale>=.75,0,[.72,.52,.39],'mystery','listen',archivist.seconds,0,false,null,null,arrival?.beat?arrival.mouth:conversationMouth('museum-archivist'));
  }
  if(inside.b.id==='venues'){
   const screen=inside.room.objects.find(o=>o.kind==='screen');
@@ -1135,7 +1142,28 @@ function archivePilotFrame(v,p,w,h,eye,hideLocalAvatar=false){
 }
 const streetWindUniform=new Float32Array(4);
 let skyMode='auto';const skyWeatherUniform=new Float32Array(4);
-function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeScene();const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=daylightTime(elapsed),waterNight=!inside&&!overview?waterMemoryHorizon(player):0,d=inside?1:lighting.day*(1-waterNight)+.24*waterNight,sky=inside?(inside.room.architecture?[.30,.255,.235]:[.08,.06,.12]):[.06+.39*d,.075+.44*d,.14+.43*d].map((c,i)=>c*(1-waterNight)+[.075,.115,.20][i]*waterNight);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);const sun=solarLighting(lighting.hour,!!inside);gl.uniform3fv(locations.uniforms.sunDir,inspection?.labState?labObjectReading(inspection.labState).direction:sun.direction);gl.uniform3fv(locations.uniforms.sunTint,sun.tint.map((c,i)=>c*(1-waterNight)+[.70,.83,1][i]*waterNight));gl.uniform1f(locations.uniforms.waterMemoryNight,waterNight);const atmosphere=skyWeather(elapsed,{mode:skyMode,inside:!!inside||!!inspection,cinematic:!!introCamera,reduced:reducedFX,performance:qualityMode==='performance'||renderScale<.75,lunar:waterNight});skyWeatherUniform.set([atmosphere.cloud,atmosphere.haze,atmosphere.driftX,atmosphere.driftZ]);gl.uniform4fv(locations.uniforms.skyWeather,skyWeatherUniform);canvas.dataset.skyWeather=atmosphere.label;streetWind(elapsed,!!inside||reducedFX,streetWindUniform);gl.uniform4fv(locations.uniforms.vegetationWind,streetWindUniform);const detail=qualityMode!=='performance'&&renderScale>=.75&&!overview;gl.uniform1f(locations.uniforms.detailLevel,detail?1:0);museumStone?.bind(locations.uniforms.limestoneMap,locations.uniforms.limestoneReady);streetAshlar?.bind(locations.uniforms.streetAshlarMap,locations.uniforms.streetAshlarReady);surfacePack?.bind(locations.uniforms.surfacePack,locations.uniforms.surfacePackReady,detail);canvas.dataset.surfacePack=surfacePack&&detail?'normal-roughness-ao':'analytic';const hdrSkyReady=hdrEnvironment?.bind(locations.uniforms.hdrEnvironment,locations.uniforms.hdrEnvironmentReady,{daylight:d,sunDir:sun.direction,sunTint:sun.tint,sky,cloud:atmosphere.cloud,haze:atmosphere.haze,driftX:atmosphere.driftX,driftZ:atmosphere.driftZ},detail&&!inside&&!inspection&&waterNight<.88,'street')||false;canvas.dataset.hdrEnvironment=hdrSkyReady?'rgbm-procedural':'analytic';const realStars=starSky?.bind(locations.uniforms.starSkyMap,locations.uniforms.starSkyReady,locations.uniforms.starSkyBasis,lighting.hour,!inside&&!inspection&&d<.42)||false;if(!starSky){gl.uniform1i(locations.uniforms.starSkyMap,STAR_SKY.unit);gl.uniform1f(locations.uniforms.starSkyReady,0);}canvas.dataset.starSky=realStars?'hyg-v41-mag6':inside?'indoor':d>=.42?'daylight':'unavailable';canvas.dataset.starSkyCount=String(realStars?STAR_SKY.count:0);canvas.dataset.skyCloud=atmosphere.cloud.toFixed(3);canvas.dataset.skyHaze=atmosphere.haze.toFixed(3);canvas.dataset.skyDaylight=d.toFixed(3);const shadowEnabled=!inspection&&!overview&&!inside?.stair&&!inside?.museum&&!introCamera&&!film;
+let relicDestination=null;
+function nearbySideScene(){
+ if(inside){
+  if(inside.stair||inside.retail||inside.room.lunarScene||inside.room.mallScene)return null;
+  const id=inside.b.id,room=inside.room;
+  if(room.zone!=='wing'&&room.zone!=='upper')return null;
+  const loot=nearbyTreasure(room,player)?.kind;
+  const wave=id==='museum'&&room.zone==='wing'&&isWaveStation(nearbyStation(room,player)?.id);
+  if(!loot&&!wave)return null;
+  return sideScene({room,id,wave,waveCompleted,loot,claimed:treasure.claims.includes(id),hasKey:treasure.keys.includes(id)});
+ }
+ if(driving||flightTrial.phase==='ready')return sideScene({flight:flightTrial.phase,driving});
+ if(flying(flight)||electricInFlight(electricFlight)||isAirborne(jump))return null;
+ if(relicDestination&&target!==relicDestination)relicDestination=null;
+ const canal=canalStops.find(q=>Math.hypot(q.door.x-player.x,q.door.z-player.z)<2.35);
+ return sideScene({practice:practiceNear(player),done:practiceChallenge.done,art:outdoorArtNear(player)?.id,
+   canal:canal?.id,path:secretPathCartelNear(player),frontier:secretPathFrontierNear(player),
+   antibes:onAntibes(),promenade:onPromenade(player,antibesState),
+   tower:lunarTowerNear(player)?.id,moon:moonNearby(),
+   relic:relicDestination&&relics.find(q=>q.id===relicDestination.id),place:relicDestination?.name});
+}
+function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeScene();const w=canvas.width,h=canvas.height;gl.viewport(0,0,w,h);const lighting=daylightTime(elapsed),waterNight=!inside&&!overview?waterMemoryHorizon(player):0,d=inside?1:lighting.day*(1-waterNight)+.24*waterNight,sky=inside?(inside.room.architecture?[.30,.255,.235]:[.08,.06,.12]):[.06+.39*d,.075+.44*d,.14+.43*d].map((c,i)=>c*(1-waterNight)+[.075,.115,.20][i]*waterNight);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);const sun=solarLighting(lighting.hour,!!inside);gl.uniform3fv(locations.uniforms.sunDir,inspection?.labState?labObjectReading(inspection.labState).direction:sun.direction);gl.uniform3fv(locations.uniforms.sunTint,sun.tint.map((c,i)=>c*(1-waterNight)+[.70,.83,1][i]*waterNight));gl.uniform1f(locations.uniforms.waterMemoryNight,waterNight);const atmosphere=skyWeather(elapsed,{mode:skyMode,inside:!!inside||!!inspection,cinematic:!!introCamera,reduced:reducedFX,performance:qualityMode==='performance'||renderScale<.75,lunar:waterNight});skyWeatherUniform.set([atmosphere.cloud,atmosphere.haze,atmosphere.driftX,atmosphere.driftZ]);gl.uniform4fv(locations.uniforms.skyWeather,skyWeatherUniform);canvas.dataset.skyWeather=atmosphere.label;streetWind(elapsed,!!inside||reducedFX,streetWindUniform);gl.uniform4fv(locations.uniforms.vegetationWind,streetWindUniform);const detail=qualityMode!=='performance'&&renderScale>=.75&&!overview;gl.uniform1f(locations.uniforms.detailLevel,detail?1:0);canvas.dataset.interiorAtlas=interiorAtlas?.bind(locations.uniforms,!!inside&&detail)?'ready':'fallback';museumStone?.bind(locations.uniforms.limestoneMap,locations.uniforms.limestoneReady);streetAshlar?.bind(locations.uniforms.streetAshlarMap,locations.uniforms.streetAshlarReady);surfacePack?.bind(locations.uniforms.surfacePack,locations.uniforms.surfacePackReady,detail);canvas.dataset.surfacePack=surfacePack&&detail?'normal-roughness-ao':'analytic';const hdrSkyReady=hdrEnvironment?.bind(locations.uniforms.hdrEnvironment,locations.uniforms.hdrEnvironmentReady,{daylight:d,sunDir:sun.direction,sunTint:sun.tint,sky,cloud:atmosphere.cloud,haze:atmosphere.haze,driftX:atmosphere.driftX,driftZ:atmosphere.driftZ},detail&&!inside&&!inspection&&waterNight<.88,'street')||false;canvas.dataset.hdrEnvironment=hdrSkyReady?'rgbm-procedural':'analytic';const realStars=starSky?.bind(locations.uniforms.starSkyMap,locations.uniforms.starSkyReady,locations.uniforms.starSkyBasis,lighting.hour,!inside&&!inspection&&d<.42)||false;if(!starSky){gl.uniform1i(locations.uniforms.starSkyMap,STAR_SKY.unit);gl.uniform1f(locations.uniforms.starSkyReady,0);}canvas.dataset.starSky=realStars?'hyg-v41-mag6':inside?'indoor':d>=.42?'daylight':'unavailable';canvas.dataset.starSkyCount=String(realStars?STAR_SKY.count:0);canvas.dataset.skyCloud=atmosphere.cloud.toFixed(3);canvas.dataset.skyHaze=atmosphere.haze.toFixed(3);canvas.dataset.skyDaylight=d.toFixed(3);const shadowEnabled=!inspection&&!overview&&!inside?.stair&&!inside?.museum&&!introCamera&&!film;
  gl.uniform1f(locations.uniforms.shadowGroundY,inside?0:.15+worldGround(player));
  const indoorContacts=interiorContactEligible({inside,inspection,overview,introCamera,film});
  gl.uniform1f(locations.uniforms.interiorContactReady,indoorContacts?1:0);
@@ -1171,6 +1199,17 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
  if(!inside&&!driving&&!flying(flight)&&!overview&&!wideView&&!inspection&&lookElevation===null){const pathView=secretPathFraming(player,yaw,secretPathSession,w/h);if(pathView){eye=eye.map((v,i)=>v*(1-pathView.blend)+pathView.eye[i]*pathView.blend);center=center.map((v,i)=>v*(1-pathView.blend)+pathView.center[i]*pathView.blend);fov=fov*(1-pathView.blend)+pathView.fov*pathView.blend;}}
  if(electricInFlight(electricFlight)&&!inside&&!overview){center[1]+=electricFlight.height;eye[1]+=electricFlight.height;}
  if(!inside&&!overview&&!inspection&&!screenActive&&lookElevation!==null){center=aimElevation(center,eye,lookElevation);}
+ const arrivalsEnabled=gameLocale.lang==='fr'&&!pageEmbed&&!reducedFX&&!gameplayPaused()&&!introCamera&&!wideView&&!overview&&!recovery;
+ // Keep player control, simulation, collisions and all quest state in the game.
+ arrival=encounters.update({room:inside&&!inside.stair?inside.room:null,id:inside?.b.id,player,
+   enabled:arrivalsEnabled,
+   allowIntro:guidedJourney!==NARRATIVE_ID||!inside||episodes.allowsArrival(inside.b.id),
+   side:arrivalsEnabled?nearbySideScene():null,
+   now:performance.now()});
+ if(arrival&&!arrival.side){
+   const people=interiorResidents(),speaker=inside.b.id==='museum'&&people[1]?people[1]:people[0];
+   ({center,fov}=lens({center,eye,fov},speaker,arrival.seconds,w/h));
+ }
  if(introCamera){({center,eye,fov}=introCamera);eyeView=false;}
  if(conversationScene&&$('talkDialog').open){const shot=conversationCamera(w/h);if(shot){({center,eye,fov}=shot);eyeView=false;}}
  interiorDoorCutaway=!!inside&&!inside.stair&&eye[2]>=inside.room.depth/2-.16;
@@ -1260,7 +1299,7 @@ function drawRoomMarkers(v,p,w,h){
  if(inside.room.exit&&(Math.cos(yaw)<-.35||nearMuseumExit(inside.room,player))){const e=inside.room.exit;raw.push({x:e.x,z:e.z,y:2.4,text:inside.b.id==='venues'&&!inside.retail?'Sortie · Porte '+gateLabel(inside.access):nearMuseumExit(inside.room,player)?'E · Sortir vers la rue':'Entrée · Rue',active:nearMuseumExit(inside.room,player)})}
  const loot=inside.room.mallScene||inside.room.lunarScene?null:treasureSpot(inside.room);if(loot)raw.push({...loot,y:1.55,text:(nearbyTreasure(inside.room,player)?'E · ':'')+(loot.kind==='key'?'Énigme':'Coffre'),active:!!nearbyTreasure(inside.room,player)});
  const markers=[];
- for(const a of raw){const pt=projectMarker([a.x,a.y,a.z],v,p,w,h);if(!pt)continue;markers.push({...a,...pt,worldX:a.x,worldZ:a.z,height})}
+ for(const a of raw){const pt=projectMarker([a.x,a.y,a.z],v,p,w,h,a.active);if(!pt)continue;markers.push({...a,...pt,text:pt.arrow?pt.arrow+' '+a.text:a.text,worldX:a.x,worldZ:a.z,height})}
  for(const a of layoutMarkers(immersiveRoomMarkers(markers,player,w,scale,text=>lc.measureText(text).width),w,h)){lc.save();lc.direction=gameLocale.lang==='ar'?'rtl':'ltr';lc.shadowColor='rgba(0,0,0,.8)';lc.shadowBlur=Math.max(2,3*scale);lc.strokeStyle='rgba(10,9,16,.85)';lc.lineWidth=Math.max(1,2*scale);lc.strokeText(a.text,a.x+a.width/2,a.y+a.height/2,Math.max(1,a.width-8*scale));lc.fillStyle=a.active||a.terminal?'#e1ff9d':a.done?'#8be2ac':'#fff';lc.fillText(a.text,a.x+a.width/2,a.y+a.height/2,Math.max(1,a.width-8*scale));lc.restore()}
  lc.textBaseline='alphabetic';
 }
@@ -1409,7 +1448,7 @@ function requestJump(){
  if(gameplayPaused()||overview||roadCondition.person<=0||(!inside&&elapsed<stumbleUntil))return;
  ({jump,buffer:jumpBuffer}=pressControlledJump(jump,jumpCeiling()));
 }
-function gameplayPaused(){return toolsOpen(document)||$('mallUnitDialog').open||$('commerceDialog').open||!!film||!!intro||$('talkDialog').open||$('parcelOfferDialog').open||$('moonInfoDialog').open||$('waterMemoryDialog').open||$('secretPathDialog').open||$('outdoorArtDialog').open||$('wardrobeDialog').open||$('artWallDialog').open||$('vendingDialog').open||!$('city-directory').hidden||$('treasureDialog').open||opened||moduleHost.active||screenActive||inspection||parentPaused||document.hidden}
+function gameplayPaused(){return episodes.playing||toolsOpen(document)||$('mallUnitDialog').open||$('commerceDialog').open||!!film||!!intro||$('talkDialog').open||$('parcelOfferDialog').open||$('moonInfoDialog').open||$('waterMemoryDialog').open||$('secretPathDialog').open||$('outdoorArtDialog').open||$('wardrobeDialog').open||$('artWallDialog').open||$('vendingDialog').open||!$('city-directory').hidden||$('treasureDialog').open||opened||moduleHost.active||screenActive||inspection||parentPaused||document.hidden}
 function updateTerminalGuidance(){
  const guide=guidanceFor(inside?.b),desk=$('screenDesk'),limit=$('screenPurposeLimit');if(!inside)return;
  const text=guide?moduleLabels[guide.locale][0]+guide.action:inside.room.desk;if(desk.textContent!==text)desk.textContent=text;markModule(desk,guide?.locale);
@@ -1457,6 +1496,7 @@ function updateJournal(){
  missionJournal?.refresh();
  const j=allLearningRoutes.find(j=>j.id===activeJourney),s=j&&journeyStatus(j,progress),view=j?.id===NARRATIVE_ID?narrativeJourneyPresentation(progress,gameLocale.lang):null,story=view?.story||null;
  const nt=(k,v)=>narrativeText(gameLocale.lang,k,v);
+ episodes.refresh(!!story&&gameLocale.lang==='fr'&&!pageEmbed);
  $('journeyLesson').textContent=view?.lesson||j?.lesson||nt('choose');
  $('journeyProgress').textContent=view?.progress||(s?(s.done+'/'+s.total+' missions'+(s.next?' · prochain lieu : '+buildings.find(b=>b.id===s.next).name:' · parcours terminé')):'');
  if(view){gameLocale.mark($('journeyLesson'));gameLocale.mark($('journeyProgress'))}else for(const id of ['journeyLesson','journeyProgress']){$(id).lang='fr';$(id).dir='ltr'}
@@ -1586,6 +1626,7 @@ let questPresentation={id:null,result:null,mission:null};
 function renderQuest(b,quizOnly,reset=false){
  const canonical=inside?.room.quest||null,shown=canonical?localizeQuizFromSource(b.id,canonical,gameLocale.lang):null,q=shown?.quiz||canonical,lang=shown?.language||'fr',nt=(k,v)=>narrativeText(gameLocale.lang,k,v);
  if(reset||questPresentation.id!==b.id)questPresentation={id:b.id,result:null,mission:guidedJourney===NARRATIVE_ID?narrativeStatus(progress).next?.id===b.id?narrativeStatus(progress).next:null:null};
+ episodes.showReward(b.id,false);
  activeQuest=q?b.id:null;$('quest').hidden=!q;$('questAnswers').replaceChildren();$('questFeedback').textContent='';
  const mark=(el,l=lang)=>{el.lang=l;el.dir=l==='ar'?'rtl':'ltr';};
  const clue=$('questClue'),source=$('questSource'),mission=questPresentation.mission?localizeNarrativeMission(questPresentation.mission,gameLocale.lang):null;
@@ -1598,7 +1639,7 @@ function renderQuest(b,quizOnly,reset=false){
  if(gameLocale.lang!=='fr'&&lang==='fr')clue.textContent+=(clue.textContent?' · ':'')+nt('quizNotice');
  function feedback(){
   if(questPresentation.result==='wrong'){$('questFeedback').textContent=gameLocale.t('quizWrong');mark($('questFeedback'),gameLocale.lang);return;}
-  if(progress.solved.includes(b.id)){const next=guidedJourney===NARRATIVE_ID?localizedNarrativeStatus(progress,gameLocale.lang).next:null;
+  if(progress.solved.includes(b.id)){episodes.showReward(b.id,gameLocale.lang==='fr'&&!pageEmbed);const next=guidedJourney===NARRATIVE_ID?localizedNarrativeStatus(progress,gameLocale.lang).next:null;
    $('questFeedback').textContent=(questPresentation.result==='correct'?'+100 XP · ':gameLocale.t('quizDone')+' ')+q.explanation+(questPresentation.result==='correct'&&guidedJourney===NARRATIVE_ID?(next?' · '+nt('next',{n:next.index})+' — '+next.title:' · '+nt('completed')):'');revealSource();}
  }
  feedback();
@@ -1877,7 +1918,7 @@ function renderFilm(now){
  gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.uniform1f(locations.uniforms.daylight,d);gl.uniform3fv(locations.uniforms.sky,sky);gl.uniform3fv(locations.uniforms.sunDir,sun.direction);gl.uniform3fv(locations.uniforms.sunTint,sun.tint);gl.uniform3fv(locations.uniforms.eyePos,p.eye);gl.uniform3fv(locations.uniforms.mood,indoor?(museumPremiumHall(r,b)?[1.04,1.03,1.00]:districtLight(b.group)):[1,1,1]);gl.uniform1f(locations.uniforms.interior,indoor?1:0);gl.uniform1f(locations.uniforms.detailLevel,qualityMode==='performance'?0:1);gl.uniform1f(locations.uniforms.waterMemoryNight,0);gl.uniform4fv(locations.uniforms.skyWeather,new Float32Array(4));gl.uniform4fv(locations.uniforms.vegetationWind,new Float32Array(4));gl.uniform1f(locations.uniforms.shadowGroundY,0);gl.uniform1f(locations.uniforms.interiorContactReady,0);gl.uniform4fv(locations.uniforms['shadowCasters[0]'],indoor&&museumPremiumHall(r,b)&&qualityMode!=='performance'?shadowCasters([],r,p.actor):new Float32Array(32));gl.uniform4fv(locations.uniforms['reflectorBounds[0]'],new Float32Array(24));gl.uniform4fv(locations.uniforms['reflectorFacades[0]'],new Float32Array(24));gl.uniform4fv(locations.uniforms['trafficLights[0]'],new Float32Array(16));
  gl.uniform4fv(locations.uniforms['architecturalLights[0]'],indoor?packArchitecturalLights(r,p.actor,undefined,roomLightBuffer,{ceiling:true}):emptyArchitecturalLights);
- museumStone?.bind(locations.uniforms.limestoneMap,locations.uniforms.limestoneReady);streetAshlar?.bind(locations.uniforms.streetAshlarMap,locations.uniforms.streetAshlarReady);surfacePack?.bind(locations.uniforms.surfacePack,locations.uniforms.surfacePackReady,qualityMode!=='performance');const filmHdr=hdrEnvironment?.bind(locations.uniforms.hdrEnvironment,locations.uniforms.hdrEnvironmentReady,{daylight:d,sunDir:sun.direction,sunTint:sun.tint,sky},!indoor&&qualityMode!=='performance','film')||false;canvas.dataset.hdrEnvironment=filmHdr?'rgbm-procedural':'analytic';starSky?.bind(locations.uniforms.starSkyMap,locations.uniforms.starSkyReady,locations.uniforms.starSkyBasis,indoor?12:17.2,false);gl.uniform1f(locations.uniforms.starSkyReady,0);canvas.dataset.starSky='film-disabled';canvas.dataset.starSkyCount='0';gl.uniform1f(locations.uniforms.canalReflectionPass,0);gl.uniform1f(locations.uniforms.canalReflectionReady,0);gl.uniform1i(locations.uniforms.canalReflectionMap,4);canalReflection?.disable();canvas.dataset.canalReflection='analytic';gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,projection);
+ interiorAtlas?.bind(locations.uniforms,indoor&&qualityMode!=='performance');museumStone?.bind(locations.uniforms.limestoneMap,locations.uniforms.limestoneReady);streetAshlar?.bind(locations.uniforms.streetAshlarMap,locations.uniforms.streetAshlarReady);surfacePack?.bind(locations.uniforms.surfacePack,locations.uniforms.surfacePackReady,qualityMode!=='performance');const filmHdr=hdrEnvironment?.bind(locations.uniforms.hdrEnvironment,locations.uniforms.hdrEnvironmentReady,{daylight:d,sunDir:sun.direction,sunTint:sun.tint,sky},!indoor&&qualityMode!=='performance','film')||false;canvas.dataset.hdrEnvironment=filmHdr?'rgbm-procedural':'analytic';starSky?.bind(locations.uniforms.starSkyMap,locations.uniforms.starSkyReady,locations.uniforms.starSkyBasis,indoor?12:17.2,false);gl.uniform1f(locations.uniforms.starSkyReady,0);canvas.dataset.starSky='film-disabled';canvas.dataset.starSkyCount='0';gl.uniform1f(locations.uniforms.canalReflectionPass,0);gl.uniform1f(locations.uniforms.canalReflectionReady,0);gl.uniform1i(locations.uniforms.canalReflectionMap,4);canalReflection?.disable();canvas.dataset.canalReflection='analytic';gl.uniformMatrix4fv(locations.uniforms.v,false,v);gl.uniformMatrix4fv(locations.uniforms.proj,false,projection);
  // Actual moving traffic uses an isolated scene timeline and the current
  // production body meshes. No gameplay car, clock, contact, or ownership writes.
  const filmCars=indoor?[]:film.streetTraffic(t,p.eye,p.actor);
@@ -1914,10 +1955,11 @@ $('filmOpen').onclick=()=>startFilm(null,false);
 let filmTap=-Infinity;canvas.addEventListener('pointerup',e=>{if(!film||e.pointerType!=='touch')return;const now=performance.now();if(now-filmTap<350){filmTap=-Infinity;finishFilm('cancelled')}else{filmTap=now;toggleFilmSound()}});
 function frame(now){
  syncMusic();
+ if(film||intro)encounters.stop();
  if(film){try{renderFilm(now)}catch(error){console.warn('Film indisponible',error?.message);finishFilm('unavailable')}last=now;requestAnimationFrame(frame);return;}
  if(intro){if(!document.hidden){try{renderIntro(now)}catch(error){console.warn('Visite guidée indisponible',error?.message);finishIntro()}}else intro.start=now;last=now;requestAnimationFrame(frame);return;}
  const clock=advanceClock(last,now,carry);last=now;cameraDt=clock.dt;
- const paused=gameplayPaused();mobileControls.tick(paused);
+ const paused=gameplayPaused();mobileControls.tick(paused);if(paused)encounters.stop();
  if(ambience&&now-audioAt>200){audioAt=now;ambience.update({player,inside:!!inside,room:inside&&!inside.stair?inside.room:null,paused:paused||document.hidden,landmarks:luxuryLandmarks,hour:daylightTime(elapsed).hour,yaw})}
  if(paused){carry=0;releaseControlInput()}else{
   carry=clock.carry;elapsed+=clock.steps*STEP;tickMuseumDoors(clock.steps*STEP);
@@ -2003,11 +2045,12 @@ function frame(now){
   tickActivityInspection(now);render();if(conversationScene){conversationDirty=false;conversationRenderAt=now;}if(now-hudAt>=100){hudAt=now;minimap();updateHud()}
  }requestAnimationFrame(frame)
 }
-window.addEventListener('keydown',e=>{if(film){if(e.key==='Escape'){e.preventDefault();finishFilm('cancelled')}else if(!e.repeat&&e.key.toLowerCase()==='m'){e.preventDefault();toggleFilmSound()}else if(film.at!==null&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();film.at=Math.max(0,Math.min(HEIST_CINEMATIC_DURATION,film.at+(e.key==='ArrowRight'?10:-10)))}return;}if(intro){if(e.key==='Escape'){e.preventDefault();finishIntro()}else if(e.key==='ArrowRight'){e.preventDefault();$('introNext').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('introPrev').click()}return;}if($('mallUnitDialog').open||$('artWallDialog').open||$('vendingDialog').open||$('waterMemoryDialog').open||$('secretPathDialog').open||$('outdoorArtDialog').open)return;if(inspection){if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&['Escape','e','E'].includes(e.key)){e.preventDefault();closeInspection()}return}if(!$('city-directory').hidden){
+window.addEventListener('keydown',e=>{if(episodes.playing)return;if(film){if(e.key==='Escape'){e.preventDefault();finishFilm('cancelled')}else if(!e.repeat&&e.key.toLowerCase()==='m'){e.preventDefault();toggleFilmSound()}else if(film.at!==null&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();film.at=Math.max(0,Math.min(HEIST_CINEMATIC_DURATION,film.at+(e.key==='ArrowRight'?10:-10)))}return;}if(intro){if(e.key==='Escape'){e.preventDefault();finishIntro()}else if(e.key==='ArrowRight'){e.preventDefault();$('introNext').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('introPrev').click()}return;}if($('mallUnitDialog').open||$('artWallDialog').open||$('vendingDialog').open||$('waterMemoryDialog').open||$('secretPathDialog').open||$('outdoorArtDialog').open)return;if(inspection){if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&['Escape','e','E'].includes(e.key)){e.preventDefault();closeInspection()}return}if(!$('city-directory').hidden){
  if(e.key==='Escape'||(e.key.toLowerCase()==='m'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))){e.preventDefault();setDrawer(false)}
  else if(e.key==='Tab')trapNotebookFocus(e);
  return
 }if(e.key==='Escape'){const tool=document.querySelector('.play-dock > details[open]');if(tool){e.preventDefault();tool.open=false;tool.querySelector('summary').focus();return}}if(e.ctrlKey||e.altKey||e.metaKey||gameplayPaused()||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='m'&&!e.repeat){e.preventDefault();setDrawer(true,'map');return}if(k===' '&&!driving&&!/BUTTON|A|SUMMARY/.test(e.target.tagName)){e.preventDefault();keys.add(k);if(!e.repeat)requestJump();return}if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='r'&&!e.repeat){e.preventDefault();toggleElectricFlight()}else if(k==='h'&&!e.repeat&&!/BUTTON|A|SUMMARY/.test(e.target.tagName)){e.preventDefault();requestEagle()}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}else if(k==='g'&&!e.repeat){e.preventDefault();talkToCitizen()}else if(k==='pageup'||k==='pagedown'||k==='home'){e.preventDefault();if(k==='home')resetLook();else changeLook(k==='pageup'?.35:-.35)}else if(k==='c'&&!e.repeat&&inside){e.preventDefault();toggleEyeView()}else if(k==='v'&&!e.repeat){e.preventDefault();toggleCameraView()}else if(k==='+'||k==='='||k==='-'){e.preventDefault();changeZoom(k==='-'?1:-1)}});
+const encounters=createEncounters(document,canvas);
 const moduleHost=createModuleHost({
  localizeTarget:gameLocale.target,
  dialog:$('serviceDialog'),frame:$('serviceFrame'),title:$('serviceTitle'),status:$('serviceStatus'),classic:$('serviceClassic'),close:$('serviceClose'),
@@ -2598,7 +2641,7 @@ function routeToPlace(b){
  if(!buildings.includes(b)||inside?.b.id===b.id)return;
  releaseManualWaypoint(cityGPS);
  if(!gl||!program){$('accessiblePlace').value=b.id;$('accessibleTour').open=true;$('accessibleVisit').focus();return}
- storeGuidedJourney(null);target=b;refreshRoute(true);setDrawer(false);updateHud();
+ storeGuidedJourney(null);target=b;relicDestination=null;refreshRoute(true);setDrawer(false);updateHud();
  showDiscovery(ht(inside?'afterExit':'followMap',{place:placeName(b)}),gameLocale.lang);
 }
 function routeToDiscovered(b){if(progress.visited.includes(b.id))routeToPlace(b)}
@@ -2787,7 +2830,12 @@ function startLearningRoute(id){
 }
 $('guideMuseum').onclick=()=>startLearningRoute('collectionneur');
 for(const button of document.querySelectorAll('[data-start-journey]')){
- button.onclick=()=>startLearningRoute(button.dataset.startJourney);
+ button.onclick=()=>{
+  const id=button.dataset.startJourney;
+  const start=()=>{if(button.isConnected&&!button.disabled)startLearningRoute(id)};
+  if(id===NARRATIVE_ID&&gameLocale.lang==='fr'&&!pageEmbed)playPrologue('city',start);
+  else start();
+ };
 }
 updateJournal();
 $('search').addEventListener('input',directory);$('filter').addEventListener('change',directory);directory();
@@ -2801,7 +2849,7 @@ function accessibleScene(show){
 }
 try{init();syncLocalDraft();renderStatus('rendered')}
 catch{gl=null;program=null;renderStatus('accessible');accessibleScene(true);openAccessibleTour()}
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();museumPbr.reset();if(electricInFlight(electricFlight)){if(electricLaunch){Object.assign(car,electricLaunch);Object.assign(player,{x:car.x,z:car.z});}electricFlight=electricGround();electricLaunch=null;flightTrial=flightTrialIdle();driving=false;saveCheckpoint();}if(onAntibes()){saveCheckpoint();try{antibesSaved=JSON.parse(localStorage.getItem(ANTIBES_CHECKPOINT_KEY)||'null')}catch{}Object.assign(player,ANTIBES_RETURN)}antibesState=null;setTerrainOverride(null);antibesNearBuffer=antibesFarBuffer=antibesConnectorBuffer=null;antibesFailed=false;$('antibesRoute').disabled=true;$('antibesPromenadeRoute').disabled=true;canvas.dataset.promenadeOpen='0';canvas.dataset.antibesState='unavailable';if(film)finishFilm('context-lost');closeInspection(false);closeWorldScreen();$('worldScreen').hidden=true;museumStone?.dispose();museumStone=null;streetAshlar?.dispose();streetAshlar=null;wheelSurfaceFX?.suspend();hdrEnvironment?.dispose();hdrEnvironment=null;surfacePack?.dispose();surfacePack=null;starSky?.dispose();starSky=null;canalReflection?.dispose();canalReflection=null;waterMemoryBuffer=null;waterMemoryFallbackBuffer=null;gl=null;program=null;marketScreens=null;genesisRenderer=null;genesisQueue=[];interiorBuffer=null;ceilingBuffer=null;ceilingRoom=null;museumDoorBuffer=null;draftBuffer=null;accessibleScene(true);renderStatus('interrupted')});canvas.addEventListener('webglcontextrestored',()=>{try{init();syncLocalDraft();accessibleScene(false);renderStatus('restored')}catch{gl=null;program=null}});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();museumPbr.reset();if(electricInFlight(electricFlight)){if(electricLaunch){Object.assign(car,electricLaunch);Object.assign(player,{x:car.x,z:car.z});}electricFlight=electricGround();electricLaunch=null;flightTrial=flightTrialIdle();driving=false;saveCheckpoint();}if(onAntibes()){saveCheckpoint();try{antibesSaved=JSON.parse(localStorage.getItem(ANTIBES_CHECKPOINT_KEY)||'null')}catch{}Object.assign(player,ANTIBES_RETURN)}antibesState=null;setTerrainOverride(null);antibesNearBuffer=antibesFarBuffer=antibesConnectorBuffer=null;antibesFailed=false;$('antibesRoute').disabled=true;$('antibesPromenadeRoute').disabled=true;canvas.dataset.promenadeOpen='0';canvas.dataset.antibesState='unavailable';if(film)finishFilm('context-lost');closeInspection(false);closeWorldScreen();$('worldScreen').hidden=true;museumStone?.dispose();museumStone=null;streetAshlar?.dispose();streetAshlar=null;wheelSurfaceFX?.suspend();hdrEnvironment?.dispose();hdrEnvironment=null;interiorAtlas?.dispose();interiorAtlas=null;surfacePack?.dispose();surfacePack=null;starSky?.dispose();starSky=null;canalReflection?.dispose();canalReflection=null;waterMemoryBuffer=null;waterMemoryFallbackBuffer=null;gl=null;program=null;marketScreens=null;genesisRenderer=null;genesisQueue=[];interiorBuffer=null;ceilingBuffer=null;ceilingRoom=null;museumDoorBuffer=null;draftBuffer=null;accessibleScene(true);renderStatus('interrupted')});canvas.addEventListener('webglcontextrestored',()=>{try{init();syncLocalDraft();accessibleScene(false);renderStatus('restored')}catch{gl=null;program=null}});
 for(const q of museumDoors()){const row=document.createElement('li');row.textContent=q.number+' · '+q.label;$('museumDoorList').append(row)}
 function openOutdoorArt(work){
  clear();$('outdoorArtTitle').textContent=work.name+' · '+work.subtitle;
@@ -2950,7 +2998,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('artWal
 
 refreshRelics=mountRelics(buildings,()=>progress.visited,b=>{
  if(!gl||!program){$('accessiblePlace').value=b.id;$('accessibleTour').open=true;$('accessibleVisit').focus();return}
- storeGuidedJourney(null);target=b;refreshRoute(true);setDrawer(false);updateHud();
+ storeGuidedJourney(null);target=b;relicDestination=b;refreshRoute(true);setDrawer(false);updateHud();
  showDiscovery(chrome(inside?'exitThenPlace':'followPlace',{place:placeName(b)}),gameLocale.lang);
 });
 

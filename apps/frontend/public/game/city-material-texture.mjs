@@ -65,3 +65,58 @@ export function openStreetAshlarTexture(gl,makeImage=()=>new Image()){
   dispose(){alive=false;image.onload=null;image.onerror=null;gl.deleteTexture(texture);}
  };
 }
+
+// Optional diffuse-only atlas. Slot 0 is rebound before the city pass;
+// the other seven units belong to the existing lighting and material maps.
+export function openInteriorAtlas(gl,makeImage=()=>new Image()){
+ const texture=gl.createTexture()
+ if(!texture)return null
+ let image=null,ready=false,alive=true
+ const select=()=>{
+  gl.activeTexture(gl.TEXTURE0)
+  gl.bindTexture(gl.TEXTURE_2D,texture)
+ }
+ const prev=gl.getParameter(gl.ACTIVE_TEXTURE)
+ select()
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]))
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+ gl.activeTexture(prev)
+ function load(){
+  image=makeImage()
+  image.onload=()=>{
+   if(!alive||gl.isContextLost()||image.naturalWidth!==1024||image.naturalHeight!==1024)return
+   const active=gl.getParameter(gl.ACTIVE_TEXTURE),flip=gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL)
+   gl.activeTexture(gl.TEXTURE0)
+   const old=gl.getParameter(gl.TEXTURE_BINDING_2D)
+   try{
+    select()
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+    ready=true
+   }catch{ready=false}
+   finally{
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flip)
+    gl.bindTexture(gl.TEXTURE_2D,old)
+    gl.activeTexture(active)
+   }
+  }
+  image.src=new URL('./assets/materials/surfaces-fr.webp',import.meta.url).href
+ }
+ return {
+  bind(u,enabled){
+   if(!alive)return false
+   if(enabled&&!image)load()
+   if(enabled&&ready)select()
+   gl.uniform1i(u.interiorAtlas,0)
+   gl.uniform1f(u.atlasReady,enabled&&ready?1:0)
+   return enabled&&ready
+  },
+  dispose(){
+   alive=false
+   if(image)image.onload=null
+   gl.deleteTexture(texture)
+  }
+ }
+}

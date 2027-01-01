@@ -39,7 +39,7 @@ export function solarLighting(hour,inside=false){
  const tint=h<6||h>=18?[.60,.69,1]:[1,.97-.20*warm,.92-.39*warm];
  return {direction:[x/l,y/l,z/l],tint}
 }
-export const fragmentSource=`precision mediump float;varying mediump vec4 solarShadowClip;uniform sampler2D solarShadowMap;uniform float solarShadowReady;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform sampler2D hdrEnvironment;uniform float hdrEnvironmentReady;uniform sampler2D surfacePack;uniform float surfacePackReady;uniform sampler2D canalReflectionMap;uniform float canalReflectionPass;uniform float canalReflectionReady;uniform vec2 canalReflectionViewport;uniform sampler2D starSkyMap;uniform float starSkyReady;uniform mat3 starSkyBasis;uniform float waterMemoryNight;uniform vec4 skyWeather;uniform vec4 shadowCasters[8];uniform float shadowGroundY;uniform float interiorContactReady;uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
+export const fragmentSource=`precision mediump float;varying mediump vec4 solarShadowClip;uniform sampler2D solarShadowMap;uniform float solarShadowReady;varying vec3 color;varying vec3 worldPos;varying vec3 normal;varying vec3 surface;varying float fog;uniform float daylight;uniform vec3 sky;uniform vec3 mood;uniform float interior;uniform vec3 eyePos;uniform vec3 sunDir;uniform vec3 sunTint;uniform float detailLevel;uniform sampler2D interiorAtlas;uniform float atlasReady;uniform sampler2D limestoneMap;uniform float limestoneReady;uniform sampler2D streetAshlarMap;uniform float streetAshlarReady;uniform sampler2D hdrEnvironment;uniform float hdrEnvironmentReady;uniform sampler2D surfacePack;uniform float surfacePackReady;uniform sampler2D canalReflectionMap;uniform float canalReflectionPass;uniform float canalReflectionReady;uniform vec2 canalReflectionViewport;uniform sampler2D starSkyMap;uniform float starSkyReady;uniform mat3 starSkyBasis;uniform float waterMemoryNight;uniform vec4 skyWeather;uniform vec4 shadowCasters[8];uniform float shadowGroundY;uniform float interiorContactReady;uniform vec4 architecturalLights[4];uniform vec4 reflectorBounds[6];uniform vec4 reflectorFacades[6];uniform vec4 trafficLights[4];
 float hash(vec3 q){return fract(sin(dot(mod(q,vec3(127.)),vec3(12.9898,31.416,7.23)))*4375.85);}
 // Continuous, world-aligned material patterns, with low-order noise only.
 // No new textures, downloads, derivatives, time-dependent flicker or geometry.
@@ -287,7 +287,17 @@ vec3 interiorBounce(vec3 pos,vec3 n,vec3 v,vec3 base,float rough){
   float sparkle=0.;
   if(detailLevel>.5){
    vec3 hf=normalize(toward+v+vec3(.00001));
-   sparkle=pow(max(0.,dot(n,hf)),mix(86.,12.,rough))*(1.-rough)*lambert*.24;
+   // Finite ceiling fittings spread along the floor at grazing angles.
+   float gloss=1.-rough;
+   float fresnel=.04+.96*pow(1.-clamp(dot(v,hf),0.,1.),5.);
+   sparkle=pow(clamp(dot(n,hf),0.,1.),mix(86.,12.,rough))*gloss*lambert*.24;
+   if(n.y>.72 && pos.y<.12 && toward.y>.2){
+    vec3 mirrored=reflect(-v,n);
+    float cone=clamp(dot(mirrored,toward),0.,1.);
+    float spread=clamp(.42*inv+.28*rough,.035,.42);
+    float highlight=smoothstep(1.-spread*spread,1.,cone);
+    sparkle+=highlight*gloss*(.09+.35*fresnel)*lambert;
+   }
   }
   vec3 tint=source.w<0.?vec3(.77,.89,1.):vec3(1.,.82,.64);
   outLight+=tint*(base*skin+vec3(sparkle))*fade*downward*power;
@@ -413,11 +423,16 @@ void main(){
    courses.x+=.5*mod(floor(courses.y),2.);
    vec2 joints=min(fract(courses),1.-fract(courses));
    float edge=min(joints.x,joints.y);
+   // Cut blocks absorb water differently. Anchor the tide line to the floor.
+   float block=materialHash(floor(courses));
+   float foot=interior>.5?0.:1.-smoothstep(.08,.72+.26*block,worldPos.y);
+   float weather=foot*(1.-horizontal)*(.38+.62*coarse);
    float grout=mix(.81,1.,smoothstep(.009,.030,edge));
+   finish*=mix(1.,.945+.11*block-.16*weather,fineFade);
    float bevel=.035*(smoothstep(.016,.038,edge)-smoothstep(.040,.058,edge));
    finish*=mix(1.,(.62+stone*.52)*grout+bevel,.50+.50*fineFade);
    if(fineFade>.01)n=reliefNormal(n,jointRelief(courses)*.36+fineRelief(surfaceUv,vec2(2.1,3.2))*.035,fineFade);
-   roughness=mix(roughness,clamp(.65+(1.-stone)*.21+(1.-grout)*.19,.58,.94),fineFade);
+   roughness=mix(roughness,clamp(.65+(1.-stone)*.21+(1.-grout)*.19-.11*weather,.48,.94),fineFade);
    materialAO=mix(1.,jointOcclusion(courses),fineFade);
   }else if(kind>17.5&&kind<18.5&&fineFade>.01){
    vec2 p=surfacePlane(worldPos,n);
@@ -425,6 +440,9 @@ void main(){
    finish*=mix(1.,.96+.12*(lime-.5)+.07*(trowel-.5)+.025*(grain-.5),fineFade);
    if(fineFade>.01)n=reliefNormal(n,fineRelief(p,vec2(1.7,3.6)),.055*fineFade);
    roughness=clamp(roughness+.11*(trowel-.5)*fineFade,.78,.96);
+   float runoff=materialNoise(p*vec2(4.7,.39));
+   float moisture=(1.-horizontal)*(1.-smoothstep(.07,.55+.28*lime,worldPos.y));
+   finish*=1.-fineFade*moisture*(.056+.12*runoff);
    materialAO=mix(1.,.94+.06*lime,fineFade);
   }else if(kind>18.5&&kind<19.5){
    float pores=hash(floor(worldPos*190.));
@@ -480,13 +498,19 @@ void main(){
    }
   }else if(kind>1.5&&kind<2.5&&fineFade>.01){
    vec2 p=surfacePlane(worldPos,n);finish*=mix(1.,marbleDetail(p,grain),fineFade);
-   roughness=clamp(roughness+.075*(coarse-.5),.18,.43);
+   // Honed stone has softer reflections on the mineral seams.
+   float polish=materialNoise(p*.72+vec2(.31,2.1));
+   roughness=clamp(roughness+fineFade*(.075*(coarse-.5)+.095*(polish-.5)),.18,.43);
    if(fineFade>.01)n=reliefNormal(n,fineRelief(p,vec2(.65,1.3)),.018*fineFade);
   }
   else if(kind>2.5&&kind<3.5){finish*=1.+fineFade*.032*sin(worldPos.y*61.+coarse*2.);}
   else if(kind>4.5&&kind<5.5&&fineFade>.01){
    vec2 p=surfacePlane(worldPos,n);finish*=mix(1.,walnutDetail(p,grain),fineFade);
-   roughness=clamp(roughness+.06*(coarse-.5),.48,.76);
+   float board=floor(p.x*4.);
+   float pore=materialNoise(vec2(p.x*18.,p.y*.61));
+   float patina=materialHash(vec2(board,3.));
+   finish*=1.+fineFade*(.08*(patina-.5)+.06*(pore-.5));
+   roughness=clamp(roughness+fineFade*(.06*(coarse-.5)+.09*(pore-.5)),.48,.76);
    if(fineFade>.01)n=reliefNormal(n,fineRelief(p,vec2(4.,.7)),.045*fineFade);
    materialAO=mix(1.,.95+.045*coarse,fineFade);
   }
@@ -506,6 +530,25 @@ void main(){
  float ndl=max(0.,dot(n,key)),ndv=max(.001,dot(n,viewDir)),ndh=max(.001,dot(n,halfDir));
  float fill=max(0.,dot(n,normalize(vec3(-.72,.35,-.3))));
  vec3 base=max(vec3(.001),color*finish);
+ // Original generated diffuse scans in a 2x2 atlas. Fold coordinates at
+ // each edge and inset the sample area to isolate neighbouring mip tiles.
+ if(interior>.5 && detailLevel>.5 && atlasReady>.5){
+  bool wood=abs(kind-5.)<.48,marble=abs(kind-2.)<.48;
+  bool stone=abs(kind-16.)<.48,plaster=abs(kind-18.)<.48;
+  if(wood||marble||stone||plaster){
+   vec2 quadrant=vec2(marble||plaster?1.:0.,stone||plaster?1.:0.);
+   vec2 scale=wood?vec2(1.05,.43):vec2(marble?.31:.57);
+   vec2 local=surfacePlane(worldPos,n)*scale;
+   vec2 tile=1.-abs(fract(local*.5)*2.-1.);
+   vec3 scan=texture2D(interiorAtlas,(quadrant+.035+tile*.93)*.5).rgb;
+   vec3 mean=wood?vec3(.54,.34,.21):(stone?vec3(.76,.68,.59):
+      (marble?vec3(.95,.93,.91):vec3(.93,.87,.79)));
+   vec3 variation=clamp(scan/mean,vec3(.46),vec3(1.55));
+   float nearWeight=1.-smoothstep(5.,16.,length(eyePos-worldPos));
+   base*=mix(vec3(1.),variation,(wood?.60:.92)*nearWeight);
+   roughness=clamp(roughness+.18*(1.-dot(variation,vec3(.25,.65,.10)))*nearWeight,.12,.98);
+  }
+ }
  // Cook-Torrance microfacet BRDF: GGX distribution, Smith-Schlick visibility,
  // Schlick Fresnel and energy-conserving diffuse, with optional procedural HDR probe.
  float alpha=max(.045,roughness*roughness),a2=alpha*alpha;
