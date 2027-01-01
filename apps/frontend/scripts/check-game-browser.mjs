@@ -42,7 +42,7 @@ import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
-const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-desktop-exterior','core-desktop-halls','core-desktop-interiors','core-desktop-persistence','core-mobile','core-services','expansion','expansion-navigation','expansion-world','expansion-venues','vehicle-timing','facade-review'].includes(scenario),'Unknown ART HUNTER test scenario')
+const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-desktop-exterior','core-desktop-halls','core-desktop-interiors','core-desktop-persistence','core-mobile','core-services','core-services-discovery','core-services-book','core-services-rest','expansion','expansion-navigation','expansion-world','expansion-venues','vehicle-timing','facade-review'].includes(scenario),'Unknown ART HUNTER test scenario')
 const facadeCase=process.argv[4]||'all';assert(process.argv.length<=5&&(scenario==='facade-review'?['all','noon-baseline','noon-candidate','night-baseline','night-candidate'].includes(facadeCase):facadeCase==='all'),'Unknown or misplaced ART HUNTER facade case');
 const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf'}
 const server=createServer(async(req,res)=>{
@@ -974,7 +974,10 @@ try{
  await mobile.close()
  await checkStadiumGates(browser,origin)
  }
- if(['all','core','core-services'].includes(scenario)){
+ // Keep the all/core/core-services command exhaustive. CI launches independent
+ // discovery, native Book, and remaining service shards in fresh Chromium processes.
+ const fullServices=['all','core','core-services'].includes(scenario)
+ if(fullServices||scenario==='core-services-discovery'){
  await checkWaterMemoryStreet(browser,origin)
  // The public build shows unavailable panels without contacting a price provider.
  const markets=await browser.newContext({viewport:{width:1280,height:900}})
@@ -1164,10 +1167,15 @@ try{
  await gardenPage.locator('#closePortal').click()
  assert.deepEqual(gardenErrors,[]);await gardenContext.close()
  console.log('PASS accessible garden kiosk links to the existing service without a transaction')
+ }
+ if(fullServices||scenario==='core-services-book'||scenario==='core-services-rest'){
  const shopContext=await browser.newContext({viewport:{width:1440,height:1000}})
  try{
   await shopContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
   for(const [i,shop] of shoppingSites.entries()){
+   // Filter by authoritative site identity, retaining the original index/threshold
+   // and every assertion (including the genuine native exit click).
+   if(scenario==='core-services-book'&&shop.id!=='book-hall'||scenario==='core-services-rest'&&shop.id==='book-hall')continue;
    const page=await shopContext.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message))
    const spawn=i===0?{x:shop.x,z:shop.z+shop.depth/2+1.5}:shop.door
    await page.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),spawn)
@@ -1249,7 +1257,9 @@ try{
    assert.deepEqual(errors,[]);await page.close()
   }
  }finally{await shopContext.close()}
- console.log('PASS four walk-in shops, walking threshold, return to street and WebGL')
+ console.log(fullServices?'PASS four walk-in shops, walking threshold, return to street and WebGL':scenario==='core-services-book'?'PASS native Book walk-in shop, walking threshold, return to street and WebGL':'PASS three other walk-in shops, return to street and WebGL')
+ }
+ if(fullServices||scenario==='core-services-rest'){
  const retailContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  try{
   await retailContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
