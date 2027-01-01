@@ -43,10 +43,11 @@ async function visitPublishedGameHome(page: Page) {
 
 
 // Native Plan opens Explorer directly; Découverts remains a separate visible
-// tab. Exercise both real route controls without unlocking any service.
+// tab. Keep the two route checks in independent browser contexts so each
+// can complete within the existing public smoke watchdog.
 // On hosts without WebGL the explicit accessible visit selector is the
 // supported alternative; renderer readiness is still checked above.
-async function exercisePublishedExplorer(page: Page) {
+async function exercisePublishedHorizon(page: Page) {
   await visitPublishedGameHome(page);
   const menu = page.locator('#city-directory');
   if (!(await menu.isVisible())) await page.locator('#menuToggle').click();
@@ -75,7 +76,19 @@ async function exercisePublishedExplorer(page: Page) {
     expect(status).toContain('WebGL indisponible');
     await expect(quickBookshop).toBeHidden();
   }
-  // Revisit Découverts by its visible tab before exercising the existing Find
+}
+
+// The legacy Find/search and locked-service route remain exercised from a
+// fresh public entry, not from a previously selected Horizon destination.
+async function exercisePublishedAcademy(page: Page) {
+  await visitPublishedGameHome(page);
+  const menu = page.locator('#city-directory');
+  if (!(await menu.isVisible())) await page.locator('#menuToggle').click();
+  await expect(menu).toBeVisible();
+  const before = page.url();
+  const progress = await page.locator('#progress').textContent();
+  const status = await page.locator('#renderStatus').textContent();
+  // Select Découverts by its visible tab before exercising the existing Find
   // action and the locked-service search and route/accessible visit branches.
   const notebook = page.locator('#notebookViews [data-notebook-view="notebook"]');
   await expect(notebook).toBeVisible();
@@ -119,13 +132,20 @@ test.describe('xArtists published Pages — no wallet or transactions', () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('home explicitly enters Culture City and its pre-visit menu opens Explorer', async ({ page }) => {
-    await exercisePublishedExplorer(page);
+    await exercisePublishedHorizon(page);
+  });
+
+  test('desktop notebook Find and Academy route preserve locked services without a wallet', async ({ page }) => {
+    await exercisePublishedAcademy(page);
   });
 
   test.describe('mobile guest menu', () => {
     test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    test('mobile Plan opens Explorer and Horizon route without a wallet', async ({ page }) => {
+      await exercisePublishedHorizon(page);
+    });
     test('Explorer search and destination work without a wallet', async ({ page }) => {
-      await exercisePublishedExplorer(page);
+      await exercisePublishedAcademy(page);
     });
   });
 
