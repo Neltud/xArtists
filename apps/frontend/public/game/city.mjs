@@ -207,7 +207,6 @@ function renderStatus(key){$('renderStatus').dataset.statusKey=key;refreshRender
 function refreshRenderStatus(){const key=$('renderStatus').dataset.statusKey;if(key)localizedElement('renderStatus',ht(key))}
 function updatePortalIdentity(b){localizedElement('buildingName',placeName(b));const role=inside?localizedResidentRole(inside.room.role,gameLocale.lang):{text:districtName(b.group),language:gameLocale.lang};localizedElement('buildingArea',role.text,role.language)}
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
-const encounters=createEncounters(document,canvas);
 let arrival=null;
 const archivesPbr=createArchivesPbrBridge({world:canvas,overlay,enabled:new URLSearchParams(location.search).get('render')==='archives-pbr'});
 const museumPbr=createMuseumSession({canvas,enabled:new URLSearchParams(location.search).get('render')==='museum-pbr'});
@@ -2020,6 +2019,7 @@ window.addEventListener('keydown',e=>{if(film){if(e.key==='Escape'){e.preventDef
  else if(e.key==='Tab')trapNotebookFocus(e);
  return
 }if(e.key==='Escape'){const tool=document.querySelector('.play-dock > details[open]');if(tool){e.preventDefault();tool.open=false;tool.querySelector('summary').focus();return}}if(e.ctrlKey||e.altKey||e.metaKey||gameplayPaused()||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='m'&&!e.repeat){e.preventDefault();setDrawer(true,'map');return}if(k===' '&&!driving&&!/BUTTON|A|SUMMARY/.test(e.target.tagName)){e.preventDefault();keys.add(k);if(!e.repeat)requestJump();return}if(dir[k]||k==='shift'||(driving&&k===' '&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();keys.add(k)}else if(k==='r'&&!e.repeat){e.preventDefault();toggleElectricFlight()}else if(k==='h'&&!e.repeat&&!/BUTTON|A|SUMMARY/.test(e.target.tagName)){e.preventDefault();requestEagle()}else if(k==='e'&&!e.repeat){e.preventDefault();enter()}else if(k==='f'&&!e.repeat){e.preventDefault();vehicle()}else if(k==='g'&&!e.repeat){e.preventDefault();talkToCitizen()}else if(k==='pageup'||k==='pagedown'||k==='home'){e.preventDefault();if(k==='home')resetLook();else changeLook(k==='pageup'?.35:-.35)}else if(k==='c'&&!e.repeat&&inside){e.preventDefault();toggleEyeView()}else if(k==='v'&&!e.repeat){e.preventDefault();toggleCameraView()}else if(k==='+'||k==='='||k==='-'){e.preventDefault();changeZoom(k==='-'?1:-1)}});
+const encounters=createEncounters(document,canvas);
 const moduleHost=createModuleHost({
  localizeTarget:gameLocale.target,
  dialog:$('serviceDialog'),frame:$('serviceFrame'),title:$('serviceTitle'),status:$('serviceStatus'),classic:$('serviceClassic'),close:$('serviceClose'),
