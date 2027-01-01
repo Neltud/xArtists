@@ -2,10 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {filmFor, playPrologue} from '../public/game/cinema/prologue.mjs'
 
-test('only the five atlas destinations resolve', () => {
+test('atlas routes include both playable trails', () => {
   const film = path => filmFor(new URL('https://xartists.art/game/heritage/'+path))
   for (const id of ['bucegi','sacsayhuaman','giza']) assert.equal(film(id+'/?lang=fr'),id)
   for (const id of ['gavrinis','locmariaquer']) assert.equal(film('survey-experience/?site='+id),id)
+  for(const id of ['sacsayhuaman','teotihuacan'])assert.equal(film('trails/?site='+id),id)
+  assert.equal(film('trails/?site=giza'),null)
   for (const path of ['survey-experience/?site=other','giza/file','world-atlas/']) assert.equal(film(path),null)
 })
 

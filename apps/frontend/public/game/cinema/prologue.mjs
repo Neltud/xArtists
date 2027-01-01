@@ -1,6 +1,10 @@
 // FR pilot. Never constructs a destination or decides whether a mission is open.
 export function filmFor(url) {
   switch (url.pathname) {
+    case '/game/heritage/trails/': {
+      const site = url.searchParams.get('site')
+      return ['teotihuacan','sacsayhuaman'].includes(site) ? site : null
+    }
     case '/game/heritage/survey-experience/': {
       const site = url.searchParams.get('site')
       return ['gavrinis','locmariaquer'].includes(site) ? site : null
@@ -15,7 +19,7 @@ export function filmFor(url) {
 let active = false
 export function playPrologue(id, enter) {
   if (active) return
-  if (!['city','gavrinis','locmariaquer','giza','bucegi','sacsayhuaman'].includes(id)
+  if (!['city','teotihuacan','gavrinis','locmariaquer','giza','bucegi','sacsayhuaman'].includes(id)
       || matchMedia('(prefers-reduced-motion: reduce)').matches
       || navigator.connection?.saveData || !window.HTMLDialogElement) return enter()
   active = true

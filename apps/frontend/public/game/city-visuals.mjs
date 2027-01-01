@@ -287,7 +287,17 @@ vec3 interiorBounce(vec3 pos,vec3 n,vec3 v,vec3 base,float rough){
   float sparkle=0.;
   if(detailLevel>.5){
    vec3 hf=normalize(toward+v+vec3(.00001));
-   sparkle=pow(max(0.,dot(n,hf)),mix(86.,12.,rough))*(1.-rough)*lambert*.24;
+   // Finite ceiling fittings spread along the floor at grazing angles.
+   float gloss=1.-rough;
+   float fresnel=.04+.96*pow(1.-clamp(dot(v,hf),0.,1.),5.);
+   sparkle=pow(clamp(dot(n,hf),0.,1.),mix(86.,12.,rough))*gloss*lambert*.24;
+   if(n.y>.72 && pos.y<.12 && toward.y>.2){
+    vec3 mirrored=reflect(-v,n);
+    float cone=clamp(dot(mirrored,toward),0.,1.);
+    float spread=clamp(.42*inv+.28*rough,.035,.42);
+    float highlight=smoothstep(1.-spread*spread,1.,cone);
+    sparkle+=highlight*gloss*(.09+.35*fresnel)*lambert;
+   }
   }
   vec3 tint=source.w<0.?vec3(.77,.89,1.):vec3(1.,.82,.64);
   outLight+=tint*(base*skin+vec3(sparkle))*fade*downward*power;

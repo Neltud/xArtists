@@ -2,6 +2,8 @@ import {interiorContactEligible,packInteriorContacts} from './city-interior-cont
 import {conversationShot,createLocalDialogueVoice,dialogueRouteChoice} from './city-npc-conversation.mjs';
 import {dialogueText,dialogueTemplate,dialogueFallbackNotice,localizedResidentStory,localizedScriptedDialogue} from './city-dialogue-locale.mjs';
 import {exteriorShadowCasters} from './city-ground-shadow.mjs';
+import {playPrologue} from './cinema/prologue.mjs';
+import {createEncounters,lens} from './cinema/encounters.mjs';
 import {NARRATIVE_ID,narrativeRoute,narrativeStatus,narrativeInitialChoice} from './city-narrative.mjs';
 import {addWallTerminal,terminalCameraPose} from './city-wall-terminal.mjs';
 import {roomExitGuide,connectorExitGuide,indoorExitCue,roomTerminalGuide,indoorTerminalCue} from './city-exit-guidance.mjs';
@@ -205,6 +207,8 @@ function renderStatus(key){$('renderStatus').dataset.statusKey=key;refreshRender
 function refreshRenderStatus(){const key=$('renderStatus').dataset.statusKey;if(key)localizedElement('renderStatus',ht(key))}
 function updatePortalIdentity(b){localizedElement('buildingName',placeName(b));const role=inside?localizedResidentRole(inside.room.role,gameLocale.lang):{text:districtName(b.group),language:gameLocale.lang};localizedElement('buildingArea',role.text,role.language)}
 const canvas=$('world'),overlay=$('labels'),map=$('map'),mc=map.getContext('2d'),lc=overlay.getContext('2d');
+const encounters=createEncounters(document,canvas);
+let arrival=null;
 const archivesPbr=createArchivesPbrBridge({world:canvas,overlay,enabled:new URLSearchParams(location.search).get('render')==='archives-pbr'});
 const museumPbr=createMuseumSession({canvas,enabled:new URLSearchParams(location.search).get('render')==='museum-pbr'});
 // A legible morning on arrival; the same simulated day and night cycle continues.
@@ -973,10 +977,10 @@ function interiorResidents(){
  return people;
 }
 let streetRouteGuide;
-function actorMesh(hideLocalAvatar=false){if(inside||inspection||introCamera||film){wheelSurfaceFX?.suspend();delete canvas.dataset.wheelTrackCount;delete canvas.dataset.wheelParticleCount;delete canvas.dataset.wheelFxTriangles;delete canvas.dataset.wheelSpawnTracks;delete canvas.dataset.wheelSpawnParticles;delete canvas.dataset.playerWheelSpawnTracks;delete canvas.dataset.playerWheelSpawnParticles;}genesisQueue=[];delete canvas.dataset.genesisFish;delete canvas.dataset.genesisFishTriangles;delete canvas.dataset.genesisBird;delete canvas.dataset.genesisBirdTriangles;delete canvas.dataset.genesisCube;delete canvas.dataset.genesisCubeTriangles;delete canvas.dataset.intelligenceGuide;delete canvas.dataset.intelligenceTriangles;if(inside){canvas.dataset.populationRendered='0';canvas.dataset.populationLocal='0'}const m=mesh();if(!inside&&marketEntry)addMarketEntry(m,marketEntry,marketEntryOpen);if(inside?.stair){if(!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/3.2),undefined,selectedOutfit,'none',elapsed,jump.height);return m}if(inside){if(!inspection&&inside.room.zone==='hall'&&!inside.retail&&!inside.room.lunarScene&&!interiorDoorCutaway){if(inside.b.id==='market')addMarketEntry(m,{...inside.b,door:{x:0,z:inside.room.depth/2+.70}},interiorDoorOpening);else addEntranceLeaves(m,inside.b,interiorDoorOpening,{interior:true,room:inside.room});}if(!inspection&&!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],!conversationScene&&Math.hypot(walkX,walkZ)>.3,0,conversationScene?.shot.playerFacing??avatarFacing(heading),qualityMode!=='performance',conversationScene?0:Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit,'none',elapsed,jump.height);const roomPeople=interiorResidents();if(inside.room.mallScene){for(const q of roomPeople)person(m,q.x,q.z,q.color,q.walking,q.phase,q.facing,qualityMode!=='performance'&&renderScale>=.75,q.walking?.65:0,undefined,'curator','none',elapsed);}else {const guide=roomPeople[0];if(guide?.id==='guide-xorus'||guide?.id==='guide-lia'){if(!inspection){const tris=appendIntelligenceAvatar(m,conversationScene?.id===guide.id?{...guide,facing:conversationScene.shot.residentFacing}:guide,conversationScene?.id===guide.id||qualityMode!=='performance'&&renderScale>=.75);canvas.dataset.intelligenceGuide=guide.name;canvas.dataset.intelligenceTriangles=String(tris);}}else if(guide)person(m,guide.x,guide.z,guide.color??[.55,.86,.92],!!guide.walking,guide.phase??1.2,guide.facing??.35,qualityMode!=='performance'&&renderScale>=.75&&Math.hypot(guide.x-player.x,guide.z-player.z)<12,guide.speed??0,[.48,.29,.20],'curator',guide.gesture??'none',guide.seconds??elapsed);}
+function actorMesh(hideLocalAvatar=false){if(inside||inspection||introCamera||film){wheelSurfaceFX?.suspend();delete canvas.dataset.wheelTrackCount;delete canvas.dataset.wheelParticleCount;delete canvas.dataset.wheelFxTriangles;delete canvas.dataset.wheelSpawnTracks;delete canvas.dataset.wheelSpawnParticles;delete canvas.dataset.playerWheelSpawnTracks;delete canvas.dataset.playerWheelSpawnParticles;}genesisQueue=[];delete canvas.dataset.genesisFish;delete canvas.dataset.genesisFishTriangles;delete canvas.dataset.genesisBird;delete canvas.dataset.genesisBirdTriangles;delete canvas.dataset.genesisCube;delete canvas.dataset.genesisCubeTriangles;delete canvas.dataset.intelligenceGuide;delete canvas.dataset.intelligenceTriangles;if(inside){canvas.dataset.populationRendered='0';canvas.dataset.populationLocal='0'}const m=mesh();if(!inside&&marketEntry)addMarketEntry(m,marketEntry,marketEntryOpen);if(inside?.stair){if(!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],Math.hypot(walkX,walkZ)>.3,0,avatarFacing(heading),qualityMode!=='performance',Math.min(1,Math.hypot(walkX,walkZ)/3.2),undefined,selectedOutfit,'none',elapsed,jump.height);return m}if(inside){if(!inspection&&inside.room.zone==='hall'&&!inside.retail&&!inside.room.lunarScene&&!interiorDoorCutaway){if(inside.b.id==='market')addMarketEntry(m,{...inside.b,door:{x:0,z:inside.room.depth/2+.70}},interiorDoorOpening);else addEntranceLeaves(m,inside.b,interiorDoorOpening,{interior:true,room:inside.room});}if(!inspection&&!hideLocalAvatar)person(m,player.x,player.z,[.82,.64,.98],!conversationScene&&Math.hypot(walkX,walkZ)>.3,0,conversationScene?.shot.playerFacing??avatarFacing(heading),qualityMode!=='performance',conversationScene?0:Math.min(1,Math.hypot(walkX,walkZ)/8),undefined,selectedOutfit,arrival?.beat===0?'observe':'none',elapsed,jump.height,false,null,null,arrival?.beat===0?arrival.mouth:0);const roomPeople=interiorResidents();if(inside.room.mallScene){for(const q of roomPeople)person(m,q.x,q.z,q.color,q.walking,q.phase,q.facing,qualityMode!=='performance'&&renderScale>=.75,q.walking?.65:0,undefined,'curator','none',elapsed);}else {const guide=roomPeople[0];if(guide?.id==='guide-xorus'||guide?.id==='guide-lia'){if(!inspection){const tris=appendIntelligenceAvatar(m,conversationScene?.id===guide.id?{...guide,facing:conversationScene.shot.residentFacing}:guide,conversationScene?.id===guide.id||qualityMode!=='performance'&&renderScale>=.75);canvas.dataset.intelligenceGuide=guide.name;canvas.dataset.intelligenceTriangles=String(tris);}}else if(guide)person(m,guide.x,guide.z,guide.color??[.55,.86,.92],!!guide.walking,guide.phase??1.2,arrival&&!guide.walking?Math.atan2(player.x-guide.x,player.z-guide.z):guide.facing??.35,qualityMode!=='performance'&&renderScale>=.75&&Math.hypot(guide.x-player.x,guide.z-player.z)<12,guide.speed??0,[.48,.29,.20],'curator',arrival&&!guide.walking?(arrival.beat?'observe':'listen'):guide.gesture??'none',guide.seconds??elapsed,0,false,null,null,arrival?.beat&&inside.b.id!=='museum'?arrival.mouth:0);}
  if(inside.b.id==='museum'&&!inspection){
   const archivist=roomPeople[1];
-  if(archivist)person(m,archivist.x,archivist.z,[.23,.28,.32],false,29.1,conversationScene?.id==='museum-archivist'?conversationScene.shot.residentFacing:archivist.facing,conversationScene?.id==='museum-archivist'||qualityMode!=='performance'&&renderScale>=.75,0,[.72,.52,.39],'mystery','listen',archivist.seconds,0,false,null,null,conversationMouth('museum-archivist'));
+  if(archivist)person(m,archivist.x,archivist.z,[.23,.28,.32],false,29.1,conversationScene?.id==='museum-archivist'?conversationScene.shot.residentFacing:archivist.facing,conversationScene?.id==='museum-archivist'||qualityMode!=='performance'&&renderScale>=.75,0,[.72,.52,.39],'mystery','listen',archivist.seconds,0,false,null,null,arrival?.beat?arrival.mouth:conversationMouth('museum-archivist'));
  }
  if(inside.b.id==='venues'){
   const screen=inside.room.objects.find(o=>o.kind==='screen');
@@ -1171,6 +1175,14 @@ function render(){if(!gl||!program){$('worldScreen').hidden=true;return;}resizeS
  if(!inside&&!driving&&!flying(flight)&&!overview&&!wideView&&!inspection&&lookElevation===null){const pathView=secretPathFraming(player,yaw,secretPathSession,w/h);if(pathView){eye=eye.map((v,i)=>v*(1-pathView.blend)+pathView.eye[i]*pathView.blend);center=center.map((v,i)=>v*(1-pathView.blend)+pathView.center[i]*pathView.blend);fov=fov*(1-pathView.blend)+pathView.fov*pathView.blend;}}
  if(electricInFlight(electricFlight)&&!inside&&!overview){center[1]+=electricFlight.height;eye[1]+=electricFlight.height;}
  if(!inside&&!overview&&!inspection&&!screenActive&&lookElevation!==null){center=aimElevation(center,eye,lookElevation);}
+ // Keep player control, simulation, collisions and all quest state in the game.
+ arrival=encounters.update({room:inside&&!inside.stair?inside.room:null,id:inside?.b.id,player,
+   enabled:gameLocale.lang==='fr'&&!pageEmbed&&!reducedFX&&!gameplayPaused()&&!introCamera&&!wideView&&!overview,
+   now:performance.now()});
+ if(arrival){
+   const people=interiorResidents(),speaker=inside.b.id==='museum'&&people[1]?people[1]:people[0];
+   ({center,fov}=lens({center,eye,fov},speaker,arrival.seconds,w/h));
+ }
  if(introCamera){({center,eye,fov}=introCamera);eyeView=false;}
  if(conversationScene&&$('talkDialog').open){const shot=conversationCamera(w/h);if(shot){({center,eye,fov}=shot);eyeView=false;}}
  interiorDoorCutaway=!!inside&&!inside.stair&&eye[2]>=inside.room.depth/2-.16;
@@ -1914,10 +1926,10 @@ $('filmOpen').onclick=()=>startFilm(null,false);
 let filmTap=-Infinity;canvas.addEventListener('pointerup',e=>{if(!film||e.pointerType!=='touch')return;const now=performance.now();if(now-filmTap<350){filmTap=-Infinity;finishFilm('cancelled')}else{filmTap=now;toggleFilmSound()}});
 function frame(now){
  syncMusic();
- if(film){try{renderFilm(now)}catch(error){console.warn('Film indisponible',error?.message);finishFilm('unavailable')}last=now;requestAnimationFrame(frame);return;}
- if(intro){if(!document.hidden){try{renderIntro(now)}catch(error){console.warn('Visite guidée indisponible',error?.message);finishIntro()}}else intro.start=now;last=now;requestAnimationFrame(frame);return;}
+ if(film){encounters.stop();try{renderFilm(now)}catch(error){console.warn('Film indisponible',error?.message);finishFilm('unavailable')}last=now;requestAnimationFrame(frame);return;}
+ if(intro){encounters.stop();if(!document.hidden){try{renderIntro(now)}catch(error){console.warn('Visite guidée indisponible',error?.message);finishIntro()}}else intro.start=now;last=now;requestAnimationFrame(frame);return;}
  const clock=advanceClock(last,now,carry);last=now;cameraDt=clock.dt;
- const paused=gameplayPaused();mobileControls.tick(paused);
+ const paused=gameplayPaused();if(paused)encounters.stop();mobileControls.tick(paused);
  if(ambience&&now-audioAt>200){audioAt=now;ambience.update({player,inside:!!inside,room:inside&&!inside.stair?inside.room:null,paused:paused||document.hidden,landmarks:luxuryLandmarks,hour:daylightTime(elapsed).hour,yaw})}
  if(paused){carry=0;releaseControlInput()}else{
   carry=clock.carry;elapsed+=clock.steps*STEP;tickMuseumDoors(clock.steps*STEP);
@@ -2787,7 +2799,12 @@ function startLearningRoute(id){
 }
 $('guideMuseum').onclick=()=>startLearningRoute('collectionneur');
 for(const button of document.querySelectorAll('[data-start-journey]')){
- button.onclick=()=>startLearningRoute(button.dataset.startJourney);
+ button.onclick=()=>{
+  const id=button.dataset.startJourney;
+  const start=()=>{if(button.isConnected&&!button.disabled)startLearningRoute(id)};
+  if(id===NARRATIVE_ID&&gameLocale.lang==='fr'&&!pageEmbed)playPrologue('city',start);
+  else start();
+ };
 }
 updateJournal();
 $('search').addEventListener('input',directory);$('filter').addEventListener('change',directory);directory();
