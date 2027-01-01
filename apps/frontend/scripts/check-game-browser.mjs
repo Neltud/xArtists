@@ -1,5 +1,6 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import {saveVehicleEvidence} from './check-game-native-frame-proof.mjs'
-import {saveFacadeEvidence} from './check-game-facade-frame-proof.mjs'
+import {reviewFacadeCase} from './check-game-facade-frame-proof.mjs'
 import {shoppingSites} from '../public/game/city-shopping.mjs'
 // Real browser smoke against the exact built artifact; no wallet, no external API, no transactions.
 import assert from 'node:assert/strict'
@@ -41,7 +42,8 @@ import {treasureSpot} from '../public/game/city-treasure.mjs'
 import {quests,pedestrians,nearbyCitizen,citizenDialogue} from '../public/game/city-life.mjs'
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const root=resolve(process.argv[2]||'dist')
-const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-mobile','core-services','expansion','vehicle-timing','facade-review'].includes(scenario),'Unknown ART HUNTER test scenario')
+const scenario=process.argv[3]||'all';assert(['all','core','core-desktop','core-desktop-exterior','core-desktop-halls','core-desktop-interiors','core-desktop-persistence','core-mobile','core-services','expansion','expansion-navigation','expansion-world','expansion-venues','vehicle-timing','facade-review'].includes(scenario),'Unknown ART HUNTER test scenario')
+const facadeCase=process.argv[4]||'all';assert(process.argv.length<=5&&(scenario==='facade-review'?['all','noon-baseline','noon-candidate','night-baseline','night-candidate'].includes(facadeCase):facadeCase==='all'),'Unknown or misplaced ART HUNTER facade case');
 const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf'}
 const server=createServer(async(req,res)=>{
  try{
@@ -65,16 +67,20 @@ try{
  for(const a of signature.assets){const res=await fetch(origin+'/game/assets/signature/'+a.file);assert(res.ok);const data=Buffer.from(await res.arrayBuffer());assert.equal(data.length,a.bytes);assert.equal(data.readUInt32LE(0),0x46546c67);assert.equal(data.readUInt32LE(8),a.bytes);assert(a.triangles<=2500)}
  const avatarResponse=await fetch(origin+'/game/assets/signature/avatar.glb');assert(avatarResponse.ok);const avatarBytes=Buffer.from(await avatarResponse.arrayBuffer());assert.equal(avatarBytes.length,signature.avatar.bytes);const avatarJson=JSON.parse(avatarBytes.subarray(20,20+avatarBytes.readUInt32LE(12)).toString());assert.equal(avatarJson.skins[0].joints.length,17);assert.deepEqual(avatarJson.animations.map(a=>a.name),['Idle','Walk','Run']);
  console.log('PASS all 48 original Signature architecture GLB models and skinned avatar in build')
- if(['all','expansion'].includes(scenario)){
+ if(['all','expansion','expansion-navigation'].includes(scenario)){
  await checkExploration(browser,origin)
  await checkMovingJump(browser,origin)
  await checkModuleFloors(browser,origin)
  await checkEnclosedCamera(browser,origin)
+ }
+ if(['all','expansion','expansion-world'].includes(scenario)){
  await checkLocalDraft(browser,origin)
  await checkEagleFlight(browser,origin)
  await checkGameInterface(browser,origin)
  await checkGenesis(browser,origin)
  await checkGenesisNeighborhoods(browser,origin)
+ }
+ if(['all','expansion','expansion-venues'].includes(scenario)){
  await checkCityActivities(browser,origin)
  await checkCulturalAtlas(browser,origin)
  await checkDailyArtLab(browser,origin)
@@ -111,7 +117,7 @@ try{
    const context=await browser.newContext({viewport:{width:1440,height:1000}});
    try{
     await context.route('**/*',route=>{const url=route.request().url();if(!url.startsWith(origin+'/'))return route.abort();if(!enabled&&url===origin+'/game/city-vehicle-hero.mjs')return route.fulfill({contentType:'text/javascript',body:"export const heroVehicleTargets=()=>new Set();export const vehicleHeroMesh=()=>{throw new Error('disabled for benchmark')};"});return route.continue()});
-    const test=await context.newPage();await test.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(test,'#renderStatus','Ville 3D locale');
+    const test=await context.newPage();await test.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(test,'#renderStatus','Ville 3D locale');await enableExtendedControls(test);
     await test.locator('.play-more > summary').click();await test.locator('#qualityMode').selectOption('quality');await wait(test,'#qualityStatus','100 %');
     await test.locator(enabled?'#world[data-hero-vehicles="1"]':'#world[data-hero-vehicles="0"]').waitFor({state:'attached',timeout:30000});
     return summarizeVehicleFrames(await sampleVehicleFrames(test),enabled);
@@ -127,71 +133,33 @@ try{
  async function reviewFacadeGlass(){
   const evidence=[];
   for(const [label,seconds] of [['noon',60],['night',180]])for(const enabled of [false,true]){
-   // Isolate each fixed-time/material case in its own GPU process. Closing a
-   // context alone leaves software-renderer caches and pending GPU work in
-   // the browser used for the preceding case. Keep the same viewport and gates.
-   const isolated=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
-   const context=await isolated.newContext({viewport:{width:1440,height:1000}});
-   let changedClock=false,changedMaterial=enabled;
-   try{
-    await context.route('**/*',async route=>{
-     const url=route.request().url();
-     if(!url.startsWith(origin+'/'))return route.abort();
-     if(url===origin+'/game/city-life.mjs'){
-      const source=await (await route.fetch()).text(),needle='export function cityLight(seconds){const phase=';
-      assert(source.includes(needle));changedClock=true;
-      return route.fulfill({contentType:'text/javascript',body:source.replace(needle,'export function cityLight(seconds){seconds='+seconds+';const phase=')});
-     }
-     if(!enabled&&url===origin+'/game/city-signature.mjs'){
-      const source=await (await route.fetch()).text(),needle='mesh.tri(v[0],v[1],v[2],paneColors?.get(part.i[k])||color);';
-      assert(source.includes(needle));changedMaterial=true;
-      return route.fulfill({contentType:'text/javascript',body:source.replace(needle,'mesh.tri(v[0],v[1],v[2],color);')});
-     }
-     return route.continue();
-    });
-    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale');
-    await page.locator('.play-more > summary').click();await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %');
-    await page.locator('.play-more > summary').click();
-    await page.locator('#world[data-static-world-triangles]').waitFor({state:'attached',timeout:30000});
-    assert(changedClock&&changedMaterial,'expected review module interception did not run');
-    const canvas=page.locator('#world'),clip=await canvas.boundingBox();
-    assert(clip&&clip.width>=300&&clip.height>=300);
-    const frame=await canvas.evaluate(c=>({triangles:Number(c.dataset.staticWorldTriangles),glError:c.getContext('webgl')?.getError()??-1}));
-    assert(frame.triangles>1000&&frame.glError===0);
-    const output='facade-review-'+label+'-'+(enabled?'candidate':'baseline')+'.png';
-    // Capture reads a fresh actual default framebuffer after interactive timing.
-    // Sample the real running renderer before requesting that independent readback.
-    const timing=await page.evaluate(()=>new Promise(resolve=>{
-     let last=null,id=0,done=false;const samples=[];
-     const finish=()=>{if(done)return;done=true;cancelAnimationFrame(id);clearTimeout(timer);resolve(samples)};
-     // SwiftShader CI is a software renderer; retain the exact interval gate
-     // while allowing enough wall time for actual slow frames. Do not infer FPS.
-     const timer=setTimeout(finish,60000);
-     const cb=now=>{if(last!==null)samples.push(now-last);last=now;if(samples.length>=12)finish();else id=requestAnimationFrame(cb)};
-     id=requestAnimationFrame(cb);
-    }));
-    console.log('FACADE FRAME SAMPLES '+JSON.stringify({label,enabled,triangles:frame.triangles,ms:timing}));
-    const capture=await saveFacadeEvidence(page,clip,output,{label,enabled,triangles:frame.triangles});
-    const facadePng=capture.png;
-    assert(facadePng.length>10000&&facadePng.readUInt32BE(16)>=300&&facadePng.readUInt32BE(20)>=300,'real facade PNG required');
-    assert(timing.length>=3&&timing.every(t=>Number.isFinite(t)&&t>0));assert.deepEqual(errors,[]);
-    const asc=timing.slice().sort((a,b)=>a-b);
-    evidence.push({label,enabled,output,triangles:frame.triangles,ms:timing,capture:capture.metadata,p50Ms:(asc[Math.floor((asc.length-1)/2)]+asc[Math.floor(asc.length/2)])/2,p95Ms:asc[Math.ceil(asc.length*.95)-1]});
-   }finally{await context.close();await isolated.close()}
+   const key=label+'-'+(enabled?'candidate':'baseline');if(facadeCase!=='all'&&facadeCase!==key)continue;
+   const output='facade-review-'+key+'.png';
+   evidence.push(await reviewFacadeCase({chromium,origin,label,seconds,enabled,output,executablePath:process.env.CHROMIUM_EXECUTABLE}));
   }
-  assert(evidence.length===4&&evidence.every(v=>v.triangles===evidence[0].triangles),'geometry changed during review');
+  assert(evidence.length===(facadeCase==='all'?4:1)&&evidence.every(v=>v.triangles===evidence[0].triangles),'geometry changed or facade evidence incomplete during review');
   const proof={renderer:'Chromium SwiftShader software only; not hardware FPS',mode:'quality 100%',testOnlyFixedSolarTime:true,evidence};
+  if(facadeCase!=='all'){assert(/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA||''),'exact CI source SHA required for a sharded facade receipt');assert(/^\d+$/.test(process.env.GITHUB_RUN_ID||''),'exact CI run ID required for a sharded facade receipt');proof.case=facadeCase;proof.sourceSha=process.env.GITHUB_SHA;proof.sourceRunId=process.env.GITHUB_RUN_ID;}
   await writeFile('facade-review-proof.json',JSON.stringify(proof,null,2));console.log('FACADE REVIEW '+JSON.stringify(proof));
  }
  if(scenario==='facade-review'){await browser.close();browser=null;await reviewFacadeGlass();}
  // Run vehicle timing in its own browser process, not before the spatial smoke.
  if(scenario==='vehicle-timing')await compareVehicleFrames(browser);
- if(['all','core','core-desktop'].includes(scenario)){
+ const fullDesktop=['all','core','core-desktop'].includes(scenario)
+ if(fullDesktop||['core-desktop-exterior','core-desktop-halls','core-desktop-interiors','core-desktop-persistence'].includes(scenario)){
  // React uses the browser locale; the stand-alone game defaults to French.
  const desktop=await browser.newContext({viewport:{width:1440,height:1000},locale:'en-US'})
  await desktop.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const errors=[];const openDesktopPage=async()=>{const p=await desktop.newPage();p.on('pageerror',error=>errors.push(error.message));return p};let page=await openDesktopPage()
+ const studio=buildings.find(b=>b.id==='studio')
+ const readPosition=()=>page.locator('#map').evaluate(map=>{
+  const {localX,localZ,localZone}=map.dataset;
+  if(!localZone||localX===undefined||localZ===undefined)return null;
+  const x=Number(localX),z=Number(localZ);return Number.isFinite(x)&&Number.isFinite(z)?{x,z}:null;
+ })
+ const moveAxis=(axis,goal,read=readPosition)=>walkRoomAxis(page,read,axis,goal)
+ try{
+ if(fullDesktop||scenario==='core-desktop-exterior'){
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
  await page.locator('.mode-home').waitFor({state:'visible'})
  assert.equal(new URL(page.url()).pathname,'/')
@@ -204,7 +172,7 @@ try{
  assert.equal(await gameChoice.getAttribute('href'),'/game/?lang=fr')
  await gameChoice.click()
  await page.waitForURL(origin+'/game/?lang=fr')
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  assert.equal(await page.locator('#city-directory').isVisible(),false)
  assert.equal(await page.locator('.xa-app').count(),0)
  assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2))
@@ -231,7 +199,7 @@ try{
  await page.locator('.xa-first-hero').waitFor({state:'visible',timeout:120000})
  console.log('PASS root chooser explicit Game enters fullscreen game; classic home remains explicit')
  await page.goto(origin+'/game/',{waitUntil:'domcontentloaded',timeout:120000})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('#menuToggle').click()
  const exhibitions=page.locator('#exhibitionRoutes')
  await exhibitions.locator('summary').click()
@@ -249,7 +217,7 @@ try{
  console.log('PASS four exhibition routes are selectable and clearable without covering the city')
  await page.goto(origin+'/art-hunter/index.html',{waitUntil:'domcontentloaded'})
  await page.locator('.culture-city-link').click()
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('#menuToggle').click()
  // Observe the actual notification at emission, even if a slow software
  // renderer hides it again before the browser driver finishes the click.
@@ -281,7 +249,7 @@ try{
  await page.locator('#journeyNext').click()
  await wait(page,'#navigationCue','Maison xPortal')
  await page.reload({waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await wait(page,'#navigationCue','Maison xPortal')
  assert.equal(await page.locator('#journeySelect').inputValue(),'crypto')
  assert.equal(await page.evaluate(()=>localStorage.getItem('culture-city-journey-v1')),'crypto');
@@ -314,7 +282,7 @@ try{
  const skyMobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  await skyMobile.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const skyMobilePage=await skyMobile.newPage();await skyMobilePage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
- await wait(skyMobilePage,'#renderStatus','Ville 3D locale')
+ await wait(skyMobilePage,'#renderStatus','Ville 3D locale');await enableExtendedControls(skyMobilePage);
  await skyMobilePage.locator('#skyLook').tap()
  await skyMobilePage.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
  await skyMobilePage.locator('#skyLook').tap()
@@ -349,7 +317,7 @@ try{
  await skyMobilePage.locator('#skyMode').selectOption('cloud')
  await skyMobilePage.locator('#world[data-sky-weather="Nuageux"]').waitFor({state:'visible'})
  await skyMobilePage.reload({waitUntil:'domcontentloaded'})
- await wait(skyMobilePage,'#renderStatus','Ville 3D locale')
+ await wait(skyMobilePage,'#renderStatus','Ville 3D locale');await enableExtendedControls(skyMobilePage);
  await skyMobilePage.locator('#world[data-sky-weather="Nuageux"]').waitFor({state:'visible'})
  assert.equal(await skyMobilePage.locator('#skyMode').inputValue(),'cloud')
  console.log('PASS mobile sky choice survives reload')
@@ -360,7 +328,7 @@ try{
  const tip=citizenDialogue(districtAt(resident.x,resident.z).id)
  await page.addInitScript(({x,z})=>{if(location.protocol==='about:'||window.top!==window||sessionStorage.getItem('npc-fixture-used'))return;sessionStorage.setItem('npc-fixture-used','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x,z},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:resident.x,z:resident.z})
  await page.goto(skyReturn,{waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  // Software WebGL runners can take >12 wall seconds to hit-test this visible,
  // enabled button after the sky scenes. Preserve the real click and dialog/route
  // assertions; allow the same bounded 60s used for renderer startup.
@@ -392,13 +360,13 @@ try{
  mysteryPage.on('pageerror',error=>mysteryErrors.push(error.message))
  await mysteryPage.addInitScript(()=>{if(sessionStorage.getItem('mystery-fixture'))return;sessionStorage.setItem('mystery-fixture','1');localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:{x:-4,z:-7.1},car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))})
  await mysteryPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
- await wait(mysteryPage,'#renderStatus','Ville 3D locale')
+ await wait(mysteryPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(mysteryPage);
  await mysteryPage.locator('#talk').click({timeout:30000})
  await wait(mysteryPage,'#talkMessage','Archiviste des Brumes')
  await wait(mysteryPage,'#talkMessage','laboratoire')
  await mysteryPage.locator('#talkClose').click()
  await mysteryPage.reload({waitUntil:'domcontentloaded'})
- await wait(mysteryPage,'#renderStatus','Ville 3D locale')
+ await wait(mysteryPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(mysteryPage);
  await mysteryPage.locator('#talk').click({timeout:30000})
  await wait(mysteryPage,'#talkMessage','Nous nous retrouvons')
  assert.equal(await mysteryPage.evaluate(()=>JSON.parse(localStorage.getItem('culture-city-mystery-memory-v1')).encounters),2)
@@ -409,9 +377,13 @@ try{
  const pilots=['studio','nft-factory','market','dao','wallet']
  for(const id of pilots){
   await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
-  await wait(page,'#renderStatus','Ville 3D locale')
+  await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   await wait(page,'#navigationCue','Écran mural')
   if(id==='studio'){
+   // Default eyes is now intentional. Select actual follow before the original
+   // third-person zoom/wheel/overview checks; keep every original predicate.
+   await page.locator('#world[data-camera-mode="eyes"]').waitFor({timeout:60000});
+   const initialEye=page.locator('#eyeView');await initialEye.waitFor({state:'visible',timeout:60000});assert(await initialEye.isEnabled());assert.equal(await initialEye.getAttribute('aria-pressed'),'true');await initialEye.click();await page.locator('#world[data-camera-mode="follow"]').waitFor({timeout:60000});assert.equal(await initialEye.getAttribute('aria-pressed'),'false');
    assert.equal(await page.locator('.play-more').getAttribute('open'),null)
    await page.locator('.play-more > summary').click()
    await wait(page,'#cameraStatus','3e personne · 100 %')
@@ -437,7 +409,7 @@ try{
    await page.locator('.play-more > summary').click()
    assert.notEqual(await page.locator('.play-more').getAttribute('open'),null)
    await wait(page,'#cameraStatus','3e personne · 100 %')
-   console.log('PASS default follow camera, explicit overview and wheel/button zoom')
+   console.log('PASS default eyes, explicit follow camera, overview and wheel/button zoom')
    await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %')
    const size=await page.locator('#world').evaluate(c=>({w:c.width,h:c.height}));assert(size.w<=1920&&size.h<=1200)
    await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %')
@@ -481,6 +453,8 @@ try{
   await wait(page,'#district',b.name)
   console.log('PASS projected terminal:',id)
  }
+ }
+ if(fullDesktop||scenario==='core-desktop-halls'){
  // All 48 physical addresses must load the correct room, wall screen and
  // a visible collision-checked cue. A side-facing screen can legitimately
  // be outside the camera at the doorway; it must not open before the walk.
@@ -489,7 +463,7 @@ try{
   assert(room.wallScreen&&guide?.path.length>=2,'missing actual wall route for '+b.id)
   for(let i=1;i<guide.path.length;i++)assert(interiorSegmentClear(guide.path[i-1],guide.path[i],(x,z)=>!insideBlocked(room,x,z)),'blocked route '+b.id)
   await page.goto(origin+'/game/?place='+b.id,{waitUntil:'domcontentloaded'})
-  await wait(page,'#renderStatus','Ville 3D locale')
+  await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   await wait(page,'#district',b.name)
   await wait(page,'#navigationCue','Écran mural')
   await page.locator('#screenName').filter({hasText:b.name}).waitFor({state:'attached',timeout:20000})
@@ -502,17 +476,12 @@ try{
   assert.equal(await page.locator('#serviceDialog').getAttribute('open'),null)
  }
  console.log('PASS all 48 actual hall addresses, physical wall routes, visible cues and closed services before walking')
+ }
+ if(fullDesktop||scenario==='core-desktop-interiors'){
  // Walk around the actual Studio furniture and use an observation point.
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('#world').click({position:{x:12,y:12}})
- const studio=buildings.find(b=>b.id==='studio')
- const readPosition=()=>page.locator('#map').evaluate(map=>{
-  const {localX,localZ,localZone}=map.dataset;
-  if(!localZone||localX===undefined||localZ===undefined)return null;
-  const x=Number(localX),z=Number(localZ);return Number.isFinite(x)&&Number.isFinite(z)?{x,z}:null;
- })
- const moveAxis=(axis,goal,read=readPosition)=>walkRoomAxis(page,read,axis,goal)
  // Bypass the terminal and easel via the left perimeter; approach the station
  // from its unobstructed inward side. Use feedback, not fixed key timings.
  await moveAxis('x',-6.1)
@@ -530,7 +499,7 @@ try{
  assert(!await page.locator('.controls').evaluate(el=>el.inert))
  console.log('PASS object proximity, inspection lens and return to existing scene')
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('#world').click({position:{x:12,y:12}})
  await moveAxis('x',-5.4)
  await wait(page,'#near','Atelier des matières')
@@ -552,7 +521,7 @@ try{
  // using the navigation HUD's read-only coordinates, not injected positions.
  const museum=buildings.find(b=>b.id==='museum'),museumPlan=museumWorld(museum),upperLink=museumPlan.links.upper;
  await page.goto(origin+'/game/?place=museum',{waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('.play-more > summary').click()
  await page.locator('#qualityMode').selectOption('performance')
  await page.locator('.play-more > summary').click()
@@ -635,11 +604,23 @@ try{
  await page.locator('#map[data-exit-guide="street"]').waitFor({state:'attached'})
  await wait(page,'#navigationCue','Sortie vers la rue')
  console.log('PASS continuous museum staircase ascends and descends via actual keyboard movement, with floor-aware exit guidance')
+ }
+ if(fullDesktop||scenario==='core-desktop-persistence'){
+  // The preceding museum stage selects the persistent performance preset.
+  // Reproduce that preference through the actual UI for this isolated stage.
+  // No checkpoint, reward, visit or storage is pre-seeded.
+  if(!fullDesktop){
+   await page.goto(origin+'/game/?place=museum',{waitUntil:'domcontentloaded'})
+   await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
+   await page.locator('.play-more > summary').click()
+   await page.locator('#qualityMode').selectOption('performance')
+   await page.locator('.play-more > summary').click()
+  }
  // A chest requires its key; walk to both locations, answer the authored
  // riddle, and verify that reload cannot produce a second local reward.
  async function approachTreasure(zone){
   await page.goto(origin+'/game/?place=studio&room='+zone,{waitUntil:'domcontentloaded'})
-  await wait(page,'#renderStatus','Ville 3D locale')
+  await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   await page.locator('#world').click({position:{x:12,y:12}})
   await moveAxis('x',treasureSpot(roomFor(studio,zone)).x)
   await wait(page,'#near',zone==='wing'?'Énigme':'Coffre')
@@ -668,7 +649,7 @@ try{
  console.log('PASS local key puzzle, locked chest, once-only relic and reload persistence')
  // Save, reload and erase an actual local mural using only in-game controls.
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('#leaveBuilding').click()
  await page.locator('#muralOpen').click()
  await page.locator('#artEditor').waitFor({state:'visible'})
@@ -677,7 +658,7 @@ try{
  await page.locator('#tagSave').click()
  await wait(page,'#tagFeedback','Fresque enregistrée')
  await page.reload({waitUntil:'domcontentloaded'})
- await wait(page,'#renderStatus','Ville 3D locale')
+ await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
  await page.locator('#muralOpen').click()
  assert.equal(await page.locator('#tagText').inputValue(),'ART 2056')
  await page.locator('#tagErase').click()
@@ -710,7 +691,7 @@ try{
  await spatialFrame.waitFor({state:'visible'})
  assert.equal(await spatialFrame.getAttribute('src'),'/game/?place=studio&embed=page&lang=en')
  await city.locator('html[data-game-locale="en"]').waitFor({state:'attached'})
- await wait(city,'#renderStatus',/^Local 3D city · no transaction$/)
+ await wait(city,'#renderStatus',/^Local 3D city · no transaction$/);await enableExtendedControls(city);
  assert.equal(await city.locator('#renderStatus').getAttribute('data-status-key'),'rendered')
  assert.equal(await city.locator('#renderStatus').getAttribute('lang'),'en')
  assert.equal(await city.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
@@ -730,9 +711,10 @@ try{
  await page.goto(origin+'/create/studio/?view=page',{waitUntil:'domcontentloaded'})
  await page.locator('.xa-spatial-place').waitFor()
  assert.equal(await page.locator('.xa-spatial-frame').count(),0)
+ }
  assert.deepEqual(errors,[])
- await desktop.close()
- console.log('PASS native parent service and classic fallback')
+ }finally{await desktop.close()}
+ if(fullDesktop||scenario==='core-desktop-persistence')console.log('PASS native parent service and classic fallback')
  }
  if(['all','core','core-mobile'].includes(scenario)){
  // The same notebook works without WebGL; a menu selection is a visit, not permission to transact.
@@ -826,7 +808,7 @@ try{
   localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:door,car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}));
  },museumDoor)
  await m.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
- await wait(m,'#renderStatus','Ville 3D locale')
+ await wait(m,'#renderStatus','Ville 3D locale');await enableExtendedControls(m);
  await m.locator('#menuToggle').tap()
  await wait(m,'#count','0 / 48')
  await separatedFromScene(m,'#city-directory')
@@ -852,7 +834,7 @@ try{
  assert(await museumEntry.evaluate(el=>el===document.activeElement))
  assert.equal(m.url(),museumUrl)
  await m.reload({waitUntil:'domcontentloaded'})
- await wait(m,'#renderStatus','Ville 3D locale')
+ await wait(m,'#renderStatus','Ville 3D locale');await enableExtendedControls(m);
  await m.locator('#menuToggle').tap()
  await wait(m,'#count','1 / 48')
  await m.locator('#journeySelect').selectOption('finance')
@@ -868,19 +850,20 @@ try{
  console.log('PASS external destination keeps the player inside and displays a physical exit route')
  console.log('PASS touch: direct museum entry, separate mural, service returns to the same place and focus, reload persists')
  await m.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
- await wait(m,'#renderStatus','Ville 3D locale')
+ await wait(m,'#renderStatus','Ville 3D locale');
+ assert.equal(await m.locator('#cityHudExtraActions').getAttribute('aria-pressed'),'false','compact HUD is default');
  const mobileErrors=[];m.on('pageerror',e=>mobileErrors.push(e.message))
  const joystick=m.locator('#moveJoystick')
  for(const width of [320,390,430]){
   await m.setViewportSize({width,height:844})
   assert.equal(await m.locator('.play-more').getAttribute('open'),null)
   assert.equal(await m.locator('.play-help').getAttribute('open'),null)
-  assert.deepEqual(await m.locator('.play-core button').evaluateAll(nodes=>nodes.map(node=>node.id)),['vehicle','electricFlightAction','flightTrialAction','brake','jumpAction','eagleAction','leaveBuilding','talk'])
+  assert.deepEqual(await m.locator('.play-core button').evaluateAll(nodes=>nodes.map(node=>node.id)),['vehicle','electricFlightAction','flightTrialAction','brake','jumpAction','eagleAction','talk','enter','galleryWorkshop','cityCommerce','stadiumAction','parcelOfferButton','muralOpen']);assert.equal(await m.locator('#cityHudTools #leaveBuilding').count(),1,'actual exit in compact menu');assert.equal(await m.locator('#leaveBuilding').count(),1)
   assert(await m.locator('#electricFlightAction').isHidden(),'flight control cannot occupy the touch row indoors')
   assert(await m.locator('#flightTrialAction').isHidden(),'flight trial cannot occupy the touch row indoors')
   assert.equal(await m.locator('.play-primary .pad').count(),0)
   const stickBox=await joystick.boundingBox()
-  assert(stickBox&&stickBox.width>=100&&Math.abs(stickBox.width-stickBox.height)<=1,'joystick must be a comfortable circular touch target')
+  assert(stickBox&&stickBox.width>=88&&Math.abs(stickBox.width-stickBox.height)<=1,'compact joystick must be a comfortable circular 88px touch target')
   for(const control of await m.locator('.play-primary button:visible').all()){
    const rect=await control.boundingBox();assert(rect&&rect.height>=44&&rect.width>=44,'touch target below 44px')
   }
@@ -905,6 +888,8 @@ try{
   }else assert(stickBox.y>=sceneRect.y+sceneRect.height-1,'docked joystick covers the scene at '+width)
   assert(await m.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+2),'mobile HUD overflow '+width)
  }
+ await enableExtendedControls(m);
+ assert(await m.locator('#leaveBuilding').isVisible(),'actual exit restored in extended mode');const expandedStick=await joystick.boundingBox();assert(expandedStick&&expandedStick.width>=100&&Math.abs(expandedStick.width-expandedStick.height)<=1,'extended joystick remains a 100px circle');
  for(const [width,height] of [[320,650],[390,690],[430,844],[760,400]]){
   await m.setViewportSize({width,height})
   await m.locator('.play-more > summary').tap()
@@ -956,7 +941,7 @@ try{
  await m.locator('#serviceDialog').waitFor({state:'hidden'})
 
  await m.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
- await wait(m,'#renderStatus','Ville 3D locale')
+ await wait(m,'#renderStatus','Ville 3D locale');await enableExtendedControls(m);
 
  await m.locator('.play-more > summary').tap()
  await m.locator('#reset').tap()
@@ -1007,13 +992,21 @@ try{
  marketPage.on('pageerror',e=>marketErrors.push(e.message))
  marketPage.on('console',m=>{if(m.type()==='error'&&m.text().includes('Content Security Policy'))marketErrors.push(m.text())})
  await marketPage.goto(origin+'/game/?place=trading',{waitUntil:'domcontentloaded'})
- await wait(marketPage,'#renderStatus','Ville 3D locale')
+ await wait(marketPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(marketPage);
  await wait(marketPage,'#worldCoverageLine','12 événements recensés dans les médias')
  assert.equal(await marketPage.locator('#worldCoverage a').getAttribute('href'),coverageSource.url)
  await marketPage.locator('#worldCoveragePause').click()
  assert.equal(await marketPage.locator('#worldCoveragePause').getAttribute('aria-pressed'),'true')
+ // The genuine nine-second ticker may advance during slow software frames
+ // before Pause is accepted. Read its actual paused category and use the real
+ // Next control, checking every cyclic successor, to return to the first item.
+ const coverageCycle=['12 événements recensés dans les médias','2 déclarations recensées','3 événements de coopération recensés','4 événements de conflit recensés'];
+ const currentCoverage=()=>marketPage.locator('#worldCoverageLine').innerText();
+ let coverageText=await currentCoverage(),coverageIndex=coverageCycle.findIndex(text=>coverageText.startsWith(text));assert(coverageIndex>=0,'actual paused ticker category '+coverageText);
+ for(let hops=0;coverageIndex!==0&&hops<3;hops++){const expected=(coverageIndex+1)%coverageCycle.length;await marketPage.locator('#worldCoverageNext').click();await wait(marketPage,'#worldCoverageLine',coverageCycle[expected]);coverageText=await currentCoverage();assert(coverageText.startsWith(coverageCycle[expected]));assert.equal(await marketPage.locator('#worldCoveragePause').getAttribute('aria-pressed'),'true');coverageIndex=expected;}
+ assert.equal(coverageIndex,0,'paused real ticker returned to first category within three steps');
  await marketPage.locator('#worldCoverageNext').click()
- await wait(marketPage,'#worldCoverageLine','2 déclarations recensées')
+ await wait(marketPage,'#worldCoverageLine','2 déclarations recensées');assert((await currentCoverage()).startsWith(coverageCycle[1]));
  assert.equal(worldCoverageCalls,1)
  await marketPage.locator('#market-info summary').click()
  await wait(marketPage,'#market-readout','MEX : indisponible')
@@ -1067,7 +1060,7 @@ try{
  })
  const artPage=await artContext.newPage();artPage.on('pageerror',e=>artErrors.push(e.message))
  await artPage.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
- await wait(artPage,'#renderStatus','Ville 3D locale')
+ await wait(artPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(artPage);
  await artPage.locator('#artWallButton').click()
  await wait(artPage,'#artWallStatus','1 annonce vérifiée')
  await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
@@ -1100,7 +1093,7 @@ try{
  await artPage.locator('#artWallClose').click()
  for(const id of ['museum','maison','gallery-builder','collective-gallery']){
   await artPage.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'})
-  await wait(artPage,'#renderStatus','Ville 3D locale')
+  await wait(artPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(artPage);
   await artPage.locator('#artWallButton').click()
   await wait(artPage,'#artWallStatus','1 annonce vérifiée')
   await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
@@ -1108,7 +1101,9 @@ try{
   assert.equal(await artPage.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()??-1),0)
  }
  await artPage.goto(origin+'/game/#cityMarket',{waitUntil:'domcontentloaded'})
- await wait(artPage,'#renderStatus','Ville 3D locale')
+ await wait(artPage,'#renderStatus','Ville 3D locale');
+ // This direct link opens the real modal immediately. Keep its original
+ // Escape/focus proof without clicking a background HUD control first.
  await artPage.locator('#artWallDialog').waitFor({state:'visible'})
  await wait(artPage,'#artWallStatus','1 annonce vérifiée')
  await wait(artPage,'#artWallItems','0.250000000000000001 EGLD')
@@ -1122,7 +1117,7 @@ try{
  // Separate synthetic six-listing fixture tests pagination, not actual mainnet stock.
  multiArtFixture=true
  await artPage.goto(origin+'/game/?place=market',{waitUntil:'domcontentloaded'})
- await wait(artPage,'#renderStatus','Ville 3D locale')
+ await wait(artPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(artPage);
  await artPage.locator('#artWallButton').click()
  await wait(artPage,'#artWallStatus','6 annonces vérifiées')
  await wait(artPage,'#artWallPage','Page 1 / 2')
@@ -1154,7 +1149,7 @@ try{
  const gardenPage=await gardenContext.newPage(),gardenErrors=[],site=gardenSites[0];gardenPage.on('pageerror',e=>gardenErrors.push(e.message))
  await gardenPage.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),site.approach)
  await gardenPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
- await wait(gardenPage,'#renderStatus','Ville 3D locale');await wait(gardenPage,'#near',site.name)
+ await wait(gardenPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(gardenPage);await wait(gardenPage,'#near',site.name)
  await gardenPage.locator('#enter').click();await gardenPage.locator('#portal').waitFor({state:'visible'})
  await wait(gardenPage,'#buildingName',site.name)
  assert.equal(await gardenPage.locator('#moduleLink').getAttribute('href'),buildings.find(b=>b.id===site.service).path+'/?view=page')
@@ -1170,7 +1165,7 @@ try{
    const spawn=i===0?{x:shop.x,z:shop.z+shop.depth/2+1.5}:shop.door
    await page.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),spawn)
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
-   await wait(page,'#renderStatus','Ville 3D locale');await wait(page,'#near',shop.name)
+   await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);await wait(page,'#near',shop.name)
    if(i===0){
     await page.locator('#menuToggle').click()
     await page.locator('#cityShops summary').click()
@@ -1219,7 +1214,7 @@ try{
    retailPage.on('pageerror',e=>retailErrors.push(e.message))
    await retailPage.addInitScript(p=>localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,speed:0,heading:0},yaw:0})),shop.approach)
    await retailPage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
-   await wait(retailPage,'#renderStatus','Ville 3D locale')
+   await wait(retailPage,'#renderStatus','Ville 3D locale');await enableExtendedControls(retailPage);
    await wait(retailPage,'#near',shop.name)
    await retailPage.locator('#enter').tap()
    await wait(retailPage,'#buildingName',shop.name)

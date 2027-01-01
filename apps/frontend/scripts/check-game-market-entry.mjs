@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {buildings} from '../public/game/city-map.mjs';
 import {roomFor} from '../public/game/city-rooms.mjs';
@@ -17,10 +18,9 @@ export async function waitForCityRenderer(page,viewport,timeout=45000){
  assert(await world.evaluate(el=>{const gl=el.getContext('webgl');return el.width>0&&el.height>0&&!!gl&&!gl.isContextLost()}),'live WebGL context and backing canvas');
  if(viewport.width>viewport.height&&viewport.height<=500){
   assert(await page.locator('#city-play').evaluate(el=>el.classList.contains('compact-hud')),'short landscape starts with compact HUD');
-  assert(await status.isHidden(),'compact HUD hides details, not the 3D scene');
-  const toggle=page.locator('#compactHud');
-  assert(await toggle.isVisible(),'compact HUD detail toggle remains accessible');
-  assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+  assert(await status.isVisible(),'compact HUD preserves the genuine renderer status');
+  assert(await page.locator('#cityHudToolsSummary').isVisible(),'real game menu remains accessible');
+  assert.equal(await page.locator('#cityHudExtraActions').getAttribute('aria-pressed'),'false','extended controls remain off by default');
  }else await status.waitFor({state:'visible',timeout:remaining()});
 }
 
@@ -59,7 +59,7 @@ async function checkThumbMarket(browser,origin,viewport){
    }
   }
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-  await waitForCityRenderer(page,viewport);
+  await waitForCityRenderer(page,viewport);await enableExtendedControls(page);
   await wait('#near','avance pour entrer');
   assert.equal(new URL(page.url()).search,'','automatic opening must not discover or enter the hall');
   await page.locator('#menuToggle').tap();

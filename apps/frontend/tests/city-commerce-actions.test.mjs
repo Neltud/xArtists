@@ -28,12 +28,18 @@ test('market actions pause the world and reopen canonical service while preservi
  for(const id of ['cityWallet','cityCommerce','cityBuy','citySell','commerceWallet','commerceClose','commerceDialog'])assert(h.includes('id="'+id+'"'));
  // Exercise the real pause predicate rather than relying on its first modal's text order.
  const source=s.match(/^function gameplayPaused\(\)\{[^\n]*\}$/m)?.[0];assert(source,'actual pause predicate');
- const active=new Set();let toolOpen=false;const ctx={toolsOpen,
+ const active=new Set(),openTools=new Set();
+ const legacyTools='.play-dock > details[open]:not([hidden])',immersiveTools='#cityHudTools[open]:not([hidden])';
+ const ctx={toolsOpen,
   $:id=>({open:active.has(id),hidden:true}),film:null,intro:null,opened:false,moduleHost:{active:false},
-  screenActive:false,inspection:null,parentPaused:false,document:{hidden:false,querySelector(selector){assert.equal(selector,'.play-dock > details[open]:not([hidden])');return toolOpen?{}:null}},
+  screenActive:false,inspection:null,parentPaused:false,document:{hidden:false,querySelector(selector){
+   const selectors=selector.split(',').map(s=>s.trim());assert.deepEqual(selectors,[legacyTools,immersiveTools]);
+   return selectors.some(s=>openTools.has(s))?{}:null;
+  }},
  };
  const paused=()=>Boolean(runInNewContext(source+'\ngameplayPaused()',ctx));
- assert.equal(paused(),false);toolOpen=true;assert.equal(paused(),true,'real tools predicate independently pauses the world');toolOpen=false;assert.equal(paused(),false);
+ assert.equal(paused(),false);
+ for(const tool of [legacyTools,immersiveTools]){openTools.add(tool);assert.equal(paused(),true,tool+' independently pauses the world');openTools.delete(tool);assert.equal(paused(),false)}
  for(const id of ['commerceDialog','mallUnitDialog','wardrobeDialog']){active.add(id);assert.equal(paused(),true,id+' independently pauses the world');active.delete(id)}
  assert.equal(paused(),false);
  const shelf=readFileSync(new URL('../src/components/market/MarketplaceLiveShelf.tsx',import.meta.url),'utf8');
@@ -49,13 +55,13 @@ function commerceFixture({place=null,drawer=false,art=false,wardrobe=false,wardr
  const source=readFileSync(new URL('../public/game/city.mjs',import.meta.url),'utf8');
  const start=source.indexOf('const moduleHost=createModuleHost({'),openStart=source.indexOf('function openCityCommerce('),end=source.indexOf("\n$('cityWallet').onclick",openStart);
  assert(start>=0&&openStart>start&&end>openStart,'actual commerce and host implementations');
- const actual=source.slice(start,end),focus=[],drawerChanges=[],opens=[],events=[],nodes=new Map();
+ const actual=source.slice(start,end),focus=[],focusTrace=[],drawerChanges=[],opens=[],events=[],nodes=new Map();
  function $(id){
   if(!nodes.has(id)){
    const listeners=new Map();
    nodes.set(id,{id,hidden:false,open:false,textContent:'',src:null,href:null,
     addEventListener(type,fn){listeners.set(type,fn)},
-    focus(){focus.push(id)},showModal(){this.open=true},close(){this.open=false;listeners.get('close')?.()},
+    focus(){focus.push(id);focusTrace.push('focus:'+id)},showModal(){this.open=true},close(){this.open=false;listeners.get('close')?.()},
     removeAttribute(attr){this[attr]=null}
    });
   }
@@ -63,12 +69,12 @@ function commerceFixture({place=null,drawer=false,art=false,wardrobe=false,wardr
  }
  $('city-directory').hidden=!drawer;$('commerceDialog').open=place==='market'&&!wardrobe;$('artWallDialog').open=art;$('wardrobeDialog').open=wardrobe;
  const gameLocale=mountGameLocale({document:{querySelectorAll:()=>[],documentElement:{dataset:{}}},location:new URL('https://xartists.art/game/'+(explicitLocale?'?lang='+lang:'')),storage:()=>null,history:null});
- const ctx={$,gameLocale,createModuleHost,cityCommerceTarget,artWallFrames,buildings,screenActive:false,inspection:null,opened:null,parentPaused:false,inside:place?{b:{id:place},room:{id:place}}:null,driving:false,
+ let api;const ctx={$,gameLocale,createModuleHost,mobileControls:{syncInputState(){assert.equal(api.host.active,false,'actual host must clear active before synchronizing input');focusTrace.push('sync:inactive')}},cityCommerceTarget,artWallFrames,buildings,screenActive:false,inspection:null,opened:null,parentPaused:false,inside:place?{b:{id:place},room:{id:place}}:null,driving:false,
   flight:{mode:flightMode},flying:f=>f.mode!=='ground',recovery:null,artTrigger:'cityMarket',wardrobeDialog:$('wardrobeDialog'),wardrobeTrigger,wardrobeReturnFocus:true,pageEmbed,
   clear:()=>events.push('clear'),saveCheckpoint:()=>events.push('checkpoint'),last:1,syncLocalDraft:()=>events.push('draft'),open:()=>events.push('place'),
   setDrawer:value=>{$('city-directory').hidden=!value;drawerChanges.push(value)},window:{open:(...args)=>opens.push(args)}};
- const api=runInNewContext(actual+'\n({host:moduleHost,open:openCityCommerce})',ctx);
- return {api,ctx,$,focus,drawerChanges,opens,events,close:()=>$('serviceDialog').close()};
+ api=runInNewContext(actual+'\n({host:moduleHost,open:openCityCommerce})',ctx);
+ return {api,ctx,$,focus,focusTrace,drawerChanges,opens,events,close:()=>$('serviceDialog').close()};
 }
 test('real commerce opens only canonical market and wallet routes, pauses, and restores original control on close',()=>{
  for(const [action,path,hash,trigger] of [['buy','/explore/market/','#xa-market-live-shelf','cityCommerce'],['sell','/explore/market/','#xa-market-sell','cityCommerce'],['wallet','/workspace/wallet/','','cityWallet']]){
@@ -79,7 +85,7 @@ test('real commerce opens only canonical market and wallet routes, pauses, and r
   const url=new URL(f.$('serviceFrame').src,'https://xartists.art');
   assert.equal(url.pathname,path);assert.equal(url.hash,hash);assert.deepEqual([...url.searchParams],[['view','immersive'],['network','multiversx']]);
   const full=new URL(f.$('serviceClassic').href,'https://xartists.art');assert.equal(full.pathname,path);assert.equal(full.hash,hash);assert.equal(full.searchParams.get('view'),'page');
-  f.close();assert(!f.api.host.active);assert.equal(f.$('serviceFrame').src,null);assert.equal(f.focus.at(-1),trigger);assert.deepEqual(f.drawerChanges,[]);
+  f.close();assert(!f.api.host.active);assert.equal(f.$('serviceFrame').src,null);assert.equal(f.focus.at(-1),trigger);assert.deepEqual(f.focusTrace.slice(-2),['sync:inactive','focus:'+trigger]);assert.deepEqual(f.drawerChanges,[]);
  }
 });
 test('equipment catalogue grants only general verified NFT browse and restores the actual wardrobe opener',()=>{
@@ -89,7 +95,7 @@ test('equipment catalogue grants only general verified NFT browse and restores t
   const u=new URL(f.$('serviceFrame').src,'https://xartists.art');
   assert.equal(u.pathname,'/explore/market/');assert.equal(u.hash,'#xa-market-live-shelf');assert.deepEqual([...u.searchParams],[['view','immersive'],['network','multiversx']]);
   assert.equal(u.searchParams.get('cityListing'),null);assert(f.api.host.active);
-  f.close();assert.equal(f.focus.at(-1),trigger);assert.deepEqual(f.drawerChanges,[]);
+  f.close();assert.equal(f.focus.at(-1),trigger);assert.deepEqual(f.focusTrace.slice(-2),['sync:inactive','focus:'+trigger]);assert.deepEqual(f.drawerChanges,[]);
  }
  for(const [action,trigger,reference] of [['buy','equipmentBrowse',{...row,checkedAt:Date.now()}],['sell','equipmentBrowse',null],['recover','equipmentBrowse',null],['buy','cityWallet',null],['transfer','equipmentBrowse',null]]){
   const f=commerceFixture({wardrobe:true});assert.equal(f.api.open(action,trigger,reference),false);assert(!f.api.host.active);assert(f.$('wardrobeDialog').open);assert.deepEqual(f.events,[]);assert.deepEqual(f.opens,[]);
@@ -101,7 +107,7 @@ test('art wall preserves the fresh reference and actual drawer focus on return; 
  assert.equal(f.api.open('buy','cityMarket',fresh),true);
  const u=new URL(f.$('serviceFrame').src,'https://xartists.art');
  assert.equal(u.searchParams.get('cityListing'),'42.XAR-6047b2-01');assert.deepEqual(f.drawerChanges,[false]);assert(!f.$('artWallDialog').open);
- f.close();assert.deepEqual(f.drawerChanges,[false,true]);assert.equal(f.focus.at(-1),'cityMarket');assert.equal(f.$('serviceFrame').src,null);
+ f.close();assert.deepEqual(f.drawerChanges,[false,true]);assert.equal(f.focus.at(-1),'cityMarket');assert.deepEqual(f.focusTrace.slice(-2),['sync:inactive','focus:cityMarket']);assert.equal(f.$('serviceFrame').src,null);
  const embed=commerceFixture({wardrobe:true,pageEmbed:true});assert.equal(embed.api.open('buy','equipmentBrowse'),true);assert(!embed.api.host.active);assert(embed.$('wardrobeDialog').open);
  assert.deepEqual(embed.opens,[['/explore/market/?view=page&network=multiversx#xa-market-live-shelf','_blank','noopener']]);assert.deepEqual(embed.events,[]);
 });

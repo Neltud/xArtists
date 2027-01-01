@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import {waitForRead} from './check-game-poll.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -48,7 +49,7 @@ export async function checkEagleFlight(browser,origin){
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});await enableExtendedControls(page);
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    await waitForRead(()=>page.locator('#eagleAction').isEnabled(),v=>v,{label:'flight enabled'});
    // The actual item catalogue is reachable without an account or payment.

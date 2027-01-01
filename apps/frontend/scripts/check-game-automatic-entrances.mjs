@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
@@ -13,7 +14,7 @@ export async function checkAutomaticEntrances(browser,origin,{screenshots=false}
    await page.addInitScript(p=>{if(window!==window.top)return;localStorage.setItem('culture-city-checkpoint-v1',JSON.stringify({player:p,car:{x:5,z:0,heading:Math.PI/2,speed:0},yaw:0}))},{x:b.door.x,z:b.door.z});
    const wait=(sel,txt)=>page.locator(sel).filter({hasText:txt}).waitFor({timeout:120000});
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-   await wait('#renderStatus','Ville 3D locale');console.log('world',id);
+   await wait('#renderStatus','Ville 3D locale');await enableExtendedControls(page);console.log('world',id);
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    await wait('#near',id==='market'?'avance pour entrer':'Porte ouverte');console.log('open',id);
    // Automatic leaves are open without discovery or unlocking by merely standing nearby.

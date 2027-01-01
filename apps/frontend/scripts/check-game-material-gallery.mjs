@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {buildings} from '../public/game/city-map.mjs';
 import {roomFor} from '../public/game/city-rooms.mjs';
@@ -8,7 +9,7 @@ export async function checkMaterialGallery(browser,origin){
   await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(120000);page.setDefaultNavigationTimeout(120000);
   await page.goto(origin+'/game/?place=museum&room=modern',{waitUntil:'domcontentloaded'});
-  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:120000});
+  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:120000});await enableExtendedControls(page);
   assert.match(await page.locator('#mode').textContent(),/Galerie des transformations/);
   assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl')?.getError()),0);
   await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});

@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict'
 import {approachTerminal} from './check-game-terminal-approach.mjs'
 import {buildings} from '../public/game/city-map.mjs'
@@ -20,7 +21,7 @@ export async function checkInteriorInformation(browser,origin,{capture=async()=>
    });
    const page=await context.newPage();page.setDefaultTimeout(120000);page.on('pageerror',e=>errors.push(e.message));
    await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'});
-   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();await enableExtendedControls(page);
    await page.locator('#world[data-interior-panel-count="1"]').waitFor();
    await page.locator('#street-info summary').filter({hasText:'Données du lieu'}).click();
    await page.locator('#street-readout').filter({hasText:expected}).waitFor();

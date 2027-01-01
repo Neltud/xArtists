@@ -7,6 +7,7 @@ import {roomFor} from '../public/game/city-rooms.mjs';
 import {stationPoints} from '../public/game/city-life.mjs';
 import {addMuseumPremiumObject} from '../public/game/city-museum-premium.mjs';
 import {addMarketplaceHallObject} from '../public/game/city-marketplace-hall.mjs';
+import {localizedStudioStation} from '../public/game/city-hud-locale.mjs';
 import {inspectionSubject,inspectionDescription,isolatedInspectionPose} from '../public/game/city-inspection.mjs';
 import {materialColor,scaleMaterial} from '../public/game/city-luxury.mjs';
 import {roomFinish} from '../public/game/city-visuals.mjs';
@@ -25,7 +26,7 @@ function section(start,end){
 const renderCode=section('function mesh(){','// X Dimension:')+
  section('function appendRoomObject(','function interiorGeometry(');
 const openCode=section('function activityInspectionMesh(value){','function closeInspection(');
-const bindings={addActivityFurniture,activityFurnitureControl,activityFurnitureMotion,mul:scaleMaterial,addMuseumPremiumObject,addMarketplaceHallObject,addLibraryObject,archiveObject,addMaterialGalleryObject,appendCityAsset,cityAssetForKind,cityAssetScale,roomFinish,inspectionSubject,inspectionDescription};
+const bindings={addActivityFurniture,activityFurnitureControl,activityFurnitureMotion,mul:scaleMaterial,addMuseumPremiumObject,addMarketplaceHallObject,addLibraryObject,archiveObject,addMaterialGalleryObject,appendCityAsset,cityAssetForKind,cityAssetScale,roomFinish,inspectionSubject,inspectionDescription,localizedStudioStation};
 const factory=new Function(...Object.keys(bindings),`${renderCode}
  return (b,room,station)=>{
    const inside={b,room},before=JSON.stringify(inside),guidedJourney=null;
@@ -36,6 +37,8 @@ const factory=new Function(...Object.keys(bindings),`${renderCode}
    const clear=()=>cleared++,isWaveStation=()=>false;
    const upload=m=>m;
    // Bind the production function to the test's state and rendering boundary.
+   const gameLocale={lang:'fr'};
+   ${source.match(/^function localizedElement\(id,text,lang=gameLocale.lang\)\{[^\n]*\}$/m)?.[0]||(()=>{throw Error('real localizedElement missing')})()}
    ${openCode}
    openInspection(station);
    const subject=inspectionSubject(room,station);
@@ -56,6 +59,7 @@ function check(b,room,station,authored){
  assert(v.unchanged&&v.focused&&v.cleared===1);assert.equal(v.inspectionZoom,1);
  assert.equal(v.elements.get('inspectionPanel').hidden,false);
  assert.equal(v.elements.get('inspectionTitle').textContent,station.label);
+ assert.equal(v.elements.get('inspectionTitle').lang,'fr');assert.equal(v.elements.get('inspectionTitle').dir,'ltr');assert.equal(v.elements.get('inspectionText').lang,'fr');
  assert.equal(v.elements.get('enter').disabled,true);
  for(const aspect of [.4,.6,1.6,2.4])for(const zoom of [.7,1,1.6]){
   const pose=isolatedInspectionPose(v.inspectionBounds,zoom,aspect);

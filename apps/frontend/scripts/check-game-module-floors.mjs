@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import {waitForRead} from './check-game-poll.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -32,7 +33,7 @@ export async function checkModuleFloors(browser,origin){
   for(const id of continuousModules){
    const b=buildings.find(b=>b.id===id),plan=moduleWorld(b);
    await page.goto(origin+'/game/?place='+id+'&room=upper',{waitUntil:'domcontentloaded'});
-   await wait('#renderStatus','Ville 3D locale');
+   await wait('#renderStatus','Ville 3D locale');await enableExtendedControls(page);
    await waitForRead(()=>page.locator('#map').getAttribute('data-zone'),v=>v==='upper',{label:'upper floor'});
    const info=await read();assert.equal(info.zone,'upper');assert(Math.abs(info.y-plan.rooms.upper.y)<1e-8);
    assert.equal(await page.locator('#world').evaluate(c=>c.getContext('webgl').getError()),0);
@@ -68,7 +69,7 @@ export async function checkModuleFloors(browser,origin){
   // Academy: traverse the actual animated door and staircase in both directions via keyboard, no injected coordinates.
   const id='academy',b=buildings.find(b=>b.id===id),plan=moduleWorld(b),link=plan.links.upper,[lower,upper]=link.vestibules;
   await page.goto(origin+'/game/?place='+id,{waitUntil:'domcontentloaded'});
-  await wait('#renderStatus','Ville 3D locale');
+  await wait('#renderStatus','Ville 3D locale');await enableExtendedControls(page);
   await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
   await page.locator('#world').click({position:{x:12,y:12}});
   const walk=async(goal,axis,zone)=>{

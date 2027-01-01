@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict'
 // Browser DOM test with mock media only: no sound or network media is generated.
 export async function checkOriginalMusic(browser,origin){
@@ -27,7 +28,7 @@ export async function checkOriginalMusic(browser,origin){
    };
   });
   await page.goto(origin+'/game/?place=museum',{waitUntil:'domcontentloaded'});
-  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();
+  await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();await enableExtendedControls(page);
   await page.locator('#musicSummary').filter({hasText:'Musique · Nelson Tuduri'}).click();
   await page.locator('#musicStatus').filter({hasText:'2 titre(s) disponible(s)'}).waitFor();
   assert.equal(await page.evaluate(()=>window.__mockOriginalAudio.length),0);

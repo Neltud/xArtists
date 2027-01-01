@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {writeFile} from 'node:fs/promises';
 import {encodeBottomUpRgbaPng,framePixelEvidence} from './check-game-native-frame-proof.mjs';
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 const sha256=b=>createHash('sha256').update(b).digest('hex');
 const RAW_ENCODING='rgba8-bottom-up-base64-chunks-v1',RAW_CHUNK_BYTES=12288;
 // One bounded page.evaluate result, individually encoded chunks. Do not
@@ -24,11 +25,22 @@ function decodeNativeFacadeRgba(capture,expectedBytes){
  return raw;
 }
 
+// Exact state read from the actual current world program, not a reconstruction
+// of its matrices. The two isolated browser processes must agree byte-for-byte.
+export function assertFacadeSceneState(actual,expected){
+ for(const [key,n] of [['view',16],['projection',16],['sunDir',3],['sunTint',3],['cameraEye',3]]){
+  assert(Array.isArray(actual?.[key])&&actual[key].length===n&&actual[key].every(Number.isFinite),'actual facade scene state missing '+key);
+  assert(Array.isArray(expected?.[key])&&expected[key].length===n&&expected[key].every(Number.isFinite),'timed facade scene state missing '+key);
+  assert(actual[key].every((v,i)=>v===expected[key][i]),'facade scene state differs between timed and captured processes: '+key);
+ }
+}
+
 export function nativeFacadeProof(capture,expected){
  const {width,height,clip,triangles,quality,cameraMode,cameraEye,daylight,glBefore,glAfter,framebufferBinding,mutationCount,renderMode,renderPixels,renderDpr,canvasWidth,canvasHeight}=capture;
  assert(quality==='quality'&&mutationCount>=1,'fresh quality facade frame required');
  assert(triangles===expected.triangles&&triangles>1000,'facade geometry changed during capture');
  assert(cameraMode==='follow'&&Array.isArray(cameraEye)&&cameraEye.length===3&&cameraEye.every(Number.isFinite),'actual exterior follow camera required');
+ assertFacadeSceneState({...capture.sceneState,cameraEye},expected.sceneState);
  assert(Number.isFinite(daylight)&&Math.abs(daylight-(expected.label==='noon'?1:.25))<=.001,'actual fixed solar light required');
  assert(glBefore===0&&glAfter===0&&framebufferBinding==='default','default WebGL framebuffer and GL0 required');
  assert(Number.isInteger(width)&&Number.isInteger(height)&&width>=300&&height>=300&&width*height<=4_000_000,'real facade framebuffer dimensions required');
@@ -41,7 +53,7 @@ export function nativeFacadeProof(capture,expected){
  assert(raw.length===width*height*4,'native facade RGBA incomplete');
  const pixels=framePixelEvidence(raw,width,height),png=encodeBottomUpRgbaPng(raw,width,height);
  assert(png.length>10000&&png.readUInt32BE(16)>=300&&png.readUInt32BE(20)>=300,'real facade PNG required');
- return {png,metadata:{source:'actual fresh default WebGL framebuffer; excludes DOM and independent label overlays',label:expected.label,enabled:expected.enabled,width,height,clip,triangles,quality,cameraMode,cameraEye,daylight,glBefore,glAfter,framebufferBinding,mutationCount,renderMode,renderPixels,renderDpr,pixels,rgbaSha256:sha256(raw),pngSha256:sha256(png)}};
+ return {png,metadata:{source:'actual fresh default WebGL framebuffer; excludes DOM and independent label overlays',label:expected.label,enabled:expected.enabled,width,height,clip,triangles,quality,cameraMode,cameraEye,daylight,glBefore,glAfter,framebufferBinding,mutationCount,renderMode,renderPixels,renderDpr,sceneState:{...capture.sceneState,cameraEye},pixels,rgbaSha256:sha256(raw),pngSha256:sha256(png)}};
 }
 
 export async function captureFreshFacadeFrame(page,expected){
@@ -81,10 +93,12 @@ export async function captureFreshFacadeFrame(page,expected){
     const framebufferBinding=gl.getParameter(gl.FRAMEBUFFER_BINDING)===null?'default':'offscreen',glBefore=gl.getError();
     if(framebufferBinding!=='default'||glBefore!==0)throw new Error('native default framebuffer and GL0 required');
     diagnostic.stage='reading-native-framebuffer';
+    const program=gl.getParameter(gl.CURRENT_PROGRAM),uniform=name=>{const location=gl.getUniformLocation(program,name);if(location===null)throw new Error('facade world uniform missing '+name);return Array.from(gl.getUniform(program,location))};
+    const sceneState={view:uniform('v'),projection:uniform('proj'),sunDir:uniform('sunDir'),sunTint:uniform('sunTint')};
     const raw=new Uint8Array(width*height*4);gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,raw);const glAfter=gl.getError();
     if(glAfter!==0)throw new Error('native facade readPixels GL error '+glAfter);
     observer.disconnect(); // one readback, not an interactive timing sample
-    const record={width,height,clip,triangles,quality:quality.value,cameraMode,cameraEye,daylight,glBefore,glAfter,framebufferBinding,mutationCount:mutations.length,renderMode:canvas.dataset.renderMode,renderPixels:canvas.dataset.renderPixels,renderDpr:Number(canvas.dataset.renderDpr),canvasWidth:canvas.width,canvasHeight:canvas.height};
+    const record={width,height,clip,triangles,quality:quality.value,cameraMode,cameraEye,daylight,glBefore,glAfter,framebufferBinding,sceneState,mutationCount:mutations.length,renderMode:canvas.dataset.renderMode,renderPixels:canvas.dataset.renderPixels,renderDpr:Number(canvas.dataset.renderDpr),canvasWidth:canvas.width,canvasHeight:canvas.height};
     // The native readback already succeeded. Browser CompressionStream's
     // asynchronous completion can starve behind continuous software rendering.
     // Encode the bounded raw bytes synchronously in this SAME observer callback;
@@ -100,11 +114,66 @@ export async function captureFreshFacadeFrame(page,expected){
  }),expected),new Promise((_,reject)=>{watchdog=setTimeout(()=>reject(new Error('native facade capture command exceeded 80s')),80000)})]);}finally{clearTimeout(watchdog)}
 }
 
-export async function saveFacadeEvidence(page,clip,path,{label,enabled,triangles}){
- const expected={clip,label,enabled,triangles};
+export async function saveFacadeEvidence(page,clip,path,{label,enabled,triangles,sceneState}){
+ const expected={clip,label,enabled,triangles,sceneState};
  // Native first, no compositor request after success (the original source of
  // the two timeouts). A failed native gate must not silently pass a blank image.
  const native=nativeFacadeProof(await captureFreshFacadeFrame(page,expected),expected);
  await writeFile(path,native.png);
  return native;
+}
+
+
+// A fresh Chromium process for each phase. Timing is sampled on the complete
+// running renderer, then its context AND browser are closed before a second
+// identically configured renderer is created for the independent native capture.
+// This prevents a slow SwiftShader timing queue from preceding the readback.
+export async function reviewFacadeCase({chromium,origin,label,seconds,enabled,output,executablePath}){
+ assert((label==='noon'&&seconds===60)||(label==='night'&&seconds===180),'fixed facade review solar time required');assert(typeof enabled==='boolean');
+ const wait=async(root,selector,text)=>{try{await root.locator(selector).filter({hasText:text}).waitFor({timeout:selector==='#renderStatus'?60000:20000})}catch(error){if(selector==='#renderStatus')console.error('Renderer startup state:',await root.locator(selector).textContent().catch(()=>null));throw error}};
+ async function phase(kind,action){
+  const isolated=await chromium.launch({headless:true,executablePath:executablePath||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});let context;
+  try{
+   context=await isolated.newContext({viewport:{width:1440,height:1000}});let changedClock=false,changedMaterial=enabled;
+   await context.route('**/*',async route=>{
+    const url=route.request().url();if(!url.startsWith(origin+'/'))return route.abort();
+    if(url===origin+'/game/city-life.mjs'){
+     const source=await (await route.fetch()).text(),needle='export function cityLight(seconds){const phase=';assert(source.includes(needle));changedClock=true;
+     return route.fulfill({contentType:'text/javascript',body:source.replace(needle,'export function cityLight(seconds){seconds='+seconds+';const phase=')});
+    }
+    if(!enabled&&url===origin+'/game/city-signature.mjs'){
+     const source=await (await route.fetch()).text(),needle='mesh.tri(v[0],v[1],v[2],paneColors?.get(part.i[k])||color);';assert(source.includes(needle));changedMaterial=true;
+     return route.fulfill({contentType:'text/javascript',body:source.replace(needle,'mesh.tri(v[0],v[1],v[2],color);')});
+    }
+    return route.continue();
+   });
+   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await wait(page,'#renderStatus','Ville 3D locale');await enableExtendedControls(page);
+   await page.locator('.play-more > summary').click();await page.locator('#qualityMode').selectOption('quality');await wait(page,'#qualityStatus','100 %');await page.locator('.play-more > summary').click();
+   await page.locator('#world[data-static-world-triangles]').waitFor({state:'attached',timeout:30000});assert(changedClock&&changedMaterial,'expected review module interception did not run');
+   const canvas=page.locator('#world'),clip=await canvas.boundingBox();assert(clip&&clip.width>=300&&clip.height>=300);
+   const frame=await canvas.evaluate(c=>({triangles:Number(c.dataset.staticWorldTriangles),glError:c.getContext('webgl')?.getError()??-1}));assert(frame.triangles>1000&&frame.glError===0);
+   const result=await action({page,canvas,clip,frame});assert.deepEqual(errors,[]);return result;
+  }finally{try{await context?.close()}finally{await isolated.close();console.log('FACADE PROCESS CLOSED '+JSON.stringify({label,enabled,phase:kind}))}}
+ }
+ const measured=await phase('timing',async({page,canvas,clip,frame})=>{
+  // Read actual uniforms from the full-size quality production program before
+  // measuring. No asynchronous GPU sampling or readPixels during timing.
+  const sceneState=await canvas.evaluate(c=>{const gl=c.getContext('webgl'),program=gl.getParameter(gl.CURRENT_PROGRAM),uniform=name=>{const location=gl.getUniformLocation(program,name);if(location===null)throw new Error('facade world uniform missing '+name);return Array.from(gl.getUniform(program,location))};return {view:uniform('v'),projection:uniform('proj'),sunDir:uniform('sunDir'),sunTint:uniform('sunTint'),cameraEye:c.dataset.cameraEye?.split(',').map(Number),cameraMode:c.dataset.cameraMode,quality:document.getElementById('qualityMode').value,daylight:Number(c.dataset.skyDaylight),glError:gl.getError(),renderMode:c.dataset.renderMode,renderPixels:c.dataset.renderPixels}});
+  assertFacadeSceneState(sceneState,sceneState);assert(sceneState.cameraMode==='follow'&&sceneState.quality==='quality'&&sceneState.renderMode==='quality'&&sceneState.glError===0&&Math.abs(sceneState.daylight-(label==='noon'?1:.25))<=.001,'actual timed quality facade state required');
+  const timing=await page.evaluate(()=>new Promise(resolve=>{
+   let last=null,id=0,done=false;const samples=[];
+   const finish=()=>{if(done)return;done=true;cancelAnimationFrame(id);clearTimeout(timer);resolve(samples)};
+   const timer=setTimeout(finish,60000);
+   const cb=now=>{if(last!==null)samples.push(now-last);last=now;if(samples.length>=12)finish();else id=requestAnimationFrame(cb)};
+   id=requestAnimationFrame(cb);
+  }));
+  console.log('FACADE FRAME SAMPLES '+JSON.stringify({label,enabled,triangles:frame.triangles,ms:timing}));assert(timing.length>=3&&timing.every(t=>Number.isFinite(t)&&t>0));return {clip,frame,sceneState,timing};
+ });
+ const capture=await phase('capture',async({page,clip,frame})=>{
+  assert.deepEqual(clip,measured.clip,'capture CSS viewport differs from timing');assert.equal(frame.triangles,measured.frame.triangles,'capture geometry differs from timing');
+  return saveFacadeEvidence(page,clip,output,{label,enabled,triangles:measured.frame.triangles,sceneState:measured.sceneState});
+ });
+ const facadePng=capture.png;assert(facadePng.length>10000&&facadePng.readUInt32BE(16)>=300&&facadePng.readUInt32BE(20)>=300,'real facade PNG required');assert.equal(capture.metadata.renderPixels,measured.sceneState.renderPixels,'captured quality raster differs from timed raster');
+ const asc=measured.timing.slice().sort((a,b)=>a-b);return {label,enabled,output,triangles:measured.frame.triangles,ms:measured.timing,timedSceneState:measured.sceneState,capture:capture.metadata,p50Ms:(asc[Math.floor((asc.length-1)/2)]+asc[Math.floor(asc.length/2)])/2,p95Ms:asc[Math.ceil(asc.length*.95)-1]};
 }

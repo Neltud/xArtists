@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 // Full built-dist Studio interior contact proof; actual UI and accepted guest walk.
 // No position/time injection, no CSS hiding, no GL-state writes, no external traffic.
 import assert from 'node:assert/strict';
@@ -47,7 +48,7 @@ async function until(predicate,label,ms=150000){
  throw Error(label+' '+JSON.stringify(last));
 }
 async function settings(mode){
- await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();
+ await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor();await enableExtendedControls(page);
  const menu=page.locator('.play-more'),summary=menu.locator('summary');
  if(await menu.getAttribute('open')===null)await summary.click();
  await page.locator('#qualityMode').selectOption(mode);
@@ -136,6 +137,8 @@ try{
  page.setDefaultTimeout(150000);
  await page.goto(origin+'/game/?place=studio',{waitUntil:'domcontentloaded'});
  await settings('auto');
+ // Keep the intended legacy follow-camera shader composition, selected by the real player control.
+ await page.locator('#eyeView').click();await page.locator('#world[data-camera-mode="follow"]').waitFor({state:'attached'});
  const entry=await capture('studio-entry-auto','auto');
  await settings('performance');
  await capture('studio-entry-performance','performance',entry);

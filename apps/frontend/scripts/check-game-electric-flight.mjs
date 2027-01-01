@@ -1,3 +1,4 @@
+import {enableExtendedControls,touchRect} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat,mkdir} from 'node:fs/promises';
@@ -29,7 +30,7 @@ try{
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:45000});
+   await page.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:45000});await enableExtendedControls(page);
    await page.locator('#qualityMode').evaluate(e=>{e.value='performance';e.dispatchEvent(new Event('change'))});
    const read=()=>page.evaluate(()=>{const d=document.querySelector('#world').dataset;return {phase:d.electricFlightMode,height:+d.electricFlightHeight,x:+d.electricFlightX,z:+d.electricFlightZ,speed:+d.electricFlightSpeed}});
    const wait=async fn=>{const start=Date.now();while(Date.now()-start<120000){const s=await read();if(fn(s))return s;await new Promise(r=>setTimeout(r,200));}throw Error('flight telemetry timeout '+JSON.stringify(await read())+' / '+(await page.locator('#near').textContent()))};
@@ -43,7 +44,7 @@ try{
    current=await wait(s=>s.phase==='cruise'&&s.height===5);
    const from=current;
    let cdp;
-   if(mobile){const box=await page.locator('#moveJoystick').boundingBox();assert(box);cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height*.16}]});}
+   if(mobile){const box=await touchRect(page,'#moveJoystick');assert(await page.evaluate(({x,y,width,height})=>document.elementFromPoint(x+width/2,y+height*.16)?.closest('#moveJoystick')?.id==='moveJoystick',box));cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height*.16}]});}
    else await page.keyboard.down('ArrowUp');
    try{current=await wait(s=>Math.hypot(s.x-from.x,s.z-from.z)>1.3);assert.equal(current.height,5);assert(corridor(current));}
    finally{if(cdp){await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}else await page.keyboard.up('ArrowUp');}

@@ -1,3 +1,4 @@
+import {enableExtendedControls} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
@@ -10,7 +11,7 @@ export async function checkLocalDraft(browser,origin){
  const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));const frame=p.frameLocator('#serviceFrame');
  try{
   await p.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
-  await p.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});
+  await p.locator('#renderStatus').filter({hasText:'Ville 3D locale'}).waitFor({timeout:30000});await enableExtendedControls(p);
   await p.locator('#enter').filter({hasText:'Concevoir'}).click();await frame.locator('#parcelId').waitFor();
   await frame.locator('#saveDraft').waitFor();await frame.locator('.draft-card').first().getByRole('textbox').fill('Original 291');
   await frame.locator('.draft-card').first().locator('select').selectOption('product');
