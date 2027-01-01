@@ -176,6 +176,11 @@ try{
  assert.equal(await page.locator('#city-directory').isVisible(),false)
  assert.equal(await page.locator('.xa-app').count(),0)
  assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2))
+ // Actual exterior vehicle proof requires the genuine follow camera, selected
+ // through the new default-eyes player control (no camera mutation).
+ const vehicleEye=page.locator('#eyeView');await vehicleEye.waitFor({state:'visible',timeout:60000});
+ await page.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-street-framing="walk"]').waitFor({state:'attached',timeout:60000});assert.equal(await vehicleEye.getAttribute('aria-pressed'),'true');
+ await vehicleEye.click();await page.locator('#world[data-camera-requested="follow"][data-camera-mode="follow"][data-camera-fallback="false"][data-camera-street-framing="walk"]').waitFor({state:'attached',timeout:60000});assert.equal(await vehicleEye.getAttribute('aria-pressed'),'false');
  // Actual exterior frame: explicit quality selects at most one near-camera meshes.
  await page.locator('.play-more > summary').click();await page.locator('#qualityMode').selectOption('performance');await wait(page,'#qualityStatus','65 %');
  await page.locator('#world[data-hero-vehicles="0"]').waitFor({state:'attached',timeout:30000});
@@ -258,14 +263,15 @@ try{
  console.log('PASS theme explains the crypto route and gives a named direction without opening a service')
  const stage=await page.locator('.stage').boundingBox();assert(stage&&stage.height>450&&stage.width>=1430);assert(await page.locator('body').evaluate(el=>el.scrollHeight<=innerHeight+2));
  console.log('PASS legacy link opens the guided city route and fullscreen viewport')
+ await page.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-street-framing="walk"][data-camera-elevation="0"]').waitFor({state:'visible'});
  await page.locator('#skyLook').click()
  await page.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
  await page.locator('#skyLook').click()
- await page.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ await page.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-elevation="0"]').waitFor({state:'visible'})
  const skyBox=await page.locator('#world').boundingBox();assert(skyBox)
  await page.mouse.move(skyBox.x+skyBox.width*.5,skyBox.y+skyBox.height*.75);await page.mouse.down();await page.mouse.move(skyBox.x+skyBox.width*.5,skyBox.y+skyBox.height*.12,{steps:10});await page.mouse.up()
  await page.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
- await page.keyboard.press('Home');await page.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ await page.keyboard.press('Home');await page.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-elevation="0"]').waitFor({state:'visible'})
  console.log('PASS direct sky button and actual vertical mouse drag')
  await page.locator('.play-more > summary').click()
  await page.locator('#skyMode').selectOption('mist')
@@ -283,10 +289,11 @@ try{
  await skyMobile.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
  const skyMobilePage=await skyMobile.newPage();await skyMobilePage.goto(origin+'/game/',{waitUntil:'domcontentloaded'})
  await wait(skyMobilePage,'#renderStatus','Ville 3D locale');await enableExtendedControls(skyMobilePage);
+ await skyMobilePage.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-street-framing="walk"][data-camera-elevation="0"]').waitFor({state:'visible'});
  await skyMobilePage.locator('#skyLook').tap()
  await skyMobilePage.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
  await skyMobilePage.locator('#skyLook').tap()
- await skyMobilePage.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ await skyMobilePage.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-elevation="0"]').waitFor({state:'visible'})
  const touchBox=await skyMobilePage.locator('#world').boundingBox();assert(touchBox)
  // The control overlay reserves the lower corners for real input buttons.
  // Exercise exactly the same vertical drag distance through a genuine clear
@@ -311,7 +318,7 @@ try{
  for(let i=1;i<=8;i++)await skyTouch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx,y:Math.round(sy+(ey-sy)*i/8),id:1}]})
  await skyTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
  await skyMobilePage.locator('#world[data-camera-elevation="85"]').waitFor({state:'visible'})
- await skyMobilePage.locator('#skyLook').tap();await skyMobilePage.locator('#world[data-camera-elevation^="-"]').waitFor({state:'visible'})
+ await skyMobilePage.locator('#skyLook').tap();await skyMobilePage.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-elevation="0"]').waitFor({state:'visible'})
  await skyTouch.detach();console.log('PASS mobile sky button and actual vertical touch drag')
  await skyMobilePage.locator('.play-more > summary').tap()
  await skyMobilePage.locator('#skyMode').selectOption('cloud')
@@ -858,7 +865,7 @@ try{
   await m.setViewportSize({width,height:844})
   assert.equal(await m.locator('.play-more').getAttribute('open'),null)
   assert.equal(await m.locator('.play-help').getAttribute('open'),null)
-  assert.deepEqual(await m.locator('.play-core button').evaluateAll(nodes=>nodes.map(node=>node.id)),['vehicle','electricFlightAction','flightTrialAction','brake','jumpAction','eagleAction','talk','enter','galleryWorkshop','cityCommerce','stadiumAction','parcelOfferButton','muralOpen']);assert.equal(await m.locator('#cityHudTools #leaveBuilding').count(),1,'actual exit in compact menu');assert.equal(await m.locator('#leaveBuilding').count(),1)
+  assert.deepEqual(await m.locator('.play-core button').evaluateAll(nodes=>nodes.map(node=>node.id)),['vehicle','electricFlightAction','flightTrialAction','brake','jumpAction','eagleAction','leaveBuilding','talk','enter','galleryWorkshop','cityCommerce','stadiumAction','parcelOfferButton','muralOpen']);assert.equal(await m.locator('#cityHudTools #leaveBuilding').count(),0,'actual compact exit is direct, not hidden in tools');assert.equal(await m.locator('.play-core #leaveBuilding').count(),1);assert.equal(await m.locator('#leaveBuilding').count(),1);assert(await m.locator('#leaveBuilding').isVisible(),'actual direct compact exit must be visible')
   assert(await m.locator('#electricFlightAction').isHidden(),'flight control cannot occupy the touch row indoors')
   assert(await m.locator('#flightTrialAction').isHidden(),'flight trial cannot occupy the touch row indoors')
   assert.equal(await m.locator('.play-primary .pad').count(),0)

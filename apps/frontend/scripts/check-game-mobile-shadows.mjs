@@ -50,13 +50,13 @@ async function telemetry(page){
     shader={groundY:gl.getUniform(p,ground),slots,solarReady:gl.getUniform(p,gl.getUniformLocation(p,'solarShadowReady')),detail:gl.getUniform(p,gl.getUniformLocation(p,'detailLevel'))};
    }
   }
-  return {status:d.groundShadow,casters:Number(d.groundShadowCasters),solar:d.solarShadow,solarTriangles:Number(d.solarShadowTriangles),weather:d.skyWeather,daylight:Number(d.skyDaylight),cloud:Number(d.skyCloud),haze:Number(d.skyHaze),camera:String(d.cameraEye||'').split(',').map(Number),cameraMode:d.cameraMode,speed:Number(d.playerSpeed),renderWidth:el.width,renderHeight:el.height,cssWidth:el.clientWidth,cssHeight:el.clientHeight,shader,glError:gl?.getError()};
+  return {status:d.groundShadow,casters:Number(d.groundShadowCasters),solar:d.solarShadow,solarTriangles:Number(d.solarShadowTriangles),weather:d.skyWeather,daylight:Number(d.skyDaylight),cloud:Number(d.skyCloud),haze:Number(d.skyHaze),camera:String(d.cameraEye||'').split(',').map(Number),cameraMode:d.cameraMode,cameraRequested:d.cameraRequested,speed:Number(d.playerSpeed),renderWidth:el.width,renderHeight:el.height,cssWidth:el.clientWidth,cssHeight:el.clientHeight,shader,glError:gl?.getError()};
  });
 }
 const finiteCamera=s=>s.camera.length===3&&s.camera.every(Number.isFinite);
 function validState(s,mode){
  const cap=mode==='performance'||s.shader?.detail<.5?4:8;
- return s.status==='analytic-soft'&&s.solar==='analytic'&&s.solarTriangles===0&&s.weather==='Ciel dégagé'&&s.daylight>.42&&s.cameraMode==='follow'&&finiteCamera(s)&&s.speed<.04&&s.shader?.slots.length===8&&s.shader.solarReady===0&&Number.isInteger(s.casters)&&s.casters>=1&&s.casters<=cap&&s.renderWidth>0&&s.renderHeight>0&&(mode!=='performance'||s.shader.detail<.5);
+ return s.status==='analytic-soft'&&s.solar==='analytic'&&s.solarTriangles===0&&s.weather==='Ciel dégagé'&&s.daylight>.42&&s.cameraMode==='follow'&&s.cameraRequested==='follow'&&finiteCamera(s)&&s.speed<.04&&s.shader?.slots.length===8&&s.shader.solarReady===0&&Number.isInteger(s.casters)&&s.casters>=1&&s.casters<=cap&&s.renderWidth>0&&s.renderHeight>0&&(mode!=='performance'||s.shader.detail<.5);
 }
 async function until(page,predicate,label,ms=150000){
  const started=Date.now();let last=null;while(Date.now()-started<ms){last=await telemetry(page);if(predicate(last))return last;await page.waitForTimeout(100);}
@@ -126,6 +126,13 @@ try{
   try{
    await page.goto(origin+scene.url,{waitUntil:'domcontentloaded'});
    await settings(page,'auto');
+    // Keep the original shadow screenshot's third-person framing by using
+    // the actual visible player control, never changing camera state directly.
+    const eye=page.locator('#eyeView');await eye.waitFor({state:'visible',timeout:60000});
+    await page.locator('#world[data-camera-requested="eyes"]').waitFor({state:'attached',timeout:60000});
+    if(scene.id==='street')await page.locator('#world[data-camera-requested="eyes"][data-camera-mode="eyes"][data-camera-street-framing="walk"]').waitFor({state:'attached',timeout:60000});
+    assert.equal(await eye.getAttribute('aria-pressed'),'true');await eye.click();
+    await page.locator('#world[data-camera-requested="follow"][data-camera-mode="follow"][data-camera-fallback="false"]').waitFor({state:'attached',timeout:60000});assert.equal(await eye.getAttribute('aria-pressed'),'false');
    const reference=await capture(c,scene.id,'auto');
    await settings(page,'performance');
    await capture(c,scene.id,'performance',reference);
