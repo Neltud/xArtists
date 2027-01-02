@@ -52,3 +52,21 @@ test('both layouts project visible geometry and all three beacons without WebGL'
   assert.equal(rings,3);
  }
 });
+
+import {mission,enterSign} from '../public/game/heritage/trails/mission.mjs';
+test('each trail has a reachable route and a different final sequence',()=>{
+ const first=mission('fr',false),second=mission('fr',true);
+ assert.notDeepEqual(first.path,second.path);
+ assert.notDeepEqual(first.signs,second.signs);
+ for(const {path,signs} of [first,second]){
+  let pos={x:0,z:15},step=0;
+  for(let i=0;i<3;i++){
+   const yaw=-guide(pos,i,0,path).angle;
+   for(let n=0;n<600&&guide(pos,i,yaw,path).distance>=1.6;n++)pos=move(pos,1,0,yaw,1/60);
+   assert(guide(pos,i,yaw,path).distance<1.6);
+   assert.equal(enterSign(signs,step,signs[(i+1)%3]),step);
+   step=enterSign(signs,step,signs[i]);
+  }
+  assert.equal(step,3);
+ }
+});

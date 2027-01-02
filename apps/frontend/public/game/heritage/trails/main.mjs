@@ -2,7 +2,8 @@ import * as T from 'three';
 import {canvasView} from './canvas-view.mjs';
 import {terrainLayout} from './layout.mjs';
 import {landscape} from './scenery.mjs';
-import {route,move,guide} from './trail.mjs';
+import {mission,enterSign} from './mission.mjs';
+import {move,guide} from './trail.mjs';
 
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
@@ -25,13 +26,19 @@ $('back').href='../world-atlas/?experience=exploration&lang='+lang;
 $('back').textContent='← '+back;
 $('site').textContent=document.title=andes?'Sacsayhuamán':'Teotihuacán';
 $('fiction').textContent=fiction;
-$('help').textContent=help;
+const quest=mission(lang,andes),route=quest.path;
+$('objective').textContent=quest.title;
+$('help').textContent=matchMedia('(pointer:coarse)').matches?quest.hint:help;
+$('left').setAttribute('aria-label',quest.left);
+$('right').setAttribute('aria-label',quest.right);
+$('next').textContent=quest.other+' → '+(andes?'Teotihuacán':'Sacsayhuamán');
+$('next').href='./?site='+(andes?'teotihuacan':'sacsayhuaman')+'&lang='+lang;
 $('again').textContent='↻ '+task;
 let canvas=$('world');
 canvas.setAttribute('aria-label',help);
 function fallback(){
  $('task').textContent=error;
- for(const id of ['stick','guide','quality','help','again'])$(id).hidden=true;
+ for(const id of ['stick','guide','quality','actions','again'])$(id).hidden=true;
 }
 start();
 
@@ -111,18 +118,69 @@ function start(){
  addEventListener('resize',resize);
  $('quality').onclick=()=>{ultra=!ultra;resize()};
  resize();
- let pos,yaw,pitch,index;
+ let pos,yaw,pitch,index,auto=false,step=0;
+ function assist(enabled){
+  auto=enabled;
+  $('go').textContent=enabled?quest.pause:quest.go;
+  $('go').setAttribute('aria-pressed',String(enabled));
+ }
+ $('go').onclick=()=>assist(!auto);
+ function turn(direction){
+  assist(false);
+  yaw+=direction*Math.PI/6;pitch=0;
+ }
+ $('left').onclick=()=>turn(1);
+ $('right').onclick=()=>turn(-1);
+ function showSigns(){
+  $('signs').textContent=quest.signs.map((sign,i)=>i<index?sign:'·').join(' ');
+ }
+ function sequence(){
+  $('sequence').replaceChildren(...quest.signs.map((sign,i)=>{
+   const el=document.createElement('span');
+   el.textContent=sign;el.className=i<step?'lit':i===step?'current':'';
+   return el;
+  }));
+ }
+ function puzzle(){
+  keys.clear();release();drag=null;
+  $('seal').hidden=false;
+  document.querySelector('footer').inert=true;
+  $('quality').disabled=true;
+  $('message').textContent=quest.solve;
+  $('choices').hidden=false;
+  $('choices').replaceChildren();
+  sequence();
+  for(const sign of ['◆','●','▲']){
+   const key=document.createElement('button');key.textContent=sign;
+   key.onclick=()=>{
+    const next=enterSign(quest.signs,step,sign);
+    $('message').textContent=next===step?quest.retry:quest.solve;
+    step=next;sequence();
+    if(step===3){
+     $('message').textContent=done+' · 3/3';
+     $('task').textContent=done;
+     $('choices').hidden=true;$('again').hidden=$('next').hidden=false;
+     $('next').focus();
+    }
+   };
+   $('choices').append(key);
+  }
+  $('choices').firstElementChild.focus();
+ }
+
  function reset(){
   pos={x:0,z:15};yaw=0;pitch=0;index=0;
+  document.querySelector('footer').inert=false;$('quality').disabled=false;
+  assist(false);step=0;showSigns();$('seal').hidden=$('next').hidden=true;
   $('again').hidden=true;$('guide').hidden=false;
   $('task').textContent=task+' · 0/3';
  }
- reset();$('again').onclick=reset;
+ reset();$('again').onclick=()=>{reset();$('go').focus()};
  const keys=new Set(),stick=$('stick'),thumb=stick.firstElementChild;
  let drag=null,pointer=null,sx=0,sy=0;
  function bindLook(){
  canvas.onpointerdown=e=>{
-  canvas.focus();canvas.setPointerCapture(e.pointerId);
+  assist(false);canvas.focus();canvas.setPointerCapture(e.pointerId);
   drag={x:e.clientX,y:e.clientY,id:e.pointerId};
  };
  canvas.onpointermove=e=>{
@@ -141,12 +199,14 @@ function start(){
   sx=x/scale;sy=-y/scale;
   thumb.style.transform='translate('+sx*26+'px,'+(-sy*26)+'px)';
  }
- stick.onpointerdown=e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);joystick(e)};
+ stick.onpointerdown=e=>{assist(false);pointer=e.pointerId;stick.setPointerCapture(pointer);joystick(e)};
  stick.onpointermove=joystick;
  function release(){pointer=null;sx=sy=0;thumb.style.transform=''}
  stick.onlostpointercapture=release;
- addEventListener('blur',()=>{keys.clear();release();drag=null});
+ addEventListener('blur',()=>{assist(false);keys.clear();release();drag=null});
  addEventListener('keydown',e=>{
+  if(!$('seal').hidden)return;
+  if(e.key.startsWith('Arrow')||['z','w','a','q','s','d','Escape'].includes(e.key))assist(false);
   if(e.key.startsWith('Arrow'))e.preventDefault();
   keys.add(e.key.toLowerCase());
  });
@@ -161,13 +221,22 @@ function start(){
  function frame(now){
   if(!view)return;
   const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!$('seal').hidden){requestAnimationFrame(frame);return}
+  if(auto){
+   const angle=guide(pos,index,yaw,route).angle;
+   const delta=Math.atan2(Math.sin(angle),Math.cos(angle));
+   yaw-=T.MathUtils.clamp(delta,-3.6*dt,3.6*dt);
+   pitch*=Math.exp(-dt*8);
+   if(Math.abs(delta)<.15)pos=move(pos,1,0,yaw,dt);
+  }else{
   yaw+=dt*1.9*(held('arrowleft')-held('arrowright'));
   pos=move(pos,sy+held('w','z','arrowup')-held('s','arrowdown'),sx+held('d')-held('q','a'),yaw,dt);
-  let g=guide(pos,index,yaw);
+  }
+  let g=guide(pos,index,yaw,route);
   if(g&&g.distance<1.6){
-   index++;g=guide(pos,index,yaw);
+   index++;assist(false);showSigns();g=guide(pos,index,yaw,route);
    $('task').textContent=(g?task:done)+' · '+index+'/3';
-   if(!g){$('again').hidden=false;$('guide').hidden=true}
+   if(!g){$('task').textContent=quest.solve;$('guide').hidden=true;puzzle()}
   }
   if(g){
    $('arrow').style.transform='rotate('+g.angle+'rad)';

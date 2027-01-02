@@ -6,8 +6,15 @@
 <canvas id="world" tabindex="0"></canvas>
 <header><a id="back" href="../world-atlas/">← Atlas</a><button id="quality">HD</button></header>
 <main><small id="fiction"></small><h1 id="site"></h1>
-<div id="task" role="status"></div><div id="guide"><span id="arrow">↑</span> <b id="range"></b></div>
-<button hidden id="again">↻</button></main>
-<footer><div id="stick"><i></i></div><p id="help"></p></footer>
+<div id="objective"></div><div id="task" role="status"></div><div id="guide"><span id="arrow">↑</span> <b id="range"></b></div>
+<div id="signs" dir="ltr"></div></main>
+<section id="seal" hidden role="dialog" aria-modal="false" aria-labelledby="message">
+ <h2 aria-live="polite" id="message"></h2><div id="sequence" dir="ltr"></div>
+ <div id="choices" dir="ltr"></div>
+ <a id="next" hidden></a><button hidden id="again">↻</button>
+</section>
+<footer><div id="stick"><i></i></div><div id="actions"><p id="help"></p>
+<div id="turn" dir="ltr"><button id="left">↶</button><button id="right">↷</button></div>
+<button id="go"></button></div></footer>
 <script type="module" src="./game.bundle.mjs"></script>
 </body></html>

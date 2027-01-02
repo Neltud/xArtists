@@ -28,9 +28,16 @@ export function landscape(scene,andes,layout){
   }`
  }));
  scene.add(sky);
+ const lamp=new T.PointLight(0xffaf52,25,10,2);
+ lamp.position.set(-5.7,3.6,-19.6);scene.add(lamp);
+ const east=lamp.clone();east.position.x=5.7;scene.add(east);
  const grain=new Uint8Array(256*256*4);
  for(let i=0;i<grain.length;i+=4){
-  const n=165+90*random();grain.set([n,n,n,255],i);
+  const x=(i/4)%256,y=Math.floor(i/1024);
+  const bands=Math.sin(y*.14726+1.8*Math.sin(x*.02454)+Math.sin(y*.09817));
+  const fleck=random();
+  const n=Math.min(255,168+64*fleck+15*bands+9*Math.sin(x*.09817+y*.12272)-(fleck<.04?68:0));
+  grain.set([n,n,n,255],i);
  }
  const map=new T.DataTexture(grain,256,256);
  map.wrapS=map.wrapT=T.RepeatWrapping;
@@ -43,7 +50,7 @@ export function landscape(scene,andes,layout){
  seed=layout.seed;
  const {masonry,grass,peaks,trunks,leaves}=layout;
  function batch(rows,geometry,rough,shadow){
-  const material=new T.MeshStandardMaterial(rough?{map,bumpMap:map,bumpScale:.018,roughness:.96}:{flatShading:true});
+  const material=new T.MeshStandardMaterial(rough?{map,bumpMap:map,bumpScale:.055,roughness:.96}:{flatShading:true});
   const group=new T.InstancedMesh(geometry,material,rows.length);
   const obj=new T.Object3D();
   rows.forEach(([x,y,z,w,h,d,c,rot=0,tilt=0],i)=>{
@@ -53,6 +60,7 @@ export function landscape(scene,andes,layout){
   group.castShadow=shadow;group.receiveShadow=true;scene.add(group);
  }
  batch(masonry,new RoundedBoxGeometry(1,1,1,1,.038),true,true);
+ batch(layout.plants,new T.ConeGeometry(1,1,5),false,true);
  batch(grass,new T.ConeGeometry(1,1,3),false,false);
  batch(peaks,new T.DodecahedronGeometry(1,0),false,false);
  batch(trunks,new T.CylinderGeometry(.65,1,1,6),false,true);

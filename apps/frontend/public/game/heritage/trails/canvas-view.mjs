@@ -48,6 +48,9 @@ export function canvasView(ctx,layout,andes){
   const p=[[x-w,y,z],[x,y,z+d],[x+w,y,z],[x,y,z-d]];
   for(let i=0;i<4;i++)face([p[i],[x,y+h,z],p[(i+1)%4],[x,y-h,z]],tint(c,1.3-.14*i),3);
  }
+ for(const [x,y,z,w,h,d,c,rot] of layout.plants){
+  face([[x-w,0,z],[x+w,0,z],[x+.28*Math.cos(rot),h,z-.28*Math.sin(rot)]],tint(c,1.2),2);
+ }
  layout.grass.forEach(([x,y,z,w,h,d,c],i)=>{
   if(i%3===0)face([[x-w,0,z],[x+w,0,z+d],[x+.07,y+h,z]],tint(c,.72+(i%7)*.06),2);
  });
