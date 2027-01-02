@@ -21,3 +21,34 @@ test('diagonal speed, long frames and promenade boundaries',()=>{
   assert.deepEqual(move(edge,sign,sign,0,.05),edge);
  }
 });
+
+import {canvasView,clipNear} from '../public/game/heritage/trails/canvas-view.mjs';
+import {terrainLayout} from '../public/game/heritage/trails/layout.mjs';
+
+test('clip geometry crossing the eye plane without invalid coordinates',()=>{
+ const points=clipNear([[0,0,-1],[1,1,1],[0,2,1]]);
+ assert.equal(points.length,4);
+ assert(points.every(p=>p[2]>=.08));
+ assert.deepEqual(clipNear([[0,1,0],[1,2,-1],[1,1,-1]]),[]);
+});
+test('both layouts project visible geometry and all three beacons without WebGL',()=>{
+ for(const andes of [false,true]){
+  let count=0,rings=0;
+  const ctx={
+   canvas:{width:390,height:844},createLinearGradient(){return {addColorStop(){}}},
+   fillRect(){},beginPath(){},closePath(){},fill(){},stroke(){},save(){},restore(){},
+   translate(){},rotate(){},arc(){rings++},
+   lineTo(x,y){assert(Number.isFinite(x)&&Number.isFinite(y));count++}
+  };
+  const paint=canvasView(ctx,terrainLayout(andes),andes);
+  let pos={x:0,z:15};
+  for(const [i,target] of route.entries()){
+   count=0;
+   paint(pos,-guide(pos,i,0).angle,0,target);
+   assert(count>100);
+   pos={x:target[0],z:target[1]};
+  }
+  paint(pos,Math.PI,-1.2,null);
+  assert.equal(rings,3);
+ }
+});
