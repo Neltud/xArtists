@@ -112,11 +112,10 @@ function MultiversxMarketplace(){
   // Existing verified-listing and purchase-recovery deep links are navigation.
   useEffect(()=>{
     const reveal=()=>{
-      if(selected!=='art')return
-      if(window.location.hash==='#xa-market-sell'||params.has('list'))openSeller()
-      if(window.location.hash==='#xa-market-grid')document.getElementById('xa-market-grid')?.scrollIntoView({block:'start',behavior:'instant'})
-      if(window.location.hash==='#xa-market-live-shelf')document.getElementById('xa-market-live-shelf')?.scrollIntoView({block:'start',behavior:'instant'})
-      if(window.location.hash==='#city-purchase')document.getElementById('city-purchase')?.scrollIntoView({block:'start',behavior:'instant'})
+      if(selected==='art'&&(window.location.hash==='#xa-market-sell'||params.has('list')))openSeller()
+      if(window.location.hash==='#xa-market-grid'&&selected==='art')document.getElementById('xa-market-grid')?.scrollIntoView({block:'start',behavior:'instant'})
+      if(window.location.hash==='#xa-market-live-shelf'&&selected==='art')document.getElementById('xa-market-live-shelf')?.scrollIntoView({block:'start',behavior:'instant'})
+      if(window.location.hash==='#city-purchase'&&selected==='art')document.getElementById('city-purchase')?.scrollIntoView({block:'start',behavior:'instant'})
     }
     reveal();window.addEventListener('hashchange',reveal)
     return()=>window.removeEventListener('hashchange',reveal)

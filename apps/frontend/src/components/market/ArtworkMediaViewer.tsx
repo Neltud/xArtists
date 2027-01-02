@@ -1,6 +1,5 @@
 import {useId,useRef,useState,type ReactNode} from 'react'
 import type {Lang} from '../../i18n/types'
-import './artwork-media-viewer.css'
 
 type Labels={open:string;close:string;unavailable:string;archive:string;unverified:string;quote:string}
 export const artworkViewerLabels:Record<Lang,Labels>={
