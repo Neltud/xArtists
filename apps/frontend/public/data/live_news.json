@@ -1,42 +1,91 @@
 {
   "version": 2,
-  "updatedAt": "2027-01-02T04:57:31.925Z",
+  "updatedAt": "2027-01-02T13:04:23.395Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798865851366",
-      "timestamp": "04:57",
+      "id": "egld-1798895062800",
+      "timestamp": "13:04",
       "source": "EGLD",
-      "title": "Cotation publique · $2.30 (API MultiversX economics)",
+      "title": "Cotation publique · $2.31 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
-      "id": "rss-CoinTelegraph-0-1798823619000",
+      "id": "rss-CoinTelegraph-0-1798879860000",
+      "timestamp": "08:51",
+      "source": "CoinTelegraph",
+      "title": "December crypto hack losses fall 25% to $206M, PeckShield says",
+      "link": "https://cointelegraph.com/news/december-crypto-hack-losses-fall-25-to-206m-peckshield-says?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-1-1798875060000",
+      "timestamp": "07:31",
+      "source": "CoinTelegraph",
+      "title": "China proposes AI law requiring companies to keep systems under control",
+      "link": "https://cointelegraph.com/news/china-proposes-ai-law-requiring-companies-to-keep-systems-under-control?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinTelegraph-2-1798823619000",
       "timestamp": "17:13",
       "source": "CoinTelegraph",
       "title": "Where crypto’s biggest predictions went wrong in 2026",
       "link": "https://cointelegraph.com/magazine/where-cryptos-biggest-predictions-went-wrong-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-1-1798820053000",
+      "id": "rss-CoinTelegraph-3-1798820053000",
       "timestamp": "16:14",
       "source": "CoinTelegraph",
       "title": "Bitcoin mining difficulty posts first annual decline as AI reshapes the industry",
       "link": "https://cointelegraph.com/magazine/bitcoin-mining-difficulty-posts-first-annual-decline-ai-reshapes-industry?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-2-1798810383000",
+      "id": "rss-CoinTelegraph-4-1798810383000",
       "timestamp": "13:33",
       "source": "CoinTelegraph",
       "title": "US Bitcoin ETFs post first annual net outflows as investors pull $7.3B",
       "link": "https://cointelegraph.com/news/bitcoin-etfs-2026-first-year-net-sales?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     },
     {
-      "id": "rss-CoinTelegraph-3-1798810263000",
+      "id": "rss-CoinTelegraph-5-1798810263000",
       "timestamp": "13:31",
       "source": "CoinTelegraph",
       "title": "Here’s what happened in crypto today",
       "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+      "id": "rss-CoinDesk-0-1798856708000",
+      "timestamp": "02:25",
+      "source": "CoinDesk",
+      "title": "Bitcoin sinks to $47,000 as U.S. unleashes fresh attacks on Iran",
+      "link": "https://www.coindesk.com/markets/2027/01/01/bitcoin-sinks-to-usd47-000-as-u-s-unleashes-fresh-attacks-on-iran"
+    },
+    {
+      "id": "rss-CoinDesk-1-1798819996000",
+      "timestamp": "16:13",
+      "source": "CoinDesk",
+      "title": "If Senate Banking Committee returns to crypto gatekeeping, here's who the industry faces",
+      "link": "https://www.coindesk.com/policy/2027/01/01/if-senate-banking-committee-returns-to-crypto-gatekeeping-here-s-who-the-industry-faces"
+    },
+    {
+      "id": "rss-CoinDesk-2-1798818413000",
+      "timestamp": "15:46",
+      "source": "CoinDesk",
+      "title": "10 outrageous forecasts for 2027",
+      "link": "https://www.coindesk.com/opinion/2027/01/01/10-outrageous-forecasts-for-2027"
+    },
+    {
+      "id": "rss-CoinDesk-3-1798732966000",
+      "timestamp": "16:02",
+      "source": "CoinDesk",
+      "title": "'NYE day massacre': Bond market melts down, hitting bitcoin, as Trump approves copper tariffs, mulls Iran strikes",
+      "link": "https://www.coindesk.com/markets/2026/12/31/nye-day-massacre-bond-market-melts-down-hitting-bitcoin-as-trump-approves-copper-tariffs-mulls-iran-strikes"
+    },
+    {
+      "id": "egld-1798865851366",
+      "timestamp": "04:57",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.30 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "rss-CoinTelegraph-4-1798806041000",
@@ -51,27 +100,6 @@
       "source": "CoinTelegraph",
       "title": "Relay halts services as 2027 kicks off with suspected $11M exploit",
       "link": "https://cointelegraph.com/news/relay-protocol-halts-services-zachxbt-11m-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-0-1798819996000",
-      "timestamp": "16:13",
-      "source": "CoinDesk",
-      "title": "If Senate Banking Committee returns to crypto gatekeeping, here's who the industry faces",
-      "link": "https://www.coindesk.com/policy/2027/01/01/if-senate-banking-committee-returns-to-crypto-gatekeeping-here-s-who-the-industry-faces"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798818413000",
-      "timestamp": "15:46",
-      "source": "CoinDesk",
-      "title": "10 outrageous forecasts for 2027",
-      "link": "https://www.coindesk.com/opinion/2027/01/01/10-outrageous-forecasts-for-2027"
-    },
-    {
-      "id": "rss-CoinDesk-2-1798732966000",
-      "timestamp": "16:02",
-      "source": "CoinDesk",
-      "title": "'NYE day massacre': Bond market melts down, hitting bitcoin, as Trump approves copper tariffs, mulls Iran strikes",
-      "link": "https://www.coindesk.com/markets/2026/12/31/nye-day-massacre-bond-market-melts-down-hitting-bitcoin-as-trump-approves-copper-tariffs-mulls-iran-strikes"
     },
     {
       "id": "rss-CoinDesk-3-1798732931000",
@@ -170,34 +198,6 @@
       "source": "CoinTelegraph",
       "title": "Bitcoin dev stands by Waystone compromise despite NSA warning",
       "link": "https://cointelegraph.com/news/bitcoin-dev-stands-by-waystone-compromise-despite-nsa-warning?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
-    },
-    {
-      "id": "rss-CoinDesk-1-1798691991000",
-      "timestamp": "04:39",
-      "source": "CoinDesk",
-      "title": "Bitcoin jumps above $51,000, and ZEC and DASH steal the show",
-      "link": "https://www.coindesk.com/markets/2026/12/31/bitcoin-jumps-above-usd51-000-and-zec-and-dash-steal-the-show"
-    },
-    {
-      "id": "rss-CoinDesk-2-1798666983000",
-      "timestamp": "21:43",
-      "source": "CoinDesk",
-      "title": "'Rough consensus' in sight as Bitcoin developers update initial Waystone quantum upgrade proposal",
-      "link": "https://www.coindesk.com/markets/2026/12/30/rough-consensus-in-sight-as-bitcoin-developers-update-initial-waystone-quantum-upgrade-proposal"
-    },
-    {
-      "id": "rss-CoinDesk-3-1798659124000",
-      "timestamp": "19:32",
-      "source": "CoinDesk",
-      "title": "FOMC minutes show Fed going full hawk; Nasdaq sinks to session low",
-      "link": "https://www.coindesk.com/markets/2026/12/30/fomc-minutes-show-fed-going-full-hawk-nasdaq-sinks-to-session-low"
-    },
-    {
-      "id": "egld-1798693686727",
-      "timestamp": "05:08",
-      "source": "EGLD",
-      "title": "Cotation publique · $2.55 (API MultiversX economics)",
-      "link": "https://explorer.multiversx.com/"
     }
   ]
 }
