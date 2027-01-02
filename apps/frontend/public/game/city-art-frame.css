@@ -1,0 +1,8 @@
+#artFrameSelected{display:grid;gap:8px;margin:12px 0 18px;padding:12px;border:1px solid #ae9570;border-radius:8px;background:#211e26}
+#artFrameSelected[hidden],#artFrameImage[hidden]{display:none}
+#artFrameSelected h3,#artFrameSelected p{margin:0;overflow-wrap:anywhere}
+#artFrameSelected h3{font-size:clamp(1.05rem,3vw,1.45rem);color:#fff3dd;outline-offset:3px}
+#artFrameImage{display:block;width:100%;height:auto;max-height:54dvh;object-fit:contain;background:#15131a}
+#artFrameProvenance{display:block;min-height:44px;padding:10px;color:#edcf9f;overflow-wrap:anywhere}
+
+.art-refresh-status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.art-refresh-status #artWallStatus{flex:1;min-width:120px}.art-refresh-status #artWallRefresh{min-height:44px;padding:8px 12px;color:#f2dfb6;background:#302a22;border:1px solid #b29970;border-radius:7px}.art-refresh-status #artWallRefresh:disabled{opacity:.7}.art-refresh-status #artWallRefresh:focus-visible{outline:2px solid #fff0c8;outline-offset:2px}

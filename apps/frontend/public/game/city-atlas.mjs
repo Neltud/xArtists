@@ -21,16 +21,23 @@ const rectOf=o=>finite(o)&&Number.isFinite(o.w)&&o.w>0&&Number.isFinite(o.depth)
 const inExtent=(p,e)=>finite(p)&&p.x>=e[0]&&p.x<=e[2]&&p.z>=e[1]&&p.z<=e[3];
 const extentOk=e=>Array.isArray(e)&&e.length===4&&e.every(Number.isFinite)&&e[0]<e[2]&&e[1]<e[3];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export function atlasFeatures({buildings=[],shoppingSites=[],gardenShops=[],landmarks=[],works=[],exhibitions=[],gates=[],extra=[],draft=null}={}){
+export function atlasFeatures({buildings=[],shoppingSites=[],gardenShops=[],landmarks=[],works=[],exhibitions=[],gates=[],extra=[],draft=null,shopRouteFor=()=>null,shopLabel=s=>s.name,shopRoutingEnabled=true}={}){
  const rows=[],ids=new Set();
- const add=(o,kind,point=o,route=false)=>{
+ const add=(o,kind,point=o,route=false,source=o)=>{
   if(!o||typeof o.id!=='string'||ids.has(o.id)||!finite(point))return;
   ids.add(o.id);rows.push({id:o.id,name:String(o.name||o.label||o.id),x:point.x,z:point.z,kind,
-   group:o.group,rect:rectOf(o),door:finite(o.door)?{x:o.door.x,z:o.door.z}:null,route,source:o});
+   group:o.group,rect:rectOf(o),door:finite(o.door)?{x:o.door.x,z:o.door.z}:null,route,source});
  };
  for(const b of buildings)add(b,'building',b,true);
- for(const s of shoppingSites)add(s,'shop');
- for(const s of gardenShops)add({...s,id:s.shopId,door:s.approach,w:undefined,depth:undefined},'shop',s.kiosk);
+ // The atlas uses canonical walk-in/kiosk endpoints from the same
+ // existing shop registry as the journal. Never route to a facade centre.
+ const shop=(s,point,indoor)=>{
+  const destination=shopRouteFor(s.id);
+  const valid=destination?.shop===true&&destination.id===s.id&&destination.indoor===indoor&&destination.service===s.service&&finite(destination.door)&&finite(s.door)&&destination.door.x===s.door.x&&destination.door.z===s.door.z;
+  add({...s,name:valid?shopLabel(destination):s.name},'shop',point,valid&&shopRoutingEnabled,valid?destination:s);
+ };
+ for(const s of shoppingSites)shop(s,s,true);
+ for(const s of gardenShops)shop({...s,id:s.shopId,door:s.approach,w:undefined,depth:undefined},s.kiosk,false);
  for(const a of landmarks)add(a,'landmark');
  for(const w of [...works,...exhibitions])add(w,'art');
  for(const g of gates)add({...g,name:g.name||g.label||'Accès du stade'},'gate',g.door);
