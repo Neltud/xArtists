@@ -2935,21 +2935,34 @@ function openMallUnit(unit,accessible=false){
 $('mallUnitBookmark').onclick=()=>{if(!currentMallUnit||(!mallAccessible&&!inside?.room.mallScene))return;const marked=mallVisitNotes.toggle(currentMallUnit.id);$('mallUnitBookmark').textContent=marked?'Retirer du repérage':'Repérer pour une visite';$('mallUnitNote').textContent=marked?'Repère local de cette session. Aucun droit ou engagement.':'Repère retiré.';};
 $('mallUnitClose').onclick=()=>$('mallUnitDialog').close();
 $('mallUnitDialog').addEventListener('close',()=>{currentMallUnit=null;$('mallUnitNote').textContent='';clear();last=0;$(mallAccessible?'shopGuide':'enter').focus();mallAccessible=false;});
+let secretPathClosePending=false;
 function openSecretPathDialog(){
  clear();$('secretPathProgress').textContent=secretPathSession.open+' / '+SECRET_PATH_SEGMENTS+' portions accessibles · '+secretPathSession.date+' UTC. '+(secretPathSession.open<SECRET_PATH_SEGMENTS?'Une nouvelle portion ouvre chaque jour UTC après rechargement.':'Le chemin est complet.');
- $('secretPathDialog').showModal();
+ $('secretPathDialog').showModal();secretPathClosePending=true;
 }
+// Native close events are queued. Restore the authoritative input state on
+// the user's actual close action, then ignore its late event so a fresh
+// pointer/keyboard press cannot be cancelled by stale dialog cleanup.
+function finishSecretPathClose(){
+ if($('secretPathDialog').open||!secretPathClosePending)return;secretPathClosePending=false;
+ clear();last=0;
+ const state=mobileControls.syncInputState();
+ const launcher=!gl||!program?$('secretPathRoute'):$('enter');
+ if(!state?.blocked||!gl||!program){if(!launcher.closest('[inert]'))launcher.focus({preventScroll:true})}
+}
+function closeSecretPathFromUser(){const dialog=$('secretPathDialog');if(dialog.open)dialog.close();finishSecretPathClose()}
 $('antibesRoute').onclick=()=>routeToPlace(antibesSite);
 $('antibesPromenadeRoute').onclick=()=>{const destination=promenadeTarget(antibesState);if(destination)routeToPlace(destination)};
 $('secretPathRoute').onclick=()=>{if(!gl||!program){openSecretPathDialog();return}if(driving){$('waypoint').textContent='Le Chemin secret · visite à pied';return}target=secretPathSite;refreshRoute(true);setDrawer(false);updateHud()};
-$('secretPathClose').onclick=()=>$('secretPathDialog').close();
+$('secretPathClose').onclick=closeSecretPathFromUser;
 $('secretPathContinue').onclick=()=>{
- $('secretPathDialog').close();if(!gl||!program||!secretPathCartelNear(player))return;
+ closeSecretPathFromUser();if(!gl||!program||!secretPathCartelNear(player))return;
  yaw=secretPathSite.yaw;lookElevation=null;overview=false;wideView=false;
  if(reducedFX)return;const fade=$('secretPathFade');fade.hidden=false;fade.classList.remove('secret-path-fade');void fade.offsetWidth;fade.classList.add('secret-path-fade');
 };
 $('secretPathFade').addEventListener('animationend',()=>{$('secretPathFade').hidden=true;$('secretPathFade').classList.remove('secret-path-fade')});
-$('secretPathDialog').addEventListener('close',()=>{clear();last=0;(!gl||!program?$('secretPathRoute'):$('enter')).focus()});
+$('secretPathDialog').addEventListener('cancel',event=>{event.preventDefault();closeSecretPathFromUser()});
+$('secretPathDialog').addEventListener('close',finishSecretPathClose);
 for(const site of civicLandmarks){const go=document.createElement('button');go.type='button';go.dataset.civicLandmark=site.id;go.textContent=site.name+' · parvis extérieur';go.onclick=()=>{if(!gl||!program)return;target=site;refreshRoute(true);setDrawer(false);updateHud()};$('exhibitionRoutes').append(go)}
 for(const button of document.querySelectorAll('[data-exhibition-route]')){
  button.onclick=()=>{
