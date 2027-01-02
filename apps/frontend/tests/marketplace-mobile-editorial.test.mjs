@@ -127,7 +127,9 @@ test('Marketplace is an artwork grid first, not a technical dashboard', () => {
 })
 
 test('Marketplace must not invent listings, prices or buy buttons from NFTs', () => {
-  assert.match(gallery, /API\+'\/accounts\/'\+encodeURIComponent\(address\)\+'\/nfts\?size=60'/)
+  const browseInventory=read('../src/lib/marketplaceDiscoveryInventory.mjs')
+  assert.doesNotMatch(browseInventory, /requestOpenConnect|buyPack|buyNft|window\.ethereum|sendTransaction/)
+  assert.match(browseInventory, /API\+'\/accounts\/'\+encodeURIComponent\(address\)\+'\/nfts\?size=60'/)
   assert.doesNotMatch(gallery, /source:'studio'|source:"studio"/)
   assert.match(gallery, /fromNft\(n,'escrow'\)/)
   assert.match(gallery, /fromNft\(n,'owned'\)/)

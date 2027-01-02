@@ -4,6 +4,7 @@ import {useNavigate,useLocation} from 'react-router-dom'
 import {modules,type Module} from './modules'
 import {useCopy} from './state'
 import {spatialPlace} from './spatialPlace'
+import {isClassicSpatialRoute,isExplicitMarketplace3d} from './spatialMode.mjs'
 import {useI18n} from '../i18n/I18nContext'
 import './spatial-module.css'
 import {chromeCopy} from './chromeCopy'
@@ -11,7 +12,7 @@ import {chromeCopy} from './chromeCopy'
 /** One shared city, one native service instance: no duplicate wallet/provider tree. */
 export default function SpatialModule({module:m,children}:{module:Module,children:ReactNode}){
  const c=useCopy(),{lang}=useI18n(),fr=lang==='fr',navigate=useNavigate(),{search,hash,pathname}=useLocation()
- const params=new URLSearchParams(search),place=spatialPlace(m.id,params.get('place')),world=params.get('world'),classic=world==='page'||params.get('view')==='page'
+ const params=new URLSearchParams(search),place=spatialPlace(m.id,params.get('place')),world=params.get('world'),classic=isClassicSpatialRoute(m.id,params)
  // Resolve automatic 3D before child effects, so no market request slips
  // through the first render on desktop or on switching to the native terminal.
  const hasMedia=()=>typeof window!=='undefined'&&typeof window.matchMedia==='function'
@@ -19,7 +20,7 @@ export default function SpatialModule({module:m,children}:{module:Module,childre
  const [enabled,setEnabled]=useState(()=>hasMedia()&&!matches('(prefers-reduced-motion: reduce)')&&!matches('(max-width: 700px)')),[compact,setCompact]=useState(()=>matches('(max-width: 700px)')),[serviceOpen,setServiceOpen]=useState(false),[expanded,setExpanded]=useState(false),serviceButton=useRef<HTMLButtonElement>(null),frame=useRef<HTMLIFrameElement>(null),service=useRef<HTMLDivElement>(null)
  useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)'),mobile=window.matchMedia('(max-width: 700px)');const sync=()=>{setCompact(mobile.matches);setEnabled(!media.matches&&!mobile.matches)};sync();media.addEventListener('change',sync);mobile.addEventListener('change',sync);return()=>{media.removeEventListener('change',sync);mobile.removeEventListener('change',sync)}},[])
  const gallerySimple=m.id==='gallery-builder'&&world!=='3d'
- const show=!classic&&!gallerySimple&&(enabled||world==='3d')
+ const show=!classic&&!gallerySimple&&(enabled||world==='3d'||isExplicitMarketplace3d(m.id,params))
  const toggleService=(open:boolean)=>{setServiceOpen(open);frame.current?.contentWindow?.postMessage({type:'xa:spatial-pause',paused:open},window.location.origin)}
  useEffect(()=>{setServiceOpen(false);frame.current?.contentWindow?.postMessage({type:'xa:spatial-pause',paused:false},window.location.origin)},[pathname])
  useEffect(()=>{if(!show){setServiceOpen(false);setExpanded(false)}},[show])

@@ -8,10 +8,10 @@ import {Link} from 'react-router-dom'
 import {useCopy} from '../../experience/state'
 import {LIA_OPS,MAINNET_ADDRESSES} from '../../config/contracts'
 import {isMarketplaceArtwork} from '../../lib/marketplaceArtwork.mjs'
+import {readDiscoveryInventory,type DiscoveryNft as ChainNft} from '../../lib/marketplaceDiscoveryInventory.mjs'
 import {currentDisplayQuote} from '../../lib/marketplaceDisplayQuotes.mjs'
 import type {VerifiedMarketplaceQuote} from '../../lib/verifiedMarketplaceBuy.mjs'
 
-type ChainNft={identifier?:string;name?:string;collection?:string;balance?:number|string;url?:string;media?:Array<{url?:string;thumbnailUrl?:string}>}
 type IndexListing={
   listing_id?:string|number;identifier?:string;token?:string;name?:string;
   price?:string|number;price_egld?:string|number;creator?:string;collection?:string;
@@ -22,7 +22,6 @@ type GalleryCard={key:string;title:string;sub:string;image:string|null;source:So
 type Filter='all'|'chain'|'index'
 type Sort='recent'|'price_asc'|'price_desc'
 const NFT=/^[A-Za-z0-9]{3,12}-[a-f0-9]{6}-[a-f0-9]{2,16}$/i
-const API='https://api.multiversx.com'
 const EMPTY_QUOTES:readonly VerifiedMarketplaceQuote[]=[]
 const explorer=(identifier:string)=>NFT.test(identifier)
   ?'https://explorer.multiversx.com/nfts/'+encodeURIComponent(identifier):null
@@ -62,27 +61,21 @@ export default function MarketplaceDiscoveryGrid({
   const [escrow,setEscrow]=useState<ChainNft[]>([])
   const [chainLoading,setChainLoading]=useState(true)
   const [chainError,setChainError]=useState(false)
+  const [inventoryRevision,setInventoryRevision]=useState(0)
   useEffect(()=>{
     const controller=new AbortController()
-    const read=async(address:string):Promise<ChainNft[]>=>{
-      const response=await fetch(API+'/accounts/'+encodeURIComponent(address)+'/nfts?size=60',
-        {signal:controller.signal,cache:'no-store'})
-      if(!response.ok)throw Error('nft_api_unavailable')
-      const data:unknown=await response.json()
-      if(!Array.isArray(data))throw Error('nft_api_invalid')
-      return data.filter((item):item is ChainNft=>Boolean(item)&&typeof item==='object'&&
-        isMarketplaceArtwork(item)&&NFT.test(String((item as ChainNft).identifier||''))&&
-        Number((item as ChainNft).balance??1)>0).slice(0,24)
+    setOwned([]);setEscrow([]);setChainLoading(true);setChainError(false)
+    let pending=2
+    const read=(address:string,apply:(rows:ChainNft[])=>void)=>{
+      void readDiscoveryInventory(address,{signal:controller.signal})
+        .then(rows=>{if(!controller.signal.aborted)apply(rows)})
+        .catch(()=>{if(!controller.signal.aborted)setChainError(true)})
+        .finally(()=>{if(!controller.signal.aborted&&--pending===0)setChainLoading(false)})
     }
-    Promise.allSettled([read(LIA_OPS),read(MAINNET_ADDRESSES.nft_marketplace)])
-      .then(([ownerResult,escrowResult])=>{
-        if(controller.signal.aborted)return
-        if(ownerResult.status==='fulfilled')setOwned(ownerResult.value)
-        if(escrowResult.status==='fulfilled')setEscrow(escrowResult.value)
-        setChainError(ownerResult.status==='rejected'||escrowResult.status==='rejected')
-      }).finally(()=>{if(!controller.signal.aborted)setChainLoading(false)})
+    read(LIA_OPS,setOwned)
+    read(MAINNET_ADDRESSES.nft_marketplace,setEscrow)
     return()=>controller.abort()
-  },[])
+  },[inventoryRevision])
   // Shared URL for buyer: /marketplace?buy=2 scrolls to the verified sale
   // after the escrow inventory has actually loaded; no synthetic listing.
   useEffect(()=>{
@@ -156,8 +149,8 @@ export default function MarketplaceDiscoveryGrid({
     <div className="xa-market-grid__filters" role="group" aria-label={c('marketGridFilters')}>
       {filters.map(f=><button type="button" key={f} aria-pressed={filter===f}
         className={filter===f?'is-active':''} onClick={()=>setFilter(f)}>{filterText[f]}</button>)}
-      <button type="button" className="xa-market-grid__refresh" onClick={onRefresh} disabled={loading}>
-        {loading?'…':c('refresh')}
+      <button type="button" className="xa-market-grid__refresh" onClick={()=>{setInventoryRevision(n=>n+1);onRefresh()}} disabled={loading||chainLoading}>
+        {loading||chainLoading?'…':c('refresh')}
       </button>
     </div>
     {cards.length>0?<ul className="xa-market-grid__cards" aria-label={c('marketGridTitle')}>

@@ -1,0 +1,14 @@
+.xa-artwork-media-trigger{border:0;padding:0;cursor:zoom-in;text-align:start;min-width:0;width:100%;color:inherit;font:inherit}
+.xa-artwork-media-trigger:focus-visible,.xa-artwork-media-close:focus-visible{outline:3px solid #e8c89b;outline-offset:-3px}
+.xa-artwork-media-trigger .xa-artwork-media-expand{position:absolute;inset-block-end:12px;inset-inline-end:12px;z-index:2;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#15121ad9;color:white;font-size:26px;line-height:1}
+.xa-artwork-media-dialog{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;width:100dvw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#111014;color:#fff;overflow:hidden}
+.xa-artwork-media-dialog[open]{display:flex;flex-direction:column;overscroll-behavior:contain}
+.xa-artwork-media-dialog::backdrop{background:#111014}
+.xa-artwork-media-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));flex:none}
+.xa-artwork-media-header h2{color:inherit;font-size:clamp(16px,2.4vw,25px);font-weight:500;line-height:1.2;overflow-wrap:anywhere;margin:0}
+.xa-artwork-media-close{min-width:44px;min-height:44px;flex-shrink:0;padding:8px 14px;border:1px solid #938b9c;background:#211e27;color:#fff;border-radius:8px;cursor:pointer}
+.xa-artwork-media-stage{flex:1;min-width:0;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;overflow:hidden;padding:0 12px}
+.xa-artwork-media-stage img{width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;display:block}
+.xa-artwork-media-status{flex:none;padding:12px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));font-size:13px;color:#e3dddf;text-align:center;overflow-wrap:anywhere;line-height:1.4}
+.xa-featured-work-image.xa-artwork-media-trigger img{object-fit:contain;transform:none}
+.xa-featured-work-image.xa-artwork-media-trigger:hover img{transform:none}

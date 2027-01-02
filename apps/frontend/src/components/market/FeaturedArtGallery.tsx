@@ -6,6 +6,8 @@
 import type {ReactNode} from 'react'
 import {Link} from 'react-router-dom'
 import {useCopy} from '../../experience/state'
+import {useI18n} from '../../i18n/I18nContext'
+import ArtworkMediaViewer from './ArtworkMediaViewer'
 
 const FEATURED = [
  {id:'ALISTOR-a646bc-03',title:'TRANSMUNDO 03',image:'https://media.multiversx.com/nfts/asset/bafybeibimkykepq73n3wqajjjlc4yzhflkzyaxqhxw4qn364htfbxuf6te/item.jpg',collection:'TRANSMUNDO'},
@@ -14,7 +16,7 @@ const FEATURED = [
 ] as const
 
 export default function FeaturedArtGallery({children}:{children?:ReactNode}={}){
- const c=useCopy()
+ const c=useCopy(),{lang}=useI18n()
  return <section className="xa-featured-gallery" aria-labelledby="xa-featured-title">
   <header className="xa-featured-gallery-header">
    <h1 id="xa-featured-title">{c('editorialDiscover')}</h1>
@@ -26,12 +28,11 @@ export default function FeaturedArtGallery({children}:{children?:ReactNode}={}){
   {children}
   <div className="xa-featured-gallery-grid">
    {FEATURED.map((art,i)=><article key={art.id} className={'xa-featured-work xa-featured-work-'+i}>
-    <a className="xa-featured-work-image" href={'https://explorer.multiversx.com/nfts/'+art.id}
-       target="_blank" rel="noopener noreferrer" aria-label={c('editorialViewOnExplorer')+' : '+art.title}>
+    <ArtworkMediaViewer className="xa-featured-work-image" title={art.title} image={art.image} lang={lang} sourceStatus="archive">
      <span className="xa-featured-work-placeholder" aria-hidden="true">xArtists</span>
      <img src={art.image} alt={art.title} loading={i===0?'eager':'lazy'} decoding="async"
       onError={e=>{e.currentTarget.style.display='none'}} />
-    </a>
+    </ArtworkMediaViewer>
     <div className="xa-featured-work-caption">
      <div><h3>{art.title}</h3></div>
      <a href={'https://explorer.multiversx.com/nfts/'+art.id} target="_blank" rel="noopener noreferrer">
