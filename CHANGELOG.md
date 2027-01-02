@@ -1,5 +1,87 @@
 # Changelog — xArtists
 
+## [0.145.0](https://github.com/Neltud/xArtists/compare/v0.144.0...v0.145.0) (2027-01-02)
+
+
+### Features
+
+* **access-api:** answer total go-live with a structural NO ([86dbf41](https://github.com/Neltud/xArtists/commit/86dbf413613fcbd1f610ac5a50a0f4272e059a0a))
+* **atlas:** shared Art Hunter and 21 TERRES experience entry ([052daee](https://github.com/Neltud/xArtists/commit/052daeeeed0c62f43dfa20af883f5af20d84ee78))
+* **brand:** unify public game identity as xArtists — Explore. Create. Build. ([#857](https://github.com/Neltud/xArtists/issues/857)) ([3aedf32](https://github.com/Neltud/xArtists/commit/3aedf326d831b64b6bb11c543cca80566f83ef06))
+* contextual public media coverage in city and modules ([#923](https://github.com/Neltud/xArtists/issues/923)) ([abc1a5b](https://github.com/Neltud/xArtists/commit/abc1a5bfa37c25d87857d7419ecb6975cf00bfc5))
+* **exchange:** distinct Bourse terminal, verified quote boundary and offline fee evidence ([#886](https://github.com/Neltud/xArtists/issues/886)) ([5d3d1c4](https://github.com/Neltud/xArtists/commit/5d3d1c4bc5202a823f6ef48996234e5981d8842d))
+* **game:** add a free three-gate aerial-driving challenge ([#909](https://github.com/Neltud/xArtists/issues/909)) ([1ef9611](https://github.com/Neltud/xArtists/commit/1ef961123cfbb96141a551c8a6b56f05018119b8))
+* **game:** Art Deco casino hall, nine free demonstration stations ([#859](https://github.com/Neltud/xArtists/issues/859)) ([cec9fed](https://github.com/Neltud/xArtists/commit/cec9fed4da38c394f2feeff4f892ac09c446b37e))
+* **game:** collision-checked indoor routes to actual exits ([#892](https://github.com/Neltud/xArtists/issues/892)) ([bfa539c](https://github.com/Neltud/xArtists/commit/bfa539cba9c0d0f418da7512d1f70ba95a3b4bfb))
+* **game:** construct full rounded stadium bowl and spectator views ([#852](https://github.com/Neltud/xArtists/issues/852)) ([b1a504e](https://github.com/Neltud/xArtists/commit/b1a504e661f5ba08aaaf95830055ef1d0e0b6afb))
+* **game:** creator catalogue, verified previews and browser checks ([#840](https://github.com/Neltud/xArtists/issues/840)) ([69ef7e8](https://github.com/Neltud/xArtists/commit/69ef7e8987f4da86f9d086355957a2fed98bf68f))
+* **game:** default ambient sound on after first gesture, persist mute ([#889](https://github.com/Neltud/xArtists/issues/889)) ([6d8d3d1](https://github.com/Neltud/xArtists/commit/6d8d3d145e60000a75e019b8a3fb2c0c64e51f29))
+* **game:** detail nearest vehicle bodywork in explicit quality mode ([#895](https://github.com/Neltud/xArtists/issues/895)) ([a0011ea](https://github.com/Neltud/xArtists/commit/a0011ead97c4f9fafe4dc09ff3c4dc27599b5782))
+* **game:** discover and navigate all 48 modules without obscuring play ([#872](https://github.com/Neltud/xArtists/issues/872)) ([ec820ab](https://github.com/Neltud/xArtists/commit/ec820ab117894f7334d792549d51cdb912be61a9))
+* **game:** distinct indoor and outdoor footfalls tied to actual walking ([#882](https://github.com/Neltud/xArtists/issues/882)) ([dd80e37](https://github.com/Neltud/xArtists/commit/dd80e378ea542357fd803ffedc8e19c2f89c92c3))
+* **game:** diversify residents, physical silhouettes and walks ([#865](https://github.com/Neltud/xArtists/issues/865)) ([2656cbc](https://github.com/Neltud/xArtists/commit/2656cbcf92bf8aeb0a2df90254c42ee5c8f20db1))
+* **game:** extend the Secret Path with Terrasses des horizons ([#864](https://github.com/Neltud/xArtists/issues/864)) ([bd5cb8a](https://github.com/Neltud/xArtists/commit/bd5cb8a8345482856d498909cde3228f2b57dcae))
+* **game:** extend the Secret Path with the Antibes 2021 artwork territory ([#836](https://github.com/Neltud/xArtists/issues/836)) ([8dbd900](https://github.com/Neltud/xArtists/commit/8dbd9004064c88d100b3cbee89e372346728d12f))
+* **game:** faster natural walking and responsive movement ([#862](https://github.com/Neltud/xArtists/issues/862)) ([8b1bde4](https://github.com/Neltud/xArtists/commit/8b1bde48cda973b697a05b464f42e6fda61afed4))
+* **game:** galerie marchande 3D paginée et murs coulissants ([#924](https://github.com/Neltud/xArtists/issues/924)) ([7809897](https://github.com/Neltud/xArtists/commit/78098973fffc8e71f87fcbb041c060dc574bda05))
+* **game:** genuine stadium entrance apertures and complete roof fascia ([#849](https://github.com/Neltud/xArtists/issues/849)) ([9f9401e](https://github.com/Neltud/xArtists/commit/9f9401ec01843dedf1ef587f4d0a4e923b79d88c))
+* **game:** Grande Bibliothèque, façades et parcours éditoriaux ([#838](https://github.com/Neltud/xArtists/issues/838)) ([0da99cf](https://github.com/Neltud/xArtists/commit/0da99cf899806e93ba7a610d6056b8d69ad58f3c))
+* **game:** immersive marketplace hall and free playable equipment ([#861](https://github.com/Neltud/xArtists/issues/861)) ([c0ead4b](https://github.com/Neltud/xArtists/commit/c0ead4b105706a7be0f166e53f0786e122ff7e0a))
+* **game:** individual reflective architectural glazing with simulated dusk warmth ([#898](https://github.com/Neltud/xArtists/issues/898)) ([1d78cf5](https://github.com/Neltud/xArtists/commit/1d78cf55aa268dfd5fd1457e3d094b1a7d822cf8))
+* **game:** individualize full-body Genesis residents Alizé and Écume ([#851](https://github.com/Neltud/xArtists/issues/851)) ([86a8489](https://github.com/Neltud/xArtists/commit/86a84894bdeb798a1c2cc334a1bd34acd767b31e))
+* **game:** integrated GPS, journal, inventory and mobile controls ([#961](https://github.com/Neltud/xArtists/issues/961)) ([d982d1a](https://github.com/Neltud/xArtists/commit/d982d1a91545186ce121cfd38a10fff97cce4855))
+* **game:** interactive LUMEN-01 relief in laboratory ([#863](https://github.com/Neltud/xArtists/issues/863)) ([6e1744b](https://github.com/Neltud/xArtists/commit/6e1744b2a34131fd4d70096136cbc7740d7dde18))
+* **game:** interactive R-01 conceptual exhibit in the laboratory ([#869](https://github.com/Neltud/xArtists/issues/869)) ([383f74e](https://github.com/Neltud/xArtists/commit/383f74e7fc19e7b6633f048b62abc63ab25e28d8))
+* **game:** intuitive Eagle flight controls and bounded collision ([#868](https://github.com/Neltud/xArtists/issues/868)) ([6021e65](https://github.com/Neltud/xArtists/commit/6021e6564d25774af7c3470dbcbf1676065db9c3))
+* **game:** Le Chemin secret, œuvre originale et parcours évolutif ([#835](https://github.com/Neltud/xArtists/issues/835)) ([635576f](https://github.com/Neltud/xArtists/commit/635576fb4d3894b51546030a2dda523a00b57a5a))
+* **game:** localize public City, atlas, Giza and survey in eight languages ([f440cc5](https://github.com/Neltud/xArtists/commit/f440cc58b3adf716e596db4340b2fd10a8f1ff7c))
+* **game:** monumental civic parliament chamber and landmarks ([#825](https://github.com/Neltud/xArtists/issues/825)) ([25b7080](https://github.com/Neltud/xArtists/commit/25b708030c4337818abf08d403c19008274b029e))
+* **game:** ombres intérieures ancrées et mode HD natif ([#925](https://github.com/Neltud/xArtists/issues/925)) ([852df38](https://github.com/Neltud/xArtists/commit/852df3862d3ba214905d5e33a12b2c0aaf55d580))
+* **game:** open three lunar towers with connected interior routes ([#867](https://github.com/Neltud/xArtists/issues/867)) ([4cf867d](https://github.com/Neltud/xArtists/commit/4cf867d8cb1cab8076f4959dc0dd78ed8f89bc94))
+* **game:** personnalités des 288 PNJ, déplacements et rencontres sur les 22 sites de l’atlas ([#932](https://github.com/Neltud/xArtists/issues/932)) ([393f3c4](https://github.com/Neltud/xArtists/commit/393f3c44ab16b27c6fe0179398ef35402d2b5e6d))
+* **game:** provide local player profile and district progress ([#842](https://github.com/Neltud/xArtists/issues/842)) ([9d793c3](https://github.com/Neltud/xArtists/commit/9d793c3edbbafa445e48f2014f6a41caf3ab7186))
+* **game:** publish xArtists showroom preview with original artworks ([#940](https://github.com/Neltud/xArtists/issues/940)) ([125b9d9](https://github.com/Neltud/xArtists/commit/125b9d9a3189ad75e387ed46135ad010639b4498))
+* **game:** refine showroom mobile views and Genesis displays ([#942](https://github.com/Neltud/xArtists/issues/942)) ([0cdc06c](https://github.com/Neltud/xArtists/commit/0cdc06ceed13fb77ab0ebbf92960e510d8bac388))
+* **game:** release 45 authorized original instrumental radio tracks ([#837](https://github.com/Neltud/xArtists/issues/837)) ([ba2ede8](https://github.com/Neltud/xArtists/commit/ba2ede8309bb8129546b9180c2dff4c4ad901a98))
+* **game:** simulated sky profiles, clouds and hazy horizons ([#890](https://github.com/Neltud/xArtists/issues/890)) ([e2132f7](https://github.com/Neltud/xArtists/commit/e2132f71bb54650b81a644f96dd6d96580763d3e))
+* **game:** six volumetric Genesis character faces ([#848](https://github.com/Neltud/xArtists/issues/848)) ([b779553](https://github.com/Neltud/xArtists/commit/b7795536055eed04c6e4ac46f1976800ced190a8))
+* **heritage:** add verified Sacsayhuamán documentary relief ([#984](https://github.com/Neltud/xArtists/issues/984)) ([b4d8bc9](https://github.com/Neltud/xArtists/commit/b4d8bc9860624e4e94a495d4cbf242cbff03c485))
+* **heritage:** publish verified standalone Bucegi expedition ([#941](https://github.com/Neltud/xArtists/issues/941)) ([b2b93e0](https://github.com/Neltud/xArtists/commit/b2b93e059d111b5f14295890f7a75b863ed3df4c))
+* **market:** restore verified native NFT bid access with bounded signer preflight ([#887](https://github.com/Neltud/xArtists/issues/887)) ([f14d01c](https://github.com/Neltud/xArtists/commit/f14d01c0ba66bde51cdbdadf8ae4ecda5a55dd35))
+* prepare read-only Black Art Pass rental eligibility ([#845](https://github.com/Neltud/xArtists/issues/845)) ([7607d77](https://github.com/Neltud/xArtists/commit/7607d77a618db1fdb48349318f4f4da036c1f700))
+* **studio:** prepare a private artwork dossier for seven sales channels ([#893](https://github.com/Neltud/xArtists/issues/893)) ([292522e](https://github.com/Neltud/xArtists/commit/292522e50e5e46f9bfff6e4f4557ec60fd852bf9))
+
+
+### Bug Fixes
+
+* **checkout:** retire dormant Genesis legacy Stripe helper ([#884](https://github.com/Neltud/xArtists/issues/884)) ([e329ad7](https://github.com/Neltud/xArtists/commit/e329ad7fcdd0678ef144d2188a3c520f618efa94))
+* **dapp:** name Pages/API identity drift without opening commerce ([#846](https://github.com/Neltud/xArtists/issues/846)) ([c4489ef](https://github.com/Neltud/xArtists/commit/c4489efa8b807286434a8d0fcb038953296fc070))
+* **desk:** refuse a total go-live while discovery can stay GO ([6c8c6b8](https://github.com/Neltud/xArtists/commit/6c8c6b8ef6704eede5e467ca3866eaff52362392))
+* **editorial:** use independent xArtists cultural sources and exclude unwanted attribution ([#854](https://github.com/Neltud/xArtists/issues/854)) ([a1c226f](https://github.com/Neltud/xArtists/commit/a1c226f75decf38fac9c9335b461cdcdcb4e8557))
+* **game:** first-person interior camera and collision-safe views ([#871](https://github.com/Neltud/xArtists/issues/871)) ([46dc28d](https://github.com/Neltud/xArtists/commit/46dc28db97dc8978d9ac0ae3d5d5dfe849f9278a))
+* **game:** NPC body contact, eagle movement and independent signage ([#853](https://github.com/Neltud/xArtists/issues/853)) ([dfd7113](https://github.com/Neltud/xArtists/commit/dfd71134dedf56da2d0e2973d305c06ff1657858))
+* **game:** reconnect canal and road pedestrian routes ([#870](https://github.com/Neltud/xArtists/issues/870)) ([b2e6c78](https://github.com/Neltud/xArtists/commit/b2e6c781f4374aff95adb74ca6cb98749c27ca18))
+* **game:** responsive notebook and synchronized mall minimap ([#847](https://github.com/Neltud/xArtists/issues/847)) ([285f3c4](https://github.com/Neltud/xArtists/commit/285f3c4c7f71b1f7dda469e519ba1180a6cbcc3e))
+* **game:** synchronize indoor and street map transitions ([#850](https://github.com/Neltud/xArtists/issues/850)) ([7fb3518](https://github.com/Neltud/xArtists/commit/7fb35181fc5726f8d3b58ec246733db1a6c0ac2a))
+* **i18n:** localize Marketplace residuals and voluntary audio labels in eight locales ([#973](https://github.com/Neltud/xArtists/issues/973)) ([c528917](https://github.com/Neltud/xArtists/commit/c5289174741ce698d6b3294dc1a1665660a72339))
+* **marketplace:** scope native receipt verification and clear stale proof ([#891](https://github.com/Neltud/xArtists/issues/891)) ([d4e4870](https://github.com/Neltud/xArtists/commit/d4e4870b53cb74d09269a9fe8aa19eadf926949a))
+* **paper:** reserve in-process quote capacity before await ([#885](https://github.com/Neltud/xArtists/issues/885)) ([fbbd2d4](https://github.com/Neltud/xArtists/commit/fbbd2d4ee42f8223fa050a5f3b52a24be7d47829))
+
+
+### Documentation
+
+* correct commercial source of truth and obsolete release instructions ([#883](https://github.com/Neltud/xArtists/issues/883)) ([f304e36](https://github.com/Neltud/xArtists/commit/f304e366e0e123a711bbf7d7889d387e210198ca))
+* **legal:** clarify bilingual terms and responsibilities ([#839](https://github.com/Neltud/xArtists/issues/839)) ([c43943b](https://github.com/Neltud/xArtists/commit/c43943b1a0774b0758d8c43d21f0d1694db9234b))
+* parcours Exploration et Librairie Horizon V6 publiés ([#991](https://github.com/Neltud/xArtists/issues/991)) ([ea37e96](https://github.com/Neltud/xArtists/commit/ea37e96340a89814bc96acd02ac7b228cad58fc7))
+* publications vérifiées de Teotihuacán et de l’interface immersive ([#987](https://github.com/Neltud/xArtists/issues/987)) ([1b3e0be](https://github.com/Neltud/xArtists/commit/1b3e0bef79fd741ce9024fb93b577c9f4dec882e))
+* record Giza virtual souvenir deployment and map coverage ([#977](https://github.com/Neltud/xArtists/issues/977)) ([cd14fdb](https://github.com/Neltud/xArtists/commit/cd14fdbd8e029c138143b56a8c063a5bb85b8f0e))
+* record published eight-language dApp and game lots ([#972](https://github.com/Neltud/xArtists/issues/972)) ([760f40e](https://github.com/Neltud/xArtists/commit/760f40e6a89105b09791ad4dfd6d1c0db9a33124))
+* record verified [#973](https://github.com/Neltud/xArtists/issues/973) localization deployment ([#975](https://github.com/Neltud/xArtists/issues/975)) ([83c54d8](https://github.com/Neltud/xArtists/commit/83c54d8667973975f3ca5ea4c85c084c80c33b87))
+* record verified Giza accessibility and pending visual work ([197b717](https://github.com/Neltud/xArtists/commit/197b7171b0838ad2bd0ec236bad1b60bfe39fc7c))
+* record verified Sacsayhuamán documentary release ([#985](https://github.com/Neltud/xArtists/issues/985)) ([651fd53](https://github.com/Neltud/xArtists/commit/651fd5322475e07a19152118388cc39732b911cd))
+* update public game, atlas and cinema progress ([#969](https://github.com/Neltud/xArtists/issues/969)) ([4e04bbb](https://github.com/Neltud/xArtists/commit/4e04bbb95456c9a271f8eadbd041a8303a98b1ba))
+* **xorus:** add offline board freshness diagnostic and publisher gate ([#844](https://github.com/Neltud/xArtists/issues/844)) ([0dde7cd](https://github.com/Neltud/xArtists/commit/0dde7cdbd78df2b4db30bc99660fcd8dd1da940e))
+
 ## [0.144.0](https://github.com/Neltud/xArtists/compare/v0.143.0...v0.144.0) (2026-12-24)
 
 
