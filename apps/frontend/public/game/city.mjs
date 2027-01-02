@@ -17,7 +17,7 @@ import {createWheelSurfaceFX} from './city-wheel-surface-fx.mjs';
 import {mallStop,mallPath,mallDossier,mallVisitMemory} from './city-mall-wayfinding.mjs';
 import {mallUnits,MALL_STATUS,mallNearUnit,mallUnitAt,mallInForum,mallResidents,addMallArchitecture,addMallVault} from './city-mall.mjs';
 import {addLibraryArchitecture,addLibraryVault,addLibraryObject,addLibraryExterior} from './city-library.mjs';
-import {antibesSite,antibesDateReady,validateAntibesRuntime,readyAntibesRuntime,antibesRegion,routeAntibes,promenadeTarget,isAntibesTarget,onPromenade,antibesMapAreas,promenadeMapPath,saveAntibesPosition,recoverAntibesPosition,ANTIBES_CHECKPOINT_KEY,antibesCollisionOverride,antibesWorldGround} from './city-antibes-runtime.mjs';
+import {antibesSite,antibesDateReady,antibesLoadEligible,validateAntibesRuntime,readyAntibesRuntime,antibesRegion,routeAntibes,promenadeTarget,isAntibesTarget,onPromenade,antibesMapAreas,promenadeMapPath,saveAntibesPosition,recoverAntibesPosition,ANTIBES_CHECKPOINT_KEY,antibesCollisionOverride,antibesWorldGround} from './city-antibes-runtime.mjs';
 import {ANTIBES_WORLD_PLACEMENT,ANTIBES_WORLD_RECT,ANTIBES_RETURN} from './city-antibes-placement.mjs';
 import {ANTIBES_TRANSITION,appendAntibesTransition} from './city-antibes-transition.mjs';
 import {addAntibes} from './city-antibes-geometry.mjs';
@@ -166,7 +166,9 @@ try{antibesSaved=JSON.parse(localStorage.getItem(ANTIBES_CHECKPOINT_KEY)||'null'
 function worldGround(p){return lunarGround(p)??antibesWorldGround(p,antibesState)?.cameraOffset??waterMemoryGround(p);}
 function onAntibes(p=player){return antibesRegion(p,antibesState);}
 function initAntibes(){
- if(!antibesDateReady()){canvas.dataset.antibesState='locked';return;}if(antibesLoading||antibesState||antibesFailed||!gl||!program)return;canvas.dataset.antibesState='loading';
+ if(!antibesDateReady()){if(canvas.dataset.antibesState!=='locked')canvas.dataset.antibesState='locked';return;}if(antibesLoading||antibesState||antibesFailed||!gl||!program)return;
+ if(!antibesLoadEligible(player,{inside:!!inside})){if(canvas.dataset.antibesState!=='deferred')canvas.dataset.antibesState='deferred';return;}
+ canvas.dataset.antibesState='loading';
  antibesLoading=true;
  import('./city-water-memory-pack.mjs').then(pack=>{
   const validation=validateAntibesRuntime(pack.waterMeshGroups);
@@ -2018,6 +2020,10 @@ function frame(now){
  if(film){try{renderFilm(now)}catch(error){console.warn('Film indisponible',error?.message);finishFilm('unavailable')}last=now;requestAnimationFrame(frame);return;}
  if(intro){if(!document.hidden){try{renderIntro(now)}catch(error){console.warn('Visite guidée indisponible',error?.message);finishIntro()}}else intro.start=now;last=now;requestAnimationFrame(frame);return;}
  const clock=advanceClock(last,now,carry);last=now;cameraDt=clock.dt;
+ // Check real approach even while the artwork modal is open. The preload
+ // radius is outside the physical path, so ordinary walking requests
+ // preparation before reaching the connector; no collision is bypassed.
+ if(gl&&program&&!inside&&!antibesState&&!antibesLoading&&!antibesFailed)initAntibes();
  const paused=gameplayPaused();mobileControls.tick(paused);
  if(ambience&&now-audioAt>200){audioAt=now;ambience.update({player,inside:!!inside,room:inside&&!inside.stair?inside.room:null,paused:paused||document.hidden,landmarks:luxuryLandmarks,hour:daylightTime(elapsed).hour,yaw})}
  if(paused){carry=0;releaseControlInput()}else{
@@ -2935,21 +2941,34 @@ function openMallUnit(unit,accessible=false){
 $('mallUnitBookmark').onclick=()=>{if(!currentMallUnit||(!mallAccessible&&!inside?.room.mallScene))return;const marked=mallVisitNotes.toggle(currentMallUnit.id);$('mallUnitBookmark').textContent=marked?'Retirer du repérage':'Repérer pour une visite';$('mallUnitNote').textContent=marked?'Repère local de cette session. Aucun droit ou engagement.':'Repère retiré.';};
 $('mallUnitClose').onclick=()=>$('mallUnitDialog').close();
 $('mallUnitDialog').addEventListener('close',()=>{currentMallUnit=null;$('mallUnitNote').textContent='';clear();last=0;$(mallAccessible?'shopGuide':'enter').focus();mallAccessible=false;});
+let secretPathClosePending=false;
 function openSecretPathDialog(){
  clear();$('secretPathProgress').textContent=secretPathSession.open+' / '+SECRET_PATH_SEGMENTS+' portions accessibles · '+secretPathSession.date+' UTC. '+(secretPathSession.open<SECRET_PATH_SEGMENTS?'Une nouvelle portion ouvre chaque jour UTC après rechargement.':'Le chemin est complet.');
- $('secretPathDialog').showModal();
+ $('secretPathDialog').showModal();secretPathClosePending=true;
 }
+// Native close events are queued. Restore the authoritative input state on
+// the user's actual close action, then ignore its late event so a fresh
+// pointer/keyboard press cannot be cancelled by stale dialog cleanup.
+function finishSecretPathClose(){
+ if($('secretPathDialog').open||!secretPathClosePending)return;secretPathClosePending=false;
+ clear();last=0;
+ const state=mobileControls.syncInputState();
+ const launcher=!gl||!program?$('secretPathRoute'):$('enter');
+ if(!state?.blocked||!gl||!program){if(!launcher.closest('[inert]'))launcher.focus({preventScroll:true})}
+}
+function closeSecretPathFromUser(){const dialog=$('secretPathDialog');if(dialog.open)dialog.close();finishSecretPathClose()}
 $('antibesRoute').onclick=()=>routeToPlace(antibesSite);
 $('antibesPromenadeRoute').onclick=()=>{const destination=promenadeTarget(antibesState);if(destination)routeToPlace(destination)};
 $('secretPathRoute').onclick=()=>{if(!gl||!program){openSecretPathDialog();return}if(driving){$('waypoint').textContent='Le Chemin secret · visite à pied';return}target=secretPathSite;refreshRoute(true);setDrawer(false);updateHud()};
-$('secretPathClose').onclick=()=>$('secretPathDialog').close();
+$('secretPathClose').onclick=closeSecretPathFromUser;
 $('secretPathContinue').onclick=()=>{
- $('secretPathDialog').close();if(!gl||!program||!secretPathCartelNear(player))return;
+ closeSecretPathFromUser();if(!gl||!program||!secretPathCartelNear(player))return;
  yaw=secretPathSite.yaw;lookElevation=null;overview=false;wideView=false;
  if(reducedFX)return;const fade=$('secretPathFade');fade.hidden=false;fade.classList.remove('secret-path-fade');void fade.offsetWidth;fade.classList.add('secret-path-fade');
 };
 $('secretPathFade').addEventListener('animationend',()=>{$('secretPathFade').hidden=true;$('secretPathFade').classList.remove('secret-path-fade')});
-$('secretPathDialog').addEventListener('close',()=>{clear();last=0;(!gl||!program?$('secretPathRoute'):$('enter')).focus()});
+$('secretPathDialog').addEventListener('cancel',event=>{event.preventDefault();closeSecretPathFromUser()});
+$('secretPathDialog').addEventListener('close',finishSecretPathClose);
 for(const site of civicLandmarks){const go=document.createElement('button');go.type='button';go.dataset.civicLandmark=site.id;go.textContent=site.name+' · parvis extérieur';go.onclick=()=>{if(!gl||!program)return;target=site;refreshRoute(true);setDrawer(false);updateHud()};$('exhibitionRoutes').append(go)}
 for(const button of document.querySelectorAll('[data-exhibition-route]')){
  button.onclick=()=>{
@@ -2981,7 +3000,7 @@ $('moonInfoDialog').addEventListener('close',()=>{clear();last=0;$('enter').focu
 
 const locationParams=new URLSearchParams(location.search);
 $('filmOpen').hidden=locationParams.get('filmPreview')!=='1';
-if(locationParams.get('place')===secretPathSite.id&&!pageEmbed&&gl&&program){Object.assign(player,secretPathSite.door);yaw=secretPathSite.yaw;target=secretPathSite;saveCheckpoint();openSecretPathDialog();}
+if(locationParams.get('place')===secretPathSite.id&&!pageEmbed&&gl&&program){Object.assign(player,secretPathSite.door);yaw=secretPathSite.yaw;target=secretPathSite;initAntibes();saveCheckpoint();openSecretPathDialog();}
 if(locationParams.get('place')===waterMemorySite.id&&!pageEmbed){Object.assign(player,waterMemorySite.door);yaw=waterMemorySite.yaw;target=waterMemorySite;saveCheckpoint();}
 if(locationParams.get('place')===silverMoon.id){
  Object.assign(player,silverMoon.door);yaw=Math.PI;saveCheckpoint();
