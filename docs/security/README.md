@@ -19,6 +19,7 @@ Un badge vert, une réponse d'agent ou un codeHash observé ne valent pas autori
 * [Prix et livraison](pricing-delivery.md) : parité, droits et rails.
 * [Automatisation](automation.md) : lecture automatique, changements en revue.
 * [Passation quotidienne Grok](grok-daily.md) : chemins exclusifs et prochain sprint.
+* [Bounty hunter](bounty/README.md) : miroir non sensible du lab privé. Aucun PoC, aucune soumission.
 * [Arrêt d'urgence](../EMERGENCY_PAUSE.md) : arrêt hors chaîne, pause et reprise.
 
 Les rapports historiques et le kit prix/custody GitBook CR #13 restent distincts de l'état vérifié. Budget infrastructure et API externes : **0 €** ; aucune consommation facturable implicitement autorisée.
