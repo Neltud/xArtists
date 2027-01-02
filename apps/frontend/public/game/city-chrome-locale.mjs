@@ -84,7 +84,7 @@ export function applyCityChrome(doc,lang){lang=isGameLocale(lang)?lang:'fr';doc.
 
  // Explicit fallback for complete authored/complex panels without verified
  // complete translations. Never overwrite source/art titles or service data.
- const originalPanels=[...['moonInfoDialog','waterMemoryDialog','secretPathDialog','outdoorArtDialog','parcelOfferDialog','mallUnitDialog','artWallDialog','vendingDialog','commerceDialog','playerProgressPanel','cityShops','exhibitionRoutes','outdoorArtRoutes','secretPathNotebook','cityRelics','towerNotebook','notebookExtras'].map(id=>doc.getElementById(id)),...doc.querySelectorAll('.population-note,section[aria-label="La Lune d’argent"]')];
+ const originalPanels=[...['moonInfoDialog','waterMemoryDialog','secretPathDialog','outdoorArtDialog','parcelOfferDialog','mallUnitDialog','artWallDialog','vendingDialog','commerceDialog','playerProgressPanel','exhibitionRoutes','outdoorArtRoutes','secretPathNotebook','cityRelics','towerNotebook','notebookExtras'].map(id=>doc.getElementById(id)),...doc.querySelectorAll('.population-note,section[aria-label="La Lune d’argent"]')];
  for(const e of originalPanels){if(!e)continue;e.dataset.cityOriginalFr='true';
   const summary=e.matches('details')?e.querySelector(':scope > summary'):null;
   if(summary&&!summary.querySelector('[data-fallback-label]')){const label=doc.createElement('span');label.dataset.fallbackLabel='true';label.textContent='FR · ';summary.prepend(label)}
