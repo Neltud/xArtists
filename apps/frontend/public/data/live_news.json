@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "updatedAt": "2027-01-01T21:35:39.053Z",
+  "updatedAt": "2027-01-02T04:57:31.925Z",
   "note": "merge resilient — min 10 items; sanitize XSS; paper only.",
   "items": [
     {
-      "id": "egld-1798839338533",
-      "timestamp": "21:35",
+      "id": "egld-1798865851366",
+      "timestamp": "04:57",
       "source": "EGLD",
-      "title": "Cotation publique · $2.40 (API MultiversX economics)",
+      "title": "Cotation publique · $2.30 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
     },
     {
@@ -79,6 +79,13 @@
       "source": "CoinDesk",
       "title": "Crypto for Advisors: Crypto is about to get boring, and that's a good thing",
       "link": "https://www.coindesk.com/coindesk-indices/2026/12/31/crypto-for-advisors-crypto-is-about-to-get-boring-and-that-s-a-good-thing"
+    },
+    {
+      "id": "egld-1798839338533",
+      "timestamp": "21:35",
+      "source": "EGLD",
+      "title": "Cotation publique · $2.40 (API MultiversX economics)",
+      "link": "https://explorer.multiversx.com/"
     },
     {
       "id": "egld-1798813991127",
@@ -191,13 +198,6 @@
       "source": "EGLD",
       "title": "Cotation publique · $2.55 (API MultiversX economics)",
       "link": "https://explorer.multiversx.com/"
-    },
-    {
-      "id": "rss-CoinTelegraph-0-1798683245000",
-      "timestamp": "02:14",
-      "source": "CoinTelegraph",
-      "title": "Bitcoin briefly tops $51K as $350M in BTC shorts liquidated",
-      "link": "https://cointelegraph.com/markets/bitcoin-briefly-tops-51k-as-350m-in-btc-shorts-liquidated?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
     }
   ]
 }
