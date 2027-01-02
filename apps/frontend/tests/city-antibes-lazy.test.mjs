@@ -30,7 +30,7 @@ test('native loader checks the real approach before requesting the shared mesh, 
  const gate=body.indexOf('antibesDateReady()'),proximity=body.indexOf('antibesLoadEligible(player,{inside:!!inside})'),download=body.indexOf("import('./city-water-memory-pack.mjs')"),validate=body.indexOf('validateAntibesRuntime(pack.waterMeshGroups)'),upload=body.indexOf('antibesNearBuffer=upload('),active=body.indexOf('antibesState=state;setTerrainOverride(');
  assert(start>=0&&end>start&&gate>=0&&gate<proximity&&proximity<download&&download<validate&&validate<upload&&upload<active);
  assert(body.includes("canvas.dataset.antibesState='deferred'"));assert(body.includes("if(gl.getError()!==gl.NO_ERROR)throw"));
- assert(body.includes('recoverAntibesPosition(antibesSaved,state)'));assert(source.includes('if(!antibesState&&!antibesLoading&&!antibesFailed&&gl&&program&&!inside)initAntibes();'));
+ assert(body.includes('recoverAntibesPosition(antibesSaved,state)'));assert(source.includes('if(gl&&program&&!inside&&!antibesState&&!antibesLoading&&!antibesFailed)initAntibes();'));
  assert(source.includes('target=secretPathSite;initAntibes();saveCheckpoint();openSecretPathDialog();'));
 });
 

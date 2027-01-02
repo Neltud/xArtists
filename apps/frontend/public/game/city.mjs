@@ -2023,7 +2023,7 @@ function frame(now){
  // Check real approach even while the artwork modal is open. The preload
  // radius is outside the physical path, so ordinary walking requests
  // preparation before reaching the connector; no collision is bypassed.
- if(!antibesState&&!antibesLoading&&!antibesFailed&&gl&&program&&!inside)initAntibes();
+ if(gl&&program&&!inside&&!antibesState&&!antibesLoading&&!antibesFailed)initAntibes();
  const paused=gameplayPaused();mobileControls.tick(paused);
  if(ambience&&now-audioAt>200){audioAt=now;ambience.update({player,inside:!!inside,room:inside&&!inside.stair?inside.room:null,paused:paused||document.hidden,landmarks:luxuryLandmarks,hour:daylightTime(elapsed).hour,yaw})}
  if(paused){carry=0;releaseControlInput()}else{
