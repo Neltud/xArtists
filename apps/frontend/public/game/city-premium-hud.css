@@ -223,3 +223,18 @@ body{background:var(--xa-deep);color:var(--xa-ivory);font-family:var(--xa-font-b
 #city-directory #cityQuickBookshop:not([hidden]){width:100%;min-height:44px;margin-block:4px;text-align:start;padding-inline:12px;background:#d9ccfb;color:#171325;border:1px solid #d9ccfb;border-radius:4px}
 #city-directory:not([data-navigation-view=map]) #cityQuickBookshop{display:none}
 #city-directory #cityQuickBookshop:disabled{opacity:.55}
+
+/* Keep the two on-foot controls within thumb reach. Reserve the second row
+   for the nearby action and give vehicles and flight their own layouts. */
+@media(pointer:coarse),(max-width:700px){
+ #city-play.game-hud-v3:not(.expanded-native-actions):not(.game-hud-driving):has(#navigationCue[data-quick-guide]) .play-core:not(:has(:is(#electricFlightAction,#eagleAction)[aria-pressed=true])) :is(#brake,#jumpAction):enabled:not([hidden]){
+  display:inline-flex;align-items:center;justify-content:center;flex:1 1 36%;
+  max-width:48%;min-height:44px;touch-action:none;font-size:12px;
+  border-color:#a491c9;background:#34294b;color:#fff;
+ }
+ #city-play.game-hud-v3:not(.expanded-native-actions) .play-core #cityQuickHelp:not([hidden]){
+  order:5;font-size:11px;line-height:1.15;
+ }
+ #city-play.game-hud-v3 #moveJoystick{touch-action:none}
+ #city-directory #heritageAtlasOpen{min-height:48px;width:100%;margin-block:4px}
+}
