@@ -1097,6 +1097,56 @@ for(const theme of ['light','dark'] as const){
  }
 }
 
+ // Exact approved asset URLs, deterministic local PNG responses only for this
+ // browser test. Two rectangular fixtures and the existing 1px studio fixture
+ // check that the viewer uses the full asset URL without cropping/stretching.
+const featuredViewerFixtures=[
+ {id:'ALISTOR-a646bc-03',title:'TRANSMUNDO 03',image:'https://media.multiversx.com/nfts/asset/bafybeibimkykepq73n3wqajjjlc4yzhflkzyaxqhxw4qn364htfbxuf6te/item.jpg',width:3,height:2,png:'iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGMQcauAIAY4CwAu9ATt23v9iAAAAABJRU5ErkJggg=='},
+ {id:'ASFT-a6273a-01',title:'BlackArtPass',image:'https://media.multiversx.com/nfts/asset/QmTHS7wWXdTrLWbJUNoZy3u88ENX3K9rLY71G2LaagUg6Q',width:1,height:1,png:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/B9sAAAAASUVORK5CYII='},
+ {id:'BGG-2b627c-05',title:'Line Up #03',image:'https://media.multiversx.com/nfts/asset/bafybeiawuydtvjnlt6qhmgtxdrs2thpi62cnkpflhmw6bedop3o4uzjp3e/item.JPG',width:2,height:3,png:'iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAEElEQVR4nGMQcasAIgYUCgAxawTtLvzkRgAAAABJRU5ErkJggg=='},
+] as const
+
+test('approved featured artworks open full-screen original media without changing source links', async ({page})=>{
+ // Synthetic PNG responses are scoped to this test. Original visual-review
+ // screenshots in the following test remain unmocked.
+ for(const art of featuredViewerFixtures)await page.route(art.image,route=>route.fulfill({contentType:'image/png',body:Buffer.from(art.png,'base64')}))
+ await page.setViewportSize({width:1440,height:900})
+ await visit(page,'/marketplace/?lang=fr')
+ await expect(page.locator('.xa-featured-gallery')).toBeVisible()
+ const cards=page.locator('.xa-featured-work')
+ await expect(cards).toHaveCount(3)
+ const openFeatured=async(i:number,viaEscape:boolean)=>{
+  const art=featuredViewerFixtures[i],trigger=cards.nth(i).getByRole('button',{name:'Voir en plein écran : '+art.title,exact:true})
+  const currentUrl=page.url()
+  await trigger.click()
+  const dialog=page.getByRole('dialog',{name:art.title,exact:true})
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toHaveAttribute('open','')
+  await expect(dialog).toContainText('Image du catalogue historique · aucune offre confirmée.')
+  const close=dialog.getByRole('button',{name:'Fermer',exact:true})
+  await expect(close).toBeFocused()
+  const image=dialog.locator('.xa-artwork-media-stage img')
+  await expect(image).toHaveAttribute('src',art.image)
+  await expect(image).toHaveAttribute('alt',art.title)
+  await expect(image).toHaveJSProperty('naturalWidth',art.width)
+  await expect(image).toHaveJSProperty('naturalHeight',art.height)
+  await expect(image).toHaveCSS('object-fit','contain')
+  const viewport=page.viewportSize(),frame=await dialog.boundingBox()
+  expect(viewport).not.toBeNull();expect(frame).not.toBeNull()
+  expect(Math.abs(frame!.width-viewport!.width)).toBeLessThanOrEqual(2)
+  expect(Math.abs(frame!.height-viewport!.height)).toBeLessThanOrEqual(2)
+  expect(page.url()).toBe(currentUrl)
+  if(viaEscape)await page.keyboard.press('Escape');else await close.click()
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+  expect(page.url()).toBe(currentUrl)
+ }
+ await openFeatured(0,true)
+ await page.setViewportSize({width:390,height:844})
+ await openFeatured(1,false)
+ await openFeatured(2,false)
+})
+
 test('approved art gallery uses source-linked pieces and studio preview remains local-only', async ({page})=>{
  await page.setViewportSize({width:1440,height:900})
  await visit(page,'/marketplace/?lang=fr')
@@ -1109,7 +1159,22 @@ test('approved art gallery uses source-linked pieces and studio preview remains 
  await expect(page.locator('.xa-featured-work h3').nth(1)).toContainText('BlackArtPass')
  await expect(page.locator('.xa-featured-work h3').nth(2)).toContainText('Line Up #03')
  await expect(page.locator('.xa-featured-gallery-disclaimer')).toContainText('archivé')
- await expect(page.locator('.xa-featured-work a[href*="explorer.multiversx.com/nfts/"]')).toHaveCount(6)
+ // Each work preserves its explicit authentic Explorer link; the previous
+ // duplicate image link is now a separate accessible full-screen media button.
+ const cards=page.locator('.xa-featured-work')
+ await expect(cards.locator('a[href*="explorer.multiversx.com/nfts/"]')).toHaveCount(3)
+ await expect(cards.locator('button.xa-artwork-media-trigger[aria-haspopup="dialog"]')).toHaveCount(3)
+ for(const [i,art] of featuredViewerFixtures.entries()){
+  const card=cards.nth(i),link=card.locator('a[href*="explorer.multiversx.com/nfts/"]')
+  await expect(link).toHaveCount(1)
+  await expect(link).toHaveAttribute('href','https://explorer.multiversx.com/nfts/'+art.id)
+  await expect(link).toHaveAttribute('target','_blank')
+  await expect(link).toHaveAttribute('rel','noopener noreferrer')
+  const trigger=card.getByRole('button',{name:'Voir en plein écran : '+art.title,exact:true})
+  await expect(trigger).toBeVisible()
+  await expect(trigger).toBeEnabled()
+ }
+ await expect(page.locator('#xa-market-grid')).toBeVisible()
  await page.screenshot({animations:'disabled',path:'artifacts/ux-mobile/clarity-gallery-1440.png'})
  await page.setViewportSize({width:390,height:844})
  await expect(page.locator('main h1')).toBeVisible()
