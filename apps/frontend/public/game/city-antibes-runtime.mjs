@@ -14,7 +14,17 @@ import {shoppingSites} from './city-shopping.mjs';
 import {streetGatherings} from './city-street-gatherings.mjs';
 export const antibesSite=Object.freeze({id:ANTIBES.id,name:'Antibes · Nelson Tuduri',openAir:true,door:ANTIBES_WORLD_ENTRY});
 export const ANTIBES_CHECKPOINT_KEY='culture-city-antibes-checkpoint-v1';
-export const antibesDateReady=()=>secretPathSession.open===SECRET_PATH_SEGMENTS;
+export const antibesDateReady=(session=secretPathSession)=>session?.open===SECRET_PATH_SEGMENTS;
+// The shared water-memory mesh validates the remote territory, but need not
+// be downloaded on ordinary city visits. Start preparation well before the
+// Chemin's physical boundary; active state still requires real clearance,
+// terrain upload and the existing UTC gate.
+const ANTIBES_PRELOAD_METERS=40;
+export function antibesLoadEligible(player,{session=secretPathSession,inside=false}={}){
+ if(!antibesDateReady(session)||inside||!player||![player.x,player.z].every(Number.isFinite))return false;
+ const [x0,z0,x1,z1]=secretPathSite.rect,dx=Math.max(x0-player.x,0,player.x-x1),dz=Math.max(z0-player.z,0,player.z-z1);
+ return Math.hypot(dx,dz)<=ANTIBES_PRELOAD_METERS;
+}
 export function validateAntibesRuntime(waterGroups){
  const a=waterMemoryPoint(-12.6,-30),b=waterMemoryPoint(12.6,50);
  const extraProtected=territoryProtectedZones({gardens:gardenSites,exhibitions:exhibitionSites,shops:shoppingSites,civic:civicLandmarks,gatherings:streetGatherings,waterAreas:[...waterMemoryMapAreas,{id:'water-memory-active',rect:[Math.min(a.x,b.x),Math.min(a.z,b.z),Math.max(a.x,b.x),Math.max(a.z,b.z)]}],outdoor:[{id:'outdoor-art-walk',rect:outdoorArtWalk.rect}]});
