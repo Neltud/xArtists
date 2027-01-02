@@ -53,7 +53,7 @@ export default function MarketplacePage(){
 }
 function MultiversxMarketplace(){
   const c=useCopy(),{lang}=useI18n()
-  const marketDepthRef=useRef<HTMLDetailsElement>(null)
+  const sellerDepthRef=useRef<HTMLDetailsElement>(null)
   const live=useMarketplaceReadiness()
   const [params,setParams]=useSearchParams()
   const param=params.get('tab')
@@ -102,22 +102,27 @@ function MultiversxMarketplace(){
     else v.set('tab',next)
     setParams(v)
   }
-  const openSeller=()=>{
-    if(marketDepthRef.current)marketDepthRef.current.open=true
+  const openSeller=useCallback(()=>{
+    if(sellerDepthRef.current)sellerDepthRef.current.open=true
     const seller=document.getElementById('xa-market-sell')
     seller?.scrollIntoView({block:'start',behavior:'instant'})
     seller?.focus({preventScroll:true})
-  }
-  // Preserve deep links into verified listings and personal selling when the
-  // editorial gallery is otherwise the simple default experience.
+  },[])
+  // The browsing grid is visible; only explicit seller intent opens selling.
+  // Existing verified-listing and purchase-recovery deep links are navigation.
   useEffect(()=>{
-    const reveal=()=>{if(params.has('buy')||params.has('list')||/^#xa-market-(grid|sell)$/.test(window.location.hash))marketDepthRef.current?.setAttribute('open','');if(window.location.hash==='#xa-market-live-shelf'&&selected==='art')document.getElementById('xa-market-live-shelf')?.scrollIntoView({block:'start',behavior:'instant'});if(window.location.hash==='#city-purchase'&&selected==='art')document.getElementById('city-purchase')?.scrollIntoView({block:'start',behavior:'instant'})}
+    const reveal=()=>{
+      if(selected==='art'&&(window.location.hash==='#xa-market-sell'||params.has('list')))openSeller()
+      if(window.location.hash==='#xa-market-grid'&&selected==='art')document.getElementById('xa-market-grid')?.scrollIntoView({block:'start',behavior:'instant'})
+      if(window.location.hash==='#xa-market-live-shelf'&&selected==='art')document.getElementById('xa-market-live-shelf')?.scrollIntoView({block:'start',behavior:'instant'})
+      if(window.location.hash==='#city-purchase'&&selected==='art')document.getElementById('city-purchase')?.scrollIntoView({block:'start',behavior:'instant'})
+    }
     reveal();window.addEventListener('hashchange',reveal)
     return()=>window.removeEventListener('hashchange',reveal)
-  },[params,selected])
+  },[params,selected,openSeller])
   // Preserve bookmarked pack links, but place agent products in their own space.
   if(selected==='packs')return <Navigate replace to={{pathname:'/intelligence/agents',search:params.toString()?'?'+params.toString():''}}/>
-  return <div className={"xa-page xa-marketplace animate-fade-in space-y-6 pb-24 max-w-6xl mx-auto"+(selected==='art'?" xa-marketplace--art":"")}>
+  return <div className={"xa-page xa-marketplace space-y-6 pb-24 max-w-6xl mx-auto"+(selected==='art'?" xa-marketplace--art":"")}>
     <div className="xa-market-network-row"><NetworkSelector/></div>
     {selected!=='art'&&<header className="xa-marketplace-hero">
       <div className="xa-marketplace-hero__copy">
@@ -165,27 +170,27 @@ function MultiversxMarketplace(){
       </nav>
     </section>
 
-    {selected==='art'&&<details className="xa-market-depth" ref={marketDepthRef}>
-      <summary><strong>{c('simpleMarketAll')}</strong><small>{c('simpleMarketAllDesc')}</small></summary>
-      <div className="xa-market-depth-content"><MarketplaceDiscoveryGrid
+    {selected==='art'&&<><MarketplaceDiscoveryGrid
       verifiedQuotes={verifiedQuotes} listings={items} sourceReady={sourceReady} loading={loading} query={query} sort={sort} verifiedSaleStatus={verifiedSaleStatus}
       onQuery={setQuery} onSort={setSort} onRefresh={()=>void refresh()}
     />
 
-    <section id="xa-market-sell" tabIndex={-1} className="space-y-3 rounded-2xl border border-white/10 p-3 sm:p-5" aria-label={c('simpleMarketSellTitle')}>
+    <details className="xa-market-depth" ref={sellerDepthRef}>
+      <summary><strong>{c('simpleMarketSellTitle')}</strong><small>{c('simpleMarketSellDesc')}</small></summary>
+      <div className="xa-market-depth-content"><section id="xa-market-sell" tabIndex={-1} className="space-y-3 rounded-2xl border border-white/10 p-3 sm:p-5" aria-label={c('simpleMarketSellTitle')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div><h2 className="text-lg font-semibold">{c('simpleMarketSellTitle')}</h2>
           <p className="text-sm text-zinc-400">{c('simpleMarketSellDesc')}</p></div>
         <Link to="/portfolio" className="btn-secondary text-sm">{c('navWallet')}</Link>
       </div>
       <MyOwnedNftsPanel />
-    </section>
+    </section></div></details>
 
     <details className="xa-market-tech"
       onToggle={e=>setShowTech(e.currentTarget.open)}>
       <summary>{c('marketGridTechTitle')}</summary>
       {showTech&&<div><LiaAndEscrowNfts /><ExistingNftReadiness /></div>}
-    </details></div></details>}
+    </details></>}
 
     <p className="xa-marketplace-status" role="note">
       <span className="xa-marketplace-status__dot" aria-hidden="true" />
