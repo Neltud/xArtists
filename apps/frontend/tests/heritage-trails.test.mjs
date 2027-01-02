@@ -70,3 +70,15 @@ test('each trail has a reachable route and a different final sequence',()=>{
   assert.equal(step,3);
  }
 });
+
+import {timeSteps} from '../public/game/heritage/trails/trail.mjs';
+test('walking speed stays constant at 5, 20 and 60 frames per second',()=>{
+ for(const fps of [5,20,60]){
+  let p={x:0,z:15};
+  const {count,dt}=timeSteps(1/fps);
+  assert(dt<=.05);
+  for(let i=0;i<fps*count;i++)p=move(p,1,0,0,dt);
+  assert(Math.abs(15-p.z-4.8)<1e-8);
+ }
+ assert.equal(timeSteps(60).count,8);
+});

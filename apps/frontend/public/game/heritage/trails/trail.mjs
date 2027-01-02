@@ -10,3 +10,10 @@ export function guide(pos,index,yaw,path=route){
  const [x,z]=path[index],dx=x-pos.x,dz=z-pos.z;
  return {distance:Math.hypot(dx,dz),angle:Math.atan2(dx,-dz)+yaw};
 }
+
+// Keep each integration step below 50 ms, even on a slow software renderer.
+export function timeSteps(seconds){
+ const elapsed=Math.max(0,Math.min(.4,seconds));
+ const count=Math.max(1,Math.ceil(elapsed/.05));
+ return {count,dt:elapsed/count};
+}

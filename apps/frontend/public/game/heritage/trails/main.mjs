@@ -3,7 +3,7 @@ import {canvasView} from './canvas-view.mjs';
 import {terrainLayout} from './layout.mjs';
 import {landscape} from './scenery.mjs';
 import {mission,enterSign} from './mission.mjs';
-import {move,guide} from './trail.mjs';
+import {move,guide,timeSteps} from './trail.mjs';
 
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
@@ -213,6 +213,10 @@ function start(){
  addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
  const held=(...names)=>Number(names.some(k=>keys.has(k)));
  let last=performance.now();
+ document.addEventListener('visibilitychange',()=>{
+  last=performance.now();
+  if(document.hidden){assist(false);keys.clear();release();drag=null}
+ });
  canvas.addEventListener('webglcontextlost',()=>{
   drag=null;release();keys.clear();
   view=lightweight();
@@ -220,17 +224,20 @@ function start(){
  },{once:true});
  function frame(now){
   if(!view)return;
-  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const {count,dt}=timeSteps((now-last)/1000);last=now;
   if(!$('seal').hidden){requestAnimationFrame(frame);return}
-  if(auto){
-   const angle=guide(pos,index,yaw,route).angle;
-   const delta=Math.atan2(Math.sin(angle),Math.cos(angle));
-   yaw-=T.MathUtils.clamp(delta,-3.6*dt,3.6*dt);
-   pitch*=Math.exp(-dt*8);
-   if(Math.abs(delta)<.15)pos=move(pos,1,0,yaw,dt);
-  }else{
-  yaw+=dt*1.9*(held('arrowleft')-held('arrowright'));
-  pos=move(pos,sy+held('w','z','arrowup')-held('s','arrowdown'),sx+held('d')-held('q','a'),yaw,dt);
+  for(let n=0;n<count;n++){
+   if(auto){
+    const angle=guide(pos,index,yaw,route).angle;
+    const delta=Math.atan2(Math.sin(angle),Math.cos(angle));
+    yaw-=T.MathUtils.clamp(delta,-3.6*dt,3.6*dt);
+    pitch*=Math.exp(-dt*8);
+    if(Math.abs(delta)<.15)pos=move(pos,1,0,yaw,dt);
+   }else{
+   yaw+=dt*1.9*(held('arrowleft')-held('arrowright'));
+   pos=move(pos,sy+held('w','z','arrowup')-held('s','arrowdown'),sx+held('d')-held('q','a'),yaw,dt);
+   }
+   if(guide(pos,index,yaw,route).distance<1.6)break;
   }
   let g=guide(pos,index,yaw,route);
   if(g&&g.distance<1.6){

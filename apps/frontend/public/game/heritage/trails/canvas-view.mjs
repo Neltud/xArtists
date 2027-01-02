@@ -20,8 +20,12 @@ function tint(color,factor){
 
 export function canvasView(ctx,layout,andes){
  const faces=[];
- function face(points,fill,group,edge=false){
-  faces.push({points,fill,group,edge});
+ function face(points,fill,group,edge=false,wall=false){
+  const [[x,,z],[bx,,bz]]=points;
+  const nx=wall?bz-z:0,nz=wall?x-bx:0;
+  // No camera in the walkable plaza can see the outer faces of the perimeter.
+  if(wall&&Math.abs(nx)*14+Math.abs(nz)*18<=nx*x+nz*z)return;
+  faces.push({points,fill,group,edge,nx,nz,x,z});
  }
  function box([x,y,z,w,h,d,c,rot=0],i){
   const co=Math.cos(rot),si=Math.sin(rot);
@@ -33,7 +37,7 @@ export function canvasView(ctx,layout,andes){
   if(y<0)return;
   for(let k=0;k<4;k++){
    const j=(k+1)%4;
-   face([corners[k],corners[j],top[j],top[k]],tint(c,grade*[.65,.72,1,.88][k]),3,true);
+   face([corners[k],corners[j],top[j],top[k]],tint(c,grade*[.65,.72,1,.88][k]),3,true,true);
   }
  }
  layout.masonry.forEach(box);
@@ -73,10 +77,11 @@ export function canvasView(ctx,layout,andes){
   }
   const visible=[];
   for(const item of faces){
+   if(item.nx*(pos.x-item.x)+item.nz*(pos.z-item.z)<0)continue;
    const points=item.points.map(camera);
    if(points.every(p=>p[2]<.08)||points.every(p=>p[0]*f>p[2]*w/2)||
       points.every(p=>p[0]*f< -p[2]*w/2))continue;
-   const poly=clipNear(points);
+   const poly=points.every(p=>p[2]>=.08)?points:clipNear(points);
    if(poly.length<3)continue;
    const depth=poly.reduce((sum,p)=>sum+p[2],0)/poly.length;
    visible.push({item,poly,depth});
