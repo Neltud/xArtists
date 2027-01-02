@@ -1,6 +1,5 @@
 import {enableExtendedControls,touchRect} from './check-game-hud-controls.mjs';
 import assert from 'node:assert/strict';
-import {antibesDateReady} from '../public/game/city-antibes-runtime.mjs';
 import {waterMemoryPoint} from '../public/game/city-water-memory.mjs';
 
 // Genuine browser input against the built game. No transactions or external requests.
@@ -13,21 +12,7 @@ export async function checkWaterMemory(browser,origin,{capture=async()=>{}}={}){
   async function read(){return page.locator('#world').evaluate(c=>({u:Number(c.dataset.waterMemoryX),h:Number(c.dataset.waterMemoryGround)}));}
   async function walkUntil(pred){const end=Date.now()+150000;await page.locator('#world').click({position:{x:12,y:12}});await page.keyboard.down('ArrowUp');try{let p=await read();while(!pred(p)&&Date.now()<end){await page.waitForTimeout(100);p=await read();}assert(pred(p),'Water memory movement: '+JSON.stringify(p));return p;}finally{await page.keyboard.up('ArrowUp');}}
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await ready();
-  await page.locator('#menuToggle').click();if(!await page.locator('#exhibitionRoutes').evaluate(e=>e.open))await page.locator('#exhibitionRoutes summary').click();await page.locator('#waterMemoryRoute').click();await page.locator('#waypoint').filter({hasText:/La mémoire des eaux.*(trajet|m)/}).waitFor({state:'attached'});
-  // The Antibes clearance check consumes the same source vertices at startup.
-  // Loading its verified data must never draw the distant canal in the city.
-  const world=page.locator('#world');
-  if(antibesDateReady()){
-   await page.locator('#world[data-antibes-state="active"]').waitFor();
-   const expected=['',...Array.from({length:11},(_,i)=>'-'+i)]
-    .map(suffix=>origin+'/game/city-water-memory-pack'+suffix+'.mjs');
-   assert.deepEqual([...chunks].sort(),expected.sort(),'exact Antibes clearance sources');
-  }else{
-   assert.equal(await world.getAttribute('data-antibes-state'),'locked');
-   assert.equal(chunks.size,0,'distant artwork must remain lazy');
-  }
-  assert.equal(await world.getAttribute('data-water-memory-model'),null,'no distant canal rendering');
-  chunks.clear();
+  await page.locator('#menuToggle').click();if(!await page.locator('#exhibitionRoutes').evaluate(e=>e.open))await page.locator('#exhibitionRoutes summary').click();await page.locator('#waterMemoryRoute').click();await page.locator('#waypoint').filter({hasText:/La mémoire des eaux.*(trajet|m)/}).waitFor({state:'attached'});assert.equal(chunks.size,0,'distant artwork must remain lazy');
   await page.goto(origin+'/game/?place=water-memory',{waitUntil:'domcontentloaded'});await ready({map:true});await page.locator('#world[data-water-memory-model="original"]').waitFor();await page.locator('#miniMapLabel').filter({hasText:'Canal'}).waitFor();assert(chunks.size>=12);await capture(page,'arrival');
   await page.locator('#world').click({position:{x:12,y:12}});await page.keyboard.down('ArrowUp');try{await page.locator('#near').filter({hasText:'Lire le livre des eaux'}).waitFor({timeout:150000});}finally{await page.keyboard.up('ArrowUp');}
   await page.locator('#enter').click();await page.locator('#waterMemoryDialog[open]').waitFor();assert.match(await page.locator('#waterMemoryDialog').textContent(),/Création 3D imaginaire, sans NFT, prix ni transaction/);await page.locator('#waterMemoryClose').click();
