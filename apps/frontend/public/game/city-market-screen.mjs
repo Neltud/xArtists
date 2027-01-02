@@ -1,3 +1,4 @@
+import {antibesArtworkImageReady} from './city-antibes-artwork.mjs';
 import {drawExteriorSignage} from './city-exterior-signage.mjs';
 import {drawMarketPanel,marketSymbol,marketStatus} from './city-market.mjs';
 import {drawArtPanel,activeArtRow} from './city-art-wall.mjs';
@@ -41,6 +42,15 @@ export function createMarketScreens(gl){
  const surface=document.createElement('canvas');surface.width=512;surface.height=256;
  const ctx=surface.getContext('2d');if(!ctx)throw Error('market screen canvas');
  function textureFor(symbol,row,now,panel){
+  if(panel.originalArtwork){
+   const image=panel.image,key='local-original-preview',current=textures.get(symbol);
+   if(current?.key===key)return current.texture;
+   if(!antibesArtworkImageReady(image)||current?.failed)return null;
+   const texture=gl.createTexture();if(!texture)return null;gl.bindTexture(gl.TEXTURE_2D,texture);
+   for(const [name,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,name,value);
+   try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)}catch{gl.deleteTexture(texture);textures.set(symbol,{failed:true});return null;}
+   textures.set(symbol,{texture,key});return texture;
+  }
   if(panel.signage){
    const key=JSON.stringify(panel.signage),current=signTextures.get(symbol);
    if(current?.key===key){signTextures.delete(symbol);signTextures.set(symbol,current);return current.texture;}
@@ -101,7 +111,7 @@ export function createMarketScreens(gl){
   gl.vertexAttribPointer(position,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);
   for(const panel of visible){const {rect,symbol}=panel;
    gl.bufferData(gl.ARRAY_BUFFER,screenVertices(rect),gl.DYNAMIC_DRAW);
-   gl.bindTexture(gl.TEXTURE_2D,textureFor(symbol,rows[symbol],now,panel));gl.drawArrays(gl.TRIANGLES,0,6);onDraw?.(panel);
+   const texture=textureFor(symbol,rows[symbol],now,panel);if(!texture)continue;gl.bindTexture(gl.TEXTURE_2D,texture);gl.drawArrays(gl.TRIANGLES,0,6);onDraw?.(panel);
   }
   gl.disableVertexAttribArray(position);gl.disableVertexAttribArray(uv);
   return visible.filter(panel=>panel.street).length;

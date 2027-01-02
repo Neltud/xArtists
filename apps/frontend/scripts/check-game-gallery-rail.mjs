@@ -30,9 +30,11 @@ const builtVerifier=await readFile(resolve(root,'game/verified-marketplace.mjs')
 assert.deepEqual(builtVerifier,verifier,'Built verified listing reader differs from source')
 checked['verified-marketplace.mjs']={sha256:sha(builtVerifier),gitBlob:gitBlob(builtVerifier)}
 const originalScreen=await readFile(resolve(root,'game/city-market-screen.mjs'),'utf8')
-const drawAnchor='gl.bindTexture(gl.TEXTURE_2D,textureFor(symbol,rows[symbol],now,panel));gl.drawArrays(gl.TRIANGLES,0,6);onDraw?.(panel);'
+// The original Antibes preview may legitimately be unready. Observe only a
+// successful real draw; retain the exact renderer null guard and bind instance.
+const drawAnchor='const texture=textureFor(symbol,rows[symbol],now,panel);if(!texture)continue;gl.bindTexture(gl.TEXTURE_2D,texture);gl.drawArrays(gl.TRIANGLES,0,6);onDraw?.(panel);'
 assert.equal(originalScreen.split(drawAnchor).length,2,'Renderer draw anchor must be exact and unique')
-const observer=`const boundTexture=textureFor(symbol,rows[symbol],now,panel);gl.bindTexture(gl.TEXTURE_2D,boundTexture);gl.drawArrays(gl.TRIANGLES,0,6);onDraw?.(panel);
+const observer=`${drawAnchor}
    // Test response only, after the actual GL call. Never shipped.
    if(panel.art&&window.__galleryRailObserve&&!document.getElementById('artWallDialog')?.open){
     const row=panel.row,entry=textures.get(symbol),trace=window.__galleryRailTrace||(window.__galleryRailTrace=[]);
@@ -40,7 +42,7 @@ const observer=`const boundTexture=textureFor(symbol,rows[symbol],now,panel);gl.
       const mul=(m,a)=>[0,1,2,3].map(i=>m[i]*a[0]+m[4+i]*a[1]+m[8+i]*a[2]+m[12+i]*a[3]);
       const clip=mul(p,mul(v,[rect.x,rect.y+rect.h/2,rect.z,1]));
       const ndc=clip.slice(0,3).map(n=>n/clip[3]);
-      trace.push({at:Date.now(),symbol,x:rect.x,y:rect.y,z:rect.z,w:rect.w,h:rect.h,listingId:row?.listingId??null,identifier:row?.identifier??null,checkedAt:row?.checkedAt??null,active:activeArtRow(row,now),textureKey:entry?.key??null,textureBound:entry?.texture===boundTexture,visible:clip[3]>0&&ndc.every(n=>n>=-1&&n<=1),ndc});
+      trace.push({at:Date.now(),symbol,x:rect.x,y:rect.y,z:rect.z,w:rect.w,h:rect.h,listingId:row?.listingId??null,identifier:row?.identifier??null,checkedAt:row?.checkedAt??null,active:activeArtRow(row,now),textureKey:entry?.key??null,textureBound:entry?.texture===texture,visible:clip[3]>0&&ndc.every(n=>n>=-1&&n<=1),ndc});
     }
    }`
 const observedScreen=originalScreen.replace(drawAnchor,observer)
